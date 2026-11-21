@@ -6,7 +6,8 @@ SOURCE="$ROOT/Launcher"
 
 [ -d "$SOURCE" ] || { printf '[ERROR] 找不到目录 %s\n' "$SOURCE" >&2; exit 1; }
 
-for index in {1..10}; do
+# 1..1改成1..10就能多复制几份
+for index in {1..1}; do
 	target="$ROOT/Launcher$index"
 	printf '[%s/10] %s\n' "$index" "$target"
 	rm -rf "$target"
