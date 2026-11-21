@@ -63,7 +63,7 @@
                 客户端Jass目录：GameCore/L3_Simulation/Simulation/Jass
             客户端无对应的自有逻辑 → Sim/Local
             宿主适配 → Sim/Adapters
-            客户端功能删减：无RPG/电脑玩家AI，界面仅保留地图选择/地图加载/游戏。
+            客户端功能删减：无RPG/电脑玩家AI，界面仅保留地图选择/地图加载/游戏/游戏结算。
             Sim层可以单独执行无渲染窗口的游戏。
         
         Godot渲染分离方案：用组合方式读取。1:1 实体用 SimulationId → UnitSceneComponent 注册表；
