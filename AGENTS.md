@@ -55,12 +55,18 @@
             //重构情况：存在同名同路径文件
         另外，提高原样复制文件数量也是开发目标之一，尽量和客户端侧共享逻辑，不自己另外实现一套。
     6. 重构相关：Godot层只负责渲染表现，Sim层负责逻辑，将代码中的逻辑与表现拆分出来。
-        目标是Sim层可以单独执行无渲染窗口的游戏。
-        Sim/ClientSrc目录和客户端的根目录对应，无RPG/电脑玩家AI，界面仅保留地图选择/地图加载/游戏。
-        Sim/JassEconomy目录和客户端侧的GameCore/L3_Simulation/Simulation/Jass一一对应。
-        GameCore和Src目录只做Godot渲染相关，逻辑下沉到Sim层。
-            Sim：只持有状态与规则，暴露快照、查询方法或语义事件。
-            Godot：用组合方式读取。1:1 实体用 SimulationId → UnitSceneComponent 注册表；
+        Godot层：
+            渲染数据（包括UI）、Godot对象 → GameCore
+        Sim层：
+            客户端有对应 → Sim/ClientSrc
+            客户端Jass经济转C# → Sim/JassEconomy
+                客户端Jass目录：GameCore/L3_Simulation/Simulation/Jass
+            客户端无对应的自有逻辑 → Sim/Local
+            宿主适配 → Sim/Adapters
+            客户端功能删减：无RPG/电脑玩家AI，界面仅保留地图选择/地图加载/游戏。
+            Sim层可以单独执行无渲染窗口的游戏。
+        
+        Godot渲染分离方案：用组合方式读取。1:1 实体用 SimulationId → UnitSceneComponent 注册表；
                                     全局系统用单个 FogOfWarRenderer/WeatherRenderer 消费 Sim 状态；
                                     瞬态效果用事件触发。
             坐标换算放在边界：渲染器把世界坐标转成地图坐标再查 Sim 雾；不要用继承覆盖查询方法。
