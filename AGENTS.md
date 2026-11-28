@@ -74,3 +74,8 @@
         与美术资源相关的问题要先修改Extract工程代码重新导出。
     8. 功能测试
         增加测试用途的gmap和秘籍    
+
+## 执行脚本
+    extract.command
+    RunEditor.command
+    RunLauncher.command
