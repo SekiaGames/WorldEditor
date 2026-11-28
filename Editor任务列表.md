@@ -1,50 +1,9 @@
+当前限制
+“生成坡道”目前只清除 ramp 标记、压平层高，没有生成坡道网格；这与 HiveWE 当前源码一致，它的坡道生成分支本身被注释掉了。
+编辑后小地图会从地图内嵌图片切换为按地形生成的色块图。
+设置页的设置内容都没有做持久化、快捷键冲突没有校验。
 
-### 一、Editor 工程现状判断
-
-1. **资源与配置读取与最新 `extract.pck` 脱节**
-   - **挂载路径不兼容**：[ExternalAssets.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/ExternalAssets.cs) 只检查 `res://extract` 或可执行文件同级目录的 `extract.pck`，没有像 [Launcher/Assets.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Assets/Assets.cs) 那样在开发/打包环境下自动定位工作区根目录的 [extract.pck](file:///Volumes/Data/Work/WorldEditor/extract.pck) 与 `test/map_gmap`。
-   - **配置表入口已失效**：[War3Tables.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/War3Tables.cs) 和 [War3Texts.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/War3Texts.cs) 仍在读取 `res://extract/Tables/*.json` 和 `res://extract/Texts/*.json`。但 [extract.command](file:///Volumes/Data/Work/WorldEditor/extract.command) 第 62 行已主动删除 `Tables`/`Texts` JSON 目录，改为生成 C# 静态表代码到 `Launcher/Generated/`（[War3SlkReader.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/GameCore/L1_Adapter/Formats/Slk/War3SlkReader.cs)、[GeneratedTexts.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Assets/GeneratedTexts.cs)）。Editor 如果挂载当前 `extract.pck`，所有 SLK 表和文本表都会读取失败。
-   - **仍残留 MPQ/BLP 运行时回退**：[War3Assets.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/War3Assets.cs) 仍带有 `test/War3_1.27a` 的 MPQ 与 `BlpDecoder` 回退逻辑；[ModelLibrary.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/ModelLibrary.cs) 也缺少 [PathResolve.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Assets/PathResolve.cs) 的目录缓存与 `.remap`/`.import` 完整处理。
-
-2. **Shader 与场景渲染管线落后于 Launcher**
-   - **Shader 副本过时且冲突**：[Extract/export_presets.cfg](file:///Volumes/Data/Work/WorldEditor/Extract/export_presets.cfg) 已把 `assets/*` 打进 `extract.pck`，而 [Editor/assets/shaders](file:///Volumes/Data/Work/WorldEditor/Editor/assets/shaders) 仍保留着旧版本副本（`terrain_map.gdshader`、`cliff_map.gdshader`、`water_map.gdshader`、`war3_model*.gdshader` 等 9 个文件均与 `Extract/assets/shaders` 不同，且缺少 `atmosphere.gdshaderinc`、`void_map.gdshader`、`weather*.gdshader` 等）。旧 `ViewportPanel` 传参（如只传 `lighting_enabled`）与新版 shader uniform 不一致。
-   - **视口构建与交互受限**：[ViewportPanel.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Ui/ViewportPanel.cs) 的地形是整块大 Mesh（不利于刷地形局部刷新），悬崖在 [CliffMeshFactory.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Assets/CliffMeshFactory.cs) 里硬编码了 `Cliffs` / `CliffTrans` 目录，尚未接入 Launcher 在 [MapWorldBuilder.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/GameCore/L4_Composition/Game/Environment/MapWorldBuilder.cs) 中已经完善的 16×16 分块地形、斜坡入口（ramp）、`CliffTypes` 目录映射、水体配色与岸边波纹、虚空边缘、动态光照等；此外光标圆环仅与固定水面高度 `_waterY` 求交，尚未与真实地形碰撞求交。
-
-3. **地图读写仅支持 `.w3m`/`.w3x`，不支持 `.gmap` 且多数文件未实现写回**
-   - [Main.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/App/Main.cs) 和 [MapDocument.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Map/MapDocument.cs) 目前围绕 MPQ 档案（`MpqArchive` / `MpqWriter`、`*.w3m,*.w3x`）工作，无法打开或导出 `.gmap`（Godot `PckPacker` 格式：`res://gmap/manifest.json` + `res://gmap/map/*`，且贴图已转 `.png`、音频经 WAV 规范化）。
-   - 在 `Editor/src/Core/Formats/W3x/` 下，除 [WtsDocument.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/WtsDocument.cs) 和 [W3xImports.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3xImports.cs) 实现了 `ToBytes()` 外，[W3eTerrain.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3eTerrain.cs)、[W3iInfo.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3iInfo.cs)、[W3oUnits.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3oUnits.cs)、[W3oDoodads.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3oDoodads.cs)、[W3mPathing.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3mPathing.cs)、[W3xObjectData.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Core/Formats/W3x/W3xObjectData.cs) 的 `ToBytes()` 均抛出 `NotSupportedException`。
-
-4. **UI 骨架已搭好，但编辑功能基本为打桩**
-   - [Ribbon.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Ui/Ribbon.cs)、[Palettes.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Ui/Palettes.cs)、[Windows.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Ui/Windows.cs) 已有界面布局，但调色板里的地形刷、装饰物列表（[Defs.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/Ui/Defs.cs) 为硬编码假数据）、单位列表、区域、对象编辑器、触发器、导入管理器、撤销/重做、测试地图等均走 [Stub.cs](file:///Volumes/Data/Work/WorldEditor/Editor/src/Game/App/Stub.cs) 打桩。
-   - 工程内还留有早期验证代码（`Demo/`、`MapSceneExporter.cs`、`TerrainLabExporter.cs`、`UnitLabExporter.cs` 等）。
-
----
-
-### 二、目标任务规划
-
-按照“先打通 `extract.pck` + `.gmap` 读写与渲染对齐，再补齐编辑能力与高级预览”的顺序，拆分为 5 个阶段：
-
-#### 阶段 1：统一 `extract.pck` 挂载与配置表读取（与 Launcher 对齐）
-- **资源挂载与路径解析**：参照 [Assets.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Assets/Assets.cs)、[PathResolve.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Assets/PathResolve.cs) 和 [War3Paths.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/GameCore/L4_Composition/Game/Environment/War3Paths.cs) 重构 Editor 的资源层，统一从工作区根目录（或打包后同级目录）加载 `extract.pck`，移除对 `War3_1.27a/*.mpq` 和 `BlpDecoder` 的运行时依赖。
-- **接入 C# 生成配置表**：调整 [extract.command](file:///Volumes/Data/Work/WorldEditor/extract.command) 或抽出公共配置库，使 `Editor` 与 `Launcher` 共享同一个 `Tables` / `Texts` / `Lighting` C# 数据源（单一数据源），替换掉已失效的 `res://extract/Tables/*.json` 和 `Texts/*.json` 读取。
-- **清理 Shader 重复副本**：移除 `Editor/assets/shaders` 中与 `Extract/assets/shaders` 冲突的旧 shader，直接消费 `extract.pck` 内的最新 shader；仅保留编辑器专用 shader（如 `pathing_overlay.gdshader`）。
-
-#### 阶段 2：`.gmap` 加载与另存为闭环
-- **实现 `.gmap` 读取器（替代/主用 MPQ 读取）**：
-  - 参照 [GmapExportCli.cs](file:///Volumes/Data/Work/WorldEditor/Extract/src/Core/Tools/GmapExportCli.cs) 与 [GmapPackage.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/Platform/Godot/Extensions/GmapPackage.cs) 的协议，解析 `res://gmap/manifest.json`（`format=2`、`tileset`、`width`/`height`、`offset_x`/`offset_y`、`files`）与 `res://gmap/map/*` 条目。
-  - **关键点**：`ProjectSettings.LoadResourcePack` 挂载多个 `.gmap` 时同名路径会覆盖、但旧地图独有文件会残留，因此加载时必须严格按 `manifest["files"]` 列表提取内存条目到 `MapDocument.Entries`（或用临时目录/只读解压隔离），保证多次打开不同地图不串文件。
-  - 打开/另存为文件对话框默认目录设为 `test/map_gmap`，筛选 `*.gmap`（可将原有 `.w3m`/`.w3x` 读写降级为“导入旧版地图”，仅保留转换入口）。
-- **实现地图格式 `ToBytes()` 与 `.gmap` 打包器**：
-  - 补全 `W3eTerrain`、`W3iInfo`、`W3oUnits`、`W3oDoodads`、`W3mPathing`、`W3xObjectData` 的 `ToBytes()` 二进制回写，并做无修改往返字节校验。
-  - 实现 `GmapWriter`：将 `MapDocument` 的当前条目与更新后的 `manifest.json` 写入临时目录，检查包内无残留未转换资源后调用 Godot `PckPacker`（`AddFile("res://gmap/...", ...)`）生成 `.gmap` 文件。
-- **闭环验证**：增加 headless CLI 用例，打开 `test/map_gmap/(2)BootyBay.gmap` 与 `(4)Turtle Rock.gmap`，修改信息并另存为新 `.gmap`，再用 `Launcher` 实际加载运行验证。
-
-#### 阶段 3：视口渲染与地形交互基础对齐
-- **对齐地图渲染管线**：将 `ViewportPanel` 的静态构建迁向与 [MapWorldBuilder.cs](file:///Volumes/Data/Work/WorldEditor/Launcher/GameCore/L4_Composition/Game/Environment/MapWorldBuilder.cs) 一致的逻辑（`War3TerrainConfig`、`TerrainTextureLoader`、`TerrainTextureSet`、`CliffTextureSet`、`CliffModelLibrary`、`War3WaterConfig`、16×16 地形分块、斜坡、`MapVoidRenderer`、`ShorelineWaveRenderer`、`SceneLighting`、`FogSettings`），并接好腐地（blight）与阴影渲染。
-- **保留并升级编辑器视口能力**：
-  - 保留寻路图层叠加、笔刷光标、线框模式。
-  - 支持按 16×16 Chunk 局部重建地形/悬崖/水面/寻路网格，为后续笔刷实时编辑做准备。
-  - 光标拾取升级为与实际地形角点网格/碰撞面求交，并在 `MinimapPanel` 中支持读取 `.gmap` 内 `war3mapMap.png`/`war3mapPreview.png` 及点击小地图跳转相机。
+「寻路」调色板(手动涂刷可走/可飞/可建,含替换/添加/移除、尺寸、形状)
 
 #### 阶段 4：核心地图编辑功能与一键测试
 - **撤销 / 重做（Undo/Redo）基础设施**：为地形角点修改、实体增删改、寻路格子修改、地图信息修改建立统一命令栈。
