@@ -2,12 +2,6 @@
 
 已对照 `test/OfficialHiveWE` 核对：地形/寻路编辑、单位/物品/装饰物放置与调色板、物件编辑器（7 类字段表、树、搜索、新建/删除自定义行、w3h）、地图信息页签、玩家与队伍、区域（w3r）、View-调试、Ctrl+T 测试联动等已移植，不再列出。以下只保留未移植或未接线部分。
 
-## 1. 地形边界
-
-- 地形调色板的“放置/移除地图边界”按钮没有接任何处理（`Palettes.cs:104-108`）；`W3eTerrain.Corner.Boundary` 只读（`W3eTerrain.cs:19`）。
-- HiveWE 的 `add_boundary/remove_boundary` 是完整笔刷操作（`src/menus/terrain_palette.cpp:381-390`、`src/base/terrain.ixx:425-433,573`）。
-- 需要：边界写入 W3E 的 0x80 标志、TerrainEditController 动作 + undo、视口高亮。
-
 ## 2. 单位/装饰物交互补全
 
 - 单位：放置角度固定为 `DefaultAngle`（`UnitEditController.cs:50`），调色板无朝向/随机朝向控件，已放置单位不能拖动；HiveWE `unit_brush` 有 `rotation/random_rotation`、拖动与 `UnitStateAction` undo。
