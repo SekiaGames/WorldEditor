@@ -8,3 +8,4 @@
 # shell 脚本必须是 LF，否则 macOS 上 shebang 带着 ^M 直接跑不起来
 *.command text eol=lf
 *.sh text eol=lf
+*.gitignore text eol=lf

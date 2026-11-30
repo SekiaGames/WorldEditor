@@ -11,8 +11,7 @@
 
 ## 参考资源
 
-- 客户端侧-用于作为权威参考：/Open-Warcraft3_Wiki
-    Open-Warcraft3_Wiki用于便利化调试，原版仓库在：/test/Open-Warcraft3
+- 客户端侧-用于作为权威参考：/test/Open-Warcraft3
     主要目的是通过挖掘客户端源码，更好的在Extract工程转换Godot资源，更好的在Wiki工程用Godot版资源还原效果。
     如果效果不对，就需要深挖本工程的数据加载，Extract工程从数据层面和本工程对齐。
 - HiveWE版本地图编辑器-参考地图编辑：/test/HiveWE
@@ -76,6 +75,7 @@
         增加测试用途的gmap和秘籍    
 
 ## 执行脚本
-    extract.command
-    RunEditor.command
-    RunLauncher.command
+    extract.command 用于打包extract.pck
+    RunEditor.command 运行Editor
+    RunLauncher.command 运行Launcher
+    RunClient.command 运行客户端
