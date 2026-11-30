@@ -5,9 +5,7 @@
 ## 2. 单位/装饰物交互补全
 
 - 单位：放置角度固定为 `DefaultAngle`（`UnitEditController.cs:50`），调色板无朝向/随机朝向控件，已放置单位不能拖动；HiveWE `unit_brush` 有 `rotation/random_rotation`、拖动与 `UnitStateAction` undo。
-- 装饰物：拖动/缩放/角度/绝对-相对高度/群组高度/变体/随机参数已实现（`DoodadEditController.cs`），但单位与装饰物都没有 HiveWE 的 Ctrl+C/V 剪贴板（`unit_brush.cpp:214-330`、`doodad_brush.cpp:393-435,548`）。
-- 调色板缺 “Edit in OE / Select in Palette” 跳转（HiveWE `unit_palette.cpp:67-71`、`doodad_palette.cpp:252-256`）。
-- 需要：单位拖动与滚轮旋转（进 undo）、两种笔刷的复制/粘贴、调色板↔物件编辑器的跳转。
+- 需要：单位拖动与滚轮旋转（进 undo）。
 
 ## 3. 自定义物件的模型与调色板
 
@@ -45,3 +43,7 @@
 
 - 官方：`test/OfficialHiveWE/src/object_editor/`、`src/models/single_model.cpp`、`src/models/tree/`、`src/brush/`、`src/menus/unit_palette.cpp`、`doodad_palette.cpp`、`terrain_palette.cpp`
 - Editor：`Editor/src/Game/ObjectEditor/`、`Editor/src/Game/Edit/`、`Editor/src/Game/Ui/Windows.cs`、`Palettes.cs`、`ViewportPanel.cs`、`Editor/src/Core/Formats/W3x/`
+
+
+# 阶段性目标：
+测试技能的有效性
