@@ -2,11 +2,6 @@
 
 已对照 `test/OfficialHiveWE` 核对：地形/寻路编辑、单位/物品/装饰物放置与调色板、物件编辑器（7 类字段表、树、搜索、新建/删除自定义行、w3h）、地图信息页签、玩家与队伍、区域（w3r）、View-调试、Ctrl+T 测试联动等已移植，不再列出。以下只保留未移植或未接线部分。
 
-## 2. 单位/装饰物交互补全
-
-- 单位：放置角度固定为 `DefaultAngle`（`UnitEditController.cs:50`），调色板无朝向/随机朝向控件，已放置单位不能拖动；HiveWE `unit_brush` 有 `rotation/random_rotation`、拖动与 `UnitStateAction` undo。
-- 需要：单位拖动与滚轮旋转（进 undo）。
-
 ## 3. 自定义物件的模型与调色板
 
 - 物件编辑器可以新建自定义单位/装饰物，但放置链路只认基础 ID：
