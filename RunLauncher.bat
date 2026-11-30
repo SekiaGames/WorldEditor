@@ -23,6 +23,12 @@ if errorlevel 1 (
 dotnet build Launcher.csproj -v q --nologo
 if errorlevel 1 goto :fail
 
+if not exist ".godot\imported\*" (
+  echo [INFO] importing project resources, first run takes a few seconds ...
+  "%GODOT_BIN%" --headless --import --path .
+  if errorlevel 1 goto :fail
+)
+
 "%GODOT_BIN%" --path . %*
 exit /b %ERRORLEVEL%
 
