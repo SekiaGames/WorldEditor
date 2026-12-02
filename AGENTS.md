@@ -29,12 +29,14 @@
     3. 暂时代管生成.gmap地图文件的任务，文件中也需要将暴雪资源转换为Godot资源。
 - Editor工程：是地图编辑器，依赖于extract.pck
     可以打开.gmap文件进行编辑、保存
+    保存.gmap时将extract.pck全部条目原样嵌入，生成可直接交给Launcher运行的完整包。
     单位/可破坏物/技能/效果编辑界面能提供文本形式资源预览的功能。
 - Launcher工程：是Godot启动器，是客户端侧的”Godot+对战“删减版。
     1. 加载.gmap地图文件运行游戏。
-    gmap地图文件有问题时需要修改Extract工程，重新导出gmap地图文件。
+    gmap地图文件有问题时需要修改Extract工程，重新导出资源后由Editor重新保存gmap。
     2. 与Extract工程的配合
-    自身不持有美术资源，依赖于extract.pck。
+    不挂载extract.pck。首屏（选择地图）资源来自Launcher/res（res://res），
+    游戏资源来自加载的gmap内嵌extract.pck（res://extract）。
     所有配置类的数据都通过Extract工程导出C#文件读取。
     遇到美术资源/配置数据问题时需要修改Extract工程的导出代码后重新导出pck。
     3. 与客户端侧的配合
