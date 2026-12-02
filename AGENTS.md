@@ -83,5 +83,6 @@
 - 已移除ET的DOTNET分支：Launcher统一客户端语义（帧定时器0ms、无.NET日志插值重载）
     云端/Headless 需固定tick或限帧，避免0ms帧定时器随无限帧率空转
 - 已移除ET的Unity条件宏（UNITY/UNITY_EDITOR/UNITY_2021_2_OR_NEWER/ENABLE_VIEW/UNITY_DOTSPLAYER）
-    剩余条件宏仅NET*/DEBUG/TOOLS/ROSLYN3
+    剩余条件宏：NET*/DEBUG/ROSLYN3；TOOLS 已从 Mathematics 移除
+- 项目中实际有意义的宏：DEBUG
 - 删除了很多ET-Unity的编辑器扩展，比如行为树的编辑器，需要另外实现。
