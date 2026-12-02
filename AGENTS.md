@@ -80,3 +80,5 @@
     表格的字段定义和数据都在gmap文件里，由Editor维护字段
 - 寻路
 - 日志
+- 已移除ET的DOTNET分支：Launcher统一客户端语义（帧定时器0ms、无.NET日志插值重载）
+    云端/Headless 需固定tick或限帧，避免0ms帧定时器随无限帧率空转
