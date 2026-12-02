@@ -46,35 +46,13 @@
     5. 注意，客户端侧同路径存在同名代码文件时，要根据代码与客户端侧内容对比写首行注释：
             //重构情况：原样复制
             //重构情况：同名同路径修改
-    6. 一阶段重构目标(已完成)：Godot层只负责渲染表现，Sim层负责逻辑，将代码中的逻辑与表现拆分出来。
-        Godot层：
-            渲染数据（包括UI）、Godot对象 → GameCore
-        Sim层：
-            客户端侧剥离掉渲染之后的内容和Sim层应该等价。
-            客户端有对应，原样复制或者剥离掉渲染。 → Sim/ClientSrc
-            客户端Jass经济转C# → Sim/JassEconomy
-                客户端Jass目录：GameCore/L3_Simulation/Simulation/Jass
-            客户端无对应的自有逻辑，属于Launcher的东西 → Sim/Local
-            宿主适配 → Sim/Adapters
-            客户端功能删减：无RPG/电脑玩家AI，界面仅保留地图选择/地图加载/游戏/游戏结算。
-                准确的说，全流程内容范围是客户端打开test/map_w3x目录下的官方对战地图能体验到的内容。
-                Launcher要做到等价，就是打开test/map_gmap目录下对应的gmap地图，获得一致的表现。
-            Sim层可以单独执行无渲染窗口的游戏。
-        其他规则：
-            单一数据源：一个类型只有一个定义处，一个数值只有一个计算处；Godot 需要同形状数据时引用 Sim 类型，不复制。
-            Sim/Probe：针对性测试代码，用完了没必要留着的话就删除。
-            Sim/Runner：Sim层启动入口
-        
-        Godot渲染分离方案：用组合方式读取。1:1 实体用 SimulationId → UnitSceneComponent 注册表；
-                                    全局系统用单个 FogOfWarRenderer/WeatherRenderer 消费 Sim 状态；
-                                    瞬态效果用事件触发。
-            坐标换算放在边界：渲染器把世界坐标转成地图坐标再查 Sim 雾；不要用继承覆盖查询方法。
-            所以迷雾的正确形态是：Sim.FogOfWar（唯一判定）+ FogOfWarRenderer（只画它给出的掩码）。
-    7. Bug修复相关
+    6. Bug修复相关
         先定位Bug，找到与客户端直接的实现差异，向客户端靠齐。
         与美术资源相关的问题要先修改Extract工程代码重新导出。
-    8. 功能测试
+    7. 功能测试
         增加测试用途的gmap和秘籍
+    8. 一阶段重构目标(已完成)：Godot层只负责渲染表现，Sim层负责逻辑。
+        Godot层：渲染数据（包括UI）、Godot对象 → GameCore
     9. 二阶段重构目标：对Launcher进行ECS改造，参考ET框架和SekiaWorld   
         状态同步
         表格数据直接读C#
@@ -84,3 +62,21 @@
     extract.command 用于打包extract.pck
     RunEditor.command 运行Editor
     RunLauncher.command 运行Launcher
+
+## Launcher的ECS构架
+- 基本特色
+    客户端代码固定ClientServer模式，玩家可以本地单机、好友联机(房主扮演服务端)、云服务器联机
+    仅TCP、无Router、状态同步、仅Gate、无ActorLocation、无Bson/数据库
+    不用分布式的方式做分线功能(cn.etetet.mapmanager)，可以用多纤程的方式做。
+- 联机方式 - 邀请制（未实现）
+    玩家A在本地创建一个房间，生成房间邀请码，好友通过邀请码进入房间。
+    无账号登录流程。
+- 云服务器模式（未实现）
+    可能需要一个第三方的工具来帮助玩家之间联机、执行云端的Launcher开房间。
+- 包引用机制
+    Packages目录下根据功能划分了很多包，参考ET的包管理机制设计。
+    Packages/package.json描述所有包之间的引用关系。
+- 表格导出和加载机制（下一阶段目标）
+    表格的字段定义和数据都在gmap文件里，由Editor维护字段
+- 寻路
+- 日志
