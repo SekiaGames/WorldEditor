@@ -27,7 +27,7 @@
     1. 尽可能的将资源拆的细碎，便于灵活组装。
     2. 导出内容：shader、glb模型、.tscn、贴图、材质、动画、动画库、状态机、粒子特效
     3. 暂时代管生成.gmap地图文件的任务，文件中也需要将暴雪资源转换为Godot资源。
-    4. 不导出首屏资源（UI/、Fonts/）、战役对话、WorldEditUI 与未被皮肤表引用的音乐。
+    4. 仅保留对战资源：不导出 UI/Fonts、战役专用单位与过场装饰物、战役对话、WorldEditUI、非对战音乐、菜单/BNet 音效。
 - Editor工程：是地图编辑器，依赖于extract.pck
     可以打开.gmap文件进行编辑、保存
     保存.gmap时将extract.pck全部条目原样嵌入，生成可直接交给Launcher运行的完整包。
