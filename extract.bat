@@ -83,13 +83,10 @@ if errorlevel 1 (
 )
 
 echo.
-echo [7/8] config to C#: tables, texts, fdf, lighting
+echo [7/8] config & binary tables: tables, fdf, lighting, pathing
 if not exist "%ROOT%Launcher\Generated" mkdir "%ROOT%Launcher\Generated"
-"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--table-codegen=%ROOT%Launcher\Generated"
-if errorlevel 1 goto :fail
-"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--sound-codegen=%WORK%|%ROOT%Launcher\Generated"
-if errorlevel 1 goto :fail
-"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--text-codegen=%ROOT%Launcher\Generated"
+if not exist "%OUT%\Tables" mkdir "%OUT%\Tables"
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-bin=%WORK%|%OUT%\Tables"
 if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--fdf-codegen=%ROOT%Launcher\Generated"
 if errorlevel 1 goto :fail
