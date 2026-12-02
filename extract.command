@@ -56,10 +56,10 @@ printf 'Output : %s\n' "$OUT"
 printf 'Pack   : %s\n' "$PACK"
 printf 'Excel  : %s\n\n' "$EXCEL_DIR"
 
-printf '[1/10] dotnet build\n'
+printf '[1/8] dotnet build\n'
 dotnet build "$PROJECT/Extract.csproj" -v:minimal --nologo
 
-printf '\n[2/10] unpack mpq to %s\n' "$WORK"
+printf '\n[2/8] unpack mpq to %s\n' "$WORK"
 mkdir -p "$WORK" "$OUT"
 rm -rf "$OUT/Tables"
 if [ -f "$WORK/$UNPACK_MARKER" ]; then
@@ -69,25 +69,22 @@ else
 	: > "$WORK/$UNPACK_MARKER"
 fi
 
-printf '\n[3/10] images to png\n'
+printf '\n[3/8] images to png\n'
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--image-convert=$WORK|$OUT"
 
-printf '\n[4/10] mdx to glb\n'
+printf '\n[4/8] mdx to glb\n'
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--source-dir=$WORK" "--mdx-export=$OUT"
 
-printf '\n[5/10] copy audio\n'
+printf '\n[5/8] copy audio\n'
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--media-copy=$WORK|$OUT"
 
-printf '\n[6/10] split launcher first-screen resources\n'
-"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--launcher-res=$OUT|$ROOT/Launcher/res"
-
-printf '\n[7/10] importing into godot, this takes 20 to 40 minutes\n'
+printf '\n[6/8] importing into godot, this takes 20 to 40 minutes\n'
 if ! "$GODOT" --headless --quiet --path "$PROJECT" --import; then
 	printf '      first pass failed - retrying once\n'
 	"$GODOT" --headless --quiet --path "$PROJECT" --import
 fi
 
-printf '\n[8/10] config & binary tables: tables, excel preview, fdf, lighting, pathing\n'
+printf '\n[7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing\n'
 mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables" "$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-bin=$WORK|$OUT/Tables"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-excel=$OUT/Tables|$EXCEL_DIR"
@@ -95,18 +92,11 @@ mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables" "$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--lighting-codegen=$WORK|$ROOT/Launcher/Generated"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Launcher/Generated"
 
-printf '\n[9/10] pack %s\n' "$PACK"
+printf '\n[8/8] pack %s\n' "$PACK"
 rm -f "$PACK"
 "$GODOT" --headless --quiet --path "$PROJECT" --export-pack "extract.pck" "$PACK"
 
-printf '\n[10/10] import launcher first-screen resources\n'
-if ! "$GODOT" --headless --quiet --path "$ROOT/Launcher" --import; then
-	printf '      first pass failed - retrying once\n'
-	"$GODOT" --headless --quiet --path "$ROOT/Launcher" --import
-fi
-
 printf '\n[OK] resources %s\n' "$OUT"
-printf '     launcher  %s\n' "$ROOT/Launcher/res"
 printf '     pack      %s\n' "$PACK"
 printf '     excel     %s\n' "$EXCEL_DIR"
 printf '     copy the pack next to Editor\n\n'

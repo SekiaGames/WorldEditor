@@ -35,8 +35,8 @@
     1. 加载.gmap地图文件运行游戏。
     gmap地图文件有问题时需要修改Extract工程，重新导出资源后由Editor重新保存gmap。
     2. 与Extract工程的配合
-    不挂载extract.pck。首屏（选择地图）资源来自Launcher/res（res://res），
-    游戏资源来自加载的gmap内嵌extract.pck（res://extract）。
+    不挂载extract.pck。首屏（选择地图）资源由Launcher自持于Launcher/res（res://res），
+    Extract不再生成或覆盖；游戏资源来自加载的gmap内嵌extract.pck（res://extract）。
     所有配置类的数据都通过Extract工程导出C#文件读取。
     遇到美术资源/配置数据问题时需要修改Extract工程的导出代码后重新导出pck。
     3. 与客户端侧的配合
