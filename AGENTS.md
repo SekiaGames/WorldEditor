@@ -15,6 +15,8 @@
     主要目的是通过挖掘客户端源码，更好的在Extract工程转换Godot资源，更好的在Wiki工程用Godot版资源还原效果。
     如果效果不对，就需要深挖本工程的数据加载，Extract工程从数据层面和本工程对齐。
 - HiveWE版本地图编辑器-参考地图编辑：/test/HiveWE
+- ET框架，使用Unity做的ECS网络游戏框架实现：/test/ET
+- SekiaWorld，基于ET框架的Godot实现：/test/SekiaWorld
 - test目录：用于存放参考项目或临时资源
 
 ## 项目目标
@@ -44,7 +46,7 @@
     5. 注意，客户端侧同路径存在同名代码文件时，要根据代码与客户端侧内容对比写首行注释：
             //重构情况：原样复制
             //重构情况：同名同路径修改
-    6. 重构相关：Godot层只负责渲染表现，Sim层负责逻辑，将代码中的逻辑与表现拆分出来。
+    6. 一阶段重构目标(已完成)：Godot层只负责渲染表现，Sim层负责逻辑，将代码中的逻辑与表现拆分出来。
         Godot层：
             渲染数据（包括UI）、Godot对象 → GameCore
         Sim层：
@@ -72,10 +74,10 @@
         先定位Bug，找到与客户端直接的实现差异，向客户端靠齐。
         与美术资源相关的问题要先修改Extract工程代码重新导出。
     8. 功能测试
-        增加测试用途的gmap和秘籍    
+        增加测试用途的gmap和秘籍
+    9. 二阶段重构目标：对Launcher进行ECS改造，参考ET框架和SekiaWorld   
 
 ## 执行脚本
     extract.command 用于打包extract.pck
     RunEditor.command 运行Editor
     RunLauncher.command 运行Launcher
-    RunClient.command 运行客户端
