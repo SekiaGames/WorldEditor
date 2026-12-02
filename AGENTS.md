@@ -76,6 +76,9 @@
     8. 功能测试
         增加测试用途的gmap和秘籍
     9. 二阶段重构目标：对Launcher进行ECS改造，参考ET框架和SekiaWorld   
+        状态同步
+        表格数据直接读C#
+        Godot原生UI
 
 ## 执行脚本
     extract.command 用于打包extract.pck
