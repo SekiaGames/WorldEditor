@@ -12,4 +12,8 @@ if [ ! -x "$GODOT" ]; then
 fi
 
 dotnet build Launcher.csproj -v q --nologo
+if [ ! -d ".godot/imported" ]; then
+  echo "首次运行，导入资源..."
+  "$GODOT" --headless --import --path .
+fi
 exec "$GODOT" --path . "$@"

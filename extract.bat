@@ -41,12 +41,12 @@ echo Output : %OUT%
 echo Pack   : %PACK%
 echo.
 
-echo [1/8] dotnet build
+echo [1/10] dotnet build
 dotnet build "%PROJECT%\Extract.csproj" -v:minimal --nologo
 if errorlevel 1 goto :fail
 
 echo.
-echo [2/8] unpack mpq to %WORK%
+echo [2/10] unpack mpq to %WORK%
 if not exist "%WORK%" mkdir "%WORK%"
 if not exist "%OUT%" mkdir "%OUT%"
 if exist "%OUT%\Tables" rmdir /s /q "%OUT%\Tables"
@@ -60,22 +60,27 @@ if exist "%WORK%\%UNPACK_MARKER%" (
 )
 
 echo.
-echo [3/8] images to png
+echo [3/10] images to png
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--image-convert=%WORK%|%OUT%"
 if errorlevel 1 goto :fail
 
 echo.
-echo [4/8] mdx to glb
+echo [4/10] mdx to glb
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--mdx-export=%OUT%"
 if errorlevel 1 goto :fail
 
 echo.
-echo [5/8] copy audio
+echo [5/10] copy audio
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--media-copy=%WORK%|%OUT%"
 if errorlevel 1 goto :fail
 
 echo.
-echo [6/8] importing into godot, this takes 20 to 40 minutes
+echo [6/10] split launcher first-screen resources
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--launcher-res=%OUT%|%ROOT%Launcher\res"
+if errorlevel 1 goto :fail
+
+echo.
+echo [7/10] importing into godot, this takes 20 to 40 minutes
 "%GODOT%" --headless --quiet --path "%PROJECT%" --import
 if errorlevel 1 (
   echo       first pass failed - retrying once
@@ -84,7 +89,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo [7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing
+echo [8/10] config & binary tables: tables, excel preview, fdf, lighting, pathing
 if not exist "%ROOT%Launcher\Generated" mkdir "%ROOT%Launcher\Generated"
 if not exist "%OUT%\Tables" mkdir "%OUT%\Tables"
 if not exist "%EXCEL_DIR%" mkdir "%EXCEL_DIR%"
@@ -100,13 +105,23 @@ if errorlevel 1 goto :fail
 if errorlevel 1 goto :fail
 
 echo.
-echo [8/8] pack %PACK%
+echo [9/10] pack %PACK%
 if exist "%PACK%" del /q "%PACK%"
 "%GODOT%" --headless --quiet --path "%PROJECT%" --export-pack "extract.pck" "%PACK%"
 if errorlevel 1 goto :fail
 
 echo.
+echo [10/10] import launcher first-screen resources
+"%GODOT%" --headless --quiet --path "%ROOT%Launcher" --import
+if errorlevel 1 (
+  echo       first pass failed - retrying once
+  "%GODOT%" --headless --quiet --path "%ROOT%Launcher" --import
+  if errorlevel 1 goto :fail
+)
+
+echo.
 echo [OK] resources %OUT%
+echo     launcher  %ROOT%Launcher\res
 echo     excel     %EXCEL_DIR%
 echo      pack      %PACK%
 echo      copy the pack next to Editor
