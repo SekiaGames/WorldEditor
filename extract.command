@@ -12,6 +12,7 @@ PROJECT="$ROOT/Extract"
 OUT="$PROJECT/extract"
 WORK="$ROOT/test/war3-unpack"
 PACK="$ROOT/extract.pck"
+EXCEL_DIR="${EXCEL_DIR:-$ROOT/test/Excel}"
 UNPACK_MARKER=".unpacked"
 
 WAR3_DIR="${WAR3_DIR%/}"
@@ -52,14 +53,15 @@ command -v dotnet >/dev/null 2>&1 || die "dotnet SDK not found. Install .NET SDK
 printf 'War3   : %s\n' "$WAR3_DIR"
 printf 'Godot  : %s\n' "$GODOT"
 printf 'Output : %s\n' "$OUT"
-printf 'Pack   : %s\n\n' "$PACK"
+printf 'Pack   : %s\n' "$PACK"
+printf 'Excel  : %s\n\n' "$EXCEL_DIR"
 
 printf '[1/8] dotnet build\n'
 dotnet build "$PROJECT/Extract.csproj" -v:minimal --nologo
 
 printf '\n[2/8] unpack mpq to %s\n' "$WORK"
 mkdir -p "$WORK" "$OUT"
-rm -rf "$OUT/Tables" "$OUT/Texts"
+rm -rf "$OUT/Tables"
 if [ -f "$WORK/$UNPACK_MARKER" ]; then
 	printf '      marker found, skip unpack\n'
 else
@@ -82,9 +84,10 @@ if ! "$GODOT" --headless --quiet --path "$PROJECT" --import; then
 	"$GODOT" --headless --quiet --path "$PROJECT" --import
 fi
 
-printf '\n[7/8] config & binary tables: tables, fdf, lighting, pathing\n'
-mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables"
+printf '\n[7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing\n'
+mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables" "$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-bin=$WORK|$OUT/Tables"
+"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-excel=$OUT/Tables|$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--source-dir=$WORK" "--fdf-codegen=$ROOT/Launcher/Generated"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--lighting-codegen=$WORK|$ROOT/Launcher/Generated"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Launcher/Generated"
@@ -95,4 +98,5 @@ rm -f "$PACK"
 
 printf '\n[OK] resources %s\n' "$OUT"
 printf '     pack      %s\n' "$PACK"
+printf '     excel     %s\n' "$EXCEL_DIR"
 printf '     copy the pack next to Editor\n\n'

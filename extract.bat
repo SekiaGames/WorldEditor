@@ -13,6 +13,7 @@ set "PROJECT=%ROOT%Extract"
 set "OUT=%PROJECT%\extract"
 set "WORK=%ROOT%test\war3-unpack"
 set "PACK=%ROOT%extract.pck"
+if not defined EXCEL_DIR set "EXCEL_DIR=%ROOT%test\Excel"
 set "UNPACK_MARKER=.unpacked"
 
 if not exist "%GODOT%" (
@@ -83,10 +84,13 @@ if errorlevel 1 (
 )
 
 echo.
-echo [7/8] config & binary tables: tables, fdf, lighting, pathing
+echo [7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing
 if not exist "%ROOT%Launcher\Generated" mkdir "%ROOT%Launcher\Generated"
 if not exist "%OUT%\Tables" mkdir "%OUT%\Tables"
+if not exist "%EXCEL_DIR%" mkdir "%EXCEL_DIR%"
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-bin=%WORK%|%OUT%\Tables"
+if errorlevel 1 goto :fail
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-excel=%OUT%\Tables|%EXCEL_DIR%"
 if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--fdf-codegen=%ROOT%Launcher\Generated"
 if errorlevel 1 goto :fail
@@ -103,6 +107,7 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [OK] resources %OUT%
+echo     excel     %EXCEL_DIR%
 echo      pack      %PACK%
 echo      copy the pack next to Editor
 echo.
