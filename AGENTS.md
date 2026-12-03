@@ -137,7 +137,7 @@
 ## 工作交接
 
 ### 现状
-Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）。
+Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）。
 
 ### 同步链路（照这个顺序读代码）
 1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerMovementWorld.cs` 的 `Step`，由 `War3ServerMovementTick` 的 `TimerInvokeType.War3ServerMovement` 每 50ms 驱动。
@@ -146,17 +146,17 @@ Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50
 4. 生命周期：`UnitAuthorityBridge.EnsureEtUnit / RemoveEtUnit` 只建、只删**服务端** Unit；客户端镜像只由 Spawn/Despawn 消息建删，两边不要互相代劳。
 5. 门面：`Launcher/GameCore/L4_Composition/Game/Presentation/Unit.cs`。`EtVitals`/`EtBuffs` 是 `EntityRef`，单位销毁后自动失效，不用手动清。
 6. 玩家状态：`War3ServerPlayerWorld.Step` 采样 → `Hotfix/Server/Player/War3PlayerStateSyncComponentSystem.Update` 发 `M2C_War3PlayerSnapshot` → `HotfixView/Client/Player/M2C_War3PlayerSnapshotHandler.cs`。表现层 `GoldOf/LumberOf/FoodUsedOf/FoodCapOf/PlayerName` 与同盟对话框读 ET，`AreAllied/PlayerAlliance` 与资源转移量仍读 Sim 真值。
+7. 命令卡：`War3ServerCommandCardWorld.Step` 用独立 `NativeCommandCardView` 产出 12 槽 → `Hotfix/Server/CommandCard/War3CommandCardSyncComponentSystem.Update` 发 `M2C_War3CommandCard` → `HotfixView/Client/CommandCard/M2C_War3CommandCardHandler.cs`。`BuildCommandEntries` 在 owner/菜单/法术书/刷新模式/选中列表匹配时读 ET，否则回退 `_nativeCard.Refresh`；图标/文本/绑定仍由客户端解析。
 
 ### 动手前先确认两件事
 - `Packages/War3Unit/Scripts/Model/Share/Unit/` 下的 `War3Unit*Component` 目录在 Share，命名空间却是 `ET.Client`，而服务端在写它们。拆 Fiber 前先把命名空间搬到 Share，否则要返工。
 - `SceneSimPresentation.Frame`（`Lifecycle.cs`）仍遍历 `OpenWC3.World.Units` 建表现层单位——要 `UnitType` 才能加载模型。这是表现层唯一还没脱离 Sim 的入口。
 
 ### 下一步（一次只搬一块）
-1. 命令卡：单位/建筑的按钮槽。
-2. 事件域：击杀、升级、建造完成这类一次性事件，和快照分开走。
-3. 输入域：把直接调 Sim 的下令（`C2M_War3Command`）改成上行消息。
-4. AOI / 增量同步：全量快照改成按视野裁剪。
-5. 把 `SimWorld` / `JassGameNatives` 挪进 Server Fiber。
+1. 事件域：击杀、升级、建造完成这类一次性事件，和快照分开走。
+2. 输入域：把直接调 Sim 的下令（`C2M_War3Command`）改成上行消息。
+3. AOI / 增量同步：全量快照改成按视野裁剪。
+4. 把 `SimWorld` / `JassGameNatives` 挪进 Server Fiber。
 
 ### 验证手法
 - 编译：`dotnet build Launcher/Launcher.csproj`；收尾时用 `--no-incremental` 全量过一遍。
