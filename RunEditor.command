@@ -11,5 +11,5 @@ if [ ! -x "$GODOT" ]; then
   exit 1
 fi
 
-dotnet build WorldEdit.csproj -v q --nologo
+dotnet build Editor.csproj -v q --nologo
 exec "$GODOT" --path . "$@"

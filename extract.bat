@@ -77,7 +77,7 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [6/8] importing into Editor, this takes 20 to 40 minutes
-dotnet build "%EDITOR%\WorldEdit.csproj" -v:minimal --nologo
+dotnet build "%EDITOR%\Editor.csproj" -v:minimal --nologo
 if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%EDITOR%" --import
 if errorlevel 1 (
@@ -89,17 +89,22 @@ if errorlevel 1 (
 echo.
 echo [7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing
 if not exist "%ROOT%Launcher\Generated" mkdir "%ROOT%Launcher\Generated"
-if not exist "%OUT%\Tables" mkdir "%OUT%\Tables"
+if not exist "%EDITOR%\Generated" mkdir "%EDITOR%\Generated"
+if not exist "%EDITOR%\assets\tables" mkdir "%EDITOR%\assets\tables"
 if not exist "%EXCEL_DIR%" mkdir "%EXCEL_DIR%"
-"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-bin=%WORK%|%OUT%\Tables"
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-bin=%WORK%|%EDITOR%\assets\tables"
 if errorlevel 1 goto :fail
-"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-excel=%OUT%\Tables|%EXCEL_DIR%"
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--table-excel=%EDITOR%\assets\tables|%EXCEL_DIR%"
 if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--source-dir=%WORK%" "--fdf-codegen=%ROOT%Launcher\Generated"
 if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--lighting-codegen=%WORK%|%ROOT%Launcher\Generated"
 if errorlevel 1 goto :fail
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--lighting-codegen=%WORK%|%ROOT%Editor\Generated"
+if errorlevel 1 goto :fail
 "%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--pathing-codegen=%WORK%|%ROOT%Launcher\Generated"
+if errorlevel 1 goto :fail
+"%GODOT%" --headless --quiet --path "%PROJECT%" -- "--game-dir=%WAR3_DIR%" "--pathing-codegen=%WORK%|%ROOT%Editor\Generated"
 if errorlevel 1 goto :fail
 
 echo.

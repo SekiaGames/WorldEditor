@@ -80,22 +80,27 @@ printf '\n[5/8] copy audio\n'
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--media-copy=$WORK|$OUT"
 
 printf '\n[6/8] importing into Editor, this takes 20 to 40 minutes\n'
-dotnet build "$EDITOR/WorldEdit.csproj" -v:minimal --nologo
+dotnet build "$EDITOR/Editor.csproj" -v:minimal --nologo
 if ! "$GODOT" --headless --quiet --path "$EDITOR" --import; then
 	printf '      first pass failed - retrying once\n'
 	"$GODOT" --headless --quiet --path "$EDITOR" --import
 fi
 
 printf '\n[7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing\n'
-mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables" "$EXCEL_DIR"
-"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-bin=$WORK|$OUT/Tables"
-"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-excel=$OUT/Tables|$EXCEL_DIR"
+mkdir -p "$ROOT/Launcher/Generated" "$ROOT/Editor/Generated" "$ROOT/Editor/assets/tables" "$EXCEL_DIR"
+"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-bin=$WORK|$ROOT/Editor/assets/tables"
+"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--table-excel=$ROOT/Editor/assets/tables|$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--source-dir=$WORK" "--fdf-codegen=$ROOT/Launcher/Generated"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--lighting-codegen=$WORK|$ROOT/Launcher/Generated"
+"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--lighting-codegen=$WORK|$ROOT/Editor/Generated"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Launcher/Generated"
+"$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Editor/Generated"
 
 printf '\n[8/8] pack %s\n' "$PACK"
 mkdir -p "$EDITOR/.godot"
+if [ -x /usr/local/share/dotnet/dotnet ]; then
+	unset DOTNET_ROOT
+fi
 rm -rf "$EDITOR/.godot/exported"
 rm -f "$PACK"
 "$GODOT" --headless --quiet --path "$EDITOR" --export-pack "extract" "$PACK"

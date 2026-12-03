@@ -2,8 +2,8 @@
 setlocal EnableExtensions
 
 set "ROOT=%~dp0"
-if not exist "%ROOT%Editor\WorldEdit.csproj" (
-  echo [ERROR] Project not found: %ROOT%Editor\WorldEdit.csproj
+if not exist "%ROOT%Editor\Editor.csproj" (
+  echo [ERROR] Project not found: %ROOT%Editor\Editor.csproj
   goto :fail
 )
 cd /d "%ROOT%Editor"
@@ -20,7 +20,7 @@ if errorlevel 1 (
   goto :fail
 )
 
-dotnet build WorldEdit.csproj -v q --nologo
+dotnet build Editor.csproj -v q --nologo
 if errorlevel 1 goto :fail
 
 if not exist ".godot\imported\*" (
