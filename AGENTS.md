@@ -14,7 +14,6 @@
 - 客户端侧-用于作为权威参考：/test/Open-Warcraft3
     主要目的是通过挖掘客户端源码，更好的在Extract工程转换Godot资源，更好的在Wiki工程用Godot版资源还原效果。
     如果效果不对，就需要深挖本工程的数据加载，Extract工程从数据层面和本工程对齐。
-- HiveWE版本地图编辑器-参考地图编辑：/test/HiveWE
 - ET框架，使用Unity做的ECS网络游戏框架实现：/test/ET
 - SekiaWorld，基于ET框架的Godot实现：/test/SekiaWorld
 - test目录：用于存放参考项目或临时资源
@@ -114,3 +113,52 @@
 - 坏帧-启动游戏和加载完进游戏可能有坏帧
 
 - 从单例的角度 单例更容易替代。或者UI这种非ECS驱动的模块。
+    - 寻路
+    - 一直做纯客户端侧逻辑，等全部打通再分离C/S
+
+- 删除ET中的旧Config体系。
+
+- 通过Server侧读Sim的计算结果-转发给Client的方式模拟
+    不改变计算方式
+
+## Launcher的 ET/ECS/状态同步 过渡方案
+
+- 终态：Sim 只在 Server 侧运行（唯一权威计算），Client 只做输入上行与表现。输入走 C2M，状态走 M2C 快照；单机、好友联机、云服三种模式共用同一套协议，只是 Fiber 部署方式不同。
+- 过渡期不搬 Sim：Sim 仍留在客户端进程里单机跑，Server 侧只"读"它的计算结果写成 ET 组件，再由状态同步发给 Client。不改变任何计算方式，也不提前把 SimWorld 挪进 Server Fiber。
+- 按数据域一块一块搬，一次只搬一块（生命/魔法 → 生产队列 → 技能冷却 → Buff → 命令卡 → 玩家资源 …），每块固定三步：
+    1. Server 采集：读 Sim 状态写入 ET 组件（Packages/War3Unit 下的 War3Unit*Component），Server/Client 各持一份镜像 Unit。
+    2. 快照转发：Server 每 50ms 把被跟踪单位的组件打包成 M2C_War3UnitSnapshot，Client 侧 Handler 写回同名组件。
+    3. 表现改读：GameCore 优先读 ET 组件，读不到才回退 Sim，两边都没有才算空。
+- 一块数据域"搬完"的判定：该域的读取点全部只读 ET，GameCore 里不再出现对应的 OpenWC3.* 取值。
+- 读写分工：`unit.Hp/Alive/Level/Carry/IsUnderConstruction` 是 ET 镜像值，只给表现用；任何**判定**（能否下令、能否采集、是否跟随、是否上英雄栏）一律用 `unit.SimHp/SimAlive/SimLevel/SimCarry/SimConstructing` 读 Sim 真值，不要拿 50ms 前的镜像做决定。
+- 全部搬完后，把 SimWorld / JassGameNatives 真正挪进 Server Fiber、输入改成 C2M 消息，表现层不用再改第二遍——这就是过渡方案的意义。
+- 分工边界：快照只带表现需要的数值（rawcode/等级/剩余时间/进度/是否显示进度条），图标、文本、贴图仍由 Client 用本地表（War3ObjectData）解析；Godot 层不写逻辑；UI、寻路这类非 ECS 驱动的模块可以先按单例留着。
+
+## 工作交接
+
+### 现状
+Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）。
+
+### 同步链路（照这个顺序读代码）
+1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerMovementWorld.cs` 的 `Step`，由 `War3ServerMovementTick` 的 `TimerInvokeType.War3ServerMovement` 每 50ms 驱动。
+2. 转发：`Launcher/Packages/War3Unit/Scripts/Hotfix/Server/Unit/War3UnitStateSyncComponentSystem.cs`。`Track/Untrack` 维护 `SpawnedIds`/`PendingDespawnIds`，`Update` 固定顺序 despawn → spawn → 快照。
+3. 客户端写回：`Launcher/Packages/War3Unit/Scripts/HotfixView/Client/Unit/M2C_War3Unit*Handler.cs`。
+4. 生命周期：`UnitAuthorityBridge.EnsureEtUnit / RemoveEtUnit` 只建、只删**服务端** Unit；客户端镜像只由 Spawn/Despawn 消息建删，两边不要互相代劳。
+5. 门面：`Launcher/GameCore/L4_Composition/Game/Presentation/Unit.cs`。`EtVitals`/`EtBuffs` 是 `EntityRef`，单位销毁后自动失效，不用手动清。
+6. 玩家状态：`War3ServerPlayerWorld.Step` 采样 → `Hotfix/Server/Player/War3PlayerStateSyncComponentSystem.Update` 发 `M2C_War3PlayerSnapshot` → `HotfixView/Client/Player/M2C_War3PlayerSnapshotHandler.cs`。表现层 `GoldOf/LumberOf/FoodUsedOf/FoodCapOf/PlayerName` 与同盟对话框读 ET，`AreAllied/PlayerAlliance` 与资源转移量仍读 Sim 真值。
+
+### 动手前先确认两件事
+- `Packages/War3Unit/Scripts/Model/Share/Unit/` 下的 `War3Unit*Component` 目录在 Share，命名空间却是 `ET.Client`，而服务端在写它们。拆 Fiber 前先把命名空间搬到 Share，否则要返工。
+- `SceneSimPresentation.Frame`（`Lifecycle.cs`）仍遍历 `OpenWC3.World.Units` 建表现层单位——要 `UnitType` 才能加载模型。这是表现层唯一还没脱离 Sim 的入口。
+
+### 下一步（一次只搬一块）
+1. 命令卡：单位/建筑的按钮槽。
+2. 事件域：击杀、升级、建造完成这类一次性事件，和快照分开走。
+3. 输入域：把直接调 Sim 的下令（`C2M_War3Command`）改成上行消息。
+4. AOI / 增量同步：全量快照改成按视野裁剪。
+5. 把 `SimWorld` / `JassGameNatives` 挪进 Server Fiber。
+
+### 验证手法
+- 编译：`dotnet build Launcher/Launcher.csproj`；收尾时用 `--no-incremental` 全量过一遍。
+- 运行：`RunLauncher.command`，或 `Godot --path Launcher -- --play=<gmap> --run-seconds=N --shot=/tmp/x.png@秒数`。用户参数必须放在 `--` 之后。
+- 搬一块数据域时挂一个临时环境变量开关的探针，日志打「镜像值 vs Sim 值」的 mismatch 计数，再加一次人为扰动（改血量、挂 Buff、删单位）确认镜像真的跟着变，验完删掉探针。只看「0 条 mismatch」不够——镜像可能压根没建，全靠回退 Sim 也能打平。
