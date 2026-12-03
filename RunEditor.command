@@ -14,7 +14,7 @@ fi
 dotnet build Editor.csproj -v q --nologo
 
 if [ -x /usr/local/share/dotnet/dotnet ]; then
-  export DOTNET_ROOT=/usr/local/share/dotnet
+  unset DOTNET_ROOT
 fi
 
 exec "$GODOT" --path . "$@"
