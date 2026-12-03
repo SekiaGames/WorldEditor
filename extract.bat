@@ -10,9 +10,10 @@ if not defined GODOT set "GODOT=%ROOT%test\Godot_v4.7.2-stable_mono_win64\Godot_
 rem ==========================================================================
 
 set "PROJECT=%ROOT%Extract"
-set "OUT=%PROJECT%\extract"
+set "EDITOR=%ROOT%Editor"
+set "OUT=%EDITOR%\extract"
 set "WORK=%ROOT%test\war3-unpack"
-set "PACK=%ROOT%extract.pck"
+set "PACK=%EDITOR%\.godot\extract.pck"
 if not defined EXCEL_DIR set "EXCEL_DIR=%ROOT%test\Excel"
 set "UNPACK_MARKER=.unpacked"
 
@@ -75,11 +76,13 @@ echo [5/8] copy audio
 if errorlevel 1 goto :fail
 
 echo.
-echo [6/8] importing into godot, this takes 20 to 40 minutes
-"%GODOT%" --headless --quiet --path "%PROJECT%" --import
+echo [6/8] importing into Editor, this takes 20 to 40 minutes
+dotnet build "%EDITOR%\WorldEdit.csproj" -v:minimal --nologo
+if errorlevel 1 goto :fail
+"%GODOT%" --headless --quiet --path "%EDITOR%" --import
 if errorlevel 1 (
   echo       first pass failed - retrying once
-  "%GODOT%" --headless --quiet --path "%PROJECT%" --import
+  "%GODOT%" --headless --quiet --path "%EDITOR%" --import
   if errorlevel 1 goto :fail
 )
 
@@ -101,8 +104,10 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [8/8] pack %PACK%
+if not exist "%EDITOR%\.godot" mkdir "%EDITOR%\.godot"
+if exist "%EDITOR%\.godot\exported" rmdir /s /q "%EDITOR%\.godot\exported"
 if exist "%PACK%" del /q "%PACK%"
-"%GODOT%" --headless --quiet --path "%PROJECT%" --export-pack "extract.pck" "%PACK%"
+"%GODOT%" --headless --quiet --path "%EDITOR%" --export-pack "extract" "%PACK%"
 if errorlevel 1 goto :fail
 
 echo.

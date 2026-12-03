@@ -23,14 +23,14 @@
 
 - 制作一款基于Godot的War3编辑器Editor和启动器Launcher
 - 每个项目都有独立的Git管理
-- Extract工程：将暴雪资源解压为Godot资源，封装为extract.pck
+- Extract工程：将暴雪资源解压为Godot资源，直接写入Editor/extract目录
     1. 尽可能的将资源拆的细碎，便于灵活组装。
     2. 导出内容：shader、glb模型、.tscn、贴图、材质、动画、动画库、状态机、粒子特效
     3. 暂时代管生成.gmap地图文件的任务，文件中也需要将暴雪资源转换为Godot资源。
     4. 仅保留对战资源：不导出主菜单/战役 Glue、加载屏战役背景、战役专用单位与过场装饰物、战役对话、WorldEditUI、非对战音乐、菜单/BNet 音效与未使用字体。
-- Editor工程：是地图编辑器，依赖于extract.pck
+- Editor工程：是地图编辑器，依赖于Editor/extract目录
     可以打开.gmap文件进行编辑、保存
-    保存.gmap时将extract.pck全部条目原样嵌入，生成可直接交给Launcher运行的完整包。
+    保存.gmap时将Editor/extract的导出产物（含.godot导入/导出缓存）嵌入，生成可直接交给Launcher运行的完整包。
     单位/可破坏物/技能/效果编辑界面能提供文本形式资源预览的功能。
 - Launcher工程：是Godot启动器，是客户端侧的”Godot+对战“删减版。
     1. 加载.gmap地图文件运行游戏。
@@ -59,7 +59,7 @@
         Godot原生UI
 
 ## 执行脚本
-    extract.command 用于打包extract.pck
+    extract.command 用于生成Editor/extract资源与Editor/.godot/extract.pck打包缓存
     RunEditor.command 运行Editor
     RunLauncher.command 运行Launcher
 

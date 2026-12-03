@@ -9,9 +9,10 @@ GODOT="${GODOT:-/Volumes/Data/Users/sekia/Applications/Godot_mono.app/Contents/M
 # ==========================================================================
 
 PROJECT="$ROOT/Extract"
-OUT="$PROJECT/extract"
+EDITOR="$ROOT/Editor"
+OUT="$EDITOR/extract"
 WORK="$ROOT/test/war3-unpack"
-PACK="$ROOT/extract.pck"
+PACK="$EDITOR/.godot/extract.pck"
 EXCEL_DIR="${EXCEL_DIR:-$ROOT/test/Excel}"
 UNPACK_MARKER=".unpacked"
 
@@ -78,10 +79,11 @@ printf '\n[4/8] mdx to glb\n'
 printf '\n[5/8] copy audio\n'
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--media-copy=$WORK|$OUT"
 
-printf '\n[6/8] importing into godot, this takes 20 to 40 minutes\n'
-if ! "$GODOT" --headless --quiet --path "$PROJECT" --import; then
+printf '\n[6/8] importing into Editor, this takes 20 to 40 minutes\n'
+dotnet build "$EDITOR/WorldEdit.csproj" -v:minimal --nologo
+if ! "$GODOT" --headless --quiet --path "$EDITOR" --import; then
 	printf '      first pass failed - retrying once\n'
-	"$GODOT" --headless --quiet --path "$PROJECT" --import
+	"$GODOT" --headless --quiet --path "$EDITOR" --import
 fi
 
 printf '\n[7/8] config & binary tables: tables, excel preview, fdf, lighting, pathing\n'
@@ -93,10 +95,12 @@ mkdir -p "$ROOT/Launcher/Generated" "$OUT/Tables" "$EXCEL_DIR"
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Launcher/Generated"
 
 printf '\n[8/8] pack %s\n' "$PACK"
+mkdir -p "$EDITOR/.godot"
+rm -rf "$EDITOR/.godot/exported"
 rm -f "$PACK"
-"$GODOT" --headless --quiet --path "$PROJECT" --export-pack "extract.pck" "$PACK"
+"$GODOT" --headless --quiet --path "$EDITOR" --export-pack "extract" "$PACK"
 
 printf '\n[OK] resources %s\n' "$OUT"
 printf '     pack      %s\n' "$PACK"
 printf '     excel     %s\n' "$EXCEL_DIR"
-printf '     copy the pack next to Editor\n\n'
+printf '     Editor 保存 gmap 时嵌入这份缓存\n\n'
