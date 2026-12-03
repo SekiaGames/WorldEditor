@@ -99,7 +99,7 @@ mkdir -p "$ROOT/Launcher/Generated" "$ROOT/Editor/Generated" "$ROOT/Editor/asset
 printf '\n[8/8] pack %s\n' "$PACK"
 mkdir -p "$EDITOR/.godot"
 if [ -x /usr/local/share/dotnet/dotnet ]; then
-	unset DOTNET_ROOT
+	export DOTNET_ROOT=/usr/local/share/dotnet
 fi
 rm -rf "$EDITOR/.godot/exported"
 rm -f "$PACK"

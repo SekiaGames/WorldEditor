@@ -12,4 +12,9 @@ if [ ! -x "$GODOT" ]; then
 fi
 
 dotnet build Editor.csproj -v q --nologo
+
+if [ -x /usr/local/share/dotnet/dotnet ]; then
+  export DOTNET_ROOT=/usr/local/share/dotnet
+fi
+
 exec "$GODOT" --path . "$@"
