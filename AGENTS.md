@@ -94,7 +94,11 @@
     UIGlobalComponent 管理UI
     UIEvent UI事件
 
+    加载界面-游戏界面的UI-所有UI界面先下沉到模块
     Fdf相关机制迁移到View层
 
 - Extract不再出extract.pck，直接将资源导入到Editor目录。
     删除Extract的调试代码
+
+- 逻辑怎么迁移到gmap
+    无代码方式，节点化
