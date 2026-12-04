@@ -163,7 +163,7 @@ Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读
 19. 物品状态：`WorldHostBridge.Jass` 暴露给服务端；`War3ServerItemWorld.Step` 每 50ms 枚举 `Jass.ItemEntities`（id/TypeCode/地图坐标/owner/slot/charges/life/cooldown/visible），发 `M2C_War3Items`（11515）→ `M2C_War3ItemsHandler` → 客户端 `War3ItemWorldComponent.Items`。表现层 `Item` 增加 DTO（`State`）模式，位置/持有者/槽位/充能/生命/冷却优先读 ET；`SyncItemViews` 改读客户端组件管理地面节点与消失清理，`Ref` 只作执行句柄。`UnitInventory` 的槽位/容量/数量/空闲格/IndexOf 也优先读 ET；容量用独立 `ItemCapacity`（Jass 实际容量），与选择排序的 `InventoryCapacity`（World 查询，Launcher 恒 0）分开。物品增删/拖拽动作仍走 Sim。
 20. 物品加成数值：快照带 `DamageBonus/Armor`（来自 Sim `sim.DamageBonus/sim.Armor`），`Ui.DescribeUnit` 的攻击/护甲显示读 ET。`UnitInfoPanelFrame` 仍接收 Sim 单位做详细攻击/护甲分解，待后续切换。
 21. 可展示技能列表：快照带 `War3AbilityStateInfo`（Rawcode/Name/Level/Learnable/Passive），过滤口径与 `Ui.AbilityText` 一致；客户端 `War3UnitAbilityListComponent` 由 Handler 写入，`Ui.AbilityText` 读 ET（未收到快照时回退 Sim）。
-22. 技能美术：快照带 `War3UnitVisualEffectInfo`（Kind/Key/ModelPath/Attachment/Art/AttachmentIndex/Age），写入器采集 Buff 视觉与技能常驻美术；客户端 `War3UnitVisualEffectComponent` 由 Handler 写入，表现层用 `string.Intern` 稳定 key 绘制，未收到快照时回退 Sim 技能遍历。
+22. 技能美术：快照带 `War3UnitVisualEffectInfo`（Kind/Key/ModelPath/Attachment/Art/AttachmentIndex/Age），写入器采集 Buff 视觉与技能常驻美术；客户端 `War3UnitVisualEffectComponent` 由 Handler 写入，表现层用 `string.Intern` 稳定 key 绘制；`CollectBuffVisuals/CollectPersistentArts` 只读 ET，不再遍历 Sim 技能。
 23. 空闲/幻象：快照带 `IdleOrder`（当前订单为空或 Stop），`IdlePeonFrame` 读 ET；`IllusionPresentation.AllianceQuery` 由场景注入 `AreAllied`，不再读 Sim World 的 `PlayerAllianceQuery`。
 
 ### 动手前先确认
