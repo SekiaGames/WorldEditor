@@ -137,7 +137,7 @@
 ## 工作交接
 
 ### 现状
-Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）。
+Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）。输入域已完成基础世界下令（移动/攻击移动/巡逻/攻击目标/停止/据守）上行；技能、生产、物品、建造、UI 指令仍直接调 Sim。
 
 ### 同步链路（照这个顺序读代码）
 1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerMovementWorld.cs` 的 `Step`，由 `War3ServerMovementTick` 的 `TimerInvokeType.War3ServerMovement` 每 50ms 驱动。
@@ -148,13 +148,14 @@ Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50
 6. 玩家状态：`War3ServerPlayerWorld.Step` 采样 → `Hotfix/Server/Player/War3PlayerStateSyncComponentSystem.Update` 发 `M2C_War3PlayerSnapshot` → `HotfixView/Client/Player/M2C_War3PlayerSnapshotHandler.cs`。表现层 `GoldOf/LumberOf/FoodUsedOf/FoodCapOf/PlayerName` 与同盟对话框读 ET，`AreAllied/PlayerAlliance` 与资源转移量仍读 Sim 真值。
 7. 命令卡：`War3ServerCommandCardWorld.Step` 用独立 `NativeCommandCardView` 产出 12 槽 → `Hotfix/Server/CommandCard/War3CommandCardSyncComponentSystem.Update` 发 `M2C_War3CommandCard` → `HotfixView/Client/CommandCard/M2C_War3CommandCardHandler.cs`。`BuildCommandEntries` 在 owner/菜单/法术书/刷新模式/选中列表匹配时读 ET，否则回退 `_nativeCard.Refresh`；图标/文本/绑定仍由客户端解析。
 8. 事件域：`War3ServerEventWorld.Attach` 订阅客户端 Sim `UnitDies/HeroLevel/UnitConstructFinish/UnitTrainFinish`，50ms tick 批量发 `M2C_War3GameEvents` → `HotfixView/Client/Event/M2C_War3GameEventsHandler.cs` → `War3ClientEventHost.Sink`。表现层死亡/完工/训练完成由 ET 事件驱动；逐帧死亡检测与 EventBus 直订已移除。研究完成、建筑升级仍走 `IProductionOutcome`。
+9. 输入域：`Commands.cs` 的 `IssueMove/Patrol/AttackMove/Attack/Stop/Hold` 只发 `C2M_War3Command`；`C2M_War3CommandHandler` → `War3CommandInput.Applier` → `ApplyRemoteCommand` 按 Kind 调 `Apply*` 执行 client Sim。ET 未就绪时发送失败回退本地 `Apply*`。技能/生产/物品/建造仍在 `War3CommandInteractionComponent` 直接调 Sim。
 
 ### 动手前先确认两件事
 - `Packages/War3Unit/Scripts/Model/Share/Unit/` 下的 `War3Unit*Component` 目录在 Share，命名空间却是 `ET.Client`，而服务端在写它们。拆 Fiber 前先把命名空间搬到 Share，否则要返工。
 - `SceneSimPresentation.Frame`（`Lifecycle.cs`）仍遍历 `OpenWC3.World.Units` 建表现层单位——要 `UnitType` 才能加载模型。这是表现层唯一还没脱离 Sim 的入口。
 
 ### 下一步（一次只搬一块）
-1. 输入域：把直接调 Sim 的下令（`C2M_War3Command`）改成上行消息。
+1. 输入域剩余：技能、生产、物品、建造、UI 指令从 `War3CommandInteractionComponent` 改成 `C2M_War3Command` 上行。
 2. AOI / 增量同步：全量快照改成按视野裁剪。
 3. 把 `SimWorld` / `JassGameNatives` 挪进 Server Fiber。
 
