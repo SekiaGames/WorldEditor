@@ -139,7 +139,7 @@
 ## 工作交接
 
 ### 现状
-Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行 client Sim。
+Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行。Sim 推进已由 Server Fiber 的 50ms tick 驱动（`War3ServerSimWorld`），客户端不再直接步进；`WorldHostBridge` 的创建/释放与表现层对 client Sim 的读取仍在客户端，是下一块。
 
 ### 同步链路（照这个顺序读代码）
 1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerMovementWorld.cs` 的 `Step`，由 `War3ServerMovementTick` 的 `TimerInvokeType.War3ServerMovement` 每 50ms 驱动。
@@ -155,14 +155,17 @@ Sim 仍是唯一计算方，单机跑在客户端进程里；Server Fiber 每 50
 11. 目标指令：`C2M_War3TargetCommand`（11511）承载 Ability/Build/UseItem/Rally/EntangleGoldMine 的 `SourceUnitId/TargetUnitId/TargetCreatureId/TargetPoint/Payload/Slot`；`C2M_War3TargetCommandHandler` → `TargetApplier` → `ApplyRemoteTargetCommand` 调 `CastSimNow/IssuePlayerCastDestructable/BeginConstruction/UseInventorySlot*/SetRallyPoint/EntangleGoldMine`。目标拾取与校验仍在客户端完成，服务端只执行；ET 未就绪回退本地。
 12. 右键世界交互：`C2M_War3WorldOrder`（11512）只带屏幕点与 Shift；`War3CommandInput.WorldOrderApplier` → `ExecuteOrderAt` 执行原 `OrderAt` 全流程（集结点/交付/继续建造/修理/采金/装卸/攻击/跟随/伐木/吃树/拾取/地面移动）。拾取与分支判断仍用客户端 `_picking` 和 Sim，服务端只是执行入口。
 13. 物品拖拽：`C2M_War3ItemCommand`（11513）承载 GiveItem/DropItem/SellItem 的 `SourceUnitId/TargetUnitId/Slot/TargetPoint`；`ItemApplier` → `ApplyRemoteItemCommand` 调 `ApplyGiveItem/ApplyDropItem/ApplySellItem`，失败提示由服务端回调补。
+14. Sim 推进：`War3ServerSimWorld.Attach(WorldHostBridge, Func<bool>)`；服务端 `War3ServerMovementTick` 先 `War3ServerSimWorld.Step()` 再走 movement/player/card/event。客户端 `_PhysicsProcess` 不再 `_simHost.Step`，只在加载阶段手动步进一次。
 
 ### 动手前先确认
 - `Sim/ClientSrc` 自 ET 状态同步以来只改过 `Src/Core/NativeOrderTargetVisibility.cs`：把 `CanSee(Unit observer,...)` 提取成玩家级 `CanSee(World,int,Unit)`，原 Unit 重载转调，首行已标「同名同路径修改」。其余 Sim 改动只是 `Alive/IsUnderConstruction` 改为 `SimAlive/SimConstructing` 的判定口径。
-- `Packages/War3Unit/Scripts/Model/Share/Unit/` 下的 `War3Unit*Component` 目录在 Share，命名空间却是 `ET.Client`，而服务端在写它们。拆 Fiber 前先把命名空间搬到 Share，否则要返工。
+- 服务端写入的数据组件（`War3Unit*`/`War3Player*`/`War3CommandCard*`）已在 `Model/Share` 且命名空间为 `ET`；`War3UnitWorldComponent`、`War3ClientUnitSpawnHost`、`War3ClientEventHost` 仍在 `ET.Client`（ModelView）。
 - `SceneSimPresentation.Frame`（`Lifecycle.cs`）仍遍历 `OpenWC3.World.Units` 建表现层单位——要 `UnitType` 才能加载模型。这是表现层唯一还没脱离 Sim 的入口。
 
 ### 下一步（一次只搬一块）
-1. 把 `SimWorld` / `JassGameNatives` 挪进 Server Fiber（输入域已全部上行，可开始拆 Sim）。
+1. 把 `WorldHostBridge`（SimWorld + JassGameNatives）的创建/释放搬到 Server 侧，客户端只持引用供表现读取。
+2. 表现层去 client Sim：`SceneSimPresentation.Frame` 改为按 ET Spawn 建单位、`SimOf/_simUnitByPresentation` 与 Fog/Items/Abilities 读取改走 ET。
+3. 删除 movement-only 镜像世界与 authority 特判，`C2M_War3UnitMove` 合并进 `C2M_War3Command`。
 
 ### 验证手法
 - 编译：`dotnet build Launcher/Launcher.csproj`；收尾时用 `--no-incremental` 全量过一遍。
