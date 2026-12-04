@@ -139,7 +139,7 @@
 ## 工作交接
 
 ### 现状
-Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行。Sim 推进与 `WorldHostBridge` 的创建/释放已收口到 `War3ServerSimWorld`（Server tick 驱动，场景只持 Host 引用）；表现层对 client Sim 的读取仍在客户端，是下一块。
+Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行。Sim 推进与 `WorldHostBridge` 的创建/释放已收口到 `War3ServerSimWorld`（Server tick 驱动，场景只持 Host 引用）。表现层单位已改为按 ET Spawn 创建（`HandleEtUnitSpawned`），`SceneSimPresentation.Frame` 只做 `EnsureEtUnit`/逐帧同步/删除；AOI despawn 只删客户端 ET 镜像、不销毁表现，靠迷雾冻结/隐藏保留记忆；中立被动建筑按「已探索地标」保持可见。剩余：`SimOf/_simUnitByPresentation`、Fog/Items/Abilities 的读取仍用 client Sim。
 
 ### 同步链路（照这个顺序读代码）
 1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerMovementWorld.cs` 的 `Step`，由 `War3ServerMovementTick` 的 `TimerInvokeType.War3ServerMovement` 每 50ms 驱动。
@@ -151,7 +151,7 @@ Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读
 7. 命令卡：`War3ServerCommandCardWorld.Step` 用独立 `NativeCommandCardView` 产出 12 槽 → `Hotfix/Server/CommandCard/War3CommandCardSyncComponentSystem.Update` 发 `M2C_War3CommandCard` → `HotfixView/Client/CommandCard/M2C_War3CommandCardHandler.cs`。`BuildCommandEntries` 在 owner/菜单/法术书/刷新模式/选中列表匹配时读 ET，否则回退 `_nativeCard.Refresh`；图标/文本/绑定仍由客户端解析。
 8. 事件域：`War3ServerEventWorld.Attach` 订阅客户端 Sim `UnitDies/HeroLevel/UnitConstructFinish/UnitTrainFinish`，50ms tick 批量发 `M2C_War3GameEvents` → `HotfixView/Client/Event/M2C_War3GameEventsHandler.cs` → `War3ClientEventHost.Sink`。表现层死亡/完工/训练完成由 ET 事件驱动；逐帧死亡检测与 EventBus 直订已移除。研究完成、建筑升级仍走 `IProductionOutcome`。
 9. 输入域：基础下令 `IssueMove/Patrol/AttackMove/Attack/Stop/Hold` 发 `C2M_War3Command`（11509）→ `War3CommandInput.Applier` → `ApplyRemoteCommand` 按 Kind 调 `Apply*` 执行 client Sim。命令卡 `ActivateWorld` 的 `HandledKind` 指令（技能/生产/物品/建造/菜单/选中）统一发 `C2M_War3GameCommand`（11510，带 `SelectedUnitId`）→ `GameApplier` → `ExecuteGameCommand` 回调 `ActivateCommand`。目标阶段、右键世界交互与物品拖拽分别走 `C2M_War3TargetCommand`/`C2M_War3WorldOrder`/`C2M_War3ItemCommand`（见 11/12/13）。ET 未就绪发送失败回退本地。
-10. 视野裁剪：不用 ET AOI 包（其 `IsCanSee` 恒 true，是 MMO 格子模型，不是 War3 迷雾）。Server 50ms tick 用 Sim `NativeOrderTargetVisibility.CanSee(world, ViewPlayer, unit)` + `FogOfWar.IsVisibleForTargeting` + `unit.Hidden` 标记 `VisibleIds`；同步只 spawn/快照可见单位，离开视野只 despawn 保留 `UnitIds`，重新进入再 spawn。客户端 `M2C_War3UnitSpawnHandler` 通知 `War3ClientUnitSpawnHost.Sink`，场景重绑 `Unit.EtVitals/EtBuffs`。
+10. 视野裁剪：不用 ET AOI 包（其 `IsCanSee` 恒 true，是 MMO 格子模型，不是 War3 迷雾）。Server 50ms tick 用 Sim `NativeOrderTargetVisibility.CanSee(world, ViewPlayer, unit)` + `FogOfWar.IsVisibleForTargeting` + `unit.Hidden` 标记 `VisibleIds`，中立被动建筑额外按 `FogOfWar.IsExplored` 当地标；同步只 spawn/快照可见单位，离开视野只 despawn 保留 `UnitIds`，重新进入再 spawn。客户端 `M2C_War3UnitSpawnHandler` → `War3ClientUnitSpawnHost.Sink` → `HandleEtUnitSpawned` 建表现并重绑 `EtVitals/EtBuffs`；ET despawn 只删客户端镜像，表现保留给迷雾冻结/隐藏。
 11. 目标指令：`C2M_War3TargetCommand`（11511）承载 Ability/Build/UseItem/Rally/EntangleGoldMine 的 `SourceUnitId/TargetUnitId/TargetCreatureId/TargetPoint/Payload/Slot`；`C2M_War3TargetCommandHandler` → `TargetApplier` → `ApplyRemoteTargetCommand` 调 `CastSimNow/IssuePlayerCastDestructable/BeginConstruction/UseInventorySlot*/SetRallyPoint/EntangleGoldMine`。目标拾取与校验仍在客户端完成，服务端只执行；ET 未就绪回退本地。
 12. 右键世界交互：`C2M_War3WorldOrder`（11512）只带屏幕点与 Shift；`War3CommandInput.WorldOrderApplier` → `ExecuteOrderAt` 执行原 `OrderAt` 全流程（集结点/交付/继续建造/修理/采金/装卸/攻击/跟随/伐木/吃树/拾取/地面移动）。拾取与分支判断仍用客户端 `_picking` 和 Sim，服务端只是执行入口。
 13. 物品拖拽：`C2M_War3ItemCommand`（11513）承载 GiveItem/DropItem/SellItem 的 `SourceUnitId/TargetUnitId/Slot/TargetPoint`；`ItemApplier` → `ApplyRemoteItemCommand` 调 `ApplyGiveItem/ApplyDropItem/ApplySellItem`，失败提示由服务端回调补。
@@ -160,12 +160,10 @@ Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读
 ### 动手前先确认
 - `Sim/ClientSrc` 自 ET 状态同步以来只改过 `Src/Core/NativeOrderTargetVisibility.cs`：把 `CanSee(Unit observer,...)` 提取成玩家级 `CanSee(World,int,Unit)`，原 Unit 重载转调，首行已标「同名同路径修改」。其余 Sim 改动只是 `Alive/IsUnderConstruction` 改为 `SimAlive/SimConstructing` 的判定口径。
 - 服务端写入的数据组件（`War3Unit*`/`War3Player*`/`War3CommandCard*`）已在 `Model/Share` 且命名空间为 `ET`；`War3UnitWorldComponent`、`War3ClientUnitSpawnHost`、`War3ClientEventHost` 仍在 `ET.Client`（ModelView）。
-- `SceneSimPresentation.Frame`（`Lifecycle.cs`）仍遍历 `OpenWC3.World.Units` 建表现层单位——要 `UnitType` 才能加载模型。这是表现层唯一还没脱离 Sim 的入口。
+- `SceneSimPresentation.Frame`（`Lifecycle.cs`）已不再建单位：只遍历 `OpenWC3.World.Units` 做 `EnsureEtUnit`、同步已有表现、删除消失单位。单位创建在 `HandleEtUnitSpawned`。剩余 client Sim 读取点：`SimOf/_simUnitByPresentation`、Fog/Items/Abilities/相机。
 
 ### 下一步（一次只搬一块）
-1. 表现层去 client Sim：`SceneSimPresentation.Frame` 改为按 ET Spawn 建单位、`SimOf/_simUnitByPresentation` 与 Fog/Items/Abilities 读取改走 ET。两阶段：
-   - 先做到「ET Spawn 建单位，Sim 只做逐帧同步」；此阶段 ET 已按视野裁剪，离视野建筑不能被直接销毁，要用灰雾记忆冻结/保留，重新进入再恢复。
-   - 再把逐帧同步与选择/命令卡/物品/迷雾对 `Sim` 的读取逐个换到 ET/快照。
+1. 表现层去 client Sim：把逐帧同步与选择/命令卡/物品/迷雾对 `Sim` 的读取逐个换到 ET/快照（`SimOf/_simUnitByPresentation`、Fog、Items、Abilities、相机）。
 2. 删除 movement-only 镜像世界与 authority 特判，`C2M_War3UnitMove` 合并进 `C2M_War3Command`。
 
 ### 验证手法
