@@ -139,7 +139,7 @@
 ## 工作交接
 
 ### 现状
-Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行。Sim 推进与 `WorldHostBridge` 的创建/释放已收口到 `War3ServerSimWorld`（Server tick 驱动，场景只持 Host 引用）。表现层单位已改为按 ET Spawn 创建（`HandleEtUnitSpawned`），`SceneSimPresentation.Frame` 只维护 `_simById`、逐帧同步已有表现、删除消失单位；服务端 ET 单位由 `War3ServerSimStateWriter` 按完整 Sim 建删。AOI despawn 只删客户端 ET 镜像、不销毁表现，靠迷雾冻结/隐藏保留记忆；中立被动建筑按「已探索地标」保持可见。表现状态（工作动画/隐藏/隐身/被本玩家检测/眩晕/沉默/虚无/无敌/吟唱）已进快照，表现层读 ET，输入与移动/攻击判定仍读 Sim。选择/控制组输入已上行，选择状态仍由 Sim Session 维护并投影；选择分组排序已改用表现/ET 字段（`SelectionOrder`），小地图资源类型读 `MineKind`。物品状态已镜像到 ET，地面物品、背包槽位与加成/护甲显示已由 ET 驱动；物品增删/拖拽动作仍走 Sim。命令卡的客户端 Sim 生产者已移除，未命中 ET 时由服务端模块同步产出；单位可展示技能列表与 Buff/常驻技能美术已进快照，`Ui.AbilityText` 与表现绘制读 ET；空闲工人与幻象阵营也读 ET/场景关系。剩余：`SimOf/_simUnitByPresentation`、Fog、`UnitInfoPanelFrame` 的 Sim 单位详情、相机 的读取仍用 client Sim。
+Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读它的结果写进 ET 组件，打包成 M2C 快照发给 Client，表现层读 ET。已搬完的数据域：单位身份、生命/魔法、生产队列、技能冷却、Buff、单位增删（spawn/despawn）、玩家状态（资源/人口/玩家名/同盟关系）、命令卡（单位/建筑按钮槽）、一次性事件（死亡/升级/建造完成/训练完成）、视野裁剪（只同步当前可见单位）。输入域已完成全部上行：基础世界下令、命令卡指令（技能/生产/物品/建造/菜单）、目标阶段（技能单位/点/可破坏物施放、建造落点、物品点用、集会旗、缠绕金矿）、右键世界交互（采集/修理/跟随/交付/拾取）与物品给予/丢弃/出售。客户端只发意图，服务端回调执行。Sim 推进与 `WorldHostBridge` 的创建/释放已收口到 `War3ServerSimWorld`（Server tick 驱动，场景只持 Host 引用）。表现层单位已改为按 ET Spawn 创建（`HandleEtUnitSpawned`），`SceneSimPresentation.Frame` 只维护 `_simById`、逐帧同步已有表现、删除消失单位；服务端 ET 单位由 `War3ServerSimStateWriter` 按完整 Sim 建删。AOI despawn 只删客户端 ET 镜像、不销毁表现，靠迷雾冻结/隐藏保留记忆；中立被动建筑按「已探索地标」保持可见。表现状态（工作动画/隐藏/隐身/被本玩家检测/眩晕/沉默/虚无/无敌/吟唱）已进快照，表现层读 ET，输入与移动/攻击判定仍读 Sim。选择/控制组输入已上行，选择状态仍由 Sim Session 维护并投影；选择分组排序已改用表现/ET 字段（`SelectionOrder`），小地图资源类型读 `MineKind`。物品状态已镜像到 ET，地面物品、背包槽位与加成/护甲显示已由 ET 驱动；物品增删/拖拽动作仍走 Sim。命令卡的客户端 Sim 生产者已移除，未命中 ET 时由服务端模块同步产出；单位可展示技能列表与 Buff/常驻技能美术已进快照，`Ui.AbilityText` 与表现绘制读 ET；空闲工人与幻象阵营也读 ET/场景关系。剩余：`SimOf/_simUnitByPresentation`（仅动作执行链）、Fog、相机 的读取仍用 client Sim。
 
 ### 同步链路（照这个顺序读代码）
 1. 采集：`Launcher/GameCore/L4_Composition/Game/Scenes/War3GameScene/War3ServerSimStateWriter.cs` 的 `Step`，由 `War3ServerMovementTick` 每 50ms 驱动；先 `War3ServerSimWorld.Step()` 推进完整 Sim，再由写入器把位置/朝向/生命/队列/冷却/Buff/可见性写进服务端 ET（含建删跟踪）。
@@ -161,18 +161,19 @@ Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读
 17. 选择排序：`War3UnitVitalsComponent`/快照带 `HeroSelectionAge/OccupiedSlots/InventoryCapacity/IsIllusion/IsAnimatedDead/CommandHeroLike`（`HeroSelectionAge` 是英雄获得新旧度，不是 War3 属性）；`Presentation/SelectionOrder` 按 `NativeSelectionOrder` 同规则计算 `Score/Before/SameCommandSubgroup/CommandHeroLike`，`SelectionGroupFrame` 不再用 Sim 排序。选择应用本身仍由 Sim `PlayerSelectionController` 排序。
 18. 资源类型：快照带 `MineKind`（Agld/Abgm/Aegm → 普通/闹鬼/缠绕），写入器从 Sim 技能采集；`MinimapUnitView.Classify` 读 `Unit.MineKind`，不再遍历 Sim 技能。
 19. 物品状态：`WorldHostBridge.Jass` 暴露给服务端；`War3ServerItemWorld.Step` 每 50ms 枚举 `Jass.ItemEntities`（id/TypeCode/地图坐标/owner/slot/charges/life/cooldown/visible），发 `M2C_War3Items`（11515）→ `M2C_War3ItemsHandler` → 客户端 `War3ItemWorldComponent.Items`。表现层 `Item` 增加 DTO（`State`）模式，位置/持有者/槽位/充能/生命/冷却优先读 ET；`SyncItemViews` 改读客户端组件管理地面节点与消失清理，`Ref` 只作执行句柄。`UnitInventory` 的槽位/容量/数量/空闲格/IndexOf 也优先读 ET；容量用独立 `ItemCapacity`（Jass 实际容量），与选择排序的 `InventoryCapacity`（World 查询，Launcher 恒 0）分开。物品增删/拖拽动作仍走 Sim。
-20. 物品加成数值：快照带 `DamageBonus/Armor`（来自 Sim `sim.DamageBonus/sim.Armor`），`Ui.DescribeUnit` 的攻击/护甲显示读 ET。`UnitInfoPanelFrame` 仍接收 Sim 单位做详细攻击/护甲分解，待后续切换。
+20. 物品加成数值：快照带 `DamageBonus/Armor`（来自 Sim `sim.DamageBonus/sim.Armor`），`Ui.DescribeUnit` 的攻击/护甲显示读 ET；单位详情面板的详细分解见 24，也不再接收 Sim 单位。
 21. 可展示技能列表：快照带 `War3AbilityStateInfo`（Rawcode/Name/Level/Learnable/Passive），过滤口径与 `Ui.AbilityText` 一致；客户端 `War3UnitAbilityListComponent` 由 Handler 写入，`Ui.AbilityText` 读 ET（未收到快照时回退 Sim）。
 22. 技能美术：快照带 `War3UnitVisualEffectInfo`（Kind/Key/ModelPath/Attachment/Art/AttachmentIndex/Age），写入器采集 Buff 视觉与技能常驻美术；客户端 `War3UnitVisualEffectComponent` 由 Handler 写入，表现层用 `string.Intern` 稳定 key 绘制；`CollectBuffVisuals/CollectPersistentArts` 只读 ET，不再遍历 Sim 技能。
 23. 空闲/幻象：快照带 `IdleOrder`（当前订单为空或 Stop），`IdlePeonFrame` 读 ET；`IllusionPresentation.AllianceQuery` 由场景注入 `AreAllied`，不再读 Sim World 的 `PlayerAllianceQuery`。
+24. 单位详情面板：快照带面板显示值 `PanelAttackMin/Max/Bonus/PanelHasWeapon/PanelAttackType/PanelDefenseType/PanelArmorValue/PanelArmorBonus/PanelHeroXpRatio/PanelHeroMaxLevel/PanelHeroPrimary/ItemStrength/ItemAgility/ItemIntelligence/PanelResourceAmount/PanelShowGold/PanelInfoPanelNamed`；`War3ServerSimStateWriter.WritePanelStats` 用与旧面板相同的 Sim 公式算好攻击/护甲（含英雄主属性、物品、攻击修正器），客户端 `UnitInfoPanelFrame.Update(Unit,War3UiSkin,techLevel)` 只读 ET 与 `TechTree` 表数据渲染，Buff 图标/提示也只读 ET；攻击/护甲 Tooltip 改走 `War3CombatTooltipStrings` 的索引+`NamedDisplay` 重载。
 
 ### 动手前先确认
-- `Sim/ClientSrc` 自 ET 状态同步以来只改过 `Src/Core/NativeOrderTargetVisibility.cs`：把 `CanSee(Unit observer,...)` 提取成玩家级 `CanSee(World,int,Unit)`，原 Unit 重载转调，首行已标「同名同路径修改」。其余 Sim 改动只是 `Alive/IsUnderConstruction` 改为 `SimAlive/SimConstructing` 的判定口径。
+- `Sim/ClientSrc` 自 ET 状态同步以来只改过 `Src/Core/NativeOrderTargetVisibility.cs`（玩家级 `CanSee(World,int,Unit)` 提取，Unit 重载转调）与 `GameCore/.../War3CombatTooltipStrings.cs`（攻击/护甲 Tooltip 增加「索引 + NamedDisplay」重载，原 Unit 重载转调），首行均已标「同名同路径修改」。其余 Sim 改动只是 `Alive/IsUnderConstruction` 改为 `SimAlive/SimConstructing` 的判定口径。
 - 服务端写入的数据组件（`War3Unit*`/`War3Player*`/`War3CommandCard*`）已在 `Model/Share` 且命名空间为 `ET`；`War3UnitWorldComponent`、`War3ClientUnitSpawnHost`、`War3ClientEventHost` 仍在 `ET.Client`（ModelView）。
-- `SceneSimPresentation.Frame`（`Lifecycle.cs`）已不再建单位：只遍历 `OpenWC3.World.Units` 维护 `_simById`、同步已有表现、删除消失单位。单位创建在 `HandleEtUnitSpawned`，服务端 ET 单位由 `War3ServerSimStateWriter` 建删。剩余 client Sim 读取点：`SimOf/_simUnitByPresentation`、Fog/Items/Abilities/相机。
+- `SceneSimPresentation.Frame`（`Lifecycle.cs`）已不再建单位：只遍历 `OpenWC3.World.Units` 维护 `_simById`、同步已有表现、删除消失单位。单位创建在 `HandleEtUnitSpawned`，服务端 ET 单位由 `War3ServerSimStateWriter` 建删。剩余 client Sim 读取点：`SimOf/_simUnitByPresentation`（动作执行链）、Fog、相机。
 
 ### 下一步（一次只搬一块）
-1. 表现层去 client Sim：剩余读取点 `SimOf/_simUnitByPresentation`、Fog、Items、Abilities、选择/分组排序、相机；按数据域逐个同步到 ET。
+1. 表现层去 client Sim：剩余读取点 `SimOf/_simUnitByPresentation`（动作执行链）、Fog、相机；按数据域逐个同步到 ET。
 
 ### 验证手法
 - 编译：`dotnet build Launcher/Launcher.csproj`；收尾时用 `--no-incremental` 全量过一遍。
