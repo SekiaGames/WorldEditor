@@ -161,6 +161,7 @@ Sim 仍是唯一计算方，由 Server Fiber 的 50ms tick 驱动；每 50ms 读
 17. 选择排序：`War3UnitVitalsComponent`/快照带 `HeroSelectionAge/OccupiedSlots/InventoryCapacity/IsIllusion/IsAnimatedDead/CommandHeroLike`（`HeroSelectionAge` 是英雄获得新旧度，不是 War3 属性）；`Presentation/SelectionOrder` 按 `NativeSelectionOrder` 同规则计算 `Score/Before/SameCommandSubgroup/CommandHeroLike`，`SelectionGroupFrame` 不再用 Sim 排序。选择应用本身仍由 Sim `PlayerSelectionController` 排序。
 18. 资源类型：快照带 `MineKind`（Agld/Abgm/Aegm → 普通/闹鬼/缠绕），写入器从 Sim 技能采集；`MinimapUnitView.Classify` 读 `Unit.MineKind`，不再遍历 Sim 技能。
 19. 物品状态：`WorldHostBridge.Jass` 暴露给服务端；`War3ServerItemWorld.Step` 每 50ms 枚举 `Jass.ItemEntities`（id/TypeCode/地图坐标/owner/slot/charges/life/cooldown/visible），发 `M2C_War3Items`（11515）→ `M2C_War3ItemsHandler` → 客户端 `War3ItemWorldComponent.Items`。表现层 `Item` 增加 DTO（`State`）模式，位置/持有者/槽位/充能/生命/冷却优先读 ET；`SyncItemViews` 改读客户端组件管理地面节点与消失清理，`Ref` 只作执行句柄。`UnitInventory` 的槽位/容量/数量/空闲格/IndexOf 也优先读 ET；容量用独立 `ItemCapacity`（Jass 实际容量），与选择排序的 `InventoryCapacity`（World 查询，Launcher 恒 0）分开。物品增删/拖拽动作仍走 Sim。
+20. 物品加成数值：快照带 `DamageBonus/Armor`（来自 Sim `sim.DamageBonus/sim.Armor`），`Ui.DescribeUnit` 的攻击/护甲显示读 ET。`UnitInfoPanelFrame` 仍接收 Sim 单位做详细攻击/护甲分解，待后续切换。
 
 ### 动手前先确认
 - `Sim/ClientSrc` 自 ET 状态同步以来只改过 `Src/Core/NativeOrderTargetVisibility.cs`：把 `CanSee(Unit observer,...)` 提取成玩家级 `CanSee(World,int,Unit)`，原 Unit 重载转调，首行已标「同名同路径修改」。其余 Sim 改动只是 `Alive/IsUnderConstruction` 改为 `SimAlive/SimConstructing` 的判定口径。
