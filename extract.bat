@@ -13,7 +13,7 @@ set "PROJECT=%ROOT%Extract"
 set "EDITOR=%ROOT%Editor"
 set "OUT=%EDITOR%\extract"
 set "WORK=%ROOT%test\war3-unpack"
-set "PACK=%EDITOR%\.godot\extract.pck"
+set "PACK=%ROOT%test\map_gmap\extract.pck"
 if not defined EXCEL_DIR set "EXCEL_DIR=%ROOT%test\Excel"
 set "UNPACK_MARKER=.unpacked"
 
@@ -109,7 +109,7 @@ if errorlevel 1 goto :fail
 
 echo.
 echo [8/8] pack %PACK%
-if not exist "%EDITOR%\.godot" mkdir "%EDITOR%\.godot"
+if not exist "%ROOT%test\map_gmap" mkdir "%ROOT%test\map_gmap"
 if exist "%EDITOR%\.godot\exported" rmdir /s /q "%EDITOR%\.godot\exported"
 if exist "%PACK%" del /q "%PACK%"
 "%GODOT%" --headless --quiet --path "%EDITOR%" --export-pack "extract" "%PACK%"
@@ -119,7 +119,7 @@ echo.
 echo [OK] resources %OUT%
 echo     excel     %EXCEL_DIR%
 echo      pack      %PACK%
-echo      copy the pack next to Editor
+echo      Launcher loads this pack with the gmap
 echo.
 echo Press any key to close ...
 pause >nul

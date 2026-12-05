@@ -12,7 +12,7 @@ PROJECT="$ROOT/Extract"
 EDITOR="$ROOT/Editor"
 OUT="$EDITOR/extract"
 WORK="$ROOT/test/war3-unpack"
-PACK="$EDITOR/.godot/extract.pck"
+PACK="$ROOT/test/map_gmap/extract.pck"
 EXCEL_DIR="${EXCEL_DIR:-$ROOT/test/Excel}"
 UNPACK_MARKER=".unpacked"
 
@@ -97,7 +97,7 @@ mkdir -p "$ROOT/Launcher/Generated" "$ROOT/Editor/Generated" "$ROOT/Editor/asset
 "$GODOT" --headless --quiet --path "$PROJECT" "${GD_ARGS[@]}" "--pathing-codegen=$WORK|$ROOT/Editor/Generated"
 
 printf '\n[8/8] pack %s\n' "$PACK"
-mkdir -p "$EDITOR/.godot"
+mkdir -p "$(dirname "$PACK")"
 if [ -x /usr/local/share/dotnet/dotnet ]; then
 	unset DOTNET_ROOT
 fi
@@ -108,4 +108,4 @@ rm -f "$PACK"
 printf '\n[OK] resources %s\n' "$OUT"
 printf '     pack      %s\n' "$PACK"
 printf '     excel     %s\n' "$EXCEL_DIR"
-printf '     Editor 保存 gmap 时嵌入这份缓存\n\n'
+printf '     Launcher 打开 gmap 时与该目录下的 extract.pck 一起加载\n\n'

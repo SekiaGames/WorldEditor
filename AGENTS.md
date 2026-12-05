@@ -29,11 +29,11 @@
     4. 仅保留对战资源：不导出主菜单/战役 Glue、加载屏战役背景、战役专用单位与过场装饰物、战役对话、WorldEditUI、非对战音乐、菜单/BNet 音效与未使用字体。
 - Editor工程：是地图编辑器，依赖于Editor/extract目录
     可以打开.gmap文件进行编辑、保存
-    保存.gmap时将Editor/extract的导出产物（含.godot导入/导出缓存）嵌入，生成可直接交给Launcher运行的完整包。
+    保存.gmap时只写地图数据；资源包 extract.pck 由 extract.command 输出到 test/map_gmap，与 gmap 放在一起交给 Launcher。
     单位/可破坏物/技能/效果编辑界面能提供文本形式资源预览的功能。
 - Launcher工程：是Godot启动器，是客户端侧的”Godot+对战“删减版。
     1. 加载.gmap地图文件运行游戏。
-    gmap文件中包含加载界面、游戏界面的所有资源。
+    gmap 文件只含地图数据；加载界面、游戏界面的资源在同目录的 extract.pck（缺省 test/map_gmap/extract.pck），Launcher 加载 gmap 时一并挂载。
     首屏（选择地图）资源在 Launcher/res（res://res），只含海面、天空与首屏 UI。
     gmap地图文件有问题时需要修改Extract工程，重新导出资源后由Editor重新保存gmap。
     2. 与客户端侧的配合
@@ -58,7 +58,7 @@
         Godot原生UI
 
 ## 执行脚本
-    extract.command 用于生成Editor/extract资源与Editor/.godot/extract.pck打包缓存
+    extract.command 用于生成Editor/extract资源与test/map_gmap/extract.pck资源包
     RunEditor.command 运行Editor
     RunLauncher.command 运行Launcher
 
@@ -96,7 +96,7 @@
     加载界面-游戏界面的UI-所有UI界面先下沉到模块
     Fdf相关机制迁移到View层
 
-- Extract不再出extract.pck，直接将资源导入到Editor目录。
+- Extract不再出extract.pck，直接将资源导入到Editor目录；资源包由 Editor 的 extract 预设导出到 test/map_gmap。
     删除Extract的调试代码
 
 - 逻辑怎么迁移到gmap
