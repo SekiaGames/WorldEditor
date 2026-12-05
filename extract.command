@@ -37,15 +37,6 @@ if [ ! -x "$GODOT" ]; then
 fi
 [ -n "$GODOT" ] || die "Godot mono not found. Set GODOT=/path/to/Godot_mono.app/Contents/MacOS/Godot"
 
-if ! command -v dotnet >/dev/null 2>&1; then
-	for dir in /usr/local/share/dotnet /opt/homebrew/bin /opt/homebrew/opt/dotnet/libexec "$HOME/.dotnet"; do
-		if [ -x "$dir/dotnet" ]; then
-			PATH="$dir:$PATH"
-			export PATH
-			break
-		fi
-	done
-fi
 command -v dotnet >/dev/null 2>&1 || die "dotnet SDK not found. Install .NET SDK and retry."
 
 [ -d "$WAR3_DIR" ] || die "No such directory: $WAR3_DIR"
@@ -98,9 +89,6 @@ mkdir -p "$ROOT/Launcher/Generated" "$ROOT/Editor/Generated" "$ROOT/Editor/asset
 
 printf '\n[8/8] pack %s\n' "$PACK"
 mkdir -p "$(dirname "$PACK")"
-if [ -x /usr/local/share/dotnet/dotnet ]; then
-	unset DOTNET_ROOT
-fi
 rm -rf "$EDITOR/.godot/exported"
 rm -f "$PACK"
 "$GODOT" --headless --quiet --path "$EDITOR" --export-pack "extract" "$PACK"
