@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 # ==== EDIT HERE ============================================================
 WAR3_DIR="${WAR3_DIR:-$ROOT/test/War3_1.27a}"
-GODOT="${GODOT:-/Volumes/Data/Users/sekia/Applications/Godot_mono.app/Contents/MacOS/Godot}"
+GODOT="${GODOT:-}"
 # ==========================================================================
 
 PROJECT="$ROOT/Extract"
@@ -24,18 +24,17 @@ die() {
 	exit 1
 }
 
-if [ ! -x "$GODOT" ]; then
-	GODOT=""
+if [ -z "$GODOT" ]; then
 	for app in "/Applications/Godot_mono.app/Contents/MacOS/Godot" \
 		"$HOME/Applications/Godot_mono.app/Contents/MacOS/Godot" \
 		"/Applications/Godot.app/Contents/MacOS/Godot"; do
-		if [ -x "$app" ]; then
+		if [ -x "$app" ] && "$app" --version 2>/dev/null | grep -q '^4\.8'; then
 			GODOT="$app"
 			break
 		fi
 	done
 fi
-[ -n "$GODOT" ] || die "Godot mono not found. Set GODOT=/path/to/Godot_mono.app/Contents/MacOS/Godot"
+[ -n "$GODOT" ] || die "Godot mono 4.8 not found. Set GODOT=/path/to/Godot_mono.app/Contents/MacOS/Godot"
 
 command -v dotnet >/dev/null 2>&1 || die "dotnet SDK not found. Install .NET SDK and retry."
 
