@@ -1,21 +1,17 @@
 .DS_Store
 
-/WorldEditor.exe
-/WorldEditor.app/
+/Extract
+/Editor
+/Launcher
 /Launcher.app/
 /Editor.app/
 extract.pck*
 
-/Extract
-/Editor
-/Launcher
-
 /.workbuddy/memory
-/Open-Warcraft3_Wiki
+/.workbuddy-ai
 /test/war3-unpack
 /test/War3_1.27a
 /test/Open-Warcraft3
 /test/ET
 /test/SekiaWorld
 /test/Excel
-/.workbuddy-ai
