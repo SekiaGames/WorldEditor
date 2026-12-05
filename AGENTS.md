@@ -32,27 +32,8 @@
     保存.gmap时只写地图数据；资源包 extract.pck 由 extract.command 输出到 test/map_gmap，与 gmap 放在一起交给 Launcher。
     单位/可破坏物/技能/效果编辑界面能提供文本形式资源预览的功能。
 - Launcher工程：是Godot启动器，是客户端侧的”Godot+对战“删减版。
-    1. 加载.gmap地图文件运行游戏。
-    gmap 文件只含地图数据；加载界面、游戏界面的资源在同目录的 extract.pck（缺省 test/map_gmap/extract.pck），Launcher 加载 gmap 时一并挂载。
-    首屏（选择地图）资源在 Launcher/res（res://res），只含海面、天空与首屏 UI。
-    gmap地图文件有问题时需要修改Extract工程，重新导出资源后由Editor重新保存gmap。
-    2. 与客户端侧的配合
-    逻辑应与客户端侧趋同，尽量用一样的文件名、类名、方法名、逻辑，仅在”Godot+对战“相关表现出差异。
-        加载流程，既先做什么后做什么应一致。
-        UI、动作、特效、相机参数等画面表现应与客户端侧一致。
-        对战逻辑与客户端侧表现一致，不接入电脑玩家只支持纯手动操作。
-    3. 每次提交前都要先检查改动内容是否否和工程的定义、参照客户端侧没有原创内容、文件与客户端侧一一对应。
-    4. Bug修复相关
-        先定位Bug，找到与客户端直接的实现差异，向客户端靠齐。
-        与美术资源相关的问题要先修改Extract工程代码重新导出。
-    5. 功能测试
-        增加测试用途的gmap和秘籍
-    6. 一阶段重构目标(已完成)：Godot层只负责渲染表现，Sim层负责逻辑。
-        Godot层：渲染数据（包括UI）、Godot对象 → GameCore
-    7. 二阶段重构目标：对Launcher进行ECS改造，参考ET框架和SekiaWorld   
-        状态同步
-        表格数据直接读C#
-        Godot原生UI
+    加载.gmap地图文件运行游戏。
+    gmap 文件只含地图数据；加载界面、游戏界面的资源在同目录的 extract.pck
 
 ## 执行脚本
     extract.command 用于生成Editor/extract资源与test/map_gmap/extract.pck资源包
@@ -102,22 +83,16 @@
 - 声音编辑器 剔除
   改成在对应单位、技能等出直接听声音（待实现）
 
-- 这台Mac上存在多个.Net版本可能干预打包，或许可以考虑统一升级到.Net11
-
 - FDF（Frame Definition File）是暴雪的声明式 UI 模板格式（布局/命中运行时内核）
 - Module - GameHud - 主界面UI和交互系统
 
 - 坏帧-启动游戏和加载完进游戏可能有坏帧
-
-- 从单例的角度 单例更容易替代。或者UI这种非ECS驱动的模块。
-    - 寻路
-    - 一直做纯客户端侧逻辑，等全部打通再分离C/S
 
 - 删除ET中的旧Config体系。
 
 - 通过Server侧读Sim的计算结果-转发给Client的方式模拟
     不改变计算方式
 
-- 用目标模式
+- 用目标模式 /goal
 
 - AOT相关：泛型方法AOT丢失元数据，只给反射建对象的位置补上裁剪标注。
