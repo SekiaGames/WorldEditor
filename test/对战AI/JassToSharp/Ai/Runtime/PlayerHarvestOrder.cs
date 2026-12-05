@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki JassGameNatives.Harvest 的 PlayerHarvestOrder 转换（目标跟踪 + 打断/恢复 + 阶段推进）
-namespace OpenWC3.JassToSharp.Ai.Runtime;
+﻿namespace OpenWC3.JassToSharp.Ai.Runtime;
 
 public enum HarvestAction
 {

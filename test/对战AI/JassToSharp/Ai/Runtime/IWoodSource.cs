@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki JassGameNatives.Ai.Queries 的 FindTree（可砍伐目标查找）与 JassGameNatives.Harvest 的树采集转换，抽象为接口由场景实现
-using OpenWC3;
+﻿using OpenWC3;
 
 namespace OpenWC3.JassToSharp.Ai.Runtime;
 

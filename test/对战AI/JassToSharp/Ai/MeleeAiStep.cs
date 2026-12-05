@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai SetBuildAll 与四族 build_sequence 的调用形态转换
-namespace OpenWC3.JassToSharp.Ai;
+﻿namespace OpenWC3.JassToSharp.Ai;
 
 public enum MeleeAiStepKind
 {

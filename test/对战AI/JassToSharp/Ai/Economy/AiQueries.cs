@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki/GameCore/L3_Simulation/Simulation/Jass/JassGameNatives.Ai.Queries.cs 转换（Owned/TownUnitCount/CountFor，改为对 Sim 单位直接查询）
-using OpenWC3;
+﻿using OpenWC3;
 
 namespace OpenWC3.JassToSharp.Ai.Economy;
 

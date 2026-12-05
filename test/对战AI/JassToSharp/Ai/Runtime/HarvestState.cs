@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki JassGameNatives.Harvest 的 PlayerHarvestOrder 状态与 Ahar 物编参数转换
-namespace OpenWC3.JassToSharp.Ai.Runtime;
+﻿namespace OpenWC3.JassToSharp.Ai.Runtime;
 
 public enum HarvestPhase
 {

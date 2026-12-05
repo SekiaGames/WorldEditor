@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai OneBuildLoop 的账本遍历转换
-namespace OpenWC3.JassToSharp.Ai;
+﻿namespace OpenWC3.JassToSharp.Ai;
 
 public static class MeleeAiPlanner
 {

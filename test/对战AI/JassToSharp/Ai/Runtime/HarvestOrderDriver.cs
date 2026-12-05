@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki/GameCore/L3_Simulation/Simulation/Jass/JassGameNatives.Harvest.cs 的 PlayerHarvestOrder 接单与推进逻辑转换（金矿，852018 执行器）
-using OpenWC3;
+﻿using OpenWC3;
 using OpenWC3.JassToSharp.Ai.Economy;
 using System.Linq;
 

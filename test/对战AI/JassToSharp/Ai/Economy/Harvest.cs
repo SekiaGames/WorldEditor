@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki/GameCore/L3_Simulation/Simulation/Jass/JassGameNatives.Harvest.cs 转换（骨架，方法体待补）
-namespace OpenWC3.JassToSharp.Ai.Economy;
+﻿namespace OpenWC3.JassToSharp.Ai.Economy;
 
 public readonly record struct HarvestSpec(int PerSwing, int Capacity, int GoldPerTrip, float Interval, float Radius)
 {

@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai InitBuildArray/SetBuildUnit/SetBuildNext/SetBuildUpgr/SetBuildUnitEx/SetBuildUpgrEx 转换
-namespace OpenWC3.JassToSharp.Ai;
+﻿namespace OpenWC3.JassToSharp.Ai;
 
 public sealed class MeleeAiBuildBook
 {

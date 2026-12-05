@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai 的 WaitForUnits 转换（待转换占位）
-namespace OpenWC3.JassToSharp.Ai.Common;
+﻿namespace OpenWC3.JassToSharp.Ai.Common;
 
 public static class WaitForUnits
 {

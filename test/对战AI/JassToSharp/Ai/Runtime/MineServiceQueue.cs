@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki JassGameNatives.HarvestTiming 的 HarvestMineClock 服务槽/等待队列转换
-namespace OpenWC3.JassToSharp.Ai.Runtime;
+﻿namespace OpenWC3.JassToSharp.Ai.Runtime;
 
 public sealed class MineServiceQueue
 {

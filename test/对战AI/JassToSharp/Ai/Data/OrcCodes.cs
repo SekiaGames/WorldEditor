@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai 的 rawcode 常量表转换（兽族单位/建筑/科技/英雄）
-namespace OpenWC3.JassToSharp.Ai.Data;
+﻿namespace OpenWC3.JassToSharp.Ai.Data;
 
 public static class OrcCodes
 {

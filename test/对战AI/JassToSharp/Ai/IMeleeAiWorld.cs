@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai 的 GetUnitCount/GetUnitCountDone/GetGold/GetWood/FoodUsed 等 native 查询转换
-namespace OpenWC3.JassToSharp.Ai;
+﻿namespace OpenWC3.JassToSharp.Ai;
 
 public interface IMeleeAiWorld
 {

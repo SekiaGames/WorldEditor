@@ -1,6 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki/GameCore/L3_Simulation/Simulation/Jass/JassGameNatives.Ai.BuildProjection.cs 转换（骨架，方法体待补）
-//重构情况：从 Open-Warcraft3_Wiki/GameCore/L3_Simulation/Simulation/Jass/JassGameNatives.Ai.BuildProjection.cs 转换（选址投影，落到 Sim 寻路图）
-using OpenWC3.Pathing;
+﻿using OpenWC3.Pathing;
 
 namespace OpenWC3.JassToSharp.Ai.Economy;
 

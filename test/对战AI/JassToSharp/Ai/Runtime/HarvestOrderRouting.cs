@@ -1,5 +1,4 @@
-//重构情况：从 Open-Warcraft3_Wiki JassGameNatives.Harvest 的 HarvestGold/HarvestWood 下单路径转换（852018 接单路由）
-using OpenWC3;
+﻿using OpenWC3;
 
 namespace OpenWC3.JassToSharp.Ai.Runtime;
 

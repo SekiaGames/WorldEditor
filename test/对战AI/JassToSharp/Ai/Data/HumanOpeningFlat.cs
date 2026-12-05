@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/human.ai build_sequence 的 SetBuildUnit/MeleeTownHall 调用序列转换（扁平化，未含条件）
-namespace OpenWC3.JassToSharp.Ai.Data;
+﻿namespace OpenWC3.JassToSharp.Ai.Data;
 
 public static class HumanOpeningFlat
 {

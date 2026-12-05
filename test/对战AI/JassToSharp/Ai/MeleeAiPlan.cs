@@ -1,5 +1,4 @@
-//重构情况：从 Scripts/common.ai SetBuildAll 的 build_type/build_qty/build_item/build_town 四数组转换
-namespace OpenWC3.JassToSharp.Ai;
+﻿namespace OpenWC3.JassToSharp.Ai;
 
 public enum MeleeAiBuildKind
 {
