@@ -120,3 +120,5 @@
     实体 System、GetComponent、序列化 formatter 由生成器补齐，不用手写；
     调整包结构和程序集边界时，靠 `ClientClassInServer`、`ClassCircularDependency` 这类规则兜底。
     规则全文在 `Config/DiagnosticRules.cs` 与 `Config/DiagnosticIds.cs`，诊断 ID 如 `CCD001`（循环依赖）、`BR001`（大括号）。
+
+- Harness包里的分析器
