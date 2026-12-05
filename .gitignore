@@ -9,9 +9,11 @@ extract.pck*
 
 /.workbuddy/memory
 /.workbuddy-ai
+
 /test/war3-unpack
 /test/War3_1.27a
+/test/Excel
+
 /test/Open-Warcraft3
 /test/ET
 /test/SekiaWorld
-/test/Excel
