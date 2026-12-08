@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 142 轮：`TerrainDeformationTrigger` 的全局静态 `_pending`（`Dictionary<TerrainGrid,List<AutoDeformation>>`，跨世界泄漏）搬进新组件 `War3TerrainDeformations : Entity, IAwake`（`[ComponentOf(typeof(Scene))]`，Hotfix 系统里初始化），`AutoDeformation` record→struct，删除 `PendingWorldCount` 诊断属性。`[StaticField]` 206→202。
 - 第 141 轮：删除 `War3EcsQueries` 静态委托缝（7 个 `[StaticField]` 自定义 delegate 字段 + `TryGet*` 包装）——全仓无任何安装点，JASS 原生函数实际一直走 fallback；`JassGameNatives.Units.cs`/`.Heroes.cs` 的 11 处 `TryGet*` 分支删除，直接读 `UnitLegacy`。修正此前“静态委托已清零”的口径：grep 只统计了 `Action<`/`Func<`，漏掉自定义 delegate 字段。
 - 第 140 轮：`AbilityContainer` 改 `struct`（`Owner` + 构造里 `_snapshot=Empty`），`OnSpawn` 改 `SpawnInitialize` 由 `UnitLegacy.OnSpawn` 显式调用；`Ability.AttachedContainer` 改 `AbilityContainer?`，身份比较从 `ReferenceEquals` 改为比较其 `Owner`；`Abilities != null`/`Abilities?.` 调用点改为 `HasAllocatedStorage` 或显式判空。**删除 `Component` 基类**（`Src/Components/Component.cs`，含 `AttachOptional`），`UnitLegacy._allComponents` 移除——War3Sim 已无 `Component` 子类。EnableClass 116→115。
 - 第 139 轮：`OrderQueue` 改 `struct`（`Owner` + 显式构造），`UnitLegacy.Orders` 改 `ref` 属性（`EnsureOrders` 返回 `ref`），`HasOrders` 取代 `_orders != null`；`OnRemove` 重写删除，移除路径改为显式 `CancelAll()`。`COrder` 的队列绑定从存队列副本改为存 `UnitLegacy`（`_ownerQueueUnit`），`NotifyTargetChanged` 经 `Owner.Orders` ref 调用，避免结构体副本丢状态；`RuntimeWanderAbility` 去掉缓存的队列副本，Hotfix 订单处理器改 `ref` 局部。`Component` 子类 2→1。
