@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 130 处（`Src/Core/Pathing` 90 左右；全部是基类链上无标记的类） |
+| `[EnableClass]`（源码文本计数） | 126 处（`Src/Core/Pathing` 86 左右；全部是基类链上无标记的类） |
 | 静态委托字段（`static Action/Func` 字段） | 0 个（`CAbilityMove.LocalOwnerControl` 已删除，`NativeMovementOrderAdmission` 改为 `bool controlsOwner`） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
@@ -52,11 +52,11 @@ UnitLegacy.StepPrelude
 
 ## 3. `[EnableClass]` 未清零
 
-剩余 130 处，分布：
+剩余 126 处，分布：
 
 | 位置 | 处数 |
 | --- | --- |
-| `Src/Core/Pathing`（含 `NativeMirror`） | 90 |
+| `Src/Core/Pathing`（含 `NativeMirror`） | 86 |
 | `GameCore/L3_Simulation/Simulation`（Configuration） | 11 |
 | `GameCore/L4_Composition/Game` | 0 |
 | 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 26 |
@@ -65,7 +65,7 @@ UnitLegacy.StepPrelude
 - 本轮把纯数据容器/描述转 `record`（分析器只匹配 `class` 声明，`record` 天然绕开 ET0032，同时保留引用语义）：`MapUnit`、`CommandCandidates`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`HeroStat`、`Job`、`TreeMember`、`Tier`、`SubTable`，共 9 类（160→151）。`MapUnit` 的三个行为方法（随机标记判断、物品点判定、实例外观应用）移入 `MapUnitExtensions` 静态扩展。
 - 本轮第二批：技能局部状态类转 `record`（`RuntimeFireBoltAbility.Shot`、`RuntimeVenomSpearAbility.Contribution`、`RuntimePocketFactoryAbility.Delivery`、`RuntimeShadowStrikeAbility.Shot`、`RuntimeDrunkenHazeAbility.Shot`、`RuntimeAcidBombAbility.Shot`、`RuntimeManaFlareAbility.Reactions`、`JassGameNatives.Harvest.GoldChannel`），共 8 类（151→143）。注意：这些类型只在列表里增删，没做字典键；`PlacementItemOrder : COrder` 属于订单继承体系，未动。
 - 本轮第三批：状态容器转 `record`：`WorldClock`、`IndependentRequestHost`、`WeaponSlot`、`NativeSearchQuota`、`LocalRouteCost`、`PoPoint`、`ReloadTimer`、`FloatMiniB`、`DirectMoveTaskContext`、`CantPathAcquisitionContext`，共 10 个（143→133）；均非字典键、无基类、无接口。
-- 剩下的 130 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
+- 剩下的 126 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
 
 ### 第 8 轮（进行中）：`PlayerSelectionController` → `War3PlayerSelection` 组件 + `PlayerSelectionSystem`（133→132）
 - 删除 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `[EnableClass]` 类；选择状态改为 `Src/Components/War3PlayerSelection.cs`：`[ComponentOf(typeof(Scene))]` 的 `Entity`，字段只有 `Items/Primary/ControlGroups/LocalPlayerId`。
@@ -83,6 +83,11 @@ UnitLegacy.StepPrelude
 - 20 个方法改 `static`，签名加 `PlayerCommandContext ctx` 首参；内部互调（`Cast→IssueAbility`、`UpgradeBuildings→IssueBuildings`、`Attack→EligibleAttackers`、`EnterWaygate→NotifyExternalOrder`）显式转发 `ctx`。
 - `GameSession._commands` 改为 `PlayerCommandContext`，16 个转发点由 `_commands?.X(...)` 换成 `PlayerCommandProcessor.X(_commands, ...)`；`OrderAck` 继续代理到上下文。
 - 验证：build 0 错误；headless 8 秒 208 单位、0 异常；`GameCore/L4_Composition/Game` 的 `[EnableClass]` 已清零。
+
+### 第 11 轮：Pathing 纯数据描述类 record 化（130→126）
+- 先对 `Src/Core/Pathing` 的 84 处 `[EnableClass]` 做普查（类名/父类/字段数/方法数）：约一半是 `NativeMirror` 下 0 方法的镜像描述结构，字段多为 `{ get; init; }`/`required`。
+- 本批转换 4 个零行为描述类：`CantPathCandidateSearchInputs`、`CantPathRelatedClassLink`、`CantPathAbilityClass`、`CantPathVisibilityCacheEntry`（`sealed class` → `sealed record`，保留原有属性与构造函数；均非字典键）。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。下一批继续 `NativeMirror` 0 方法族（`Context`/`NativeAgentContext`/`ClusterView`/`ContextLinkServices` 等），先核对是否被用作字典键。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
 - 迁移顺序：G1 无状态/只读数值的被动能力 → Hotfix 系统；G2 `Ability/Buff` → `Unit` 组件 + 系统分派（Configuration 213 处的主战场）；G3 数值/配置/镜像类 → 静态表或 record；G4 Socket/句柄/描述类 → Entity 或 record struct。
