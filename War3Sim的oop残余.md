@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 135 轮：`Death` 改 `struct`（`Owner` + 显式构造），`UnitLegacy.Death` 改 `ref` 属性并移出 `_allComponents`；`War3DeathPump`、`War3DeathStateResetRequest` 载荷 `Death` → `UnitLegacy`。`Component` 子类 6→5。
 - 第 134 轮：`Ai` 改 `struct`（自带 `Owner`，`OnSpawn` 改 `SpawnInitialize`，由 `EnsureAi`/`OnSpawn` 显式调用），`UnitLegacy.Ai` 改 `ref` 属性并新增 `HasAi`；`AiOrNull` 改 `Ai?`；`War3AiCallForHelp` 事件载荷 `Ai` → `UnitLegacy`。`UnitLegacy.Step` 里对 `Ai.OnTick` 的空调用（基类空实现）删除。`Component` 子类 7→6。
 - 第 133 轮：`State` 的两个静态委托钩子 `SpatialVisibilityChanged`/`LifeStateChanged`（`[StaticField] static Action<UnitLegacy>`）换成 ET 事件 `War3UnitSpatialVisibilityChanged`/`War3UnitLifeStateChanged`；`World` 构造里的装配赋值删除，hotfix 新增两个 `AEvent` handler（`World.RefreshUnitSpatialVisibility`/`OnUnitLifeStateChanged` 改 public）。`static Action<UnitLegacy>` 清零。
 - 第 132 轮：`Identity` 改 `struct`（自带 `Owner`，保留字段式事件 `UiClassificationMembershipChanged`），`UnitLegacy.Identity` 改 `ref` 属性；`Identity` 移出 `_allComponents` 生命周期数组（原本没有任何生命周期重写）。`Component` 子类 6→5。
