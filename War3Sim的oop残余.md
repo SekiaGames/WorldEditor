@@ -71,7 +71,7 @@ UnitLegacy.StepPrelude
 - 删除 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `[EnableClass]` 类；选择状态改为 `Src/Components/War3PlayerSelection.cs`：`[ComponentOf(typeof(Scene))]` 的 `Entity`，字段只有 `Items/Primary/ControlGroups/LocalPlayerId`。
 - 逻辑搬到 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `public static class PlayerSelectionSystem`：方法签名 `(War3PlayerSelection self, World world, ...)`；浏览/选择事件回调作为方法参数（`Action changed`、`Action<UnitLegacy,bool> ack`）传入，不存组件字段（ET0010 禁止实体类内声明委托字段）。
 - `GameSession` 改 `EntityRef<War3PlayerSelection>` 惰性挂载：`World.SceneRef.Entity.AddComponent<War3PlayerSelection>()`（`ComponentOf(Scene)` 用 `AddComponent`，不是 `AddChild`，否则 ET0001）；`PlayerCommandProcessor` 持有 `EntityRef<War3PlayerSelection>`（ET0111 禁止成员直接是 Entity 类型）。
-- 验证：`dotnet build Launcher.csproj` 0 错误；headless `--play test.gmap --run-seconds 8`：`start units=208`、`开局 units=208`、`server sim world disposed`、0 异常。静态 `Action/Func` 字段 0、接口 0。
+- 验证：`dotnet build Launcher.csproj` 0 错误；headless `--play test.gmap --run-seconds 8`：`start units=208`、`开局 units=208`、`server sim world disposed`、0 异常。静态 `Action/Func` 字段 0；非 Ports 接口 0（Ports 保留 10 个边界接口）。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
 - 迁移顺序：G1 无状态/只读数值的被动能力 → Hotfix 系统；G2 `Ability/Buff` → `Unit` 组件 + 系统分派（Configuration 213 处的主战场）；G3 数值/配置/镜像类 → 静态表或 record；G4 Socket/句柄/描述类 → Entity 或 record struct。
