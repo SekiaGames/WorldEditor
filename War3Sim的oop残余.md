@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 97 轮：毒箭的命中行为从 `RuntimePoisonAttackAbility.OnAttackHit`（两个重写）搬进 Hotfix `War3AttackHit_Poison`；`War3AttackHit` 新增 `HasAttackContext`（发布点用 `DamageData.AttackContext != null` 填充，避免 Hotfix 访问 internal 字段），处理器按 item-orb 排除与上下文条件过滤后调 `ApplyPoisonHit`。
 - 第 96 轮：蝗虫群吸血累加从 `RuntimeLocustSwarmAgent.OnAttackHit` 重写搬进 Hotfix `War3AttackHit_LocustSwarm`（按 `RuntimeLocustSwarmAgent` 类型匹配，读 `HealingFactor`，写 `UnitLocustSwarm.StoredHealing`，保留 NativeSoftFloat/NativeMultiply 运算）。
 - 第 95 轮：掠夺（Asal）的命中行为从 `RuntimePillageAbility.OnAttackHit` 重写搬进 Hotfix `War3AttackHit_Pillage`（读 `War3AttackHit`）；两个资源余数 `_goldRemainder/_lumberRemainder` 搬进组件 `UnitPillageRemainder`，能力类只剩 `UnitData(typeId)` 取数。class 647→648。
 - 第 94 轮：新增事件 `War3AttackHit`（攻击者/目标/实际伤害/`DamageData`），在 `Health.DamageEvents.NotifyDamageSource` 与旧 `OnAttackHit` 虚方法同点发布；腐蚀吐息的命中行为从 `RuntimeCorrosiveBreathAbility.OnAttackHit` 重写搬进 Hotfix 处理器 `War3AttackHit_CorrosiveBreath`（Acor 校验、建筑/敌对判定、旧 buff 移除、`BindBuffObjectData`/`BindObjectData` 绑定、时长重设），能力类只保留数据与 `BuffData` 取数。
