@@ -7,7 +7,7 @@
 | 指标 | 现值 | 口径 |
 | --- | --- | --- |
 | `[EnableClass]` | 116 | 两个 War3Sim 根目录源码文本计数 |
-| class | 648 | 正则匹配 class 声明行 |
+| class | 649 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
 | CCD001 真实环 | 1 | `UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast…` |
@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 101 轮：附魔球（ItemOrb）命中段删除两个重写，进 Hotfix `War3AttackHit_ItemOrb`（按 `RuntimeItemOrbAbility.Select` 选中的球、非幻象、攻击且无攻击上下文才应用）；重击（Bash）命中段删除重写，`_bashPending/_bashRanged` 搬进组件 `UnitBashPending`，进 Hotfix `War3AttackHit_Bash` 调 `BeforeAttackDamage`。class 648→649；`OnAttackHit` 重写剩 4（GrabTree/LavaSpawnSplit/VampiricOrb/CampaignAndAuraSkills）。
 - 第 100 轮：分裂攻击的命中段从 `RuntimeCleavingAttackAbility.OnAttackHit` 搬进 Hotfix `War3AttackHit_Cleaving`（读 `UnitCleaveProc.Pending`、清标记后调能力的 `ApplyCleaveHit`），`OnAttackHit` 重写数降到 7 个（GrabTree/LavaSpawnSplit/ItemOrb×2/Bash/VampiricOrb/CampaignAndAuraSkills）。
 - 第 99 轮：炎魔分裂的 `RuntimeLavaSpawnSplit` 实例状态（attached/paused/pendingComplete/eligibleTarget/HitCount/剩余代数/splitting）搬进组件 `UnitLavaSplit`（`GenerationsLeft`，OnSpawn 播种代数）；能力改用组件属性，`SplitEffect` 读同一组件。class 647→648。
 - 第 98 轮：高射炮/烈焰冲击（Aflk/Afsh）删除 `RuntimeFlakCannonAbility`，命中行为搬进 Hotfix `War3AttackHit_FlakCannon`（三圈半径/伤害、只对非副手攻击、无视生命状态的目标校验、按 SimulationId 排序结算），构造表改注册 `RuntimePassiveFallbackAbility`。class 648→647。
