@@ -191,6 +191,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 204 轮：主构造函数 Buff 转显式 ctor（续）
+
+- 逐个转显式 ctor 并用构建验证：`RuntimeChemicalRageBuff`、`RuntimeDoomBuff`、`RuntimeManaFlareBuff`、`RuntimeEnsnareBuff`、`RuntimeMetamorphosisBuff`、`RuntimeCommandAuraBuff`、`RuntimeSanctuaryBuff`、`MilitiaLifetime`、`RuntimeSoulGemPrison`、`RuntimeSleepBuff`/`RuntimeVenomSpearBuff`/`RuntimeCarrionBeetleBuff` 的 `Magic=>false` 一并改 ctor 赋值。
+- 修 `RuntimeDoomBuff` 参数与既有 `_summonPlayer/_summonTeam` 字段撞名（新增 `_summonPlayerOverride/_summonTeamOverride` 存参，`OnBuffAdd` 用 override 兜底）；`RuntimeSanctuaryBuff._healing/_delay` 去 readonly（`_delay` 在 OnTick 里递减）。
+- 修 `conv` 脚本两处：基类无参时写 `: base()`、声明尾部 `{` 不重复。
+- 剩余 9 处重写为动态表达式（`Magic=>alternateMode`、`Positive=>damageFactor>=0` 等），按设计保留。
+- build 0 错误；600 帧冒烟 0 异常；EnableClass 96；静态委托 0。
+
 ## 第 203 轮：Magic/Physical 背衬 + 常量判据
 
 - `Buff.Magic`/`Buff.Physical` 增加 `_magic`/`_physical` 背衬字段。
