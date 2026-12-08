@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 197 轮：`Buff.TimedLife` / `Buff.ExpirationRunsWhilePaused` 从表达式体虚属性改为可写虚属性（`get => _field; protected set`），5 个 Buff 子类（`RuntimeTimedLifeAbility`、`RuntimeSentryWardBuff`、`RuntimeCycloneBuff`、`RuntimeSleepBuff`/`RuntimeSleepProtectionBuff`、`RuntimeImpaleBuff`、`AbilityDisplayBuff`）的重写改成构造函数赋值，重写点 6→3；`Physical` 因 `RuntimeEnsnareBuff`（主构造参数派生）与主构造类插入 ctor 触发 CS8862/CS0506，整批回退，保留虚属性。
 - 第 196 轮：`Buff.Aura` 从 `virtual bool => false` 改为 `public bool Aura { get; protected set; }`，`AuraBuff`（唯一重写者）改在构造函数里 `Aura = true;`，删除该 override；`EnableClass` 96 不变（这是继承体→字段的一步）。
 - 第 195 轮：`War3CustomObject` / `War3CustomObjectTable`（`Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3CustomObjectData.cs`，对象数据解析产物，`init` 属性 + 列表）从 `[EnableClass] sealed class` 改为 `struct` 并补显式无参构造函数（CS8983），`EnableClass` 98→96；解析与消费点（`Parse` 返回、`Objects` 枚举）零改动。CMoveReq 转 struct 因 `War3PathingState.MoveReq` 的 `??=` 可空契约受阻，已回退。
 - 第 194 轮：`BinaryTableSource`（`Packages/Model/Share/War3Sim/Adapters/BinaryTableSource.cs`，静态 `Instance` + 单字段适配器）与 `DictionaryMapFileSource`（同目录，`IMapFileSource` 适配）从 `[EnableClass] sealed class` 改成 `struct`，`EnableClass` 100→98；两处安装点（`War3GameScene/Commands.cs:21-22`、`WorldHostBridge.cs:75-76`）零改动。
