@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 110 处（`Src/Core/Pathing` 70 左右；全部是基类链上无标记的类） |
+| `[EnableClass]`（源码文本计数） | 108 处（`Src/Core/Pathing` 68 左右；全部是基类链上无标记的类） |
 | 静态委托字段（`static Action/Func` 字段） | 0 个（`CAbilityMove.LocalOwnerControl` 已删除，`NativeMovementOrderAdmission` 改为 `bool controlsOwner`） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
@@ -52,11 +52,11 @@ UnitLegacy.StepPrelude
 
 ## 3. `[EnableClass]` 未清零
 
-剩余 110 处，分布：
+剩余 108 处，分布：
 
 | 位置 | 处数 |
 | --- | --- |
-| `Src/Core/Pathing`（含 `NativeMirror`） | 70 |
+| `Src/Core/Pathing`（含 `NativeMirror`） | 68 |
 | `GameCore/L3_Simulation/Simulation`（Configuration） | 11 |
 | `GameCore/L4_Composition/Game` | 0 |
 | 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 26 |
@@ -65,7 +65,7 @@ UnitLegacy.StepPrelude
 - 本轮把纯数据容器/描述转 `record`（分析器只匹配 `class` 声明，`record` 天然绕开 ET0032，同时保留引用语义）：`MapUnit`、`CommandCandidates`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`HeroStat`、`Job`、`TreeMember`、`Tier`、`SubTable`，共 9 类（160→151）。`MapUnit` 的三个行为方法（随机标记判断、物品点判定、实例外观应用）移入 `MapUnitExtensions` 静态扩展。
 - 本轮第二批：技能局部状态类转 `record`（`RuntimeFireBoltAbility.Shot`、`RuntimeVenomSpearAbility.Contribution`、`RuntimePocketFactoryAbility.Delivery`、`RuntimeShadowStrikeAbility.Shot`、`RuntimeDrunkenHazeAbility.Shot`、`RuntimeAcidBombAbility.Shot`、`RuntimeManaFlareAbility.Reactions`、`JassGameNatives.Harvest.GoldChannel`），共 8 类（151→143）。注意：这些类型只在列表里增删，没做字典键；`PlacementItemOrder : COrder` 属于订单继承体系，未动。
 - 本轮第三批：状态容器转 `record`：`WorldClock`、`IndependentRequestHost`、`WeaponSlot`、`NativeSearchQuota`、`LocalRouteCost`、`PoPoint`、`ReloadTimer`、`FloatMiniB`、`DirectMoveTaskContext`、`CantPathAcquisitionContext`，共 10 个（143→133）；均非字典键、无基类、无接口。
-- 剩下的 110 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
+- 剩下的 108 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
 
 ### 第 8 轮（进行中）：`PlayerSelectionController` → `War3PlayerSelection` 组件 + `PlayerSelectionSystem`（133→132）
 - 删除 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `[EnableClass]` 类；选择状态改为 `Src/Components/War3PlayerSelection.cs`：`[ComponentOf(typeof(Scene))]` 的 `Entity`，字段只有 `Items/Primary/ControlGroups/LocalPlayerId`。
@@ -78,6 +78,12 @@ UnitLegacy.StepPrelude
 - 换选中单位时清缓存的逻辑保留在视图：`if (!ReferenceEquals(_commandStateUnit, selected)) { _commandState.Clear(); _commandStateUnit = selected; }`，行为与原来一致。
 - 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
 
+### 第 14 轮：`FloatingText`、`CantPathFogVisibilityShape` record 化（110→108）
+- `Src/Core/FloatingText.cs`：`FloatingText` → `public sealed record`（仅数据字段 + 静态 `CanShow`，无字典键/`==` 用法）。
+- `Src/Core/Pathing/NativeMirror/Placement/CantPathFogVisibilityShape.cs`：required init 属性 + 静态 `Build` 工厂 → `public sealed record`。
+- 普查结论：`GameCore/L3_Simulation/Simulation/Configuration` 实际只剩 2 处（`GameSession`、`RainOfFire` 内 `WavePayload`），文档旧分布已修正。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
+
 ### 第 10 轮：`PlayerCommandProcessor` → `PlayerCommandContext` + 静态 `PlayerCommandProcessor`（131→130）
 - `GameCore/L4_Composition/Game/Input/PlayerCommandProcessor.cs`：删除 `[EnableClass]` 类；新增 `internal sealed record PlayerCommandContext(World, EntityRef<War3PlayerSelection>, Func<bool>, Action<Vec2>, Func<Ability,bool>)`（record，可带 `OrderAck` 可写属性），依赖从实例字段变成显式上下文参数。
 - 20 个方法改 `static`，签名加 `PlayerCommandContext ctx` 首参；内部互调（`Cast→IssueAbility`、`UpgradeBuildings→IssueBuildings`、`Attack→EligibleAttackers`、`EnterWaygate→NotifyExternalOrder`）显式转发 `ctx`。
@@ -87,15 +93,33 @@ UnitLegacy.StepPrelude
 ### 第 11 轮：Pathing 纯数据描述类 record 化（130→126）
 - 先对 `Src/Core/Pathing` 的 84 处 `[EnableClass]` 做普查（类名/父类/字段数/方法数）：约一半是 `NativeMirror` 下 0 方法的镜像描述结构，字段多为 `{ get; init; }`/`required`。
 - 本批转换 4 个零行为描述类：`CantPathCandidateSearchInputs`、`CantPathRelatedClassLink`、`CantPathAbilityClass`、`CantPathVisibilityCacheEntry`（`sealed class` → `sealed record`，保留原有属性与构造函数；均非字典键）。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
+
+### 第 14 轮：`FloatingText`、`CantPathFogVisibilityShape` record 化（110→108）
+- `Src/Core/FloatingText.cs`：`FloatingText` → `public sealed record`（仅数据字段 + 静态 `CanShow`，无字典键/`==` 用法）。
+- `Src/Core/Pathing/NativeMirror/Placement/CantPathFogVisibilityShape.cs`：required init 属性 + 静态 `Build` 工厂 → `public sealed record`。
+- 普查结论：`GameCore/L3_Simulation/Simulation/Configuration` 实际只剩 2 处（`GameSession`、`RainOfFire` 内 `WavePayload`），文档旧分布已修正。
 - 验证：build 0 错误；headless 8 秒 208 单位、0 异常。下一批继续 `NativeMirror` 0 方法族（`Context`/`NativeAgentContext`/`ClusterView`/`ContextLinkServices` 等），先核对是否被用作字典键。
 
 ### 第 12 轮：`NativeMirror` 服务/上下文持有类 record 化（126→116）
 - 已核对候选不作为 `Dictionary/HashSet` 键、无 `==` 比较；转换 10 个零方法类：`PyramidCtx`、`SleepInitializeServices`、`SleepAvailabilityServices`、`AbilityAvailabilityServices`、`AbilityLookupServices`、`ClusterView`、`ContextLifecycleServices`、`ContextLinkNode`、`CantPathRelationLongCellContext`、`NativeAgentContext`（后者非 sealed，转 `public record` 保留可继承性）。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
+
+### 第 14 轮：`FloatingText`、`CantPathFogVisibilityShape` record 化（110→108）
+- `Src/Core/FloatingText.cs`：`FloatingText` → `public sealed record`（仅数据字段 + 静态 `CanShow`，无字典键/`==` 用法）。
+- `Src/Core/Pathing/NativeMirror/Placement/CantPathFogVisibilityShape.cs`：required init 属性 + 静态 `Build` 工厂 → `public sealed record`。
+- 普查结论：`GameCore/L3_Simulation/Simulation/Configuration` 实际只剩 2 处（`GameSession`、`RainOfFire` 内 `WavePayload`），文档旧分布已修正。
 - 验证：build 0 错误；headless 8 秒 208 单位、0 异常。剩余零方法候选还有 `NativeAgentSpatialQuery.Context`、`NativeCombatTargetInstallation.State`、`CAgent`、`TaskOwner`、`AbilityCache`、`SleepEventServices`、`SleepWakeServices` 等，需逐个看等价/可变性。
 
 ### 第 13 轮：`Sleep*`/`Context`/`State`/`AbilityCache` 等 6 个持有类 record 化（116→110）
 - 转换：`NativeAgentSpatialQuery.Context`（嵌套，`sealed class → sealed record`）、`NativeCombatTargetInstallation.State`、`AbilityLookup.AbilityCache`、`SleepWakeServices`、`SleepEventServices`、`ContextLinkServices`。
 - 同为纯数据持有/缓存结构，字面量与可变集合保留；核对过无字典键/`==` 用法。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
+
+### 第 14 轮：`FloatingText`、`CantPathFogVisibilityShape` record 化（110→108）
+- `Src/Core/FloatingText.cs`：`FloatingText` → `public sealed record`（仅数据字段 + 静态 `CanShow`，无字典键/`==` 用法）。
+- `Src/Core/Pathing/NativeMirror/Placement/CantPathFogVisibilityShape.cs`：required init 属性 + 静态 `Build` 工厂 → `public sealed record`。
+- 普查结论：`GameCore/L3_Simulation/Simulation/Configuration` 实际只剩 2 处（`GameSession`、`RainOfFire` 内 `WavePayload`），文档旧分布已修正。
 - 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
