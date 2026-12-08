@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 192 轮：`CGroup`（无实例成员的分组下发工具，144 行）从 `[EnableClass] public static class` 改成 `public struct`，`EnableClass` 101→100；所有静态调用点（`CGroup.IssueMove(...)` 等）零改动，`World.Movement` 字段类型随之变成空结构体。
 - 第 191 轮：`WeaponSystem.DeliverAttack`（约 140 行的命中结算：闪避/伤害包/出伤事件/命中事件/暴击文本/结束后处理）整体迁到 `WeaponSystemOps` 的 `this ref WeaponSystem` 扩展（`WeaponSystem.Ops.Deliver.cs`），`WeaponSystem` 现在是纯数据 struct（0 个实例方法）；唯一的外部调用点 `War3CargoLifecycle_Handlers.cs:189` 加了 `using ET.OpenWC3;`。
 - 第 190 轮：`WeaponSystem` 的 `UpdateAttackDisable`/`Clear`/`AddMeleeWeapon`/`AddRangedWeapon`/`SelectWeapon` 迁到 `WeaponSystemOps` 的 `this ref`/`this in` 扩展方法（配合上一轮的 `ApplyTypeTemplateDelta`），`_meleeDisabled` 等三个计数改 `internal` 供扩展写；安装侧调用点（`unit.Weapons.AddMeleeWeapon(...)`）因 `Weapons` 是 `ref` 属性保持零改动。
 - 第 189 轮：行为外移第一刀——`WeaponSystem.ApplyTypeTemplateDelta`（含 `FindTypeSlot`）从 `partial struct WeaponSystem` 移到 `static class WeaponSystemOps` 的扩展方法（`this WeaponSystem`），调用点不变；`Ai`/`OrderQueue` 的写操作（`SpawnInitialize`/`PollAcquisition`/`Advance`/`CancelAll`/`CancelPending`/`InterruptCurrentCast`）改走 `AiStorage`/`OrdersStorage` 的 `ref` 取址，修掉「属性返回值上直接调 mutating 方法」丢写的问题。
