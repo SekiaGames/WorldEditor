@@ -7,9 +7,9 @@
 | 指标 | 现值 | 口径 |
 | --- | --- | --- |
 | `[EnableClass]` | 116 | 两个 War3Sim 根目录源码文本计数 |
-| class | 642 | 正则匹配 class 声明行 |
+| class | 643 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
-| Action/Func 委托 | 465 | `Action<`/`Func<` 出现次数，跳过注释行 |
+| Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
 | CCD001 真实环 | 1 | `UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast…` |
 
 ## 终态
@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 86 轮：`UnitAutoCastScheduler.Advance` 去掉 `Action<CastOrder> forceIssue`，直接 `unit.ForceIssue(order)`；雷电攻击的光束句柄从能力实例字段搬进组件 `UnitAttackBeam`（`[ComponentOf(typeof(Unit))]`，`War3UnitBridge.Find` 取/加组件），`RuntimeLightningAttackAbility` 的创建/清理均读写组件。func 465→464，class 642→643（新组件）。
 - 第 85 轮：删除零调用方的 native 镜像死代码 `NativeCombatTargetInstallation`（13 个必需委托）与 `CUnit.AbilityNotification` + `NativeAgentReferences.AbilityNotifications`（2 个委托），class 643→642、record 271→269；`TransportPickupArbitration.Admit` 的 `Action<int> evict` 改为回填 `List<int> evicted` 由调用方处理。func 479→465。
 
 - 第 70–74 轮：删视觉特效/冷却/Buff/技能数值四类子实体，改组件 + 列表；`AbilityTargetNotificationServices` → struct。
