@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 188 轮：`UnitLegacy.Ai` 落 `UnitAiState.Data`（复用已存在的 Ai 状态组件，只加 `Ai Data` 字段，原 `IdleTicks/HasOrder/...` 镜像字段保留），`UnitLegacy.Orders` 落 `UnitOrderQueueState.Data`。`AiRaw/OrdersRaw` 提供不创建的读取，`AiStorage` 提供 `ref` 写回，`EnsureAi/EnsureOrders` 懒创建只在绑定/兜底一侧；`AddUnit` 挂两个组件并拷贝兜底。
 - 第 187 轮：`UnitLegacy.Weapons`（`WeaponSystem`，`partial struct`）落 `UnitWeaponData.Data`——`ref WeaponSystem` 属性在「组件优先 + 兜底」间切换，`EnsureWeapons` 只对绑定/兜底之一做懒创建（修掉了先写出的 `ref Weapons` 自递归导致的 Stack overflow）；`WeaponSystemRaw` 提供不创建读取，`SetWeapons` 供类型模板换装；`AddUnit` 挂组件并 `BindWeapons` 拷贝。
 - 第 186 轮：`UnitLegacy.Path`（`CLrPath` 路径句柄）落 `UnitPathState.Data`——字段改成「组件优先 + 兜底」属性，`BindPath` 在 `AddUnit` 拷贝；`Path` 的读写在单位生命周期内统一走属性，寻路结果不再挂在 `UnitLegacy` 字段上。
 - 第 185 轮：`UnitLegacy.Abilities` 落 `UnitAbilityData.Data`——`AbilityContainer`（技能槽 + `List<Ability>`）改由组件持有，`UnitLegacy` 用兜底 + `ref` 属性，`BindAbilities` 在 `AddUnit` 拷贝；`_abilities = new AbilityContainer{Owner=this}` 构造期写入走兜底。
