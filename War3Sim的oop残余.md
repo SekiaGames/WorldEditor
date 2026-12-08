@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 107 轮：5 个 `ModifyOutgoingDamage` 重写（Battle Roar/Command Aura/Inner Fire/Silence/Soul Burn，实际定义在各自的 **Buff** 类上）改名为 `ApplyOutgoingDamage` 并进 Hotfix `War3OutgoingDamage_Abilities` 分派；`WeaponSystem` 的逐能力出伤事件已覆盖。踩坑：重命名脚本按方法名全文件替换，实际命中的是两个类文件里的 Buff 类，Hotfix 里误写成 Ability 类型导致 CS1061；用元数据扫描确认类型后修正。
 - 第 106 轮：新增按能力逐个发布的出伤事件 `War3OutgoingAbilityDamage { Ability, Target, DamageCallbackBox }`；`WeaponSystem` 的出伤循环改为“按能力发布→回写 `d`”（无场景时回退直接虚调用），`CriticalStrike` 删除两个 `ModifyOutgoingDamage` 重写、逻辑进 Hotfix `War3OutgoingDamage_Critical`（暴击判定 + 目标重载的 ForcePunch 段）。逐能力发布顺序与旧循环一致，后续重写可逐个删掉。
 - 第 105 轮：致命一击的伪随机计数 `_procAttempts` 搬进组件 `UnitCriticalStrike`（`ProcAttempts`），`TryRoll`/命中重置/失败递增改读写组件；`ModifyOutgoingDamage` 的两处重写仍在（伤害包是 by-ref 结构，事件化需要可变载体，单独排期）。class 650→651。
 - 第 104 轮：删除 `Ability.OnAttackHit`（两个重载）与 `Health.DamageEvents` 里的命中派发循环；删除 `Ability.OnAttackLaunched` 与 `CAbilityAttack` 的派发循环；球体消耗改 `War3AttackLaunched_Sphere`（调 `RuntimeSphereAbility.ConsumeSphere()`），粉碎（Awar）改 `War3AttackLaunched_Pulverize`（调 `RuntimePulverizeAbility.TryLaunchPulverize`）。
