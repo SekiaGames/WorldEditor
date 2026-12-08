@@ -39,6 +39,8 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 126 轮：G4 第一刀——`Stats` 数据搬进组件 `UnitStatsHolder`（`[ComponentOf(typeof(Unit))]`，持有 `Stats` 实例），`UnitLegacy.Stats` 改为经 `War3UnitBridge.FindUnit(...).GetComponent<UnitStatsHolder>()` 取；构造期写入用 `_pendingStats` 缓存、`AddUnit` 时把同一实例挂进 holder；`Stats` 从 `_allComponents` 与 `Component` 驱动列表移除。
+- 试过把 `Stats` 直接改成 `Entity`（`UnitStats`）失败：ET0006「实体类不能在类内部声明方法」——它带 `AddNonStack/RemoveNonStack/AddValue/RemoveValue/RollEvasion/ApplyItemBonus` 等方法。下一刀是把这些方法拆成静态系统/扩展方法，再升级 holder 内的 `Stats`。
 - 第 124 轮：`RuntimeLocustSwarmAbility._lastSpawnedUnits` → 复用已有 `UnitLocustSwarm.LastSpawned`；`RuntimeLavaMonsterAbility._lastCreatedUnits` → 新组件 `UnitLavaMonster.LastCreated`。`RuntimeSentinelSightAnchor` 属 `Effect`（单次效果对象），列表按效果持有，不动。
 - 第 123 轮：`RuntimeElementalFuryAbility._elements` → `UnitElementalFury.Elements`；`RuntimeMirrorImageAbility._lastCreatedImages` → `UnitMirrorImages.LastCreated`。
 - 第 122 轮：`RuntimePocketFactoryAbility._children/_returning` → 组件 `UnitPocketFactory { Children, Returning }`（口袋工厂召唤物归属与回撤集合）。
