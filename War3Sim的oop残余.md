@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 113 轮：静态委托字段清零——`SkillRegistry` 的 `static readonly Dictionary<string,Func<Ability>> Map`（21 条工厂）换成 `CreateByCode(string)` switch 表达式；`MpqArchive.OpenFactory`（Share→Server 装配缝）删除，`MpqArchive.Open` 直接调 `GmapPckReader.Open`（同一 ET.Model 程序集），`WorldHostBridge` 里的 `??=` 装配行一并删除。`grep -E "static (Action|Func)<"` 为 0。
 - 第 112 轮：`RuntimeManaFlareAbility._reactionReadyAt` → `UnitManaFlare.ReactionReadyAt`；`RuntimeAttributeModSkillAbility._appliedAgility/_appliedIntelligence/_appliedStrength` → `UnitAttributeMods`（Agility/Intelligence/Strength 三字段，Apply 时按组件旧值算增量）。
 - 第 112 轮：`RuntimeManaFlareAbility._reactionReadyAt` → `UnitManaFlare.ReactionReadyAt`；`RuntimeAttributeModSkillAbility._appliedAgility/_appliedIntelligence/_appliedStrength` → `UnitAttributeMods`（Agility/Intelligence/Strength 三字段，Apply 时按组件旧值算增量）。
 - 第 111 轮：两个能力实例状态搬进组件：`RuntimeChemicalRageAbility._rageLocks` → `UnitChemicalRage.Locks`；`RuntimeDeathSpawnAbility._spawned` → `UnitDeathSpawned.Done`（OnTick 里 Ensure 一次，保证组件存在）。
