@@ -7,7 +7,7 @@
 | 指标 | 现值 | 口径 |
 | --- | --- | --- |
 | `[EnableClass]` | 116 | 两个 War3Sim 根目录源码文本计数 |
-| class | 644 | 正则匹配 class 声明行 |
+| class | 645 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
 | CCD001 真实环 | 1 | `UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast…` |
@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 91 轮：`RuntimePulverizeAbility` 的 PRD 失败计数 `_procAttempts` 搬进组件 `UnitPulverizeProc`（`[ComponentOf(typeof(Unit))]`，字段 `Attempts`），能力 `ProcAttempts`/掷骰分支改读写组件。class 644→645。
 - 第 90 轮：`RuntimeLightningAttackAbility` 删除，攻击绑定的闪电光束逻辑搬进 Hotfix 处理器 `War3AttackLaunched_LightningBeam`（复用事件 `War3AttackLaunched`），死亡/移除清理搬进 `War3UnitFullyRemoved_LightningBeam`；构造表 `Alit` 改注册新通用 `RuntimePassiveFallbackAbility`（不覆盖 Name，保持物编名称）。class 644 不变。
 - 第 89 轮：新增事件 `War3AttackLaunched`（攻击者/目标/武器/掷伤害），`CAbilityAttack` 发射时发布；`RuntimeBarrageAbility` 删除，弹幕逻辑整体搬进 Hotfix 事件处理器 `War3AttackLaunched_Barrage`，构造表 `Aroc` 改注册 `RuntimeStaticNameAbility("弹幕攻击", None)`。class 645→644。
 - 第 88 轮：`RuntimeDrainAbility` 的引导状态（目标/双视觉 buff/奖励 buff/光束/剩余时长/间隔计时）整体进组件 `UnitDrainChannel`（`[ComponentOf(typeof(Unit))]`），能力只保留配置派生数值。class 644→645（新组件）。
