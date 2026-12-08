@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 112 轮：`RuntimeManaFlareAbility._reactionReadyAt` → `UnitManaFlare.ReactionReadyAt`；`RuntimeAttributeModSkillAbility._appliedAgility/_appliedIntelligence/_appliedStrength` → `UnitAttributeMods`（Agility/Intelligence/Strength 三字段，Apply 时按组件旧值算增量）。
 - 第 111 轮：两个能力实例状态搬进组件：`RuntimeChemicalRageAbility._rageLocks` → `UnitChemicalRage.Locks`；`RuntimeDeathSpawnAbility._spawned` → `UnitDeathSpawned.Done`（OnTick 里 Ensure 一次，保证组件存在）。
 - 第 110 轮：`RuntimeDemolishAbility._procAttempts` 搬进组件 `UnitDemolishProc`（PRD 尝试计数）。另发现：Pathing 里把 `record` 改成 `class` 会触发 ET0032（分析器只认 `ClassDeclarationSyntax`），这类 `record` 本身就是“绕分析器的空壳”，改回 class 必须补 `[EnableClass]`，净指标反而更差；因此 record 清零要连同语义一起搬（Entity/组件/静态数据），不能只换关键字。
 - 第 109 轮：最后 9 处 `ModifyOutgoingDamage`（Bash/Cleave/Feedback/Demolish/PoisonArrow/BlackArrow/FlamingArrow/Incinerate/LavaSplit）迁完；删除 `Ability.ModifyOutgoingDamage` 两个虚方法、`IsAttackDamageStatModifier`、`WeaponSystem` 的 fallback 直调与 `War3UnitBridge` 的 stat-modifier 循环——出伤链路 100% 走 `War3OutgoingAbilityDamage` 事件。
