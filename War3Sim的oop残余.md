@@ -191,6 +191,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 207 轮：Tokens 数据壳转 readonly struct + COrderPoint 家族核查
+
+- `RuntimeConfigCache.Tokens` 由 `sealed class : IReadOnlyList<string>` 改 `readonly struct`，删 `[EnableClass]`；它只包 `string[]`、无身份语义，字典键依赖引用相等（数组引用）不变。
+- `COrderPoint` 家族核查结论：`COrderPoint` 被 `MovementExecution`（约 1400 行的移动执行体）继承，`COrderPoint2` 由 `NativePatrolInitialization.CreateCycle` 产出、经 `Orders.Issue` 入队并被 `p.Point54` 等读取，二者都是**可变、按引用身份使用**的对象，不能直接转 struct/组件；要迁移必须先拆掉 `MovementExecution : COrderPoint` 的继承（把 COrderPoint 数据字段搬进 MovementExecution 或组件），列入 G4 后续批次。
+- build 0 错误；600 帧冒烟 0 异常；`[EnableClass]` 94→93。
+
 ## 第 206 轮：两个比较器转 readonly struct
 
 - `NativeRelationClock.TimerPriorityComparer`（`IComparer<(float,uint)>`）与 `War3CustomObjectData.FieldKeyComparer`（`IEqualityComparer<War3ObjectFieldKey>`）由 `sealed class` 改 `readonly struct`，删除两处 `[EnableClass]` 标记——两者无状态，不需要类语义。
