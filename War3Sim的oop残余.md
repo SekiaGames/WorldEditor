@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 115 轮：`RuntimeBigBadVoodooAbility`（`_remaining/_scanRemaining/_refreshRemaining`）→ `UnitVoodooField`；`RuntimeEarthquakeAbility`（`_point/_remaining/_tickRemaining`）→ `UnitEarthquakeChannel`。通道计时改由组件持有，逻辑不变。
 - 第 114 轮：`RuntimeShadowMeldAbility` 的 7 个状态字段（`_melded/_lastPosition/_wasDay/_wasBusy/_retryDue/_fadeDue/_manualSuppressed`）→ 组件 `UnitShadowMeld`；逻辑零改动（属性 get/set 转发组件，懒建）。
 - 第 113 轮：静态委托字段清零——`SkillRegistry` 的 `static readonly Dictionary<string,Func<Ability>> Map`（21 条工厂）换成 `CreateByCode(string)` switch 表达式；`MpqArchive.OpenFactory`（Share→Server 装配缝）删除，`MpqArchive.Open` 直接调 `GmapPckReader.Open`（同一 ET.Model 程序集），`WorldHostBridge` 里的 `??=` 装配行一并删除。`grep -E "static (Action|Func)<"` 为 0。
 - 第 112 轮：`RuntimeManaFlareAbility._reactionReadyAt` → `UnitManaFlare.ReactionReadyAt`；`RuntimeAttributeModSkillAbility._appliedAgility/_appliedIntelligence/_appliedStrength` → `UnitAttributeMods`（Agility/Intelligence/Strength 三字段，Apply 时按组件旧值算增量）。
