@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 94 轮：新增事件 `War3AttackHit`（攻击者/目标/实际伤害/`DamageData`），在 `Health.DamageEvents.NotifyDamageSource` 与旧 `OnAttackHit` 虚方法同点发布；腐蚀吐息的命中行为从 `RuntimeCorrosiveBreathAbility.OnAttackHit` 重写搬进 Hotfix 处理器 `War3AttackHit_CorrosiveBreath`（Acor 校验、建筑/敌对判定、旧 buff 移除、`BindBuffObjectData`/`BindObjectData` 绑定、时长重设），能力类只保留数据与 `BuffData` 取数。
 - 第 93 轮：分裂攻击的命中挂起标记 `_pendingCleave` 搬进组件 `UnitCleaveProc`（`[ComponentOf(typeof(Unit))]`，`Pending`），`ModifyOutgoingDamage` 写、`OnAttackHit` 读并清零。class 646→647。
 - 第 92 轮：蝗虫群代理的吸血累计 `StoredHealing` 从能力实例字段搬进组件 `UnitLocustSwarm`（`[ComponentOf(typeof(Unit))]`），属性读写组件，攻击命中累加/返回投递逻辑不变。class 645→646。
 - 第 91 轮：`RuntimePulverizeAbility` 的 PRD 失败计数 `_procAttempts` 搬进组件 `UnitPulverizeProc`（`[ComponentOf(typeof(Unit))]`，字段 `Attempts`），能力 `ProcAttempts`/掷骰分支改读写组件。class 644→645。
