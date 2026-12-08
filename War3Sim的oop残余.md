@@ -95,3 +95,22 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - 构建：`cd Launcher && dotnet build Launcher.csproj`（全量，勿用 `-p:BuildProjectReferences=false`）。
 - 冒烟：`"/Applications/Godot_mono.app/Contents/MacOS/Godot" --headless --path Launcher --quit-after 600 "res://test/map_gmap/test.gmap"`，`Exception|ERROR` 计数为 0。
 - 行为探针：临时 env 开关 + `War3SimWorldStarted`/`World.StepCore` 钩子，跑完即删。
+
+## G4 设计：`Component` 基类层（执行前规划）
+`Src/Components/Component.cs` 是自研基类（`[EnableClass] abstract class Component { public UnitLegacy Owner; virtual OnTick/OnSpawn/OnRemove }`），9 个子类，全部挂在 `UnitLegacy._allComponents` 上由 legay 驱动。它们不是 ET `Entity/Component`，是“巨型类 + 继承虚方法”的最后据点。按 Owner 依赖量排序：
+
+| 类 | 行数 | `Owner.` 引用 | 迁移判断 |
+|---|---|---|---|
+| `AbilityContainer` | 92+4 partials | 0（partial 内有） | 先做：几乎纯数据 + 查表，最大风险在 `Batch`/`AttachedContainer` 反指 |
+| `Stats` | 178 | 1 | 纯数据（无 OnTick/OnSpawn/OnRemove），但 `UnitLegacy` 构造期就写字段，需解决“实体尚未注册”的句柄问题 |
+| `WeaponSystem` | 161 | 21 | 中；武器列表+选择逻辑，可拆“数据组件 + 选择系统” |
+| `Health` | 243+5 partials | 23 | 中高；伤害管线与 Owner 强耦合，partial 多 |
+| `Death` | 288 | 46 | 高 |
+| `Ai` | 272 | 47 | 高 |
+| `Transform` | 491 | 30 | 高；含空间索引/接触泵 |
+| `OrderQueue` | 462 | 19 | 最高；订单执行语义全在这里，且 `COrder` 本身不是 Entity |
+| `State` | 161 | 待测 | 中 |
+
+迁移顺序建议：`Stats`（纯数据，先解决句柄）→ `AbilityContainer` → `WeaponSystem` → `State` → `Health` → `Death`/`Ai` → `OrderQueue`/`Transform`。
+统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
+风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
