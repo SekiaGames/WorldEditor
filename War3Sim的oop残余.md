@@ -191,6 +191,11 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 206 轮：两个比较器转 readonly struct
+
+- `NativeRelationClock.TimerPriorityComparer`（`IComparer<(float,uint)>`）与 `War3CustomObjectData.FieldKeyComparer`（`IEqualityComparer<War3ObjectFieldKey>`）由 `sealed class` 改 `readonly struct`，删除两处 `[EnableClass]` 标记——两者无状态，不需要类语义。
+- build 0 错误；`[EnableClass]` 94（−2）。
+
 ## 第 205 轮：迷雾覆盖缓存组件化
 
 - 新增 `[ComponentOf(typeof(Unit))] UnitFogCoverage`（`Src/Units/Components/UnitFogCoverage.cs`）：持 `Owner` 与 `FogOfWar.CircleCoverage`，字段 `internal`（`CircleCoverage` 本身 internal）。
