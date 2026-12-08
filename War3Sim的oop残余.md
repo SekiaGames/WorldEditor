@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 180 轮：随机源落 Scene 组件——新增 `War3SimRandomState`（`Random Rng`、`NativeScriptRandom ScriptRandom`、6 个 `NativeRng`），`World` 的 `readonly` 字段改兜底字段 + 只读属性（get 组件 → 兜底），`AttachScene` 里 `??=` 刷入组件；所有 `world.Rng/SpellBookRng/...` 调用点不变。
 - 第 179 轮：`World.PathingWork`（`PathingWorkScheduler` 槽位调度）落 `War3PathingState.Work`——组件加字段，World 改兜底字段 + 双写属性（get 组件→兜底），构造时 `PathingWork = _pathingWorkFallback`；`MovementExecution`/`World.MovementEvents` 的调用点全部走属性。
 - 第 178 轮：英雄创建计数不再散在 `World`——新增 `War3HeroCreationCountsState`（Scene 组件，`Dictionary<string,int> Counts`），`World._heroTypeCreationCounts` 改兜底字段，`HeroTypeCreationCounts` 属性按「Scene 组件 → 兜底字典」懒查（`EntityRef` 缓存），三处读写点改走属性。
   - 失败尝试（已 revert）：曾想把 `UnitIdentity` 组件改成持有 `Identity` 结构体（`Data` + 委托属性）。事实：`Identity` 只有 Owner/Name/TypeId/Team/PlayerId/TeamColorIndex/TypeTeamColorIndex/HasCustomTeamColor/UserData/TargetType/Classifications，而组件里的 SimulationId/Alive/Level/IsBuilding/Removed/Illusion/AnimatedDead/HeroSelectionAge/CommandHeroLike 并不属于它，两套数据不能合并。结论：`UnitIdentity` 是「单位身份镜像」，`Identity` 是「能力判定用的分类/目标上下文」，要迁移得先划清字段归属。
