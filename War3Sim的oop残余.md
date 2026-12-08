@@ -190,3 +190,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 迁移顺序建议：`Stats`（纯数据，先解决句柄）→ `AbilityContainer` → `WeaponSystem` → `State` → `Health` → `Death`/`Ai` → `OrderQueue`/`Transform`。
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
+
+## 200 轮验收（第 200 轮）
+
+- 构建：`dotnet build Launcher.csproj` 0 错误。
+- 冒烟：标准 600 帧 0 异常；`OPENWC3_AUTOSTART_MAP=test.gmap` 900 帧 0 异常。
+- 计数：`[EnableClass]` **96**、`record` **111**、`class` 667、War3Sim 内 `interface` **10**、静态 `Action/Func` 字段 **0**、`ComponentOf(typeof(Unit))` 组件文件 80。
+- 已达到：静态委托字段 0；UnitLegacy 数据面全部转为组件（无裸字段）；WeaponSystem/Ai/OrderQueue/Abilities/Path/Transform/Health/State 等改为组件；`CGroup` 等无状态工具类改为 struct；`WeaponSystem` 纯数据化、命中结算进 `WeaponSystemOps`。
+- 未达到终态：`EnableClass` 96（Buff/Ability/Effect/COrder/NativeMirror 等）、`record` 111、Ports 保留、`Ability`/`COrder`/`UnitLegacy` 继承体系仍在、`.editorconfig` 的 CCD001 抑制段未清。
+- 结论：目标**未完成**，保持 active；下一阶段先从主构造函数 Buff 子类拆显式 ctor 开始做标志位数据化。
