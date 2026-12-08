@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 160 处（161 文件中 146 个类基类型未带标记；另有 `Packages/Model/Share/War3Sim` 不在本口径） |
+| `[EnableClass]`（源码文本计数） | 160 处（`Src/Core/Pathing` 占 105；全部是基类链上无标记的类） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
 | `[StaticField]` | 160（仅 static readonly 与原生布局常量） |
