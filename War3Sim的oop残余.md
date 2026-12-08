@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 168 轮：`EventContext` 里的进程级静态 `_nextDamageVersion`（`[StaticField] static long`）去掉，改成实例字段——`HasActiveDamageDispatch` 只在本实例内比较版本，不需要全局唯一。静态字段 179→178。build 0、两个冒烟 0 异常。
 - 第 167 轮：把 `World` 的六个寻路单例 `PathingMap`/`CLrPathingSys`/`CLrPathingAcc`/`MoveReq`/`MovementBatch`/`Movement` 一并交给 `War3PathingState` 持有：World 改为“fallback 字段 + 双写属性”（getter 优先 Scene 组件、setter 同时写组件），`AttachScene` 把构造期已建实例刷入组件，`ConfigurePathing` 里的赋值经 setter 自动进组件。build 0 错误、标准冒烟 0 异常、进图冒烟 0 异常。
 - 第 166 轮：`World.PoSeparate`（per-world 分离执行对象）改由 `War3PathingState`（`[ComponentOf(typeof(Scene))]`，字段 `CPoSeparate PoSeparate`）持有；World 保留 `_poSeparateFallback`，属性 `PoSeparate => SceneRef.Entity.GetComponent<War3PathingState>()?.PoSeparate ?? _poSeparateFallback`，`AttachScene` 把已建实例挂进组件（同时修正 `AttachScene` 里雾早退导致路径组件不建的问题：路径组件必须在雾判空之前创建）。build 0 错误、标准冒烟 0 异常、进图冒烟 0 异常。
 - 第 165 轮：把 autostart 进图当成真实冒烟，并给 ECS 每 tick 入口加只读探针（`OPENWC3_ECSPROBE=1` 时按 tick 统计单位/参战/带订单/中毒/减速/燃烧数量）。**发现事件处理器没生效的根因**：ET 的 `AEvent` 必须在类上标 `[Event(SceneType.War3Server)]` 才会被 `EventSystem.Awake` 注册，只标 `[EnableClass]` 不会注册——第 163 轮的 tick 入口此前因此一直静默不执行；补上 `[Event]` 命名空间放 `ET.Server` 后探针开始出数（t=30..180，units=218，ordered=218/tick，engaged=0）。标准冒烟和进图冒烟均 0 异常。
