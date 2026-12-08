@@ -191,6 +191,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 201 轮：Buff 主构造函数拆分
+
+- 19 个 `[Positive/SpellStealable] => false` 的 Buff 子类从主构造函数改成显式 ctor：字段 + ctor 赋值，标志位改 `_positive=false` / `_spellStealable=false`（`Buff.SpellStealable` 增加 `_spellStealable` 背衬）。
+- 保留原声明前缀与基类列表（含 `IMovementSpeedLimits` 等接口），修掉 3 处引用参数字段的属性初始化器（`DamagePerSecond`/`RepairAllowed`/`_reduction` 等移入 ctor）。
+- build 0 错误；600 帧冒烟 0 异常；`EnableClass` 96、`record` 111、静态委托 0。
+- 教训：批量正则拆分必须只替换参数段、保留 `public sealed`/`sealed`/接口基列表；主构造函数的参数字段被属性初始化器引用时必须一并搬进 ctor。
+
 ## 200 轮验收（第 200 轮）
 
 - 构建：`dotnet build Launcher.csproj` 0 错误。
