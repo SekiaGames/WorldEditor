@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 147 轮：`MapForceInfo` 转 struct（`MapInfoParser` 的 `foreach` 改成索引回写；`JassGameNatives` 用 `Cast<MapForceInfo?>().FirstOrDefault()` 保住“找不到=null”语义；`MapLobbySettings` 同步）。EnableClass 114→113。
 - 第 146 轮：**静态委托清零**——删除最后一个 `[StaticField] static Func<UnitLegacy,int,bool>`：`FogOfWar.DetectedByPlayerHook`（全仓无安装点，恒为 null，`?.Invoke==false` 分支永远不成立）。试转 `MapPlayerInfo`/`MapForceInfo` 为 struct 均因 nullable 语义（`??`/`==null`/`foreach` 改成员）失败并回滚。`[StaticField]` 194→193，静态 `Action/Func` 0。
 - 第 145 轮：删除 `UnitBrain` 的全局可变轨迹表 `Traces`（`List<Trace>` 只增不清、全仓无读取）与 `Trace` record、`Reset()`；删除死代码 `Entropy` 回退熵源之外的无效尝试（`Entropy` 仍被 `FootprintExecution:312` 的 `?? Entropy.Next()` 使用，保留）。record 268→267，`[StaticField]` 195→194。
 - 第 144 轮：`MovementExecution` 的静态已访问格戳 `s_visitedStamps/s_visitedStampWidth/s_visitedStampHeight/s_nextVisitedId` 搬进新组件 `War3PathVisitStamps : Entity, IAwake`（Scene 组件，Hotfix Awake），`MarkVisitedProgressCell`/`EnsureInitialized` 改按世界取组件；scene 缺失时退回每单 `HashSet`。`[StaticField]` 197→195。
