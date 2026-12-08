@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 172 轮：守卫计时器落 Entity——新增 `War3GuardTimerState`（`[ComponentOf(typeof(Scene))]`，`NativeRelationClock Clock`）与 Hotfix `War3GuardTimerStateSystem`（`Awake` 建时钟）；`World` 的 `_guardTimerClock` 单例改为 `_guardTimerClockFallback` + 读写 `GuardTimerClock` 双写属性（优先组件），`AttachScene` 挂载时把 fallback 刷进组件，`Step` 改读属性。
 - 第 171 轮：`CGroup` 无状态服务类→静态类（免 `[EnableClass]`）：`Src/Core/Pathing/Group/CGroup.cs` 全方法 `static`；删 `World.Movement` 双写属性、`World` 的 `_movement` 字段与构造赋值、`War3PathingState.Movement` 字段；`PlayerCommandProcessor`、`War3ServerPatrolWorld`、`JassGameNatives.Harvest` 共 10 处调用改 `CGroup.*`。`OrderQueue` 组件化尝试因 ET0006/ET0111（500 行实例方法结构体）已 revert，未留残余。
 - 第 170 轮：`CRallyPoint`（[EnableClass] 类，每单位一份集结记录）拆掉：数据落 `UnitRallyPoint`（`[ComponentOf(typeof(Unit))]`，字段 Target24/Flags3C/X2C/Y34/HasDescriptor），原 native 分支策略搬进无状态 `RallyPointPolicy` 静态类（TryGetPoint/ReactTargetHidden/ReactTargetOwnerChanged/HandleTargetNotification/SetPoint/SetUnit/SetCapturedWidget 等，全部显式传 record+owner），`UnitLegacy.RallyRecord` 改为按 `War3UnitBridge.FindUnit(this)` 取组件，两个 Hotfix 事件处理器改调策略函数。EnableClass 102→101。build 0、两个冒烟 0 异常。
 - 第 169 轮：`War3ArchiveLease` 的进程级静态 `Sync`/`Archives` 字典删除，归档共享缓存改由 `War3ResourceManager` 实例持有（实例字段 `_archiveSync`/`_archives` + `OpenArchiveFile`/`ReleaseArchive`），租约持 manager 引用在 `Dispose` 时回交引用计数；`War3MapResourceAliases` 改用 `War3ArchiveLease.Own`（自己开流、自己关）；`ArchiveKey` 改 record（避免 ET0032）。build 0、两个冒烟 0 异常。
