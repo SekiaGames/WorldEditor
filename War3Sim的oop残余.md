@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 123 轮：`RuntimeElementalFuryAbility._elements` → `UnitElementalFury.Elements`；`RuntimeMirrorImageAbility._lastCreatedImages` → `UnitMirrorImages.LastCreated`。
 - 第 122 轮：`RuntimePocketFactoryAbility._children/_returning` → 组件 `UnitPocketFactory { Children, Returning }`（口袋工厂召唤物归属与回撤集合）。
 - 事故记录：误把仓库里已有的 `UnitBurningOil.cs`（真正的组件定义）当成待建文件覆盖后删除，靠 `git status` 发现是 tracked 文件并用 `git checkout` 恢复；教训——新建组件前先 `git ls-files`/grep 同名类。
 - 第 121 轮：`UnitLegacy` 最后 7 个简单状态字段全部搬进组件 `UnitStateFlags`（Untargetable/RescueConfigured/SpawnStarted/RemovalStarted/AutoAttackDefault/CanFleeDefault/AcquisitionRangeDefault）；`UnitLegacy*.cs` 里已无 `bool/int/float/... _field` 形态的普通状态字段。
