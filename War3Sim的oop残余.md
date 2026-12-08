@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 145 轮：删除 `UnitBrain` 的全局可变轨迹表 `Traces`（`List<Trace>` 只增不清、全仓无读取）与 `Trace` record、`Reset()`；删除死代码 `Entropy` 回退熵源之外的无效尝试（`Entropy` 仍被 `FootprintExecution:312` 的 `?? Entropy.Next()` 使用，保留）。record 268→267，`[StaticField]` 195→194。
 - 第 144 轮：`MovementExecution` 的静态已访问格戳 `s_visitedStamps/s_visitedStampWidth/s_visitedStampHeight/s_nextVisitedId` 搬进新组件 `War3PathVisitStamps : Entity, IAwake`（Scene 组件，Hotfix Awake），`MarkVisitedProgressCell`/`EnsureInitialized` 改按世界取组件；scene 缺失时退回每单 `HashSet`。`[StaticField]` 197→195。
 - 第 143 轮：`PlayerHarvestOrder` 的全局静态 `WispTreeClaims`（跨世界树权属）搬进新组件 `War3HarvestClaims : Entity, IAwake`（Scene 组件，Hotfix Awake），4 处访问改走 `WispClaims(_owner)`；删除 `MovementExecution` 的 4 个只写不读静态诊断计数（`RouteHoldAppliedCount` 等）。`[StaticField]` 202→199。
 - 第 142 轮：`TerrainDeformationTrigger` 的全局静态 `_pending`（`Dictionary<TerrainGrid,List<AutoDeformation>>`，跨世界泄漏）搬进新组件 `War3TerrainDeformations : Entity, IAwake`（`[ComponentOf(typeof(Scene))]`，Hotfix 系统里初始化），`AutoDeformation` record→struct，删除 `PendingWorldCount` 诊断属性。`[StaticField]` 206→202。
