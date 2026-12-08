@@ -39,6 +39,8 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 175 轮：`Death` 对象挂 Unit Entity——新增 `UnitDeathState`（`[ComponentOf(typeof(Unit))]`，`Death Death`），`War3UnitBridge.AddUnit` 里挂组件并绑定 `UnitLegacy.DeathValue`；死亡生命周期对象可由单位实体直接取到。
+  - 失败尝试（已完整 revert）：把 `Death` 直接改成 `Entity` 组件 + `DeathSystem` 扩展方法。两处硬伤：`UnitFactory.InitializeTypeTransform` 在注册前就写 `DeathAnimTime`，组件此时还不存在（`UnitLegacy.Facade.cs:173` NRE）；`UnitLegacy.Death` 字段引用 Entity 触发 ET0111，需要 `EntityRef<Death>` 且 Hotfix 侧要加 `using ET.OpenWC3;` 才能解析扩展方法。结论：死亡这类类要迁移，必须先解决「注册前状态」的挂起队列。
 - 第 174 轮：碰撞系统落 Entity——新增 `War3CollisionState`（`[ComponentOf(typeof(Scene))]`，`CollisionSystem Collision`）；`World.Collision` 公开字段改 `_collisionFallback` + 双写属性，`AttachScene` 刷入；`CollisionSystem` 仍按地形网格构建，语义不变。
 - 第 173 轮：地形网格落 Entity——新增 `War3TerrainState`（`[ComponentOf(typeof(Scene))]`，`TerrainGrid Terrain`）；`World.Terrain` 由公开字段改为 `_terrainFallback` + 双写属性（getter 优先组件），`AttachScene` 挂载时刷入。`Death` 结构体的「组件+系统」拆分评估后放弃：脚本化改写会打乱成员边界，需人工逐方法迁移，留待专门批次。
 - 第 172 轮：守卫计时器落 Entity——新增 `War3GuardTimerState`（`[ComponentOf(typeof(Scene))]`，`NativeRelationClock Clock`）与 Hotfix `War3GuardTimerStateSystem`（`Awake` 建时钟）；`World` 的 `_guardTimerClock` 单例改为 `_guardTimerClockFallback` + 读写 `GuardTimerClock` 双写属性（优先组件），`AttachScene` 挂载时把 fallback 刷进组件，`Step` 改读属性。
