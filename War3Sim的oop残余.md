@@ -191,6 +191,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 205 轮：迷雾覆盖缓存组件化
+
+- 新增 `[ComponentOf(typeof(Unit))] UnitFogCoverage`（`Src/Units/Components/UnitFogCoverage.cs`）：持 `Owner` 与 `FogOfWar.CircleCoverage`，字段 `internal`（`CircleCoverage` 本身 internal）。
+- `UnitLegacy` 删除 `_fogCoverageOwner`/`_fogCoverage` 两个字段，改 `public EntityRef<UnitFogCoverage> FogCoverage`；`GetFogCoverage(owner)` 走 `War3UnitBridge.GetOrAddFogCoverage`，owner 变化时换新 Coverage。
+- build 0 错误；600 帧冒烟 0 异常；`[ComponentOf(typeof(Unit))]` 组件 81；`[EnableClass]` 91（清整数按本轮口径统计，详见文档）。
+
 ## 第 204 轮：主构造函数 Buff 转显式 ctor（续）
 
 - 逐个转显式 ctor 并用构建验证：`RuntimeChemicalRageBuff`、`RuntimeDoomBuff`、`RuntimeManaFlareBuff`、`RuntimeEnsnareBuff`、`RuntimeMetamorphosisBuff`、`RuntimeCommandAuraBuff`、`RuntimeSanctuaryBuff`、`MilitiaLifetime`、`RuntimeSoulGemPrison`、`RuntimeSleepBuff`/`RuntimeVenomSpearBuff`/`RuntimeCarrionBeetleBuff` 的 `Magic=>false` 一并改 ctor 赋值。
