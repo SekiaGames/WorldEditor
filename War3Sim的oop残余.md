@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 150 轮：`MpqEntry`（MPQ 条目 DTO）与 `MapHeader`（HM3W 头）从 class 转 struct；`MpqEntry` 补显式无参构造以保留 `FileName=""` 初始化。EnableClass 113→112，class 664→662。
 - 第 149 轮：删除全仓无引用的 `LobbyConfiguration` record；`LobbySlotConfiguration` record→readonly struct（显式字段+构造，保留默认 `AiDifficulty`）。record 267→265。
 - 第 148 轮：`MapPlayerInfo` 转 struct（`MapInfoParser` 索引回写；`War3ServerStartWorld.StartPoint` 用 `MapPlayerInfo?`+`is {}` 保默认席位；`MapLobbySettings` 的 `?.` 改 `Select((int?)…).FirstOrDefault() ??`；`JassGameNatives` 删 `== null` 判断；`War3GameScene.Lifecycle.SimStartMap` 用 `MapPlayerInfo?`）。EnableClass 114→113。
 - 第 147 轮：`MapForceInfo` 转 struct（`MapInfoParser` 的 `foreach` 改成索引回写；`JassGameNatives` 用 `Cast<MapForceInfo?>().FirstOrDefault()` 保住“找不到=null”语义；`MapLobbySettings` 同步）。EnableClass 114→113。
