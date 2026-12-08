@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 102 轮：吸血鬼球（`VampiricOrb`）与吸血光环 buff（`VampiricAuraBuff`）的命中段删除重写，进 Hotfix `War3AttackHit_VampiricOrb` / `War3AttackHit_VampiricAura`（近战/反应抑制/机械/敌对/魔免/幻象开关/致命截断判定保留，NativeMultiply + NativeSoftFloat 计算不变）。`OnAttackHit` 重写剩 2（GrabTree、LavaSpawnSplit）。
 - 第 101 轮：附魔球（ItemOrb）命中段删除两个重写，进 Hotfix `War3AttackHit_ItemOrb`（按 `RuntimeItemOrbAbility.Select` 选中的球、非幻象、攻击且无攻击上下文才应用）；重击（Bash）命中段删除重写，`_bashPending/_bashRanged` 搬进组件 `UnitBashPending`，进 Hotfix `War3AttackHit_Bash` 调 `BeforeAttackDamage`。class 648→649；`OnAttackHit` 重写剩 4（GrabTree/LavaSpawnSplit/VampiricOrb/CampaignAndAuraSkills）。
 - 第 100 轮：分裂攻击的命中段从 `RuntimeCleavingAttackAbility.OnAttackHit` 搬进 Hotfix `War3AttackHit_Cleaving`（读 `UnitCleaveProc.Pending`、清标记后调能力的 `ApplyCleaveHit`），`OnAttackHit` 重写数降到 7 个（GrabTree/LavaSpawnSplit/ItemOrb×2/Bash/VampiricOrb/CampaignAndAuraSkills）。
 - 第 99 轮：炎魔分裂的 `RuntimeLavaSpawnSplit` 实例状态（attached/paused/pendingComplete/eligibleTarget/HitCount/剩余代数/splitting）搬进组件 `UnitLavaSplit`（`GenerationsLeft`，OnSpawn 播种代数）；能力改用组件属性，`SplitEffect` 读同一组件。class 647→648。
