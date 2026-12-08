@@ -39,6 +39,8 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 119 轮：`RuntimeBigBadVoodooAbility._rangeMembers` → `UnitVoodooField.RangeMembers`。
+- 探路失败记录：尝试把 `CastOrder` 的前摇/通道字段搬进 `[ComponentOf(typeof(CastOrder))]` 组件，编译证明 `COrder : CAgentWar3` 不是 ET `Entity`（无 `AddComponent/GetComponent`），订单根本无法挂组件——订单即实体必须先把 `COrder` 这层 native 镜像改成 Entity 子类，属于 G4 大动作，先不碰。
 - 第 118 轮：`RuntimeHideAbility` 的 `Active/_suppressed` → 组件 `UnitHideState { Active, Suppressed }`；删掉从未被构造的死订单 `HideOrder`（含 `Action<bool>`/`Func<bool>` 回调）。
 - 第 117 轮：订单回调委托清零——`MeldOrder(Action<COrder>,Action,Func<UnitLegacy,bool>)` 改为无参订单，OnStart/OnEnd 内 `unit.GetAbility<RuntimeShadowMeldAbility>()` 查表调用（`BeginManual/EndManual` 提为 internal）；`LocustAttackOrder` 的 `Func<UnitLegacy,bool> withinTether` 改为持 `RuntimeLocustSwarmAgent` 直调 `WithinAttackTether`；`LocustReturnOrder` 的 `Action deliverReturn` 改为 `agent.DeliverReturn()`。
 - 第 116 轮：`RuntimeMassTeleportAbility`（`_destination/_remaining/_destinationLocked`）→ `UnitMassTeleport`；`RuntimePossessionAbility`（`_target/_remaining/_targetInvulnerable/_targetMagicImmune/_targetStunned`）→ `UnitPossession`（属性改名为 CastTarget/CastRemaining/AppliedInvulnerable/AppliedMagicImmune/AppliedStunned，避免与物编配置属性 `TargetInvulnerable/TargetMagicImmune` 重名）。
