@@ -7,9 +7,9 @@
 | 指标 | 现值 | 口径 |
 | --- | --- | --- |
 | `[EnableClass]` | 116 | 两个 War3Sim 根目录源码文本计数 |
-| class | 643 | 正则匹配 class 声明行 |
-| record | 271 | 同上 |
-| Action/Func 委托 | 479 | `Action<`/`Func<` 出现次数，跳过注释行 |
+| class | 642 | 正则匹配 class 声明行 |
+| record | 269 | 同上 |
+| Action/Func 委托 | 465 | `Action<`/`Func<` 出现次数，跳过注释行 |
 | CCD001 真实环 | 1 | `UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast…` |
 
 ## 终态
@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 85 轮：删除零调用方的 native 镜像死代码 `NativeCombatTargetInstallation`（13 个必需委托）与 `CUnit.AbilityNotification` + `NativeAgentReferences.AbilityNotifications`（2 个委托），class 643→642、record 271→269；`TransportPickupArbitration.Admit` 的 `Action<int> evict` 改为回填 `List<int> evicted` 由调用方处理。func 479→465。
 
 - 第 70–74 轮：删视觉特效/冷却/Buff/技能数值四类子实体，改组件 + 列表；`AbilityTargetNotificationServices` → struct。
 - 第 75–80 轮：删死 record（ClusterView、CantPathMotionState）与死字段 `RlAgent.Owner`；货仓乘客并组件；3 个服务 record → struct；`UnitAttackExecution` 子实体 → 组件并删静态捕获字段。
