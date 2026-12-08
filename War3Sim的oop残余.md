@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 121 轮：`UnitLegacy` 最后 7 个简单状态字段全部搬进组件 `UnitStateFlags`（Untargetable/RescueConfigured/SpawnStarted/RemovalStarted/AutoAttackDefault/CanFleeDefault/AcquisitionRangeDefault）；`UnitLegacy*.cs` 里已无 `bool/int/float/... _field` 形态的普通状态字段。
 - 第 120 轮：`UnitLegacy` 的 `_addedUnitTypes/_removedUnitTypes/_sharedVisionPlayers/AllianceVisionMask`（Jass 单位类型扩展、共享视野、替代图标位掩码）→ 组件 `UnitTypeModifiers`；`UnitLegacy` 与 `UnitLegacy.FogVision` 的读写全走转发属性。
 - 第 119 轮：`RuntimeBigBadVoodooAbility._rangeMembers` → `UnitVoodooField.RangeMembers`。
 - 探路失败记录：尝试把 `CastOrder` 的前摇/通道字段搬进 `[ComponentOf(typeof(CastOrder))]` 组件，编译证明 `COrder : CAgentWar3` 不是 ET `Entity`（无 `AddComponent/GetComponent`），订单根本无法挂组件——订单即实体必须先把 `COrder` 这层 native 镜像改成 Entity 子类，属于 G4 大动作，先不碰。
