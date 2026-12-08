@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 128 轮（受阻，已回滚）：把 `Stats` 升级为 `Entity` + 方法拆到 `UnitStatsOps` 扩展的完整尝试被 `ET0111` 挡住——`UnitLegacy` 是普通类，属性/字段类型不能是 `Entity`（`Stats`）。可行路径只剩两条：`EntityRef<Stats>`（调用点全改）或把取用收口成桥接方法 `War3UnitBridge.GetStats(unit)`（属性删掉）。本轮无净变更。
 - 第 127 轮：`Stats` 脱离 `Component` 基类，改为 `[EnableClass]` 普通数据类（自带 `Owner` 字段），`Component` 子类从 7 → 6。行为方法保留在类内没问题（非 Entity 不受 ET0006 限制）；下一步是把方法拆成扩展方法后才能升级成 Entity。
 - 第 126 轮：G4 第一刀——`Stats` 数据搬进组件 `UnitStatsHolder`（`[ComponentOf(typeof(Unit))]`，持有 `Stats` 实例），`UnitLegacy.Stats` 改为经 `War3UnitBridge.FindUnit(...).GetComponent<UnitStatsHolder>()` 取；构造期写入用 `_pendingStats` 缓存、`AddUnit` 时把同一实例挂进 holder；`Stats` 从 `_allComponents` 与 `Component` 驱动列表移除。
 - 试过把 `Stats` 直接改成 `Entity`（`UnitStats`）失败：ET0006「实体类不能在类内部声明方法」——它带 `AddNonStack/RemoveNonStack/AddValue/RemoveValue/RollEvasion/ApplyItemBonus` 等方法。下一刀是把这些方法拆成静态系统/扩展方法，再升级 holder 内的 `Stats`。
