@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 139 轮：`OrderQueue` 改 `struct`（`Owner` + 显式构造），`UnitLegacy.Orders` 改 `ref` 属性（`EnsureOrders` 返回 `ref`），`HasOrders` 取代 `_orders != null`；`OnRemove` 重写删除，移除路径改为显式 `CancelAll()`。`COrder` 的队列绑定从存队列副本改为存 `UnitLegacy`（`_ownerQueueUnit`），`NotifyTargetChanged` 经 `Owner.Orders` ref 调用，避免结构体副本丢状态；`RuntimeWanderAbility` 去掉缓存的队列副本，Hotfix 订单处理器改 `ref` 局部。`Component` 子类 2→1。
 - 第 138 轮：`State` 改 `struct`（`Owner` + 显式构造），`UnitLegacy.State` 改 `ref` 属性并移出 `_allComponents`；状态计数表 `_counts` 保持惰性创建。`Component` 子类 4→2。
 - 第 137 轮：`Health`（6 个 partial 文件）改 `struct`，`Owner` + 显式构造初始化 `_evasionSources`；`OnTick` 改 `TickHealth`（由 `UnitLegacy.Step` 显式调用），`UnitLegacy.Health` 改 `ref` 属性并移出 `_allComponents`。`Component` 子类 4→3。
 - 第 136 轮：`Transform` 改 `struct`（`Owner` + `Transform(Vec2)` 构造保留），`UnitLegacy.Transform` 改 `ref` 属性并移出 `_allComponents`。`Pos` 的 dirty 标记、朝向、march 进度都走引用语义，无拷贝。`Component` 子类 5→4。
