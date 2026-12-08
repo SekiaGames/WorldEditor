@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 104 轮：删除 `Ability.OnAttackHit`（两个重载）与 `Health.DamageEvents` 里的命中派发循环；删除 `Ability.OnAttackLaunched` 与 `CAbilityAttack` 的派发循环；球体消耗改 `War3AttackLaunched_Sphere`（调 `RuntimeSphereAbility.ConsumeSphere()`），粉碎（Awar）改 `War3AttackLaunched_Pulverize`（调 `RuntimePulverizeAbility.TryLaunchPulverize`）。
 - 第 103 轮：`Ability.OnAttackHit` 重写清零。吃树 `RuntimeGrabTreeBuff` 的攻击次数搬进组件 `UnitGrabTree`（首次播种 MaximumAttacks），命中段进 Hotfix `War3AttackHit_GrabTree`；炎魔分裂的命中计数进 Hotfix `War3AttackHit_LavaSplit`，能力只保留 `RequiredHits` 与 `StartSplit()`。class 649→650。
 - 第 102 轮：吸血鬼球（`VampiricOrb`）与吸血光环 buff（`VampiricAuraBuff`）的命中段删除重写，进 Hotfix `War3AttackHit_VampiricOrb` / `War3AttackHit_VampiricAura`（近战/反应抑制/机械/敌对/魔免/幻象开关/致命截断判定保留，NativeMultiply + NativeSoftFloat 计算不变）。`OnAttackHit` 重写剩 2（GrabTree、LavaSpawnSplit）。
 - 第 101 轮：附魔球（ItemOrb）命中段删除两个重写，进 Hotfix `War3AttackHit_ItemOrb`（按 `RuntimeItemOrbAbility.Select` 选中的球、非幻象、攻击且无攻击上下文才应用）；重击（Bash）命中段删除重写，`_bashPending/_bashRanged` 搬进组件 `UnitBashPending`，进 Hotfix `War3AttackHit_Bash` 调 `BeforeAttackDamage`。class 648→649；`OnAttackHit` 重写剩 4（GrabTree/LavaSpawnSplit/VampiricOrb/CampaignAndAuraSkills）。
