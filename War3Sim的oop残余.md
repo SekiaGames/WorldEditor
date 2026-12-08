@@ -191,6 +191,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 202 轮：标志位改 ctor 数据化
+
+- 11 个 Buff 子类把 `Positive/SpellStealable/TimedLife/ExpirationRunsWhilePaused => x` 改成 ctor 内 `_positive/_spellStealable/TimedLife/ExpirationRunsWhilePaused=x` 赋值并删重写（含 `AvatarBuff`、`SlowBuff`、`StunBuff` 之外的 Sleep/CarrionBeetle/Impale/FreezingBreath/IllusionModifier 等）。
+- 8 个无显式 ctor 的类补 `public XxxBuff() { _positive=false; }` / `protected ...()`（Volcano/Tornado/StunTemplate/LightningShield/Immolation/Blizzard 基类）。
+- `RuntimeCargoCrashBuff` 主构造函数改为显式 ctor + `: base(...)`，保留参数字段。
+- 剩余 `Positive/SpellStealable/TimedLife/ExpirationRunsWhilePaused` 重写 10 处（多为 `Magic=>false`/`Physical=>true` 这类需要额外背衬字段的，下轮处理）。
+- build 0 错误；600 帧冒烟 0 异常；`EnableClass` 96、静态委托 0。
+
 ## 第 201 轮：Buff 主构造函数拆分
 
 - 19 个 `[Positive/SpellStealable] => false` 的 Buff 子类从主构造函数改成显式 ctor：字段 + ctor 赋值，标志位改 `_positive=false` / `_spellStealable=false`（`Buff.SpellStealable` 增加 `_spellStealable` 背衬）。
