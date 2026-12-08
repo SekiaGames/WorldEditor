@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 124 轮：`RuntimeLocustSwarmAbility._lastSpawnedUnits` → 复用已有 `UnitLocustSwarm.LastSpawned`；`RuntimeLavaMonsterAbility._lastCreatedUnits` → 新组件 `UnitLavaMonster.LastCreated`。`RuntimeSentinelSightAnchor` 属 `Effect`（单次效果对象），列表按效果持有，不动。
 - 第 123 轮：`RuntimeElementalFuryAbility._elements` → `UnitElementalFury.Elements`；`RuntimeMirrorImageAbility._lastCreatedImages` → `UnitMirrorImages.LastCreated`。
 - 第 122 轮：`RuntimePocketFactoryAbility._children/_returning` → 组件 `UnitPocketFactory { Children, Returning }`（口袋工厂召唤物归属与回撤集合）。
 - 事故记录：误把仓库里已有的 `UnitBurningOil.cs`（真正的组件定义）当成待建文件覆盖后删除，靠 `git status` 发现是 tracked 文件并用 `git checkout` 恢复；教训——新建组件前先 `git ls-files`/grep 同名类。
