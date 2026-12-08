@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 157 轮：`TargetInstallRouter`（Inputs/Result）与 `MoveRouter`（RelationSnapshot/Emitted/Inputs）的 record 转 record struct——均是路由分支的结果快照/输入装配，无 `with`、无引用相等依赖；`Emitted` 的 `init` 属性与元组返回保持。record 119→115。
 - 第 156 轮：删除未接线的原生读档子系统 `GameCore/L1_Adapter/Formats/SaveGame/`（29 个文件：`War3NativeSavedGameReader`、`War3NativeLoadEnvelope`、`War3NativeGameStore`、`War3NativeJassVmState`、`War3NativeObjectPassState`、`War3NativeTimerQueries` 等整条解析链）。全仓无外部引用、构建与冒烟均通过。record 264→119、EnableClass 109→104、class 662→657。
 - 第 155 轮：`FogOfWar` 的可见/探索写入改走组件存储——`SetVisibleAndExplored`、`MarkVisibleIndex` 经 `EntityRef<War3FogBitmap>` 写 `War3FogBitmap.Visible/Explored/Black`（位图归属组件，`FogOfWar` 只是写入者）；无组件路径回退旧字段。教训：ET0001 系统必须在 Hotfix，Model 不能直接调用 Hotfix 扩展方法，因此本轮把“数据访问”放 Model、系统仅做 Awake，行为迁移需通过 `[EntitySystemOf]` 调度而不是直调。
 - 第 154 轮：`FogOfWar` 的 `_explored/_black/_visible` 位图由新组件 `War3FogBitmap`（Scene，Hotfix Awake）托管：`UpdateCore` 开头 `AdoptBitmap()` 把位图引用挂到组件并带 `Width/Height`，`FogOfWar` 仍以字段访问（热路径不改）。新增 1 组件 + 1 系统。
