@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 154 轮：`FogOfWar` 的 `_explored/_black/_visible` 位图由新组件 `War3FogBitmap`（Scene，Hotfix Awake）托管：`UpdateCore` 开头 `AdoptBitmap()` 把位图引用挂到组件并带 `Width/Height`，`FogOfWar` 仍以字段访问（热路径不改）。新增 1 组件 + 1 系统。
 - 第 153 轮：`FogOfWar` 的遮挡缓存（`_occluderLevels/_occluderKnown/_occluderVersion`）迁入新组件 `War3FogOccluderCache`（Scene 组件 + Hotfix Awake）；`UpdateCore` 与 `SelfOccludesAtIndex` 走组件，取不到时退回本地数组。新增 1 组件 + 1 系统。
 - 第 152 轮：`FogOfWar` 的圆模板缓存（`_templates`/`_largeTemplate`/`_largeRadius`）与揭示占位缓冲 `_occ` 迁入新组件 `War3FogTemplateCache`（`[ComponentOf(typeof(Scene))]`，Hotfix `[EntitySystemOf]` Awake，`Packages/Hotfix/Server/War3Unit/Fog/War3FogTemplateCacheSystem.cs`）；`FogOfWar` 增加 `World` 引用（`World.ConfigurePathing` 传入），`EnsureTemplateCache()` 惰性取/建组件，取不到时退回本地缓存。`FogOfWar.CircleTemplate` 改 public 供组件持有。
 - 第 151 轮：删除 `SaveGame/War3NativeTimerQueue.cs`（原生读档计时器队列：`record War3NativeTimerQueue` + `Clock/Timer/Request` 三个 EnableClass，全仓零引用、无装配点）。记录 record 265→264、EnableClass 112→109。
