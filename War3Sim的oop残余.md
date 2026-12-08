@@ -191,6 +191,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 统一模式：组件类改 `[ComponentOf(typeof(Unit))]`；`UnitLegacy` 暴露 `UnitXxx` 转发属性（懒建 + 本地缓存，兼容“构造期未注册”）；`[EntitySystemOf]`/`IUpdate` 承载每帧推进；跨单位通知走 `EventSystem.Publish`；`_allComponents` 驱动列表逐个缩短直到删除 `Component` 基类本身。
 风险：1) 构造期字段写入（`Stats`/`Health`）需要 pending-cache 或把配置延后到 `UnitAdded`；2) `Owner` 反指在 ET 里要换成 `SimulationId`+`War3UnitBridge.Find`；3) 生命周期 `OnSpawn/OnRemove` 需要与 ET 的 `Awake/Destroy` 对齐，避免双重初始化。
 
+## 第 203 轮：Magic/Physical 背衬 + 常量判据
+
+- `Buff.Magic`/`Buff.Physical` 增加 `_magic`/`_physical` 背衬字段。
+- 18 处常量 `MagIC/Physical/... => false/true` 改为 ctor 赋值并删重写（Avatar/Stun 手改；其余为显式 ctor 类）。
+- 另有 8 个主构造函数类（ChemicalRage/CommandAura/Doom/Ensnare/ItemActiveAbilities/ManaFlare/Metamorphosis/Militia/Sleep/VenomSpear/CarrionBeetle）本轮尝试失败（添加无参 ctor 触发 CS8862；二次脚本产生语法破坏），已整批 `git checkout` 回退，留待按 201/202 的显式 ctor 流程处理。
+- 剩余此类重写 22 处；build 0；600 帧冒烟 0 异常；EnableClass 96。
+
 ## 第 202 轮：标志位改 ctor 数据化
 
 - 11 个 Buff 子类把 `Positive/SpellStealable/TimedLife/ExpirationRunsWhilePaused => x` 改成 ctor 内 `_positive/_spellStealable/TimedLife/ExpirationRunsWhilePaused=x` 赋值并删重写（含 `AvatarBuff`、`SlowBuff`、`StunBuff` 之外的 Sleep/CarrionBeetle/Impale/FreezingBreath/IllusionModifier 等）。
