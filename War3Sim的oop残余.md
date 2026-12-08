@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 199 轮：尝试把 `Positive`/`SpellStealable` 的 `=>false` 重写批量改为构造函数赋值（34 个类），因多数 Buff 子类是**主构造函数**（`class X(params) : Buff`），插入 ctor 触发 CS8862/CS0506，整批回退（工作树已 `git checkout` 恢复）；随后按“基类链同值”规则再筛，未找到可安全删除的候选。本轮无代码净变更，`EnableClass` 96。结论：`Buff` 子类要数据化标志位，必须先逐个把主构造函数拆成显式 ctor，不能批量脚本化。
 - 第 198 轮：删除与基类默认值等价的冗余重写（只处理直接继承 `Buff` 的类）：`Positive/Magic/AutoDispel/SpellStealable => true`、`Physical/TimedLife/ExpirationRunsWhilePaused => false` 共 6 处；`EnableClass` 96 不变，重写点相应减少。
 - 第 197 轮：`Buff.TimedLife` / `Buff.ExpirationRunsWhilePaused` 从表达式体虚属性改为可写虚属性（`get => _field; protected set`），5 个 Buff 子类（`RuntimeTimedLifeAbility`、`RuntimeSentryWardBuff`、`RuntimeCycloneBuff`、`RuntimeSleepBuff`/`RuntimeSleepProtectionBuff`、`RuntimeImpaleBuff`、`AbilityDisplayBuff`）的重写改成构造函数赋值，重写点 6→3；`Physical` 因 `RuntimeEnsnareBuff`（主构造参数派生）与主构造类插入 ctor 触发 CS8862/CS0506，整批回退，保留虚属性。
 - 第 196 轮：`Buff.Aura` 从 `virtual bool => false` 改为 `public bool Aura { get; protected set; }`，`AuraBuff`（唯一重写者）改在构造函数里 `Aura = true;`，删除该 override；`EnableClass` 96 不变（这是继承体→字段的一步）。
