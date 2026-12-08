@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 109 轮：最后 9 处 `ModifyOutgoingDamage`（Bash/Cleave/Feedback/Demolish/PoisonArrow/BlackArrow/FlamingArrow/Incinerate/LavaSplit）迁完；删除 `Ability.ModifyOutgoingDamage` 两个虚方法、`IsAttackDamageStatModifier`、`WeaponSystem` 的 fallback 直调与 `War3UnitBridge` 的 stat-modifier 循环——出伤链路 100% 走 `War3OutgoingAbilityDamage` 事件。
 - 第 108 轮：再迁 5 处出伤重写（Wind Walk/Item Illusion/Cloud of Fog/Drunken Haze 的 Buff 类 + Drunken Brawler 能力）→ `ApplyOutgoingDamage`，Hotfix 分派补齐 10 类；确认一个规律：`ModifyOutgoingDamage` 的重写大多挂在 `Buff` 子类上（Buff 也是 Ability，随能力表遍历），迁事件时必须按 Buff 类型匹配。
 - 第 107 轮：5 个 `ModifyOutgoingDamage` 重写（Battle Roar/Command Aura/Inner Fire/Silence/Soul Burn，实际定义在各自的 **Buff** 类上）改名为 `ApplyOutgoingDamage` 并进 Hotfix `War3OutgoingDamage_Abilities` 分派；`WeaponSystem` 的逐能力出伤事件已覆盖。踩坑：重命名脚本按方法名全文件替换，实际命中的是两个类文件里的 Buff 类，Hotfix 里误写成 Ability 类型导致 CS1061；用元数据扫描确认类型后修正。
 - 第 106 轮：新增按能力逐个发布的出伤事件 `War3OutgoingAbilityDamage { Ability, Target, DamageCallbackBox }`；`WeaponSystem` 的出伤循环改为“按能力发布→回写 `d`”（无场景时回退直接虚调用），`CriticalStrike` 删除两个 `ModifyOutgoingDamage` 重写、逻辑进 Hotfix `War3OutgoingDamage_Critical`（暴击判定 + 目标重载的 ForcePunch 段）。逐能力发布顺序与旧循环一致，后续重写可逐个删掉。
