@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 170 轮：`CRallyPoint`（[EnableClass] 类，每单位一份集结记录）拆掉：数据落 `UnitRallyPoint`（`[ComponentOf(typeof(Unit))]`，字段 Target24/Flags3C/X2C/Y34/HasDescriptor），原 native 分支策略搬进无状态 `RallyPointPolicy` 静态类（TryGetPoint/ReactTargetHidden/ReactTargetOwnerChanged/HandleTargetNotification/SetPoint/SetUnit/SetCapturedWidget 等，全部显式传 record+owner），`UnitLegacy.RallyRecord` 改为按 `War3UnitBridge.FindUnit(this)` 取组件，两个 Hotfix 事件处理器改调策略函数。EnableClass 102→101。build 0、两个冒烟 0 异常。
 - 第 169 轮：`War3ArchiveLease` 的进程级静态 `Sync`/`Archives` 字典删除，归档共享缓存改由 `War3ResourceManager` 实例持有（实例字段 `_archiveSync`/`_archives` + `OpenArchiveFile`/`ReleaseArchive`），租约持 manager 引用在 `Dispose` 时回交引用计数；`War3MapResourceAliases` 改用 `War3ArchiveLease.Own`（自己开流、自己关）；`ArchiveKey` 改 record（避免 ET0032）。build 0、两个冒烟 0 异常。
 - 第 168 轮：`EventContext` 里的进程级静态 `_nextDamageVersion`（`[StaticField] static long`）去掉，改成实例字段——`HasActiveDamageDispatch` 只在本实例内比较版本，不需要全局唯一。静态字段 179→178。build 0、两个冒烟 0 异常。
 - 第 167 轮：把 `World` 的六个寻路单例 `PathingMap`/`CLrPathingSys`/`CLrPathingAcc`/`MoveReq`/`MovementBatch`/`Movement` 一并交给 `War3PathingState` 持有：World 改为“fallback 字段 + 双写属性”（getter 优先 Scene 组件、setter 同时写组件），`AttachScene` 把构造期已建实例刷入组件，`ConfigurePathing` 里的赋值经 setter 自动进组件。build 0 错误、标准冒烟 0 异常、进图冒烟 0 异常。
