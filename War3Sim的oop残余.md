@@ -11,7 +11,8 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 133 处（`Src/Core/Pathing` 100 左右；全部是基类链上无标记的类） |
+| `[EnableClass]`（源码文本计数） | 133 处（`Src/Core/Pathing` 90 左右；全部是基类链上无标记的类） |
+| 静态委托字段（`static Action/Func` 字段） | 0 个（`CAbilityMove.LocalOwnerControl` 已删除，`NativeMovementOrderAdmission` 改为 `bool controlsOwner`） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
 | `[StaticField]` | 160（仅 static readonly 与原生布局常量） |
