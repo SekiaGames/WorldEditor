@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 100 轮：分裂攻击的命中段从 `RuntimeCleavingAttackAbility.OnAttackHit` 搬进 Hotfix `War3AttackHit_Cleaving`（读 `UnitCleaveProc.Pending`、清标记后调能力的 `ApplyCleaveHit`），`OnAttackHit` 重写数降到 7 个（GrabTree/LavaSpawnSplit/ItemOrb×2/Bash/VampiricOrb/CampaignAndAuraSkills）。
 - 第 99 轮：炎魔分裂的 `RuntimeLavaSpawnSplit` 实例状态（attached/paused/pendingComplete/eligibleTarget/HitCount/剩余代数/splitting）搬进组件 `UnitLavaSplit`（`GenerationsLeft`，OnSpawn 播种代数）；能力改用组件属性，`SplitEffect` 读同一组件。class 647→648。
 - 第 98 轮：高射炮/烈焰冲击（Aflk/Afsh）删除 `RuntimeFlakCannonAbility`，命中行为搬进 Hotfix `War3AttackHit_FlakCannon`（三圈半径/伤害、只对非副手攻击、无视生命状态的目标校验、按 SimulationId 排序结算），构造表改注册 `RuntimePassiveFallbackAbility`。class 648→647。
 - 第 97 轮：毒箭的命中行为从 `RuntimePoisonAttackAbility.OnAttackHit`（两个重写）搬进 Hotfix `War3AttackHit_Poison`；`War3AttackHit` 新增 `HasAttackContext`（发布点用 `DamageData.AttackContext != null` 填充，避免 Hotfix 访问 internal 字段），处理器按 item-orb 排除与上下文条件过滤后调 `ApplyPoisonHit`。
