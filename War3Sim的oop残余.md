@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 143 处（`Src/Core/Pathing` 占 100 左右；全部是基类链上无标记的类） |
+| `[EnableClass]`（源码文本计数） | 133 处（`Src/Core/Pathing` 100 左右；全部是基类链上无标记的类） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
 | `[StaticField]` | 160（仅 static readonly 与原生布局常量） |
@@ -51,19 +51,20 @@ UnitLegacy.StepPrelude
 
 ## 3. `[EnableClass]` 未清零
 
-剩余 143 处，分布：
+剩余 133 处，分布：
 
 | 位置 | 处数 |
 | --- | --- |
-| `Src/Core/Pathing`（含 `NativeMirror`） | 99 |
+| `Src/Core/Pathing`（含 `NativeMirror`） | 90 |
 | `GameCore/L3_Simulation/Simulation`（Configuration） | 11 |
 | `GameCore/L4_Composition/Game` | 6 |
-| 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 29 |
+| 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 26 |
 
 - 已删 65 处纯冗余标注：`Ability`/`Effect` 基类自身带 `[EnableClass]`，其子类标注是重复的（分析器 `HasAttributeInTypeAndBaseTyes` 沿基类链判定）。这类删除不改行为、不影响分析器，`dotnet build -t:Rebuild` 与 headless 冒烟已验证。
 - 本轮把纯数据容器/描述转 `record`（分析器只匹配 `class` 声明，`record` 天然绕开 ET0032，同时保留引用语义）：`MapUnit`、`CommandCandidates`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`HeroStat`、`Job`、`TreeMember`、`Tier`、`SubTable`，共 9 类（160→151）。`MapUnit` 的三个行为方法（随机标记判断、物品点判定、实例外观应用）移入 `MapUnitExtensions` 静态扩展。
 - 本轮第二批：技能局部状态类转 `record`（`RuntimeFireBoltAbility.Shot`、`RuntimeVenomSpearAbility.Contribution`、`RuntimePocketFactoryAbility.Delivery`、`RuntimeShadowStrikeAbility.Shot`、`RuntimeDrunkenHazeAbility.Shot`、`RuntimeAcidBombAbility.Shot`、`RuntimeManaFlareAbility.Reactions`、`JassGameNatives.Harvest.GoldChannel`），共 8 类（151→143）。注意：这些类型只在列表里增删，没做字典键；`PlacementItemOrder : COrder` 属于订单继承体系，未动。
-- 剩下的 143 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`/`CommandCandidates`）、`GameSession`/`MapUnit` 等，必须靠删类/并类/组件化消掉，不能剥标记。
+- 本轮第三批：状态容器转 `record`：`WorldClock`、`IndependentRequestHost`、`WeaponSlot`、`NativeSearchQuota`、`LocalRouteCost`、`PoPoint`、`ReloadTimer`、`FloatMiniB`、`DirectMoveTaskContext`、`CantPathAcquisitionContext`，共 10 个（143→133）；均非字典键、无基类、无接口。
+- 剩下的 133 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`/`CommandCandidates`）、`GameSession`/`MapUnit` 等，必须靠删类/并类/组件化消掉，不能剥标记。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
 - 迁移顺序：G1 无状态/只读数值的被动能力 → Hotfix 系统；G2 `Ability/Buff` → `Unit` 组件 + 系统分派（Configuration 213 处的主战场）；G3 数值/配置/镜像类 → 静态表或 record；G4 Socket/句柄/描述类 → Entity 或 record struct。
