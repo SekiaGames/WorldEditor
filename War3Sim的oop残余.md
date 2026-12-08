@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 190 轮：`WeaponSystem` 的 `UpdateAttackDisable`/`Clear`/`AddMeleeWeapon`/`AddRangedWeapon`/`SelectWeapon` 迁到 `WeaponSystemOps` 的 `this ref`/`this in` 扩展方法（配合上一轮的 `ApplyTypeTemplateDelta`），`_meleeDisabled` 等三个计数改 `internal` 供扩展写；安装侧调用点（`unit.Weapons.AddMeleeWeapon(...)`）因 `Weapons` 是 `ref` 属性保持零改动。
 - 第 189 轮：行为外移第一刀——`WeaponSystem.ApplyTypeTemplateDelta`（含 `FindTypeSlot`）从 `partial struct WeaponSystem` 移到 `static class WeaponSystemOps` 的扩展方法（`this WeaponSystem`），调用点不变；`Ai`/`OrderQueue` 的写操作（`SpawnInitialize`/`PollAcquisition`/`Advance`/`CancelAll`/`CancelPending`/`InterruptCurrentCast`）改走 `AiStorage`/`OrdersStorage` 的 `ref` 取址，修掉「属性返回值上直接调 mutating 方法」丢写的问题。
 - 第 188 轮：`UnitLegacy.Ai` 落 `UnitAiState.Data`（复用已存在的 Ai 状态组件，只加 `Ai Data` 字段，原 `IdleTicks/HasOrder/...` 镜像字段保留），`UnitLegacy.Orders` 落 `UnitOrderQueueState.Data`。`AiRaw/OrdersRaw` 提供不创建的读取，`AiStorage` 提供 `ref` 写回，`EnsureAi/EnsureOrders` 懒创建只在绑定/兜底一侧；`AddUnit` 挂两个组件并拷贝兜底。
 - 第 187 轮：`UnitLegacy.Weapons`（`WeaponSystem`，`partial struct`）落 `UnitWeaponData.Data`——`ref WeaponSystem` 属性在「组件优先 + 兜底」间切换，`EnsureWeapons` 只对绑定/兜底之一做懒创建（修掉了先写出的 `ref Weapons` 自递归导致的 Stack overflow）；`WeaponSystemRaw` 提供不创建读取，`SetWeapons` 供类型模板换装；`AddUnit` 挂组件并 `BindWeapons` 拷贝。
