@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 132 处（`Src/Core/Pathing` 90 左右；全部是基类链上无标记的类） |
+| `[EnableClass]`（源码文本计数） | 131 处（`Src/Core/Pathing` 90 左右；全部是基类链上无标记的类） |
 | 静态委托字段（`static Action/Func` 字段） | 0 个（`CAbilityMove.LocalOwnerControl` 已删除，`NativeMovementOrderAdmission` 改为 `bool controlsOwner`） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
@@ -52,26 +52,31 @@ UnitLegacy.StepPrelude
 
 ## 3. `[EnableClass]` 未清零
 
-剩余 132 处，分布：
+剩余 131 处，分布：
 
 | 位置 | 处数 |
 | --- | --- |
 | `Src/Core/Pathing`（含 `NativeMirror`） | 90 |
 | `GameCore/L3_Simulation/Simulation`（Configuration） | 11 |
-| `GameCore/L4_Composition/Game` | 5 |
+| `GameCore/L4_Composition/Game` | 4 |
 | 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 26 |
 
 - 已删 65 处纯冗余标注：`Ability`/`Effect` 基类自身带 `[EnableClass]`，其子类标注是重复的（分析器 `HasAttributeInTypeAndBaseTyes` 沿基类链判定）。这类删除不改行为、不影响分析器，`dotnet build -t:Rebuild` 与 headless 冒烟已验证。
 - 本轮把纯数据容器/描述转 `record`（分析器只匹配 `class` 声明，`record` 天然绕开 ET0032，同时保留引用语义）：`MapUnit`、`CommandCandidates`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`HeroStat`、`Job`、`TreeMember`、`Tier`、`SubTable`，共 9 类（160→151）。`MapUnit` 的三个行为方法（随机标记判断、物品点判定、实例外观应用）移入 `MapUnitExtensions` 静态扩展。
 - 本轮第二批：技能局部状态类转 `record`（`RuntimeFireBoltAbility.Shot`、`RuntimeVenomSpearAbility.Contribution`、`RuntimePocketFactoryAbility.Delivery`、`RuntimeShadowStrikeAbility.Shot`、`RuntimeDrunkenHazeAbility.Shot`、`RuntimeAcidBombAbility.Shot`、`RuntimeManaFlareAbility.Reactions`、`JassGameNatives.Harvest.GoldChannel`），共 8 类（151→143）。注意：这些类型只在列表里增删，没做字典键；`PlacementItemOrder : COrder` 属于订单继承体系，未动。
 - 本轮第三批：状态容器转 `record`：`WorldClock`、`IndependentRequestHost`、`WeaponSlot`、`NativeSearchQuota`、`LocalRouteCost`、`PoPoint`、`ReloadTimer`、`FloatMiniB`、`DirectMoveTaskContext`、`CantPathAcquisitionContext`，共 10 个（143→133）；均非字典键、无基类、无接口。
-- 剩下的 132 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
+- 剩下的 131 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`）、`GameSession` 等，必须靠删类/并类/组件化消掉，不能剥标记。
 
 ### 第 8 轮（进行中）：`PlayerSelectionController` → `War3PlayerSelection` 组件 + `PlayerSelectionSystem`（133→132）
 - 删除 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `[EnableClass]` 类；选择状态改为 `Src/Components/War3PlayerSelection.cs`：`[ComponentOf(typeof(Scene))]` 的 `Entity`，字段只有 `Items/Primary/ControlGroups/LocalPlayerId`。
 - 逻辑搬到 `GameCore/L4_Composition/Game/Input/PlayerSelectionController.cs` 的 `public static class PlayerSelectionSystem`：方法签名 `(War3PlayerSelection self, World world, ...)`；浏览/选择事件回调作为方法参数（`Action changed`、`Action<UnitLegacy,bool> ack`）传入，不存组件字段（ET0010 禁止实体类内声明委托字段）。
 - `GameSession` 改 `EntityRef<War3PlayerSelection>` 惰性挂载：`World.SceneRef.Entity.AddComponent<War3PlayerSelection>()`（`ComponentOf(Scene)` 用 `AddComponent`，不是 `AddChild`，否则 ET0001）；`PlayerCommandProcessor` 持有 `EntityRef<War3PlayerSelection>`（ET0111 禁止成员直接是 Entity 类型）。
 - 验证：`dotnet build Launcher.csproj` 0 错误；headless `--play test.gmap --run-seconds 8`：`start units=208`、`开局 units=208`、`server sim world disposed`、0 异常。静态 `Action/Func` 字段 0；非 Ports 接口 0（Ports 保留 10 个边界接口）。
+
+### 第 9 轮：`CommandCardBuilder` → 静态类，缓存下沉到视图（132→131）
+- `GameCore/L4_Composition/Game/UI/CommandCardBuilder*.cs` 5 个 partial 全部改成 `internal static partial class`，删除 `[EnableClass]`；`Build` 的实例缓存（`CommandSlot?[12]`、`NativeCommandCardState<CommandSlot>`、`_commandStateUnit`）移到 `Local/NativeCommandCardView.cs`（视图持有这些字段，调用 `CommandCardBuilder.Build(..., reusableSlots, commandState, ...)`）。
+- 换选中单位时清缓存的逻辑保留在视图：`if (!ReferenceEquals(_commandStateUnit, selected)) { _commandState.Clear(); _commandStateUnit = selected; }`，行为与原来一致。
+- 验证：build 0 错误；headless 8 秒 208 单位、0 异常。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
 - 迁移顺序：G1 无状态/只读数值的被动能力 → Hotfix 系统；G2 `Ability/Buff` → `Unit` 组件 + 系统分派（Configuration 213 处的主战场）；G3 数值/配置/镜像类 → 静态表或 record；G4 Socket/句柄/描述类 → Entity 或 record struct。
