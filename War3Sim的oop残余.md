@@ -11,7 +11,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| `[EnableClass]`（源码文本计数） | 225 处（Game 224 + ItemEffect 1；另有 `Packages/Model/Share/War3Sim` 不在本口径） |
+| `[EnableClass]`（源码文本计数） | 160 处（161 文件中 146 个类基类型未带标记；另有 `Packages/Model/Share/War3Sim` 不在本口径） |
 | `interface I*`（War3Sim Model/Hotfix） | 10，全在 `Ports` 边界 |
 | 静态 `Action/Func` 字段 | 0 |
 | `[StaticField]` | 160（仅 static readonly 与原生布局常量） |
@@ -51,21 +51,17 @@ UnitLegacy.StepPrelude
 
 ## 3. `[EnableClass]` 未清零
 
-剩余 225 处，分布集中在：
+剩余 160 处，分布：
 
-| 目录 | 文件数 |
+| 位置 | 处数 |
 | --- | --- |
-| `GameCore/L3_Simulation/Simulation/Configuration` | 213 |
-| `Src/Core`（含 `Core/Pathing/NativeMirror`） | 116 |
-| `Src/Skills` | 34 |
-| `Src/Abilities` | 18 |
-| `JassEconomy` | 12 |
-| `Src/Orders` | 9 |
-| `Src/Components` | 9 |
-| `Src/Units` | 7 |
-| `Src/Events` | 6 |
-| `GameCore/L4_Composition` | 6 |
-| `Src/Resources` | 4 |
+| `Src/Core/Pathing`（含 `NativeMirror`） | 105 |
+| `GameCore/L3_Simulation/Simulation`（Configuration） | 11 |
+| `GameCore/L4_Composition/Game` | 6 |
+| 其余（`Src/Resources`、`Src/Abilities/CAbilityMove`、`Src/Orders/COrder`、`JassEconomy`、`Local` 等） | 38 |
+
+- 已删 65 处纯冗余标注：`Ability`/`Effect` 基类自身带 `[EnableClass]`，其子类标注是重复的（分析器 `HasAttributeInTypeAndBaseTyes` 沿基类链判定）。这类删除不改行为、不影响分析器，`dotnet build -t:Rebuild` 与 headless 冒烟已验证。
+- 剩下的 160 处都是“基类链上没有标记”的类：主要是 `NativeMirror` 原生镜像（P2）、UI 组合层（`CommandCardBuilder`/`CommandCandidates`）、`GameSession`/`MapUnit` 等，必须靠删类/并类/组件化消掉，不能剥标记。
 
 - 审计口径：去重类名 268，其中“无方法” 57；“类体 <40 字符” 3 个都有不可迁理由（见 §4）。
 - 迁移顺序：G1 无状态/只读数值的被动能力 → Hotfix 系统；G2 `Ability/Buff` → `Unit` 组件 + 系统分派（Configuration 213 处的主战场）；G3 数值/配置/镜像类 → 静态表或 record；G4 Socket/句柄/描述类 → Entity 或 record struct。
