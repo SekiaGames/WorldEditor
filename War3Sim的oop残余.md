@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 182 轮：`UnitLegacy.Health`（`Health` 结构体：生命/伤害事件/护甲减伤入口）落 `UnitHealthData` 组件，沿用 181 轮的 `ref` 兜底模式（未绑定时读 `_healthFallback`，`BindHealth` 一次拷贝）；`War3UnitBridge.AddUnit` 挂组件并绑定。autostart 冒烟 3 次中 1 次退出时出现 Godot 的「1 resources still in use at exit」警告（与改动无关的退出期噪声，另 2 次 0）。
 - 第 181 轮：`UnitLegacy.State`（`State` 结构体：眩晕/沉默/隐身/暂停等）落 `UnitStateData` 组件——`UnitLegacy` 的 `ref State` 改成「绑定组件则 `ref` 组件 `Data`，未绑定用兜底结构体」；`War3UnitBridge.AddUnit` 挂组件并 `BindState`（把构造期写入的兜底结构体拷进组件）。这是「注册前写入」缓冲模式的第一个落地样本：`ref` 属性在绑定前后都能用，绑定只做一次拷贝。
 - 第 180 轮：随机源落 Scene 组件——新增 `War3SimRandomState`（`Random Rng`、`NativeScriptRandom ScriptRandom`、6 个 `NativeRng`），`World` 的 `readonly` 字段改兜底字段 + 只读属性（get 组件 → 兜底），`AttachScene` 里 `??=` 刷入组件；所有 `world.Rng/SpellBookRng/...` 调用点不变。
 - 第 179 轮：`World.PathingWork`（`PathingWorkScheduler` 槽位调度）落 `War3PathingState.Work`——组件加字段，World 改兜底字段 + 双写属性（get 组件→兜底），构造时 `PathingWork = _pathingWorkFallback`；`MovementExecution`/`World.MovementEvents` 的调用点全部走属性。
