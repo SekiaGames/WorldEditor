@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 160 轮：删 `CProximityMap.CoarseSnapshot.cs`——`CaptureCoarseInput` 是给探针用的“粗搜输入快照”，全仓零调用、返回匿名诊断对象；整个 partial 文件删除，EnableClass 104→103。审计结论一并记录：扫描到的“类型名全仓仅一次”与“所有方法无人调用”不能作为删除依据（`UnitRallySystem` 等是 ET 反射调用的系统；`HarvestTiming` 是仍被引用的静态工具；`CAbilityAttack.Data240/248` 字段在别处使用）。
 - 第 159 轮：`NativeSearchQuota` 是“世界共享搜索配额账本”，`PathCursor.Quota` 从未被赋值（全仓无 `Quota =` 写入），因此 `Quota?.Release/TryAcquire/Account` 五个调用点恒为空操作。删除 `NativeSearchQuota` 类型、`Quota` 字段与这些空操作分支（严格行为等价，配额从未启用）；record 112→110。
 - 第 158 轮：`MapDoodad`/`MapTerrainDoodad`/`MapItemDropSet`（地图加载 DTO，构造后只读）与 `SoundFadeParams`（字典值快照，改显式构造去字段初始化器）转 record struct。record 115→112。`OrderPointData`（引用计数+`OnZeroReferences` 回调）、`NativeCommandSlotView`（ModelView 有空值判断）保持不变。
 - 第 157 轮：`TargetInstallRouter`（Inputs/Result）与 `MoveRouter`（RelationSnapshot/Emitted/Inputs）的 record 转 record struct——均是路由分支的结果快照/输入装配，无 `with`、无引用相等依赖；`Emitted` 的 `init` 属性与元组返回保持。record 119→115。
