@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 187 轮：`UnitLegacy.Weapons`（`WeaponSystem`，`partial struct`）落 `UnitWeaponData.Data`——`ref WeaponSystem` 属性在「组件优先 + 兜底」间切换，`EnsureWeapons` 只对绑定/兜底之一做懒创建（修掉了先写出的 `ref Weapons` 自递归导致的 Stack overflow）；`WeaponSystemRaw` 提供不创建读取，`SetWeapons` 供类型模板换装；`AddUnit` 挂组件并 `BindWeapons` 拷贝。
 - 第 186 轮：`UnitLegacy.Path`（`CLrPath` 路径句柄）落 `UnitPathState.Data`——字段改成「组件优先 + 兜底」属性，`BindPath` 在 `AddUnit` 拷贝；`Path` 的读写在单位生命周期内统一走属性，寻路结果不再挂在 `UnitLegacy` 字段上。
 - 第 185 轮：`UnitLegacy.Abilities` 落 `UnitAbilityData.Data`——`AbilityContainer`（技能槽 + `List<Ability>`）改由组件持有，`UnitLegacy` 用兜底 + `ref` 属性，`BindAbilities` 在 `AddUnit` 拷贝；`_abilities = new AbilityContainer{Owner=this}` 构造期写入走兜底。
 - 第 184 轮：`UnitLegacy.Death` 真正落 `UnitDeathState.Death`——用 181 轮的「兜底结构体 + `ref` 属性」模式：未绑定时读写 `_deathFallback`，`BindDeath` 在 `AddUnit` 一次拷贝；`Death = new Death{Owner=this}` 在构造期照常走属性。第 175 轮的 NRE（`InitializeTypeTransform` 在注册前写 `DeathAnimTime`）被兜底路径解决，autostart 900 帧 0 异常。
