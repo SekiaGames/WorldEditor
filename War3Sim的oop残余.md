@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 132 轮：`Identity` 改 `struct`（自带 `Owner`，保留字段式事件 `UiClassificationMembershipChanged`），`UnitLegacy.Identity` 改 `ref` 属性；`Identity` 移出 `_allComponents` 生命周期数组（原本没有任何生命周期重写）。`Component` 子类 6→5。
 - 第 131 轮：`WeaponSystem` 改 `struct`（去 `Component` 基类，`Owner` 字段+显式构造，`Weapons` 列表构造时分配），`UnitLegacy.Weapons` 改 `ref` 属性直通 `_weapons`；`War3WeaponDeliverAttack` 事件载荷由 `System: WeaponSystem` 改为 `Unit: UnitLegacy`（handler 改 `args.Unit?.Weapons.DeliverAttack`），解除事件对组件类型的依赖。`Component` 子类 6→5。
 - 第 130 轮：`Stats` 改 `struct` + 显式无参构造（把字段初始化器搬进构造），`UnitLegacy.Stats` 用 `ref` 属性直通 `UnitStatsHolder.Stats`（未注册时用 `_pendingStats` 缓存，`AddUnit` 时整值拷贝进 holder）。记录也清零了（record 270→269），`Stats` 只剩“结构体数据 + 方法”形态；玩法读写在 `ref` 引用下保持共享语义。
 - 第 129 轮：`Stats` 改 `sealed partial record`（去掉 `[EnableClass]` 与 Component 继承，方法保留）。EnableClass 117→116、record 269→270。结论：record 允许方法、且不被 ET0032 检查，是“带方法的数据类”的临时容器；要让 record 也清零，必须先做调用面重构（`unit.Stats` 属性 → `EntityRef`/桥接方法）。
