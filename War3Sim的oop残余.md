@@ -39,6 +39,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+- 第 184 轮：`UnitLegacy.Death` 真正落 `UnitDeathState.Death`——用 181 轮的「兜底结构体 + `ref` 属性」模式：未绑定时读写 `_deathFallback`，`BindDeath` 在 `AddUnit` 一次拷贝；`Death = new Death{Owner=this}` 在构造期照常走属性。第 175 轮的 NRE（`InitializeTypeTransform` 在注册前写 `DeathAnimTime`）被兜底路径解决，autostart 900 帧 0 异常。
 - 第 183 轮：`UnitLegacy.Transform`（位置/朝向/空间脏标记/行进停滞窗口）落 `UnitTransform.Data`——组件改成持有 `Transform Data`，保留 `Position`/`Facing` 便捷属性（`Data.Pos`/`Data.SetFacing`）让 Hotfix 调用点零改动；`UnitLegacy` 用兜底结构体 + `ref` 属性，`BindTransform` 一次拷贝。
 - 第 182 轮：`UnitLegacy.Health`（`Health` 结构体：生命/伤害事件/护甲减伤入口）落 `UnitHealthData` 组件，沿用 181 轮的 `ref` 兜底模式（未绑定时读 `_healthFallback`，`BindHealth` 一次拷贝）；`War3UnitBridge.AddUnit` 挂组件并绑定。autostart 冒烟 3 次中 1 次退出时出现 Godot 的「1 resources still in use at exit」警告（与改动无关的退出期噪声，另 2 次 0）。
 - 第 181 轮：`UnitLegacy.State`（`State` 结构体：眩晕/沉默/隐身/暂停等）落 `UnitStateData` 组件——`UnitLegacy` 的 `ref State` 改成「绑定组件则 `ref` 组件 `Data`，未绑定用兜底结构体」；`War3UnitBridge.AddUnit` 挂组件并 `BindState`（把构造期写入的兜底结构体拷进组件）。这是「注册前写入」缓冲模式的第一个落地样本：`ref` 属性在绑定前后都能用，绑定只做一次拷贝。
