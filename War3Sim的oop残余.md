@@ -195,7 +195,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 
 - 新增 `[ComponentOf(typeof(Unit))] UnitFogCoverage`（`Src/Units/Components/UnitFogCoverage.cs`）：持 `Owner` 与 `FogOfWar.CircleCoverage`，字段 `internal`（`CircleCoverage` 本身 internal）。
 - `UnitLegacy` 删除 `_fogCoverageOwner`/`_fogCoverage` 两个字段，改 `public EntityRef<UnitFogCoverage> FogCoverage`；`GetFogCoverage(owner)` 走 `War3UnitBridge.GetOrAddFogCoverage`，owner 变化时换新 Coverage。
-- build 0 错误；600 帧冒烟 0 异常；`[ComponentOf(typeof(Unit))]` 组件 81；`[EnableClass]` 91（清整数按本轮口径统计，详见文档）。
+- build 0 错误；600 帧冒烟 0 异常；`[ComponentOf(typeof(Unit))]` 组件 81；`[EnableClass]` 96（未变化）。
 
 ## 第 204 轮：主构造函数 Buff 转显式 ctor（续）
 
