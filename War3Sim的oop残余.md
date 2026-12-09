@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 256 轮：烈焰风暴 Effect → Scene 组件（最后一类行为 Effect）
+
+- 新增 `Src/Core/War3FlameStrike.cs`：`War3FlameStrike` 组件（对象库/施法者/能力/中心/半径/目标旗标/两阶段伤害与间隔/建筑系数/单波伤害上限/总时长/全伤时长/视觉 Buff/余烬美术/计时）+ `Ops.Begin/Step`，逐行复刻 `RuntimeFlameStrikeEffect`（`Elapsed>Duration+0.5s` 结束、`<=FullDuration+0.5s` 全伤阶段、`guard<16` 多波结算、`MaxPerWave` 上限、建筑 `DataE`、`DamageType.Fire`、`RefreshVisualBuff` 复用/新建、0.33s×10 个余烬）。
+- `RuntimeFlameStrikeEffect` 删除；`OnEffect` 改 `War3FlameStrikeOps.Begin(Owner.World,this,point)`；`Ability.Objects`/`EmberArt` 暴露只读属性给 Ops，`War3ObjectData` 入参不再经能力内部字段传递。
+- 至此 `: Effect` 子类只剩表现载体：`MissileEffect`（基类）、`SpecialEffect`、`ChainLightningBeamEffect`；行为型 Effect 全部清零（`Collision`/`Volcano`/`BurningOil`/`FlameStrike` 均已组件化）。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 255 轮：燃油燃烧区 Effect → Scene 组件
 
 - 新增 `Src/Core/War3BurningOilArea.cs`：组件字段与原 `RuntimeBurningOilArea` 一一对应（含 `Inside/Eligible/Scratch` 三个集合与 `Ability` 轻量类引用）+ `Ops.Begin/Step`，逐行复刻“过期后清场、新进入按 `Illusion/IsBuilding` 因子挂 `Bbof`、已存在走 `EnterBurningOil` 刷新剩余时长”。
