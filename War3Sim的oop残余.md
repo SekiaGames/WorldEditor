@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 258 轮：集束火箭 Effect → Scene 组件
+
+- 新增 `Src/Core/War3ClusterRockets.cs`：`War3ClusterRockets` 组件（对象库/能力/中心/半径/旗标/伤害/间隔/上限/建筑系数/时长/双眩晕/Buff/波次计数/取消位）+ `Ops.Begin/Step/Cancel`，逐行复刻 `RuntimeClusterRocketsEffect`（`guard<16` 多波、`MaximumDamage / candidates` 均摊、Magic 伤害、移除旧 `StunBuff` 再挂新、`ObjectDataBuff` 复用）。
+- `Action<RuntimeClusterRocketsEffect> completed` 回调删除：`Ops` 完成时直接调 `ability.EffectCompleted(组件)`；`RuntimeClusterRocketsAbility._activeEffect` 改 `EntityRef<War3ClusterRockets>`，`ClearActiveEffect`/`OnCastFinished`/`OnRemove` 走 `Ops.Cancel`。
+- 原 Effect 删除；世界步进 + 系统。
+- 边界：区域模型 `_areaArt`（`SpecialEffect`）仍由能力持有并在 `ClearActiveEffect` 销毁，属于表现资源句柄而非 OOP 类。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 257 轮：地狱火落地 Effect → Scene 组件
 
 - 新增 `Src/Core/War3InfernoImpact.cs`：`War3InfernoImpact` 组件（对象库/能力/中心/半径/目标旗标/伤害/延迟/双眩晕时长/召唤者单位/Buff/美术/`Remaining/Landed/MeteorSpawned/PauseApplied`）+ `Ops.Begin/Prepare/Step`，逐行复刻 `RuntimeInfernoImpactEffect`：隐藏+`InternalPause`、陨石在下落阶段播、`0.5s` 容差、Force 伤害、`BPSE` 复用/刷新、召唤者 `TargetArt` 附加。
