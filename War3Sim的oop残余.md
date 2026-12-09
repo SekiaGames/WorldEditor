@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 254 轮：不稳定化合物 Collision Effect → Scene 组件
+
+- 新增 `Src/Core/War3UnstableConcoction.cs`：组件字段与原 `Collision` 一一对应 + `War3UnstableConcoctionOps.Begin/Step`，逐行复刻（先打主目标、再按 `SimulationId` 收集溅射、`LimitSplash` 上限均摊、`SpecialArts` 特效、`Restore()` 后 `Death.Die`）。
+- 回调删除：`Func matches` → `RuntimeUnstableConcoctionAbility.Matches`（新增 internal 包装）；`Action clearInFlight` → `Ability.ClearInFlight()`；`Func limitSplash` → Ops 内静态方法。
+- `Collision` 嵌套 Effect 删除；`OnEffect` 改 `Ops.Begin`；世界步进接线 + `War3UnstableConcoctionSystem`。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 253 轮：火山 Effect → Scene 组件（含销毁句柄与导弹回调）
 
 - 新增 `Src/Core/War3Volcano.cs`：`[ComponentOf(typeof(Scene))] War3Volcano`（能力/模板/源单位/中心/伤害/建筑与边缘系数/眩晕时长/参数/波点与乱序索引/计数器/节奏/`JassGameNatives.DestructableRef` 句柄/`SpecialEffect` 渲染）+ `War3VolcanoOps.Begin/Stop/Tick/Impact/Step/Done`，逐行复刻原 `RuntimeVolcanoEffect`（`Age+0.0001f` 阈值、首波立即出一发、`NextShot` 间隔按 `world.Rng`、`Bravo` 的 `Damage` 累积标记、英雄/普通眩晕、`BPSE`、建筑减伤、两段 `War3DamageDestructablesInRange`）。
