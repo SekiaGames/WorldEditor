@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 227 轮：Buff 自动驱散判定去虚
+
+- `Buff.CanAutoDispelBy(...)` 虚方法删除；判定统一走 `War3UnitBridge.CanAutoDispel(buff, caster)`：默认 `Magic && AutoDispel`，`RuntimeBanishBuff` 改为非虚 `CanAutoDispelByCaster(...)`（对施法者的阵营/共享法书关系查询）。
+- 两个调用点（`RuntimeTierThreeUnitAbilities` 的驱散扫描与控制类自动施法）改用桥接函数。
+- 顺带核对：单覆写虚成员清单只剩 `CaptureWaveDamage`、`CheckImmediateOrder`、`HandleD01bf/d5/d6`、`IsBuffCurrent`、`OnDroppedFromQueue` 等个位数项。
+- 验收：build 0 错误；真实开局 600 帧 0 异常、退出期本轮无资源告警；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 226 轮：凤凰死亡拦截与法力支付钩子去虚
 
 - `Ability.TryInterceptNativeDeath()`、`Ability.NativeDeathInterceptionPriority` 虚成员删除；`RuntimePhoenixEggBuff.TryInterceptNativeDeath()` 改非虚；`Death.ResolveLifeDepleted` 不再按优先级遍历全部技能，改为 `War3UnitBridge.FindDeathInterceptor(Owner)` 扫描 PhoenixEggBuff 并调用。
