@@ -39,6 +39,16 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 220 轮：池化与自动施法选择去 World 依赖（残余 SCC 重新分层）
+
+- `Snapshot` 不再依赖 `World.ScratchPoolForQuery`：`War3UnitListPool` 改成静态类（`[StaticField] Stack<List<UnitLegacy>> Free`，Rent/Return 上限 16），`World` 的 `_scratchPool` 字段删除，`Snapshot.Dispose` 直接还静态池——`Snapshot ↔ World` 边消失。
+- `UnitAutoCastScheduler` 改成纯数据输入：`AutoCastContext`（Current/Now/CastPoint/CastBackswing/Alive/HasTransport/Paused/Stunned/Sleeping/Channeling/Silenced/DisableAutoCast）+ 返回 `AutoCastDecision{Ability,Target,Point,Preempt}`；`UnitLegacy.StepPrelude` 组装 ctx、构造 `CastOrder` 并自行 `ForceIssue`/`TryPreemptWith`。调度器不再调用 `UnitLegacy` 任何方法/属性。
+- `War3UnitBridge.SyncVisualEffects` 直接读 `UnitSphereState.Consumed`，不再调 `RuntimeSphereAbility.IsSpriteConsumed`（该方法已无引用）。
+- `Transform.SettlePathingPosition` 不再直接调 `World.OnUnitPositionCommitted`，改为置 `PositionCommitPending/PositionCommitPrevious`，由同 tick 的 `World.FlushSpatialPositions` 统一提交。
+- `TerrainGrid.MarkPathingChanged` 直接 `EventSystem.Publish(War3TerrainPathingChanged)`（经 `World.SceneRef.Entity`），`World.NotifyTerrainPathingChanged` 删除。
+- 环测量（临时 `CCD001.severity=warning` 全量重建）：每次断掉一环后都会露出同一大 SCC 的另一条最短环（依次 Sphere→Autocast→Transform 位置提交→CollisionSystem/TerrainGrid→…），最终仍报 1 条——这些类同属一个 SCC，单点拆边只会换最短路径。清零需按“位置提交/地形变更/技能 tick 三分”结构性搬移，留待后续轮次。
+- 验收：build 0 错误；真实开局 1200 帧 0 异常、`[SIM] started`；退出期偶发 `1 resources still in use at exit`（Godot 退出告警，400 帧 verbose 不复现）。EnableClass 92、record 109、class 664、静态委托 0。
+
 ## 第 219 轮：断掉 Archive 环（租约引用计数归租约自己）
 
 - `War3ArchiveLease` 不再持有 `War3ResourceManager`：`Dispose` 改为对 `SharedArchive.References` 做 `Interlocked.Decrement`，归零时自己关 `MpqArchive`/`Stream`；`War3ResourceManager.ReleaseArchive` 删除，`AcquireArchive` 只在 `References>0` 时复用共享条目、`Interlocked.Increment` 计数，`Dispose` 里清 `_archives`。
