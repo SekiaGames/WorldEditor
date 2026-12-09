@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 277 轮：Jass 视图 record struct → 普通 readonly struct（8 个）
+
+- `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` 里 8 个 `readonly record struct`（`GroundItemView`/`MinimapIconView`/`MinimapPingView`/`SpatialEventView`/`TimedTextView`/`UbersplatView`/`LightningView`/`TerrainFogView`）改成显式 `readonly struct` + 位置构造；`TimedTextView.MessageId` 保留 `{ get; init; }`，`Ui.cs` 里唯一的 `with` 表达式改成显式构造 + 对象初始化。
+- 保留 `StockItemView`/`InventoryItemView` 两个引用型 `sealed record`（带 `object Identity`、被 UI 当作身份对象传递，本轮不动）。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；record class 计数 107 不变（这 8 个是 `record struct`，计数器按 `record class` 口径统计），`record struct` 总量 103→95；EnableClass 78；静态委托 0。
+
 ## 第 276 轮：Melee 判定状态 → Scene 组件
 
 - `War3ServerMeleeWorld` 的 3 个 `[StaticField]`（`Defeated`/`_ended`/`_timer`）→ Scene 组件 `War3MeleeResultState`（`Defeated/Ended/Timer`），`Step` 内部 `Ensure`，`Reset(Scene)` 直接 `RemoveComponent`；调用点 `Lifecycle.Reset(serverScene)`。
