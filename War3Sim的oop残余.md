@@ -39,6 +39,15 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 244 轮：践踏爆炸 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3StampedeBlast.cs`：`[ComponentOf(typeof(Scene))] War3StampedeBlast`（`World/Source/Point/Radius/Damage/Remaining/Targets`）+ `War3StampedeBlastOps.Schedule/Apply`；`Apply` 保留“`radius + MaximumCollisionRadiusForQuery` 粗筛 + `radius + unit.CollisionSize` 精判 + `DamageType.Universal`”。
+- 新增 `Packages/Hotfix/Server/War3Server/World/War3StampedeBlastSystem.cs`：`Step(Scene)` 倒计时，到期执行并 `Dispose`。
+- `RuntimeStampedeMissile.Step`：`new RuntimeStampedeExplosion(...)` + 立即 `Step(world, 帧内余量)` 改为 `War3StampedeBlastOps.Schedule(world, source, point, radius, damage, delay - 帧内余量, targets)`，保留“碰撞发生时刻快照 delay”的原版语义；删除 `RuntimeStampedeExplosion`（Effect 子类）。
+- `War3ServerUnitEcsWorld` 接线。
+- 冒烟口径修正：把“退出期 `1 resources still in use at exit`（AudioStreamMP3 Human1.mp3）”与异常分开统计；本轮 scripts/异常均为 0。该音频泄漏留待后续轮次单独处理（退出停 BGM）。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 243 轮：焚化死亡爆炸 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3DelayedBlast.cs`：`[ComponentOf(typeof(Scene))] War3DelayedBlast : Entity, IAwake`（`World/DueTick/Position/Caster/RuntimeIncinerateStats Stats/Targets`）+ `War3DelayedBlastOps.Schedule/Apply`；`Apply` 内做 `RuntimeSpatialUnitQuery.Around` 半径伤害（`Math.Max(FullRadius,OuterRadius)`、内外圈两档、`DamageType.Magic`、按 `SimulationId` 排序）。
