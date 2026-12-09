@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 289 轮：技能数值 / 上下文 6 个 record struct 去 record
+
+- `RuntimeShadowStrikeAbility.Payload`（10 字段）、`RuntimeIncinerateStats`（6 字段 + `Merge`）、`RuntimeLavaMissileSettings`（含 `Read` 工厂）改 struct。
+- `PermanentItemEffectContext`（8 字段）、`CommandCollectionContext`（18 字段，含 7 个 `Func`/`Predicate` 注入字段，普通结构体允许）、`AbilityDataInitializer`（`Type`/`Action`/`Predicate`）改 struct。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 21→15；EnableClass 79 / 静态委托 0。
+
 ## 第 288 轮：物品/地图/战斗快照 8 个 record struct 去 record
 
 - `ItemBonus`（11 字段，`IsEmpty => this == default`，补 `IEquatable` + `operator ==/!=`，`HashCode.Combine` 分组嵌套规避 8 参数上限）、`BuffVisualDataCache.VisualData`、`TerrainData.Corner`、`War3ObjectFieldKey`、`MeleeStatus`、`MinimapPing`、`SoundFadeParams`、`DamageScalingSnapshot`（`WithEventTypes` 方法保留）。
