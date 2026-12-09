@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 213 轮：死代码清理
+
+- 删除 `SpellProjectile`（`Packages/Model/Server/War3Sim/Src/Skills/SpellProjectile.cs`，全仓 0 处 `new`，是一条带 `Action<UnitLegacy,UnitLegacy>` 回调的旧投射物实现）。
+- 删除 `RectRef`（`JassGameNatives.Models.cs`）与唯一使用它的 `RentUnitsInRect`（`JassGameNatives.SpatialEvents.cs`，0 调用点）。
+- 验收：build 0 错误；600 帧冒烟 0 异常；`[EnableClass]` 93→92、`class` 664、`record` 109。
+
 ## 第 212 轮：单位集合进 Scene 组件
 
 - `War3SimUnitComponent`（`Packages/Model/Server/War3Sim/Src/Units/War3SimUnitComponent.cs`）新增字段 `WorldUnitCollection UnitCollection`，把 `World.Units` 这个带顺序索引的单位集合挂到场景组件上。
