@@ -10,7 +10,7 @@
 | class | 651 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
-| CCD001 真实环 | 1 | `UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast…` |
+| CCD001 真实环 | 4 | 见第 216 轮清单 |
 
 ## 终态
 
@@ -30,7 +30,7 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 
 ## G3 CCD001 现状
 
-唯一真实环：`UnitLegacy.Tick → CAbilityAutoCast.Tick → CAbility.Cast… → UnitLegacy.…`。下一步把自动施法的“选择”与“执行”拆成不同逐单位入口（选中后下一 tick 执行），或改事件驱动；最后删除 `.editorconfig` 抑制段。
+4 条真实环（第 216 轮清单）：MpqArchive 环已断；剩余 Locust、Meld、AutoCast、Archive 四条。逐条断环后删除 `.editorconfig` 抑制段。
 
 ## 已说明的豁免
 
@@ -39,6 +39,17 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 216 轮：真实 CCD 环测量 + 断掉 MpqArchive 环
+
+- 把 `.editorconfig` 的 CCD001 临时置 warning 全量重建，得到真实环 5 条（此前文档只记了 1 条）：
+  1. `GmapPckReader.CreateArchive → MpqArchive..ctor` / `MpqArchive.Open → GmapPckReader.Open`（本轮已断）
+  2. `LocustAttackOrder.Execute → RuntimeLocustSwarmAgent.WithinAttackTether` / `RuntimeLocustSwarmAgent.OnTick → LocustAttackOrder..ctor`（另有 Return 变体）
+  3. `MeldOrder.OnStart → RuntimeShadowMeldAbility.BeginManual` / `RuntimeShadowMeldAbility.CreateBehavior → MeldOrder..ctor`
+  4. `UnitAutoCastScheduler.Advance → UnitLegacy.ForceIssue` / `UnitLegacy.StepPrelude → UnitAutoCastScheduler.Advance`
+  5. `War3MapResourceAliases.Load → War3ArchiveLease.Own` / `War3ArchiveLease.Dispose → War3ResourceManager.ReleaseArchive` / `War3ResourceManager.Exists → War3MapResourceAliases.TryResolve`
+- 断环 1：把 Godot PCK 读取与 `Open(Stream)` 整体搬进 `MpqArchive`（`ReadGmapFiles`/`Normalize` 私有实现），`GmapPckReader` 只保留 `ReadMapFiles`，`MpqArchive` 不再引用 `GmapPckReader`。重建后 CCD001 剩 4 条。
+- 验收：build 0 错误；真实开局 900 帧 0 异常、`[SIM] started`；`[EnableClass]` 92、`record` 109、`class` 664。
+
 ## 第 215 轮：技能 tick 按数据裁剪 + 去掉每帧委托
 
 - 采样显示 test.gmap 218 单位每 tick 有 ~614 次 `Ability.OnTick`，其中 `ObjectDataAbility`、`RuntimeMagicImmunityAbility`、`RuntimeInvulnerableAbility` 等被动类完全没有重写 `OnTick`，只是在跑基类的空实现。
