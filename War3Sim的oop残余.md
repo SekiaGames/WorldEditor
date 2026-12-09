@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 273 轮：砍树任务表 → Scene 组件
+
+- `War3ServerTreeWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerTreeWorld.cs`）的 `_jobs`/`_logBudget` 两个 `[StaticField]` 改成 Scene 组件 `War3TreeChopQueue`（`Jobs` + `LogBudget`）；`Track/CancelSelected/Step` 改为接收 `Scene` 的操作，`Reset(world)` 直接 `Dispose` 组件。
+- `TreeJob` 内嵌类改 `struct Job`（避免 ET0032 对 Model 内非 Object 类的限制），`Step` 用 `CollectionsMarshal.AsSpan` 取 `ref` 就地修改 `Timer`，保持原“逐个倒序处理、��间写回”的语义。
+- 调用点：`War3ServerCommandWorld`（砍树跟踪、取消选择）、`War3ServerInteractWorld`、`Lifecycle.Reset` 全部改成带 `server`/`EtUnitWorld`。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；class 653 / record 107 / EnableClass 78 / 静态委托 0；`Packages/Model` 的 `[StaticField]` 207→205。
+
 ## 第 272 轮：视觉同步的全局静态表 → Scene 组件
 
 - `War3ServerVisualWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerVisualWorld.cs`）的 6 个 `[StaticField]`（`Ids`/`Sources`/`Alive`/`SentEffects`/`FullSent`/`nextId`）是跨地图残留的“效果 id 表 + 增量发送缓存”。改为 Scene 组件 `War3VisualSyncState`：`Ensure(server)` 取或建，`Step/Expire` 读组件，`Reset(world)` 直接 `Dispose` 组件。
