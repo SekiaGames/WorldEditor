@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 268 轮：GameplayConfig struct 化（专项收口）
+
+- `War3GameplayConfig` 由 `[EnableClass] sealed class` 改 `struct`：保留显式无参构造（`_etherealDamageBonus` 数组初始化沿用）；`Default/RocDefault/ForEdition/Load` 语义不变。EnableClass 80→79。
+- 新增 `World.GameplayConfigOrNull`（`GameplayConfigState?.Config ?? _gameplayConfig`，无 `ForEdition` 兜底），把 27 处 `GameplayConfig?.成员 ?? 默认值` 原样改读这个可空视图——空安全语义（World 为空时回退）完全保留。
+- `War3GameplayConfigState.Config`、`World._gameplayConfig`、客户端 `War3SceneStateView.GameplayConfig` 全部改可空；`World.GameplayConfig` 仍是“永不返回 null”的 struct 属性，客户端 `Commands.cs` 的 `??=` 改为可空字段后类型自然收敛。
+- 连带适配：`GameplayConstants` 5 个辅助函数参数改 `War3GameplayConfig?` + 内部 `cfg` 局部；`JassGameNatives.OrdersAndItems.AdjustGold` 同样；`NativeMovementSpeed.Limit`/`NativeHeroBuildTime` 删掉了对非空参数的 `??=`；`Stats`/`AuraAbility`/`DevotionAuraBuff`/`World.Targeting`/`World` 的空链与死兜底一并收敛。
+- 验收：build 0 错误；600 帧 0 异常（真实地图 autostart，208 单位）；class 654 / record 107 / EnableClass 79 / 静态委托 0。
+
 ## 第 267 轮：战斗提示串去类
 
 - `War3CombatTooltipStrings`（`L4_Composition/Game/Configuration`）由 `[EnableClass] sealed class` 改 `struct`：两个只读字段 `_edition/_lookup`（后者是查表委托），无字段初始化器、无需额外构造；`ArmorTooltip/DamageTooltip/NamedDisplay/索引映射` 语义不变。
