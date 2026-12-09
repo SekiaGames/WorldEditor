@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 251 轮：黑暗之门开启 + 岩浆分裂计时 Effect → Scene 组件
+
+- `War3DarkPortalOpening`（`Src/Core/War3DarkPortalOpening.cs`）：`World/Ability/Point/StartedTick/Due/Active`；`Ops.Begin/Cancel/Step` 保留 `w.Tick<=_started` 守卫与 `.000001` 容差；到期调 `ability.DeliverSummons(world,point)`（原 `Action<World,Vec2> deliver` 回调参数删除，逻辑回到能力内部方法）。
+- `RuntimeDarkPortalAbility._opening` 改 `EntityRef<War3DarkPortalOpening>`；`OnEffect` `Ops.Cancel` + `Ops.Begin`，`OnRemove` `Ops.Cancel`；`Deliver` 改名 `DeliverSummons`（internal）。
+- `War3LavaSpawnSplitTimer`（`Src/Core/War3LavaSpawnSplitTimer.cs`）：`World/Ability/Phase/NextTick`；`Ops.Begin/Step` 逐行复刻 `SplitEffect` 的三段相位（`InternalPause`+`PauseTimedLife`+`MovementBatch.Cancel` → 0.5s 等待 → `PendingComplete=true`）、眩晕/睡眠时 `NextTick++` 暂停语义；`FirstPhaseDuration` 改 internal。
+- `SplitEffect`、`PortalOpening` 两个嵌套 Effect 删除；世界步进接线。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 250 轮：暴风雪 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3Blizzard.cs`：`[ComponentOf(typeof(Scene))] War3Blizzard`（`World/Ability/Objects/Source/Point/Start/Interval/Radius/Damage/Maximum/Building/Waves/Shards/Art/Targets/Rate/Duration/HeroDuration/DotId/MarkerId/Level/Started/Completed/Stopped`）+ `Ops.Begin/Stop/Tick/Step/Done`。
