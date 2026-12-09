@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 284 轮：地图装饰/命令准入/雾圈几何去 record（7 个）
+
+- `War3MapDoodads.cs`：`MapDoodad`（12 字段 + `SkinId {get;init;}`）与 `MapTerrainDoodad` 改 struct；`MapDoodad` 的 `SkinId` 默认值 `TypeId` 改在显式构造里赋值。
+- `NativeSpellOrderAdmission.cs`：`NativeSpellOrderQueries`（14 字段）、`NativeSpellCastAdmission`（7 字段）改 struct。
+- `NativeSelectionCommandPolicy.cs`：`NativeSelectionQueries`、`NativeSelectionPolicy` 改 struct，`FlagsFor`/`SingleRecipient`/`SubgroupOnly` 方法原样保留（文件按原内容整体重写，避免结构体花括号残骸）。
+- `FogOfWar.CircleGeometry` 改 struct；`FogOfWar.cs:518` 有 `==` 比较，手写 `IEquatable` + `Equals/GetHashCode` + `operator ==/!=`，与原 record 值语义一致。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 63→57；EnableClass 79 / 静态委托 0。
+
 ## 第 283 轮：UI 命令载体 / 资源归档结构去 record（`with` 收尾）
 
 - `Packages/Core/Fdf/Client/UI/UiCommand.cs` 的 `UiCommand`（`readonly record struct`）改 `readonly struct` + 显式构造。
