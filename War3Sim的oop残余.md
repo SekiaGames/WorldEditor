@@ -38,6 +38,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `NativeAngularState`/`StepGate`/`NeighborBucket`：可变且自链，保留 class（不集体）。
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
+## 待办：Effect 族（第 291 轮勘察，4 批计划）
+
+1. `SpecialEffect` → Scene 组件 `War3SpecialEffect` + `War3SpecialEffectSystem`（Step 进系统，`Visual*` 属性→渲染映射），`World.AddEffect(new SpecialEffect(...))` 改为挂组件，保留 `SpecialEffectView` 适配旧渲染调用后删除。
+2. 弹道族（`AbilityMissileEffect/AbilityLineMissileEffect/Projectile/RuntimeLavaBirthMissile/RuntimeStampedeMissile/RuntimeDarkSummoningTransit/ChainLightningBeamEffect`）→ 组件 + `War3MissileSystem`，插值状态（`CapturePreviousState/RenderPos`）进组件。
+3. `World.Effects` 的 `List<Effect>` → Scene 组件下属实体列表，删每帧 `Step` 循环。
+4. 删 `Effect`/`MissileEffect` 基类与 `[EnableClass]`；注意 `SpecialEffect` 的 Japi 矩阵、动画 seek（D-FX-02/03）、`SafeDelete` 语义逐字段搬运不改行为。
+
 ## 最近完成批次
 ## 第 289 轮：PyramidCellRecordSource 视图转 struct
 
