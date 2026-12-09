@@ -10,7 +10,7 @@
 | class | 651 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
-| CCD001 真实环 | 2 | 位置提交长链 / Archive |
+| CCD001 真实环 | 1 | 快照/查询池 ↔ World ↔ Jass/修理长链 |
 
 ## 终态
 
@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 219 轮：断掉 Archive 环（租约引用计数归租约自己）
+
+- `War3ArchiveLease` 不再持有 `War3ResourceManager`：`Dispose` 改为对 `SharedArchive.References` 做 `Interlocked.Decrement`，归零时自己关 `MpqArchive`/`Stream`；`War3ResourceManager.ReleaseArchive` 删除，`AcquireArchive` 只在 `References>0` 时复用共享条目、`Interlocked.Increment` 计数，`Dispose` 里清 `_archives`。
+- 环测量：重建后 CCD001 2 → 1 条。Archive 环消失；新露出的是 `Snapshot.Dispose ↔ World.ReturnUnitList ↔ World.CreateVolcanoDestructable ↔ JassGameNatives ↔ RuntimeRepairAbility ↔ RuntimeSpatialUnitQuery ↔ Snapshot..ctor`（快照/查询池与 Jass 火山、修理函数形成的长链，之前被 Archive 环遮挡）。
+- 验收：build 0 错误；真实开局 900 帧 0 异常、`[SIM] started`，本轮未再出现退出期资源告警。
+
 ## 第 218 轮：断掉 Meld 环，MeldOrder 独立成顶层类
 
 - `MeldOrder` 从 `RuntimeShadowMeldAbility` 的嵌套类提升为同文件顶层 `internal sealed class`；它不再调用能力：`OnStart/Execute/OnEnd` 全部改成读写 `UnitShadowMeld` 组件（新增 `ManualOrder`、`ManualReturned` 字段），`DisableAutoAttack`/`Invisible` 状态由订单直接增删。
