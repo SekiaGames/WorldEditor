@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 271 轮：命令卡全局静态状态 → Scene 组件
+
+- `War3ServerCommandCardWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerCommandCardWorld.cs`）原有 5 个 `[StaticField]`（`_view`/`_menuMode`/`_refresh`/`_spellBookId`/`_contextPlayer`）——跨地图残留的全局状态。改为 Scene 组件 `War3CommandCardContextState`（字段 `View/MenuMode/Refresh/SpellBookId/ContextPlayer`），`Ensure(server)` 取或建；`SetContext(server, ...)` 写组件；`Step` 读组件；`Reset` 直接 `Dispose` 状态组件。
+- `BuildSlots` 保持纯函数（改为内部可见，`view` 由调用方传入），静态类里不再有可变状态。
+- 调用点：`War3CommandInput.cs` 的 `C2M_War3CommandCardContextHandler` 传 `root`；`War3ServerMovementTimer` 的 `Step(server)` 不变；`Lifecycle.Reset` 不变。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；class 653 / record 107 / EnableClass 78 / 静态委托 0；`[StaticField]` 177 处（本轮 -5）。
+
 ## 第 270 轮：探照/照明弹 Effect → Scene 组件
 
 - 新增 `Packages/Model/Server/War3Sim/Src/Core/War3FogFlare.cs`（`[ComponentOf(typeof(Scene))]`）+ `Packages/Hotfix/Server/War3Unit/Fog/War3FogFlareSystem.cs`；接线 `War3ServerUnitEcsWorld.cs`（紧随 `War3BurningOilAreaOps.Step`）。
