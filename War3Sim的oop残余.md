@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 224 轮：Blink 去掉绑定钩子改实时读数据
+
+- `Ability.OnObjectDataBound()` 虚方法删除（全工程只有 `Blink` 覆写）。
+- `Blink.MinimumRange/MaximumRange` 由字段改为属性，实时 `GetLevelFloat("DataA"/"DataB", fallback:0)`，删除绑定/升级/降级三处 `RefreshBlinkData` 覆写；缺数据语义与原来一致（0 → 不拒绝近点/不钳制远点）。
+- 验收：build 0 错误；真实开局 900 帧 0 运行时异常；退出期仍是 `Human1.mp3` 的 1 resource 告警（音乐流未随场景释放，独立于本轮改动）；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 223 轮：波次地面变形钩子改事件
 
 - 新增事件 `War3WaveGroundSweep { World, Ability, Origin, Direction, FromDistance, ToDistance, TotalDistance }`。
