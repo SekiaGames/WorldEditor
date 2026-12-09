@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 240 轮：树顶哨兵视野锚点 → 组件 + 系统
+
+- 新增 `Src/Units/Components/UnitSentinelSight.cs`（`[ComponentOf(typeof(Unit))]`，`IAwake, IDestroy`）：`Objects`、`OwnerId`、`Position`、`Remaining`、`RevealTimer`、`SightRadius`、`DetectionType`、`AnchorId`、`Revealed`。
+- 新增 `Packages/Hotfix/Server/War3Server/Units/UnitSentinelSightSystem.cs`：`Step(Scene)` 遍历 `War3SimUnitComponent.UnitsWithSentinelSight`，做倒计时、锚点单位创建/同步（`UnitFactory.Create(...,"nowl",...)`、`Spawn`）、0.5s 侦测刷新（`StateModType.Detect`）、`ReleaseRevealed`/`DestroyAnchor`；`Destroy` 时从 `UnitsWithSentinelSight` 退订并清理锚点。
+- `War3SimUnitComponent` 增加 `UnitsWithSentinelSight` 集合并初始化；`War3ServerUnitEcsWorld.Step` 增加 `UnitSentinelSightSystem.Step(server)`。
+- `RuntimeSentinelAbility.OnEffectDestructable` 不再 `World.AddEffect(new RuntimeSentinelSightAnchor(...))`，改为给施法者单位 `AddComponent<UnitSentinelSight>()` 并填字段；删除 `RuntimeSentinelSightAnchor.cs`（原 `Effect` 子类）。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0（该类原为标记基类子类，不计入 EnableClass，净计数持平）。
+
 ## 第 239 轮：拆除未装配的步进门/占位登记死路径
 
 - 证据链：`new OccupancySystem(` 全仓库 0 处；`new StepGate` 0 处；`SearchEngine.Occupancy` 无写入者。即 `PathCursor.Gate` 恒 null、`SearchEngine` 的占位查询分支从未执行。
