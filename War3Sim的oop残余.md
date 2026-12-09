@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 292 轮：Mirror/推挤/仲裁等 10 个 record struct 去 record
+
+- 先落下第 290 轮遗留的 4 处（`NativeCommonTargetScore.Inputs`、`NativeComputerTargetScore.Inputs`、`FootprintProbe.CellProbeRecord`、`NativeMemberCompletion.Result`），再收 `CPoSeparate.Profile`、`NativeAbilityQuery`、`LocalRouteCostResult`、`NativeRelationEventProducer.Event`、`PointAgentBinding.HandlePair`、`TransportPickupArbitration.Candidate`。
+- `Profile` 原用 `new()` 装默认档，转 struct 后补无参构造 `Profile() : this(0,0,0,0,0)` 保持数组初始化语义。
+- 验收：build 0 错误；autostart 600 帧 0 异常；`record struct` 15→5；EnableClass 79 / 静态委托 0。
+
 ## 第 289 轮：技能数值 / 上下文 6 个 record struct 去 record
 
 - `RuntimeShadowStrikeAbility.Payload`（10 字段）、`RuntimeIncinerateStats`（6 字段 + `Merge`）、`RuntimeLavaMissileSettings`（含 `Read` 工厂）改 struct。
