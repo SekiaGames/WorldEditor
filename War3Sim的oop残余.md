@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 226 轮：凤凰死亡拦截与法力支付钩子去虚
+
+- `Ability.TryInterceptNativeDeath()`、`Ability.NativeDeathInterceptionPriority` 虚成员删除；`RuntimePhoenixEggBuff.TryInterceptNativeDeath()` 改非虚；`Death.ResolveLifeDepleted` 不再按优先级遍历全部技能，改为 `War3UnitBridge.FindDeathInterceptor(Owner)` 扫描 PhoenixEggBuff 并调用。
+- `Ability.ChargeMana()` 虚方法删除；支付统一走 `War3UnitBridge.ChargeMana(ability)`，默认扣 `ManaCost`，`RuntimeControlMagicAbility` 的覆写改为非虚 `ChargeControlMagicCost()`（按目标动态成本重算）。
+- 验收：build 0 错误；真实开局 600 帧 0 运行时异常；退出期仍有 1 resource 音乐告警；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 225 轮：饰品球钩子收进 UnitOrb 组件
 
 - 新增组件 `UnitOrb { RuntimeItemOrbAbility Orb }`（挂在 `Unit` 上，`[ComponentOf(typeof(Unit))]`）。
