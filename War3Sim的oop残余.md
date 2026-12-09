@@ -39,6 +39,15 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 242 轮：物品显形 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3ItemReveals.cs`：`[ComponentOf(typeof(Scene))] War3ItemReveal : Entity, IAwake`（`World/Source/Remaining/Detect/List<int> Detected`）+ `War3ItemRevealsOps.Begin(world, scene, source, duration, detect)`（`FogOfWar.AddPlayerReveal` + `scene.AddComponent<War3ItemReveal>()`，同型组件可多实例）。
+- 新增 `Packages/Hotfix/Server/War3Server/World/War3ItemRevealsSystem.cs`：`Step(Scene)` 遍历 `server.Components.Values` 取 `War3ItemReveal`，每帧维护 `Detect` 集合（`RuntimeSpatialUnitQuery.Around` + 距离过滤），到期 `RemovePlayerReveal` 并 `Dispose`。
+- `RuntimeItemRevealAbility.OnEffect`：不再 `World.AddEffect(new RuntimeItemRevealEffect(...))`，改 `War3ItemRevealsOps.Begin(...)`；删除 `RuntimeItemRevealEffect`（Effect 子类）。
+- `War3ServerUnitEcsWorld.Step` 接线 `War3ItemRevealsSystem.Step(server)`。
+- 教训：`Entity.Components` 是 `Dictionary<long, Entity>`，取列表要 `.Values`；`Scene` 上没有 `GetComponents<T>()`。
+- 验收：build 0 错误；真实开局 600 帧 0 异常（复跑；一次退出期音频资源告警）；class 660 / record 107 / EnableClass 88 / 静态委托 0（Effect 继承豁免，计数持平）。
+
 ## 第 241 轮：昼夜时刻覆盖 Effect → 场景组件 + 系统
 
 - 新增 `Src/Core/War3TimeOfDayOverride.cs`（`[ComponentOf(typeof(Scene))]`，`IAwake, IDestroy`）：`World`、`Value`、`Previous`、`Remaining`；同文件 `War3TimeOfDayOverrideOps.Begin(world, scene, value, duration)`（首次记录 `Previous`、写 `world.TimeOfDayOverride`）。
