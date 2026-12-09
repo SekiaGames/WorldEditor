@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 238 轮：清死壳三处（非标记类）+ 剩余 EnableClass 可删面普查
+
+- 删除全仓库零引用的死类：`PositionRead`（`Execution/Integrators.cs`，只包一层 `RlAgent`→关系流读数）、`TaskLinkage`（`Orders/TaskLinkage.cs` 的静态工序，`TaskOwner` 保留）、`PathingTextureDecoder`（`Formats/War3Pathing.cs` 的 TGA 解码，Extract 侧只有注释提到它；实际解码走 `Extract` 的 codegen）。三处均为 `static class`/无标记类，EnableClass 计数不变。
+- 普查结论（按"`[EnableClass]` 紧邻类声明"精确关联后）：**已无零引用的标记类**。剩余 89 个全部有真实引用，且集中在 native-mirror 身份对象（`CPrCluster` 2154 行、`CLrPath` 1839 行、`MovementGroup` 1082 行、`SearchEngine`/`PathCursor`/`Pyramid`/`CProximityMap` 系）、带 null 语义的配置/解析类（`PathingData.Parse` 可返 null）、以及 ET 组件之外的单例（`War3ResourceManager` 等）。
+- 因此下一批不再"删壳"，改为拆继承/拆单例：优先 `OccupancySystem`（构造点为零、仅被 `SearchEngine.Occupancy` 与 `LocalRouteCost` 引用，可先删字段再删类），随后 `Pyramid`（先拆 `PyramidLevel`/`PyramidCtx` 的宿主）。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 661、EnableClass 89、record 108、静态委托 0（计数持平，本轮是死代码清理）。
+
 ## 第 237 轮：删除 Pathing 侧死壳 AbilityContainer
 
 - `CAbility.cs` 里的 `AbilityContainer`（包一层 `List<CAbility>`，`Add/Contains/Count`）全仓库无写入者——`CUnit.Abilities` 声明后没人 `Add`，唯一读者 `AbilityLookup.FindCore` 只取 `.Items`。直接删类，`CUnit.Abilities` 改 `List<CAbility>`，读者改直读列表。
