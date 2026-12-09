@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 236 轮：EventBus 静态化 + 订阅表进场景组件
+
+- 新增场景组件 `War3EventBusState`（`Src/Events/War3EventBusState.cs`，`[ComponentOf(typeof(Scene))]`：`Subs`/`Triggers`/`RegistrationSequence`）；`EventBus` 改 `static class`，方法签名全部加 `World` 首参（`HasListeners/On/Register/Fire/FireScoped`），状态经 `world.Scene.GetComponent<War3EventBusState>()` 按需创建。
+- `World.Events` 字段删除；61 处 `X.Events.Method(` 批量改写为 `EventBus.Method(X, `（含 `(u).World.Events`、`World?.Events` 等边角，逐个人工校对）。
+- `Trigger._bus` 删除（只写不读的死字段）；`War3ServerEventWorld.Attach(EventBus)` 改 `Attach(World)`，`War3ServerStartWorld` 传 `host.World`；Hotfix 的派发点加 `ET.OpenWC3.` 限定。
+- `EventBus.Sub` 由 record 改普通类（引用相等语义不变）并标 `[EnableClass]`：EnableClass 净 0（EventBus −1 / Sub +1），record −1。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 661→662、EnableClass 90、record 109→108、静态委托 0。
+
 ## 第 235 轮：CPaWarp 静态化（EnableClass −1）
 
 - `CPaWarp` 从实例类改 `static class` 并摘 `[EnableClass]`：`ConnectorStamp` 改为公开嵌套 readonly record struct；新增 `St(CProximityMap map) => map.World.PathingState`；`Register/Unregister/UpdateStamp/IdAt/TryGetActive/MakeStamp/Fill/HasActiveConnectors` 全部静态化并显式接收 `CProximityMap`。
