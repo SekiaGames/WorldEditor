@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 265 轮：寻路数据去类
+
+- `War3Formats.PathingData`（`War3Pathing.cs`）由 `[EnableClass] sealed class` 改为 `struct`：字段 `Version/Width/Height/Cells`，显式无参构造给 `Cells=Array.Empty<byte>()`；`Parse` 返回 `PathingData?`（原 `null` 表示数据缺失）。
+- 调用点适配：`War3ServerMapTerrain` 用 `PathingData? pathing` + `pathing.Value`（缺失时仍回退 640×640 平地）；`MapSource.Pathing` 改可空；客户端 `Lifecycle` 用 `.Value`。
+- 说明：`War3GameplayConfig` 的 struct 化这轮试了两处就退回了——它被 10+ 处 `?? Default`、`?.成员` 当可空类用，且客户端也直接 `??=`，一次改影响面过大；正确顺序是先把那些兜底收敛到 `World.GameplayConfig` 的“永不返回 null”语义，再转 struct（文档已记）。
+- 验收：build 0 错误；600 帧 0 异常；class 656 / record 107 / EnableClass 81 / 静态委托 0。
+
 ## 第 264 轮：浮动文字样式去类 + 样式哨兵字段
 
 - `War3FloatingTextStyle`（`Src/Configuration`，服务端用）由 `[EnableClass] sealed class` 改 `struct`：显式无参构造初始化 `Color/Alpha/Velocity/Lifetime/FadeStart/Height`，`Read` 语义不变；`FloatingText.Style` 由 `null` 判断改为显式 `HasStyle` 标记（赋值点统一置 true），`Alpha` 按标记走样式淡出/线性淡出。EnableClass 83→82。
