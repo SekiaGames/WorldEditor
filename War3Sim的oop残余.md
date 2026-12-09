@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 287 轮：句柄槽 / 寻路几何 10 个 record struct 去 record
+
+- 三个泛型句柄槽：`NativeAgentReferences.Slot`、`AbilityAgentHandleTable.Slot`、`TaskOwnerRegistry.Slot` 改 struct（`T? Context`/`AbilityOwnerContext?`/`TaskOwner?` 字段保留）。
+- 几何/放置：`NativePresenceRect`、`NativeWorldRectangle`、`CantPathRelationArea`、`CantPathRelationExtent`、`CantPathProximityDescriptor`、`CantPathPlacementTypeFields`、`CantPathAbilityEntry` 改 struct；`NativeWorldRectangle` 在 `NativeAgentSpatialQuery.cs:229` 参与 `==`，补 `IEquatable` + `operator ==/!=`。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 39→29；EnableClass 79 / 静态委托 0。
+
 ## 第 286 轮：寻路/战斗/事件 10 个 record struct 去 record
 
 - `NativeSpellTargetRules.Profile`、`AttackSplashProfile`、`CPriorityQ.Entry`、`CPaWarp.ConnectorStamp`、`NativeCellQueryResult`、`NativeAttackDataTiming.Values`、`NativeAttackValidation.Weapon`、`NativeRelationClock.Cache`、`EventReceivers.Entry<T>`、`CantPathFogSpan` 改 struct。
