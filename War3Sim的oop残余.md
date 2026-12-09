@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 281 轮：目标排除表 / TerrainGrid / CProximityMap 结构去 record（5 个）
+
+- `NativeTargetExclusion.Entry` 改 `readonly struct`；两处 `entries[i] = entries[i] with { Index=Max, Serial=Max }` 展开成 `new Entry(uint.MaxValue, uint.MaxValue, entries[i].Metadata)`（`Metadata` 保留）。
+- `TerrainGrid`：`PathingDirtyRegion`、`OverlayContribution` 改 struct（`IsValid` 计算属性保留）。
+- `CProximityMap`：`PresenceRegistration`、`StaticFootprintProfile` 改 struct。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 71→66；`with` 表达式 10→8；EnableClass 78 / 静态委托 0。
+
 ## 第 280 轮：PathResult / MoveRouter / CPrCluster 结构去 record（8 个）
 
 - `PathResult` 改 `readonly struct`；`CLrPath.cs`、`MovementExecution.cs` 两处 `with { Points = ... }` 展开成完整构造（语义等价，`PathResult.Empty` 保留）。
