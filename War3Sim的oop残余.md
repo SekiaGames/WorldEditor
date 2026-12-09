@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 233 轮：CPoSeparate 逐单位状态进组件
+
+- 新增组件 `UnitRepulse`（`Src/Units/Components/UnitRepulse.cs`，`[ComponentOf(typeof(Unit))]`：`Vec2 Sepv; int Cooldown; int LastLogTick;`），`CPoSeparate` 的 `Dictionary<UnitLegacy, State>` 删除；`TickUnit`/`LogSeparate`/`ForgetUnit` 的状态读写改走 `War3UnitBridge.FindUnit(unit).GetComponent<UnitRepulse>()`（首次按需创建），`ResetSeparate` 只在组件已存在时清零。
+- `CPoSeparate` 类本身尚未静态化：世界级登记表/拓邻缓存仍在实例字段里，下一轮搬进 `War3PathingState` 再摘 `[EnableClass]`。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 662、EnableClass 92、record 109、静态委托 0。
+
 ## 第 232 轮：零伤害波次判定数据化
 
 - `RuntimeCarrionSwarmAbility.AppliesOnZeroDamage` 由虚属性改为 `{ get; protected set; }` 数据字段；`RuntimeFrostBreathAbility` 的覆写删除，改为在 `RefreshFrostBreathData()` 里 `AppliesOnZeroDamage=DamagePerSecond>0`。
