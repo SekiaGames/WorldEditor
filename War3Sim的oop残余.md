@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 283 轮：UI 命令载体 / 资源归档结构去 record（`with` 收尾）
+
+- `Packages/Core/Fdf/Client/UI/UiCommand.cs` 的 `UiCommand`（`readonly record struct`）改 `readonly struct` + 显式构造。
+- `CommandCardBuilder.CommandSlot`（22 个字段的 `readonly record struct`）改 `readonly struct` + 全字段构造。
+- 两处 `with` 展开：`CommandCardBuilder.Abilities.cs:154`（技能命令投影：`Identity/NativeFlags/PairedAction/PairedFlags/Primary+SecondaryReference/Disabled/RegistrationQueries`）与 `CommandCardBuilder.cs:312`（`Presentation` 的 `Disabled/Command.NativeBinding/NativeColor/Cooldown/CooldownIdentity/NumberText`），后者把内层 `UiCommand` 一起重建。
+- `War3ResourceManager.ResourceArchive`：`sealed record` 改 `sealed class` + 构造（ET0032 要求非 Object 类标 `[EnableClass]`，已标；改 struct 会破坏既有 `!= null` 判定，故保留类），两处 `with { Name/Prefix }` 展开。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`Packages/Model/Server/War3Sim` 的 `with` 表达式 5→0；`record struct` 64→63；EnableClass 79（ResourceArchive 新增 1）/ 静态委托 0。
+
 ## 第 282 轮：物品使用请求 / 移动计划结构去 record（2 个 + 展开 with）
 
 - `ItemUseRequest`（`JassGameNatives.ItemUseRequests.cs`，`readonly record struct`，含 `Action beforeConsume`）改 `readonly struct`，`ItemUsePlacement.cs` 的 `with { point = point }` 展开成完整构造。
