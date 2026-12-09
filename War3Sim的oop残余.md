@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 260 轮：骷髅雨 Effect → Scene 组件
+
+- 新增 `Src/Core/War3RainOfChaos.cs`：`War3RainOfChaos` 组件（源/能力/中心/半径/间隔/美术/剩余次数/下一拍时刻/取消位）+ `Ops.Begin/Step/Cancel`，逐行复刻 `RuntimeRainOfChaosEffect`：`Begin` 立即脉冲一次、`NextAt += max(TickSeconds, interval)`、`now+0.000001` 容差、`Sqrt(Rng)` 均匀圆内落点、每次 2s 美术。
+- `RuntimeRainOfChaosEffect` 删除；`RuntimeRainOfChaosAbility._activeRain` 改 `EntityRef<War3RainOfChaos>`，`ClearRain` 走 `Ops.Cancel`；世界步进 + 系统。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 259 轮：法力燃烧延迟命中 Effect → Scene 组件
 
 - 新增 `Src/Core/War3ManaBurnImpact.cs`：`War3ManaBurnImpact` 组件（源/目标/上限/剩余时间）+ `Ops.Begin/Apply/Step`，复刻 `RuntimeDelayedImpactEffect` 的“延迟到点一次结算”：`Mana-=min(Mana,max)`、Magic 伤害、`FloatingText.ShowManaBurn`；`Begin` 在 `delay<=0` 时立即 `Apply` 并 `Dispose`，避免 Step 二次结算。
