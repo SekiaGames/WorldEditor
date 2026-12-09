@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 259 轮：法力燃烧延迟命中 Effect → Scene 组件
+
+- 新增 `Src/Core/War3ManaBurnImpact.cs`：`War3ManaBurnImpact` 组件（源/目标/上限/剩余时间）+ `Ops.Begin/Apply/Step`，复刻 `RuntimeDelayedImpactEffect` 的“延迟到点一次结算”：`Mana-=min(Mana,max)`、Magic 伤害、`FloatingText.ShowManaBurn`；`Begin` 在 `delay<=0` 时立即 `Apply` 并 `Dispose`，避免 Step 二次结算。
+- `RuntimeDelayedImpactEffect` 删除；`RuntimeManaBurnAbility.OnEffect` 改 `Ops.Begin(castWorld,source,target,maximum,LaunchDelay)`；世界步进 + 系统。
+- 该 Effect 原本是“通用延迟回调”包装，改成具体组件后 `Action<World,UnitLegacy>` 也随类消失。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 258 轮：集束火箭 Effect → Scene 组件
 
 - 新增 `Src/Core/War3ClusterRockets.cs`：`War3ClusterRockets` 组件（对象库/能力/中心/半径/旗标/伤害/间隔/上限/建筑系数/时长/双眩晕/Buff/波次计数/取消位）+ `Ops.Begin/Step/Cancel`，逐行复刻 `RuntimeClusterRocketsEffect`（`guard<16` 多波、`MaximumDamage / candidates` 均摊、Magic 伤害、移除旧 `StunBuff` 再挂新、`ObjectDataBuff` 复用）。
