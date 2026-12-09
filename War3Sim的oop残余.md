@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 248 轮：治疗波 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3HealingWave.cs`：`[ComponentOf(typeof(Scene))] War3HealingWave`（`Caster/Previous/Current/Healing/Decay/Range/JumpsLeft/Targets/MissileArt/MissileSpeed/LightningEffects?/TargetArts?/TargetAttachments?/Timer/NeedsNextTarget/Hit`）+ `War3HealingWaveOps.Begin/Tick/Step`。
+- `Tick` 逐行复刻：`Timer-=dt` → 需要下一跳时在 `Previous.Pos` 周围 `Range` 内查“未命中且可治疗者”，按 `MaxLife-Life` 降序、`SimulationId` 升序取首；`SpellLightningVisuals.Spawn`（首跳 beam 0，后续 1）；`AbilityMissileEffect` 表现；`Ethereal` 时乘 `GameplayConfig.EtherealHealBonus`；`Heal(amount)` 后 `Healing*=Decay`、`Timer=.25f`、置空当前并等下一跳。
+- `CanHealTarget` 的 `Func` 参数不再需要：过滤条件搬进 `Ops.CanHeal`（`Alive && !Removed && Life<MaxLife && CanBeTargetedBy(useHeroSpellRules:true)`）。
+- `RuntimeHealingWaveAbility.OnEffect` 改 `Ops.Begin(...)`；`RuntimeHealingWaveEffect` 删除；`War3ServerUnitEcsWorld` 接线。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 247 轮：穿刺波 Effect → Scene 组件 + 事件
 
 - 新增 `Src/Core/War3ImpaleWave.cs`：`[ComponentOf(typeof(Scene))] War3ImpaleWave`（几何/节奏/伤害/眩晕参数 + `HitUnits` 去重集合）+ `War3ImpaleWavePulse` 快照结构 + `War3ImpaleWaveOps.Begin/Tick/Step/Done`；`Tick` 保留原 `_elapsed/_next/PulsesCompleted` 循环，脉冲改为 `Publish(War3ImpaleWavePulse)`。
