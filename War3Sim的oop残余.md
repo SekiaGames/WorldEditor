@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 257 轮：地狱火落地 Effect → Scene 组件
+
+- 新增 `Src/Core/War3InfernoImpact.cs`：`War3InfernoImpact` 组件（对象库/能力/中心/半径/目标旗标/伤害/延迟/双眩晕时长/召唤者单位/Buff/美术/`Remaining/Landed/MeteorSpawned/PauseApplied`）+ `Ops.Begin/Prepare/Step`，逐行复刻 `RuntimeInfernoImpactEffect`：隐藏+`InternalPause`、陨石在下落阶段播、`0.5s` 容差、Force 伤害、`BPSE` 复用/刷新、召唤者 `TargetArt` 附加。
+- `RuntimeInfernoImpactEffect` 删除；`QueueImpact` 改 `War3InfernoImpactOps.Begin` + `Prepare(unit)`；`Ability.Objects/AllowedTargets` 暴露；世界步进 + 系统。
+- 已知边界：`RuntimeAbilityFactory.SpawnSummoned(..., Action<UnitLegacy> initialize, ...)` 仍是工厂级回调（多个召唤技能共用），组件只作为初始化目标，不算类内委托；这条记为工厂 API 的已知例外，待召唤族整体迁移时再收。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 256 轮：烈焰风暴 Effect → Scene 组件（最后一类行为 Effect）
 
 - 新增 `Src/Core/War3FlameStrike.cs`：`War3FlameStrike` 组件（对象库/施法者/能力/中心/半径/目标旗标/两阶段伤害与间隔/建筑系数/单波伤害上限/总时长/全伤时长/视觉 Buff/余烬美术/计时）+ `Ops.Begin/Step`，逐行复刻 `RuntimeFlameStrikeEffect`（`Elapsed>Duration+0.5s` 结束、`<=FullDuration+0.5s` 全伤阶段、`guard<16` 多波结算、`MaxPerWave` 上限、建筑 `DataE`、`DamageType.Fire`、`RefreshVisualBuff` 复用/新建、0.33s×10 个余烬）。
