@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 286 轮：寻路/战斗/事件 10 个 record struct 去 record
+
+- `NativeSpellTargetRules.Profile`、`AttackSplashProfile`、`CPriorityQ.Entry`、`CPaWarp.ConnectorStamp`、`NativeCellQueryResult`、`NativeAttackDataTiming.Values`、`NativeAttackValidation.Weapon`、`NativeRelationClock.Cache`、`EventReceivers.Entry<T>`、`CantPathFogSpan` 改 struct。
+- `ConnectorStamp` 在 `CPaWarp.cs:80` 有 `==` 比较，补 `IEquatable` + `operator ==/!=`。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 49→39；EnableClass 79 / 静态委托 0。
+
 ## 第 285 轮：采集/物品/命令身份等 8 个 record struct 去 record
 
 - `HarvestSpec`（含 `SwingsPerTrip/TripSeconds` 方法体）、`HarvestMineTiming`、`HarvestTiming.Entry`、`DestructableSeed`、`NativeAvailabilityResult`、`NativeBookCostChild`、`NativeStandardAdmissionRecipe` 改 struct，构造 + 原方法原样保留。
