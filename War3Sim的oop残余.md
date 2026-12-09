@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 249 轮：闪电链 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3ChainLightning.cs`：`[ComponentOf(typeof(Scene))] War3ChainLightning`（`Caster/Previous/Current/Damage/Decay/Range/JumpsLeft/MissileArt/MissileSpeed/Targets/LightningEffects?/TargetArts?/TargetAttachments?/Snapshot/JumpTimer/NeedsNextTarget/Hit`）+ `Ops.Begin/Tick/Step`，`JumpDelay` 常量保留 0.25s。
+- `FindNextTarget` 保留池化写法：`RentEnemiesInRange` + 单次 for 手算“最近、同分保留先遇到（SimulationId 升序）”，过滤 `Hit/Untargetable/NativeSpellTargetRules.Matches(Snapshot)/CanBeTargetedBy`；`ReturnEnemiesInRange` 在 finally。
+- `targetStatePredicate:Func<UnitLegacy,bool>` 参数删除，改传 `SpellTargetSnapshot` 值（`ChainLightning.OnEffect` 的 `ToSpellTargetSnapshot()`），判断在 Ops 里做；`ChainLightningEffect` 类删除，`ChainLightningBeamEffect`/`SpellLightningVisuals` 保留（纯表现载体）。
+- `ChainLightning.OnEffect` 改 `Ops.Begin(...)`；世界步进接线。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 248 轮：治疗波 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3HealingWave.cs`：`[ComponentOf(typeof(Scene))] War3HealingWave`（`Caster/Previous/Current/Healing/Decay/Range/JumpsLeft/Targets/MissileArt/MissileSpeed/LightningEffects?/TargetArts?/TargetAttachments?/Timer/NeedsNextTarget/Hit`）+ `War3HealingWaveOps.Begin/Tick/Step`。
