@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 229 轮：即时订单校验与波次伤害捕获去虚
+
+- `Ability.CheckImmediateOrder(int)` 虚方法删除；`RuntimeAncestralSpiritAbility` 改为非虚 `AllowsImmediateOrder(...)`；JASS 即时订单路径改走 `War3UnitBridge.AllowsImmediateOrder(ability, orderId)`（默认放行，祖先之灵按尸体搜索判定）。
+- `RuntimeCarrionSwarmAbility.CaptureWaveDamage()` 虚方法删除；基类伤害捕获改 `CaptureBaseWaveDamage()`，`RuntimeBreathOfFireAbility` 的覆写改 `CaptureBreathOfFireDamage()`（酒雾增伤闭包保持），统一由 `War3UnitBridge.CaptureWaveDamage(ability)` 分发。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 228 轮：排队订单丢弃钩子并入 War3OrderDropped 事件
 
 - `COrder.OnDroppedFromQueue(UnitLegacy)` 虚方法删除；`BuildOrder` 的覆写改为非虚 `RefundIfNotFounded(...)`（未开工才退款）。
