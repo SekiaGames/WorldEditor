@@ -39,6 +39,11 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 289 轮：PyramidCellRecordSource 视图转 struct
+
+- `PyramidCellRecordSource`（Pyramid 的只读视图 + 记录读写）从 class 改为 `readonly struct`，去掉 `[EnableClass]`；`PathCursor.LocalRecords` 保持可空，两处取值点补 `.Value`。
+- 验收：build 0 错误；autostart 600 帧 0 异常；EnableClass 55→54。
+
 ## 第 288 轮：金矿队列状态 → Unit 组件
 
 - `JassGameNatives` 里的 `Dictionary<int, HarvestMineClock> _mineQueues` + `HarvestMineClock` 类整体删除，换成矿车实体上的 `UnitMineQueue` 组件（`Active/Waiting/OwnerPlayer/ClaimReleaseDue/Slots/ServiceSeconds/OwnSeconds`）与 `UnitMineQueueOps`（`Ensure/TryClaim/Release/Snapshot`，`_linkedControl` 委托改为 `World.PlayerAdvancedControlQuery`）。
