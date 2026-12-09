@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 276 轮：Melee 判定状态 → Scene 组件
+
+- `War3ServerMeleeWorld` 的 3 个 `[StaticField]`（`Defeated`/`_ended`/`_timer`）→ Scene 组件 `War3MeleeResultState`（`Defeated/Ended/Timer`），`Step` 内部 `Ensure`，`Reset(Scene)` 直接 `RemoveComponent`；调用点 `Lifecycle.Reset(serverScene)`。
+- 本轮顺带评估了 `War3ServerSimStateWriter`：它的 `_heightAt` 是客户端 `MapHeightAt` 闭包（`Func<float,float,float>`），ET0010 禁止实体持有委托字段，且 `ViewPlayer` 在 Fog/Path/Visual/Notice 四处被静态读取，单轮改不动，故留下并在文档记了“需要先给高度源找到非委托载体”。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；EnableClass 78 / record 107 / 静态委托 0；`Packages/Model` 的 `[StaticField]` 201→198；class 654。
+
 ## 第 275 轮：事件队列/退订表/可破坏物 Jass 引用 → Scene 组件
 
 - `War3ServerEventWorld` 的 3 个 `[StaticField]`（`_pending` 队列、`_detach` 退订 Action、`_destructableJass`）删除；新增 Scene 组件 `War3GameEventQueue`（`World/Pending/Unsubscribers/DestructableJass`），9 个 `EventBus.On` 改为捕获组件实例的 lambda，退订 Action 存组件 `Unsubscribers`，`Attach(Scene, World)` / `Detach(Scene)` / `Reset(Scene)` / `Step(Scene)` 全部按 Scene 取组件，`RemoveComponent` 即归还。
