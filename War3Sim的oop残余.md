@@ -39,6 +39,16 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 253 轮：火山 Effect → Scene 组件（含销毁句柄与导弹回调）
+
+- 新增 `Src/Core/War3Volcano.cs`：`[ComponentOf(typeof(Scene))] War3Volcano`（能力/模板/源单位/中心/伤害/建筑与边缘系数/眩晕时长/参数/波点与乱序索引/计数器/节奏/`JassGameNatives.DestructableRef` 句柄/`SpecialEffect` 渲染）+ `War3VolcanoOps.Begin/Stop/Tick/Impact/Step/Done`，逐行复刻原 `RuntimeVolcanoEffect`（`Age+0.0001f` 阈值、首波立即出一发、`NextShot` 间隔按 `world.Rng`、`Bravo` 的 `Damage` 累积标记、英雄/普通眩晕、`BPSE`、建筑减伤、两段 `War3DamageDestructablesInRange`）。
+- `JassGameNatives.CreateVolcanoDestructable` 的 `Action` 闭包换成 `CreateVolcanoDestructableHandle` 返回 `DestructableRef` + `RemoveVolcanoDestructable(参考)`；`World` 暴露两方法；调用方 `War3VolcanoOps.Stop` 用句柄销毁。
+- `RuntimeVolcanoMissile` 的 `Action<World> impact` 闭包改成持 `War3Volcano` 引用，命中直接 `Ops.Impact`；`RuntimeVolcanoWavePattern.Create` 去掉两个 `Func` 参数，改收 `World` 用 `world.Rng`。
+- `RuntimeVolcanoAbility._volcano` 改 `EntityRef<War3Volcano>`；`Volcano` 返回实体；`OnEffect/OnTick/OnCastFinished` 走 `Ops`。`RuntimeVolcanoEffect` 删除。
+- ET 约束：`DestructableRef` 是 `JassGameNatives` 的嵌套类型，字段要写全名 `JassGameNatives.DestructableRef`；`MissileEffect` 的抽象成员（Pos/TravelProgress/ArcOffset/…）必须逐项实现，不能只写 `Step`。
+- 剩余 `Effect` 子类仅表现载体：`MissileEffect`（基类）、`SpecialEffect`、`ChainLightningBeamEffect`、`Collision`（ArmyTemplate 的两单位碰撞执行体）。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 252 轮：远视揭示 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3FarSightReveal.cs`：`[ComponentOf(typeof(Scene))] War3FarSightReveal`（`World/Source/Fog/ExpiryTick/Mode/Detected/Removals`）+ `Ops.Begin/Step`；`Begin` 里 `Fog.AddPlayerReveal(source)`，`Step` 保留“先移除后添加”的 `Detected` 维护与 `AddAbilityDetection/RemoveAbilityDetection`、到期 `RemovePlayerReveal`。
