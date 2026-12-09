@@ -39,6 +39,17 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 262 轮：剩余 EnableClass 审计 + CircleTemplate 去类
+
+- `FogOfWar.CircleTemplate` 由 `[EnableClass] sealed class` 改为 `struct`：模板本就是纯数组数据，`GetTemplate` 的空判断从 `null` 改为 `Length==0`（`_templates`/`War3FogTemplateCache.Templates` 默认元素直接可用），删除类内 `Read` 外的行为；EnableClass 85→84。
+- 剩余 84 个按性质分类（写回文档，作为后续批次依据）：
+  - **JASS 句柄（保留/长期豁免）**：`TimerRef/StockEntry/TextTagRef/LightningRef/QuestItemRef/DefeatConditionRef/UbersplatRef/ImageRef/SoundRef/ItemRef/MinimapIconRef/CameraSetupRef/QuestRef/DestructableRef`——身份语义决定必须是引用类型，替换方式只有“整体句柄表实体化”，不在本轮。
+  - **原生镜像状态（Pathing/NativeMirror，最大头）**：`CAgent/CLrPath/CMoveReq/CPoPos/CPrCluster/CPrClusterGroup/CBaseMap/CellRecordTable/Record/Pyramid/PyramidCellRecordSource/SearchEngine/SimWorld/PathCursor/MotionHost/TurnIntegrator/NativeRelationClock/NativeRelationEventProducer/NativeAgentSpatialQuery/NativeAgentHandleTable/CPathingFootprint/PathingWorkScheduler/MovementGroup/CLrPathingSys/CLrPathingAcc/CAbilityAttack/CAbilitySleepAlways/CLrPathingAcc` 等——迁移目标是把状态搬进 Scene 组件（`War3PathingState` 模式），逐族进行。
+  - **世界/单位/订单执行体（待删继承体系）**：`World/UnitLegacy/Ability/Effect/Weapon/OrderQueue/COrderPoint/COrderPoint2/COrderTarget/PointAttackExecution/TargetAttackExecution/CAbilityMove/GameSession/OrderedDamageMembers/WorldUnitCollection/Trigger/EventReceivers/Sub`。
+  - **配置/数据解析（数据化候选）**：`War3GameplayConfig/War3DeathConfig/War3ObjectData/War3TypeData/PathingData/TerrainData/TerrainGrid/MapInfo/War3FloatingTextStyle/War3CombatTooltipStrings/PlacementItemOrder/PlayerState/HarvestMineClock/StartPlan`。
+  - **资源/平台适配（IDisposable 生命周期类）**：`MpqArchive/War3ResourceManager/War3ArchiveLease/GameDataSource/CampaignMapJsonContext`。
+- 验收：build 0 错误；600 帧 0 异常；class 659 / record 107 / EnableClass 84 / 静态委托 0。
+
 ## 第 261 轮：凤凰变蛋/孵化 Effect → Scene 组件
 
 - 新增 `Src/Core/War3Phoenix.cs`：`War3Phoenix` 组件（`Phase` 0=变蛋过渡、1=孵化倒计时；对象库/能力/单位/剩余时间）+ `Ops.BeginTransition/BeginHatch/Step`，复刻两个原 Effect：
