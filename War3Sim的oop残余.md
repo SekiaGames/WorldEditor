@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 215 轮：技能 tick 按数据裁剪 + 去掉每帧委托
+
+- 采样显示 test.gmap 218 单位每 tick 有 ~614 次 `Ability.OnTick`，其中 `ObjectDataAbility`、`RuntimeMagicImmunityAbility`、`RuntimeInvulnerableAbility` 等被动类完全没有重写 `OnTick`，只是在跑基类的空实现。
+- `Ability` 新增数据字段 `FrameTickOverridden`，注册时用 `GetMethod(nameof(OnTick)).DeclaringType != typeof(Ability)` 判定一次；`AbilityContainer.StepBatch.Tick` 对未重写的类只推进冷却（`TickCooldown`），不再虚调用空 `OnTick`。实测每 tick 跳过 ~282 次虚调用（约 46%）。
+- 同一处把 `RegistrationBatch` 里的 `Func<Ability,long,bool> _isCurrent` 换成直接调用容器方法，去掉每单位每帧一个委托分配。
+- 验收：build 0 错误；真实开局 900 帧 0 异常、日志 `[SIM] started`；`[EnableClass]` 92、`record` 109、`class` 664。
+
 ## 第 214 轮：修真实开局崩溃 + 性能采样
 
 - 发现并修复第 208 轮碰撞迁移留下的真实 bug：`World` 构造里把未挂场景的 `War3CollisionState` 隐式转成 `EntityRef`，`EntityRef` 构造要求 `InstanceId != 0`，真实开局时 `World..ctor`（`World.cs:550`）直接抛 `entity is disposed, instanceid == 0!`，服务器世界起不来。
