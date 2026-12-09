@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 252 轮：远视揭示 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3FarSightReveal.cs`：`[ComponentOf(typeof(Scene))] War3FarSightReveal`（`World/Source/Fog/ExpiryTick/Mode/Detected/Removals`）+ `Ops.Begin/Step`；`Begin` 里 `Fog.AddPlayerReveal(source)`，`Step` 保留“先移除后添加”的 `Detected` 维护与 `AddAbilityDetection/RemoveAbilityDetection`、到期 `RemovePlayerReveal`。
+- `FarSightRevealEffect` 删除；`RuntimeFarSightBuff.OnBuffAdd` 改 `War3FarSightRevealOps.Begin(...)`；世界步进接线 + `War3FarSightRevealSystem`。
+- 该效果是纯计时器 + 集合维护（无回调、无能力耦合），改动面最小，验证了“组件 + Ops + Step 循环”模板对简单 Effect 也适用。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 251 轮：黑暗之门开启 + 岩浆分裂计时 Effect → Scene 组件
 
 - `War3DarkPortalOpening`（`Src/Core/War3DarkPortalOpening.cs`）：`World/Ability/Point/StartedTick/Due/Active`；`Ops.Begin/Cancel/Step` 保留 `w.Tick<=_started` 守卫与 `.000001` 容差；到期调 `ability.DeliverSummons(world,point)`（原 `Action<World,Vec2> deliver` 回调参数删除，逻辑回到能力内部方法）。
