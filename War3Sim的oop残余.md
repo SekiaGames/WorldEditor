@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 280 轮：PathResult / MoveRouter / CPrCluster 结构去 record（8 个）
+
+- `PathResult` 改 `readonly struct`；`CLrPath.cs`、`MovementExecution.cs` 两处 `with { Points = ... }` 展开成完整构造（语义等价，`PathResult.Empty` 保留）。
+- `MoveRouter`：`RelationSnapshot`、`Emitted` 改 struct（`Emitted.Target/Relation` 改可写字段，原 `init` 只写一次，行为不变）；`Inputs` 由 `record struct` 改 `struct`（字段本来就是可变字段，含 `Func` 注入字段，普通结构体允许）。
+- `CPrCluster`：`InstalledVelocity`/`SuppressionCandidate`/`ProjectionEntry` 改 struct；`SettlementKey` 是 `Dictionary` 键，改 struct 时手写 `IEquatable<SettlementKey>` + `HashCode.Combine`（引用字段用 `RuntimeHelpers.GetHashCode`），保持原来的哈希/相等语义，避免值类型默认反射比较拖慢热路径。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 79→71；EnableClass 78 / 静态委托 0；`Packages/Model/Server/War3Sim` 的 `with` 表达式 12→10。
+
 ## 第 279 轮：寻路/Melee 的 record struct → 普通 struct（7 个）
 
 - `PathingTypes.cs`：`PathSpecialEdge`；`PathResult` 保留（`CLrPath.cs:1228` 有 `r with { Points = ... }`，先不动）。
