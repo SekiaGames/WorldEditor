@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 234 轮：CPoSeparate 静态化（EnableClass −1）
+
+- `War3PathingState` 新增分离力世界级字段：`SeparateNearbyUnits/SeparateNearbySeen/SeparateNeighbors/SeparatePhase/SeparateNativePhase/SeparateNativeOrder/SeparateNativeRegistered/SeparateRegistrationCandidates/SeparateRegisteredLastTick/SeparateSuccessfulSubmissions`。
+- `CPoSeparate` 从实例类改为 `static class`，摘掉 `[EnableClass]`：所有实例字段删除，读写走 `S(world)=world.PathingState`；`MovementEvent/Tick/TickUnit/ForgetUnit/RandomUnitDirection/Recurrence/ComputeFullOverlapResolution` 全部静态化并显式传 `World`；`World.PoSeparate` 属性、`_poSeparateFallback`、`War3PathingState.PoSeparate` 字段删除，调用点改为 `CPoSeparate.Xxx(this, ...)`；`World.PathingState` 改 internal。
+- 行为不变：登记/奇数相位/冷却 7/提交门/递推/实验分支都原样，只换了状态宿主与调用形态。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 662、EnableClass 92→91、record 109、静态委托 0。
+
 ## 第 233 轮：CPoSeparate 逐单位状态进组件
 
 - 新增组件 `UnitRepulse`（`Src/Units/Components/UnitRepulse.cs`，`[ComponentOf(typeof(Unit))]`：`Vec2 Sepv; int Cooldown; int LastLogTick;`），`CPoSeparate` 的 `Dictionary<UnitLegacy, State>` 删除；`TickUnit`/`LogSeparate`/`ForgetUnit` 的状态读写改走 `War3UnitBridge.FindUnit(unit).GetComponent<UnitRepulse>()`（首次按需创建），`ResetSeparate` 只在组件已存在时清零。
