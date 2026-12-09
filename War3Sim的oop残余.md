@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 285 轮：采集/物品/命令身份等 8 个 record struct 去 record
+
+- `HarvestSpec`（含 `SwingsPerTrip/TripSeconds` 方法体）、`HarvestMineTiming`、`HarvestTiming.Entry`、`DestructableSeed`、`NativeAvailabilityResult`、`NativeBookCostChild`、`NativeStandardAdmissionRecipe` 改 struct，构造 + 原方法原样保留。
+- `CommandIdentity`（`NativeCommandCard.cs`）是字典键候选，改 struct 时补 `IEquatable` + `Equals/GetHashCode`，值语义不变。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 57→49；EnableClass 79 / 静态委托 0。
+
 ## 第 284 轮：地图装饰/命令准入/雾圈几何去 record（7 个）
 
 - `War3MapDoodads.cs`：`MapDoodad`（12 字段 + `SkinId {get;init;}`）与 `MapTerrainDoodad` 改 struct；`MapDoodad` 的 `SkinId` 默认值 `TypeId` 改在显式构造里赋值。
