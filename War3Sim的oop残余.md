@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 241 轮：昼夜时刻覆盖 Effect → 场景组件 + 系统
+
+- 新增 `Src/Core/War3TimeOfDayOverride.cs`（`[ComponentOf(typeof(Scene))]`，`IAwake, IDestroy`）：`World`、`Value`、`Previous`、`Remaining`；同文件 `War3TimeOfDayOverrideOps.Begin(world, scene, value, duration)`（首次记录 `Previous`、写 `world.TimeOfDayOverride`）。
+- 新增 `Packages/Hotfix/Server/War3Server/World/War3TimeOfDayOverrideSystem.cs`：`Step(Scene)` 倒计时、到期恢复 `Previous` 并 `Dispose`。
+- `RuntimeItemChangeTimeOfDayAbility.OnEffect` 改为 `War3TimeOfDayOverrideOps.Begin`；删除 `RuntimeTimeOfDayOverrideEffect`（Effect 子类）。
+- `War3ServerUnitEcsWorld.Step` 接线。
+- 验收：build 0 错误；真实开局 600 帧 0 异常（一次退出期 `1 resources still in use at exit` 为音频流告警，复跑 0）；EnableClass 88 / record 107 / 静态委托 0（Effect 子类继承豁免，计数持平）。
+
 ## 第 240 轮：树顶哨兵视野锚点 → 组件 + 系统
 
 - 新增 `Src/Units/Components/UnitSentinelSight.cs`（`[ComponentOf(typeof(Unit))]`，`IAwake, IDestroy`）：`Objects`、`OwnerId`、`Position`、`Remaining`、`RevealTimer`、`SightRadius`、`DetectionType`、`AnchorId`、`Revealed`。
