@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 235 轮：CPaWarp 静态化（EnableClass −1）
+
+- `CPaWarp` 从实例类改 `static class` 并摘 `[EnableClass]`：`ConnectorStamp` 改为公开嵌套 readonly record struct；新增 `St(CProximityMap map) => map.World.PathingState`；`Register/Unregister/UpdateStamp/IdAt/TryGetActive/MakeStamp/Fill/HasActiveConnectors` 全部静态化并显式接收 `CProximityMap`。
+- 世界级状态搬进 `War3PathingState`：`WarpUnits[256]`、`WarpAbilities[256]`、`WarpStamps`。
+- 删除 `CProximityMap._warp`、`AttachWarp`；`CProximityMap` 的转发方法改 `CPaWarp.Xxx(this, ...)`；`World.cs` 的 `PathingMap.AttachWarp(new CPaWarp(...))` 装配行删除。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 662→661、EnableClass 91→90、record 109、静态委托 0。
+
 ## 第 234 轮：CPoSeparate 静态化（EnableClass −1）
 
 - `War3PathingState` 新增分离力世界级字段：`SeparateNearbyUnits/SeparateNearbySeen/SeparateNeighbors/SeparatePhase/SeparateNativePhase/SeparateNativeOrder/SeparateNativeRegistered/SeparateRegistrationCandidates/SeparateRegisteredLastTick/SeparateSuccessfulSubmissions`。
