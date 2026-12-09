@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 278 轮：地图单位加载/指令卡/武器参数 的 record struct → 普通 struct（9 个）
+
+- `War3MapUnits.cs`：`MapUnitInventoryItem`/`MapItemDrop`/`MapItemDropSet`/`MapUnitAbilityModification` 改显式 `readonly struct` + 位置构造。
+- `NativeGenericCommandProvider.cs`：`NativeAbilityCommandQueries`/`NativeGenericCommand`/`NativeGenericCommandDefinition` 同改（internal）。
+- `Weapon.cs`：`AttackMissileProfile`/`AttackTiming` 同改。
+- 无 `with` 表达式引用这批类型，转换不影响语义；`MapItemDropSet` 仍共享 `IReadOnlyList<MapItemDrop>` 引用。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 总量 95→86；EnableClass 78 / 静态委托 0。
+
 ## 第 277 轮：Jass 视图 record struct → 普通 readonly struct（8 个）
 
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` 里 8 个 `readonly record struct`（`GroundItemView`/`MinimapIconView`/`MinimapPingView`/`SpatialEventView`/`TimedTextView`/`UbersplatView`/`LightningView`/`TerrainFogView`）改成显式 `readonly struct` + 位置构造；`TimedTextView.MessageId` 保留 `{ get; init; }`，`Ui.cs` 里唯一的 `with` 表达式改成显式构造 + 对象初始化。
