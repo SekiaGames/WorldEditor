@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 272 轮：视觉同步的全局静态表 → Scene 组件
+
+- `War3ServerVisualWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerVisualWorld.cs`）的 6 个 `[StaticField]`（`Ids`/`Sources`/`Alive`/`SentEffects`/`FullSent`/`nextId`）是跨地图残留的“效果 id 表 + 增量发送缓存”。改为 Scene 组件 `War3VisualSyncState`：`Ensure(server)` 取或建，`Step/Expire` 读组件，`Reset(world)` 直接 `Dispose` 组件。
+- 同步把 `ShouldSend`/`Acquire`/`Prune` 改成显式接收 `War3VisualSyncState` 的纯函数式操作，序列化比较的临时 `byte[]` 改名 `payload` 避免与组件局部变量同名遮挡。
+- `Lifecycle.cs` 的 `Reset()` 调用点改传 `EtUnitWorld`，与 `War3ServerPlayerWorld/War3ServerCommandCardWorld` 一致。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；class 653 / record 107 / EnableClass 78 / 静态委托 0；`Packages/Model` 的 `[StaticField]` 计数见下轮口径（本轮 -6）。
+
 ## 第 271 轮：命令卡全局静态状态 → Scene 组件
 
 - `War3ServerCommandCardWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerCommandCardWorld.cs`）原有 5 个 `[StaticField]`（`_view`/`_menuMode`/`_refresh`/`_spellBookId`/`_contextPlayer`）——跨地图残留的全局状态。改为 Scene 组件 `War3CommandCardContextState`（字段 `View/MenuMode/Refresh/SpellBookId/ContextPlayer`），`Ensure(server)` 取或建；`SetContext(server, ...)` 写组件；`Step` 读组件；`Reset` 直接 `Dispose` 状态组件。
