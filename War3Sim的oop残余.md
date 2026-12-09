@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 212 轮：单位集合进 Scene 组件
+
+- `War3SimUnitComponent`（`Packages/Model/Server/War3Sim/Src/Units/War3SimUnitComponent.cs`）新增字段 `WorldUnitCollection UnitCollection`，把 `World.Units` 这个带顺序索引的单位集合挂到场景组件上。
+- `World` 删除 `public readonly WorldUnitCollection Units` 字段，改为访问器：场景组件在时懒绑定回退实例，attach 前仍用回退；`_unitsFallback` 在构造期创建，`AttachScene` 后自动迁入组件字段。
+- 验收：build 0 错误；600 帧冒烟 0 异常；`[EnableClass]` 93、`record` 109、`class` 666。
+
 ## 第 211 轮：飘字池进组件 + FloatingText 去 record
 
 - 新增 `[ComponentOf(typeof(Scene))] War3FloatingTextPool`（`Packages/Model/Server/War3Sim/Src/Components/War3FloatingTextPool.cs`），承载伤害/治疗飘字列表；`World.Floats` 改为场景组件优先、attach 前回退，`AttachScene` 迁移回退内容。
