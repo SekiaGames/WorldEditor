@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 209 轮：命令上下文 record → struct
+
+- `PlayerCommandContext`（`Packages/Model/Server/War3Sim/GameCore/L4_Composition/Game/Input/PlayerCommandProcessor.cs`）从 `internal sealed record` 改成 `internal struct`：字段 `World`、`EntityRef<War3PlayerSelection> Selection`、`Func<bool> FormationMovementEnabled`、`Action<Vec2> CommandIssued`、`Func<Ability,bool> AbilityAvailable`、`Action<bool> OrderAck`，`ctx.FormationMovementEnabled()` 调用点同步；`GameSession.ConfigureCommands` 用对象初始化器构造，`OrderAck` 属性直接读写字段。
+- 保留的 4 个委托是 UI/网络回传通道（客户端选择 UI 与 War3Server 的 OrderAck 消息），不属于 sim 内部逻辑；要转 ET 事件需连同客户端 UI 与服务器消息层一起改，已写进文档待办。
+- 验收：build 0 错误；600 帧冒烟 0 异常；`record` 111→110、`class` 664、`[EnableClass]` 93。
+
 ## 第 208 轮：CollisionSystem 状态进组件
 
 - `War3CollisionState`（`Packages/Model/Share/War3Sim/Src/Components/War3CollisionState.cs`）改为承载全部碰撞状态：`Terrain`、`_records`、四层 `_*` 列表与 `_*Set`、`_*Cells`、`_emptyCellPool`、`_nextOrder`、`_queryId`、嵌套 `CollisionRecord`（补 `[EnableClass]`）；删除壳字段 `Collision`。
