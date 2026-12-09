@@ -39,6 +39,15 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 261 轮：凤凰变蛋/孵化 Effect → Scene 组件
+
+- 新增 `Src/Core/War3Phoenix.cs`：`War3Phoenix` 组件（`Phase` 0=变蛋过渡、1=孵化倒计时；对象库/能力/单位/剩余时间）+ `Ops.BeginTransition/BeginHatch/Step`，复刻两个原 Effect：
+  - 过渡：下一个 Step 调 `ability.CompleteEggTransition(unit)`；
+  - 孵化：蛋消失/移除/死亡/类型不符即终止，倒计时后 `UnitFactory.ReplaceType` + `Life=MaxLife` + `AttachTo` 重挂被动。
+- 两个 Effect（`RuntimePhoenixEggTransitionEffect`、`RuntimePhoenixHatchEffect`）删除，`Action/Func` 两个回调参数随类消失；`TryInterceptNativeDeath`/`CompleteEggTransition` 改 `Ops.BeginTransition/BeginHatch`；世界步进 + 系统。
+- **里程碑**：行为型 `Effect` 子类清零。仅剩表现载体：`MissileEffect`（基类）、`SpecialEffect`、`ChainLightningBeamEffect`。
+- 验收：build 0 错误；600 帧 0 异常；class 659 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 260 轮：骷髅雨 Effect → Scene 组件
 
 - 新增 `Src/Core/War3RainOfChaos.cs`：`War3RainOfChaos` 组件（源/能力/中心/半径/间隔/美术/剩余次数/下一拍时刻/取消位）+ `Ops.Begin/Step/Cancel`，逐行复刻 `RuntimeRainOfChaosEffect`：`Begin` 立即脉冲一次、`NextAt += max(TickSeconds, interval)`、`now+0.000001` 容差、`Sqrt(Rng)` 均匀圆内落点、每次 2s 美术。
