@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 246 轮：火焰雨 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3RainOfFire.cs`：`[ComponentOf(typeof(Scene))] War3RainOfFire`（波次全部参数 + `StartSeconds/Interval/Count/Launched/Completed/Stopped`，`Done` 计算属性）+ `War3RainOfFireOps`：`Begin`（创建组件并把 `Launched=1` 先发第一波）、`Stop`、`Launch`（弹片 `AddSpecialEffect`）、`Impact`（`Publish(War3RainOfFireWaveLanded)`）、`Tick`（原样保留 `launch/impact` 双时钟循环）、`Step(Scene)`。
+- 实体类内不能有方法（ET0006），因此 `Launch/Impact/Tick` 全部落在 `Ops` 静态方法；`RuntimeRainOfFireAbility` 的字段改为 `EntityRef<War3RainOfFire> _rain` + `Rain=>_rain.Entity`（组件类型字段必须 `EntityRef`），`CompletedWaves/OnTick/OnCastFinished` 走 `Rain`。
+- `ApplyWave`（不经过 Effect 的直接落波）删掉 `RainWaveSpec` 调用，改为直接 `Publish(War3RainOfFireWaveLanded)`；`RainWaveSpec`/`RainEffect` 删除。
+- `War3ServerUnitEcsWorld` 接线；`War3RainOfFireSystem` 只声明系统与转发。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 245 轮：复活 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3Reincarnation.cs`：`[ComponentOf(typeof(Scene))] War3Reincarnation`（`World/Unit/DueAt/ReviveLife?/ReviveMana?`）+ `War3ReincarnationOps.Schedule`；`Step(Scene)` 完整复刻原 Effect：`FullyRemoved/World` 校验→`Death.EndRevival`→`ResolveUnitPositionBeforeRevive`→`Flags &= ~Dead`→`BumpUnitVersion`→`ResetDeathState`→按 `ReviveLife?/ReviveMana?` 恢复（`MaxLife/MaxMana` 兜底）→`CancelOrders`→`SuspendDecay(false)`→`PathingEnabled=true`→`ResetPathingMasks`→`RestoreUnitSpatialAfterRevive`→`EventBus.Fire(UnitRevived)`。
