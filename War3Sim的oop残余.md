@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 245 轮：复活 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3Reincarnation.cs`：`[ComponentOf(typeof(Scene))] War3Reincarnation`（`World/Unit/DueAt/ReviveLife?/ReviveMana?`）+ `War3ReincarnationOps.Schedule`；`Step(Scene)` 完整复刻原 Effect：`FullyRemoved/World` 校验→`Death.EndRevival`→`ResolveUnitPositionBeforeRevive`→`Flags &= ~Dead`→`BumpUnitVersion`→`ResetDeathState`→按 `ReviveLife?/ReviveMana?` 恢复（`MaxLife/MaxMana` 兜底）→`CancelOrders`→`SuspendDecay(false)`→`PathingEnabled=true`→`ResetPathingMasks`→`RestoreUnitSpatialAfterRevive`→`EventBus.Fire(UnitRevived)`。
+- `Packages/Hotfix/Server/War3Server/World/War3ReincarnationSystem.cs` 只声明 `[EntitySystemOf]` 与 `Step` 转发；逻辑在 Model 侧 `War3ReincarnationOps.Step`（因为 `UnitLegacy.FullyRemoved`、`Death.EndRevival` 是 Model 内部可访问、Hotfix 不可见）。
+- `RuntimeReincarnationAbility.OnDeath` 改 `War3ReincarnationOps.Schedule(...)`；删除 `RuntimeReincarnationEffect`（Effect 子类，`EffectArts` 不再消费——`VisualModelPath` 只有 `SpecialEffect` 分支被客户端渲染，普通 Effect 子类的该属性本就无人读）。
+- `War3ServerUnitEcsWorld` 接线。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 244 轮：践踏爆炸 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3StampedeBlast.cs`：`[ComponentOf(typeof(Scene))] War3StampedeBlast`（`World/Source/Point/Radius/Damage/Remaining/Targets`）+ `War3StampedeBlastOps.Schedule/Apply`；`Apply` 保留“`radius + MaximumCollisionRadiusForQuery` 粗筛 + `radius + unit.CollisionSize` 精判 + `DamageType.Universal`”。
