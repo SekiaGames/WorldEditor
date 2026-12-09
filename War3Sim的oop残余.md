@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 243 轮：焚化死亡爆炸 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3DelayedBlast.cs`：`[ComponentOf(typeof(Scene))] War3DelayedBlast : Entity, IAwake`（`World/DueTick/Position/Caster/RuntimeIncinerateStats Stats/Targets`）+ `War3DelayedBlastOps.Schedule/Apply`；`Apply` 内做 `RuntimeSpatialUnitQuery.Around` 半径伤害（`Math.Max(FullRadius,OuterRadius)`、内外圈两档、`DamageType.Magic`、按 `SimulationId` 排序）。
+- 新增 `Packages/Hotfix/Server/War3Server/World/War3DelayedBlastSystem.cs`：`Step(Scene)` 遍历 `server.Components.Values`，`world.Tick >= DueTick` 时执行并 `Dispose`。
+- `RuntimeIncinerateAbility.OnDeath`：`new Explosion(...)` 删除，`Delay<=0` 直接 `Apply`，否则 `Schedule`；删除 `Explosion`（Effect 子类）。
+- `War3ServerUnitEcsWorld` 接线。
+- 验收：build 0 错误；真实开局 600 帧 0 异常（首跑偶发退出期音频资源告警，复跑 0）；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 242 轮：物品显形 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3ItemReveals.cs`：`[ComponentOf(typeof(Scene))] War3ItemReveal : Entity, IAwake`（`World/Source/Remaining/Detect/List<int> Detected`）+ `War3ItemRevealsOps.Begin(world, scene, source, duration, detect)`（`FogOfWar.AddPlayerReveal` + `scene.AddComponent<War3ItemReveal>()`，同型组件可多实例）。
