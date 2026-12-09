@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 214 轮：修真实开局崩溃 + 性能采样
+
+- 发现并修复第 208 轮碰撞迁移留下的真实 bug：`World` 构造里把未挂场景的 `War3CollisionState` 隐式转成 `EntityRef`，`EntityRef` 构造要求 `InstanceId != 0`，真实开局时 `World..ctor`（`World.cs:550`）直接抛 `entity is disposed, instanceid == 0!`，服务器世界起不来。
+- 修法：删掉 `_collisionFallback`/`CollisionFallbackEntity` 与 attach 时的迁移块；`CollisionSystem.CollisionState(this World)` 改为在场景存在时 `GetComponent ?? AddComponent`，场景未 attach 时返回 null（地图单位都在 attach 之后生成）。`ConfigurePathing` 只重置已挂载组件。
+- **验证口径纠正**：此前的 600 帧冒烟只停在选图界面，`test.gmap` 根本没开局；从现在起冒烟必须用 `OPENWC3_AUTOSTART_MAP=/Volumes/Data/Work/WorldEditor/test/map_gmap/test.gmap`（绝对路径，相对路径会被拼到 gmap 目录）并确认日志出现 `[SIM] started`。
+- 真实开局 1200 帧、0 异常；性能采样（test.gmap 218 单位、300 个模拟 tick）：单位 Step 218 次/帧、技能 tick ≈ 614 次/帧、无战斗时伤害 0 次。技能 tick 是最大热点，后续批次优先从这里拿数据。
+- 计数不变：`[EnableClass]` 92、`record` 109、`class` 664。
+
 ## 第 213 轮：死代码清理
 
 - 删除 `SpellProjectile`（`Packages/Model/Server/War3Sim/Src/Skills/SpellProjectile.cs`，全仓 0 处 `new`，是一条带 `Action<UnitLegacy,UnitLegacy>` 回调的旧投射物实现）。
