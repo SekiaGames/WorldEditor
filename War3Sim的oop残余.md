@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 222 轮：波次命中钩子改事件
+
+- 新增事件 `War3WaveUnitHit { World, Ability, Target, ConfiguredDamage, Dealt }`（`Src/Events/War3WaveHitEvents.cs`）。
+- `RuntimeCarrionSwarmAbility` 的 `protected virtual void AfterUnitHit(...)` 删除，扫掠命中处改为 `EventSystem.Publish`；火息/霜息的命中后行为从 `override AfterUnitHit` 改成非虚方法 `ApplyFrostBreathOnHit(target)` / `ApplyBurnOnHit(target)`。
+- 新增 Hotfix 处理器 `War3WaveUnitHit_Apply`（`Packages/Hotfix/Server/War3Server/War3WaveHitHandlers.cs`）：按技能类型分发到上述方法，保持事件内同步执行顺序。
+- 验收：build 0 错误；真实开局 900 帧 0 异常；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 221 轮：球体技能去类化（组件 + 事件）
 
 - 新增事件 `War3AbilitiesPreparing { Unit, Source }`（`Src/Events/War3AbilityPreparingEvents.cs`）；`UnitLegacy.NotifyAbilitiesPreparing` 不再遍历 `Abilities.Snapshot()` 调虚方法 `OnOwnerAbilityPreparing`，改为 `EventSystem.Publish`；`Ability.OnOwnerAbilityPreparing` 虚方法删除（唯一重写者就是球体）。
