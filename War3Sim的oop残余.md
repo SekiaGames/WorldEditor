@@ -39,6 +39,16 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 221 轮：球体技能去类化（组件 + 事件）
+
+- 新增事件 `War3AbilitiesPreparing { Unit, Source }`（`Src/Events/War3AbilityPreparingEvents.cs`）；`UnitLegacy.NotifyAbilitiesPreparing` 不再遍历 `Abilities.Snapshot()` 调虚方法 `OnOwnerAbilityPreparing`，改为 `EventSystem.Publish`；`Ability.OnOwnerAbilityPreparing` 虚方法删除（唯一重写者就是球体）。
+- 删除 `RuntimeSphereAbility`（`GameCore/L3_Simulation/Simulation/Configuration/RuntimeSphereAbility.cs`）：构造函数表 `"Asph"` 改用 `new RuntimeStaticNameAbility("球体", AbilityTargetMode.None)`；消耗/恢复逻辑搬到 `Packages/Hotfix/Server/War3Server/War3SphereHandlers.cs`：
+  - `War3AbilitiesPreparing_Sphere`：同 owner + 非替换形态 + `NativeSpellTargetRules.IsMagicalEffect` + 施法校验后，从 `UnitSphereState` 逆序取槽消耗；
+  - `War3AttackLaunched_Sphere`（由 `War3AttackLaunched_Models.cs` 迁入统一文件）；
+  - `War3SphereRecovery_Step`：在 `War3UnitStepCompleted` 里按 `world.Now` 逐单位恢复槽位。
+- 删除球体判断残留：`War3UnitBridge` 直接读 `UnitSphereState.Consumed`（上一轮），本轮 `IsSpriteConsumed` 随类一起消失。
+- 验收：build 0 错误；真实开局 1200 帧 0 异常、`[SIM] started`；class 664→663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 220 轮：池化与自动施法选择去 World 依赖（残余 SCC 重新分层）
 
 - `Snapshot` 不再依赖 `World.ScratchPoolForQuery`：`War3UnitListPool` 改成静态类（`[StaticField] Stack<List<UnitLegacy>> Free`，Rent/Return 上限 16），`World` 的 `_scratchPool` 字段删除，`Snapshot.Dispose` 直接还静态池——`Snapshot ↔ World` 边消失。
