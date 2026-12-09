@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 232 轮：零伤害波次判定数据化
+
+- `RuntimeCarrionSwarmAbility.AppliesOnZeroDamage` 由虚属性改为 `{ get; protected set; }` 数据字段；`RuntimeFrostBreathAbility` 的覆写删除，改为在 `RefreshFrostBreathData()` 里 `AppliesOnZeroDamage=DamagePerSecond>0`。
+- 顺带复核：全 Model 的“单覆写虚成员”只剩 `CAbilitySleepAlways` 原生镜像的 `HandleD01bf/d5/d6` 三个（日/夜唤醒事件），暂不动——那是原生镜像分发，改成事件会改变睡眠/creep 唤醒时序。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 662、EnableClass 92、record 109、静态委托 0。
+
 ## 第 231 轮：冲击波薄子类折叠进配置
 
 - 删除 `RuntimeShockwaveAbility` 及 `Ansh`/`Aos2`/`AOsh` 三个注册对应的子类；改为 `new RuntimeCarrionSwarmAbility { LogTagName="shockwave", SharedLifeBudget=true, CarvesGround=true, WaveDamageType=Sonic }`。
