@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 264 轮：浮动文字样式去类 + 样式哨兵字段
+
+- `War3FloatingTextStyle`（`Src/Configuration`，服务端用）由 `[EnableClass] sealed class` 改 `struct`：显式无参构造初始化 `Color/Alpha/Velocity/Lifetime/FadeStart/Height`，`Read` 语义不变；`FloatingText.Style` 由 `null` 判断改为显式 `HasStyle` 标记（赋值点统一置 true），`Alpha` 按标记走样式淡出/线性淡出。EnableClass 83→82。
+- 移除 `Style==null` 哨兵语义：浮字捕获时显式携带 `HasStyle`，换图/换配置后不再依赖引用比较。
+- 备注：`Packages/ModelView/Client/GameView/Presentation/FloatingTexts.cs` 仍有一份同名的 `[EnableClass] War3FloatingTextStyle`（用 Godot `Color`），属于客户端重复声明，后续随 `War3FloatingTextStyle` 合并（把 Share 侧改为颜色分量，渲染端转换）。
+- 验收：build 0 错误；600 帧 0 异常；class 657 / record 107 / EnableClass 82 / 静态委托 0。
+
 ## 第 263 轮：死亡配置数据化 + Scene 组件托管
 
 - `War3DeathConfig` 由 `[EnableClass] sealed class` 改为 `struct`（显式无参构造初始化 `_units/DecayTime/BoneDecayTime`，`Load/FromObjectData/Apply` 语义不变），EnableClass 84→83。
