@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 223 轮：波次地面变形钩子改事件
+
+- 新增事件 `War3WaveGroundSweep { World, Ability, Origin, Direction, FromDistance, ToDistance, TotalDistance }`。
+- `RuntimeCarrionSwarmAbility.OnWaveSweepGround(...)` 虚方法删除，扫掠每帧改为 `EventSystem.Publish`；`RuntimeShockwaveAbility` 的覆写改为非虚 `CarveGround(...)`，Hotfix 处理器 `War3WaveGroundSweep_Apply` 按类型分发。
+- 与上一轮同一模式：事件同步执行，槽沟仍按“区间中点打坑”生成，帧率无关性保持。
+- 验收：build 0 错误；真实开局 900 帧 0 异常（退出期各有 1 resource / 2 ObjectDB 泄漏告警）；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 222 轮：波次命中钩子改事件
 
 - 新增事件 `War3WaveUnitHit { World, Ability, Target, ConfiguredDamage, Dealt }`（`Src/Events/War3WaveHitEvents.cs`）。
