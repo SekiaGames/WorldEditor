@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 230 轮：波次伤害类型数据化 + 光环 buff 匹配去虚
+
+- `RuntimeCarrionSwarmAbility.WaveDamageType` 由虚属性改为 `internal set` 数据字段：构造时按“精确类型 = 尸虫群”置 Sonic，`RuntimeShockwaveAbility` 构造置 Sonic，其余子类保持 Magic；删掉 Shockwave 的覆写。
+- `AuraAbility.IsBuffCurrent(...)` 虚方法删除；`RefreshExistingBuff` 改走 `War3UnitBridge.IsAuraBuffCurrent(this, buff)`（默认 true，`RuntimeCommandAuraAbility.BuffMatches` 判定伤害/近远程/固定值）。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 663、EnableClass 92、record 109、静态委托 0。
+
 ## 第 229 轮：即时订单校验与波次伤害捕获去虚
 
 - `Ability.CheckImmediateOrder(int)` 虚方法删除；`RuntimeAncestralSpiritAbility` 改为非虚 `AllowsImmediateOrder(...)`；JASS 即时订单路径改走 `War3UnitBridge.AllowsImmediateOrder(ability, orderId)`（默认放行，祖先之灵按尸体搜索判定）。
