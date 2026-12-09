@@ -10,7 +10,7 @@
 | class | 651 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
-| CCD001 真实环 | 3 | Meld / Pathing 长链 / Archive |
+| CCD001 真实环 | 2 | 位置提交长链 / Archive |
 
 ## 终态
 
@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 218 轮：断掉 Meld 环，MeldOrder 独立成顶层类
+
+- `MeldOrder` 从 `RuntimeShadowMeldAbility` 的嵌套类提升为同文件顶层 `internal sealed class`；它不再调用能力：`OnStart/Execute/OnEnd` 全部改成读写 `UnitShadowMeld` 组件（新增 `ManualOrder`、`ManualReturned` 字段），`DisableAutoAttack`/`Invisible` 状态由订单直接增删。
+- 能力侧 `_manualOrder` 字段换成 `State().ManualOrder` 访问器；`OnTick` 里 `ManualReturned` 一次性消费并重设 `RetryDue=Now+ActionRetrySeconds`（等价于原 `EndManual→InterruptFade` 的重试计时）。
+- 环测量：重建后 CCD001 3 → 2 条，剩 `CPoSeparate ↔ CPrCluster ↔ Transform ↔ World`（位置提交长链，之前被 Meld 环遮挡）与 `War3MapResourceAliases ↔ War3ArchiveLease ↔ War3ResourceManager`。
+- 验收：build 0 错误；真实开局 900 帧第一次出现收尾 `1 resources still in use at exit`（Godot 退出告警，非游戏异常），立即复跑第二次 0 异常、`[SIM] started`。
+
 ## 第 217 轮：断掉 Locust 环
 
 - `LocustAttackOrder` 不再持 `RuntimeLocustSwarmAgent`：构造时捕获 `owner/casterPos/tetherArea`，束缚判定内联为自身的 `WithinTether`；`LocustReturnOrder` 只捕获 `caster`，到达判定后返回 null，由 `RuntimeLocustSwarmAgent.OnTick` 在 `Returning && Owner.Current==null` 时调 `DeliverReturn`（原 `SourceUsable` 判断改为 `caster.Alive && !caster.Removed`，能力失效仍由 agent tick 里原有分支处理死亡）。
