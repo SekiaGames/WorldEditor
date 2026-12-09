@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 255 轮：燃油燃烧区 Effect → Scene 组件
+
+- 新增 `Src/Core/War3BurningOilArea.cs`：组件字段与原 `RuntimeBurningOilArea` 一一对应（含 `Inside/Eligible/Scratch` 三个集合与 `Ability` 轻量类引用）+ `Ops.Begin/Step`，逐行复刻“过期后清场、新进入按 `Illusion/IsBuilding` 因子挂 `Bbof`、已存在走 `EnterBurningOil` 刷新剩余时长”。
+- `RuntimeBurningOilArea` 删除；`War3OilLanding_CreateArea` 改 `War3BurningOilAreaOps.Begin(...)`；步进接线 + 系统。
+- 说明：`Ability` 本身是轻量类（不是 ET Entity），组件里可直接持引用；这也是最终要删的 `Ability` 继承体系的一部分，迁移路径是“字段进组件 + 逻辑进 Ops”，最后整体删除。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 254 轮：不稳定化合物 Collision Effect → Scene 组件
 
 - 新增 `Src/Core/War3UnstableConcoction.cs`：组件字段与原 `Collision` 一一对应 + `War3UnstableConcoctionOps.Begin/Step`，逐行复刻（先打主目标、再按 `SimulationId` 收集溅射、`LimitSplash` 上限均摊、`SpecialArts` 特效、`Restore()` 后 `Death.Die`）。
