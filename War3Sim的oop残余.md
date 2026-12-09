@@ -45,6 +45,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 3. `World.Effects` 的 `List<Effect>` → Scene 组件下属实体列表，删每帧 `Step` 循环。
 4. 删 `Effect`/`MissileEffect` 基类与 `[EnableClass]`；注意 `SpecialEffect` 的 Japi 矩阵、动画 seek（D-FX-02/03）、`SafeDelete` 语义逐字段搬运不改行为。
 
+## 第 293 轮：SpecialEffect 试点撞上 ET0014（结论）
+
+- 尝试：`War3SpecialEffectState` 结构 + `War3SpecialEffectView : Entity`（Scene 组件）+ `SpecialEffect` 改薄适配器，在 `World.AddEffect` 里挂组件。
+- 结论：**适配器路线不可行**。`SpecialEffect` 不是 Entity，也不在 `[EntitySystemOf]` 系统里，`scene.GetComponent/AddComponent` 直接被 ET0014（“禁止在 Entity 类中直接调用 Child/Component”）拦下；把调用搬进 `War3SpecialEffectOps` 静态类、搬进 `SpecialEffect.Bind` 都一样报错。
+- 可行路线：由 `World.AddEffect` 只发事件（`War3SpecialEffectAttach { Effect }`），Hotfix 侧 `[EntitySystemOf(typeof(Scene))]` 系统 `[Event]` 处理器负责建组件并把 `EntityRef` 回填给 `SpecialEffect`。这要求渲染/Step 改为读组件，下轮按此执行。
+- 本轮无净改动提交（试点代码已回退，build 保持 0 错误）。
+
 ## 最近完成批次
 ## 第 289 轮：PyramidCellRecordSource 视图转 struct
 
