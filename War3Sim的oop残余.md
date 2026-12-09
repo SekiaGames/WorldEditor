@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 282 轮：物品使用请求 / 移动计划结构去 record（2 个 + 展开 with）
+
+- `ItemUseRequest`（`JassGameNatives.ItemUseRequests.cs`，`readonly record struct`，含 `Action beforeConsume`）改 `readonly struct`，`ItemUsePlacement.cs` 的 `with { point = point }` 展开成完整构造。
+- `MovementVelocityPlan`（`Transform.cs`，`internal readonly record struct`）改 `readonly struct`；`Transform.cs` 的 `with { SettlementPosition }` 和 `CPrCluster.cs:1501` 的 `with { Result = Suppressed }` 各加一个显式构造 helper（`WithSettlementPosition` / `WithSuppressedResult`），语义不变。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 66→64；`Packages/Model/Server/War3Sim` 的 `with` 表达式 8→5；EnableClass 78 / 静态委托 0。
+
 ## 第 281 轮：目标排除表 / TerrainGrid / CProximityMap 结构去 record（5 个）
 
 - `NativeTargetExclusion.Entry` 改 `readonly struct`；两处 `entries[i] = entries[i] with { Index=Max, Serial=Max }` 展开成 `new Entry(uint.MaxValue, uint.MaxValue, entries[i].Metadata)`（`Metadata` 保留）。
