@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 270 轮：探照/照明弹 Effect → Scene 组件
+
+- 新增 `Packages/Model/Server/War3Sim/Src/Core/War3FogFlare.cs`（`[ComponentOf(typeof(Scene))]`）+ `Packages/Hotfix/Server/War3Unit/Fog/War3FogFlareSystem.cs`；接线 `War3ServerUnitEcsWorld.cs`（紧随 `War3BurningOilAreaOps.Step`）。
+- `Ops.Begin` 复刻原 Effect 的“延迟 → 激活 → 作用半径内单位探测”三阶段：延迟期只递减 `Remaining`；激活时 `AddPlayerReveal`；`Detect` 开启后按半径维护 `Detected` 集合并 `AddAbilityDetection/RemoveAbilityDetection`；`Life<=0` 后移除组件。原 `RuntimeFlareEffect` 删除，能力 `OnEffect` 改调 `War3FogFlareOps.Begin`。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；class 653 / record 107 / EnableClass 78 / 静态委托 0。
+
 ## 第 269 轮：StartPlan struct 化；TerrainData 结构化的玩家侧代价确认
 
 - `MeleeRules.StartPlan`（`Packages/Model/Share/War3Sim/JassEconomy/MeleeRules.cs`）由 `[EnableClass] sealed class` 改 `struct`：显式无参构造初始化 `Units`/`HallId`，`Plan/Hall/Worker` 内部的 `plan.Units.Add` 语义不变；`Units` 作为引用列表随副本共享——`Plan()` 返回后不再有调用方修改它，语义与原来一致。EnableClass 79→78；class 654→653。
