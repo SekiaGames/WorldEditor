@@ -10,7 +10,7 @@
 | class | 651 | 正则匹配 class 声明行 |
 | record | 269 | 同上 |
 | Action/Func 委托 | 464 | `Action<`/`Func<` 出现次数，跳过注释行 |
-| CCD001 真实环 | 4 | 见第 216 轮清单 |
+| CCD001 真实环 | 3 | Meld / Pathing 长链 / Archive |
 
 ## 终态
 
@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 217 轮：断掉 Locust 环
+
+- `LocustAttackOrder` 不再持 `RuntimeLocustSwarmAgent`：构造时捕获 `owner/casterPos/tetherArea`，束缚判定内联为自身的 `WithinTether`；`LocustReturnOrder` 只捕获 `caster`，到达判定后返回 null，由 `RuntimeLocustSwarmAgent.OnTick` 在 `Returning && Owner.Current==null` 时调 `DeliverReturn`（原 `SourceUsable` 判断改为 `caster.Alive && !caster.Removed`，能力失效仍由 agent tick 里原有分支处理死亡）。
+- 重建后 CCD001：4 → 3 条，剩 `MeldOrder ↔ RuntimeShadowMeldAbility`、`MovementRequestDistance ↔ Footprint ↔ TerrainGrid ↔ World ↔ CPrCluster ↔ MovementGroup`（链较长，之前被 Locust 环遮挡）、`War3MapResourceAliases ↔ War3ArchiveLease ↔ War3ResourceManager`。
+- 验收：build 0 错误；真实开局 900 帧 0 异常、`[SIM] started`。计数不变（EnableClass 92、record 109、class 664）。
+
 ## 第 216 轮：真实 CCD 环测量 + 断掉 MpqArchive 环
 
 - 把 `.editorconfig` 的 CCD001 临时置 warning 全量重建，得到真实环 5 条（此前文档只记了 1 条）：
