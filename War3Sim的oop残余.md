@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 231 轮：冲击波薄子类折叠进配置
+
+- 删除 `RuntimeShockwaveAbility` 及 `Ansh`/`Aos2`/`AOsh` 三个注册对应的子类；改为 `new RuntimeCarrionSwarmAbility { LogTagName="shockwave", SharedLifeBudget=true, CarvesGround=true, WaveDamageType=Sonic }`。
+- `RuntimeCarrionSwarmAbility` 的 `LogTag`、`UsesSharedLifeDamageBudget` 虚成员替换为 `LogTagName`、`SharedLifeBudget` 数据；`CarveGround(...)` 从子类搬入基类；`RuntimeBreathOfFireAbility`/`RuntimeFrostBreathAbility` 的 LogTag 覆写改为注册时 `LogTagName` 初始化。波次地面事件处理器改按 `{ CarvesGround: true }` 分发。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 663→662、EnableClass 92、record 109、静态委托 0。
+
 ## 第 230 轮：波次伤害类型数据化 + 光环 buff 匹配去虚
 
 - `RuntimeCarrionSwarmAbility.WaveDamageType` 由虚属性改为 `internal set` 数据字段：构造时按“精确类型 = 尸虫群”置 Sonic，`RuntimeShockwaveAbility` 构造置 Sonic，其余子类保持 Magic；删掉 Shockwave 的覆写。
