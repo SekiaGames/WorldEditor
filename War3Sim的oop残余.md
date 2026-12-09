@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 274 轮：可破坏物 fourCC→文件名缓存 → Scene 组件
+
+- `RuntimeGrabTreeAbility` 的 `[StaticField] DestructableIdCache`（static `Dictionary<int,string>`，跨地图残留的 memoize）删除；新增 `Packages/Model/Server/War3Sim/Src/Core/War3DestructableTypeNames.cs`：组件 `War3DestructableNameTable`（`Dictionary<int,string> Names`）+ `Ops.Name(scene, fourCC)`，能力里改调 `War3DestructableTypeNames.Name(Owner.World.SceneRef.Entity, tree.TypeId)`。
+- 缓存语义不变（每类 fourCC 只拼一次），但生命周期跟随 Scene；Scene 为空时退化为直接拼串，不再有全局表。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；EnableClass 78 / record 107 / 静态委托 0；`Packages/Model` 的 `[StaticField]` 205→204；class 653→654（新增组件）。
+
 ## 第 273 轮：砍树任务表 → Scene 组件
 
 - `War3ServerTreeWorld`（`Packages/Model/Share/War3Server/Server/World/War3ServerTreeWorld.cs`）的 `_jobs`/`_logBudget` 两个 `[StaticField]` 改成 Scene 组件 `War3TreeChopQueue`（`Jobs` + `LogBudget`）；`Track/CancelSelected/Step` 改为接收 `Scene` 的操作，`Reset(world)` 直接 `Dispose` 组件。
