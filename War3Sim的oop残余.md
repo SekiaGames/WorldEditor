@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 279 轮：寻路/Melee 的 record struct → 普通 struct（7 个）
+
+- `PathingTypes.cs`：`PathSpecialEdge`；`PathResult` 保留（`CLrPath.cs:1228` 有 `r with { Points = ... }`，先不动）。
+- `TargetInstallRouter.cs`：`Inputs`、`Result`；`CantPathCandidateSelect.cs`：`CantPathAdroResources`、`CantPathCandidatePoint3`；`MeleeSetup.cs`：`PlayerStart`、`MeleeCameraFocus`。
+- 都改成显式 `readonly struct` + 位置构造，字段名保持不变；这批没有 `with`/`==` 依赖，转换后调用点零改动。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；`record struct` 总量 86→79；EnableClass 78 / 静态委托 0。
+
 ## 第 278 轮：地图单位加载/指令卡/武器参数 的 record struct → 普通 struct（9 个）
 
 - `War3MapUnits.cs`：`MapUnitInventoryItem`/`MapItemDrop`/`MapItemDropSet`/`MapUnitAbilityModification` 改显式 `readonly struct` + 位置构造。
