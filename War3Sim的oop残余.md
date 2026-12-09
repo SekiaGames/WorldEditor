@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 211 轮：飘字池进组件 + FloatingText 去 record
+
+- 新增 `[ComponentOf(typeof(Scene))] War3FloatingTextPool`（`Packages/Model/Server/War3Sim/Src/Components/War3FloatingTextPool.cs`），承载伤害/治疗飘字列表；`World.Floats` 改为场景组件优先、attach 前回退，`AttachScene` 迁移回退内容。
+- `FloatingText`（`Packages/Model/Server/War3Sim/Src/Core/FloatingText.cs`）从 `sealed record` 改 `struct`（补显式无参 ctor），`World.Step` 的按索引老化改成取出→改→写回的 struct 语义。
+- 验收：build 0 错误；600 帧冒烟 0 异常；`record` 110→109、`class` 666（两个新组件）、`[EnableClass]` 93。
+
 ## 第 210 轮：时限效果池进 Scene 组件
 
 - 新增 `[ComponentOf(typeof(Scene))] War3EffectPool`（`Packages/Model/Server/War3Sim/Src/Components/War3EffectPool.cs`，字段 `readonly List<Effect> Items`），承载逐帧推进的 `Effect`/`MissileEffect` 池。
