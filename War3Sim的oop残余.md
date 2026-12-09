@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 210 轮：时限效果池进 Scene 组件
+
+- 新增 `[ComponentOf(typeof(Scene))] War3EffectPool`（`Packages/Model/Server/War3Sim/Src/Components/War3EffectPool.cs`，字段 `readonly List<Effect> Items`），承载逐帧推进的 `Effect`/`MissileEffect` 池。
+- `World` 删除 `public readonly List<Effect> Effects` 字段，改为 `Effects` 访问器（场景组件优先、attach 前回退列表）；`AttachScene` 创建组件并把回退里已产生的效果迁入；`AddEffect`、`Step` 的效果推进循环走同一访问器。
+- 验收：build 0 错误；600 帧冒烟 0 异常；`[EnableClass]` 93、`record` 110、`class` 664（Effect 本身仍是抽象行为类，待下一步改定时实体/事件）。
+
 ## 第 209 轮：命令上下文 record → struct
 
 - `PlayerCommandContext`（`Packages/Model/Server/War3Sim/GameCore/L4_Composition/Game/Input/PlayerCommandProcessor.cs`）从 `internal sealed record` 改成 `internal struct`：字段 `World`、`EntityRef<War3PlayerSelection> Selection`、`Func<bool> FormationMovementEnabled`、`Action<Vec2> CommandIssued`、`Func<Ability,bool> AbilityAvailable`、`Action<bool> OrderAck`，`ctx.FormationMovementEnabled()` 调用点同步；`GameSession.ConfigureCommands` 用对象初始化器构造，`OrderAck` 属性直接读写字段。
