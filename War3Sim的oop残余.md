@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 269 轮：StartPlan struct 化；TerrainData 结构化的玩家侧代价确认
+
+- `MeleeRules.StartPlan`（`Packages/Model/Share/War3Sim/JassEconomy/MeleeRules.cs`）由 `[EnableClass] sealed class` 改 `struct`：显式无参构造初始化 `Units`/`HallId`，`Plan/Hall/Worker` 内部的 `plan.Units.Add` 语义不变；`Units` 作为引用列表随副本共享——`Plan()` 返回后不再有调用方修改它，语义与原来一致。EnableClass 79→78；class 654→653。
+- 本轮先把 `TerrainAppend` 侧（`TerrainData` struct）试到底：`TerrainParser.Parse` 返回 `TerrainData?` 后，服务端 `War3ServerMapTerrain`/`War3ServerStartWorld` 很快收口，但客户端 `MapSource.Terrain`、`MapWorldBuilder.Terrain`、`IWar3GameHost.GetTerrain()`、`CameraFollowTrack`、`AudioBridge`、`GroundItemViewSystem`、`Lifecycle` 等 8+ 个 API 都会被空链穿透——需要一次客户端 `TerrainData?` 全量参数化（约 20 处签名），单轮内做不干净。已回退，留作独立批次（与 `GameplayConfig` 的“先建可空视图”手法同型，但要跨 ModelView 先收口）。
+- 验收：build 0 错误；真实地图 autostart 600 帧 0 异常；class 653 / record 107 / EnableClass 78 / 静态委托 0。
+
 ## 第 268 轮：GameplayConfig struct 化（专项收口）
 
 - `War3GameplayConfig` 由 `[EnableClass] sealed class` 改 `struct`：保留显式无参构造（`_etherealDamageBonus` 数组初始化沿用）；`Default/RocDefault/ForEdition/Load` 语义不变。EnableClass 80→79。
