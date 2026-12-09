@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 250 轮：暴风雪 Effect → Scene 组件 + 系统
+
+- 新增 `Src/Core/War3Blizzard.cs`：`[ComponentOf(typeof(Scene))] War3Blizzard`（`World/Ability/Objects/Source/Point/Start/Interval/Radius/Damage/Maximum/Building/Waves/Shards/Art/Targets/Rate/Duration/HeroDuration/DotId/MarkerId/Level/Started/Completed/Stopped`）+ `Ops.Begin/Stop/Tick/Step/Done`。
+- `Tick` 原样保留 `visual`/`impact` 双时钟循环（`RuntimeBlizzardAbility.ShardImpactDelay=.9`），`SpawnWave` 弹片、`ApplyWave` 的 `BHbd` DoT + `BHbz` 标记 + 建筑减伤 + `Cold` 伤害全部逐行保留；`Completed` 通过 `ability.SetCompletedWaves` 回写，`CompletedWaves` 行为不变。
+- `_activeEffect` 改成 `EntityRef<War3Blizzard>`（`OnCastFinished/OnRemove` → `Ops.Stop(_activeEffect.Entity)`）；`BlizzardWaveEffect` 删除。
+- 验收：build 0 错误；600 帧 0 异常；class 660 / record 107 / EnableClass 88 / 静态委托 0。
+
 ## 第 249 轮：闪电链 Effect → Scene 组件 + 系统
 
 - 新增 `Src/Core/War3ChainLightning.cs`：`[ComponentOf(typeof(Scene))] War3ChainLightning`（`Caster/Previous/Current/Damage/Decay/Range/JumpsLeft/MissileArt/MissileSpeed/Targets/LightningEffects?/TargetArts?/TargetAttachments?/Snapshot/JumpTimer/NeedsNextTarget/Hit`）+ `Ops.Begin/Tick/Step`，`JumpDelay` 常量保留 0.25s。
