@@ -39,6 +39,15 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 239 轮：拆除未装配的步进门/占位登记死路径
+
+- 证据链：`new OccupancySystem(` 全仓库 0 处；`new StepGate` 0 处；`SearchEngine.Occupancy` 无写入者。即 `PathCursor.Gate` 恒 null、`SearchEngine` 的占位查询分支从未执行。
+- 删除 `StepGate`（record）与 `OccupancySystem`（`[EnableClass]`，含 `Register/Relocate/Unregister/Attach/BlockerAt/Footprint` 等约 180 行），保留 `OccupancyRecord`（仍在 `PathCursor`/`PyramidCellRecordSource` 里做类型判定）。
+- `PathCursor`：删 `Gate` 字段；`FinePending` 分支去掉 `if (Gate == null)` 外壳保留原 null 分支体；删除无 `LocalRecords` 的 `Gate.CanStep` 步进支；`CorridorScan`/`TryConnectorLanding`/`ExecuteCoarseStep` 的 gate 分支删除，落地直接写 `Host.PosX/Y`。
+- `SearchEngine`：删 `Occupancy`/`OccupancyStamp` 字段，`BaseCellBlocked` 去掉 `CellBlocked(...)` 子句（原恒 `false`）。
+- `LocalRouteCost`：构造函数去掉 `OccupancySystem` 参数与两处赋值。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 661→660、EnableClass 89→88、record 108→107、静态委托 0。
+
 ## 第 238 轮：清死壳三处（非标记类）+ 剩余 EnableClass 可删面普查
 
 - 删除全仓库零引用的死类：`PositionRead`（`Execution/Integrators.cs`，只包一层 `RlAgent`→关系流读数）、`TaskLinkage`（`Orders/TaskLinkage.cs` 的静态工序，`TaskOwner` 保留）、`PathingTextureDecoder`（`Formats/War3Pathing.cs` 的 TGA 解码，Extract 侧只有注释提到它；实际解码走 `Extract` 的 codegen）。三处均为 `static class`/无标记类，EnableClass 计数不变。
