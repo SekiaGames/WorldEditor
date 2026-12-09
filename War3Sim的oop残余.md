@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 293 轮：record struct 收尾
+
+- 收掉最后 5 个：`NativeAgentSpatialQuery.Entry`、`RelationSignalMessage`（常量保留）、`NativePlacementSearchInput`（`Prepare` 原样）、`UnitStorageProfile`、`UiNativeCommandAction`。
+- `War3Sim` + `Fdf` 范围内 `record struct` 归零。
+- 验收：build 0 错误；autostart 600 帧 0 异常；EnableClass 56 / 静态委托 0。
+
 ## 第 292 轮：Mirror/推挤/仲裁等 10 个 record struct 去 record
 
 - 先落下第 290 轮遗留的 4 处（`NativeCommonTargetScore.Inputs`、`NativeComputerTargetScore.Inputs`、`FootprintProbe.CellProbeRecord`、`NativeMemberCompletion.Result`），再收 `CPoSeparate.Profile`、`NativeAbilityQuery`、`LocalRouteCostResult`、`NativeRelationEventProducer.Event`、`PointAgentBinding.HandlePair`、`TransportPickupArbitration.Candidate`。
