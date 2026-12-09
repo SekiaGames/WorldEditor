@@ -39,6 +39,14 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 263 轮：死亡配置数据化 + Scene 组件托管
+
+- `War3DeathConfig` 由 `[EnableClass] sealed class` 改为 `struct`（显式无参构造初始化 `_units/DecayTime/BoneDecayTime`，`Load/FromObjectData/Apply` 语义不变），EnableClass 84→83。
+- 新增 `Src/Components/War3DeathRules.cs`（`[ComponentOf(typeof(Scene))]`，字段 `War3DeathConfig? Config` + `War3DeathRulesSystem`）：死亡配置改为 Scene 组件持有。
+- `World.DeathConfig` 改为转发属性：get 先读 `War3DeathRules.Config`、再退 `_deathConfigFallback`；set 同时写 fallback 与组件；`AttachScene` 里 `deathRules.Config ??= _deathConfigFallback`，这样 `JassRuntimeHost` 在 `AttachScene` 之前赋值也不会丢。
+- `UnitSpawnPrep.AfterSpawn` 适配可空 struct（`config.Value.Apply(unit)`）。
+- 验收：build 0 错误；600 帧 0 异常；class 658 / record 107 / EnableClass 83 / 静态委托 0。
+
 ## 第 262 轮：剩余 EnableClass 审计 + CircleTemplate 去类
 
 - `FogOfWar.CircleTemplate` 由 `[EnableClass] sealed class` 改为 `struct`：模板本就是纯数组数据，`GetTemplate` 的空判断从 `null` 改为 `Length==0`（`_templates`/`War3FogTemplateCache.Templates` 默认元素直接可用），删除类内 `Read` 外的行为；EnableClass 85→84。
