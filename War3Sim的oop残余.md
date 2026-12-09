@@ -39,6 +39,13 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 237 轮：删除 Pathing 侧死壳 AbilityContainer
+
+- `CAbility.cs` 里的 `AbilityContainer`（包一层 `List<CAbility>`，`Add/Contains/Count`）全仓库无写入者——`CUnit.Abilities` 声明后没人 `Add`，唯一读者 `AbilityLookup.FindCore` 只取 `.Items`。直接删类，`CUnit.Abilities` 改 `List<CAbility>`，读者改直读列表。
+- 同步补 `CUnit.cs` 的 `ET.StandalonePathing.Abilities` using。
+- 这一轮没有硬上 `CLrPathingAcc`（1653 行/109 成员/19 个实例字段）：它不是"调用方很少的世界对象"，A* 引擎的 `_map/_open/_nodes/_blockMemo/_best*` 被上百个内部方法交错读写，静态化必须同时重写 109 个方法签名和内部调用链，硬塞一轮必然出假迁移或行为回归。按目标文档口径记为"下一批判定":先拆 `Pyramid` 与 `SearchEngine` 的宿主，再谈 `CLrPathingAcc`。
+- 验收：build 0 错误；真实开局 600 帧 0 异常；class 662→661、EnableClass 90→89、record 108、静态委托 0。
+
 ## 第 236 轮：EventBus 静态化 + 订阅表进场景组件
 
 - 新增场景组件 `War3EventBusState`（`Src/Events/War3EventBusState.cs`，`[ComponentOf(typeof(Scene))]`：`Subs`/`Triggers`/`RegistrationSequence`）；`EventBus` 改 `static class`，方法签名全部加 `World` 首参（`HasListeners/On/Register/Fire/FireScoped`），状态经 `world.Scene.GetComponent<War3EventBusState>()` 按需创建。
