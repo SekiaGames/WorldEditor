@@ -39,6 +39,12 @@ EnableClass 0、record 0、Action/Func 0、接口只保留 Ports（外部契约�
 - `Transform` 等大工具类：`[EnableClass]` 按“行为类归系统”处理，暂不 record 化。
 
 ## 最近完成批次
+## 第 267 轮：战斗提示串去类
+
+- `War3CombatTooltipStrings`（`L4_Composition/Game/Configuration`）由 `[EnableClass] sealed class` 改 `struct`：两个只读字段 `_edition/_lookup`（后者是查表委托），无字段初始化器、无需额外构造；`ArmorTooltip/DamageTooltip/NamedDisplay/索引映射` 语义不变。
+- 客户端 `GameHudScreen._combatText` 改 `War3CombatTooltipStrings?`（默认值表示未初始化，`?.…?? ""` 保持原空安全）。
+- 验收：build 0 错误；600 帧 0 异常；class 655 / record 107 / EnableClass 80 / 静态委托 0。
+
 ## 第 266 轮：删除 GameplayConfig 的死兜底（26 处）
 
 - `World.GameplayConfig` 的 getter 本来就永不返回 null（`War3GameplayConfigState.Config ?? _gameplayConfig ?? ForEdition`），所以 `.GameplayConfig ?? War3GameplayConfig.Default` 全是死分支。用负向前瞻批量删掉 26 处（19 个文件：Hotfix/Model/ModelView），保留 `Owner.World?.GameplayConfig?.X` 这类“World 可能为 null”的真实空链。
