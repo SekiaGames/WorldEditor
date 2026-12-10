@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**118**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**117**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 64 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
+  - ModelView 63 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 4 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 437 轮（`FogOfWarRenderer` 转实体组件）：`Packages/ModelView/Client/GameView/Rendering/FogOfWarRenderer.cs`（137 行）由 `[EnableClass] sealed class` 改 `[ComponentOf(typeof(ET.Client.War3FogView))] public sealed class FogOfWarRenderer : Entity, IAwake, IDestroy`——14 个私有字段改 public 实体字段，构造参数 `FogViewBridge` 改字段 `EntityRef<FogViewBridge> Fog`，构造函数改系统方法 `Init(this FogOfWarRenderer self, FogViewBridge fog)`（建 Image/ImageTexture 与三块 byte 数组），属性 `MinimapTexture`/`VisibilityTexture` 改字段、`FogOfWarUvp`/`MinimapUvMax` 改系统方法 `Uvp()`/`MinimapUvMax()`，`Draw` 与 `BuildMinimapData`/`StepVisual` 原样搬进 `FogOfWarRendererSystem`，`Destroy` 释放两张纹理。`Packages/ModelView/Client/GameView/Scenes/War3Scene/War3FogView.cs:7` 的 `public FogOfWarRenderer Renderer` 改 `EntityRef<FogOfWarRenderer>`；`Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` 的 8 处调用改 `AddComponent<FogOfWarRenderer>()` + `Init(...)` 与 `Renderer.Entity` 访问。坑：`Entity.AddComponent<K>` 约束 `K : IAwake`，所以实体必须声明 `IAwake` 并给空 `Awake`，真正初始化另走 `Init`。build 0 错误、headless 600 帧 0 业务异常（雾渲染只在客户端游戏场景运行，headless 未覆盖）。度量：`[EnableClass]` 118→**117**。
 
 - 第 436 轮（`AnimationTagCache` 改静态记忆表）：`Packages/ModelView/Client/GameView/Rendering/AnimationTagCache.cs` 摘掉两处 `[EnableClass]`（外层类与嵌套 `PerUnit`），改成 `public static class`——记忆表从“每个 `UnitAnimationController` 一份”改成进程一份 `[StaticField] ConditionalWeakTable<Unit, StrongBox<PerUnit>>`，`PerUnit` 改 `struct`（`RequestVersion`/`Properties`/`Entries`，显式无参构造建 `Entries`），`Entry` 改 `public readonly struct`（跨类型可见性要求公开）。`null` 单位的兜底从实例字段 `_noUnit` 改成共享 `[StaticField] StrongBox<PerUnit> NoUnit`。调用方 `Packages/ModelView/Client/GameView/Presentation/UnitAnimationController.cs` 删掉 `private readonly AnimationTagCache _tags = new();` 字段，两处 `_tags.Get(...)` 改 `AnimationTagCache.Get(...)`。语义仍是“按单位+输入组合记忆动画标签”，只是记忆表不再随控制器实例重建；共享 `NoUnit` 只影响无单位路径的命中率，不影响结果（命中判定同样比输入）。build 0 错误、headless 600 帧 0 业务异常（本轮改动在游戏内动画路径，headless 不创建客户端游戏场景，运行期覆盖仍缺）。度量：`[EnableClass]` 120→**118**。
 
