@@ -80,7 +80,7 @@
 
 ### 2.3 “原生镜像类”到底指什么
 
-C 档那 85 条不是普通业务类，而是照着 `Game.dll` 内存布局逐字段复刻的对象：字段名和注释直接标原生偏移与反汇编地址（`// Game.dll 英雄实例 +0x138`、`// Native +5c bit100 is set by death 019f`、`// 66abd0 -> 6338e0 emits 01a4`）。它们的形状由原生结构决定，不是我们的设计选择。
+C 档那 85 条不是普通业务类，而是照着 `Game.dll` 行为逐字段复刻的对象，形状来自参考实现 `test/Open-Warcraft3` 的 `Src/Core/Pathing/NativeMirror/`（同一个目录名就说明了性质）。**这里的“参考实现”指的是 `test/Open-Warcraft3` 这套 OOP 代码，不是留在我们代码里的注释**：迁移到 ECS 之后，代码层面不保留可追溯标记，行为对齐靠拿参考实现对照表现，而不是靠读注释回溯。
 
 三个硬伤决定了本轮三种手段都用不上：
 
@@ -96,7 +96,9 @@ C 档那 85 条不是普通业务类，而是照着 `Game.dll` 内存布局逐�
 - `UnitLegacy` 里已有 12 个 `EntityRef<>` 字段指向组件（`Cargo`→`UnitCargoHoldData`、`FogCoverage`→`UnitFogCoverage`），并用 `War3UnitBridge.Find(SimulationId)?.GetComponent<UnitStateFlags>()` 取状态位；
 - `Packages/Model/Server/War3Sim/Src/Units/Components/` 下已有 87 个组件文件。
 
-所以准确说法是：这 85 条用本轮计划的三种手段在剩余预算内清不掉；要清掉等价于给 `UnitLegacy`/`World`/`Ability` 立项做“逐字段拆组件 + 类退化成 facade”，是另一个项目量级的工作。
+所以准确说法是：这 85 条**不是“结构上不可能清”，而是“还没按 ECS 重写”**。把它们清掉的唯一方式是拿 `test/Open-Warcraft3` 的对应实现对表，按子系统把 `CUnit`/`CWorld`/`CAbility` 的行为重写成“组件存状态、系统跑逻辑”，然后删掉镜像类；那是一个独立立项的量级，不在本轮“类→值类型 / 类→Entity / 删类”三种手段能覆盖的范围内。
+
+这条原则对整份计划都成立：**Godot 迁移阶段可以保留 OOP 逻辑，进入 ECS 阶段之后只剩“拿参考实现对照、用 ECS 复现表现”这一条路**，代码里不再承载可追溯信息。
 
 ## 五、五个可复现的卡点
 
