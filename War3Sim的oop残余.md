@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**128**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**127**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 66 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2、Fdf 6、UI/Module 2。
+  - ModelView 65 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 2。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 429 轮（`SceneCameraPort` 实体化）：`ModelView/Client/GameView/Camera/SceneCameraPort.cs` 摘 `[EnableClass]`，改 `[ComponentOf(typeof(War3SceneStateView))] SceneCameraPort : Entity, IAwake`，24 个成员全部搬进 `[EntitySystemOf] SceneCameraPortSystem`。5 个 `Func<>` 委托的去处：坐标换算改持 `ET.OpenWC3.MapBrowser.TerrainData?` 自算（`ToWorld` 与 `ToMap` 互为逆运算，`mapX = OffsetX - world.X`、`mapY = world.Z + OffsetY`）；`Func<War3Camera>` 改成系统里 `self.GetParent<War3SceneStateView>()?.Camera` 延迟取，保持“相机可能晚于端口创建”的原语义；`Func<UnitLegacy, Unit>` 原本传的就是 `_ => null`，直接落成返回 null 的私有方法；`Func<string, bool>` 的电影镜头加载把 `LoadCinematicCamera` 的函数体整体搬进系统（内部只用静态 `Assets.LoadScene`），`War3GameScene` 上的同名方法删除，避免 `CCD001 类循环依赖 War3GameScene.HandleServerCameraOp() -> SceneCameraPortSystem.SetCinematicCamera() -> War3GameScene.LoadCinematicCamera()`。属性改方法：`Target()`/`Position()`/`Bounds()`/`Margins()`/`SmoothingFactor()` + `SetSmoothingFactor(x)`、`ScriptedTargetSet` → `ScriptedTargetTaken()`，调用点只有 `CameraBridge.cs` 两处。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 128→**127**。
 
 - 第 428 轮（`AudioPortBridge` 实体化）：`ModelView/Client/GameView/Audio/AudioPortBridge.cs` 摘掉 `[EnableClass]`，改 `[ComponentOf(typeof(ET.Client.War3SceneStateView))] AudioPortBridge : Entity, IAwake`，46 个方法全部搬进同文件 `[EntitySystemOf] AudioPortBridgeSystem` 写成 `this AudioPortBridge self` 扩展；两个 `Func<>` 委托（`ET0010` 禁止实体带委托字段）换成直接持 `ET.OpenWC3.MapBrowser.TerrainData?`——`World()` 按 `worldX = -(mapX - terrain.OffsetX)`、`worldZ = mapY - terrain.OffsetY` 自算，原 `ToWorld` 也只是这两行，不再需要 `War3GameScene` 引用；播放器表 `Dictionary<uint, Node>` 保留（`Node` 是 Godot 对象，不属于 ET 禁止的 Entity/委托成员）。`War3SceneStateView.AudioPort` 改 `EntityRef<AudioPortBridge>`，`Lifecycle.cs:378` 的 `new AudioPortBridge(...)` 改 `State.AddComponent<AudioPortBridge>()` 后直接赋 `Host`/`Terrain`。两个坑：① `IAwake<Node, TerrainData?>` 这种带参唤醒会让 `ETSystemGenerator` 在 `AudioPortBridgeSystem.EntitySystems.g.cs` 里生成同签名实例成员，撞 `CS0111`/`CS0708`——改成无参 `IAwake` + 创建后赋字段；② 实体类里放 `[EntitySystem]` 方法报 `ET1001 不是静态分部类`，系统类必须 `static partial`。build 0 错误 0 警告、headless 600 帧 0 业务异常；`--play test.gmap` 仍停在 `scene create: War3Server`（游戏场景在 headless 下不创建，本类运行期未被实际执行，与第 424 轮同一限制）。度量：`[EnableClass]` 129→**128**、`record` 81→**80**。
 
