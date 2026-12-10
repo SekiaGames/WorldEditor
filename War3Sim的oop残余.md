@@ -35,9 +35,10 @@
 - `ET.Object` 直接派生（Model+ModelView）：**17**（4 个 StartConfig 框架配置 + `*Config` 配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
 - 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2583 行/14 文件**、`Ability` **1239 行/2 文件**。
 - 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**98 个组件**，其中 **21 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
-- 已落地的 `[EntitySystemOf]` 逻辑系统：**3**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`；`Packages/Hotfix/Server/War3Server/World/War3ServerSimStateSystem.cs`；`Packages/Model/Share/War3Server/Server/World/War3GameEventQueueSystem.cs`）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统优先进 Hotfix；Model 内的 War3Sim 世界层系统保留在同程序集内。
+- 已落地的 `[EntitySystemOf]` 逻辑系统：**4**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`；`Packages/Hotfix/Server/War3Server/World/War3ServerSimStateSystem.cs`；`Packages/Model/Share/War3Server/Server/World/War3GameEventQueueSystem.cs`；`Packages/Model/Share/War3Server/Server/World/War3ServerMeleeWorld.cs` 内的 `War3MeleeResultSystem`）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统优先进 Hotfix；Model 内的 War3Sim 世界层系统保留在同程序集内。
 - `War3ServerSimStateWriter` 静态门面已拆为 server Scene 组件 `ET.War3ServerSimState`（`OffsetX/OffsetY/HeightSource/ViewPlayer`，13 处调用点改 `War3ServerSimStateOf.Of(scene)`），逻辑进 `War3ServerSimStateSystem`。
 - `War3ServerEventWorld` 静态门面已拆为 `War3GameEventQueue` 组件 + `War3GameEventQueueSystem`（`[EntitySystemOf]`，`Awake/Attach/Detach/Step/TreeChopped/ForwardDestructableDied` 全是 `this` 扩展；5 处调用点改组件取用）。
+- `War3ServerMeleeWorld` 静态门面已拆为 `War3MeleeResultState` 组件 + `War3MeleeResultSystem`（`Of(server)`/`Reset(server)` + `Step(this War3MeleeResultState self, Scene server)`；2 处调用点改取用）。
 - 静态 `Action/Func` 字段：**6**（四包根实测；`_heightAt` 随门面实体化清除）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -102,7 +103,7 @@ ModelView 侧同理且更重：67 个系统文件里 38 个同时是视图类的
 | 2 | 生命与属性 | `UnitHealthData`/`UnitAttributes` | 部分绑定 |
 | 3 | 能力与武器 | `UnitAbilityData`/`UnitWeaponData` | 部分绑定 |
 | 4 | 路径与移动 | `UnitPathState`/`CLrPath` | 已绑定（第 2 轮接线） |
-| 5 | 命令队列 | `COrder` 族 | 进行中：`OrderQueue` 为 `UnitOrderQueueState` 组件，`War3UnitBridge.AddUnit`（330 行）建实体时绑定；删 `_ordersFallback` 受阻——`UnitFactory.CreateCore` 内 `InitializeOrdinaryAbilities`→`RuntimeWanderAbility.OnAdd` 在 `War3UnitSpawned` 发布前就读 `Owner.Orders`，须先调整「建实体/能力初始化」顺序；之后拆 `MovementExecution : COrderPoint` |
+| 5 | 命令队列 | `COrder` 族 | 进行中：`OrderQueue` 为 `UnitOrderQueueState` 组件，`War3UnitBridge.AddUnit`（330 行）建实体时绑定；删 `_ordersFallback` 受阻——`UnitFactory.CreateCore` 内 `InitializeOrdinaryAbilities`→`RuntimeWanderAbility.OnAdd` 在 `War3UnitSpawned` 发布前就读 `Owner.Orders`，须先调整「建实体/能力初始化」顺序；第 7 轮完成切分侦察（见下「G1-O 切分表」），下一刀是 `OrderQueue` 组件实体化 + `OrderQueueSystem` |
 | 6 | World 级服务（事件分发/寻路图/时间） | `War3WorldScratchState`/`War3StepState`/`War3WorldVersions`/`War3RelationClock`/`War3SpatialState`/`War3SimRandomState`/`War3WorldConfigState` 等 30+ Scene 组件 | 进行中：World 已无任何挂场景前暂存字段，全部状态直读 Scene 组件（地形/碰撞/移动簇/寻路调度/版本/关系时钟/守卫时钟/随机/雾/死亡规则/配置/步进/帧末删除/英雄创建计数）；`AttachScene` 内建默认组件，`World` 只剩 `Tick`/`SceneRef` 聚合根与 `StepCore` 主循环，下一步搬 ⑤ 单位主循环 |
 | 7 | Ability 家族（`CAbility*`） | — | 未开始 |
 
@@ -124,6 +125,15 @@ ModelView 侧同理且更重：67 个系统文件里 38 个同时是视图类的
 | G1-H Hotfix | `War3ServerClientSender`（第 391 轮改 EventSystem 事件，Hotfix 已清零） | 0 | 原计划改 `[ComponentOf(typeof(Scene))]` 发送组件；实测 16 个调用点全在 `Model/Share`，Model 无法引用 Hotfix 的系统扩展，改走第 331 轮模式：Model 发 `War3ServerClientSend` 事件、Hotfix `[Event(SceneType.War3Server)]` 处理器用 `ProcessInnerSender` 转发 |
 
 完整清单生成命令（四个包根）：见“当前度量”第一条。
+
+## G1-O 切分表（第 7 轮侦察）
+
+- `OrderQueue`：`Packages/Model/Server/War3Sim/Src/Components/OrderQueue.cs` 463 行 + `OrderQueue.CombatAbilities.cs` 45 行，struct 同时装 11 个状态字段和 30 个方法。目标形态是 `OrderQueue : Entity, IAwake`（只留字段/属性）+ `OrderQueueSystem` 的 `this OrderQueue self` 扩展。硬约束：ET0006 禁止实体类声明方法；字段必须改 public（扩展方法访问不到 private）。`OrderQueue.Current` 属性 setter 里回调 `OnOrderTargetChanged`，属性可以留、方法必须走扩展。
+- struct 拷贝语义变化：改成 Entity 后，全部 `ref OrderQueue` 局部失效，共 5 处——`Packages/Hotfix/Server/War3Server/War3OrderQueueRequest_Apply.cs:10`、`Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Orders.cs:16`/`:76`、`UnitLegacy.Step.cs:35`/`:82`、`UnitLegacy.Lifecycle.cs:69`；`UnitLegacy.OrdersStorage`/`OrdersRaw` 的 `ref` 访问器同步改成引用返回。
+- `COrder` 族是原生内存镜像：`X48/Y50`（+0x48/+0x50）、`Point54`（+0x54）、`TargetIds`（+0x58）、`Target64`（+0x64）、`VtableVa`（0x6fa4b030/0x6fa4b0c0/0x6fa4b1e8/0x6fa4b27c/0x6fa4b154），行为主要在 5 个派生类：`MovementExecution : COrderPoint`（1438 行）、`PlayerHarvestOrder`、`PlayerRepairOrder`、`BuildOrder`/`ConstructionWorkOrder`/`ResumeConstructionOrder`、`CastOrder`。
+- 死虚槽：`COrder.SameDestinationAs` 的 5 个实现全仓零调用方（仅基类/override 互相引用），可以整条删掉，减少一个虚分派面。
+- 机械替换教训：用脚本从 struct 里抽方法体做自动 `self.` 前缀不可靠（`if(...)` 会被方法签名正则误伤、注释与多行字段会错切成员边界），第 7 轮两次尝试都推倒重来；下一轮要么逐方法人工搬运，要么写 Roslyn 小工具一次性转换。
+- 建议执行顺序：①删 `SameDestinationAs` 死虚槽；②`OrderQueue`/`UnitOrderQueueState` 合并成 Entity 并搬方法进 `OrderQueueSystem`（一轮）；③`MovementExecution` 先拆（游标/跟随状态进组件）；④`Ability`/`CAbility*` 家族。
 
 ## Effect 族（已完成）
 
