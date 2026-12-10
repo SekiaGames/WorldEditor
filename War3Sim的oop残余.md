@@ -25,7 +25,7 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**123**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**122**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
   - ModelView 64 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 434 轮（`FdfInflator` 改静态 inflator）：`ModelView/Fdf/Fdf/Fdf/FdfInflator.cs`（522 行）摘 `[EnableClass]`，`sealed class` → `public static class`，九个可变集合（`_byName` 与 7 组 pending 列表）与 `_textures`/`_env`/`NameSuffix`/`ExternalFrameResolver` 收进嵌套 `struct Session`（带显式构造函数，字段放弃初始化器改在 ctor 里建集合，因为 struct 只有显式 ctor 才能写初始化器），`Inflate`/`Instantiate`/`CreateByClass`/`Apply*`/`ResolveFrame`/`EstimateTextWidth` 等全部方法原样搬进去，对外只剩 `FdfInflator.Inflate(def, textures, env, parent, nameSuffix, externalFrameResolver)`——用一个对象初始化器 `new FdfInflator(...){...}` 的写法改成平铺参数。唯一调用点 `Packages/ModelView/Fdf/Fdf/Fdf/FdfUiFactory.cs:52` 由 `new FdfInflator(_textures, _env) { NameSuffix = suffix ?? "", ExternalFrameResolver = parent == null ? null : parent.FindByName }.Inflate(def, parent)` 改成 `FdfInflator.Inflate(def, _textures, _env, parent, suffix ?? "", parent == null ? null : parent.FindByName)`。做法与第 432/433 轮同源：这三者都是“一次性构造、inflate 完即弃”的 builder，本来就没有跨调用状态，改静态后连每次创建的对象头都省掉。build 0 错误、headless 600 帧 0 业务异常，`[UI] 选择地图界面已创建：UIMapSelect` 说明整套 FDF→`UiFrame` 树（含 SetPoint 两遍解析、ButtonText/Thumb/DialogBackdrop 后置绑定）仍在正常工作。度量：`[EnableClass]` 123→**122**。
 
 - 第 433 轮（`FdfParser` 改静态语法分析器）：`ModelView/Fdf/Fdf/Fdf/FdfParser.cs` 摘 `[EnableClass]`，`sealed class` → `public static class`，`_tokens`/`_pos`/`_env`/`_includeLoader` 收进嵌套 `struct Cursor`，`ParseStringList`/`Peek`/`Consume`/`IsChildFrame`/`ParseFrame`/`ParseField`/`Expect` 全部搬进去，对外只剩 `FdfParser.Parse(source, env, includeLoader)`；`IsEnumValue` 原本挂在外层静态类上，被嵌套 struct 调用触发 `CCD001 类循环依赖 Cursor.ParseField() -> FdfParser.IsEnumValue() | FdfParser.Parse() -> Cursor..ctor()`——分析器把“外层建内层”和“内层调外层”当成环，把它一起搬进 `Cursor` 后环断开。与第 432 轮相连，Fdf 词法+语法这对一次性对象现在都不再是 `[EnableClass]` 普通类。build 0 错误、headless 600 帧 0 业务异常，`[UI] 选择地图界面已创建：UIMapSelect` 说明整条 FDF 解析链仍正常工作。度量：`[EnableClass]` 124→**123**。
 
