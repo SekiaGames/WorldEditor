@@ -57,7 +57,7 @@
 
 ### 待决事项（阻塞“清零”终态）
 
-截至第 456 轮，四包根 `[EnableClass]` 98、`record` 66、`Ports` 0，能靠“类→值类型”清掉的部分已经做完，剩下的必须先在下面三选一上拍板：
+截至第 457 轮，四包根 `[EnableClass]` 97、`record` 66、`Ports` 0，能靠“类→值类型”清掉的部分已经做完，剩下的必须先在下面三选一上拍板：
 
 1. **务实收口**：A/B 档清完（约 11 条），C/D 档在本文标注“结构性保留、不计入待迁项”，度量以 A/B 清零为准。
 2. **分析器豁免**：给 `DisableNormalClassDeclaratonInModelAssemblyAnalyzer` 放行 `Attribute` 派生、泛型抽象基类、`IDisposable` 句柄资源、AOT 消息 DTO、Godot/UI 视图类。
