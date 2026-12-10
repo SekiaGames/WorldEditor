@@ -31,7 +31,7 @@
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**93**（Model 87、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**88**（Model 82、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,12 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 420 轮（Share 层命令/镜像是值行转值类型）：5 条 record 改 `readonly struct`——`FieldMetadata`（`War3ObjectData.cs`）、`War3ObjectModification`（`War3CustomObjectData.cs`）、`InventoryItemView`/`QuestView`（`JassGameNatives.Models.cs`，`QuestView` 原 `Identity { get; init; }` 改为第 10 个构造参数）、`GameUiCommand`（`GameUiCommand.cs`，6 个字段 + 同参构造，`NativeBinding`/`SourceAbility` 是类引用所以默认值 `null` 合法）。连带语义修正（都是“null 表示没有”的引用约定在 struct 上失效）：
+  1. `FieldMetadata?` 返回（`RuntimeField` 无调用方，属死代码）；`MergeMapTable<T>` 的 `TryGetValue` 出参不能再用 `?.`，改 `bool hasMetadata` + 三元取值。
+  2. `QuestRef.CachedView` 改 `QuestView?`；`QuestView` 客户端选中态 `_selected` 改 `QuestView?`，`FirstOrDefault(q => SameQuest(...))` 对 struct 会返回 default 无法区分“未命中”，改成显式循环 + `kept` 标志；`SameQuest` 的兜底 `ReferenceEquals(a,b)` 换成 `left.Equals(right)`（struct 默认按字段比较）。
+  3. `GameUiCommand?` 铺到持有方：`War3CommandInteractionComponent._pendingCommand`/`_lastAutoCastCommand`、`GameHudScreen._pendingCommand`、`UpdatePending`/`Pending`，以及四个接收方的形参（`ResolveCommandAbility`、`CommandCardMode.FromPending`、`NativeStandardAdmissionRecipe.TryCheck`、`ActivateToggleAutoCast`），否则 struct 上 `== null` 或 `?.` 直接编译失败。
+- 实测：build 0、headless 600 帧 exit 0/0 异常；`record` 93→88（Model 87→82、ModelView 6 不变），`[EnableClass]` 141 不变。
 
 - 第 419 轮（ModelView 配置行与镜头参数转值类型）：7 条位置 record 改 `readonly struct`（字段 + 同名构造，元素个数与顺序不变）——`AboutDialogFrame.Content`（7 个 string）、`AboutDialogFrame.SliderArt`（5 个 `ITexture`）、`War3TerrainConfig.GroundType`/`CliffType`（SLK 地形行）、`War3Camera.Preset`（9 个 float）/`Rates`（6 个 float）、`AnimationTagCache.Entry`（`string[]` + `IReadOnlyCollection<string>`，数组/集合是引用所以值语义安全）。连带修的三处语义：
   1. `Content` 的构造函数默认值 `Content content = null` 改成 `Content? content = null`，并把 `ReferenceEquals(content, AboutContent)` 改成 `content == null || content.Value.Equals(AboutContent)`——struct 上 `ReferenceEquals` 恒 false，靠装箱比较会静默走错分支。
