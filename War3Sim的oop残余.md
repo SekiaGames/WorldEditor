@@ -41,6 +41,11 @@
 
 ## 已完成（不再列入本计划）
 
+- 第 424 轮（音效声部实体化）：`ModelView/Client/GameView/Audio/War3AudioSystem.cs` 的内嵌 `[EnableClass] sealed class Voice`（24 声部池对象，持 `AudioStreamPlayer3D`/`AudioStreamPlayer`）改成子实体——新文件 `ModelView/Client/GameView/Audio/War3AudioVoice.cs` 放 `[ChildOf(typeof(War3AudioSystem))] War3AudioVoice : Entity, IAwake`（字段 `Id/Channel/Priority/Key/Looping/Positional/Three/Flat/Active`）与 `[EntitySystemOf] War3AudioVoiceSystem`（`Playing()`/`StopPlaying()` 两个扩展方法，原 `Voice.Playing` 属性与 `StopPlaying()` 方法原样搬过去）。`War3AudioSystem.Voices`/`Active` 改 `List<EntityRef<War3AudioVoice>>`（ET0111 强制），声道创建走 `self.AddChild<War3AudioVoice>()` 后赋 `Three`/`Flat`。
+- 两个实测坑：`EntityRef<T>` **没有 `Id`/`IsAlive` 之类成员**，判断“找不到”只能 `EntityRef<T> x = default` 后 `x.Entity == null`（或先隐式转成 `T` 再判空，`EntityRef<T>` 定义了 `implicit operator T`）；`self.Active.Remove(found)` 要传 `EntityRef` 而不是解引用后的实体，且 `EntityRef` 的相等按 `instanceId`。
+- 验证范围要如实说明：build 0 错误 0 警告、headless 600 帧 exit 0/0 异常都过，但**音频路径在 headless 下没有任何覆盖**（复用基线日志确认 `smoke_r21/r22/r23` 均 0 条 `[AUDIO]`，因为 headless 不出声、菜单阶段也不触发播放）；`--play test.gmap --run-seconds 6` 在 headless 下仍停在 `scene create: War3Server` 后不动（第 315/317/319 轮同一基线），所以声部池的运行时行为需要窗口环境补验。
+- 实测：`[EnableClass]` 141→140（ModelView 65→64）。
+
 - 第 423 轮（战斗校验与战役上下文转值类型）：`NativeAttackValidation.UnitState`（两个 uint 旗标）与 `War3CampaignResourceRegistry.MapContext`（战役章节 JSON 边车）改 `readonly struct`。连带两处必须改的语义：
   1. `Check(...)` 的 `resolveUnit` 返回 `UnitState?`，原来 `unit != null && (unit.Flags248 & 0x400) != 0` 在 `Nullable<UnitState>` 上取不到字段，改 `resolved is { } flags96 && (flags96.Flags248 & 0x400) != 0`；另一处 `unit != null` 改成 `resolved is { } flags5c`。
   2. `JsonSerializer.Deserialize<MapContext>` 反序列化失败时对 struct 返回 default 而不是 null，原来的 `?? throw new InvalidDataException` 变成死代码，改为 `string.IsNullOrWhiteSpace(context.CampaignPath)` 与路径合法性一起校验（缺失战役文件依然在加载期抛错，行为不变）。
