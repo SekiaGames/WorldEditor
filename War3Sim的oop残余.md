@@ -33,7 +33,7 @@
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `record` 声明：**57**（Model 56、ModelView 1），**`record struct` 已清零（0）**（口径 `grep -rnE '^\s*(public |internal |private |protected )*(sealed |abstract |partial )*record '`）。几乎全部是 `Pathing/NativeMirror` 的原生数据行与 Jass 视图 DTO。
 - `ET.Object` 直接派生（Model+ModelView）：**17**（4 个 StartConfig 框架配置 + `*Config` 配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
-- 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2512 行/14 文件**、`Ability` **1239 行/2 文件**。
+- 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2583 行/14 文件**、`Ability` **1239 行/2 文件**。
 - 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**98 个组件**，其中 **21 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
 - 已落地的 `[EntitySystemOf]` 逻辑系统：**1**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`，由 `War3ServerUnitEcsWorld.Step` 驱动）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统一律进 Hotfix。
 - 静态 `Action/Func` 字段：**7**（四包根实测）。
