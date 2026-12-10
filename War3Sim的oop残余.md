@@ -25,13 +25,13 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**117**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**115**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 63 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 4 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
+  - ModelView 61 = Client/GameView UI 18 + Presentation 7 + Environment 5 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**80**（Model 75、ModelView 5）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**79**（Model 75、ModelView 4）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 438 轮（字体面与天气定义转只读值类型）：① `Packages/ModelView/Client/GameView/Rendering/GodotWar3FontFace.cs` 由 `[EnableClass] public class` 改 `public readonly struct`（`_primary`/`_cjk` 字体 + `ResourcePath`），`Load` 里 `GodotWar3FontFace result = null;` 的哨兵改 `bool loaded`，静态缓存 `[StaticField] Dictionary<string, GodotWar3FontFace> Loaded` 留在 struct 内（`[StaticField]` 加在 struct 的静态字段上编译通过）。唯一调用方 `GameHudScreen`/`MapSelectionScreen`/`War3LoadingScreenRenderer` 三处取字体无空值语义，不改。② `Packages/ModelView/Client/GameView/Environment/WeatherDefinition.cs` 的 `sealed record WeatherDefinition(...)`（33 个位置参数）改 `readonly struct`：33 个 `public readonly` 字段 + 同签名构造，`Load` 返回 `WeatherDefinition?`（`None`/行缺失返回 null），调用方 `WeatherRenderer.TryCreate` 的 `definition == null` 改 `if (WeatherDefinition.Load(type) is not { } definition)`；`record` 自带的结构相等没有被用到，struct 不补 `IEquatable`。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 117→**115**，`record` 80→**79**。
 
 - 第 437 轮（`FogOfWarRenderer` 转实体组件）：`Packages/ModelView/Client/GameView/Rendering/FogOfWarRenderer.cs`（137 行）由 `[EnableClass] sealed class` 改 `[ComponentOf(typeof(ET.Client.War3FogView))] public sealed class FogOfWarRenderer : Entity, IAwake, IDestroy`——14 个私有字段改 public 实体字段，构造参数 `FogViewBridge` 改字段 `EntityRef<FogViewBridge> Fog`，构造函数改系统方法 `Init(this FogOfWarRenderer self, FogViewBridge fog)`（建 Image/ImageTexture 与三块 byte 数组），属性 `MinimapTexture`/`VisibilityTexture` 改字段、`FogOfWarUvp`/`MinimapUvMax` 改系统方法 `Uvp()`/`MinimapUvMax()`，`Draw` 与 `BuildMinimapData`/`StepVisual` 原样搬进 `FogOfWarRendererSystem`，`Destroy` 释放两张纹理。`Packages/ModelView/Client/GameView/Scenes/War3Scene/War3FogView.cs:7` 的 `public FogOfWarRenderer Renderer` 改 `EntityRef<FogOfWarRenderer>`；`Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` 的 8 处调用改 `AddComponent<FogOfWarRenderer>()` + `Init(...)` 与 `Renderer.Entity` 访问。坑：`Entity.AddComponent<K>` 约束 `K : IAwake`，所以实体必须声明 `IAwake` 并给空 `Awake`，真正初始化另走 `Init`。build 0 错误、headless 600 帧 0 业务异常（雾渲染只在客户端游戏场景运行，headless 未覆盖）。度量：`[EnableClass]` 118→**117**。
 
