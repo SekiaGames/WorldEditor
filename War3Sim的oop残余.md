@@ -31,7 +31,7 @@
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**100**（Model 87、ModelView 13）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**93**（Model 87、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,16 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 419 轮（ModelView 配置行与镜头参数转值类型）：7 条位置 record 改 `readonly struct`（字段 + 同名构造，元素个数与顺序不变）——`AboutDialogFrame.Content`（7 个 string）、`AboutDialogFrame.SliderArt`（5 个 `ITexture`）、`War3TerrainConfig.GroundType`/`CliffType`（SLK 地形行）、`War3Camera.Preset`（9 个 float）/`Rates`（6 个 float）、`AnimationTagCache.Entry`（`string[]` + `IReadOnlyCollection<string>`，数组/集合是引用所以值语义安全）。连带修的三处语义：
+  1. `Content` 的构造函数默认值 `Content content = null` 改成 `Content? content = null`，并把 `ReferenceEquals(content, AboutContent)` 改成 `content == null || content.Value.Equals(AboutContent)`——struct 上 `ReferenceEquals` 恒 false，靠装箱比较会静默走错分支。
+  2. `War3TerrainConfig.Ground/Cliff` 的“找不到返回 null”改成返回 `GroundType?`/`CliffType?`，`War3GameScene/Environment.cs:209` 的 `CliffType cliff = config?.Cliff(id); if (cliff == null)` 改成 `CliffType? standardCliff = ...; if (standardCliff is not { } cliff) continue;`。
+  3. `War3Camera.Preset[]`、`Rates` 作为只读参数表，元素是值拷贝，无回写点。
+- 本轮同时把剩余 93 条 record 做了三分类落表（判据：体内是否有 `Action/Func`、是否有 `[]`/`List<>`/`Dictionary<>`、是否有可变字段被外部写回、是否被 `ReferenceEquals`/`List.Remove` 依赖身份或值相等）：
+  - **值行（转 `readonly struct`，安全）**：`InventoryItemView`、`QuestView`、`GameUiCommand`、`War3ObjectModification`、`FieldMetadata`、`PathingOverlay`、`War3MapCompatibility`、`Catalog`、`ArchiveKey`、`Parsed`、`HeroStat`、`MapUnit`、`Shot`、`Contribution`、`AbilityMemberBucket`、`MovementRequest`、`Reservation`、`Tier`、`SubTable`、`OwnerHistory`、`SearchRecord`、`NodeHeap`、`SlotView`、`Snapshot`、`CommandCardView`、`CantPathCandidateRank`、`CantPathFogVisibilityShape`、`PlacementQuery`、`AbilityAgentHandleTable`、`DirectMoveTaskContext`、`CantPathAcquisitionContext`、`CantPathCandidateSearchInputs` 等（约 55 条）。
+  - **有身份/可变，硬转 struct 会丢语义（该判 Entity 或保留引用）**：`DialogRef`/`DialogButtonRef`（注册表里按 id 查找并就地改 `Destroyed`）、`TreeMember`（树里就地改 `Indexed`/`Cell`）、`OrderPointData`（`Action<OrderPointData>` 引用计数壳）、`PointAgentBinding`（`HandlePair[12]` 句柄表）、`PoPoint`/`PoPointPool`（`Next` 空闲链、释放回调）、`PyramidLevel`/`PyramidCtx`（`ulong[] Entries` + 惰性戳）、`NativeRng`/`NativeScriptRandom`（可变状态字）、`NativeCombatTimer`（持有 clock 与待定请求）、`LocalRouteCost`（持有 `SearchEngine`）、`MeleeStartResult`（`List<>` 直接塞实体并用 `Add` 累积）、`NativeAgentReferences`/`AbilityCache`/`TaskOwnerRegistry`（身份表）。
+  - **观察项**：`WeatherDefinition` 带 `[EnableClass]` 标签和 `static Load(...)` 工厂，转 struct 需连带把 `Load` 的 null 返回改成 `WeatherDefinition?`，单开一轮做，避免与本轮混淆。
+- 实测：build 0、headless 600 帧 exit 0/0 异常；`record` 100→93（ModelView 13→6），`[EnableClass]` 保持 141。
 
 - 第 418 轮（客户端视图小状态转值类型）：`Packages/ModelView/Client/GameView/UI/ChatFrame.cs` 的 `ChatLine` 从 `sealed class` 改 `struct`（字段无初值，创建处显式给 `Rows`/`WrapWidth=-1`/`WrapRevision=-1`/`FadeStart=-1`/`Frames`），三处就地变异改成“取副本→改→写回”：飘字计时 `line.FadeStart = _now; _messages[index] = line;`，`Reflow()` 的 `foreach` 改按下标循环并写回。`Packages/ModelView/Client/GameView/Camera/War3Camera.cs` 的 `CameraNoise` 与 `FieldTransition` 两个 `[EnableClass] sealed class` 改 `struct`：`CameraNoise` 的 `_sourceNoise/_targetNoise` 去掉 `readonly`，`SetNoise` 用 `ref CameraNoise noise = ref target ? ref _targetNoise : ref _sourceNoise;` 取引用；`FieldTransition` 因存放在 `Dictionary<int, FieldTransition>` 里，`_fieldTransitions[field].RemoveWhenDone = true`（`CS1612`）改“取出→改→写回”，`Stop()` 的 `foreach ((k,v))` 改遍历 `Keys` 快照后逐个写回，`ResolveField` 的 `out` 局部同样写回（过期删除的分支不写回）。`Packages/Model/Share/War3Sim/Src/Core/FogOfWar.cs:179` 的 `PlayerReveal` 改 `readonly struct : IEquatable<PlayerReveal>`——它被 `RemovePlayerReveal` 用 `List.Remove` 按值删除，必须显式实现 `Equals`/`GetHashCode`，不能只靠字段。build 0、headless 600 帧 exit 0/0 异常；`[EnableClass]` 143→141，`record` 101→100。
 - 本轮经验：`Dictionary<K, struct>` 与 `List<struct>` 里改字段一律 `CS1612`/静默丢改，凡出现“取出改完不写回”的地方都要补 `dict[k] = v`；`readonly` 字段存可变 struct 时调用变异方法改的是副本，必须去掉 `readonly` 或用 `ref` 局部。
