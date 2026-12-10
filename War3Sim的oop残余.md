@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**143**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**141**（2026-12-10 实测，四包根）。
   - Model 70 = Server/War3Sim 40 + Share 30（War3Unit 18、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 72 = Client/GameView 60 + Fdf 8 + Client/Launcher 2 + UI/Module 2。
+  - ModelView 69 = Client/GameView 57 + Fdf 8 + Client/Launcher 2 + UI/Module 2。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
