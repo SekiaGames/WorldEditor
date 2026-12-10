@@ -41,6 +41,11 @@
 
 ## 已完成（不再列入本计划）
 
+- 第 427 轮（record 数据形状路线到顶，逐个证伪）：试转 6 条 `record`，全部回退，证据如下——`LocalRouteCost`（`NativeMirror/Search/LocalRouteCost.cs`）内嵌 `SearchEngine` 并在 `Configure/Measure` 里连续改写 `_engine.QueryMask/Scale90/ChannelShift`，是池化查询器而非值；`NativeMemberRelationClock`（`NativeMirror/Move/NativeMemberRelationClock.cs`）持有 `NativeClock` 并 `Advance` 推进；`NativeCommandDescriptor<T>`/`NativeCommandCardState<T>`（`GameCore/L4_Composition/Game/UI/NativeCommandCard.cs`）是注册表，`Register/Refresh/MergeEnabled` 就地改描述符字段、`_cache` 里 `TryGetValue` 拿到的必须是同一实例；`AutoMoveTaskContext`/`CantPathAcquisitionContext`/`CantPathCandidateSearchInputs` 带 `Func<>` 且被多处读状态；`WeatherDefinition`（`ModelView/Client/GameView/Environment/WeatherDefinition.cs`）`Load` 查不到时 `return null`（CS0037 两处），`MeleeStartResult` 带三个可变 `List<>` 字段。
+- 结论（写进文档以免下轮重复试探）：**剩余 record 全是“可变注册表/带身份的状态机/查不到返回 null 的配置查询”**，`record struct` 只是把引用语义换成拷贝语义，要么静默丢写回、要么把 null 语义换成哨兵值。这条路线到此为止，继续压度量只能靠实体化（`SimWorld` 容器与每场景适配器组件）。
+- 本轮无代码净变更（6 次试转全部 `git checkout` 回退），度量保持 `[EnableClass]` 129 / `record` 81 / Ports 0。
+- 下一轮起转入实体化：先给 `AudioPortBridge`（`ModelView/Client/GameView/Audio/AudioPortBridge.cs`，`[EnableClass]`，持 `Node _host`、两个 `Func<>` 坐标换算、`Dictionary<uint, Node>` 播放器表）拆委托与播放器表——委托改由 Scene 上的坐标换算系统提供，播放器表改 `[ChildOf]` 的声部子实体（与第 424 轮的 `War3AudioVoice` 合并成一套），`War3SceneStateView.AudioPort` 字段改 `EntityRef`。
+
 - 第 426 轮（配置类筛查 + 清除 struct 上的空标记）：给两个本来就是 `readonly struct` 的类型摘掉无意义的 `[EnableClass]`——`VisualEffectKey`、`VisualEffectRequest`（`ModelView/Client/GameView/Scenes/War3Scene/`）；分析器只拦 class 声明，struct 上的这个标记从来不起作用，留着会让度量失真。本轮普查后此类残留只剩这两处。
 - 本轮试转后**全部回退**的 4 个配置类，理由统一是“null 表示缺失”——`ItemType`（物编道具：`ItemCatalog.cs:29,32` 用 `null` 表示查不到、`ItemConsumable.cs:25`/`Production.cs:76` 判 `== null`）、`DoodadDefinition`（`DoodadMeshLibrary.cs:151,177` 查不到返回 null、`DoodadRenderer.cs:85` 判 `!= null`）、`War3UiSkin`（`RallyPointViewSystem.cs:26` 用 `skin = null` 作默认参数）、`War3FloatingTextStyle`（`Floats.cs:89-94` 判空决定是否用默认样式）。这四类在语义上就是“可能不存在”，struct 化只会把 null 换成一个靠哨兵值判断的等价物，不值得。
 - 本轮确认的正确方向：这批配置类要么保留为查表对象，要么升成 `[ComponentOf(场景实体)]` 的组件；真正该做的是 `AudioPortBridge`/`SceneCameraPort` 这类**每场景一份的适配器**实体化——它们已在 `War3SceneStateView`/`War3GameScene` 上以普通字段存在，改成 `[ComponentOf]` 组件 + `EntityRef` 就能消掉 `[EnableClass]` 且不碰“null 表示缺失”的语义。
