@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**105**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**103**（2026-12-10 实测，四包根）。
   - Model 55 = Server/War3Sim 40 + Share 15（War3Unit 7、War3Sim 5、Behaviortree 2、Loader 1）。
-  - ModelView 50 = Client/GameView 43（UI 18、Presentation 6、Platform 3、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
+  - ModelView 48 = Client/GameView 41（UI 18、Presentation 6、Platform 1、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 445 轮（装饰物定义/模型转值类型）：`Packages/ModelView/Client/GameView/Platform/DoodadMeshLibrary.cs` 的 `[EnableClass] sealed class DoodadDefinition`/`DoodadModel` 改 `public struct`。因为两者都有字段初始化器（`= ""`/`= 1`/`= 50f` 等），补显式无参构造把默认值写进去（否则 `CS8983`）。缓存改可空值类型：`Dictionary<string, DoodadDefinition?>`/`Dictionary<string, DoodadModel?>`，`Describe`/`Resolve` 返回 `DoodadDefinition?`，`Get`/`Load` 返回 `DoodadModel?`，`Load` 里 `Describe(id) is not { } definition` 解构。`Packages/ModelView/Client/GameView/Environment/DoodadRenderer.cs`：模型改 `is not { Scene: not null } doodadModel` 提前 continue，定义改 `DoodadDefinition?`，两处成员访问改 `is { } occluder` / `is { IsTree: true } doodadInfo` 绑定命名局部。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 105→**103**。
 
 - 第 444 轮（gmap 包元数据转值类型）：`Packages/ModelView/Client/GameView/Platform/GmapPackage.cs` 由 `[EnableClass] sealed class` 改 `public struct`：七个自动属性改公开字段（`Path`/`Name`/`Tileset`/`Width`/`Height`/`OffsetX`/`OffsetY`/`Manifest`），`Mount` 返回 `GmapPackage?`；`Packages/ModelView/Client/GameView/Simulation/Maps/MapSource.cs` 的 `Package` 改非空 struct 字段、`Mount` 里改 `if (GmapPackage.Mount(gmapPath) is not { } package) return null;`、`Name => Package.Name ?? "unknown"`；`Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` 挂载判断改 `is not { } package` 解构；`Packages/ModelView/Client/GameView/Audio/War3MusicCatalog.cs:26,30` 两处 `Package?.ReadMapFile` 去 `?.`（可空值类型上 `?.` 报 `CS0023`，`Package != null` 判断也随之删除）。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 106→**105**。
 
