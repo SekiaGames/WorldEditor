@@ -33,7 +33,7 @@
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `record` 声明：**57**（Model 56、ModelView 1），**`record struct` 已清零（0）**（口径 `grep -rnE '^\s*(public |internal |private |protected )*(sealed |abstract |partial )*record '`）。几乎全部是 `Pathing/NativeMirror` 的原生数据行与 Jass 视图 DTO。
 - `ET.Object` 直接派生（Model+ModelView）：**17**（4 个 StartConfig 框架配置 + `*Config` 配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
-- 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2640 行/14 文件**、`Ability` **1239 行/2 文件**。
+- 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2525 行/14 文件**、`Ability` **1239 行/2 文件**。
 - 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**98 个组件**，其中 **21 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
 - 已落地的 `[EntitySystemOf]` 逻辑系统：**1**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`，由 `War3ServerUnitEcsWorld.Step` 驱动）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统一律进 Hotfix。
 - 静态 `Action/Func` 字段：**7**（四包根实测）。
@@ -89,7 +89,7 @@
 | 3 | 能力与武器 | `UnitAbilityData`/`UnitWeaponData` | 部分绑定 |
 | 4 | 路径与移动 | `UnitPathState`/`CLrPath` | 已绑定（第 2 轮接线） |
 | 5 | 命令队列 | `COrder` 族 | 未开始 |
-| 6 | World 级服务（事件分发/寻路图/时间） | `War3WorldScratchState`/`War3StepState`/`War3WorldVersions`/`War3RelationClock`/`War3SpatialState`/`War3SimRandomState`/`War3WorldConfigState` 等 30+ Scene 组件 | 进行中：配置/版本/随机/空间/时钟/步进/帧末删除与移动泵暂存已进组件；`World` 侧仅剩 `Tick`/版本号/`SceneRef` 等聚合根身份与 `StepCore` 主循环，下一步搬 ⑤ 单位主循环（依赖单位与移动子系统先完成组件化） |
+| 6 | World 级服务（事件分发/寻路图/时间） | `War3WorldScratchState`/`War3StepState`/`War3WorldVersions`/`War3RelationClock`/`War3SpatialState`/`War3SimRandomState`/`War3WorldConfigState` 等 30+ Scene 组件 | 进行中：已改为「先挂场景再配置」，`AttachScene` 内建默认地形/碰撞层/移动簇/寻路调度，`_pendingTerrain`/`_pendingPathing*`/`_pending*Version`/`_pendingFog`/`_pendingDeathConfig` 全部删除；剩余 `_pendingRelationClock`/`_pendingGuardTimerClock`/`_pendingHeroTypeCreationCounts` 与 `*Fallback` 标量，之后搬 ⑤ 单位主循环 |
 | 7 | Ability 家族（`CAbility*`） | — | 未开始 |
 
 ## G1 批次清单（第 413 轮口径快照 145，仅供批次划分参考；当前 97）
