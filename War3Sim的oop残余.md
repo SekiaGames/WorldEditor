@@ -80,6 +80,18 @@
 
 绑定点在 `War3UnitBridge.AddUnit`（`UnitEntity.Create` 之后逐个 `AddComponent` + `BindXxx`）。字段搬完后，门面属性退化成转发（`get => Xxx.Field`），逻辑再逐步搬进 `[EntitySystemOf(typeof(Unit))]` 静态系统。
 
+### 程序集分层（Model/Hotfix、ModelView/HotfixView）
+
+四个 csproj 对应四个程序集：`Packages/ET.Model.csproj`（`Model/**`）、`Packages/ET.Hotfix.csproj`（`Hotfix/**`，引用 ET.Model）、`Packages/ET.ModelView.csproj`（`ModelView/**`，引用 ET.Model + GodotSharp）、`Packages/ET.HotfixView.csproj`（`HotfixView/**`，引用 ET.Hotfix + ET.ModelView + GodotSharp）；`Launcher.csproj` 引用 ET.HotfixView。没有 .asmdef，全靠 csproj 通配。硬约束是单向引用：Model 不可见 Hotfix、ModelView 不可见 HotfixView，所以任何仍被数据类直接当作 API 调用的系统都必须先拆出 helper 再搬家。
+
+第 4 轮只搬走可编译子集：`JassRuntimeHost`/`War3JassEnvironmentEntities`/`War3WorldUnits`/`War3UnitSleepSystem` 与 9 个 Share handle 组件系统，落到 `Packages/Hotfix/**` 镜像路径；`UnitCombatSystem` 的 Model 副本与 Hotfix 既有版本重名，删 Model 副本并把 `CooldownRemaining = -1f` 并入 Hotfix 版。剩下三类阻塞：
+
+1. `World` 是 `Core/World.cs:11` 起的 partial class，逻辑必须在 Model，其 helper 不能迁；同理由 `World` 派生的伤害/机制/移动成员文件全部留 Model。
+2. 组件字段直接声明逻辑类型（`Ability`/`COrder`/`DamageData`/`Weapon`/`StandPathing`/`War3Formats` 等），搬走定义文件则组件无法编译；`War3ObjectData` 被 Model 内 167 处引用、`War3GameplayConfig` 38 处，属"数据+逻辑混装"文件。
+3. `GameSession`/`War3GameDataSource`/`War3FogOfWar`/`WorldHostBridge`/`War3SpecialEffect`/导弹族/`Unit*` 系统本身就是 Model 的 API 面（`IsVisibleToPlayer`、`TryGetDatabaseBinaryTable`、`WorldToMap`、`TickCooldown` 等），必须先抽 helper 才能迁。
+
+ModelView 侧同理且更重：67 个系统文件里 38 个同时是视图类的 helper API（`FogViewBridge.IsVisible/IsExplored`、`War3PickingComponent.Pick`、`War3AudioSystem.Stop`、`PortraitRenderTarget.Show`、`CameraFollowView.ToggleCamera`、`UIComponent.Create` 等），全量迁移报 448 条错误，已整体回退。下一步应先在这些文件内把 helper 拆成独立静态类留在 ModelView，只把 `[EntitySystem]` 方法搬 HotfixView。
+
 ### 子系统顺序（状态耦合从低到高）
 
 | 序号 | 子系统 | 状态载体 | 现状 |
