@@ -88,7 +88,7 @@
 | 2 | 生命与属性 | `UnitHealthData`/`UnitAttributes` | 部分绑定 |
 | 3 | 能力与武器 | `UnitAbilityData`/`UnitWeaponData` | 部分绑定 |
 | 4 | 路径与移动 | `UnitPathState`/`CLrPath` | 已绑定（第 2 轮接线） |
-| 5 | 命令队列 | `COrder` 族 | 进行中：`OrderQueue` 已是 `UnitOrderQueueState` 组件，新建单位由 `War3UnitBridge`（330 行）绑定；剩余 `_ordersFallback`、`COrder` 形状继承族（`MovementExecution : COrderPoint`）与订单执行逻辑 |
+| 5 | 命令队列 | `COrder` 族 | 进行中：`OrderQueue` 为 `UnitOrderQueueState` 组件，`War3UnitBridge.AddUnit`（330 行）建实体时绑定；删 `_ordersFallback` 受阻——`UnitFactory.CreateCore` 内 `InitializeOrdinaryAbilities`→`RuntimeWanderAbility.OnAdd` 在 `War3UnitSpawned` 发布前就读 `Owner.Orders`，须先调整「建实体/能力初始化」顺序；之后拆 `MovementExecution : COrderPoint` |
 | 6 | World 级服务（事件分发/寻路图/时间） | `War3WorldScratchState`/`War3StepState`/`War3WorldVersions`/`War3RelationClock`/`War3SpatialState`/`War3SimRandomState`/`War3WorldConfigState` 等 30+ Scene 组件 | 进行中：World 已无任何挂场景前暂存字段，全部状态直读 Scene 组件（地形/碰撞/移动簇/寻路调度/版本/关系时钟/守卫时钟/随机/雾/死亡规则/配置/步进/帧末删除/英雄创建计数）；`AttachScene` 内建默认组件，`World` 只剩 `Tick`/`SceneRef` 聚合根与 `StepCore` 主循环，下一步搬 ⑤ 单位主循环 |
 | 7 | Ability 家族（`CAbility*`） | — | 未开始 |
 
