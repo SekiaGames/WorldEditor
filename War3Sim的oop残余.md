@@ -26,9 +26,9 @@
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
 - `[EnableClass]`：**111**（2026-12-10 实测，四包根）。
-  - Model 54 = Server/War3Sim 40 + Share 14（War3Unit 9、War3Sim 5、Behaviortree 2、Conditionexpr 2、Loader 1）。
-  - ModelView 57 = Client/GameView UI 18 + Presentation 7 + Environment 3 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
-  - Hotfix 1，HotfixView 0。
+  - Model 59 = Server/War3Sim 40 + Share 19（War3Unit 9、War3Sim 5、Behaviortree 2、Conditionexpr 2、Loader 1）。
+  - ModelView 52 = Client/GameView 45（UI 18、Presentation 7、Platform 4、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
+  - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
 - `record` 声明：**79**（Model 75、ModelView 4）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
