@@ -25,7 +25,7 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**125**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**124**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
   - ModelView 64 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 432 轮（`FdfLexer` 改静态词法器）：`ModelView/Fdf/Fdf/Fdf/FdfLexer.cs` 摘 `[EnableClass]`，从 `sealed class` 改成 `public static class`，状态收进嵌套 `struct Cursor`（`_src`/`_pos`/`_line` + 构造 + `Next`/`SkipLineComment`/`SkipBlockComment`/`ReadString`/`ReadNumber`/`ReadIdentifier`），对外只剩 `FdfLexer.Tokenize(string source)`。依据是词法器本来就只在一个地方 `new FdfLexer(source).Tokenize()` 用完即弃，没有身份也没有跨调用状态，改静态后连那次分配都省掉；`ET0032` 只拦 class/record，struct 完全豁免（嵌套 `Entry`/`Cursor` 带构造函数和方法都不报）。唯一调用点 `Packages/ModelView/Fdf/Fdf/Fdf/FdfParser.cs:31` 改成 `new FdfParser(FdfLexer.Tokenize(source), env, includeLoader)`。build 0 错误、headless 600 帧 0 业务异常，启动日志里 `[UI] 选择地图界面已创建：UIMapSelect` 说明 FDF 模板真的被词法+解析过一遍（没有 FDF 报错）。度量：`[EnableClass]` 125→**124**。
 
 - 第 431 轮（`War3TablesSingleton` 去掉 `[EnableClass]`）：`ModelView/Client/GameView/Tables/War3TablesSingleton.cs` 是 ET 的 `Singleton<War3TablesSingleton>, ISingletonAwake`，它的豁免由框架基类提供（`Singleton<T>` 自身在豁免链上），不需要自挂 `[EnableClass]`，连 `[AllowInstance]` 一起摘掉后 `ET0032` 不报、build 0 错误。这一轮同时否掉了一条错误念头：**不能**用“把 `[EnableClass]` 全摘掉再看哪些不报错”的办法批量筛豁免类——`dotnet build` 只吐出 1202 条 `ET0032` 就停了，后面的类根本没被分析到，看起来“没报错”其实是被截断的假豁免（实测摘掉 `ItemType`/`CommandEntry`/`War3CommandInteractionComponent`/`UnitSceneComponent` 的标注立刻各报一条 `ET0032`）。度量：`[EnableClass]` 126→**125**。
 
