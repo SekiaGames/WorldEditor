@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**114**（2026-12-10 实测，四包根）。
-  - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 60 = Client/GameView UI 18 + Presentation 7 + Environment 4 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
+- `[EnableClass]`：**111**（2026-12-10 实测，四包根）。
+  - Model 54 = Server/War3Sim 40 + Share 14（War3Unit 9、War3Sim 5、Behaviortree 2、Conditionexpr 2、Loader 1）。
+  - ModelView 57 = Client/GameView UI 18 + Presentation 7 + Environment 3 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 440 轮（水面配置转值类型、删死特性）：① `Packages/ModelView/Client/GameView/Environment/War3WaterConfig.cs` 由 `[EnableClass] sealed class` 改 `public struct`：`{ get; private set; }` 自动属性全改公开字段，私有 `_shallowMinRaw/_shallowMaxRaw/_deepMinRaw/_deepMaxRaw` 改公开 `ShallowMinRaw/...`，字段初始化器全部移除（struct 带初始化器要显式无参构造，`CS8983`），`Load`/`LoadRaw` 返回 `War3WaterConfig?`；消费点改成可空语义：`War3TerrainConfig._water` 改 `War3WaterConfig?`、`WaterFor` 返回 `War3WaterConfig?` 并用 `is not { } value` 解构后调用 `WithBaseColor`，`MapWorldBuilder.WaterOffset` 改 `... is { } water ? water.HeightOffset : LoadHeightOffset(...)`，`WaterRenderer.BuildWater` 用 `(a ?? b) is not { } water` 提前返回，`Environment.cs` 的校验改 `water is { ... } waterValue && waterValue.TextureCells >= 1`。② 删死代码：`Packages/Model/Share/Behaviortree/BTIntDropdownAttribute.cs` 与 `BTNodeTitleColorAttribute.cs`（全仓零引用，均为 `Attribute` 子类，语法上既不能 static/struct/Entity）。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 114→**111**。
 
 - 第 439 轮（`WeatherRenderer` 转实体组件）：`Packages/ModelView/Client/GameView/Environment/WeatherRenderer.cs`（319 行）由 `[EnableClass] sealed class` 改 `[ComponentOf(typeof(WeatherSystem))] public sealed class WeatherRenderer : Entity, IAwake, IDestroy`——构造与全部方法搬进 `WeatherRendererSystem`，构造参数 `Node parent`/`Func<float,float,float> terrainHeight` 改系统方法 `Init(..., EntityRef<War3ClientTerrainHeight> terrainHeight, ..., Node parent)`；委托字段 `_terrainHeight` 换成 `EntityRef<War3ClientTerrainHeight>`（实体查不到时 `?.HeightAt(x,z) ?? 0f`，等价原来的 `((_,_)=>0f)` 兜底）。`Packages/ModelView/Client/GameView/Environment/WeatherSystem.cs` 的 `TryCreate` 逻辑改为 `CreateRenderer`（`AddComponent<WeatherRenderer>()` + `Init`），`_renderers` 改 `List<EntityRef<WeatherRenderer>>`，`Remove` 改成 `_renderers.Remove(renderer)` + `renderer.Dispose()`（实体销毁由 IDestroy 释放根节点），三个遍历方法改 `renderer.Entity?.Xxx()`。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 115→**114**。
 
