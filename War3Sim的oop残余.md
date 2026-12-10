@@ -25,13 +25,13 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**141**（2026-12-10 实测，四包根）。
-  - Model 70 = Server/War3Sim 40 + Share 30（War3Unit 18、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 70 = Client/GameView 58 + Fdf 8 + Client/Launcher 2 + UI/Module 2。
+- `[EnableClass]`：**128**（2026-12-10 实测，四包根）。
+  - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
+  - ModelView 66 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2、Fdf 6、UI/Module 2。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**81**（Model 75、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**80**（Model 75、ModelView 5）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 428 轮（`AudioPortBridge` 实体化）：`ModelView/Client/GameView/Audio/AudioPortBridge.cs` 摘掉 `[EnableClass]`，改 `[ComponentOf(typeof(ET.Client.War3SceneStateView))] AudioPortBridge : Entity, IAwake`，46 个方法全部搬进同文件 `[EntitySystemOf] AudioPortBridgeSystem` 写成 `this AudioPortBridge self` 扩展；两个 `Func<>` 委托（`ET0010` 禁止实体带委托字段）换成直接持 `ET.OpenWC3.MapBrowser.TerrainData?`——`World()` 按 `worldX = -(mapX - terrain.OffsetX)`、`worldZ = mapY - terrain.OffsetY` 自算，原 `ToWorld` 也只是这两行，不再需要 `War3GameScene` 引用；播放器表 `Dictionary<uint, Node>` 保留（`Node` 是 Godot 对象，不属于 ET 禁止的 Entity/委托成员）。`War3SceneStateView.AudioPort` 改 `EntityRef<AudioPortBridge>`，`Lifecycle.cs:378` 的 `new AudioPortBridge(...)` 改 `State.AddComponent<AudioPortBridge>()` 后直接赋 `Host`/`Terrain`。两个坑：① `IAwake<Node, TerrainData?>` 这种带参唤醒会让 `ETSystemGenerator` 在 `AudioPortBridgeSystem.EntitySystems.g.cs` 里生成同签名实例成员，撞 `CS0111`/`CS0708`——改成无参 `IAwake` + 创建后赋字段；② 实体类里放 `[EntitySystem]` 方法报 `ET1001 不是静态分部类`，系统类必须 `static partial`。build 0 错误 0 警告、headless 600 帧 0 业务异常；`--play test.gmap` 仍停在 `scene create: War3Server`（游戏场景在 headless 下不创建，本类运行期未被实际执行，与第 424 轮同一限制）。度量：`[EnableClass]` 129→**128**、`record` 81→**80**。
 
 - 第 427 轮（record 数据形状路线到顶，逐个证伪）：试转 6 条 `record`，全部回退，证据如下——`LocalRouteCost`（`NativeMirror/Search/LocalRouteCost.cs`）内嵌 `SearchEngine` 并在 `Configure/Measure` 里连续改写 `_engine.QueryMask/Scale90/ChannelShift`，是池化查询器而非值；`NativeMemberRelationClock`（`NativeMirror/Move/NativeMemberRelationClock.cs`）持有 `NativeClock` 并 `Advance` 推进；`NativeCommandDescriptor<T>`/`NativeCommandCardState<T>`（`GameCore/L4_Composition/Game/UI/NativeCommandCard.cs`）是注册表，`Register/Refresh/MergeEnabled` 就地改描述符字段、`_cache` 里 `TryGetValue` 拿到的必须是同一实例；`AutoMoveTaskContext`/`CantPathAcquisitionContext`/`CantPathCandidateSearchInputs` 带 `Func<>` 且被多处读状态；`WeatherDefinition`（`ModelView/Client/GameView/Environment/WeatherDefinition.cs`）`Load` 查不到时 `return null`（CS0037 两处），`MeleeStartResult` 带三个可变 `List<>` 字段。
 - 结论（写进文档以免下轮重复试探）：**剩余 record 全是“可变注册表/带身份的状态机/查不到返回 null 的配置查询”**，`record struct` 只是把引用语义换成拷贝语义，要么静默丢写回、要么把 null 语义换成哨兵值。这条路线到此为止，继续压度量只能靠实体化（`SimWorld` 容器与每场景适配器组件）。
