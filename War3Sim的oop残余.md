@@ -25,8 +25,8 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**110**（2026-12-10 实测，四包根）。
-  - Model 59 = Server/War3Sim 40 + Share 19（War3Unit 9、War3Sim 5、Behaviortree 2、Conditionexpr 2、Loader 1）。
+- `[EnableClass]`：**108**（2026-12-10 实测，四包根）。
+  - Model 57 = Server/War3Sim 40 + Share 17（War3Unit 9、War3Sim 5、Behaviortree 2、Loader 1）。
   - ModelView 52 = Client/GameView 45（UI 18、Presentation 7、Platform 4、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 442 轮（条件表达式词法/语法转值类型）：`Packages/Model/Share/Conditionexpr/ConditionExprLexer.cs` 与 `ConditionExprParser.cs` 的 `[EnableClass] public class` 改 `public struct`。词法器 `private readonly List<ConditionToken> tokens = new()` 的初始化器移进构造函数（struct 字段初始化器要求显式无参构造），`tokens`/`index` 去掉 `readonly`（`Tokenize` 会写入，否则 `CS0191`）。两处调用点只有 `Packages/Model/Share/Conditionexpr/ConditionExprCompiler.cs:9,11` 的局部变量，`new(expr)`/`new(tokens, code)` + 单次调用语义不变。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 110→**108**。
 
 - 第 441 轮（原生代理句柄表转值类型）：`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/NativeAgentReferences.cs` 的 `[EnableClass] sealed class NativeAgentHandleTable<T> where T:class` 改 `public struct`（`Slot[]` 与 `Func<T,int>` 字段在 struct 中合法，方法 `SetSlot`/`Resolve` 原样），同文件 `sealed record NativeAgentReferences` 改 `readonly struct`（`Handles` 由只读属性改公开只读字段），`NativeAgentContext` 保持 `record`（它是引用类型上下文，改 struct 会触发 `where T:class` 约束失败 `CS0452`，改成普通 class 又会被 `ET0032` 拦下）。`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/AbilityAgentHandleTable.cs` 的 `sealed record AbilityAgentHandleTable` 改 `readonly struct`。结构体内 `AbilityLookupServices` 的 lambda 调用自身方法触发 `CS1673`（结构体内匿名方法不能访问 `this`），先把 `this` 拷到局部 `NativeAgentReferences self` 再闭包。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 111→**110**，`record` 79→**77**。
 
