@@ -34,7 +34,7 @@
 - `record` 声明（`sealed record X(...)` 形态）：**66**（Model 63、ModelView 3），另有 **25** 个 `record struct`（值类型，不计入待迁）。绝大多数是 `Pathing/NativeMirror` 的原生数据行与 Jass 视图 DTO。
 - `ET.Object` 直接派生（Model+ModelView）：**15**（配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
 - 原生镜像类规模：`UnitLegacy` **1700 行/16 文件**、`World` **2781 行/14 文件**、`Ability` **1192 行/2 文件**。
-- 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**88 个组件**，其中 **10 个** 已通过 `UnitLegacy.Bind*` 与门面绑定。
+- 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**88 个组件**，其中 **11 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
 - 静态 `Action/Func` 字段：**7**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -86,13 +86,14 @@
 | 1 | 静态状态位 | `UnitIdentity`/`UnitStateView`/`UnitDeathState`/`UnitStatsHolder`/`UnitTransform`/`UnitPathingMasks` | 均已绑定，待逐个确认门面转发闭环 |
 | 2 | 生命与属性 | `UnitHealthData`/`UnitAttributes` | 部分绑定 |
 | 3 | 能力与武器 | `UnitAbilityData`/`UnitWeaponData` | 部分绑定 |
-| 4 | 路径与移动 | `UnitPathState`/`CLrPath` | `BindPath` 无调用者，待接线 |
+| 4 | 路径与移动 | `UnitPathState`/`CLrPath` | 已绑定（第 2 轮接线） |
 | 5 | 命令队列 | `COrder` 族 | 未开始 |
 | 6 | World 级服务（事件分发/寻路图/时间） | — | 未开始 |
 | 7 | Ability 家族（`CAbility*`） | — | 未开始 |
 
 ## 已完成（不再列入本计划）
 
+- 长期重构第 2 轮（单位组件接线）：`War3UnitBridge.AddUnit` 里把 `UnitTransform`/`UnitHealthData`/`UnitAbilityData`/`UnitWeaponData`/`UnitAiState`/`UnitOrderQueueState`/`UnitStateData`/`UnitPathState` 全部建出来并 `BindXxx`（`UnitTransform` 复用 `UnitEntity.Create` 已建的那个）。此前这 8 个 `Bind*` 全是死代码——组件建了、门面还在用 `_xxxFallback`，两边各存一份状态（`Ar3UnitBridge` 每 tick 靠 `transform.Position = unit.Pos` 手工同步就是在补这个分叉）。接线后门面与组件共用同一份存储，同步代码退化成自赋值（行为不变）。`UnitAiState` 两处延迟创建改为复用已绑定实例。build 0 错误、headless 600 帧 0 业务异常。
 - 长期重构第 1 轮（Unit 寻路掩码进组件）：新增 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitPathingMasks.cs`（`PathingMaskData` 值体 + `[ComponentOf(typeof(Unit))]` 组件）；`UnitLegacy` 的 `_pathingPresenceMask`/`_pathingQueryMask`/`NativePathingQueryMask`/`PathingQueryVersion` 四份状态换成 `_pathingMasksFallback` + `_pathingMasksBound` + `ref PathingMaskData PathingMasks`，`SetNativePathingQuery`/`SetPathingPresenceMask`/`SetPathingMasks`/`ResetPathingMasks` 改成读写 `PathingMasks.*`；`War3UnitBridge.AddUnit` 里 `AddComponent<UnitPathingMasks>()` 后 `BindPathingMasks`。行为不变（绑定后两边共用同一份数据）；build 0 错误、headless 600 帧 0 业务异常；门面 1672→1700 行（转发样板先撑大，整块子系统搬完才会缩）。
 - 第 457 轮（`[EnableClass]` 98→97，Launcher `2a8fbf99`）：`MapSource`（`Packages/ModelView/Client/GameView/Simulation/Maps/MapSource.cs`）从 `[EnableClass] public sealed class` 改成 `[ChildOf(typeof(ET.Client.War3WorldView))] public sealed class MapSource : Entity, IAwake`，两个实例方法搬成 `[EntitySystemOf(typeof(MapSource))] public static partial class MapSourceSystem` 里的扩展方法（`Load`/`LoadTerrainAndObjects`）；`War3WorldView.Map` 改 `EntityRef<MapSource>`，11 个文件 66 处 `State.World.Entity.Map` 统一改成 `.Map.Entity`。踩点两条：自定义方法名**不能**加 `[EntitySystem]`（生成器会去找不存在的 `LoadSystem<T>`/`LoadTerrainAndObjectsSystem<T>` 基类）；`Mount` 失败返回 null 的出口要换成 `Loaded` 标志，因为 `GmapPackage` 是 struct、字段默认值不能当空哨兵。附带把三处藏在 `?.` 里的引用语义暴露并修掉（`War3ClientTerrainHeight` 的 `view?.Map?.Terrain`、`War3MusicCatalog` 的 `world?.Map?.Package`、`War3LoadingScreenRenderer` 的 `_map` 字段）——`EntityRef` 是 struct，`?.` 编不过。
 - 第 455 轮（`[EnableClass]` 99→98，Launcher `ca2fe0b9`）：`War3UiSkin`（`Packages/ModelView/Client/GameView/Configuration/War3UiSkin.cs`）改 `struct` + 显式无参构造（三个字典与 `_teamColors` 在构造里建），`Build` 只改本地副本的字段，`Load` 读缓存返回拷贝，语义不变。真正的工作量在“未加载”这个状态：原先用 `null` 表示，转值类型后 10 个 UI 帧的 `_skin` 字段、`War3UiTextureResolver.Skin` 属性、`RallyPointViewSystem.FrameSeconds` 的默认参数全改成 `War3UiSkin?`；再给可空壳补三个扩展方法（`War3UiSkinNullable.Get/GetRoc/TeamColor`），让 `_skin?.Get(key, fallback)` 这类调用不用逐个改。21 个文件、57 增 38 删。
