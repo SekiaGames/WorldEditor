@@ -78,6 +78,26 @@
 | C 原生对象逐字段镜像 | ~85 | `UnitLegacy`(3984)、`World`(2573)、`Unit`(1450)、`Ability`(942)、`COrderTarget`(212)、`CPrCluster`(105)、`CLrPath`(135)、`War3ObjectData`(295)、`JassGameNatives`(373) | — | 见 5.4 |
 | D 天生是 class | ~7 | `BTOutput`/`BTInput : Attribute`、`CBaseMap<TCell>` 泛型抽象基类、`UiFrame`(142) UI 树、`MpqArchive`/`War3ArchiveLease` 等 `IDisposable` 句柄、`War3UnitMessages` 的 AOT 消息 DTO、`IUILoadingView` 实现 | — | 见 5.5 |
 
+### 2.3 “原生镜像类”到底指什么
+
+C 档那 85 条不是普通业务类，而是照着 `Game.dll` 内存布局逐字段复刻的对象：字段名和注释直接标原生偏移与反汇编地址（`// Game.dll 英雄实例 +0x138`、`// Native +5c bit100 is set by death 019f`、`// 66abd0 -> 6338e0 emits 01a4`）。它们的形状由原生结构决定，不是我们的设计选择。
+
+三个硬伤决定了本轮三种手段都用不上：
+
+- **就地修改**：`unit.Life -= dmg`、`World` 指针、订单队列到处都是写操作，值类型要保证写回得把所有持有处改成字段或 `ref`。
+- **按引用共享**：同一对象被 `World`、`CorpseCarrier`、计时器、事件参数多方持有；值类型一拷贝就是两份状态，而且不报编译错误（`NativeAngularState` 已实测过静默丢状态）。
+- **null 表示“没有”**：`World?.Publish`、`template == null` 遍布代码；值类型化要全改成 `?? default`，而 `?? default` 又是静默错误源。
+
+转 Entity 同样不行：ET 要求 Entity 只放字段、逻辑进 `[EntitySystemOf]` 静态扩展方法，还有分析器硬拦（`ET0006` 禁方法、`ET0010` 禁委托字段、`ET0111` 禁裸 Entity 字段，源码 `Launcher/Packages/Analyzer/EntityMethodDeclarationAnalyzer.cs`、`EntityMemberAnalyzer.cs`）。对着 1672 行的 `UnitLegacy`、2781 行的 `World`、1192 行的 `Ability`，就是上千个方法改扩展方法；且地图里几百个单位每帧读位置/生命/朝向，字段访问会变成组件查找，是热路径性能倒退。
+
+**但这条路已经在走**，不是设计上不能动：
+
+- `Packages/Model/Server/War3Sim/Src/Units/Unit.cs`（全文 12 行）已是 `[ChildOf(typeof(War3SimUnitComponent))] public sealed partial class Unit : Entity`；
+- `UnitLegacy` 里已有 12 个 `EntityRef<>` 字段指向组件（`Cargo`→`UnitCargoHoldData`、`FogCoverage`→`UnitFogCoverage`），并用 `War3UnitBridge.Find(SimulationId)?.GetComponent<UnitStateFlags>()` 取状态位；
+- `Packages/Model/Server/War3Sim/Src/Units/Components/` 下已有 87 个组件文件。
+
+所以准确说法是：这 85 条用本轮计划的三种手段在剩余预算内清不掉；要清掉等价于给 `UnitLegacy`/`World`/`Ability` 立项做“逐字段拆组件 + 类退化成 facade”，是另一个项目量级的工作。
+
 ## 五、五个可复现的卡点
 
 ### 5.1 `War3UnitType`：转 struct 后每次访问都拷贝 40 字段
