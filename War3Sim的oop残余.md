@@ -55,6 +55,16 @@
 
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
+### 待决事项（阻塞“清零”终态）
+
+截至第 456 轮，四包根 `[EnableClass]` 98、`record` 66、`Ports` 0，能靠“类→值类型”清掉的部分已经做完，剩下的必须先在下面三选一上拍板：
+
+1. **务实收口**：A/B 档清完（约 11 条），C/D 档在本文标注“结构性保留、不计入待迁项”，度量以 A/B 清零为准。
+2. **分析器豁免**：给 `DisableNormalClassDeclaratonInModelAssemblyAnalyzer` 放行 `Attribute` 派生、泛型抽象基类、`IDisposable` 句柄资源、AOT 消息 DTO、Godot/UI 视图类。
+3. **C 档真实体化**：`UnitLegacy`(3984 处引用)、`World`(2573)、`Unit`(1450)、`Ability`(942)、`CLrPath`(135)、`CPrCluster`(105) 逐步搬上 Entity，需单独立项做设计，不在逐轮范围内。
+
+不拍板的直接后果是：第 453–456 轮连续四轮都撞在同一面墙上——`War3UnitType` 受 195 处 `.Type` 访问所限不能转值类型、`CommandEntry` 转 struct 直接滚出 54 条 `CS0019/CS1654/CS0037`、`UnitSceneComponent`/`GlueModelLayer`/`War3LoadingScreenRenderer` 是 ET `IUILoadingView`/Godot 视图的既定形态（ET 用普通类持有 UI 视图），这些都不是“再写几轮”能消掉的量。
+
 ## 已完成（不再列入本计划）
 
 - 第 455 轮（`[EnableClass]` 99→98，Launcher `ca2fe0b9`）：`War3UiSkin`（`Packages/ModelView/Client/GameView/Configuration/War3UiSkin.cs`）改 `struct` + 显式无参构造（三个字典与 `_teamColors` 在构造里建），`Build` 只改本地副本的字段，`Load` 读缓存返回拷贝，语义不变。真正的工作量在“未加载”这个状态：原先用 `null` 表示，转值类型后 10 个 UI 帧的 `_skin` 字段、`War3UiTextureResolver.Skin` 属性、`RallyPointViewSystem.FrameSeconds` 的默认参数全改成 `War3UiSkin?`；再给可空壳补三个扩展方法（`War3UiSkinNullable.Get/GetRoc/TeamColor`），让 `_skin?.Get(key, fallback)` 这类调用不用逐个改。21 个文件、57 增 38 删。
