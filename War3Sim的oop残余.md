@@ -25,7 +25,7 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**120**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**118**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
   - ModelView 64 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 436 轮（`AnimationTagCache` 改静态记忆表）：`Packages/ModelView/Client/GameView/Rendering/AnimationTagCache.cs` 摘掉两处 `[EnableClass]`（外层类与嵌套 `PerUnit`），改成 `public static class`——记忆表从“每个 `UnitAnimationController` 一份”改成进程一份 `[StaticField] ConditionalWeakTable<Unit, StrongBox<PerUnit>>`，`PerUnit` 改 `struct`（`RequestVersion`/`Properties`/`Entries`，显式无参构造建 `Entries`），`Entry` 改 `public readonly struct`（跨类型可见性要求公开）。`null` 单位的兜底从实例字段 `_noUnit` 改成共享 `[StaticField] StrongBox<PerUnit> NoUnit`。调用方 `Packages/ModelView/Client/GameView/Presentation/UnitAnimationController.cs` 删掉 `private readonly AnimationTagCache _tags = new();` 字段，两处 `_tags.Get(...)` 改 `AnimationTagCache.Get(...)`。语义仍是“按单位+输入组合记忆动画标签”，只是记忆表不再随控制器实例重建；共享 `NoUnit` 只影响无单位路径的命中率，不影响结果（命中判定同样比输入）。build 0 错误、headless 600 帧 0 业务异常（本轮改动在游戏内动画路径，headless 不创建客户端游戏场景，运行期覆盖仍缺）。度量：`[EnableClass]` 120→**118**。
 
 - 第 435 轮（删死缝 + `GodotLogger` 转 struct）：`IWar3ServerClientSender`/`War3ServerClientSender`/`War3ServerRuntime.ClientSender` 三件套只有“写入、从不读取”——`War3ServerRuntime.ClientSender` 在全仓唯一的出现是 `War3CommandInput.cs` 里 `War3ServerRuntime.ClientSender = new War3ServerClientSender();` 这条赋值，没有任何 `Send` 调用，删掉接口文件、实现文件与那条赋值（实现体本身也只是 `ProcessInnerSender.Send` 的转发）。同轮把 `Packages/ModelView/Client/Launcher/GodotLogger.cs` 从 `[EnableClass] sealed class` 改成 `struct GodotLogger : ILog`（接口在 struct 上合法，`LogInvoker_Godot.Handle` 返回 `ILog` 时装箱一次，`SceneName` setter 走接口改的是同一个装箱体）；启动日志里 `[Client][INFO]`/`[Client][DEBUG]` 前缀完好，说明装箱后的日志链路正常。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 122→**120**。
 - 同轮证伪（记入作废路线）：把“没有任何 null 用法”的类批量转 struct 走不通——先按“全仓对 `类型名` 的 null 比较/`?.`/`is null` 计数为 0”筛出 31 个候选，但该计数按**类型名**匹配，字段名不同（如 `_groundItemType`、`rail.Track`）时漏计；实测把 `DayNightTrack`/`DayNightLight`/`DoodadDefinition`/`DoodadModel`/`UnitModel`/`WeatherDefinition` 一起转 struct 立刻 62 个编译错误（`T == null`、`?? `、`= null` 全在各自文件内部），再补可空字段只会把面越铺越大，已全部回退。结论：这些类型用 null 表达“没有”，转 struct 的真正前提是先把消费点改成可空语义，属于与 `Nullable`/`EntityRef` 一起处理的批次。
