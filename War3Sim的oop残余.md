@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**115**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**114**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 61 = Client/GameView UI 18 + Presentation 7 + Environment 5 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
+  - ModelView 60 = Client/GameView UI 18 + Presentation 7 + Environment 4 + Rendering 3 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 439 轮（`WeatherRenderer` 转实体组件）：`Packages/ModelView/Client/GameView/Environment/WeatherRenderer.cs`（319 行）由 `[EnableClass] sealed class` 改 `[ComponentOf(typeof(WeatherSystem))] public sealed class WeatherRenderer : Entity, IAwake, IDestroy`——构造与全部方法搬进 `WeatherRendererSystem`，构造参数 `Node parent`/`Func<float,float,float> terrainHeight` 改系统方法 `Init(..., EntityRef<War3ClientTerrainHeight> terrainHeight, ..., Node parent)`；委托字段 `_terrainHeight` 换成 `EntityRef<War3ClientTerrainHeight>`（实体查不到时 `?.HeightAt(x,z) ?? 0f`，等价原来的 `((_,_)=>0f)` 兜底）。`Packages/ModelView/Client/GameView/Environment/WeatherSystem.cs` 的 `TryCreate` 逻辑改为 `CreateRenderer`（`AddComponent<WeatherRenderer>()` + `Init`），`_renderers` 改 `List<EntityRef<WeatherRenderer>>`，`Remove` 改成 `_renderers.Remove(renderer)` + `renderer.Dispose()`（实体销毁由 IDestroy 释放根节点），三个遍历方法改 `renderer.Entity?.Xxx()`。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 115→**114**。
 
 - 第 438 轮（字体面与天气定义转只读值类型）：① `Packages/ModelView/Client/GameView/Rendering/GodotWar3FontFace.cs` 由 `[EnableClass] public class` 改 `public readonly struct`（`_primary`/`_cjk` 字体 + `ResourcePath`），`Load` 里 `GodotWar3FontFace result = null;` 的哨兵改 `bool loaded`，静态缓存 `[StaticField] Dictionary<string, GodotWar3FontFace> Loaded` 留在 struct 内（`[StaticField]` 加在 struct 的静态字段上编译通过）。唯一调用方 `GameHudScreen`/`MapSelectionScreen`/`War3LoadingScreenRenderer` 三处取字体无空值语义，不改。② `Packages/ModelView/Client/GameView/Environment/WeatherDefinition.cs` 的 `sealed record WeatherDefinition(...)`（33 个位置参数）改 `readonly struct`：33 个 `public readonly` 字段 + 同签名构造，`Load` 返回 `WeatherDefinition?`（`None`/行缺失返回 null），调用方 `WeatherRenderer.TryCreate` 的 `definition == null` 改 `if (WeatherDefinition.Load(type) is not { } definition)`；`record` 自带的结构相等没有被用到，struct 不补 `IEquatable`。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 117→**115**，`record` 80→**79**。
 
