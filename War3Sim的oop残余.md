@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**103**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**102**（2026-12-10 实测，四包根）。
   - Model 55 = Server/War3Sim 40 + Share 15（War3Unit 7、War3Sim 5、Behaviortree 2、Loader 1）。
-  - ModelView 48 = Client/GameView 41（UI 18、Presentation 6、Platform 1、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
+  - ModelView 47 = Client/GameView 40（UI 18、Presentation 6、Platform 1、Configuration 2、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 446 轮（物品定义转值类型）：`Packages/ModelView/Client/GameView/Configuration/ItemType.cs` 的 `[EnableClass] sealed class ItemType` 改 `public struct`，补显式无参构造把 16 个字段默认值写进去（`Scale = 1f`、`Level = 1`、`IconArt` 默认图标等）。`Packages/ModelView/Client/GameView/Configuration/ItemCatalog.cs` 的 `Cache` 改 `Dictionary<string, ItemType?>`、`Get` 返回 `ItemType?`；`ItemConsumable.Of` 改收 `ItemType?` 并 `item is not { } type` 解构。消费点可空化：`Packages/ModelView/Client/GameView/Presentation/ItemView.cs` 的 `Type` 改 `ItemType?`，`ItemCharges.Left` 改 `item?.Type is not { Uses: > 0 }`；`Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` 的 `_groundItemType` 与 `SetGroundItem` 改 `ItemType?`；`PortraitRenderTarget._itemType`/`ShowItem`、`PortraitFrame.UpdateItem`、`ItemDetailFrame.Update`（内部改 `item is not { } item` 解构）、`MeleeHudController.ItemDetailText` 同样改 `ItemType?`。有守卫的读点直接 `item.Type.Value.X`（`QuickCast.cs`、`SceneUnits.cs`、`Ui.cs` 三文件用统一替换）；`Ui.cs` 的 `displaced?.Type != null && !...Droppable` 改 `is { Droppable: false }` 模式（保持 null 表示“该格空闲”）。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 103→**102**。
 
 - 第 445 轮（装饰物定义/模型转值类型）：`Packages/ModelView/Client/GameView/Platform/DoodadMeshLibrary.cs` 的 `[EnableClass] sealed class DoodadDefinition`/`DoodadModel` 改 `public struct`。因为两者都有字段初始化器（`= ""`/`= 1`/`= 50f` 等），补显式无参构造把默认值写进去（否则 `CS8983`）。缓存改可空值类型：`Dictionary<string, DoodadDefinition?>`/`Dictionary<string, DoodadModel?>`，`Describe`/`Resolve` 返回 `DoodadDefinition?`，`Get`/`Load` 返回 `DoodadModel?`，`Load` 里 `Describe(id) is not { } definition` 解构。`Packages/ModelView/Client/GameView/Environment/DoodadRenderer.cs`：模型改 `is not { Scene: not null } doodadModel` 提前 continue，定义改 `DoodadDefinition?`，两处成员访问改 `is { } occluder` / `is { IsTree: true } doodadInfo` 绑定命名局部。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 105→**103**。
 
