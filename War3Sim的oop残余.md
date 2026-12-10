@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**108**（2026-12-10 实测，四包根）。
-  - Model 57 = Server/War3Sim 40 + Share 17（War3Unit 9、War3Sim 5、Behaviortree 2、Loader 1）。
-  - ModelView 52 = Client/GameView 45（UI 18、Presentation 7、Platform 4、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
+- `[EnableClass]`：**106**（2026-12-10 实测，四包根）。
+  - Model 55 = Server/War3Sim 40 + Share 15（War3Unit 7、War3Sim 5、Behaviortree 2、Loader 1）。
+  - ModelView 51 = Client/GameView 44（UI 18、Presentation 6、Platform 4、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 443 轮（对话框/物品状态载荷转值类型）：`Packages/Model/Share/War3Unit/Command/War3ScriptPanelMessages.cs` 的 `[EnableClass] partial class War3DialogInfo` 与 `Packages/Model/Share/War3Unit/Item/War3ItemMessages.cs` 的 `War3ItemStateInfo` 改 `[MemoryPackable] partial struct`，显式补无参构造（属性初始化器在 struct 上要求，`CS8983`）。`M2C_War3Notice.Dialog` 改 `War3DialogInfo?`。`Packages/ModelView/Client/GameView/Presentation/ItemView.cs` 的 `State` 改 `War3ItemStateInfo?`：`Apply` 去掉 `info == null` 分支，`AtSlot`/`Position`/`Owner` 三处 `State != null ? State.X` 改 `State is { } state` 模式（可空值类型上 `!= null` 不做流分析，直接 `State.X` 报 `CS1061`），`Position` setter 改成“拷出局部 → 改 → 写回”的 `state.MapX/MapY` 语义，`CooldownRemaining` 用 `State.Value.CooldownRemaining`。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 108→**106**。
 
 - 第 442 轮（条件表达式词法/语法转值类型）：`Packages/Model/Share/Conditionexpr/ConditionExprLexer.cs` 与 `ConditionExprParser.cs` 的 `[EnableClass] public class` 改 `public struct`。词法器 `private readonly List<ConditionToken> tokens = new()` 的初始化器移进构造函数（struct 字段初始化器要求显式无参构造），`tokens`/`index` 去掉 `readonly`（`Tokenize` 会写入，否则 `CS0191`）。两处调用点只有 `Packages/Model/Share/Conditionexpr/ConditionExprCompiler.cs:9,11` 的局部变量，`new(expr)`/`new(tokens, code)` + 单次调用语义不变。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 110→**108**。
 
