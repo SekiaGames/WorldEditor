@@ -1,4 +1,4 @@
-﻿# War3Sim OOP 残余与 ECS 化计划
+# War3Sim OOP 残余与 ECS 化计划
 
 适用范围：`Launcher/Packages/Model`、`Launcher/Packages/ModelView`、`Launcher/Packages/Hotfix`、`Launcher/Packages/HotfixView`（四个包根全量）。
 
@@ -25,13 +25,13 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**145**（撤回分析器改动后的真实数量）。
-  - Model 72 = Server/War3Sim 42 + Share/War3Unit 18 + Share/War3Sim 5 + Share/Behaviortree 4 + Share/Conditionexpr 2 + Share/Loader 1。
+- `[EnableClass]`：**143**（2026-12-10 实测，四包根）。
+  - Model 70 = Server/War3Sim 40 + Share 30（War3Unit 18、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
   - ModelView 72 = Client/GameView 60 + Fdf 8 + Client/Launcher 2 + UI/Module 2。
-  - Hotfix 1（`War3ServerClientSender` 已删，剩一个 Hotfix 侧宿主）。
+  - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
-- `ET.Object` 直接派生类（非 Entity/Component）：**15**，全是配置行数据（`StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`ConditionExpr`/`MapTransferRuleConfig`）+ FDF 数据（`FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`）+ `GodotUiTexture`。它们属于“预场景期共享的解析/配置产物”，不是运行时实体，迁移方案是拆生命周期而不是换基类。
-- `record` 声明：**1**（`NativeAgentReferences.cs:44` 的 `NativeAgentContext`；`GroundItemViewSystem.cs:255` 是变量名误命中）。
+- `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
+- `record` 声明：**112**（Model 99、ModelView 13）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -41,9 +41,14 @@
 
 ## 已完成（不再列入本计划）
 
+- 第 416 轮（Jass 环境状态实体化）：`JassGameNatives.Environment.cs` 里的 `TimedTextEntry`（飘字队列条目）与 `CineFilterRef`（过场滤镜状态）从嵌套私有类改成场景子实体，新建 `Packages/Model/Server/War3Sim/JassEconomy/War3JassEnvironmentEntities.cs` 放 `[ChildOf(typeof(Scene))] War3TimedText : Entity, IAwake`、`[ChildOf(typeof(Scene))] War3CineFilter : Entity, IAwake` 两个实体与对应 `[EntitySystemOf]` 的 `Awake`；`_timedTexts` 改 `List<EntityRef<War3TimedText>>`，飘字创建走 `World.Scene.AddChild<War3TimedText>()` 后逐字段赋值、过期时 `RemoveAt` + `Dispose()`；`_cineFilter` 改 `EntityRef<War3CineFilter>` + `CineFilterEntity()` 惰性创建，滤镜 9 个 setter 与 `AdvanceCineFilter`/`GetCineFilter` 全部改走该实体（场景未挂载时返回 null 并回退 `HiddenCineFilter`）。两个坑：`Entity.AddChild<T>` 约束是 `where T: Entity, IAwake`，所以子实体即使无参也必须声明 `IAwake` 并挂 `[EntitySystem] Awake`；`IAwake<...>` 泛型最多到 3 个参数，6 个初始化参数传不进去，只能无参构造后逐字段赋值。另外 `EntityRef<T>` 的构造函数是 private，赋值要用 `EntityRef<T>` 与 `T` 的隐式转换（`_cineFilter = filter;`），不能 `new EntityRef<T>(t)`。build 0 错误 0 警告、headless 600 帧 exit 0/0 异常；`[EnableClass]` 145→143（`Model` 72→70）。
 - 第 415 轮（音频子系统转 ECS 实体）：`War3AudioSystem`（24 声部池、channel/same-file 配额抢占、循环音缓存）与 `War3MusicPlayer`（曲目解析、切歌淡变、软件混音音量）从普通类改成挂 `War3AudioView` 的 Component：字段留在实体上，22+17 个方法搬进 `War3AudioSystemSystem`/`War3MusicPlayerSystem` 静态扩展；`War3AudioView` 删 `Audio`/`Music` 字段改 `GetComponent`；`War3AckSoundService`/`War3StackedSoundManager`/`War3UiSoundService`/`War3LoopingSoundService` 的 `_audio` 改 `EntityRef<War3AudioSystem>`。build 0、headless 600 帧 exit 0/0 异常；`[EnableClass]` 152→150。commit `f1c5948a`。
 
 > 口径说明：以下“已完成”凡未注明的，均只覆盖 War3Sim 两目录旧口径；按四个包根新口径，ModelView 与 Hotfix 均已开始迁移（当前总量见顶部指标）。
+
+## 作废路线存档（Launcher1 分支，未进 Launcher 工作区）
+
+下面 399–414 轮是在 `Launcher1/` 备份目录上做的，路线是“批量删标签 / 补 `ET.Object` 基类 / record 改 class”，只换了 OOP 外壳、没有 ECS 化，用户已明确否决；这些改动没有进入 `Launcher`，仅作为踩坑记录与方法参考保留（ET.Object 现态 15 个是配置与 FDF 解析产物，不是这批的遗留）。
 
 - 第 414 轮（Model record 第二批 + 全量清零）：先 `cp -R Packages /tmp/Packages_backup_413` 留新备份。第二批 14 个 pathing 文件一次转换即 build 0：`NativeMemberRelationClock`、`NativeFineSlotCursor`、`PathingWorkScheduler`（嵌套 `Tier`/`SubTable`/`OwnerHistory`）、`CPrCluster`（`CClMember`/`IndependentRequestHost`）、`CPriorityQ`（`CPriorityQSlim`）、`CAgent`（`TimerQueueNode`/`AgentTimer`）、`Pyramid`（`PyramidLevel`/`PyramidCtx`）、`NativeWpmGrid`、`FloatMiniB`、`OrderPointData`、`PointAgentBinding`、`TaskOwnerRegistry`、`IpseTypes`（`PoPoint`/`PoPointPool`）、`IpseScheduler`（`ReloadTimer`）。随后对剩余 45 个文件一次性跑 conv2：`NativeAgentSpatialQuery.cs` 解析坏（`CS0106`/`CS1519`），用 `/tmp/Packages_backup_413` 恢复后手工改两处（`sealed record Context` → `sealed class Context : ET.Object`、`internal sealed record Reservation` → `internal sealed class Reservation : ET.Object`）；`RuntimeVenomSpearAbility.cs`/`RuntimeShadowStrikeAbility.cs` 的 `CS0236` 同 `SharedArchive`——字段初值引用构造参数，改成构造器赋值并把大写字段声明成普通字段。**record 85→0**。
 - 第 415 轮（静默语义回归排查）：record→class 会把值相等悄悄变成引用相等，重点查 `Dictionary`/`HashSet` 键与 `==`。扫到真问题：`War3ResourceManager.cs:65` 的 `Dictionary<War3ArchiveLease.ArchiveKey, SharedArchive>`——`ArchiveKey` 每次 `new` 出来当键，转 class 后缓存永不命中、每次重新开档。改成 `readonly struct ArchiveKey : IEquatable<ArchiveKey>`（`string.Equals(..., StringComparison.Ordinal)`，与原 record 默认比较器等价），`Create`/`SharedArchive.Key` 的参数类型放宽成 `ArchiveKey?`（`Own` 传 null）。其余转换类型（`TreeMember`/`FieldMetadata`/`Catalog`/`GoldChannel` 等）的字典键都是 `int`/`string`，不受影响。build 0、600 帧 exit 0/0 异常。
