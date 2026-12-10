@@ -34,7 +34,7 @@
 - `record` 声明（`sealed record X(...)` 形态）：**66**（Model 63、ModelView 3），另有 **25** 个 `record struct`（值类型，不计入待迁）。绝大多数是 `Pathing/NativeMirror` 的原生数据行与 Jass 视图 DTO。
 - `ET.Object` 直接派生（Model+ModelView）：**15**（配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
 - 原生镜像类规模：`UnitLegacy` **1700 行/16 文件**、`World` **2781 行/14 文件**、`Ability` **1192 行/2 文件**。
-- 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**88 个组件**，其中 **12 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
+- 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**88 个组件**，其中 **13 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
 - 已落地的 `[EntitySystemOf]` 逻辑系统：**1**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`，由 `War3ServerUnitEcsWorld.Step` 驱动）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统一律进 Hotfix。
 - 静态 `Action/Func` 字段：**7**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
@@ -94,6 +94,7 @@
 
 ## 已完成（不再列入本计划）
 
+- 长期重构第 7 轮（半迁移清点 + 传送门状态进组件）：先用脚本按“组件字段名 ∩ 门面成员名”扫出 19 个组件有重名，人工判定两类——`UnitAttributes`/`UnitCombat`/`UnitStateView`/`UnitIdentity`/`UnitPanelStats` 的重名是 `War3UnitBridge.SyncXXX` 单向推的**同步 DTO 镜像**（组件是被写入方，门面才是真源），不属于双份状态，不动；`UnitEconomy`（第 6 轮已处理）、`UnitBuffs.TimedLifeRemaining`、`UnitDevourState.PathingEnabled` 这类才是真重复。本轮取 `UnitLegacy.WaygateConfigured`/`WaygateActive`/`WaygateDestination` 三字段，新增 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitWaygate.cs`（`Configured`/`Active`/`Destination`），门面三字段改转发属性 + `BindWaygate` 回灌 fallback，`AddUnit` 里 `unit.BindWaygate(created.AddComponent<UnitWaygate>())`；调用方（`CAbilityWarp`、`CAbilityMove.Target`、`CPaWarp`、`CLrPath`、`CLrPathingAcc`、`PlayerCommandProcessor`、`JassGameNatives.OrderTargets`）零改动。build 0 错误、headless 600 帧 0 业务异常。
 - 长期重构第 6 轮（经济字段进组件）：`UnitLegacy` 的 `ResourceAmount`/`HarvestCargo`/`HarvestCargoGold` 三个字段改成转发属性——数据落在已有的 `UnitEconomy` 组件上（`BindEconomy` 在 `War3UnitBridge.AddUnit` 里 `AddComponent<UnitEconomy>()` 后绑定，未绑定走三个 `_xxxFallback`）；`War3UnitBridge.SyncEconomy` 里把 legacy 三个字段往组件推的三行删掉（改完成了自赋值），只保留玩家金木同步。这轮动的是第 2 轮同款“组件已存在但状态还在门面”的半迁移：92 处引用全部零改动，因为属性名不变。build 0 错误、headless 600 帧 0 业务异常。
 - 长期重构第 5 轮（分层纠偏，生命 tick 进 Hotfix）：用户明确“Model 是数据层，Hotfix 是逻辑层”。第 3/4 轮把 `UnitHealthSystem` 放在 `Model/.../Src/Systems/` 是错的，本轮整体回退（`git checkout 42612aee --` 恢复 `Health.cs`/`UnitLegacy.Facade.cs`/`UnitLegacy.Combat.cs`/`UnitLegacy.Step.cs`/`UnitLegacy.cs` 与 5 个调用点，删掉 Model 侧系统文件），改为在 `Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs` 重建：`[EntitySystemOf(typeof(UnitHealthData))]` + `[EntitySystem] Awake` + `Step(Scene server)` 遍历 `War3SimUnitComponent.Children` 逐个 `Tick(World.TickSeconds)`；回复判定（`LifeRegenType` 的昼夜/荒芜地板门控、正恢复只在未满血时结算、负恢复归零即死）全部落在系统里。`UnitLegacy.Step.cs` 删掉 `Health.TickHealth(dt)`，`War3ServerUnitEcsWorld.Step` 在移动与各 buff 系统之前调用 `UnitHealthSystem.Step`。两处配套：`Death.ResolveLifeDepleted` 从 `internal` 改 `public`（Hotfix 要调），`Tick` 里补 `owner.State.Paused` 门控以还原原先“暂停单位不回血”的次序。build 0 错误、headless 600 帧 0 业务异常。
   - 教训：原生镜像的**方法**留在 Model 就意味着逻辑留在 Model；这类逻辑必须随驱动点一起往 Hotfix 迁，不能只把类改成系统就以为分层对了。
