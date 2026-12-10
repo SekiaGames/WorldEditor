@@ -31,7 +31,7 @@
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**88**（Model 82、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**84**（Model 78、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,10 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 421 轮（资源别名/命令卡/兼容性记录转值类型）：4 条改 `readonly struct`——`Catalog`（`War3MapResourceAliases.cs`，仅一份 `IReadOnlyDictionary`）、`War3MapCompatibility`（`War3MapCompatibility.cs`，值 + 计算属性 + `[StaticField] Default`，方法体原样保留）、`ArchiveKey`（`War3ArchiveLease.cs`，作为 `Dictionary<ArchiveKey, SharedArchive>` 的键，补了 `IEquatable<ArchiveKey>` 与 `==`/`!=`，按 `StringComparison.Ordinal` 比较 `Path`）、`NativeCommandSlotView`（`NativeCommandCardView.cs`，20 字段）。连带：`War3ArchiveLease.Create`/`SharedArchive` 的 `key` 改 `ArchiveKey?`（`Own()` 传 null）；`RuntimeAbilityFactory.CanCreateIntrinsicSleep` 的 `compatibility` 形参改可空以保留 `?? Default` 兜底；`War3ServerCommandCardWorld`/`War3GameScene/Ui.cs` 两处 `view != null` 判断删除（struct 数组元素不可能为 null）。
+- 同轮试转并**回退**了两条，结论写进文档而不是留坑：`PathingTextureMask`、`PathingOverlay` 表面是值行，实际全仓用 `null` 表示“该地块/覆盖物不存在”（`unit.PathingTexture == null`、`AlivePathingOverlay ?? PathingOverlay`、`Dictionary<string, PathingTextureMask> ??=` 惰性缓存），转 struct 后 `== null`/`??`/`??=` 全部失效、编译期就炸 40+ 处，且这些点分散在寻路与地形热路径。结论：凡是“null = 缺失”的类型，先改成 `T?` 想清楚还是保留引用，不要为了减 record 计数硬转。
+- 实测：build 0、headless 600 帧 exit 0/0 异常；`record` 88→84（Model 82→78），`[EnableClass]` 141 不变。
 
 - 第 420 轮（Share 层命令/镜像是值行转值类型）：5 条 record 改 `readonly struct`——`FieldMetadata`（`War3ObjectData.cs`）、`War3ObjectModification`（`War3CustomObjectData.cs`）、`InventoryItemView`/`QuestView`（`JassGameNatives.Models.cs`，`QuestView` 原 `Identity { get; init; }` 改为第 10 个构造参数）、`GameUiCommand`（`GameUiCommand.cs`，6 个字段 + 同参构造，`NativeBinding`/`SourceAbility` 是类引用所以默认值 `null` 合法）。连带语义修正（都是“null 表示没有”的引用约定在 struct 上失效）：
   1. `FieldMetadata?` 返回（`RuntimeField` 无调用方，属死代码）；`MergeMapTable<T>` 的 `TryGetValue` 出参不能再用 `?.`，改 `bool hasMetadata` + 三元取值。
