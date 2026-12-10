@@ -35,8 +35,9 @@
 - `ET.Object` 直接派生（Model+ModelView）：**17**（4 个 StartConfig 框架配置 + `*Config` 配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
 - 原生镜像类规模：`UnitLegacy` **2138 行/16 文件**、`World` **2583 行/14 文件**、`Ability` **1239 行/2 文件**。
 - 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**98 个组件**，其中 **21 个** 已通过 `UnitLegacy.Bind*` 与门面绑定，绑定点唯一在 `War3UnitBridge.AddUnit`。
-- 已落地的 `[EntitySystemOf]` 逻辑系统：**2**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`，由 `War3ServerUnitEcsWorld.Step` 驱动；`Packages/Hotfix/Server/War3Server/World/War3ServerSimStateSystem.cs`，由 `War3ServerMovementTimer` 驱动）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统一律进 Hotfix。
+- 已落地的 `[EntitySystemOf]` 逻辑系统：**3**（`Packages/Hotfix/Server/War3Server/Units/UnitHealthSystem.cs`；`Packages/Hotfix/Server/War3Server/World/War3ServerSimStateSystem.cs`；`Packages/Model/Share/War3Server/Server/World/War3GameEventQueueSystem.cs`）。分层铁律：Model 是数据层、Hotfix 是逻辑层，系统优先进 Hotfix；Model 内的 War3Sim 世界层系统保留在同程序集内。
 - `War3ServerSimStateWriter` 静态门面已拆为 server Scene 组件 `ET.War3ServerSimState`（`OffsetX/OffsetY/HeightSource/ViewPlayer`，13 处调用点改 `War3ServerSimStateOf.Of(scene)`），逻辑进 `War3ServerSimStateSystem`。
+- `War3ServerEventWorld` 静态门面已拆为 `War3GameEventQueue` 组件 + `War3GameEventQueueSystem`（`[EntitySystemOf]`，`Awake/Attach/Detach/Step/TreeChopped/ForwardDestructableDied` 全是 `this` 扩展；5 处调用点改组件取用）。
 - 静态 `Action/Func` 字段：**6**（四包根实测；`_heightAt` 随门面实体化清除）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
