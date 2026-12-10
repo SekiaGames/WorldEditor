@@ -38,12 +38,26 @@
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
+### 剩余 100 条 `[EnableClass]` 的分级（第 453 轮全量清点）
+
+按“名字在四包内出现次数”排序清点后，按能否迁出分成四档，后续轮次照此顺序取：
+
+| 档 | 判据 | 代表（出现次数） | 处理方式 |
+| --- | --- | --- | --- |
+| A 纯数据 | 无接口、无 Entity 基类、消费点只读 | `DayNightTrack`(42)、`DayNightLight`(23)、`War3UnitType`(40)、`War3UiSkin`(44)、`War3FloatingTextStyle`(44)、`War3TerrainConfig`(22)、`GoldChannel`(13) | 先消 null 哨兵再改 struct/record struct |
+| B 应实体化 | 有生命周期、被多处持引用改状态 | `MapSource`(28)、`UnitSceneComponent`(39)、`UnitAnimationController`(4)、`GlueModelLayer`(5)、`War3LoadingScreenRenderer`(5)、`UnitModel`(7) | `[ChildOf]` + `[EntitySystemOf]`，一次改完所有 call-site |
+| C 原生镜像 | 与 Game.dll 对象一一对应、必须保持引用同一性 | `CPoPos`(4)、`CLrPath`(135)、`CPrCluster`(105)、`CAgent`(17)、`CLrPathingSys`(36)、`COrderPoint`(50)、`Weapon`(145)、`UnitLegacy`(3984)、`Pyramid`(77)/`Record`(53)/`CellRecordTable`(33)、`SearchEngine`(7)、`NativeRelationClock`(23)、`MotionHost`(10)、`TaskOwner`(27)、`MovementGroup`(92)、`CPathingFootprint`(55)、`PathingWorkScheduler`(9)、`NativeAgentSpatialQuery`(16)、`CAbility*`、`COrderTarget`(212)、`Ability`(942)/`Unit`(1450)/`World`(2573)、`EventContext`(111)、`War3ObjectData`(295)、`War3TypeData`(63)、`JassGameNatives`(373)、`TerrainGrid`(63)、`Item`(105)/`UnitInventory`(12)、`CellRecordTable` | 删 `[EnableClass]` 前必须先有承载它们的实体/组件方案，否则只是把标签挪走；当前一律保留 |
+| D 天生是类 | 特性、泛型基类、UI 树、消息 DTO、句柄资源 | `BTOutput`/`BTInput`（`class : Attribute`）、`CBaseMap<TCell>`（泛型抽象基类）、`UiFrame`(142)/`UiContainer` 树、`War3UnitMessages` 的 5 个 `partial class`（AOT 反射创建）、`MpqArchive`(19)/`ResourceArchive`(24)/`War3ArchiveLease`(17)/`War3ResourceManager`(6)（`IDisposable`）、`ConfigFactoryGroupCollection`(9)、`CommandCardBuilder`(28)/`FdfUiFactory`(20)/`GodotUiRenderDevice`(8)/`UiEventRouter`(8)/`FdfCanvasSurface`(4)、`GameUserSettings`(23)、`War3Camera`(25)、`War3GameplayConfig`(122) | 需要分析器豁免（见下方待决事项），否则这档永远清不零 |
+
+统计口径下 100 条里：A 档约 7 条可实际迁出，B 档约 6 条需实体化，其余 85 条落在 C/D 档——**这就是“清零”真正的难点所在，不是开工量问题，而是 C/D 档与“不改 test/ET/Packages 已有类型、不绕开分析器”两条约束直接冲突**。
+
 ## 终态
 
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
 
+- 第 453 轮（`[EnableClass]` 101→100，Launcher `6283a999`）：清掉一条陈旧的标签——`ChatLine`（`Packages/ModelView/Client/GameView/UI/ChatFrame.cs:17`）早已是 `private struct`，头上的 `[EnableClass]` 只满足分析器不拦 `class` 的规则、对 struct 毫无作用，直接删掉。同轮试转 `DayNightTrack`/`DayNightLight`（`Packages/ModelView/Client/GameView/Generated/Lighting.g.cs`），立即被 `error CS0037: Cannot convert null to 'DayNightTrack' because it is a non-nullable value type` 挡回：6 个 `DNC*.g.cs` 的 `ColorTrack = null` 和 `SceneLighting.cs:70-158` 的 `?? ` / `== null` 都拿 null 当“无该轨道”，与 `PyramidCtx`/`OrderPointData` 是同一类空哨兵，回退。
 - 第 452 轮（`record` 68→66，Launcher `22010ab1`）：`CommandCandidates`（`Packages/Model/Server/War3Sim/GameCore/L4_Composition/Game/UI/CommandCardBuilder.cs:296`）改 `struct` + `public CommandCandidates() { }`，内部只有 `readonly List<> _items`，`Append`/`Compose` 都是往共享列表追加，拷贝不改变行为；`Shot`（`Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeShadowStrikeAbility.cs:106`）改 `readonly record struct`，构造点 `:69` 之后只调 `Apply` 读字段。`sealed` 不能与 `record struct` 同用（`CS0106`）。
 - 第 451 轮（`record` 70→68，Launcher `5cd4b2d9`）：`NativeAngularState`（`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Integrators.cs`）改 `struct`，同时把 `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/UnitMotion.cs:21` 的 `public readonly NativeAngularState Angular = new();` 去掉 `readonly`——只读字段上的 struct 方法会改成操作副本，`Tick` 的转向结果会静默丢失；`AttackRouter.Inputs`（`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Combat/AttackRouter.cs`）改 `readonly record struct`，21 个 bool/float 入参按值传给 `Route`。`NativeCommonTargetScore.Inputs`、`TargetInstallRouter.Inputs` 不是 record（是带 `readonly` 字段的普通类），不在本口径内。
 - 第 450 轮（`record` 72→70，Launcher `740dc533`）：`NodeHeap`（`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs`）改 `struct` + `public NodeHeap() { }`，内部只有 `readonly List<> _items`，按值拷贝共享同一份列表，push/pop 语义不变；`FloatMiniB`（`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/FloatMiniB.cs`）改 `struct` + `public FloatMiniB() { }`，`ValueBits` 的私有 setter 在 struct 内仍可写。同轮试转 `SearchRecord`（`foreach` 里改 `r0.X` 直接 `CS1654`）和 `OrderPointData`（被 `OrderPointData?` 当空哨兵，`CTaskPoint.cs:34,44,82`、`NativePointOrderConstruction.cs:23,27,28` 全在解 `HasValue`），两处当场回退——`CS1654`/`CS1061` 就是“这行有引用语义”的告警。
