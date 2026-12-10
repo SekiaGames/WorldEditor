@@ -31,7 +31,7 @@
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**83**（Model 77、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**81**（Model 75、ModelView 6）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,12 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 423 轮（战斗校验与战役上下文转值类型）：`NativeAttackValidation.UnitState`（两个 uint 旗标）与 `War3CampaignResourceRegistry.MapContext`（战役章节 JSON 边车）改 `readonly struct`。连带两处必须改的语义：
+  1. `Check(...)` 的 `resolveUnit` 返回 `UnitState?`，原来 `unit != null && (unit.Flags248 & 0x400) != 0` 在 `Nullable<UnitState>` 上取不到字段，改 `resolved is { } flags96 && (flags96.Flags248 & 0x400) != 0`；另一处 `unit != null` 改成 `resolved is { } flags5c`。
+  2. `JsonSerializer.Deserialize<MapContext>` 反序列化失败时对 struct 返回 default 而不是 null，原来的 `?? throw new InvalidDataException` 变成死代码，改为 `string.IsNullOrWhiteSpace(context.CampaignPath)` 与路径合法性一起校验（缺失战役文件依然在加载期抛错，行为不变）。
+- 同轮试转后**回退**两条，理由记档：`AllianceDialogFrame.SlotView` 被 `Snapshot.Slots` 以“空位 = null”的槽位数组使用（`slot == null` 判空 7 处、`slot?.X` 3 处），转 struct 要么丢空位语义要么把整条链改成 `SlotView?`；`HeroStat` 是英雄单属性对象，`Calculate(level)` 就地改 `CurrentBase/Current` 且带 `private set` 属性，转 struct 后经属性/字典取到的副本上调用会静默丢写回。
+- 实测：build 0、headless 600 帧 exit 0/0 异常；`record` 83→81（Model 77→75），`[EnableClass]` 141 不变。
 
 - 第 422 轮（寻路层筛查后只留一条）：`CantPathFogVisibilityShape`（`Placement/CantPathFogVisibilityShape.cs`）改 `readonly struct`——`required`+`init` 属性在 struct 上照常可用，`GetVisibilityShape` 的 `Dictionary<int, CantPathFogVisibilityShape>` 缓存与 `ApplyVisibilityNormalLarge` 的实参传值都不受影响，只删掉了一处 `if (shape is null) throw new ArgumentNullException` 防御（struct 不可能为 null）。
 - 同轮筛掉的一批（结论写进文档，避免下一轮重复劳动）：`Reservation`/`Tier`/`SubTable`/`SearchRecord`/`WorldClock`/`CPoModifier`/`FloatMiniB`/`NativeScriptRandom`/`NeighborBucket`/`ContextLinkNode`/`TimerQueueNode`/`AgentTimer`/`NodeHeap`/`ReloadTimer` 都是可变状态机或链表节点——`NeighborBucket.Add/RemoveAt` 改数组槽、`ContextLinkNode.Previous/Next` 互相指、`SubTable` 经 `AdvanceWindow(SubTable sub)` 按值传入后写 `Used`/`Countdown`，转 struct 这些写回会静默丢失。这类留下的正确出路是 Entity/Component，不是 struct。
