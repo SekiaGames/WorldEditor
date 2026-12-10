@@ -25,13 +25,13 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**111**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**110**（2026-12-10 实测，四包根）。
   - Model 59 = Server/War3Sim 40 + Share 19（War3Unit 9、War3Sim 5、Behaviortree 2、Conditionexpr 2、Loader 1）。
   - ModelView 52 = Client/GameView 45（UI 18、Presentation 7、Platform 4、Configuration 3、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**79**（Model 75、ModelView 4）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
+- `record` 声明：**77**（Model 73、ModelView 4）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
 - 静态 `Action/Func` 字段：**6**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 441 轮（原生代理句柄表转值类型）：`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/NativeAgentReferences.cs` 的 `[EnableClass] sealed class NativeAgentHandleTable<T> where T:class` 改 `public struct`（`Slot[]` 与 `Func<T,int>` 字段在 struct 中合法，方法 `SetSlot`/`Resolve` 原样），同文件 `sealed record NativeAgentReferences` 改 `readonly struct`（`Handles` 由只读属性改公开只读字段），`NativeAgentContext` 保持 `record`（它是引用类型上下文，改 struct 会触发 `where T:class` 约束失败 `CS0452`，改成普通 class 又会被 `ET0032` 拦下）。`Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/AbilityAgentHandleTable.cs` 的 `sealed record AbilityAgentHandleTable` 改 `readonly struct`。结构体内 `AbilityLookupServices` 的 lambda 调用自身方法触发 `CS1673`（结构体内匿名方法不能访问 `this`），先把 `this` 拷到局部 `NativeAgentReferences self` 再闭包。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 111→**110**，`record` 79→**77**。
 
 - 第 440 轮（水面配置转值类型、删死特性）：① `Packages/ModelView/Client/GameView/Environment/War3WaterConfig.cs` 由 `[EnableClass] sealed class` 改 `public struct`：`{ get; private set; }` 自动属性全改公开字段，私有 `_shallowMinRaw/_shallowMaxRaw/_deepMinRaw/_deepMaxRaw` 改公开 `ShallowMinRaw/...`，字段初始化器全部移除（struct 带初始化器要显式无参构造，`CS8983`），`Load`/`LoadRaw` 返回 `War3WaterConfig?`；消费点改成可空语义：`War3TerrainConfig._water` 改 `War3WaterConfig?`、`WaterFor` 返回 `War3WaterConfig?` 并用 `is not { } value` 解构后调用 `WithBaseColor`，`MapWorldBuilder.WaterOffset` 改 `... is { } water ? water.HeightOffset : LoadHeightOffset(...)`，`WaterRenderer.BuildWater` 用 `(a ?? b) is not { } water` 提前返回，`Environment.cs` 的校验改 `water is { ... } waterValue && waterValue.TextureCells >= 1`。② 删死代码：`Packages/Model/Share/Behaviortree/BTIntDropdownAttribute.cs` 与 `BTNodeTitleColorAttribute.cs`（全仓零引用，均为 `Attribute` 子类，语法上既不能 static/struct/Entity）。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 114→**111**。
 
