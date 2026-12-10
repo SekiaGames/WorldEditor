@@ -28,17 +28,17 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**101**（2026-12-10 实测，四包根）。
-  - Model 55 = Server/War3Sim 40 + Share 15（War3Unit 7、War3Sim 5、Behaviortree 2、Loader 1）。
-  - ModelView 46 = Client/GameView 40（UI 18、Presentation 6、Platform 1、Configuration 2、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 1。
-  - Hotfix 0，HotfixView 0。
+- `[EnableClass]`：**97**（2026-12-10 实测，四包根）。
+  - Model 54，ModelView 43，Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
-- `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
-- `record` 声明：**66**（Model 62、ModelView 4）。绝大多数是 `NativeMirror` 的原生镜像数据行（`SearchRecord`/`NodeHeap`/`PoPoint`/`PyramidLevel`/`TaskOwnerRegistry` 等）与 Jass 视图 DTO（`DialogView`/`QuestView`/`CineFilterView` 等）。它们是 struct 语义的值行，转 `readonly struct` 需连带处理 `==`/`?.`/默认参数，按批推进。
-- 静态 `Action/Func` 字段：**6**（四包根实测）。
+- `record` 声明（`sealed record X(...)` 形态）：**66**（Model 63、ModelView 3），另有 **25** 个 `record struct`（值类型，不计入待迁）。绝大多数是 `Pathing/NativeMirror` 的原生数据行与 Jass 视图 DTO。
+- `ET.Object` 直接派生（Model+ModelView）：**15**（配置行、FDF 定义、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`）。
+- 原生镜像类规模：`UnitLegacy` **1700 行/16 文件**、`World` **2781 行/14 文件**、`Ability` **1192 行/2 文件**。
+- 单位组件目录 `Packages/Model/Server/War3Sim/Src/Units/Components/`：**88 个组件**，其中 **10 个** 已通过 `UnitLegacy.Bind*` 与门面绑定。
+- 静态 `Action/Func` 字段：**7**（四包根实测）。
 - `Ports`：**0 目录 0 文件**（端口退役已随 `1f4f34df` 提交，`War3ServerRuntime.ClientSender` 一并删除）。
 
-### 剩余 100 条 `[EnableClass]` 的分级（第 453 轮全量清点）
+### 剩余 97 条 `[EnableClass]` 的分级（第 453 轮清点，第 457 轮后余 97）
 
 按“名字在四包内出现次数”排序清点后，按能否迁出分成四档，后续轮次照此顺序取：
 
@@ -65,8 +65,35 @@
 
 不拍板的直接后果是：第 453–456 轮连续四轮都撞在同一面墙上——`War3UnitType` 受 195 处 `.Type` 访问所限不能转值类型、`CommandEntry` 转 struct 直接滚出 54 条 `CS0019/CS1654/CS0037`、`UnitSceneComponent`/`GlueModelLayer`/`War3LoadingScreenRenderer` 是 ET `IUILoadingView`/Godot 视图的既定形态（ET 用普通类持有 UI 视图），这些都不是“再写几轮”能消掉的量。
 
+## 长期重构：原生镜像按子系统转 ECS
+
+参考实现只有一份：`test/Open-Warcraft3`。进入 ECS 阶段后，代码不再承载“可追溯到原生偏移”的职责；行为对齐靠拿参考实现对表，用组件存状态、用系统跑逻辑复现表现。
+
+### 迁移手法（已落地，照此复制）
+
+`UnitLegacy` 是门面，状态实体在 ECS 侧：`Unit`（`[ChildOf(typeof(War3SimUnitComponent))]`）挂 `[ComponentOf(typeof(Unit))]` 组件，组件里放一个数据体（`Transform`/`Health`/`Death`/`PathingMaskData`…）。门面侧统一三件套：
+
+1. `XxxData _xxxFallback;` —— 实体创建前的临时副本；
+2. `EntityRef<XxxComponent> _xxxBound;` + `internal void BindXxx(XxxComponent c) { _xxxBound = c; c.Data = _xxxFallback; }` —— 绑定后两边共用同一份数据，不会分叉；
+3. `ref XxxData Xxx => _xxxBound.Entity is { } bound ? ref bound.Data : ref _xxxFallback;` —— 读写都落到同一份存储。
+
+绑定点在 `War3UnitBridge.AddUnit`（`UnitEntity.Create` 之后逐个 `AddComponent` + `BindXxx`）。字段搬完后，门面属性退化成转发（`get => Xxx.Field`），逻辑再逐步搬进 `[EntitySystemOf(typeof(Unit))]` 静态系统。
+
+### 子系统顺序（状态耦合从低到高）
+
+| 序号 | 子系统 | 状态载体 | 现状 |
+| --- | --- | --- | --- |
+| 1 | 静态状态位 | `UnitIdentity`/`UnitStateView`/`UnitDeathState`/`UnitStatsHolder`/`UnitTransform`/`UnitPathingMasks` | 均已绑定，待逐个确认门面转发闭环 |
+| 2 | 生命与属性 | `UnitHealthData`/`UnitAttributes` | 部分绑定 |
+| 3 | 能力与武器 | `UnitAbilityData`/`UnitWeaponData` | 部分绑定 |
+| 4 | 路径与移动 | `UnitPathState`/`CLrPath` | `BindPath` 无调用者，待接线 |
+| 5 | 命令队列 | `COrder` 族 | 未开始 |
+| 6 | World 级服务（事件分发/寻路图/时间） | — | 未开始 |
+| 7 | Ability 家族（`CAbility*`） | — | 未开始 |
+
 ## 已完成（不再列入本计划）
 
+- 长期重构第 1 轮（Unit 寻路掩码进组件）：新增 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitPathingMasks.cs`（`PathingMaskData` 值体 + `[ComponentOf(typeof(Unit))]` 组件）；`UnitLegacy` 的 `_pathingPresenceMask`/`_pathingQueryMask`/`NativePathingQueryMask`/`PathingQueryVersion` 四份状态换成 `_pathingMasksFallback` + `_pathingMasksBound` + `ref PathingMaskData PathingMasks`，`SetNativePathingQuery`/`SetPathingPresenceMask`/`SetPathingMasks`/`ResetPathingMasks` 改成读写 `PathingMasks.*`；`War3UnitBridge.AddUnit` 里 `AddComponent<UnitPathingMasks>()` 后 `BindPathingMasks`。行为不变（绑定后两边共用同一份数据）；build 0 错误、headless 600 帧 0 业务异常；门面 1672→1700 行（转发样板先撑大，整块子系统搬完才会缩）。
 - 第 457 轮（`[EnableClass]` 98→97，Launcher `2a8fbf99`）：`MapSource`（`Packages/ModelView/Client/GameView/Simulation/Maps/MapSource.cs`）从 `[EnableClass] public sealed class` 改成 `[ChildOf(typeof(ET.Client.War3WorldView))] public sealed class MapSource : Entity, IAwake`，两个实例方法搬成 `[EntitySystemOf(typeof(MapSource))] public static partial class MapSourceSystem` 里的扩展方法（`Load`/`LoadTerrainAndObjects`）；`War3WorldView.Map` 改 `EntityRef<MapSource>`，11 个文件 66 处 `State.World.Entity.Map` 统一改成 `.Map.Entity`。踩点两条：自定义方法名**不能**加 `[EntitySystem]`（生成器会去找不存在的 `LoadSystem<T>`/`LoadTerrainAndObjectsSystem<T>` 基类）；`Mount` 失败返回 null 的出口要换成 `Loaded` 标志，因为 `GmapPackage` 是 struct、字段默认值不能当空哨兵。附带把三处藏在 `?.` 里的引用语义暴露并修掉（`War3ClientTerrainHeight` 的 `view?.Map?.Terrain`、`War3MusicCatalog` 的 `world?.Map?.Package`、`War3LoadingScreenRenderer` 的 `_map` 字段）——`EntityRef` 是 struct，`?.` 编不过。
 - 第 455 轮（`[EnableClass]` 99→98，Launcher `ca2fe0b9`）：`War3UiSkin`（`Packages/ModelView/Client/GameView/Configuration/War3UiSkin.cs`）改 `struct` + 显式无参构造（三个字典与 `_teamColors` 在构造里建），`Build` 只改本地副本的字段，`Load` 读缓存返回拷贝，语义不变。真正的工作量在“未加载”这个状态：原先用 `null` 表示，转值类型后 10 个 UI 帧的 `_skin` 字段、`War3UiTextureResolver.Skin` 属性、`RallyPointViewSystem.FrameSeconds` 的默认参数全改成 `War3UiSkin?`；再给可空壳补三个扩展方法（`War3UiSkinNullable.Get/GetRoc/TeamColor`），让 `_skin?.Get(key, fallback)` 这类调用不用逐个改。21 个文件、57 增 38 删。
   - 坑：`skin ?? default` 会拿到“字段全 null 的 struct”，`?.Get` 照样进方法体然后 NRE，跟原来 null 短路的语义不同；`RallyPointViewSystem` 里我把 `?? default` 去掉、把 `Build`/`RallyScene` 的参数一起升成 `War3UiSkin?`，让 `?.` 真正短路。
