@@ -22,12 +22,15 @@
 1. `ET0006`：Entity 类内部**不能声明任何方法**（含 `private`/`static` 辅助方法、属性访问器）。逻辑必须全部搬到 `[EntitySystemOf(typeof(X))]` 的静态类里，写成 `this X self` 扩展方法。`War3AudioSystem` 的 22 个成员方法（含 `Decibels`/`Now`/`Exists` 这类静态工具）全部迁进 `War3AudioSystemSystem`，调用方用 `War3AudioSystemSystem.Decibels(...)`。
 2. `ET0111`：成员字段类型不能直接是 Entity，必须 `EntityRef<T>`；`EntityRef<T>` 与 `T` 之间有双向隐式转换，字段改 `EntityRef` 后 `self._x.Entity.SomeExt()` 仍可用，但 `_x?.Method()` 要改成 `_x.Entity?.Method()`（`EntityRef` 是 struct，`?.` 不成立）。
 3. 嵌套的辅助类（如声部 `Voice`）移出 Entity 后仍是普通类，需要 `[EnableClass]`；它是池记录不是实体，保持带标签即可，不要为清标签硬转 struct。
+4. `ET0001`：`Entity.AddChild<T>()` 要求 `T` 标了 `[ChildOf(typeof(父实体))]`（只标 `[ComponentOf]` 不够）。
+5. `ET0025`：`[EntitySystem]` 方法只能放在标了 `[EntitySystemOf(typeof(T))]` 的静态类里。
+6. 第 447 轮教训：`MapSource` 这类被 40+ 处 `State.World.Entity.Map.X` 直接读的类，实体化要连判空/赋值/`?.` 一次改完；先只改声明会滚出 230 条错误，单轮做不完就先别开。
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**102**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**101**（2026-12-10 实测，四包根）。
   - Model 55 = Server/War3Sim 40 + Share 15（War3Unit 7、War3Sim 5、Behaviortree 2、Loader 1）。
-  - ModelView 47 = Client/GameView 40（UI 18、Presentation 6、Platform 1、Configuration 2、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 2。
+  - ModelView 46 = Client/GameView 40（UI 18、Presentation 6、Platform 1、Configuration 2、Environment 3、Scenes 2、Generated 2、Camera 1、Diagnostics 1、Input 1、Rendering 1、Simulation 1）+ Fdf 5 + UI/Module 1。
   - Hotfix 0，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -41,6 +44,7 @@
 
 ## 已完成（不再列入本计划）
 
+- 第 447 轮（`[EnableClass]` 102→101，Launcher `ae8a0849`）：`Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` 的 `QueueEntry` 改 `public struct`（11 个消费点均为按值读字段，无 null 哨兵）。本轮先试 `MapSource` 实体化，被 `ET0111`、`ET0001`、`ET0025` 连拦并滚出 230 条错误后整体回退（教训写入上面“转 Entity 的硬约束”）。
 - 第 446 轮（物品定义转值类型）：`Packages/ModelView/Client/GameView/Configuration/ItemType.cs` 的 `[EnableClass] sealed class ItemType` 改 `public struct`，补显式无参构造把 16 个字段默认值写进去（`Scale = 1f`、`Level = 1`、`IconArt` 默认图标等）。`Packages/ModelView/Client/GameView/Configuration/ItemCatalog.cs` 的 `Cache` 改 `Dictionary<string, ItemType?>`、`Get` 返回 `ItemType?`；`ItemConsumable.Of` 改收 `ItemType?` 并 `item is not { } type` 解构。消费点可空化：`Packages/ModelView/Client/GameView/Presentation/ItemView.cs` 的 `Type` 改 `ItemType?`，`ItemCharges.Left` 改 `item?.Type is not { Uses: > 0 }`；`Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` 的 `_groundItemType` 与 `SetGroundItem` 改 `ItemType?`；`PortraitRenderTarget._itemType`/`ShowItem`、`PortraitFrame.UpdateItem`、`ItemDetailFrame.Update`（内部改 `item is not { } item` 解构）、`MeleeHudController.ItemDetailText` 同样改 `ItemType?`。有守卫的读点直接 `item.Type.Value.X`（`QuickCast.cs`、`SceneUnits.cs`、`Ui.cs` 三文件用统一替换）；`Ui.cs` 的 `displaced?.Type != null && !...Droppable` 改 `is { Droppable: false }` 模式（保持 null 表示“该格空闲”）。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 103→**102**。
 
 - 第 445 轮（装饰物定义/模型转值类型）：`Packages/ModelView/Client/GameView/Platform/DoodadMeshLibrary.cs` 的 `[EnableClass] sealed class DoodadDefinition`/`DoodadModel` 改 `public struct`。因为两者都有字段初始化器（`= ""`/`= 1`/`= 50f` 等），补显式无参构造把默认值写进去（否则 `CS8983`）。缓存改可空值类型：`Dictionary<string, DoodadDefinition?>`/`Dictionary<string, DoodadModel?>`，`Describe`/`Resolve` 返回 `DoodadDefinition?`，`Get`/`Load` 返回 `DoodadModel?`，`Load` 里 `Describe(id) is not { } definition` 解构。`Packages/ModelView/Client/GameView/Environment/DoodadRenderer.cs`：模型改 `is not { Scene: not null } doodadModel` 提前 continue，定义改 `DoodadDefinition?`，两处成员访问改 `is { } occluder` / `is { IsTree: true } doodadInfo` 绑定命名局部。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 105→**103**。
