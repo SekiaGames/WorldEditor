@@ -25,9 +25,9 @@
 
 ## 当前度量（2026-12-10 实测，Launcher 工作区）
 
-- `[EnableClass]`：**127**（2026-12-10 实测，四包根）。
+- `[EnableClass]`：**126**（2026-12-10 实测，四包根）。
   - Model 61 = Server/War3Sim 40 + Share 21（War3Unit 9、War3Sim 5、Behaviortree 4、Conditionexpr 2、Loader 1）。
-  - ModelView 65 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 2。
+  - ModelView 64 = Client/GameView UI 18 + Presentation 7 + Environment 6 + Rendering 5 + Platform 4 + Configuration 3 + Scenes 2 + Camera 1、Fdf 6、UI/Module 1（MenuScreenHost 已迁）。
   - Hotfix 1，HotfixView 0。
   口径：`grep -rnE "\[(ET\.)?EnableClass\]" Packages/Model Packages/ModelView Packages/Hotfix Packages/HotfixView --include=*.cs | wc -l`
 - `ET.Object` 直接派生类（非 Entity/Component）：**17**——配置行 `StartZoneConfig`/`StartProcessConfig`/`StartSceneConfig`/`StartMachineConfig`/`MapConfig`/`MapUnitConfig`/`UnitConfig`/`TextConfig`/`NumericTypeConfig`/`MapTransferRuleConfig`、FDF `FrameDefinition`/`FrameField`/`FrameTemplateEnvironment`、`ConditionExpr`、`GodotUiTexture`、`BTNode`、`ResultCallback`。这些是预场景期解析产物/框架适配器，迁移方案是拆生命周期而不是靠基类躲标签（再往这些类上补 `ET.Object` 不算 ECS 化）。
@@ -40,6 +40,8 @@
 `[EnableClass]` 0、`record` 0、`Ports` 0、静态委托字段 0；`Ability`/`COrder`/`UnitLegacy` 继承体系拆除；删除 `.editorconfig` 的 CCD001 抑制段。普通行为类不要求清空，但不得再挂 `[EnableClass]` 逃生口。
 
 ## 已完成（不再列入本计划）
+
+- 第 430 轮（`MenuScreenHost` 实体化）：`ModelView/Client/Launcher/MenuScreenHost.cs` 摘 `[EnableClass]`，改 `[ComponentOf(typeof(LauncherComponent))] MenuScreenHost : Entity, IAwake, IDestroy`，字段 `ScreenRoot`（`Node`）、`Commands`（`Dictionary<string, Action>`）、`Current`（`Node`），方法全搬进 `MenuScreenHostSystem`（`Current()`/`RegisterCommand`/`Execute`/`Show`/`Adopt`/`Clear`，`IDisposable::Dispose` 改 `IDestroy`）。三处编译期坑：`internal Node Parent` 与 `Entity.Parent` 同名（`CS0272` 只读访问器不可达），改 `Root` 又撞 `Entity.Root()` 方法组（`CS1656`），最终名 `ScreenRoot`；实体在 `HotfixView` 的 `LauncherComponentSystem` 里创建、字段在 `ModelView` 声明，跨程序集 `internal` 不可见（`CS1061`），故 `ScreenRoot` 用 `public`。`LauncherComponent.Menu` 改 `EntityRef<MenuScreenHost>`，创建改 `self.AddComponent<MenuScreenHost>()` + `menu.ScreenRoot = self.Root`，三处调用点 `Packages/HotfixView/Client/Launcher/LauncherSceneSystem.cs:38,59,87` 改 `launcher.Menu.Entity?.Clear()` / `launcher.Menu.Entity?.Adopt(game.Node)`。build 0 错误、headless 600 帧 0 业务异常（启动即走 `LauncherComponent.Awake`，这条路径本轮被真实执行过）。度量：`[EnableClass]` 127→**126**。
 
 - 第 429 轮（`SceneCameraPort` 实体化）：`ModelView/Client/GameView/Camera/SceneCameraPort.cs` 摘 `[EnableClass]`，改 `[ComponentOf(typeof(War3SceneStateView))] SceneCameraPort : Entity, IAwake`，24 个成员全部搬进 `[EntitySystemOf] SceneCameraPortSystem`。5 个 `Func<>` 委托的去处：坐标换算改持 `ET.OpenWC3.MapBrowser.TerrainData?` 自算（`ToWorld` 与 `ToMap` 互为逆运算，`mapX = OffsetX - world.X`、`mapY = world.Z + OffsetY`）；`Func<War3Camera>` 改成系统里 `self.GetParent<War3SceneStateView>()?.Camera` 延迟取，保持“相机可能晚于端口创建”的原语义；`Func<UnitLegacy, Unit>` 原本传的就是 `_ => null`，直接落成返回 null 的私有方法；`Func<string, bool>` 的电影镜头加载把 `LoadCinematicCamera` 的函数体整体搬进系统（内部只用静态 `Assets.LoadScene`），`War3GameScene` 上的同名方法删除，避免 `CCD001 类循环依赖 War3GameScene.HandleServerCameraOp() -> SceneCameraPortSystem.SetCinematicCamera() -> War3GameScene.LoadCinematicCamera()`。属性改方法：`Target()`/`Position()`/`Bounds()`/`Margins()`/`SmoothingFactor()` + `SetSmoothingFactor(x)`、`ScriptedTargetSet` → `ScriptedTargetTaken()`，调用点只有 `CameraBridge.cs` 两处。build 0 错误、headless 600 帧 0 业务异常。度量：`[EnableClass]` 128→**127**。
 
