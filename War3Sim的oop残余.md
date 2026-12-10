@@ -94,6 +94,7 @@
 
 ## 已完成（不再列入本计划）
 
+- 长期重构第 10 轮（移动开关进组件）：`UnitLegacy.PathingEnabled`/`ExternalMovement` 移进新的 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitMovementMode.cs`（`PathingEnabled` 默认 true、`ExternalMovement` 默认 false，与门面原默认值一致），门面转发属性 + `_movementModeBound` + `BindMovementMode`，`AddUnit` 绑定；`BlocksPathingAsStationary` 等派生成员读属性不变。44 处引用零改动。build 0 错误、headless 600 帧 0 业务异常。
 - 长期重构第 9 轮（生命周期标记进组件）：`UnitLegacy` 的 `IsIllusion`/`IsAnimatedDead` 与内部标记 `SpatiallyDetached` 移进新的 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitLifecycle.cs`，门面保留同名转发属性（`_lifecycleBound` + `BindLifecycle` 回灌 fallback），`AddUnit` 绑定。159 处 `IsIllusion`/`IsAnimatedDead` 引用与 12 处 `SpatiallyDetached` 零改动。build 0 错误、headless 600 帧 0 业务异常。
 - 长期重构第 8 轮（表现状态进组件）：把 `UnitLegacy` 12 个表现数据字段移进 `Packages/Model/Server/War3Sim/Src/Units/Components/UnitAppearance.cs`（`VertexColorRgba`/`IndicatorColorArgb`/`IndicatorRemaining`/`VisualScale`/`VisualScaleX/Y/Z`/`HasScriptModelScale`/`SkinTypeId`/`ModelVariation`/`ProjectileLaunchZ`/`ProjectileImpactZ`），门面改转发属性 + `_appearanceBound` + `BindAppearance` 回灌默认值，`AddUnit` 绑定。`ResolveModelScale`/`PresentationTypeId` 两个派生成员保留在门面，读的还是这些属性，语义不变。build 0 错误、headless 600 帧 0 业务异常。
   - 度量口径注意：转发属性让 `UnitLegacy.cs` 行数从 644 涨到 770，**行数不是进度指标**，组件接管的状态字段数才是。
