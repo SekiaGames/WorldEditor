@@ -67,7 +67,7 @@
 | `Units/Components` | 98 个文件 | `ls ... \| wc -l` |
 | `War3GameScene` | 7564 行 / 36 个 partial，最大 `Lifecycle.cs` 1344 行 | `wc -l .../*.cs` |
 | `War3SceneStateView` | 110 行，约 50 个字段/字典 | 读文件 |
-| CCD001 | **故意关闭**：`.editorconfig:4 dotnet_diagnostic.CCD001.severity = none`；一开即编译报错，等 ECS 化完成后再作为验收门 | 读 `.editorconfig` |
+| CCD001 | 全局 `none`，仅两处精确豁免（`Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent*.cs`、`Scenes/War3Scene/War3SceneInputSystem.cs`，由 `CancelPending`/`TryEnterCommand`/`CanControl` 互引形成）；其余分析器（ET0010/ET0011/ET0014/ET0015/ET0024）**已全量启用并逐次构建** | 读 `.editorconfig`；`dotnet build` 不再带 `-p:RunAnalyzers=false` |
 
 `Find` 分布：`Hotfix` 11、`GameCore` 40、`UnitLegacy.cs` 4（`:120/:121/:590/:591`）、其余 8。
 
@@ -125,7 +125,7 @@ Launcher.csproj
 | R4 | `War3GameScene` 7564 行（`IWar3GameHost` 105 成员、`HostImpl.cs` 已删除） | 一个接口服务所有调用方 | 已完成：调用方改持具体组件/实体引用，跨模块动作直接调系统；场景内仍有已迁移方法的重复副本待清理（批 2 收尾） |
 | R5 | `UnitSceneComponent` 424 行、`UnitAnimationController`、`War3Camera` 991 行、视图 `Unit` 649 行 | plain class，`new` 出来、手动管 | **先试点一个兵种**（批 3），其余暂留 |
 | R6 | `EventBus` 71 处 vs `AEvent` 138/140 | 双轨，边界靠约定 | **划界**（批 4） |
-| R7 | `.editorconfig:4` CCD001 `none` | 分析器一开就编译报错，当前故意关闭 | **不修**：作为 ECS 化完成后的验收门（§6 末） |
+| R7 | `.editorconfig:4` CCD001 `none` | 当前两处输入类互引靠豁免通过，其余已合规 | **不修**：把这两处互引拆掉后即可全局改 `warning`（§6 末） |
 | R8 | `[StaticField]` 392 处 | 分三类：模拟内核查找表、客户端配置缓存、UI 单例 | **保留**，新增需说明理由 |
 | R9 | `[EnableClass]` 中 JASS 镜像 28、UI/FDF 16 | 形态由外部契约决定 | **保留**（§1.2）；视图 18 不在此列，按批 3 逐步实体化 |
 | R10 | `Ability`/`Buff` 及 345 个 `Runtime*` 类 | JASS 技能/增益语义，状态在 `AbilityContainer` struct | **保留 JASS 语义对象，但去掉 OOP 写法**：`State()/Ensure()` 的服务定位已随批 1 改为 `Owner.EcsUnit`；新字段一律进组件，类退化为策略/ABI 形状 |
@@ -185,8 +185,9 @@ Launcher.csproj
 
 改动：
 
-1. 选一个兵种（建议 `footman`）：把 `UnitSceneComponent` 的状态迁到 `UnitVisualComponent : Entity`（`[ChildOf(typeof(Unit))]`，视图 `Unit` 作为父实体），`Root`/`AnimationPlayer`/雾状态/贴花节点作为组件字段；`UnitAnimationController` 拆成 `UnitAnimationState` 组件 + 无状态系统。
-2. 打通“创建 → 播放动画 → 死亡 → 销毁 → 复用”全链路，节点用 `Entity` 生命周期管理。
+1. 动画状态先实体化（已完成）：`UnitAnimationController`（386 行）拆成 `UnitAnimationState : Entity` + `[EntitySystemOf] UnitAnimationStateSystem`——序列标签缓存、当前序列/形态锁/队尾补播、建造出生/升级出生、定时播放全是无状态扩展方法；实体挂在场景根（`War3GameScene` 创建）或 `PortraitRenderTarget`（肖像预览创建）下，`UnitSceneComponent` 只持有 `EntityRef<UnitAnimationState>`，用 `[EnableAccessEntiyChild] Create` 创建子实体；`UnitAnimationController.cs` 已删除。
+2. 完整视图实体化（未做）：把 `UnitSceneComponent` 的 `Root`/`AnimationPlayer`/雾状态/贴花节点迁到 `UnitVisualComponent : Entity`（`[ChildOf(typeof(Unit))]` 不成立，`Unit` 是普通类）；改为挂场景实体，`Unit.View` 换 `EntityRef`。
+3. 打通“创建 → 播放动画 → 死亡 → 销毁 → 复用”全链路，节点用 `Entity` 生命周期管理。
 
 验收：
 
@@ -212,7 +213,7 @@ Launcher.csproj
 
 ### 收尾验收门：CCD001
 
-所有批次完成后，把 `.editorconfig` 的 CCD001 从 `none` 改 `warning`，用 `dotnet build -t:Rebuild` 验证 0 条。分析器当前关闭是因为一开就编译报错；环多由 OOP 跨类互引造成，先按批 1–4 清 OOP，清完再打开。届时若仍有环，再按依赖倒置拆，不为通过分析器提前改结构。这条是完成定义，不是任务。
+所有批次完成后，删掉 `.editorconfig` 里那两段 CCD001 豁免，把全局改 `warning`，用 `dotnet build -t:Rebuild` 验证 0 条。其余分析器已经在每次构建里生效，新增代码必须当场合规，不要依赖“以前不报”的旧结论。
 
 ## 7. 验证
 
@@ -225,7 +226,7 @@ Launcher.csproj
 - 批 3：Godot orphan node 计数不增长；单位死亡/隐藏/再创建无残留。
 - 批 4：`Packages/Core/Fdf` 可独立编译，反向依赖为零。
 
-注意：CCD001 现在是 `none`，任何构建都不会报；将来打开后要验证 0 条，用 `dotnet build -t:Rebuild` 确保全量分析。
+注意：CCD001 全局 `none`、两处精确豁免；将来删掉豁免改 `warning` 后要验证 0 条，用 `dotnet build -t:Rebuild` 确保全量分析。
 
 ## 8. 口径命令
 
