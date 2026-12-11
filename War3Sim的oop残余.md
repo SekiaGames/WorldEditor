@@ -138,7 +138,9 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 
 `World.Spatial.cs` 的空间镜像状态迁入 `War3SpatialMirrorState`：原生查询 `NativeSpatial`、地形 `SpatialTerrain`、单位记录表 `SpatialEntries`、溢出表 `SpatialOverflow`。两个排序比较器 `_spatialOrderComparison`/`_simulationOrderComparison` 留在 `World` 上——实体类禁止声明委托字段（ET0010，`Comparison<UnitLegacy>` 触发）。嵌套记录类 `SpatialUnitRecord : CellRecordTable.Record` 由 `private` 提到 `internal`，供组件引用。`--players 1/2` 各 120 秒冒烟 0 异常。
 
-`World.MechanismMembers.cs` 的机制成员索引迁入 `War3MechanismIndexState`：机制世界序表、按玩家分组的建筑表、救援单位表、集合版本与计数、重建计数；`World` 只留 `MechanismIndex` 访问器，`OnMembershipAdded/Removed` 等方法照原样改走访问器。`--players 1/2` 各 120 秒冒烟 0 异常（双玩家连跑三次复核，均在 0）。至此 `World` 的六组索引缓存全部组件化，`World.cs` 里只剩流程编排与少量标量字段。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`World.MechanismMembers.cs` 的机制成员索引迁入 `War3MechanismIndexState`：机制世界序表、按玩家分组的建筑表、救援单位表、集合版本与计数、重建计数；`World` 只留 `MechanismIndex` 访问器，`OnMembershipAdded/Removed` 等方法照原样改走访问器。`--players 1/2` 各 120 秒冒烟 0 异常（双玩家连跑三次复核，均在 0）。至此 `World` 的六组索引缓存全部组件化，`World.cs` 里只剩流程编排与少量标量字段。
+
+`GoldChannel`（`JassGameNatives.Harvest.cs` 里 13 处引用的采矿通道类）改为实体组件 `War3GoldChannel`（`8e824ca6`）：`Mine`/`Orders`/`Progress` 三个字段进组件，`TryJoin`/`NearestFreeSlot`/`SlotPoint` 移到 `Packages/Model/Server/War3Sim/Src/Extensions/War3GoldChannelExtensions.cs`（Model 侧扩展方法，Hotfix 侧引用不到 Model 的反向依赖）。`JassGameNatives._goldChannels`/`_goldChannelScratch` 改 `EntityRef<War3GoldChannel>`，通道从 `WorldEntityState.AddComponent` 创建，移除时 `Dispose`。`--players 1/2` 各 90 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
