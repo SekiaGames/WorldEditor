@@ -51,9 +51,6 @@
 | `ModelView/.../Camera/War3Camera.cs` | 992 |
 | `ModelView/.../War3GameScene/Presentation.cs` | 970 |
 | `ModelView/.../War3GameScene/Ui.cs` | 964 |
-| `ModelView/.../Camera/War3Camera.cs` | 992 |
-| `ModelView/.../War3GameScene/Presentation.cs` | 970 |
-| `ModelView/.../War3GameScene/Ui.cs` | 964 |
 
 按区域：运行时技能装配 187 个 / 23,273 行；Jass 引擎门面 60 个 / 约 9,000 行；路径镜像 20 个 / 约 7,500 行；`UnitLegacy` 分片 12 个 / 约 3,000 行；`World` 分片 10 个 / 约 2,500 行；订单族 8 个 / 约 2,000 行；技能/Buff 27 个 / 约 4,000 行；视图层 40 个 / 约 9,000 行。
 
@@ -85,8 +82,18 @@
 ## 6. 验收
 
 - `dotnet build Launcher.csproj` 0 Error（分析器全开；`-p:RunAnalyzers=false` 只用于诊断，不作为提交依据）。
-- 冒烟：`/Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- --smoke --play test.gmap --run-seconds 100 --players 2`（headless 不会进游戏，必须带窗口）。通过标准：`[SMOKE]` 行出现、世界单位数正常（当前 220）、`grep -c "NullReferenceException\|Unhandled"` 为 0。
-- 每轮提交：Launcher 仓库一个 commit；文档/备份目录一个 commit。
+- 冒烟按 `测试流程.md` 第二段，固定 BootyBay：
+
+```bash
+cd /Volumes/Data/Work/WorldEditor/Launcher
+pkill -f "smoke --run-seconds"
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- \
+  --play '(2)BootyBay.gmap' --race 1 --players 1 --time 2 \
+  --smoke --run-seconds 160 > /tmp/smoke.log 2>&1
+grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
+```
+
+- 通过标准同 `测试流程.md`：经济行金/木增长、农民 ≥ 6、祭坛/兵营 `在建=False`、英雄 `hpal` 出现且参战、步兵 ≥ 2、野怪被击杀；`grep -ciE "exception|unhandled"` 为 0。
 
 ## 7. 边界
 
