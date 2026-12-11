@@ -10,7 +10,7 @@
 真正拖住后续开发的是四件事，按投入产出排序：
 
 1. **数值多份**：`Stats`（权威）、`UnitAttributes`（每帧镜像）、`UnitCombat`（镜像）、`ET.Unit.NumericComponent`（demo 残留）四套并存，改一处要想着另外三处（批 1）。
-2. **场景上帝组件**：`War3SceneStateView` 104 个字段、`War3GameScene` 7737 行/37 个 partial、`IWar3GameHost` 105 个成员，客户端任何改动都从这里过（批 2）。
+2. **场景上帝组件**：`War3SceneStateView` 104 个字段、`War3GameScene` 7564 行/36 个 partial（`IWar3GameHost` 已删除），客户端任何改动都从这里过（批 2）。
 3. **视图对象游离**：`UnitSceneComponent`、`UnitAnimationController`、`War3Camera`、客户端 `Unit` 都是 `new` 出来的普通类，不归实体树管生命周期（批 3）。
 4. **双事件总线**：`EventBus` 71 处与 `AEvent` 138 个处理器/140 处发布并存，边界靠口头约定（批 4）。
 
@@ -65,7 +65,7 @@
 | 引用 `War3UnitBridge` 的文件 | 95 | `grep -rl` |
 | `UnitLegacy` | 923 行 + 15 个 partial/伴生，约 1900 行 | `wc -l` |
 | `Units/Components` | 98 个文件 | `ls ... \| wc -l` |
-| `War3GameScene` | 7737 行 / 37 个 partial，最大 `Lifecycle.cs` 1342 行 | `wc -l .../*.cs` |
+| `War3GameScene` | 7564 行 / 36 个 partial，最大 `Lifecycle.cs` 1344 行 | `wc -l .../*.cs` |
 | `War3SceneStateView` | 110 行，约 50 个字段/字典 | 读文件 |
 | CCD001 | **故意关闭**：`.editorconfig:4 dotnet_diagnostic.CCD001.severity = none`；一开即编译报错，等 ECS 化完成后再作为验收门 | 读 `.editorconfig` |
 
@@ -122,7 +122,7 @@ Launcher.csproj
 | R1 | `UnitAttributes`、`UnitCombat` 每帧由 `War3UnitBridge.Sync` 写入 | `Stats` 是唯一真值，`UnitAttributes` 只有 `Sync.cs:504-518` 一个写点（读点：`Queries`、`SimState`）；离线状态写函数 `SetLife/ApplyDamage/Heal` 已删 | **完成**（批 1） |
 | R2 | `Packages/Model/Share/Numeric`、`Move`、`Hotfix/Server/Move`、`Hotfix/Server/AOI`、`Hotfix/Server/Map` | ET demo 的移动/视野实现；War3 服务器单位（`War3UnitWorldComponentSystem.EnsureUnit`）不挂 `NumericComponent/MoveComponent/AOIEntity`，系统空转，仅 `UnitHelper.GetBeSeePlayers`、`ChangePosition_NotifyAOI` 引用 | **整包删除**：单列专项，删前先确认 `Hotfix/Server/Map` 里哪些是 War3 在用 |
 | R3 | `War3SceneStateView` | 50 个字段，选择/UI/模拟/环境混在一起 | **拆 4 个组件**（批 2） |
-| R4 | `War3GameScene` 7737 行、`IWar3GameHost` 105 成员、`HostImpl.cs` 315 行 | 一个接口服务所有调用方 | **删接口**：调用方改持具体组件/实体引用（数据），跨模块动作直接调对应系统；`HostImpl.cs` 与 `IWar3GameHost` 一起删除（批 2） |
+| R4 | `War3GameScene` 7564 行（`IWar3GameHost` 105 成员、`HostImpl.cs` 已删除） | 一个接口服务所有调用方 | 已完成：调用方改持具体组件/实体引用，跨模块动作直接调系统；场景内仍有已迁移方法的重复副本待清理（批 2 收尾） |
 | R5 | `UnitSceneComponent` 424 行、`UnitAnimationController`、`War3Camera` 991 行、视图 `Unit` 649 行 | plain class，`new` 出来、手动管 | **先试点一个兵种**（批 3），其余暂留 |
 | R6 | `EventBus` 71 处 vs `AEvent` 138/140 | 双轨，边界靠约定 | **划界**（批 4） |
 | R7 | `.editorconfig:4` CCD001 `none` | 分析器一开就编译报错，当前故意关闭 | **不修**：作为 ECS 化完成后的验收门（§6 末） |
@@ -170,8 +170,8 @@ Launcher.csproj
 改动：
 
 1. `War3SceneStateView` 拆为四个组件（已完成）：`War3SceneSimComponent`（30 个 Sim 镜字段）、`War3SceneUIComponent`（33 个 UI/交互字段）、`War3SceneVisualComponent`（29 个视图字段）、`War3SceneSettingsComponent`（12 个设置字段）。`War3SceneStateView` 只保留 4 个 `EntityRef` 与 `Sim`/`UI`/`Visual`/`Settings` 属性，子组件由 `War3SceneStateViewAwakeSystem.Awake` 创建（ECS 禁止实体类内写方法）。全仓 `State.X` 1205 处改名为 `State.<组>.X`。
-2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`、`War3CameraComponent`、`CameraFollowViewSystem`、`GroundItemViewSystem`、`War3InputComponent`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem`/`War3SceneInputSystem` 的系统方法；相机跟随实体收进 `War3SceneVisualComponent.CameraFollow`，贴花事件 tick 回到 `Lifecycle`。输入组件的按键/鼠标状态机现在调 `War3SceneInputSystem`（选择/编队/聊天/待定命令/英雄热键/镜头跟随/物品热键/城镇大厅轮换都成了系统方法），`Awake` 参数从 `IWar3GameHost` 换成 `War3SceneStateView`。剩 `War3WorldInteractionComponent`(33)、`War3CommandInteractionComponent`(33)：这两者调用的是场景交互行为（`SendTargetCommand`、`UpdateCommandCard`、`UpdateBuildPlacementPreview`、`TryGroundPoint`、建造/集结逻辑），必须先按 §6 批 4 的划界把 `War3GameScene` 的交互 partial 迁成系统，再摘接口。
-3. `War3GameScene` 只保留组合根职责（创建 Node、装组件、跑初始化），目标 ≤ 4000 行；当前 `Scenes/War3GameScene/*.cs` 7737 行。
+2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`、`War3CameraComponent`、`CameraFollowViewSystem`、`GroundItemViewSystem`、`War3InputComponent`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem`/`War3SceneInputSystem` 的系统方法；相机跟随实体收进 `War3SceneVisualComponent.CameraFollow`，贴花事件 tick 回到 `Lifecycle`。输入组件的按键/鼠标状态机现在调 `War3SceneInputSystem`（选择/编队/聊天/待定命令/英雄热键/镜头跟随/物品热键/城镇大厅轮换都成了系统方法），`Awake` 参数从 `IWar3GameHost` 换成 `War3SceneStateView`。已完成全部七个消费方：`War3WorldInteractionComponent`、`War3CommandInteractionComponent` 改为持 `War3SceneStateView` 普通字段，交互动作迁入 `War3SceneInteractionSystem` 与 `War3SceneCommandSystem`，`HostImpl.cs`/`IWar3GameHost.cs` 已删除（commit `0b864604`）。
+3. `War3GameScene` 只保留组合根职责（创建 Node、装组件、跑初始化），目标 ≤ 4000 行；当前 `Scenes/War3GameScene/*.cs` 7564 行。剩余体量集中在 `Lifecycle.cs`、`Ui.cs`、`Production.cs`、`Camera.cs` 的旧 HUD/生产/相机 helper，需按批 3/批 4 逐段外迁或随 HUD 切换删除。
 
 验收：
 
