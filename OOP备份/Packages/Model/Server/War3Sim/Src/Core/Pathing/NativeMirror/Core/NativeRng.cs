@@ -7,8 +7,9 @@ using System.Buffers.Binary;
 // The table is Game.dll's 256 bytes at 0x6f964e48. This generator has two
 // 32-bit state words; it is not the 624-word MT19937 described in an early audit.
 
-public sealed record NativeRng
-{
+[ET.EnableClass]
+public sealed class NativeRng
+    {
     [StaticField]
     private static readonly byte[] Table = Convert.FromHexString(
         "8e142799fdaac708d5e63e1ff6bb55da" +

@@ -335,7 +335,7 @@ public sealed partial class JassGameNatives
     public Vec2? GetPlayerStartLocationPosition(int playerId)
     {
         int index = Player(playerId).StartLocation;
-        return _startLocations.TryGetValue(index, out Vec2 position) ? position : null;
+        return StartLocations.TryGetValue(index, out Vec2 position) ? position : null;
     }
 
     internal void ResolveLocalPlayerIfUnset()
@@ -426,7 +426,7 @@ public sealed partial class JassGameNatives
                 player.SlotState = info.Controller is 1 or 2 ? 2 : 0;
                 player.Team = info.Id;
                 if (resolveName?.Invoke(info.Id) is string name) AssignPlayerName(player, name);
-                _startLocations[info.Id] = new Vec2(info.StartX, info.StartY);
+                StartLocations[info.Id] = new Vec2(info.StartX, info.StartY);
                 player.StartLocation = info.Id;
             }
         }
@@ -465,9 +465,9 @@ public sealed partial class JassGameNatives
         if (fog == null) return;
     }
 
-    public void ApplyPlacedUnitState(UnitLegacy unit, MapUnit placed)
+    public void ApplyPlacedUnitState(UnitLegacy unit, MapUnit? placedSource)
     {
-        if (unit == null || placed == null) return;
+        if (unit == null || placedSource is not MapUnit placed) return;
         placed.ApplyInstancePresentation(unit);
         unit.Ai.IsCreepGuard = placed.Player == 12;
         if (placed.Player == 12 || placed.Player >= 13) unit.Ai.GuardPosition = new Vec2(placed.X, placed.Y);
@@ -475,9 +475,9 @@ public sealed partial class JassGameNatives
         else if (placed.Player >= 13) unit.AutoAttack = false;
         if (placed.TargetAcquisition > 0) unit.AcquisitionRange = placed.TargetAcquisition;
         else if (placed.TargetAcquisition == -2) unit.AcquisitionRange = 200f;
-        if (placed.HeroStr > 0) SetHeroStat(unit, h => h.Str, placed.HeroStr, true);
-        if (placed.HeroAgi > 0) SetHeroStat(unit, h => h.Agi, placed.HeroAgi, true);
-        if (placed.HeroInt > 0) SetHeroStat(unit, h => h.Int, placed.HeroInt, true);
+        if (placed.HeroStr > 0) SetHeroStat(unit, 0, placed.HeroStr, true);
+        if (placed.HeroAgi > 0) SetHeroStat(unit, 1, placed.HeroAgi, true);
+        if (placed.HeroInt > 0) SetHeroStat(unit, 2, placed.HeroInt, true);
         if (placed.DroppedItemSets.Count > 0)
             _unitDropSets[unit] = placed.DroppedItemSets;
         if (IsGoldMineUnit(unit))

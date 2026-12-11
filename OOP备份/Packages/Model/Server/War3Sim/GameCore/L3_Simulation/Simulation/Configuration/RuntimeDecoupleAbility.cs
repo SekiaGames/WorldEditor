@@ -21,6 +21,8 @@ public sealed class RuntimeDecoupleAbility(War3ObjectData objects,Func<War3Objec
         // distributes the source life ratio, with a minimum of one HP each.
         UnitLegacy first=spawn(objects,UnitId("DataA"),Owner.Team,Owner.Pos,Owner.Facing);
         UnitLegacy second=spawn(objects,UnitId("DataB"),Owner.Team,Owner.Pos,Owner.Facing);
+        Owner.World?.BindCreatedUnit(first);
+        Owner.World?.BindCreatedUnit(second);
         first.PlayerId=second.PlayerId=Owner.PlayerId;
         world.RemoveUnitSilent(Owner);world.Spawn(first);world.Spawn(second);
         world.Publish(new War3UnitTypeChanged { Unit = first });world.Publish(new War3UnitTypeChanged { Unit = second });

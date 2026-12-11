@@ -58,7 +58,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
     {
-        var weapon=Owner.SelectWeapon(target);if(weapon==null)return (0,0);
+        var weapon=Owner.SelectWeapon(target);if(!weapon.Present)return (0,0);
         float speed=Owner.AttackSpeedFactor,cooldown=MathF.Max(.02f,weapon.BaseCooldown/speed);
         float point=MathF.Min(weapon.DamagePoint/speed,cooldown-.01f);
         Owner.Attack?.CommitAttackCooldown(new(cooldown,point,cooldown-point));
@@ -66,7 +66,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     }
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
-        if(!CheckTarget(target,point))return;var weapon=Owner.SelectWeapon(target);if(weapon==null)return;
+        if(!CheckTarget(target,point))return;var weapon=Owner.SelectWeapon(target);if(!weapon.Present)return;
         // Manual descriptor flags=4 uses normal cast payment. +424=4eded0
         // submits a weapon packet with bit80, skipping the release commit.
         _prepaidTarget=target;

@@ -2,7 +2,7 @@
 
 // 英雄单属性 (对标 HeroStatValue): 基础 + 每级成长 + 加成
 
-public sealed record HeroStat
+public struct HeroStat
 {
     public int Base;
     public float PerLevel;

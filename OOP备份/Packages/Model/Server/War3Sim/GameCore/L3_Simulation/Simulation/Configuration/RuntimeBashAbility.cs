@@ -57,13 +57,13 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshBashData();
     public override void OnLevelDown()=>RefreshBashData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner?.Weapons.SelectWeapon(target));
+    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner.Weapons.SelectWeapon(target));
     public void PrepareAttack(UnitLegacy target,Weapon weapon)
     {
         if(State()!=null)State().Pending=false;
         if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,_allowedTargets)||!SelectProc())return;
-        bool ranged=weapon?.WeaponType==WeaponType.Missile
-            ||weapon!=null&&Owner.TryGetAttackMissile(weapon,target,out _);
+        bool ranged=weapon.Present&&weapon.WeaponType==WeaponType.Missile
+            ||weapon.Present&&Owner.TryGetAttackMissile(weapon,target,out _);
         bool hero=target.UsesHeroSpellRules||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;

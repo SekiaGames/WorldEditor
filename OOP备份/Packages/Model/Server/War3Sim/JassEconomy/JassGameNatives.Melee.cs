@@ -53,7 +53,7 @@ public sealed partial class JassGameNatives
     void ShowMeleeVictoryDialog()
     {
         _meleeVictoryDialogShown = true;
-        DialogRef dialog = CreateDialog();
+        War3Dialog dialog = CreateDialog();
         DialogSetMessage(dialog, "胜利！");
         DialogAddButton(dialog, "继续游戏", 'C');
         DialogAddQuitButton(dialog, true, "退出游戏", 'Q');
@@ -63,7 +63,7 @@ public sealed partial class JassGameNatives
     void ShowMeleeDefeatDialog()
     {
         _meleeDefeatDialogShown = true;
-        DialogRef dialog = CreateDialog();
+        War3Dialog dialog = CreateDialog();
         DialogSetMessage(dialog, "你没能达到胜利。");
         DialogAddQuitButton(dialog, true, "退出游戏", 'Q');
         DialogDisplay(_localPlayerId, dialog, true);

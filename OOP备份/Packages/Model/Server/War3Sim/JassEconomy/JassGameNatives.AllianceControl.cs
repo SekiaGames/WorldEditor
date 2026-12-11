@@ -18,9 +18,6 @@ public sealed partial class JassGameNatives
     public bool PlayerAllied(int playerId, int otherPlayerId) =>
         PlayerAlliance(playerId, otherPlayerId, 0);
 
-    internal bool PlayersStrictlyHostile(int playerId, int otherPlayerId) =>
-        !PlayerAllied(playerId, otherPlayerId);
-
     public bool GetPlayerAlliance(int sourceId, int targetId, int type) =>
         PlayerAlliance(sourceId, targetId, type);
 
@@ -54,9 +51,4 @@ public sealed partial class JassGameNatives
             unit.AllianceVisionMask &= (ushort)~bit;
     }
 
-    public bool IsPlayerEnemy(int playerId, int otherPlayerId) =>
-        !PlayerAllied(playerId, otherPlayerId);
-
-    public bool ArePlayersHostile(int playerId, int otherPlayerId) =>
-        PlayersStrictlyHostile(playerId, otherPlayerId);
 }

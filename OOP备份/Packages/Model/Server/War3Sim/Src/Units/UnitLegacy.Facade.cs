@@ -45,8 +45,8 @@ public sealed partial class UnitLegacy
     public int TypeTeamColorIndex { get => Identity.TypeTeamColorIndex; set => Identity.TypeTeamColorIndex = value; }
     public bool HasCustomTeamColor { get => Identity.HasCustomTeamColor; set => Identity.HasCustomTeamColor = value; }
     public int UserData { get => Identity.UserData; set => Identity.UserData = value; }
-    public Vec2 Pos { get => Transform.Pos; set => Transform.SetDirectPosition(value); }
-    public float Facing => Transform.Facing;
+    public Vec2 Pos { get => _transformBound.Entity is { } t ? t.Data.Pos : _spawnPosition; set => Transform.SetDirectPosition(value); }
+    public float Facing => _transformBound.Entity is { } t ? t.Data.Facing : 0f;
     public bool Alive => State.Alive;
     public UnitFlags Flags { get => State.Flags; set => State.Flags = value; }
     public bool IsCorpse => Death.IsCorpse&&CorpseCarrier==null;

@@ -118,7 +118,7 @@ public sealed partial class JassGameNatives
         UnitTypeData data = Objects?.Get(rawcode);
         if (data == null) return null;
         UnitLegacy unit = UnitFactory.Create(Objects, rawcode, playerId, desired, 0f,
-            heroLevel: heroLevel);
+            heroLevel: heroLevel, bind: World.BindCreatedUnit);
         if (unit == null) return null;
         Vec2 spawn = desired;
         bool placed = World.PathingMap == null

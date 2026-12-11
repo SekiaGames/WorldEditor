@@ -129,7 +129,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
 
         Visible = false;
         ET.Client.LoadingHost.Current = this;
-        State.UI.Loading = await ET.Client.UILoadingHelper.Show(ClientScene);
+        State.UI.Loading = await ClientScene.Entity.ShowLoadingAsync();
         await ToSignal(Node.GetTree(), SceneTree.SignalName.ProcessFrame);
 
         if (!await SetupSteps(State.Visual.World.Entity.Map.Entity))
@@ -151,7 +151,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
     private void FinishLoadingUI()
     {
         LoadingUI?.Finish();
-        ET.Client.UILoadingHelper.Hide(ClientScene);
+        ClientScene.Entity.HideLoading();
         State.UI.Loading = default;
     }
 
@@ -175,13 +175,13 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
     void ET.Client.IGameHudHost.HandleItemDragReleased(int fromSlot, int toSlot,
         System.Numerics.Vector2 uiPosition) => HandleInventoryDragReleased(fromSlot, toSlot, uiPosition);
 
-    private void AddChatLine(string line) => ET.Client.UIGameHudHelper.AddChatLine(State.UI.UiGameHud, line);
+    private void AddChatLine(string line) => ET.Client.UIGameHudHelperSystem.AddChatLine(State.UI.UiGameHud, line);
 
-    private bool ChatInputActive => ET.Client.UIGameHudHelper.ChatInputActive(State.UI.UiGameHud);
+    private bool ChatInputActive => ET.Client.UIGameHudHelperSystem.ChatInputActive(State.UI.UiGameHud);
 
-    private void BeginChatInput(bool alliesOnly) => ET.Client.UIGameHudHelper.BeginChatInput(State.UI.UiGameHud, alliesOnly);
+    private void BeginChatInput(bool alliesOnly) => ET.Client.UIGameHudHelperSystem.BeginChatInput(State.UI.UiGameHud, alliesOnly);
 
-    private void CancelChatInput() => ET.Client.UIGameHudHelper.CancelChatInput(State.UI.UiGameHud);
+    private void CancelChatInput() => ET.Client.UIGameHudHelperSystem.CancelChatInput(State.UI.UiGameHud);
 
     ET.Client.IUIGameHudView ET.Client.IGameHudHost.CreateView()
     {
@@ -293,9 +293,8 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
     {
         State.Visual.TerrainBuilder = new MapWorldBuilder(ClientScene.Entity.AddComponent<War3DoodadShadowView>(), ClientScene);
         FogSettings fog = FogSettings.FromW3i(map.Info);
-        FogSettings.SetCurrent(fog);
         State.Visual.FogConfig = fog;
-        FogOfWarUniforms.Reset();
+        ClientScene.Entity.FogUniforms().Reset();
         Log.Info($"[FOG] 地图距离雾 {fog.Describe()}");
         Node3D worldRoot = State.Visual.TerrainBuilder.Build(ref map.Terrain, map.Doodads,
             War3WaterConfig.MapBaseColor(map.Info), fog);
@@ -487,7 +486,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
             float mapY = terrain.OffsetY + (y + 0.5f) * grid.CellSize;
             Vector3 world = ToWorld(mapX, mapY);
             float height = corner.HasWater
-                ? MapWorldBuilder.WaterHeightAt(terrain, world.X, world.Z)
+                ? State.Visual.TerrainBuilder.WaterHeightAt(terrain, world.X, world.Z)
                 : MapWorldBuilder.HeightAt(terrain, world.X, world.Z);
 
             var terrainFlags = ET.OpenWC3.TerrainCellFlags.None;
@@ -739,7 +738,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         EnsureSceneViews();
         State.Sim.Misc = ET.WorldEditor.Game.War3MiscDataSystem.LoadMap(ClientScene.Entity, State.Visual.World.Entity.Map.Entity);
         ET.Client.GameHudHost.Current = this;
-        State.UI.UiGameHud = await ET.Client.UIGameHudHelper.Show(ClientScene);
+        State.UI.UiGameHud = await ClientScene.Entity.ShowGameHudAsync();
         State.Visual.World.Entity.NewHud = GameHudUI?.View as GameHudScreen;
         Log.Info($"[HUD] 地图 Misc 迷雾Alpha={State.Sim.Misc.Entity.FogMaskAlpha:0.00}"
             + $" 营地阈值={State.Sim.Misc.Entity.MiddleCampThreshold:0}/{State.Sim.Misc.Entity.ToughCampThreshold:0}"
@@ -1014,7 +1013,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         if (State.Visual.World.Entity.Map.Entity?.Terrain.Corners == null || State.Visual.CommandMarkers.Entity == null) return;
         Vector3 world = ToWorld(message.X, message.Y);
         world.Y = MapWorldBuilder.HeightAt(State.Visual.World.Entity.Map.Entity.Terrain, world.X, world.Z);
-        State.Visual.CommandMarkers.Entity.Issue(world, UnitSceneComponent.ColorOf(State.Sim.ViewPlayer));
+        State.Visual.CommandMarkers.Entity.Issue(world, UnitSceneComponent.ColorOf(State.Sim.ViewPlayer), State.Visual.FogConfig);
         State.Visual.Audio.Entity.UiSounds.Entity?.Play("InterfaceClick");
     }
 
@@ -1169,7 +1168,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         {
             State.Visual.RallyTimer = 0.3f;
             // 客户端只在"选中的生产者"上画旗，不是所有友方建筑。
-            State.Visual.RallyFlags.Entity?.FrameSeconds(State.Visual.World.Entity.Root, State.Sim.AllUnits, unit => State.UI.Selected.Contains(unit), UnitSceneComponent.ColorOf);
+            State.Visual.RallyFlags.Entity?.FrameSeconds(State.Visual.World.Entity.Root, State.Sim.AllUnits, unit => State.UI.Selected.Contains(unit), UnitSceneComponent.ColorOf, State.Visual.FogConfig);
         }
 
         TickFog((float)delta);
@@ -1325,7 +1324,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         State.Settings.UserSettings?.Save();
         State.Visual.Audio.Entity.GetComponent<War3MusicPlayer>()?.Stop();
         Input.MouseMode = Input.MouseModeEnum.Visible;
-        ET.Client.UIGameHudHelper.Hide(ClientScene);
+        ClientScene.Entity.HideGameHud();
         State.UI.UiGameHud = default;
         if (State.Visual.World.Entity is { } world)
         {
@@ -1338,7 +1337,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void ReturnToMapList()
     {
-        FogOfWarUniforms.Reset();
+        ClientScene.Entity.FogUniforms().Reset();
         _back?.Invoke();
     }
 }

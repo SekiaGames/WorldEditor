@@ -299,7 +299,7 @@ public sealed class MovementGroup
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId))
             return null;
         return _requestRoutes.TryGetValue(requestId, out MovementRequest route)
-            && route.RouteCapable ? route.Identity : null;
+            && route.RouteCapable ? route.EnsureIdentity(unit.World) : null;
     }
 
     // Compatibility filter for same-request units. It is not the native
@@ -403,7 +403,7 @@ public sealed class MovementGroup
     internal void CancelRequestPathingWork(World world, int requestId)
     {
         if (_requestRoutes.TryGetValue(requestId, out MovementRequest route))
-            world.PathingWork.Cancel(route.Identity);
+            world.PathingWork.Cancel(route.EnsureIdentity(world));
     }
 
     // Called only by the request-owned shared route when its FUN_6f113870
@@ -426,7 +426,7 @@ public sealed class MovementGroup
         if (unit?.World == null || !_requestIds.TryGetValue(unit, out int requestId)
             || !_requestRoutes.TryGetValue(requestId, out MovementRequest route))
             return false;
-        if (route.Identity.LastDriveTick == tick) return false;
+        if (route.EnsureIdentity(unit.World).LastDriveTick == tick) return false;
         // FUN_6f118e20/FUN_6f119090/FUN_6f116d00 scan the request's stable
         // entry array. Entry 0x10000 completion is consulted by suppression
         // and member execution, but it does not shrink the shared Movement,
@@ -452,10 +452,11 @@ public sealed class MovementGroup
         // 119560 does not retain a failed search result across world frames.
         // Preserve the failure for every other member of this same request
         // tick, then rearm only when the next frame actually drives the host.
-        if (route.Identity.LastDriveTick != tick)
+        War3MovementReservation identity = route.EnsureIdentity(unit.World);
+        if (identity.LastDriveTick != tick)
             route.RearmFailedRefresh();
-        route.Identity.LastDriveTick = tick;
-        route.Identity.LastDriveUnit = unit.SimulationId;
+        identity.LastDriveTick = tick;
+        identity.LastDriveUnit = unit.SimulationId;
         bool advanceTarget = CanAdvanceSharedTarget(
             requestId, route, _movementMembersScratch, tick);
         Vec2 commandTarget = CommandTarget;
@@ -546,7 +547,8 @@ public sealed class MovementGroup
     internal void DriveUndrivenRequest(int requestId, int tick)
     {
         if (!_requestRoutes.TryGetValue(requestId, out MovementRequest route)
-            || route.Identity.LastDriveTick == tick) return;
+            || route.Identity is War3MovementReservation identity
+            && identity.LastDriveTick == tick) return;
         foreach (UnitLegacy member in Members)
             if (member?.Alive == true && !member.Removed
                 && _requestIds.TryGetValue(member, out int memberRequest)
@@ -562,7 +564,7 @@ public sealed class MovementGroup
         foreach (UnitLegacy member in Members)
             if (member?.World != null)
             {
-                member.World.PathingWork.Cancel(route.Identity);
+                member.World.PathingWork.Cancel(route.EnsureIdentity(member.World));
                 break;
             }
     }

@@ -12,14 +12,32 @@ namespace ET.OpenWC3;
 public sealed partial class World
 {
     public const float TickSeconds = 0.05f;   // 20 tick/s 固定步长
-    public War3MapCompatibility Compatibility { get; set; } = War3MapCompatibility.Default;
+    internal EntityRef<WorldEntity> WorldEntityRef;
+
+    static WorldEntity FindWorldEntity(Scene scene)
+    {
+        foreach (Entity child in scene.Children.Values)
+            if (child is WorldEntity existing) return existing;
+        return null;
+    }
+
+    internal WorldEntity WorldEntityState => WorldEntityRef.Entity;
+
+    internal War3WorldClockState ClockState =>
+        WorldEntityState?.GetComponent<War3WorldClockState>() ?? SceneRef.Entity?.GetComponent<War3WorldClockState>();
+    War3MapCompatibility _compatibility = War3MapCompatibility.Default;
+    public War3MapCompatibility Compatibility
+    {
+        get => ClockState?.Compatibility ?? _compatibility;
+        set { if (ClockState is { } state) state.Compatibility = value; else _compatibility = value; }
+    }
 
     internal ET.StandalonePathing.Execution.NativeRelationClock MemberRelationClock
     {
-        get => SceneRef.Entity?.GetComponent<War3RelationClock>()?.Clock;
+        get => WorldEntityState?.GetComponent<War3RelationClock>()?.Clock;
         set
         {
-            if (SceneRef.Entity?.GetComponent<War3RelationClock>() is { } clockState)
+            if (WorldEntityState?.GetComponent<War3RelationClock>() is { } clockState)
                 clockState.Clock = value;
         }
     }
@@ -44,7 +62,12 @@ public sealed partial class World
     static readonly float ReleaseRelationClockFrameDelta =
         Environment.GetEnvironmentVariable("OPENWC3_NATIVE_RELATION_CLOCK_FRAME_DELTA") == "0.05"
             ? TickSeconds : 0.1f;
-    public int Tick { get; internal set; }
+    public int Tick
+    {
+        get => ClockState?.Tick ?? _tick;
+        internal set { if (ClockState is { } state) state.Tick = value; else _tick = value; }
+    }
+    int _tick;
     public EntityRef<Scene> SceneRef { get; internal set; }
     public void Publish<T>(T callback) where T : struct
     {
@@ -57,6 +80,8 @@ public sealed partial class World
     {
         SceneRef = scene;
         if (scene == null) return;
+        WorldEntity worldEntity = FindWorldEntity(scene) ?? scene.AddChild<WorldEntity>();
+        WorldEntityRef = worldEntity;
         War3TerrainState terrainState = scene.GetComponent<War3TerrainState>()
             ?? scene.AddComponent<War3TerrainState>();
         if (terrainState.Terrain == null)
@@ -70,19 +95,31 @@ public sealed partial class World
         CollisionSystem.EnsureCells(collisionState);
         War3PathingState pathing = scene.GetComponent<War3PathingState>() ?? scene.AddComponent<War3PathingState>();
         pathing.MovementBatch ??= new ET.OpenWC3.Pathing.CPrCluster(this);
-        pathing.Work ??= new ET.OpenWC3.Pathing.PathingWorkScheduler();
-        War3FloatingTextPool floatPool = scene.GetComponent<War3FloatingTextPool>() ?? scene.AddComponent<War3FloatingTextPool>();
-        War3EffectPool effectPool = scene.GetComponent<War3EffectPool>() ?? scene.AddComponent<War3EffectPool>();
-        War3GuardTimerState guardTimer = scene.GetComponent<War3GuardTimerState>()
-            ?? scene.AddComponent<War3GuardTimerState>();
+        if (pathing.Work.Entity == null) pathing.Work = scene.AddComponent<ET.OpenWC3.Pathing.War3PathingWork>();
+        _ = WorldEntityState.GetComponent<War3UnitLookupState>() ?? WorldEntityState.AddComponent<War3UnitLookupState>();
+        _ = WorldEntityState.GetComponent<War3UiMemberIndexState>() ?? WorldEntityState.AddComponent<War3UiMemberIndexState>();
+        _ = WorldEntityState.GetComponent<War3RelationIndexState>() ?? WorldEntityState.AddComponent<War3RelationIndexState>();
+        _ = WorldEntityState.GetComponent<War3SpatialMirrorState>() ?? WorldEntityState.AddComponent<War3SpatialMirrorState>();
+        _ = WorldEntityState.GetComponent<War3MechanismIndexState>() ?? WorldEntityState.AddComponent<War3MechanismIndexState>();
+        War3FloatingTextPool floatPool = WorldEntityState?.GetComponent<War3FloatingTextPool>() ?? WorldEntityState.AddComponent<War3FloatingTextPool>();
+        _ = WorldEntityState.GetComponent<War3EffectPool>() ?? WorldEntityState.AddComponent<War3EffectPool>();
+        War3GuardTimerState guardTimer = WorldEntityState?.GetComponent<War3GuardTimerState>()
+            ?? WorldEntityState.AddComponent<War3GuardTimerState>();
         guardTimer.Clock ??= new();
-        War3RelationClock relationClock = scene.GetComponent<War3RelationClock>()
-            ?? scene.AddComponent<War3RelationClock>();
+        War3RelationClock relationClock = WorldEntityState?.GetComponent<War3RelationClock>()
+            ?? WorldEntityState.AddComponent<War3RelationClock>();
         relationClock.Clock ??= new();
-        _ = scene.GetComponent<War3WorldVersions>() ?? scene.AddComponent<War3WorldVersions>();
-        _ = scene.GetComponent<War3WorldScratchState>() ?? scene.AddComponent<War3WorldScratchState>();
-        _ = scene.GetComponent<War3DeathRules>() ?? scene.AddComponent<War3DeathRules>();
-        War3SimRandomState randomState = scene.GetComponent<War3SimRandomState>() ?? scene.AddComponent<War3SimRandomState>();
+        _ = WorldEntityState?.GetComponent<War3WorldVersions>() ?? WorldEntityState.AddComponent<War3WorldVersions>();
+        if (worldEntity.GetComponent<War3WorldClockState>() is not { } clockState)
+        {
+            clockState = worldEntity.AddComponent<War3WorldClockState>();
+            clockState.Tick = _tick;
+            clockState.Compatibility = _compatibility;
+            clockState.TimeOfDay = _timeOfDay;
+        }
+        _ = worldEntity.GetComponent<War3WorldScratchState>() ?? worldEntity.AddComponent<War3WorldScratchState>();
+        _ = WorldEntityState?.GetComponent<War3DeathRules>() ?? WorldEntityState.AddComponent<War3DeathRules>();
+        War3SimRandomState randomState = WorldEntityState?.GetComponent<War3SimRandomState>() ?? WorldEntityState.AddComponent<War3SimRandomState>();
         SeedRandomState(randomState);
         War3FogState state = scene.GetComponent<War3FogState>() ?? scene.AddComponent<War3FogState>();
         state.Terrain ??= terrainState.Terrain;
@@ -94,14 +131,23 @@ public sealed partial class World
         state.Fog = created;
     }
     public Scene Scene => SceneRef.Entity;
+    public void BindCreatedUnit(UnitLegacy unit)
+    {
+        Scene scene = SceneRef.Entity;
+        if (scene == null || unit == null) return;
+        if (unit.SimulationId == 0) unit.SimulationId = Scratch.NextSimulationId++;
+        War3SimUnitComponent units = scene.GetComponent<War3SimUnitComponent>();
+        if (units == null) units = scene.AddComponent<War3SimUnitComponent>();
+        War3UnitBridge.AddUnit(units, unit);
+    }
     public JassGameNatives SceneJass => SceneRef.Entity?.GetComponent<War3ServerSimComponent>()?.Host?.Jass;
     public float Now => Tick * TickSeconds;
     public ET.StandalonePathing.Execution.NativeRelationClock GuardTimerClock
     {
-        get => SceneRef.Entity?.GetComponent<War3GuardTimerState>()?.Clock;
+        get => WorldEntityState?.GetComponent<War3GuardTimerState>()?.Clock;
         set
         {
-            if (SceneRef.Entity?.GetComponent<War3GuardTimerState>() is { } state)
+            if (WorldEntityState?.GetComponent<War3GuardTimerState>() is { } state)
                 state.Clock = value;
         }
     }
@@ -132,10 +178,18 @@ public sealed partial class World
     // AIct 临时改变可见时刻，但底层昼夜钟仍继续推进；效果结束后自然回到当前时刻。
     public double TimeOfDay
     {
-        get => TimeOfDayOverride ?? _timeOfDay;
-        set => _timeOfDay = ((value % 24) + 24) % 24;
+        get => TimeOfDayOverride ?? ClockState?.TimeOfDay ?? _timeOfDay;
+        set
+        {
+            double normalized = ((value % 24) + 24) % 24;
+            if (ClockState is { } state) state.TimeOfDay = normalized; else _timeOfDay = normalized;
+        }
     }
-    public double? TimeOfDayOverride { get; set; }
+    public double? TimeOfDayOverride
+    {
+        get => ClockState?.TimeOfDayOverride;
+        set { if (ClockState is { } state) state.TimeOfDayOverride = value; }
+    }
     public bool IsDay => TimeOfDay >= 6 && TimeOfDay < 18;
     public bool IsNight => !IsDay;
 
@@ -154,7 +208,7 @@ public sealed partial class World
             War3WorldUnits units = state.WorldUnits.Entity;
             if (units == null)
             {
-                units = scene.AddComponent<War3WorldUnits>();
+                units = WorldEntityState.AddComponent<War3WorldUnits>();
                 state.WorldUnits = units;
             }
             return units.Items;
@@ -164,7 +218,7 @@ public sealed partial class World
     {
         get
         {
-            War3FloatingTextPool pool = SceneRef.Entity?.GetComponent<War3FloatingTextPool>();
+            War3FloatingTextPool pool = WorldEntityState?.GetComponent<War3FloatingTextPool>();
             return pool?.Items ?? throw new InvalidOperationException("World.Floats accessed before AttachScene");
         }
     }
@@ -180,7 +234,11 @@ public sealed partial class World
         new Vec2(Terrain.OriginX,Terrain.OriginY),
         new Vec2(Terrain.OriginX+Terrain.Width*Terrain.CellSize,Terrain.OriginY+Terrain.Height*Terrain.CellSize));
     // YDWE wraps the whole native damage entry, including nested non-damage events.
-    public EventContext CurrentDamageDispatch { get; internal set; }
+    public EventContext CurrentDamageDispatch
+    {
+        get => Scratch?.CurrentDamageDispatch;
+        internal set { if (Scratch is { } scratch) scratch.CurrentDamageDispatch = value; }
+    }
     // Simulation observers need committed payment, before SpellEffect triggers
     // can mutate mana again. This is independent of the configured spell Cost.
     internal void NotifySpellManaPaid(Ability ability,float amount)
@@ -254,11 +312,23 @@ public sealed partial class World
             if (scene == null)
                 throw new InvalidOperationException("World.Scratch accessed before AttachScene");
             if (_worldScratchState.Entity == null)
-                _worldScratchState = scene.GetComponent<War3WorldScratchState>()
-                    ?? scene.AddComponent<War3WorldScratchState>();
+                _worldScratchState = WorldEntityRef.Entity?.GetComponent<War3WorldScratchState>()
+                    ?? throw new InvalidOperationException("World.Scratch accessed before WorldEntity attached");
             return _worldScratchState.Entity;
         }
     }
+
+    internal War3ScriptEnvironmentState ScriptEnvironmentState =>
+        WorldEntityState?.GetComponent<War3ScriptEnvironmentState>()
+        ?? WorldEntityState?.AddComponent<War3ScriptEnvironmentState>();
+
+    internal War3TimedTextState TimedTextState =>
+        WorldEntityState?.GetComponent<War3TimedTextState>()
+        ?? WorldEntityState?.AddComponent<War3TimedTextState>();
+
+    internal War3DialogState DialogState =>
+        WorldEntityState?.GetComponent<War3DialogState>()
+        ?? WorldEntityState?.AddComponent<War3DialogState>();
 
     internal TerrainGrid FogTerrain
     {
@@ -298,9 +368,9 @@ public sealed partial class World
                 return null;
             if (_worldConfigState.Entity == null)
             {
-                War3WorldConfigState created = scene.GetComponent<War3WorldConfigState>();
+                War3WorldConfigState created = WorldEntityState?.GetComponent<War3WorldConfigState>();
                 if (created == null)
-                    created = scene.AddComponent<War3WorldConfigState>();
+                    created = WorldEntityState.AddComponent<War3WorldConfigState>();
                 _worldConfigState = created;
             }
             return _worldConfigState.Entity;
@@ -335,13 +405,13 @@ public sealed partial class World
     {
         get
         {
-            if (SceneRef.Entity?.GetComponent<War3DeathRules>() is { } rules)
+            if (WorldEntityState?.GetComponent<War3DeathRules>() is { } rules)
                 return rules.Config;
             return null;
         }
         set
         {
-            if (SceneRef.Entity?.GetComponent<War3DeathRules>() is { } rules)
+            if (WorldEntityState?.GetComponent<War3DeathRules>() is { } rules)
                 rules.Config = value;
         }
     }
@@ -401,7 +471,7 @@ public sealed partial class World
     // Validate the widget, install the spell effect, then dispatch tree death.
     // 单位集合变异计数: Spawn/移除/死亡/复活/变身/PlayerId 变更时递增,
     // 供按玩家 typed-count 等缓存做整体失效 (漏一处会被逐位一致 A/B 抓出)。
-    War3WorldVersions Versions => SceneRef.Entity?.GetComponent<War3WorldVersions>();
+    War3WorldVersions Versions => WorldEntityState?.GetComponent<War3WorldVersions>();
     public long UnitVersion { get => Versions?.Unit ?? 0; internal set { if (Versions is { } versions) versions.Unit = value; } }
     public void BumpUnitVersion() => UnitVersion++;
     public long UnitCollectionVersion { get => Versions?.UnitCollection ?? 0; internal set { if (Versions is { } versions) versions.UnitCollection = value; } }
@@ -433,9 +503,9 @@ public sealed partial class World
     public ET.OpenWC3.Pathing.CProximityMap PathingMap { get => PathingState?.PathingMap; set { if (PathingState is { } s) s.PathingMap = value; } }
     public ET.OpenWC3.Pathing.CLrPathingSys CLrPathingSys { get => PathingState?.CLrPathingSys; set { if (PathingState is { } s) s.CLrPathingSys = value; } }
     public ET.OpenWC3.Pathing.CLrPathingAcc CLrPathingAcc { get => PathingState?.CLrPathingAcc; set { if (PathingState is { } s) s.CLrPathingAcc = value; } }
-    public ET.OpenWC3.Pathing.PathingWorkScheduler PathingWork
+    public ET.OpenWC3.Pathing.War3PathingWork PathingWork
     {
-        get => PathingState?.Work;
+        get => PathingState?.Work.Entity;
         set { if (PathingState is { } s) s.Work = value; }
     }
     public IExternalUnitStateSource ExternalUnitStateSource { get; set; }
@@ -547,7 +617,7 @@ public sealed partial class World
                 return null;
             if (_randomState.Entity == null)
             {
-                War3SimRandomState created = scene.GetComponent<War3SimRandomState>() ?? scene.AddComponent<War3SimRandomState>();
+                War3SimRandomState created = WorldEntityState?.GetComponent<War3SimRandomState>() ?? WorldEntityState.AddComponent<War3SimRandomState>();
                 SeedRandomState(created);
                 _randomState = created;
             }

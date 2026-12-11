@@ -6,36 +6,29 @@ namespace ET.OpenWC3;
 
 public sealed partial class World
 {
-        readonly struct AbilityMemberBucket
+    internal War3RelationIndexState RelationIndex =>
+        WorldEntityState?.GetComponent<War3RelationIndexState>()
+        ?? WorldEntityState?.AddComponent<War3RelationIndexState>();
+    internal int RelationIndexRebuildCount
     {
-        public AbilityMemberBucket() { }
-        internal readonly List<UnitLegacy> Units=new();
-        internal readonly Dictionary<UnitLegacy,int> Counts=new();
+        get => RelationIndex?.RelationIndexRebuildCount ?? 0;
+        private set { if (RelationIndex is { } state) state.RelationIndexRebuildCount = value; }
     }
-    readonly Dictionary<UnitLegacy,int> _relationWorldOrder=new();
-    readonly Dictionary<UnitLegacy,UnitLegacy> _observedTargets=new();
-    readonly Dictionary<UnitLegacy,List<UnitLegacy>> _currentTargeters=new();
-    readonly Dictionary<(Type Family,string Rawcode),AbilityMemberBucket> _abilityMemberBuckets=new();
-    long _relationCollectionVersion=-1,_targetMemberVersion,_abilityMemberVersion;
-    int _relationUnitCount=-1;
-    internal int RelationIndexRebuildCount { get; private set; }
-    [StaticField]
-    static readonly List<UnitLegacy> EmptyRelationMembers=new();
 
     void EnsureRelationMembers()
     {
-        if(_relationCollectionVersion==UnitCollectionVersion&&_relationUnitCount==Units.Count)return;
+        if(RelationIndex.RelationCollectionVersion==UnitCollectionVersion&&RelationIndex.RelationUnitCount==Units.Count)return;
         RelationIndexRebuildCount++;
-        _relationWorldOrder.Clear();_observedTargets.Clear();_currentTargeters.Clear();
-        foreach(var bucket in _abilityMemberBuckets.Values){bucket.Units.Clear();bucket.Counts.Clear();}
+        RelationIndex.RelationWorldOrder.Clear();RelationIndex.ObservedTargets.Clear();RelationIndex.CurrentTargeters.Clear();
+        foreach(var bucket in RelationIndex.AbilityMemberBuckets.Values){bucket.Units.Clear();bucket.Counts.Clear();}
         for(int i=0;i<Units.Count;i++)
         {
-            UnitLegacy unit=Units[i];_relationWorldOrder[unit]=i;
+            UnitLegacy unit=Units[i];RelationIndex.RelationWorldOrder[unit]=i;
             UnitLegacy target=unit.CurrentTarget();
             if(target!=null)
             {
-                if(!_currentTargeters.TryGetValue(target,out var list))_currentTargeters.Add(target,list=new());
-                list.Add(unit);_observedTargets[unit]=target;
+                if(!RelationIndex.CurrentTargeters.TryGetValue(target,out var list))RelationIndex.CurrentTargeters.Add(target,list=new());
+                list.Add(unit);RelationIndex.ObservedTargets[unit]=target;
             }
             var abilities=unit.Abilities.Items;
             for(int index=0;index<abilities.Count;index++)
@@ -44,20 +37,20 @@ public sealed partial class World
                 if(ability.MembershipFamily is {} family)AddAbilityMember(unit,family,ability.Rawcode);
             }
         }
-        _relationCollectionVersion=UnitCollectionVersion;_relationUnitCount=Units.Count;
+        RelationIndex.RelationCollectionVersion=UnitCollectionVersion;RelationIndex.RelationUnitCount=Units.Count;
     }
-    bool CanUpdateRelationMember(UnitLegacy unit)=>_relationCollectionVersion==UnitCollectionVersion
-        &&_relationUnitCount==Units.Count&&_relationWorldOrder.ContainsKey(unit);
+    bool CanUpdateRelationMember(UnitLegacy unit)=>RelationIndex.RelationCollectionVersion==UnitCollectionVersion
+        &&RelationIndex.RelationUnitCount==Units.Count&&RelationIndex.RelationWorldOrder.ContainsKey(unit);
     void AddAbilityMember(UnitLegacy unit,Type family,string rawcode)
     {
         var key=(family,rawcode);
-        if(!_abilityMemberBuckets.TryGetValue(key,out var bucket))_abilityMemberBuckets.Add(key,bucket=new());
+        if(!RelationIndex.AbilityMemberBuckets.TryGetValue(key,out var bucket))RelationIndex.AbilityMemberBuckets.Add(key,bucket=new());
         if(bucket.Counts.TryGetValue(unit,out int count)){bucket.Counts[unit]=count+1;return;}
-        bucket.Counts.Add(unit,1);InsertInWorldOrder(bucket.Units,unit,_relationWorldOrder);
+        bucket.Counts.Add(unit,1);InsertInWorldOrder(bucket.Units,unit,RelationIndex.RelationWorldOrder);
     }
     void RemoveAbilityMember(UnitLegacy unit,Type family,string rawcode)
     {
-        if(!_abilityMemberBuckets.TryGetValue((family,rawcode),out var bucket)||!bucket.Counts.TryGetValue(unit,out int count))return;
+        if(!RelationIndex.AbilityMemberBuckets.TryGetValue((family,rawcode),out var bucket)||!bucket.Counts.TryGetValue(unit,out int count))return;
         if(count>1)bucket.Counts[unit]=count-1;
         else {bucket.Counts.Remove(unit);bucket.Units.Remove(unit);}
     }
@@ -69,7 +62,7 @@ public sealed partial class World
         int occurrences=0;
         foreach(Ability member in ability.Owner.Abilities.Items)if(ReferenceEquals(member,ability))occurrences++;
         if(occurrences==0)return;
-        _abilityMemberVersion++;
+        RelationIndex.AbilityMemberVersion++;
         if(!CanUpdateRelationMember(ability.Owner))return;
         for(int i=0;i<occurrences;i++)
         {RemoveAbilityMember(ability.Owner,family,previousKey);AddAbilityMember(ability.Owner,family,ability.Rawcode);}
@@ -95,14 +88,14 @@ public sealed partial class World
         long _collectionVersion,_memberVersion;
         int _unitCount,_index,_worldIndex;
         public UnitLegacy Current { get; private set; }
-        long Version=>_family==null?_world._targetMemberVersion:_world._abilityMemberVersion;
+        long Version=>_family==null?_world.RelationIndex.TargetMemberVersion:_world.RelationIndex.AbilityMemberVersion;
         List<UnitLegacy> Members=>_family==null
-            ?(_target!=null&&_world._currentTargeters.TryGetValue(_target,out var targets)?targets:EmptyRelationMembers)
-            :(_world._abilityMemberBuckets.TryGetValue((_family,_rawcode),out var bucket)?bucket.Units:EmptyRelationMembers);
+            ?(_target!=null&&_world.RelationIndex.CurrentTargeters.TryGetValue(_target,out var targets)?targets:War3RelationIndexState.EmptyRelationMembers)
+            :(_world.RelationIndex.AbilityMemberBuckets.TryGetValue((_family,_rawcode),out var bucket)?bucket.Units:War3RelationIndexState.EmptyRelationMembers);
         internal RelationMemberCursor(World world,UnitLegacy target,Type family,string rawcode,Action ensureMembers)
         {
             _world=world;_ensureMembers=ensureMembers;_target=target;_family=family;_rawcode=rawcode;
-            _collectionVersion=world.UnitCollectionVersion;_memberVersion=family==null?world._targetMemberVersion:world._abilityMemberVersion;
+            _collectionVersion=world.UnitCollectionVersion;_memberVersion=family==null?world.RelationIndex.TargetMemberVersion:world.RelationIndex.AbilityMemberVersion;
             _unitCount=world.Units.Count;_index=-1;_worldIndex=-1;Current=null;
         }
         public RelationMemberCursor GetEnumerator()=>this;
@@ -115,11 +108,11 @@ public sealed partial class World
             {
                 _collectionVersion=_world.UnitCollectionVersion;_memberVersion=Version;_unitCount=_world.Units.Count;
                 int lo=0,hi=members.Count;
-                while(lo<hi){int mid=(lo+hi)/2;if(_world._relationWorldOrder[members[mid]]<=_worldIndex)lo=mid+1;else hi=mid;}
+                while(lo<hi){int mid=(lo+hi)/2;if(_world.RelationIndex.RelationWorldOrder[members[mid]]<=_worldIndex)lo=mid+1;else hi=mid;}
                 _index=lo-1;
             }
             if(++_index>=members.Count)return false;
-            Current=members[_index];_worldIndex=_world._relationWorldOrder[Current];return true;
+            Current=members[_index];_worldIndex=_world.RelationIndex.RelationWorldOrder[Current];return true;
         }
     }
 }

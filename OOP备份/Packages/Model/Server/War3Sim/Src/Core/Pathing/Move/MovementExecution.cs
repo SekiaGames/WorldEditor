@@ -548,7 +548,7 @@ public sealed class MovementExecution : COrderPoint
             if (_contactTarget != null || _pathingTarget != null
                 || _completionRadius > 0f) return;
             CPrCluster hosts = this.SoloRequestHosts(world);
-            hosts?.DriveIndependentRequestHost(u, world.MovementTick);
+            hosts?.DriveHost(u, world.MovementTick);
             if (hosts == null || !hosts.TryGetSharedPoint(u, out Vec2 soloTarget))
                 return;
             // The member cursor is installed after this request pass. Its
@@ -1138,7 +1138,7 @@ public sealed class MovementExecution : COrderPoint
         }
         if (!_initialBaseSearched && CLrPath.NativeContactEnabled)
         {
-            if (!PathingWorkSchedulerSystem.TryEnterSearchSlot(ref _initialFineStamp,
+            if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _initialFineStamp,
                     unchecked((uint)world.MovementTick)))
             {
                 return false;
@@ -1180,7 +1180,7 @@ public sealed class MovementExecution : COrderPoint
         {
             // 1135e0 gates slot 0 even with a PathTex target in Route+a4.
             if (CLrPath.NativeContactEnabled
-                && !PathingWorkSchedulerSystem.TryEnterSearchSlot(ref _initialCoarseStamp,
+                && !War3PathingWorkSystem.TryEnterSearchSlot(ref _initialCoarseStamp,
                     unchecked((uint)world.MovementTick))) return false;
             InitialBuildAttempts++;
             // Legacy bootstrap; native fine-capable member entry above runs

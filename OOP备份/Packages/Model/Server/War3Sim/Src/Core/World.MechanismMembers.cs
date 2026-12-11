@@ -6,35 +6,37 @@ namespace ET.OpenWC3;
 
 public sealed partial class World
 {
-    readonly Dictionary<UnitLegacy,int> _mechanismWorldOrder=new();
-    readonly Dictionary<int,List<UnitLegacy>> _buildingUnitsByPlayer=new();
-    readonly List<UnitLegacy> _rescueUnits=new();
-    long _mechanismCollectionVersion=-1;
-    int _mechanismUnitCount=-1;
-    internal int MechanismIndexRebuildCount { get; private set; }
+    internal War3MechanismIndexState MechanismIndex =>
+        WorldEntityState?.GetComponent<War3MechanismIndexState>()
+        ?? WorldEntityState?.AddComponent<War3MechanismIndexState>();
+    internal int MechanismIndexRebuildCount
+    {
+        get => MechanismIndex?.MechanismIndexRebuildCount ?? 0;
+        private set { if (MechanismIndex is { } state) state.MechanismIndexRebuildCount = value; }
+    }
 
     void EnsureMechanismMembers()
     {
-        if(_mechanismCollectionVersion==UnitCollectionVersion&&_mechanismUnitCount==Units.Count)return;
+        if(MechanismIndex.MechanismCollectionVersion==UnitCollectionVersion&&MechanismIndex.MechanismUnitCount==Units.Count)return;
         MechanismIndexRebuildCount++;
-        _mechanismWorldOrder.Clear();_rescueUnits.Clear();
-        foreach(var bucket in _buildingUnitsByPlayer.Values)bucket.Clear();
+        MechanismIndex.MechanismWorldOrder.Clear();MechanismIndex.RescueUnits.Clear();
+        foreach(var bucket in MechanismIndex.BuildingUnitsByPlayer.Values)bucket.Clear();
         for(int i=0;i<Units.Count;i++)
         {
-            UnitLegacy unit=Units[i];_mechanismWorldOrder[unit]=i;
+            UnitLegacy unit=Units[i];MechanismIndex.MechanismWorldOrder[unit]=i;
             if(unit.IsBuilding)BuildingBucket(unit.PlayerId).Add(unit);
-            if(unit.RescueConfigured)_rescueUnits.Add(unit);
+            if(unit.RescueConfigured)MechanismIndex.RescueUnits.Add(unit);
         }
-        _mechanismCollectionVersion=UnitCollectionVersion;_mechanismUnitCount=Units.Count;
+        MechanismIndex.MechanismCollectionVersion=UnitCollectionVersion;MechanismIndex.MechanismUnitCount=Units.Count;
     }
     List<UnitLegacy> BuildingBucket(int playerId)
     {
-        if(!_buildingUnitsByPlayer.TryGetValue(playerId,out var bucket))
-            _buildingUnitsByPlayer.Add(playerId,bucket=new());
+        if(!MechanismIndex.BuildingUnitsByPlayer.TryGetValue(playerId,out var bucket))
+            MechanismIndex.BuildingUnitsByPlayer.Add(playerId,bucket=new());
         return bucket;
     }
-    bool CanUpdateMechanismMember(UnitLegacy unit)=>_mechanismCollectionVersion==UnitCollectionVersion
-        &&_mechanismUnitCount==Units.Count&&_mechanismWorldOrder.ContainsKey(unit);
+    bool CanUpdateMechanismMember(UnitLegacy unit)=>MechanismIndex.MechanismCollectionVersion==UnitCollectionVersion
+        &&MechanismIndex.MechanismUnitCount==Units.Count&&MechanismIndex.MechanismWorldOrder.ContainsKey(unit);
 
     internal static void InsertInWorldOrder(List<UnitLegacy> bucket,UnitLegacy unit,Dictionary<UnitLegacy,int> order)
     {
@@ -56,15 +58,15 @@ public sealed partial class World
         BuildingMembershipVersion++;BumpUnitVersion();
         if(!CanUpdateMechanismMember(unit))return;
         var bucket=BuildingBucket(unit.PlayerId);
-        if(unit.IsBuilding)InsertInWorldOrder(bucket,unit,_mechanismWorldOrder);
+        if(unit.IsBuilding)InsertInWorldOrder(bucket,unit,MechanismIndex.MechanismWorldOrder);
         else bucket.Remove(unit);
     }
     internal void OnRescueMembershipChanged(UnitLegacy unit)
     {
         RescueMembershipVersion++;BumpUnitVersion();
         if(!CanUpdateMechanismMember(unit))return;
-        if(unit.RescueConfigured)InsertInWorldOrder(_rescueUnits,unit,_mechanismWorldOrder);
-        else _rescueUnits.Remove(unit);
+        if(unit.RescueConfigured)InsertInWorldOrder(MechanismIndex.RescueUnits,unit,MechanismIndex.MechanismWorldOrder);
+        else MechanismIndex.RescueUnits.Remove(unit);
     }
     // Conservative return-building members. Resource ability data, construction,
     // life and removal eligibility are deliberately evaluated live by JASS.
@@ -96,14 +98,14 @@ public sealed partial class World
             {
                 _ensureMembers();
                 _collectionVersion=_world.UnitCollectionVersion;_rescueVersion=_world.RescueMembershipVersion;
-                int lo=0,hi=_world._rescueUnits.Count;
+                int lo=0,hi=_world.MechanismIndex.RescueUnits.Count;
                 while(lo<hi)
-                {int mid=(lo+hi)/2;if(_world._mechanismWorldOrder[_world._rescueUnits[mid]]<=_worldIndex)lo=mid+1;else hi=mid;}
+                {int mid=(lo+hi)/2;if(_world.MechanismIndex.MechanismWorldOrder[_world.MechanismIndex.RescueUnits[mid]]<=_worldIndex)lo=mid+1;else hi=mid;}
                 _index=lo-1;
             }
-            if(++_index>=_world._rescueUnits.Count)return false;
-            UnitLegacy unit=_world._rescueUnits[_index];
-            int ordinal=_world._mechanismWorldOrder[unit];
+            if(++_index>=_world.MechanismIndex.RescueUnits.Count)return false;
+            UnitLegacy unit=_world.MechanismIndex.RescueUnits[_index];
+            int ordinal=_world.MechanismIndex.MechanismWorldOrder[unit];
             if(ordinal>=_initialCount)return false;
             _worldIndex=ordinal;Current=unit;return true;
         }

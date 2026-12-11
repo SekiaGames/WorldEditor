@@ -1,5 +1,4 @@
 using System;
-using ET.StandalonePathing.Combat;
 using NativeAttack=ET.StandalonePathing.Abilities.CAbilityAttack;
 
 namespace ET.OpenWC3;
@@ -8,7 +7,6 @@ namespace ET.OpenWC3;
 
 public sealed partial class CAbilityAttack
 {
-    internal NativeAttackTimers _guardTimers;
     internal World _guardTimerWorld;
     internal COrder _guardCommand;
     internal bool _guardCallbackDelivered;

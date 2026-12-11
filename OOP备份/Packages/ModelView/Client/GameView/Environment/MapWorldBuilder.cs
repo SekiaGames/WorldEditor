@@ -1,5 +1,6 @@
 ﻿using TerrainData = ET.OpenWC3.MapBrowser.TerrainData;
 using Godot;
+using ET.Client;
 using System;
 using System.Collections.Generic;
 
@@ -11,6 +12,8 @@ public sealed partial class MapWorldBuilder
     public const float CellSize = 128f;
 
     public const float WaterLevel = 14f;
+
+    private War3TerrainConfig TerrainConfig => _scene.Entity.GetComponent<War3SceneStateView>()?.Visual.TerrainConfig;
 
     public TerrainData Terrain { get; private set; }
 
@@ -98,7 +101,7 @@ public sealed partial class MapWorldBuilder
         => GroundWorld(terrain.Corners[y * terrain.Width + x]) + RampLift(terrain, x, y) * CellSize;
 
     [StaticField]
-    private static readonly Dictionary<char, float> _waterOffsets = new();
+    private readonly Dictionary<char, float> _waterOffsets = new();
 
     public static float WaterPlaneHeightAt(TerrainData terrain, float worldX, float worldZ)
     {
@@ -118,7 +121,7 @@ public sealed partial class MapWorldBuilder
         return Mathf.Lerp(Mathf.Lerp(w00, w10, u), Mathf.Lerp(w01, w11, u), v) * CellSize;
     }
 
-    public static float WaterHeightAt(TerrainData terrain, float worldX, float worldZ)
+    public float WaterHeightAt(TerrainData terrain, float worldX, float worldZ)
     {
         if (terrain.Corners == null) return 0f;
         int x = Mathf.Clamp(Mathf.FloorToInt((0f - worldX) / 128f), 0, terrain.Width - 1);
@@ -128,10 +131,10 @@ public sealed partial class MapWorldBuilder
         return (corner.WaterWorld + WaterOffset(terrain.Tileset)) * 128f;
     }
 
-    private static float WaterOffset(char tileset)
+    private float WaterOffset(char tileset)
     {
         if (_waterOffsets.TryGetValue(tileset, out float offset)) return offset;
-        offset = War3TerrainConfig.Current?.WaterFor(tileset, Colors.White) is { } water
+        offset = TerrainConfig?.WaterFor(tileset, Colors.White) is { } water
             ? water.HeightOffset
             : War3WaterConfig.LoadHeightOffset(tileset);
         _waterOffsets[tileset] = offset;

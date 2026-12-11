@@ -10,8 +10,9 @@ using System.Collections.Generic;
 
 
 
-public sealed record NativeFineSlotCursor
-{
+[ET.EnableClass]
+public sealed class NativeFineSlotCursor
+    {
     public readonly IReadOnlyList<WorldPt> Slots;
     public int Cursor;
 

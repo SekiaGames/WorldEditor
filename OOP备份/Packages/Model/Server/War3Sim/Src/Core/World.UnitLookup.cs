@@ -6,26 +6,23 @@ namespace ET.OpenWC3;
 
 public sealed partial class World
 {
-    readonly Dictionary<string,List<UnitLegacy>> _unitsByType=new(StringComparer.OrdinalIgnoreCase);
-    readonly Dictionary<string,List<UnitLegacy>> _unitsByName=new(StringComparer.OrdinalIgnoreCase);
-    readonly Dictionary<UnitLegacy,int> _unitLookupOrder=new();
-    long _unitLookupVersion=-1;
-    long _unitLookupCollectionVersion=-1;
-    internal int UnitLookupIndexRebuildCount { get; private set; }
-    int _unitLookupCount=-1;
+    internal War3UnitLookupState UnitLookupState =>
+        WorldEntityState?.GetComponent<War3UnitLookupState>()
+        ?? WorldEntityState?.AddComponent<War3UnitLookupState>();
+    internal int UnitLookupIndexRebuildCount { get => UnitLookupState?.UnitLookupIndexRebuildCount ?? 0; private set { if (UnitLookupState is { } state) state.UnitLookupIndexRebuildCount = value; } }
     void EnsureUnitLookupIndex()
     {
-        if(_unitLookupVersion==UnitTypeNameVersion&&_unitLookupCollectionVersion==UnitCollectionVersion&&_unitLookupCount==Units.Count)return;
+        if(UnitLookupState.UnitLookupVersion==UnitTypeNameVersion&&UnitLookupState.UnitLookupCollectionVersion==UnitCollectionVersion&&UnitLookupState.UnitLookupCount==Units.Count)return;
         UnitLookupIndexRebuildCount++;
-        foreach(var list in _unitsByType.Values)list.Clear();
-        foreach(var list in _unitsByName.Values)list.Clear();
-        _unitLookupOrder.Clear();
+        foreach(var list in UnitLookupState.UnitsByType.Values)list.Clear();
+        foreach(var list in UnitLookupState.UnitsByName.Values)list.Clear();
+        UnitLookupState.UnitLookupOrder.Clear();
         for(int i=0;i<Units.Count;i++)
         {
-            UnitLegacy unit=Units[i];_unitLookupOrder[unit]=i;
-            Add(_unitsByType,unit.TypeId,unit);Add(_unitsByName,unit.Name,unit);
+            UnitLegacy unit=Units[i];UnitLookupState.UnitLookupOrder[unit]=i;
+            Add(UnitLookupState.UnitsByType,unit.TypeId,unit);Add(UnitLookupState.UnitsByName,unit.Name,unit);
         }
-        _unitLookupVersion=UnitTypeNameVersion;_unitLookupCollectionVersion=UnitCollectionVersion;_unitLookupCount=Units.Count;
+        UnitLookupState.UnitLookupVersion=UnitTypeNameVersion;UnitLookupState.UnitLookupCollectionVersion=UnitCollectionVersion;UnitLookupState.UnitLookupCount=Units.Count;
         static void Add(Dictionary<string,List<UnitLegacy>> index,string key,UnitLegacy unit)
         {
             if(string.IsNullOrEmpty(key))return;
@@ -38,7 +35,7 @@ public sealed partial class World
     public IReadOnlyList<UnitLegacy> UnitsOfType(string rawcode)
     {
         EnsureUnitLookupIndex();
-        return rawcode!=null&&_unitsByType.TryGetValue(rawcode,out var bucket)?bucket:Array.Empty<UnitLegacy>();
+        return rawcode!=null&&UnitLookupState.UnitsByType.TryGetValue(rawcode,out var bucket)?bucket:Array.Empty<UnitLegacy>();
     }
     // Compatibility name contract supplied by JASS, not a claim that the native
     // string-to-FourCC table resolves display names or these aliases the same way.
@@ -53,14 +50,14 @@ public sealed partial class World
                 if(GoldMineIdentity.IsMine(unit))results.Add(unit);
             return;
         }
-        _unitsByType.TryGetValue(name,out var byType);_unitsByName.TryGetValue(name,out var byName);
+        UnitLookupState.UnitsByType.TryGetValue(name,out var byType);UnitLookupState.UnitsByName.TryGetValue(name,out var byName);
         int t=0,n=0;
         while(t<(byType?.Count??0)||n<(byName?.Count??0))
         {
             UnitLegacy left=t<(byType?.Count??0)?byType[t]:null;
             UnitLegacy right=n<(byName?.Count??0)?byName[n]:null;
             if(left==right){results.Add(left);t++;n++;}
-            else if(right==null||left!=null&&_unitLookupOrder[left]<_unitLookupOrder[right]){results.Add(left);t++;}
+            else if(right==null||left!=null&&UnitLookupState.UnitLookupOrder[left]<UnitLookupState.UnitLookupOrder[right]){results.Add(left);t++;}
             else {results.Add(right);n++;}
         }
     }

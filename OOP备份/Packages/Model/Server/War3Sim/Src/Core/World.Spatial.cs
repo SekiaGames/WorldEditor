@@ -14,15 +14,12 @@ public sealed partial class World
 {
 
 
-    sealed class SpatialUnitRecord : CellRecordTable.Record
+    internal sealed class SpatialUnitRecord : CellRecordTable.Record
     {
         public UnitLegacy UnitLegacy;
         public int Order;
     }
-    NativeAgentSpatialQuery _nativeSpatial;
-    TerrainGrid _spatialTerrain;
-    readonly Dictionary<UnitLegacy,SpatialUnitRecord> _spatialEntries = new();
-    readonly List<SpatialUnitRecord> _spatialOverflow = new();
+    War3SpatialMirrorState SpatialMirror => WorldEntityState?.GetComponent<War3SpatialMirrorState>();
     readonly List<UnitLegacy> _fallbackSpatialMissing = new();
     readonly HashSet<UnitLegacy> _fallbackSpatialMembership = new();
     readonly Dictionary<int,List<UnitLegacy>> _fallbackPlayerUnits = new();
@@ -33,7 +30,7 @@ public sealed partial class World
     Dictionary<int,List<int>> PlayerUnitOrdinals => Spatial?.PlayerUnitOrdinals ?? _fallbackPlayerUnitOrdinals;
     internal int PlayerIndexRebuildCount { get; private set; }
     internal int SpatialIndexRebuildCount { get; private set; }
-    War3SpatialState Spatial => SceneRef.Entity?.GetComponent<War3SpatialState>();
+    War3SpatialState Spatial => WorldEntityState?.GetComponent<War3SpatialState>();
     long _pendingPlayerUnitVersion = -1;
     long _pendingPlayerCollectionVersion = -1;
     int _pendingPlayerUnitCount = -1;
@@ -41,6 +38,8 @@ public sealed partial class World
     long _pendingSpatialVersion = -1;
     float _pendingSpatialMaxCollisionSize;
     bool _pendingSpatialMaxDirty;
+    Comparison<UnitLegacy> _spatialOrderComparison;
+    Comparison<UnitLegacy> _simulationOrderComparison;
     long PlayerUnitVersion { get => Spatial?.PlayerUnitVersion ?? _pendingPlayerUnitVersion; set { if (Spatial is { } state) state.PlayerUnitVersion = value; else _pendingPlayerUnitVersion = value; } }
     long PlayerCollectionVersion { get => Spatial?.PlayerCollectionVersion ?? _pendingPlayerCollectionVersion; set { if (Spatial is { } state) state.PlayerCollectionVersion = value; else _pendingPlayerCollectionVersion = value; } }
     int PlayerUnitCount { get => Spatial?.PlayerUnitCount ?? _pendingPlayerUnitCount; set { if (Spatial is { } state) state.PlayerUnitCount = value; else _pendingPlayerUnitCount = value; } }
@@ -48,8 +47,6 @@ public sealed partial class World
     long SpatialVersion { get => Spatial?.Version ?? _pendingSpatialVersion; set { if (Spatial is { } state) state.Version = value; else _pendingSpatialVersion = value; } }
     float SpatialMaxCollisionSize { get => Spatial?.MaxCollisionSize ?? _pendingSpatialMaxCollisionSize; set { if (Spatial is { } state) state.MaxCollisionSize = value; else _pendingSpatialMaxCollisionSize = value; } }
     bool SpatialMaxDirty { get => Spatial?.MaxDirty ?? _pendingSpatialMaxDirty; set { if (Spatial is { } state) state.MaxDirty = value; else _pendingSpatialMaxDirty = value; } }
-    Comparison<UnitLegacy> _spatialOrderComparison;
-    Comparison<UnitLegacy> _simulationOrderComparison;
 
 
     public float MaximumCollisionRadiusForQuery => MaximumSpatialCollisionSize;
@@ -73,29 +70,29 @@ public sealed partial class World
 
     void EnsureSpatialIndex()
     {
-        if(_nativeSpatial==null||!ReferenceEquals(_spatialTerrain,Terrain))
+        if(SpatialMirror.NativeSpatial==null||!ReferenceEquals(SpatialMirror.SpatialTerrain,Terrain))
         {
-            _spatialTerrain=Terrain;
+            SpatialMirror.SpatialTerrain=Terrain;
             int width=NativeUnitSpatialRegistration.GridExtent(Terrain.Width);
             int height=NativeUnitSpatialRegistration.GridExtent(Terrain.Height);
             var grid=new Pyramid{BaseWidth=width,BaseHeight=height,
                 BaseCells=new uint[checked(width*height)],BaseDirtyWords=new uint[(width*height>>5)+1]};
             Array.Fill(grid.BaseCells,0xffffffu);
-            _nativeSpatial=new NativeAgentSpatialQuery(grid);
-            _spatialEntries.Clear();_spatialOverflow.Clear();
+            SpatialMirror.NativeSpatial=new NativeAgentSpatialQuery(grid);
+            SpatialMirror.SpatialEntries.Clear();SpatialMirror.SpatialOverflow.Clear();
             SpatialUnitCount=-1;SpatialVersion=-1;
         }
         if(SpatialVersion==UnitCollectionVersion&&SpatialUnitCount==Units.Count)return;
         SpatialIndexRebuildCount++;
         SpatialMissing.Clear();SpatialMembership.Clear();
         foreach(var unit in Units)SpatialMembership.Add(unit);
-        foreach(var entry in _spatialEntries)
+        foreach(var entry in SpatialMirror.SpatialEntries)
             if(entry.Key.FullyRemoved||entry.Key.Removed||!SpatialMembership.Contains(entry.Key))SpatialMissing.Add(entry.Key);
         foreach(var unit in SpatialMissing)
         {
-            var record=_spatialEntries[unit];
-            NativeUnitSpatialRegistration.Invalidate(_nativeSpatial,record);
-            _spatialOverflow.Remove(record);_spatialEntries.Remove(unit);
+            var record=SpatialMirror.SpatialEntries[unit];
+            NativeUnitSpatialRegistration.Invalidate(SpatialMirror.NativeSpatial,record);
+            SpatialMirror.SpatialOverflow.Remove(record);SpatialMirror.SpatialEntries.Remove(unit);
         }
         SpatialMissing.Clear();SpatialMaxCollisionSize=0;
         for(int i=0;i<Units.Count;i++)
@@ -103,10 +100,10 @@ public sealed partial class World
             UnitLegacy unit=Units[i];
             SpatialMaxCollisionSize=MathF.Max(SpatialMaxCollisionSize,unit.CollisionSize);
             if(unit.Removed||unit.FullyRemoved)continue;
-            if(!_spatialEntries.TryGetValue(unit,out var record))
+            if(!SpatialMirror.SpatialEntries.TryGetValue(unit,out var record))
             {
                 record=new SpatialUnitRecord{UnitLegacy=unit,Owner=unit};
-                _spatialEntries.Add(unit,record);
+                SpatialMirror.SpatialEntries.Add(unit,record);
                 UpdateSpatialRecord(record,unit.Pos);
             }
             record.Order=i;
@@ -119,23 +116,23 @@ public sealed partial class World
     {
         var bounds=NativeUnitSpatialRegistration.Bounds(SpatialPosition(position),
             NativeUnitSpatialRegistration.ToPathScalar(MathF.Max(1f,record.UnitLegacy.CollisionSize)));
-        _nativeSpatial.Relocate(record,bounds);
-        var grid=_nativeSpatial.Grid;
+        SpatialMirror.NativeSpatial.Relocate(record,bounds);
+        var grid=SpatialMirror.NativeSpatial.Grid;
         // Managed callers can place units outside the native map. Preserve the
         // existing broad-query contract explicitly, without inventing clipped native registration.
         bool outside=bounds.MinX<0||bounds.MinY<0||bounds.MaxX>grid.BaseWidth||bounds.MaxY>grid.BaseHeight;
-        bool listed=_spatialOverflow.Contains(record);
-        if(outside&&!listed)_spatialOverflow.Add(record);
-        else if(!outside&&listed)_spatialOverflow.Remove(record);
+        bool listed=SpatialMirror.SpatialOverflow.Contains(record);
+        if(outside&&!listed)SpatialMirror.SpatialOverflow.Add(record);
+        else if(!outside&&listed)SpatialMirror.SpatialOverflow.Remove(record);
     }
 
     internal void OnSpatialUnitAdded(UnitLegacy unit)
     {
-        if(_nativeSpatial==null||!ReferenceEquals(_spatialTerrain,Terrain)||unit.Removed)return;
-        if(!_spatialEntries.TryGetValue(unit,out var record))
+        if(SpatialMirror.NativeSpatial==null||!ReferenceEquals(SpatialMirror.SpatialTerrain,Terrain)||unit.Removed)return;
+        if(!SpatialMirror.SpatialEntries.TryGetValue(unit,out var record))
         {
             record=new SpatialUnitRecord{UnitLegacy=unit,Owner=unit};
-            _spatialEntries.Add(unit,record);
+            SpatialMirror.SpatialEntries.Add(unit,record);
             UpdateSpatialRecord(record,unit.Pos);
         }
         NativeUnitSpatialRegistration.SetUnitMetadata(record,unit.PlayerId,!unit.Alive);
@@ -144,9 +141,9 @@ public sealed partial class World
 
     internal void OnSpatialUnitRemoved(UnitLegacy unit)
     {
-        if(_nativeSpatial==null||!_spatialEntries.Remove(unit,out var record))return;
-        NativeUnitSpatialRegistration.Invalidate(_nativeSpatial,record);
-        _spatialOverflow.Remove(record);
+        if(SpatialMirror.NativeSpatial==null||!SpatialMirror.SpatialEntries.Remove(unit,out var record))return;
+        NativeUnitSpatialRegistration.Invalidate(SpatialMirror.NativeSpatial,record);
+        SpatialMirror.SpatialOverflow.Remove(record);
         SpatialMaxDirty=true;
     }
 
@@ -163,8 +160,8 @@ public sealed partial class World
     {
         if (unit?.CargoHold.Entity != null && SceneRef.Entity is { } cargoScene)
             ET.EventSystem.Instance.Publish(cargoScene, new War3CargoFollowCarrier { Cargo = unit.CargoHold.Entity });
-        if(_nativeSpatial!=null&&ReferenceEquals(_spatialTerrain,Terrain)
-            &&_spatialEntries.TryGetValue(unit,out var record))UpdateSpatialRecord(record,position);
+        if(SpatialMirror.NativeSpatial!=null&&ReferenceEquals(SpatialMirror.SpatialTerrain,Terrain)
+            &&SpatialMirror.SpatialEntries.TryGetValue(unit,out var record))UpdateSpatialRecord(record,position);
     }
 
 
@@ -172,7 +169,7 @@ public sealed partial class World
     { BumpUnitVersion();UpdateSpatialUnitMetadata(unit); }
     void UpdateSpatialUnitMetadata(UnitLegacy unit)
     {
-        if(_spatialEntries.TryGetValue(unit,out var record))
+        if(SpatialMirror.SpatialEntries.TryGetValue(unit,out var record))
             NativeUnitSpatialRegistration.SetUnitMetadata(record,unit.PlayerId,!unit.Alive);
     }
     public void OnUnitRemovalStateChanged(UnitLegacy unit)
@@ -192,18 +189,18 @@ public sealed partial class World
         EnsureSpatialIndex();
         if(float.IsPositiveInfinity(radius)||radius>256f*(int.MaxValue-1024f))
         {
-            foreach(var unit in Units)if(_spatialEntries.ContainsKey(unit))results.Add(unit);
+            foreach(var unit in Units)if(SpatialMirror.SpatialEntries.ContainsKey(unit))results.Add(unit);
             return;
         }
         var position=SpatialPosition(center);
         var bounds=NativeUnitSpatialRegistration.Bounds(position,NativeUnitSpatialRegistration.ToPathScalar(radius));
         // Flush native lazy exits and recycle their slots before collecting snapshots.
-        _nativeSpatial.Grid.FlushAllBaseDirtyWords();
-        using var query=_nativeSpatial.Collect(bounds,rejectMask);
+        SpatialMirror.NativeSpatial.Grid.FlushAllBaseDirtyWords();
+        using var query=SpatialMirror.NativeSpatial.Collect(bounds,rejectMask);
         var entries=query.Entries;
         for(int i=0;i<entries.Count;i++)results.Add(((SpatialUnitRecord)entries[i].Record).UnitLegacy);
-        var grid=_nativeSpatial.Grid;
-        foreach(var record in _spatialOverflow)
+        var grid=SpatialMirror.NativeSpatial.Grid;
+        foreach(var record in SpatialMirror.SpatialOverflow)
         {
             if(rejectMask!=0&&((NativeAgentSpatialQuery.QueryMask(record)&rejectMask)!=0
                 ||(record.State40&0x10000000u)!=0))continue;
@@ -228,7 +225,7 @@ public sealed partial class World
         var position=SpatialPosition(center);
         float nativeRadius=NativeUnitSpatialRegistration.ToPathScalar(radius);
         var bounds=NativeUnitSpatialRegistration.Bounds(position,nativeRadius);
-        _nativeSpatial.Grid.FlushAllBaseDirtyWords();
+        SpatialMirror.NativeSpatial.Grid.FlushAllBaseDirtyWords();
         bool Accept(CellRecordTable.Record entry)
         {
             var unit=((SpatialUnitRecord)entry).UnitLegacy;
@@ -236,12 +233,12 @@ public sealed partial class World
                 &&RangeListenerIntersects(position,SpatialPosition(unit.Pos),nativeRadius,
                     NativeUnitSpatialRegistration.ToPathScalar(MathF.Max(1f,unit.CollisionSize)));
         }
-        using var query=_nativeSpatial.CollectInterference(bounds,Accept);
+        using var query=SpatialMirror.NativeSpatial.CollectInterference(bounds,Accept);
         foreach(var entry in query.Entries)results.Add(((SpatialUnitRecord)entry.Record).UnitLegacy);
         // Preserve the managed world contract for units placed beyond map bounds.
-        foreach(var record in _spatialOverflow)
+        foreach(var record in SpatialMirror.SpatialOverflow)
         {
-            var b=record.Bounds1c;var grid=_nativeSpatial.Grid;
+            var b=record.Bounds1c;var grid=SpatialMirror.NativeSpatial.Grid;
             if(b.MinX>=bounds.MaxX||bounds.MinX>=b.MaxX||b.MinY>=bounds.MaxY||bounds.MinY>=b.MaxY)continue;
             if(Math.Max(0,Math.Max(b.MinX,bounds.MinX))<Math.Min(grid.BaseWidth,Math.Min(b.MaxX,bounds.MaxX))
                 &&Math.Max(0,Math.Max(b.MinY,bounds.MinY))<Math.Min(grid.BaseHeight,Math.Min(b.MaxY,bounds.MaxY)))continue;
@@ -270,7 +267,7 @@ public sealed partial class World
         int start=results.Count;
         CollectNearbyUnits(center,radius,results);
         RefreshSpatialWorldOrder();
-        _spatialOrderComparison??=(a,b)=>_spatialEntries[a].Order.CompareTo(_spatialEntries[b].Order);
+        _spatialOrderComparison??=(a,b)=>SpatialMirror.SpatialEntries[a].Order.CompareTo(SpatialMirror.SpatialEntries[b].Order);
         CollectionsMarshal.AsSpan(results).Slice(start).Sort(_spatialOrderComparison);
     }
 
@@ -280,7 +277,7 @@ public sealed partial class World
         _simulationOrderComparison??=(a,b)=>
         {
             int comparison=a.SimulationId.CompareTo(b.SimulationId);
-            return comparison!=0?comparison:_spatialEntries[a].Order.CompareTo(_spatialEntries[b].Order);
+            return comparison!=0?comparison:SpatialMirror.SpatialEntries[a].Order.CompareTo(SpatialMirror.SpatialEntries[b].Order);
         };
         CollectionsMarshal.AsSpan(units).Sort(_simulationOrderComparison);
     }

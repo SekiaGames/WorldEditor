@@ -9,9 +9,14 @@ public sealed partial class JassGameNatives
     const float TreeGridCellSize = 256f;
 
 
-    sealed record TreeMember
+    struct TreeMember
     {
-        internal TreeMember(long order) => Order = order;
+        internal TreeMember(long order, (int X, int Y) cell)
+        {
+            Order = order;
+            Cell = cell;
+            Indexed = true;
+        }
         internal readonly long Order;
         internal bool Indexed;
         internal (int X, int Y) Cell;
@@ -43,12 +48,10 @@ public sealed partial class JassGameNatives
     void RegisterTreeMember(int id)
     {
         if (id < 0 || _registeredTreeMembers.ContainsKey(id)) return;
-        var member = new TreeMember(_nextTreeMemberOrder++);
-        _registeredTreeMembers.Add(id, member);
         Vec2 position = FindDestructable(id)?.Position ?? default;
         var cell = (TreeGridCell(position.X), TreeGridCell(position.Y));
-        member.Cell = cell;
-        member.Indexed = true;
+        var member = new TreeMember(_nextTreeMemberOrder++, cell);
+        _registeredTreeMembers.Add(id, member);
         if (!_treeMemberCells.TryGetValue(cell, out var bucket))
         {
             _treeMemberCells.Add(cell, bucket = new List<int>());

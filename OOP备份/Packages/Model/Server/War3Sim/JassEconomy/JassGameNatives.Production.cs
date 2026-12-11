@@ -152,7 +152,7 @@ public sealed partial class JassGameNatives
     {
         if (producer?.Alive != true || producer.Removed) return null;
         UnitLegacy trained = UnitFactory.Create(Objects, rawcode, producer.PlayerId,
-            producer.Pos, producer.Facing);
+            producer.Pos, producer.Facing, bind: World.BindCreatedUnit);
         if (trained != null) Log.Info($"[SIM] 训练成功 {rawcode} => {trained.TypeId} pos={trained.Pos}");
         if (trained == null)
         {
@@ -287,7 +287,7 @@ public sealed partial class JassGameNatives
     public UnitLegacy TrySpawnSoldUnit(int playerId, string rawcode, UnitLegacy shop)
     {
         if (shop == null || shop.Removed) return null;
-        UnitLegacy sold = UnitFactory.Create(Objects, rawcode, playerId, shop.Pos, shop.Facing);
+        UnitLegacy sold = UnitFactory.Create(Objects, rawcode, playerId, shop.Pos, shop.Facing, bind: World.BindCreatedUnit);
         if (sold == null) return null;
         Vec2 spawn = shop.Pos;
         if (World.PathingMap != null
@@ -479,7 +479,7 @@ public sealed partial class JassGameNatives
     {
         if (building?.World == null) return null;
         UnitLegacy replacement = UnitFactory.Create(Objects, targetRawcode, building.PlayerId,
-            building.Pos, building.Facing);
+            building.Pos, building.Facing, bind: World.BindCreatedUnit);
         if (replacement == null) return null;
         float lifeRatio = building.MaxLife > 0 ? building.Life / building.MaxLife : 1f;
         replacement.Life = Math.Clamp(lifeRatio, 0.01f, 1f) * replacement.MaxLife;

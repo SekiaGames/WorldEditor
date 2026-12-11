@@ -6,17 +6,18 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMoonGlaiveAbility : Ability
 {
-    readonly Dictionary<Weapon,(MissileKind kind,int count)> _weapons=new();
+    readonly Dictionary<int,(MissileKind kind,int count)> _weapons=new();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     public void RefreshMoonGlaive()
     {
         if(Owner==null)return;
-        foreach(Weapon weapon in Owner.WeaponList)
+        for(int index=0;index<Owner.WeaponList.Count;index++)
         {
-            if(!_weapons.ContainsKey(weapon)&&weapon.Kind==MissileKind.Bounce)
-                _weapons[weapon]=(weapon.Kind,weapon.BounceCount);
-            if(!_weapons.TryGetValue(weapon,out var configured))continue;
+            ref Weapon weapon=ref Owner.WeaponAt(index);
+            if(!_weapons.ContainsKey(index)&&weapon.Kind==MissileKind.Bounce)
+                _weapons[index]=(weapon.Kind,weapon.BounceCount);
+            if(!_weapons.TryGetValue(index,out var configured))continue;
             weapon.Kind=Level>0?configured.kind:MissileKind.Single;
             weapon.BounceCount=Level>0?configured.count:1;
         }
@@ -29,8 +30,9 @@ public sealed class RuntimeMoonGlaiveAbility : Ability
     {
         foreach(var pair in _weapons)
         {
-            pair.Key.Kind=MissileKind.Single;
-            pair.Key.BounceCount=1;
+            ref Weapon weapon=ref Owner.WeaponAt(pair.Key);
+            weapon.Kind=MissileKind.Single;
+            weapon.BounceCount=1;
         }
         _weapons.Clear();
     }

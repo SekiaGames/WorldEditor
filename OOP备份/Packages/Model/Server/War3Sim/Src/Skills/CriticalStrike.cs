@@ -34,12 +34,12 @@ public sealed class CriticalStrike : Ability
         if(target!=null&&!Owner.IsIllusion&&GetLevelFloat("Data",3,0f)!=0&&target.Alive)
             ForcePunch(target,GetLevelFloat("Data",3,0f));
     }
-    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner?.Weapons.SelectWeapon(target));
+    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner.Weapons.SelectWeapon(target));
     public void PrepareAttack(UnitLegacy target,Weapon weapon)
     {
         if(target?.Alive!=true)return;
-        bool ranged=weapon?.WeaponType==WeaponType.Missile
-            ||weapon!=null&&Owner.TryGetAttackMissile(weapon,target,out _);
+        bool ranged=weapon.Present&&weapon.WeaponType==WeaponType.Missile
+            ||weapon.Present&&Owner.TryGetAttackMissile(weapon,target,out _);
         if(!TryRoll(ranged))return;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;

@@ -144,7 +144,7 @@ public sealed class RuntimeEnsnareBuff : Buff
     public RuntimeEnsnareBuff(
     float airUnitHeight,float lowerDuration=0f,bool magical=false,float meleeRange=0f) { _airUnitHeight=airUnitHeight; _lowerDuration=lowerDuration; _magical=magical; _meleeRange=meleeRange; _magic=magical; _physical=!magical; _spellStealable=false; }
 
-    readonly List<(Weapon Weapon,float Amount)> _rangeAdjustments=new();
+    readonly List<(int Index,float Amount)> _rangeAdjustments=new();
     float _oldHeight;
     bool _lowered;
     float _lowerRemaining;
@@ -158,13 +158,14 @@ public sealed class RuntimeEnsnareBuff : Buff
         Owner.AddState(StateModType.Snare);
         // Game.dll 5d2950: each eligible weapon gets only the missing range;
         // 5bbab0 removes that increment, preserving unrelated range changes.
-        foreach(var weapon in Owner.WeaponList)
+        for(int index=0;index<Owner.WeaponList.Count;index++)
         {
+            ref Weapon weapon=ref Owner.WeaponAt(index);
             if(weapon.WeaponType!=WeaponType.Melee||weapon.EnsnareRangeExcluded)continue;
             float amount=_meleeRange-weapon.EffectiveRange;
             if(amount<=0)continue;
             weapon.Range+=amount;
-            _rangeAdjustments.Add((weapon,amount));
+            _rangeAdjustments.Add((index,amount));
         }
         if(_airUnitHeight>=0&&Owner.MovementType==MovementType.Fly)
         {
@@ -198,7 +199,7 @@ public sealed class RuntimeEnsnareBuff : Buff
     {
         Owner.RemoveState(StateModType.Snare);
         foreach(var adjustment in _rangeAdjustments)
-            adjustment.Weapon.Range-=adjustment.Amount;
+            Owner.WeaponAt(adjustment.Index).Range-=adjustment.Amount;
         _rangeAdjustments.Clear();
         if(_lowered)Owner.FlyHeight=_oldHeight;
         _lowered=false;

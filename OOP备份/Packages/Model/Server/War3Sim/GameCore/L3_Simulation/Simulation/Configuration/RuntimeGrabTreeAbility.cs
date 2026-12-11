@@ -119,8 +119,11 @@ public sealed class RuntimeGrabTreeBuff(int maximumAttacks,int enabledAttackInde
     }
     void SetWeaponEnabled(int index,bool enabled)
     {
-        foreach(var weapon in Owner.WeaponList)
+        for(int weaponIndex=0;weaponIndex<Owner.WeaponList.Count;weaponIndex++)
+        {
+            ref Weapon weapon=ref Owner.WeaponAt(weaponIndex);
             if(weapon.Slot==index+1)weapon.Enabled=enabled;
+        }
     }
     public override void OnTick(float dt) { }
 

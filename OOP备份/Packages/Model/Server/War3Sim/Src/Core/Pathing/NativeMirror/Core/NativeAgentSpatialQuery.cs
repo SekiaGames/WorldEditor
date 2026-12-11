@@ -13,8 +13,9 @@ public sealed class NativeAgentSpatialQuery
     public readonly Pyramid Grid;
     readonly List<Context> _contexts = new();
     int _depth;
+[ET.EnableClass]
 
-    sealed record Context
+    sealed class Context
     {
         public readonly List<Entry> Entries = new(64);
         public bool Active;

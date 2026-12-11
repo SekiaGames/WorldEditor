@@ -139,7 +139,7 @@ public sealed partial class World
             UnitLegacy candidate=candidates[i];
             if(!candidate.Alive||DistanceSquared(candidate.Pos,center)>radiusSquared
                 ||!this.AreEnemies(u,candidate)||exclude?.Contains(candidate)==true
-                ||u.SelectWeapon(candidate)==null)continue;
+                ||!u.SelectWeapon(candidate).Present)continue;
             float distance=Vec2.Dist(candidate.Pos,center);
             if(distance>bestDistance||distance==bestDistance&&best!=null
                 &&candidate.SimulationId>=best.SimulationId)continue;
@@ -212,10 +212,10 @@ public sealed partial class World
         int relation=victim==null?0:ReferenceEquals(victim,source)?1
             :this.SharedSpellsQuery(source,victim)?2:this.AreEnemies(source,victim)?3:4;
         Weapon weapon=source.SelectWeapon(target);
-        if (weapon == null) return 0;
+        if (!weapon.Present) return 0;
         uint baseHigh = 0x03800000;
         if (weapon.NativeWeaponType is 3 or 8 && !TryArtilleryTargetScore(source, target, weapon, out baseHigh)) return 0;
-        bool inRange=weapon!=null && source.IsWithinCombatRange(target, weapon.EffectiveRange);
+        bool inRange=weapon.Present && source.IsWithinCombatRange(target, weapon.EffectiveRange);
         // 4802d4 -> 66eb20 also admits contact with the target's presence record.
         bool presenceContact = !inRange && HasCombatPresenceContact(source, target);
         // 48018a: installed minimum-range attackers retain the no-victim bit.
@@ -227,7 +227,7 @@ public sealed partial class World
             target.CanPursueCombatTarget,source.MovementType==MovementType.Fly && !source.Snared
                 &&target.MovementType==MovementType.Fly && !target.Snared,
             target.DefenseType==DefenseType.Fort,ready,relation,specialNoTarget,
-            ready&&!target.Is(Classification.Peon)&&target.SelectWeapon(source)!=null,inRange,presenceContact,
+            ready&&!target.Is(Classification.Peon)&&target.SelectWeapon(source).Present,inRange,presenceContact,
             ReferenceEquals(installed,target)), baseHigh);
         // 4801ad..4801cc: neutral owners below level 7 clear this relation bit.
         // This is shared scoring, not the remaining computer-only ability tail.
@@ -277,9 +277,9 @@ public sealed partial class World
         }
         bool peon = target.Is(Classification.Peon);
         bool alliedVictim = victim != null && this.SharedSpellsQuery(source, victim);
-        Weapon victimWeapon = victim == null ? null : target.SelectWeapon(victim);
+        Weapon victimWeapon = victim == null ? default : target.SelectWeapon(victim);
         Ability revive = target.GetAbility("Arev");
-        bool inRange = weapon != null && source.IsWithinCombatRange(target, weapon.EffectiveRange)
+        bool inRange = weapon.Present && source.IsWithinCombatRange(target, weapon.EffectiveRange)
             || HasCombatPresenceContact(source, target);
         return new NativeComputerTargetScore.Inputs
         {
@@ -291,11 +291,11 @@ public sealed partial class World
                 && revive.CheckCanUse(null, target.Pos),
             HasTransport = Has(target, "ATrn"), AlliedVictim = alliedVictim,
             HeroVictim = victim?.IsHero == true && !victim.IsIllusion,
-            SiegeAgainstFort = victim?.DefenseType == DefenseType.Fort && victimWeapon?.AttackType == AttackType.Siege,
+            SiegeAgainstFort = victim?.DefenseType == DefenseType.Fort && victimWeapon.Present && victimWeapon.AttackType == AttackType.Siege,
             AcquisitionSuppressed = target.State.Sleeping || target.IsCritter, EtherealBuff = Has(target, "BEer"),
             EnsnareBuff = Has(target, "Bens"), OwnerPoison = Has(source, "Apoi"), PoisonBuff = Has(target, "Bpoi"),
             Peon = peon, Working = peon && ((target.AiOrNull?.ComputerHarvestFlags ?? 0) & 3) != 0,
-            DamageRatio = weapon == null ? 0 : GameplayConfig
+            DamageRatio = !weapon.Present ? 0 : GameplayConfig
                 .DamageBonus(weapon.AttackType, target.DefenseType),
             Hero = target.IsHero, Summoned = target.Is(Classification.Summoned), Illusion = target.IsIllusion,
             InRange = inRange, Near = ET.StandalonePathing.Combat.TargetRange.Contains(

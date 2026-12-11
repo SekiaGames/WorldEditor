@@ -6,30 +6,28 @@ namespace ET.OpenWC3;
 
 public sealed partial class World
 {
-    readonly List<UnitLegacy> _uiHeroes = new();
-    readonly List<UnitLegacy> _uiWorkers = new();
-    long _uiMemberCollectionVersion = -1;
-    bool _uiClassificationDirty = true;
-    Action<UnitLegacy> _uiClassificationChanged;
-    internal int UiMemberIndexRebuildCount { get; private set; }
+    internal War3UiMemberIndexState UiMemberIndex =>
+        WorldEntityState?.GetComponent<War3UiMemberIndexState>()
+        ?? WorldEntityState?.AddComponent<War3UiMemberIndexState>();
+    internal int UiMemberIndexRebuildCount { get => UiMemberIndex?.UiMemberIndexRebuildCount ?? 0; private set { if (UiMemberIndex is { } state) state.UiMemberIndexRebuildCount = value; } }
 
     // Collection subscriptions also cover Units.Add before Spawn, when a unit
     // has no World back-reference. Duplicate members subscribe only once.
-    void UiClassificationChanged(UnitLegacy _) => _uiClassificationDirty = true;
+    void UiClassificationChanged(UnitLegacy _) => UiMemberIndex.UiClassificationDirty = true;
 
     void EnsureUiMembers()
     {
-        if (!_uiClassificationDirty && _uiMemberCollectionVersion == UnitCollectionVersion) return;
-        _uiHeroes.Clear();
-        _uiWorkers.Clear();
+        if (!UiMemberIndex.UiClassificationDirty && UiMemberIndex.UiMemberCollectionVersion == UnitCollectionVersion) return;
+        UiMemberIndex.UiHeroes.Clear();
+        UiMemberIndex.UiWorkers.Clear();
         for (int i = 0; i < Units.Count; i++)
         {
             UnitLegacy unit = Units[i];
-            if (unit.IsHero) _uiHeroes.Add(unit);
-            if (unit.Is(Classification.Peon)) _uiWorkers.Add(unit);
+            if (unit.IsHero) UiMemberIndex.UiHeroes.Add(unit);
+            if (unit.Is(Classification.Peon)) UiMemberIndex.UiWorkers.Add(unit);
         }
-        _uiMemberCollectionVersion = UnitCollectionVersion;
-        _uiClassificationDirty = false;
+        UiMemberIndex.UiMemberCollectionVersion = UnitCollectionVersion;
+        UiMemberIndex.UiClassificationDirty = false;
         UiMemberIndexRebuildCount++;
     }
 
@@ -37,5 +35,5 @@ public sealed partial class World
     // illusion/hide metadata and orders are checked by each UI consumer.
     // Rebuilding preserves world order and duplicate occurrences exactly.
     public IReadOnlyList<UnitLegacy> WorkerUiCandidates()
-    { EnsureUiMembers(); return _uiWorkers; }
+    { EnsureUiMembers(); return UiMemberIndex.UiWorkers; }
 }

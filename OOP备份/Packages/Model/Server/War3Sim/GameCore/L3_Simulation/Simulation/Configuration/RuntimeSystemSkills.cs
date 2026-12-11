@@ -238,7 +238,7 @@ public sealed class RuntimeTauntAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool IsEligibleTarget(UnitLegacy unit)=>unit!=null&&unit.Alive&&!unit.Removed&&!unit.Hidden
         &&!Owner.World.AreAllied(Owner,unit)&&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-        &&unit.Attack!=null&&unit.SelectWeapon(Owner)!=null
+        &&unit.Attack!=null&&unit.SelectWeapon(Owner).Present
         &&Vec2.Dist(Owner.Pos,unit.Pos)<=Math.Max(0,ConfiguredAreaOfEffect);
     public bool TryAcquireComputerPoint(out Vec2 point)
     {point=Owner.Pos;return CheckCanUse(null,point)&&RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Any(IsEligibleTarget);}

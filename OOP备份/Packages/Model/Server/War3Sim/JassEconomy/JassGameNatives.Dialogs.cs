@@ -1,87 +1,90 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace ET.OpenWC3.Game;
 
-
 public sealed partial class JassGameNatives
 {
-    public sealed record DialogRef
+    War3DialogState DialogState => World?.DialogState;
+
+    List<EntityRef<War3Dialog>> Dialogs => DialogState?.Dialogs;
+
+    Dictionary<int, (int DialogId, int ButtonId)> DialogSelections => DialogState?.Selections;
+
+    int NextDialogId { get => DialogState?.NextDialogId ?? 1; set { if (DialogState is { } state) state.NextDialogId = value; } }
+
+    int NextDialogButtonId { get => DialogState?.NextDialogButtonId ?? 1; set { if (DialogState is { } state) state.NextDialogButtonId = value; } }
+
+    public bool GameEnded => DialogState?.GameEnded ?? false;
+
+    static War3Dialog FindDialog(List<EntityRef<War3Dialog>> dialogs, int id)
     {
-        public int Id;
-        public string Message = "";
-        public readonly List<DialogButtonRef> Buttons = new();
-        public readonly HashSet<int> VisiblePlayers = new();
-        public bool Destroyed;
+        if (dialogs == null) return null;
+        foreach (EntityRef<War3Dialog> candidate in dialogs)
+            if (candidate.Entity is { } dialog && dialog.Id == id) return dialog;
+        return null;
     }
 
-    public sealed record DialogButtonRef
+    static War3DialogButton FindDialogButton(War3Dialog dialog, int id)
     {
-        public int Id;
-        public int Hotkey;
-        public string Text = "";
-        public bool IsQuit;
-        public bool DoScoreScreen;
-        public DialogRef Dialog;
+        foreach (EntityRef<War3DialogButton> candidate in dialog.Buttons)
+            if (candidate.Entity is { } button && button.Id == id) return button;
+        return null;
     }
 
-    readonly List<DialogRef> _dialogs = new();
-    readonly Dictionary<int, (int DialogId, int ButtonId)> _dialogSelections = new();
-    int _nextDialogId = 1;
-    int _nextDialogButtonId = 1;
-    bool _gameEnded;
-    public bool GameEnded => _gameEnded;
-
-    public DialogRef CreateDialog()
+    public War3Dialog CreateDialog()
     {
-        var dialog = new DialogRef { Id = _nextDialogId++ };
-        _dialogs.Add(dialog);
+        WorldEntity host = World?.WorldEntityState;
+        if (host == null) return null;
+        War3Dialog dialog = host.AddChild<War3Dialog>();
+        dialog.Id = NextDialogId++;
+        Dialogs.Add(dialog);
         return dialog;
     }
 
-    public void DestroyDialog(DialogRef dialog)
+    public void DestroyDialog(War3Dialog dialog)
     {
         if (dialog == null) return;
         dialog.Destroyed = true;
         dialog.VisiblePlayers.Clear();
-        _dialogs.Remove(dialog);
+        Dialogs.Remove(dialog);
+        dialog.Dispose();
     }
 
-    public void DialogSetMessage(DialogRef dialog, string message)
+    public void DialogSetMessage(War3Dialog dialog, string message)
     {
         if (dialog != null && !dialog.Destroyed) dialog.Message = ResolveUiText(message);
     }
 
-    public DialogButtonRef DialogAddButton(DialogRef dialog, string text, int hotkey)
+    public War3DialogButton DialogAddButton(War3Dialog dialog, string text, int hotkey)
     {
         if (dialog == null || dialog.Destroyed) return null;
-        var button = new DialogButtonRef
-        {
-            Id = _nextDialogButtonId++,
-            Text = ResolveUiText(text),
-            Hotkey = hotkey,
-            Dialog = dialog,
-        };
+        War3DialogButton button = dialog.AddChild<War3DialogButton>();
+        button.Id = NextDialogButtonId++;
+        button.Text = ResolveUiText(text);
+        button.Hotkey = hotkey;
         dialog.Buttons.Add(button);
         return button;
     }
 
-    public DialogButtonRef DialogAddQuitButton(DialogRef dialog, bool doScoreScreen, string text, int hotkey)
+    public War3DialogButton DialogAddQuitButton(War3Dialog dialog, bool doScoreScreen, string text, int hotkey)
     {
-        DialogButtonRef button = DialogAddButton(dialog, text, hotkey);
+        War3DialogButton button = DialogAddButton(dialog, text, hotkey);
         if (button == null) return null;
         button.IsQuit = true;
         button.DoScoreScreen = doScoreScreen;
         return button;
     }
 
-    public void DialogClear(DialogRef dialog)
+    public void DialogClear(War3Dialog dialog)
     {
         if (dialog == null || dialog.Destroyed) return;
         dialog.Message = "";
+        foreach (EntityRef<War3DialogButton> candidate in dialog.Buttons)
+            candidate.Entity?.Dispose();
         dialog.Buttons.Clear();
     }
 
-    public void DialogDisplay(int playerId, DialogRef dialog, bool display)
+    public void DialogDisplay(int playerId, War3Dialog dialog, bool display)
     {
         if (dialog == null || dialog.Destroyed) return;
         if (display) dialog.VisiblePlayers.Add(playerId);
@@ -90,20 +93,23 @@ public sealed partial class JassGameNatives
 
     public bool SelectDialogButton(int playerId, int dialogId, int buttonId)
     {
-        DialogRef dialog = _dialogs.Find(candidate => candidate.Id == dialogId);
+        War3Dialog dialog = FindDialog(Dialogs, dialogId);
         if (dialog == null || dialog.Destroyed || !dialog.VisiblePlayers.Contains(playerId))
             return false;
-        DialogButtonRef button = dialog.Buttons.Find(candidate => candidate.Id == buttonId);
+        War3DialogButton button = FindDialogButton(dialog, buttonId);
         if (button == null) return false;
         dialog.VisiblePlayers.Remove(playerId);
-        _dialogSelections[playerId] = (dialogId, buttonId);
-        if (button.IsQuit) _gameEnded = true;
+        DialogSelections[playerId] = (dialogId, buttonId);
+        if (button.IsQuit)
+        {
+            if (DialogState is { } state) state.GameEnded = true;
+        }
         return true;
     }
 
     public bool TryTakeDialogSelection(int playerId, out int dialogId, out int buttonId)
     {
-        if (_dialogSelections.Remove(playerId, out var selection))
+        if (DialogSelections.Remove(playerId, out var selection))
         {
             dialogId = selection.DialogId;
             buttonId = selection.ButtonId;
@@ -116,13 +122,19 @@ public sealed partial class JassGameNatives
 
     public DialogView? GetVisibleDialogView(int playerId)
     {
-        DialogRef dialog = _dialogs.Find(candidate => !candidate.Destroyed
-            && candidate.VisiblePlayers.Contains(playerId));
+        if (Dialogs == null) return null;
+        War3Dialog dialog = null;
+        foreach (EntityRef<War3Dialog> candidate in Dialogs)
+            if (candidate.Entity is { Destroyed: false } alive && alive.VisiblePlayers.Contains(playerId))
+            {
+                dialog = alive;
+                break;
+            }
         if (dialog == null) return null;
         var buttons = new List<DialogButtonView>(dialog.Buttons.Count);
-        foreach (DialogButtonRef button in dialog.Buttons)
-            buttons.Add(new DialogButtonView(button.Id, button.Text, button.Hotkey, button.IsQuit));
+        foreach (EntityRef<War3DialogButton> candidate in dialog.Buttons)
+            if (candidate.Entity is { } button)
+                buttons.Add(new DialogButtonView(button.Id, button.Text, button.Hotkey, button.IsQuit));
         return new DialogView(dialog.Id, dialog.Message, buttons);
     }
-
 }

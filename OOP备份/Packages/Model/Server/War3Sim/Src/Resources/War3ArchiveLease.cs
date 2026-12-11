@@ -55,12 +55,20 @@ internal sealed class War3ArchiveLease : IDisposable
         public static bool operator !=(ArchiveKey left, ArchiveKey right) => !left.Equals(right);
     }
 
-    public sealed record SharedArchive(ArchiveKey? key, Stream stream, MpqArchive archive)
+    [ET.EnableClass]
+    public sealed class SharedArchive
     {
-        public readonly ArchiveKey? Key = key;
-        public readonly Stream Stream = stream;
-        public readonly MpqArchive Archive = archive;
+        public readonly ArchiveKey? Key;
+        public readonly Stream Stream;
+        public readonly MpqArchive Archive;
         public readonly Dictionary<(Type Type, string Path, string Variant), object> Templates = new();
         public int References;
+
+        public SharedArchive(ArchiveKey? key, Stream stream, MpqArchive archive)
+        {
+            Key = key;
+            Stream = stream;
+            Archive = archive;
+        }
     }
 }

@@ -7,8 +7,9 @@ namespace ET.StandalonePathing.Core;
 // 通道 c 的 2bit 在 dword1 的 bits (31-2c, 30-2c)（烘焙写者 6f109830 shift=0/2/4/6；
 // 读侧统一 (word<<[Acc+0xd4]) & 0xC0000000，[Acc+0xd4]=(arg>>30&3)*2=2×通道档）。
 
-public sealed record PyramidLevel
-{
+[ET.EnableClass]
+public sealed class PyramidLevel
+    {
     public int Width, Height;
     public ulong[] Entries;           // 8B/目（6f10ed40: base + (y*宽+x)*8）
     public readonly CellRecordTable Records = new();   // [lvl+0x78] 槽表
@@ -24,8 +25,9 @@ public sealed record PyramidLevel
 // 一份，共享金字塔条目靠版本比对自愈）。引擎持私有 ctx；测试直驱时用 Pyramid 默认 Ctx。
 
 
-public sealed record PyramidCtx
-{
+[ET.EnableClass]
+public sealed class PyramidCtx
+    {
     public int Stamp2c;
     public int IdSource6c;          // 块分配计数器（entry id16 = 低16位；native 16 位域同限）
     public int BlockBase;           // 块记录索引基址（实现格记录按格 id 索引，块记录 = BlockBase + id16）

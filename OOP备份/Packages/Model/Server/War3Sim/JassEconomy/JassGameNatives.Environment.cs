@@ -9,41 +9,16 @@ public sealed partial class JassGameNatives
 {
     public event Action<string, object> EnvironmentChanged;
 
-    readonly List<EntityRef<War3TimedText>> _timedTexts = new();
+    List<EntityRef<War3TimedText>> TimedTexts => World?.TimedTextState?.Entries;
+    long NextTimedTextId { get => World?.TimedTextState?.NextId ?? 0; set { if (World?.TimedTextState is { } state) state.NextId = value; } }
 
-    long _nextTimedTextId;
+    Dictionary<int, Vec2> StartLocations => World?.ScriptEnvironmentState?.StartLocations;
+    List<MinimapPing> MinimapPings => World?.ScriptEnvironmentState?.MinimapPings;
+    long NextEnvironmentId { get => World?.ScriptEnvironmentState?.NextEnvironmentId ?? 0; set { if (World?.ScriptEnvironmentState is { } state) state.NextEnvironmentId = value; } }
 
-    readonly Dictionary<int, Vec2> _startLocations = new();
-    readonly List<MinimapPing> _minimapPings = new();
-    long _nextEnvironmentId;
-
-    readonly struct MinimapPing
-    {
-        public readonly int Id;
-        public readonly Vec2 Position;
-        public readonly float CreatedAt;
-        public readonly float Duration;
-        public readonly byte Red;
-        public readonly byte Green;
-        public readonly byte Blue;
-        public readonly bool Extra;
-
-        public MinimapPing(int Id, Vec2 Position, float CreatedAt, float Duration,
-            byte Red, byte Green, byte Blue, bool Extra)
-        {
-            this.Id = Id;
-            this.Position = Position;
-            this.CreatedAt = CreatedAt;
-            this.Duration = Duration;
-            this.Red = Red;
-            this.Green = Green;
-            this.Blue = Blue;
-            this.Extra = Extra;
-        }
-    }
-    int _creepCampFilterState;
-    int _allyColorFilterState;
-    bool _doNotSaveReplay;
+    int CreepCampFilterState { get => World?.ScriptEnvironmentState?.CreepCampFilterState ?? 0; set { if (World?.ScriptEnvironmentState is { } state) state.CreepCampFilterState = value; } }
+    int AllyColorFilterState { get => World?.ScriptEnvironmentState?.AllyColorFilterState ?? 0; set { if (World?.ScriptEnvironmentState is { } state) state.AllyColorFilterState = value; } }
+    bool DoNotSaveReplayFlag { get => World?.ScriptEnvironmentState?.DoNotSaveReplay ?? false; set { if (World?.ScriptEnvironmentState is { } state) state.DoNotSaveReplay = value; } }
 
     public string ScriptMapName { get; private set; } = "";
     public string ScriptMapDescription { get; private set; } = "";
@@ -147,7 +122,7 @@ public sealed partial class JassGameNatives
         float z1, float x2, float y2, float z2)
     {
         LightningRef lightning = War3EnvironmentHandleOps.Create<LightningRef>(World);
-        lightning.Number = ++_nextEnvironmentId;
+        lightning.Number = ++NextEnvironmentId;
         lightning.Name = name ?? "";
         lightning.X1 = x1;
         lightning.Y1 = y1;
@@ -444,8 +419,8 @@ public sealed partial class JassGameNatives
     public void PingMinimapEx(float x, float y, float duration, int red, int green, int blue,
         bool extra)
     {
-        int id = (int)++_nextEnvironmentId;
-        _minimapPings.Add(new MinimapPing(id, new Vec2(x, y), World?.Now ?? 0f,
+        int id = (int)++NextEnvironmentId;
+        MinimapPings.Add(new MinimapPing(id, new Vec2(x, y), World?.Now ?? 0f,
             MathF.Max(0f, duration), (byte)Math.Clamp(red, 0, 255),
             (byte)Math.Clamp(green, 0, 255), (byte)Math.Clamp(blue, 0, 255), extra));
         NotifyEnvironment("minimap-ping", (x, y, duration, red, green, blue));
@@ -457,7 +432,7 @@ public sealed partial class JassGameNatives
     public int CreateMinimapIcon(float x, float y, int red, int green, int blue,
         string pingPath, int fogState, int userData)
     {
-        int id = (int)++_nextEnvironmentId;
+        int id = (int)++NextEnvironmentId;
         MinimapIconRef icon = War3MinimapIconOps.Create(World, id);
         icon.X = x;
         icon.Y = y;
@@ -478,7 +453,7 @@ public sealed partial class JassGameNatives
         string pingPath, int fogState, int userData)
     {
         if (unit == null) return -1;
-        int id = (int)++_nextEnvironmentId;
+        int id = (int)++NextEnvironmentId;
         MinimapIconRef icon = War3MinimapIconOps.Create(World, id);
         icon.X = unit.Pos.X;
         icon.Y = unit.Pos.Y;
@@ -518,14 +493,14 @@ public sealed partial class JassGameNatives
     public IReadOnlyList<MinimapPingView> GetMinimapPings()
     {
         float now = World?.Now ?? 0f;
-        var views = new List<MinimapPingView>(_minimapPings.Count);
-        for (int index = _minimapPings.Count - 1; index >= 0; index--)
+        var views = new List<MinimapPingView>(MinimapPings.Count);
+        for (int index = MinimapPings.Count - 1; index >= 0; index--)
         {
-            MinimapPing ping = _minimapPings[index];
+            MinimapPing ping = MinimapPings[index];
             float remaining = ping.CreatedAt + ping.Duration - now;
             if (remaining <= 0f)
             {
-                _minimapPings.RemoveAt(index);
+                MinimapPings.RemoveAt(index);
                 continue;
             }
             views.Add(new MinimapPingView(ping.Id, ping.Position.X, ping.Position.Y, remaining,
@@ -571,8 +546,8 @@ public sealed partial class JassGameNatives
 
     public void SetMinimapIconOrphanDestroy(int id, bool destroy) { }
     public void SetAltMinimapIcon(string path) => NotifyEnvironment("minimap-alt-icon", path);
-    public int GetCreepCampFilterState() => _creepCampFilterState;
-    public void SetCreepCampFilterState(int state) => _creepCampFilterState = state;
+    public int GetCreepCampFilterState() => CreepCampFilterState;
+    public void SetCreepCampFilterState(int state) => CreepCampFilterState = state;
     public void EnableMinimapFilterButtons(bool enableAlly, bool enableCreep) { }
 
     public void VolumeGroupSetVolume(int channel, float volume, float fadeSeconds = 0f) =>
@@ -603,13 +578,13 @@ public sealed partial class JassGameNatives
     public void PlayModelCinematic(string name) => NotifyEnvironment("cinematic", name);
 
     public void DefineStartLocation(int index, float x, float y) =>
-        _startLocations[index] = new Vec2(x, y);
+        StartLocations[index] = new Vec2(x, y);
 
     public void DefineStartLocationLoc(int index, Vec2 location) =>
-        _startLocations[index] = location;
+        StartLocations[index] = location;
 
     public Vec2 GetStartLocationLoc(int index) =>
-        _startLocations.TryGetValue(index, out Vec2 location) ? location : default;
+        StartLocations.TryGetValue(index, out Vec2 location) ? location : default;
 
     public float GetStartLocationX(int index) => GetStartLocationLoc(index).X;
     public float GetStartLocationY(int index) => GetStartLocationLoc(index).Y;
@@ -621,7 +596,7 @@ public sealed partial class JassGameNatives
     {
         int index = Player(playerId).StartLocation;
         if (index < 0) index = playerId;
-        _startLocations[index] = location;
+        StartLocations[index] = location;
         Player(playerId).StartLocation = index;
     }
 
@@ -646,13 +621,13 @@ public sealed partial class JassGameNatives
         Scene scene = World?.Scene;
         if (scene == null) return;
         War3TimedText timedText = scene.AddChild<War3TimedText>();
-        timedText.Id = ++_nextTimedTextId;
+        timedText.Id = ++NextTimedTextId;
         timedText.PlayerId = playerId;
         timedText.X = x;
         timedText.Y = y;
         timedText.EndAt = (World?.Now ?? 0f) + MathF.Max(0f, duration);
         timedText.Text = text;
-        _timedTexts.Add(timedText);
+        TimedTexts.Add(timedText);
         NotifyEnvironment("timed-text", (playerId, x, y, duration, text));
     }
 
@@ -660,14 +635,14 @@ public sealed partial class JassGameNatives
     {
         float now = World?.Now ?? 0f;
         var views = new List<TimedTextView>();
-        for (int index = _timedTexts.Count - 1; index >= 0; index--)
+        for (int index = TimedTexts.Count - 1; index >= 0; index--)
         {
-            War3TimedText entry = _timedTexts[index].Entity;
-            if (entry == null) { _timedTexts.RemoveAt(index); continue; }
+            War3TimedText entry = TimedTexts[index].Entity;
+            if (entry == null) { TimedTexts.RemoveAt(index); continue; }
             float remaining = entry.EndAt - now;
             if (remaining <= 0f)
             {
-                _timedTexts.RemoveAt(index);
+                TimedTexts.RemoveAt(index);
                 entry.Dispose();
                 continue;
             }
@@ -682,14 +657,14 @@ public sealed partial class JassGameNatives
 
     public void ClearTextMessages()
     {
-        _timedTexts.Clear();
+        TimedTexts.Clear();
         NotifyEnvironment("clear-text", null);
     }
 
-    public void DoNotSaveReplay() => _doNotSaveReplay = true;
+    public void DoNotSaveReplay() => DoNotSaveReplayFlag = true;
 
-    public int GetAllyColorFilterState() => _allyColorFilterState;
-    public void SetAllyColorFilterState(int state) => _allyColorFilterState = state;
+    public int GetAllyColorFilterState() => AllyColorFilterState;
+    public void SetAllyColorFilterState(int state) => AllyColorFilterState = state;
     public void ClearSelection() => NotifyEnvironment("clear-selection", null);
 
     public void SelectUnit(UnitLegacy unit, bool selected) =>
@@ -767,7 +742,7 @@ public sealed partial class JassGameNatives
         int blue, int alpha, bool forcePaused, bool noBirthTime)
     {
         UbersplatRef splat = War3EnvironmentHandleOps.Create<UbersplatRef>(World);
-        splat.Number = ++_nextEnvironmentId;
+        splat.Number = ++NextEnvironmentId;
         splat.X = x;
         splat.Y = y;
         splat.Name = name ?? "";

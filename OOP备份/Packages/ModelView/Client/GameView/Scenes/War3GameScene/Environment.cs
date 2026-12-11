@@ -167,7 +167,7 @@ public sealed partial class War3GameScene
 
         FogSettings expected = FogSettings.FromW3i(State.Visual.World.Entity.Map.Entity?.Info);
         Verify("雾配置来自 w3i 且已生效",
-            State.Visual.FogConfig == expected && FogSettings.Current == expected, State.Visual.FogConfig.Describe());
+            State.Visual.FogConfig == expected, State.Visual.FogConfig.Describe());
         ShaderMaterial terrainMaterial = State.Visual.TerrainBuilder?.TerrainMaterial;
         if (terrainMaterial != null)
         {
@@ -188,7 +188,7 @@ public sealed partial class War3GameScene
                 == new Vector4(0.25f, 0.5f, 0.75f, 1f),
             $"{sampleMaterial.GetShaderParameter("fog_params").AsVector4()}");
 
-        War3TerrainConfig config = War3TerrainConfig.Current;
+        War3TerrainConfig config = State.Visual.TerrainConfig;
         TerrainData data = State.Visual.World.Entity.Map.Entity?.Terrain ?? default;
         Verify("地形美术表已载入",
             config != null && config.GroundCount > 50 && config.CliffCount > 10,

@@ -64,7 +64,8 @@ public sealed class NativeRelationClock
 
     // 10aa60 stores a request node in the stream heap; 0351a0 dispatches it.
 
-    public sealed record Timer
+    [ET.EnableClass]
+    public sealed class Timer
     {
         internal Timer(float coordinate, float repeatDelay, bool recurring, uint serial,
             Action callback)

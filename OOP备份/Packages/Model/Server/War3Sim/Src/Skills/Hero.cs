@@ -12,7 +12,7 @@ public sealed class Hero : Ability
 {
     public Hero() { _intrinsicMorphPersistence = true; }
     public override string Name => "英雄";
-    public readonly HeroStat Str, Agi, Int;
+    public HeroStat Str, Agi, Int;
     public PrimaryAttr Primary;
     public int HeroLevel = 1;
     public int Xp;

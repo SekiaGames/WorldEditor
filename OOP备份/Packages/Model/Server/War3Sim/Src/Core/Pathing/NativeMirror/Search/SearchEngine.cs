@@ -6,8 +6,9 @@ namespace ET.StandalonePathing.Search;
 using Core;
 
 // 0x24 搜索记录 —— FA-F6 + EP-F（6f110770 asm 定案字段）
-public sealed record SearchRecord
+public struct SearchRecord
 {
+    public SearchRecord() { }
     public int VisitCount;      // +0x8（堆惰性失效计数）
     public int State = -1;      // +0xc（-1=未入堆 / -2=在堆中 / 1=已弹出闭合——6f10ee80 覆写为扩展链前驱 id）
     public int Link10 = -1;     // +0x10（扩展链 next，native 用链式回溯）
@@ -189,7 +190,11 @@ public sealed class SearchEngine
         _ctx.BlockRecordAlloc = AllocBlockRecord;
         if (NativeFineMode) Records = Array.Empty<SearchRecord>();
         // 6f110980→6f0f4e50 的对应物：每次搜索前复位记录表（否则上一搜的 State/G 残留会挡路）
-        foreach (var r0 in Records) { r0.State = -1; r0.G = 0; r0.Parent = -1; r0.H = 0; r0.Flag23 = 0; }
+        for (int resetIndex = 0; resetIndex < Records.Length; resetIndex++)
+        {
+            ref SearchRecord r0 = ref Records[resetIndex];
+            r0.State = -1; r0.G = 0; r0.Parent = -1; r0.H = 0; r0.Flag23 = 0;
+        }
         int height = NativeFineMode ? Pyramid.Levels[0].Height : Pyramid.BaseHeight;
         if ((uint)from.X >= (uint)Width || (uint)from.Y >= (uint)height) return 0;
         if (Coarse)
@@ -214,7 +219,7 @@ public sealed class SearchEngine
         if (CellStart == CellGoal) return 1;
 
         // FUN_6f10eed0：源入堆（+0x20 = 连接点下标装载，6f0f3cf0 对位；块记录 +0x20 已于建档时装载）
-        var rec = Records[CellStart];
+        ref SearchRecord rec = ref Records[CellStart];
         rec.X = from.X; rec.Y = from.Y;
         if (CellStart < CellRecordCount) rec.ConnIndex20 = ConnIndexOf(CellStart);
         rec.VisitCount++;
@@ -234,7 +239,7 @@ public sealed class SearchEngine
             Expanded++;                                   // 搜索核 Review 批 1：原版先计数再比较（INC → CMP JAE）
             if (Expanded > ExpandBudget) return -1;       // 耗尽时计数 = 701/401（多一次增量，第 701 次未展开）
             var (id, visit) = _open.Pop();
-            var rec = Records[id];
+            ref SearchRecord rec = ref Records[id];
             if (rec.VisitCount != visit) continue;    // 惰性失效跳过
             rec.State = -1; rec.Link10 = -1; rec.VisitCount++;   // native 瞬态（6f1106a0）
             if (id == CellGoal) return id;
@@ -263,7 +268,7 @@ public sealed class SearchEngine
     // 头哨兵 prev=-3、尾由 [this+0x94] 指向；解绑时 visit++ 失效旧堆项。
     private void UnbindFromChain(int id)
     {
-        var rec = Records[id];
+        ref SearchRecord rec = ref Records[id];
         int next = rec.Link10;                    // [+0x10] = next
         int prev = rec.State;                     // [+0xc] = prev
         rec.VisitCount++;
@@ -296,7 +301,8 @@ public sealed class SearchEngine
         int id = _ctx.BlockBase + id16;
         DiagnosticAllocTrace?.Invoke($"id={id} tier={tier} x={x} y={y}");
         if (Records.Length <= id) Array.Resize(ref Records, id + 1);
-        var r = Records[id] ??= new SearchRecord();
+        if (Records.Length <= id) Array.Resize(ref Records, id + 1);
+        ref SearchRecord r = ref Records[id];
         r.X = x; r.Y = y;
         r.Tier22 = (byte)tier;
         r.VisitCount = 0; r.State = -1; r.Link10 = -1; r.G = 0; r.H = 0; r.Parent = -1; r.Flag23 = 0;

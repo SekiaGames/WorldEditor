@@ -7,8 +7,9 @@ using Sim;
 // 10aa60 request node: coordinate+4, delay+8, flags+0x10, serial+0x14.
 // The relation stream, not this node, owns +0x40/+0x44.
 
-public sealed record PoPoint
-{
+[ET.EnableClass]
+public sealed class PoPoint
+    {
     public const int FlagReleased = 0x10000;   // bit16 释放标记（6f109e40/6f109ef0）
     public const int FlagType1 = 0x1;          // [agent+0x4e]&1 → 新点 |=1
     public const int FlagQueued = 0x20000;     // bit17, cleared before callback
@@ -45,8 +46,9 @@ public readonly struct RelationSignalMessage
 
 // 池 —— FUN_6f10aa60：空闲链 [this+0x38] / 计数 [this+0x3c]
 
-public sealed record PoPointPool
-{
+[ET.EnableClass]
+public sealed class PoPointPool
+    {
     private PoPoint _free;
     public int AllocCount;
 

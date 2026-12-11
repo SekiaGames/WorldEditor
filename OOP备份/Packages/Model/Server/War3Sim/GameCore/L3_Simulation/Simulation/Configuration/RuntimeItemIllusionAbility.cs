@@ -53,7 +53,7 @@ public sealed class RuntimeItemIllusionAbility : Ability
         int heroLevel=target.Abilities.Get<Hero>()?.HeroLevel??0;
         UnitLegacy illusion=UnitFactory.Create(_objects,target.TypeId,Owner.Team,
             target.Pos+new Vec2(MathF.Cos(target.Facing),MathF.Sin(target.Facing))
-                *MathF.Max(48,target.CollisionSize*2+8),target.Facing,heroLevel:heroLevel);
+                *MathF.Max(48,target.CollisionSize*2+8),target.Facing,heroLevel:heroLevel,bind:world.BindCreatedUnit);
         illusion.PlayerId=Owner.PlayerId;
         illusion.TeamColorIndex=Owner.TeamColorIndex;
         illusion.IsIllusion=true;

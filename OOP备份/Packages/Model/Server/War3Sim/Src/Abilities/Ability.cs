@@ -306,7 +306,7 @@ public abstract class Ability
     public virtual bool IsAttackLaunchModifier=>false;
     public virtual int AttackEffectPriority=>0;
     public virtual bool StopsAttackEffectSelection=>true;
-    public virtual void PrepareAttack(UnitLegacy target,Weapon weapon=null) { }
+    public virtual void PrepareAttack(UnitLegacy target,Weapon weapon=default) { }
     public virtual COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>null;
 
     // Use this shared admission entry for UI, orders and AI. Skill overrides

@@ -172,13 +172,13 @@ public sealed partial class JassGameNatives
         HeroStatValue(unit, hero => hero.Int, includeBonuses);
 
     public void SetHeroStr(UnitLegacy unit, int value, bool permanent) =>
-        SetHeroStat(unit, hero => hero.Str, value, permanent);
+        SetHeroStat(unit, 0, value, permanent);
 
     public void SetHeroAgi(UnitLegacy unit, int value, bool permanent) =>
-        SetHeroStat(unit, hero => hero.Agi, value, permanent);
+        SetHeroStat(unit, 1, value, permanent);
 
     public void SetHeroInt(UnitLegacy unit, int value, bool permanent) =>
-        SetHeroStat(unit, hero => hero.Int, value, permanent);
+        SetHeroStat(unit, 2, value, permanent);
 
     public void AddHeroXP(UnitLegacy unit, int xp, bool showEyeCandy) =>
         ScriptHero(unit)?.AddScriptXp(xp, suppressVisual: !showEyeCandy);
@@ -229,14 +229,15 @@ public sealed partial class JassGameNatives
         return includeBonuses ? stat.Current : stat.CurrentBase;
     }
 
-    static void SetHeroStat(UnitLegacy unit, Func<Hero, HeroStat> select, int value, bool permanent)
+    static void SetHeroStat(UnitLegacy unit, int which, int value, bool permanent)
     {
         if (unit == null) return;
         Hero hero = ScriptHero(unit);
         if (hero == null) return;
-        HeroStat stat = select(hero);
+        HeroStat stat = which switch { 0 => hero.Str, 1 => hero.Agi, _ => hero.Int };
         if (permanent) stat.Base += value - stat.CurrentBase;
         else stat.Bonus += value - stat.Current;
+        switch (which) { case 0: hero.Str = stat; break; case 1: hero.Agi = stat; break; default: hero.Int = stat; break; }
         hero.Recalculate();
     }
 

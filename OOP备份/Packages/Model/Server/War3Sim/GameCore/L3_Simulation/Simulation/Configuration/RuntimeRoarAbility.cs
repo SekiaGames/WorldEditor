@@ -133,7 +133,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=0,float lifeRegeneration=0,float manaRegeneration=0) : Buff
 {
-    readonly Dictionary<Weapon,int> _weaponContributions=new();
+    readonly Dictionary<int,int> _weaponContributions=new();
     float _appliedArmor;
     float _appliedLife,_appliedMana;
     // CBuffRoar +0x1e4 (Game.dll 0x4fbf20) returns true for every coefficient.
@@ -205,7 +205,7 @@ public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=
     }
     void RemoveDamageBonuses()
     {
-        foreach(var pair in _weaponContributions)pair.Key.AbilityDamageBonus-=pair.Value;
+        foreach(var pair in _weaponContributions)Owner.WeaponAt(pair.Key).AbilityDamageBonus-=pair.Value;
         _weaponContributions.Clear();
     }
     public void ReapplyDamageBonuses()
@@ -214,8 +214,10 @@ public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=
         if(Owner==null)return;
         int baseBonus=(int)Owner.Stats.TechDamageBonus
             +(int)(Owner.GetAbility<Hero>()?.PrimaryAttackDamageBonus??0);
-        foreach(Weapon weapon in Owner.WeaponList.Take(2))
+        int weaponCount=Owner.WeaponList.Count;
+        for(int index=0;index<weaponCount&&index<2;index++)
         {
+            ref Weapon weapon=ref Owner.WeaponAt(index);
             if(weapon.DamageDice==0||weapon.PercentDamageBonusExcluded)continue;
             int basis=weapon.DamageBase+baseBonus;
             float mean=ET.StandalonePathing.Core.NativeSoftFloat.Add(basis,
@@ -226,7 +228,7 @@ public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=
                 ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(mean,DamageIncreaseFactor),.5f);
             if(bonus==0&&DamageIncreaseFactor!=0)bonus=DamageIncreaseFactor>0?1:-1;
             if(bonus<0)bonus=Math.Max(bonus,-(basis+weapon.DamageDice));
-            weapon.AbilityDamageBonus+=bonus;_weaponContributions[weapon]=bonus;
+            weapon.AbilityDamageBonus+=bonus;_weaponContributions[index]=bonus;
         }
     }
     public void PrepareAttack(UnitLegacy target)

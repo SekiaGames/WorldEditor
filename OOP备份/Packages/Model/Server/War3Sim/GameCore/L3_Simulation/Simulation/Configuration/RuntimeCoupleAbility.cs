@@ -74,7 +74,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         if(Owner.DistanceTo(partner)>CastRange){Release();return;}
         var world=Owner.World;
         float ratio=(Owner.Life+partner.Life)/Math.Max(1,Owner.MaxLife+partner.MaxLife);
-        UnitLegacy result=ET.OpenWC3.Game.UnitFactory.Create(objects,ResultType,Owner.Team,Owner.Pos,Owner.Facing);
+        UnitLegacy result=ET.OpenWC3.Game.UnitFactory.Create(objects,ResultType,Owner.Team,Owner.Pos,Owner.Facing,bind:world.BindCreatedUnit);
         result.PlayerId=Owner.PlayerId;
         ClearPair();
         world.RemoveUnitSilent(Owner);world.RemoveUnitSilent(partner);world.Spawn(result);

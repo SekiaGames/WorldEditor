@@ -8,15 +8,11 @@ public sealed partial class UnitLegacy
 {
     ref WeaponSystem EnsureWeapons()
     {
-        if (_weaponsBound.Entity is { } bound)
-        {
-            if (bound.Data.Owner == null)
-                bound.Data = new WeaponSystem { Owner = this };
-            return ref bound.Data;
-        }
-        if (_weaponsFallback.Owner == null)
-            _weaponsFallback = new WeaponSystem { Owner = this };
-        return ref _weaponsFallback;
+        if (_weaponsBound.Entity is not { } bound)
+            throw new InvalidOperationException("UnitLegacy.Weapons accessed before unit entity created");
+        if (bound.Data.Owner == null)
+            bound.Data = new WeaponSystem { Owner = this };
+        return ref bound.Data;
     }
 
     internal ref Ai EnsureAi()

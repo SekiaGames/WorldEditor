@@ -83,7 +83,7 @@ internal sealed class TargetAttackExecution
             if (Target == null || !Target.Alive || Target.Invulnerable
                 || !IsVisibleToAttacker(u,Target)
                 || (_autoRetarget ? !CanAutoAttackTarget(u, Target)
-                    : (u).SelectWeapon(Target) == null))
+                    : !(u).SelectWeapon(Target).Present))
             {
                 if (!TryRetarget(u, "invalid"))
                 {

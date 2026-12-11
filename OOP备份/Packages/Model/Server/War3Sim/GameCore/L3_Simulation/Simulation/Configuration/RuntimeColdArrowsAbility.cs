@@ -53,7 +53,7 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         // +424=4eded0 requests one shot from the ordinary weapon module.
-        if(!CheckTarget(target,point)||Owner.SelectWeapon(target)==null)return null;
+        if(!CheckTarget(target,point)||!Owner.SelectWeapon(target).Present)return null;
         return _manualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }

@@ -122,7 +122,7 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
             if(index==realSlot)continue;
             Vec2 position=origin+FormationOffset(index,slots,PlacementRadius,facing);
             UnitLegacy image=UnitFactory.Create(objects,owner.TypeId,owner.Team,
-                position,owner.Facing,heroLevel:heroLevel);
+                position,owner.Facing,heroLevel:heroLevel,bind:world.BindCreatedUnit);
             image.PlayerId=owner.PlayerId;
             image.TeamColorIndex=owner.TeamColorIndex;
             image.IsIllusion=true;

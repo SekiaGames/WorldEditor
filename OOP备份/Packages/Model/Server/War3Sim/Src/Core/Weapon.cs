@@ -33,9 +33,11 @@ public readonly struct AttackTiming
 // 武器 (对标 CUnitAttack): 一个单位可有多把, 各自类型/伤害/射程/可打目标
 
 
-public sealed partial class Weapon
+public partial struct Weapon
 {
-    internal Weapon ShallowCopy() => (Weapon)MemberwiseClone();
+    public bool Present;
+    public Weapon() { }
+    public Weapon ShallowCopy() => this;
 
     public int Slot = 1;
     public bool Enabled = true;

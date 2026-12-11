@@ -22,8 +22,20 @@ public sealed partial class UnitLegacy
         }
     }
 
-    internal COrder _turretLookAtOrder;
-    internal UnitLegacy _turretLookAtTarget;
+    UnitTurretLookAtState TurretLookAt =>
+        EcsUnit.GetComponent<UnitTurretLookAtState>() ?? EcsUnit.AddComponent<UnitTurretLookAtState>();
+
+    internal COrder TurretLookAtOrder
+    {
+        get => TurretLookAt.Order;
+        set => TurretLookAt.Order = value;
+    }
+
+    internal UnitLegacy TurretLookAtTarget
+    {
+        get => TurretLookAt.Target;
+        set => TurretLookAt.Target = value;
+    }
     // Bug 19: native buildings keep the foundation still and turn only the
     // turret bone ("Bone_Turret" in HumanTower/TowerDefenseTower; the well
     // dragon head comes from the stacked tower) toward the attack target.

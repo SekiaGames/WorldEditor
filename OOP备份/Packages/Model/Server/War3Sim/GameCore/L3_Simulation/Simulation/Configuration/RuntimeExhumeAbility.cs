@@ -27,7 +27,7 @@ public sealed class RuntimeExhumeAbility : Ability
         if(cargo==null||cargo.Corpses.Count>=Math.Min(cargo.Capacity,MaximumCorpses))return;
         string id=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",Math.Max(1,Level));
         if(string.IsNullOrWhiteSpace(id)||id=="-"||id.Length<4)return;
-        UnitLegacy corpse=ET.OpenWC3.Game.UnitFactory.Create(_objects,id[..4],Owner.Team,Owner.Pos,Owner.Facing);
+        UnitLegacy corpse=ET.OpenWC3.Game.UnitFactory.Create(_objects,id[..4],Owner.Team,Owner.Pos,Owner.Facing,bind:Owner.World.BindCreatedUnit);
         corpse.PlayerId=Owner.PlayerId;
         Owner.World.Spawn(corpse);
         corpse.Death.InitializeAsCorpse();

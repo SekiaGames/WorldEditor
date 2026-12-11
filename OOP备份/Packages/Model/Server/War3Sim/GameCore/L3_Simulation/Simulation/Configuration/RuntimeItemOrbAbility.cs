@@ -46,7 +46,7 @@ public abstract class RuntimeItemOrbAbility : Ability
         return selected;
     }
     public bool EnablesWeaponTargetFor(Weapon weapon,UnitLegacy target)=>
-        Owner?.IsHero==true&&weapon?.WeaponType==WeaponType.Melee
+        Owner?.IsHero==true&&weapon.Present&&weapon.WeaponType==WeaponType.Melee
         &&target?.Alive==true&&(target.TargetType&TargetFlags.Air)!=0
         &&target.CanBeTargetedBy(Owner,weapon.Targets|TargetFlags.Air)
         &&Eligible(target);
@@ -54,13 +54,13 @@ public abstract class RuntimeItemOrbAbility : Ability
         out AttackMissileProfile profile)
     {
         profile=default;
-        if(weapon==null||(!weapon.IsRanged&&!EnablesWeaponTargetFor(weapon,target))
+        if(!weapon.Present||(!weapon.IsRanged&&!EnablesWeaponTargetFor(weapon,target))
             ||Select(Owner,target)!=this)return false;
         profile=new AttackMissileProfile(MissileArt,
             MissileSpeed>0?MissileSpeed:weapon.MissileSpeed>0?weapon.MissileSpeed:900f,MissileArc);
         return true;
     }
-    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,null);
+    public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,default);
     public void PrepareAttack(UnitLegacy target,Weapon weapon)
     {
         if(Owner.IsIllusion||Select(Owner,target)!=this)return;

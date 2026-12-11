@@ -21,7 +21,7 @@ public sealed partial class JassGameNatives
                 if (unit?.World == null || lureId.Length != 4)
                     return PermanentItemEffectResult.Handled;
                 Vec2 lurePos = target?.Pos ?? (point.X == 0 && point.Y == 0 ? unit.Pos : point);
-                var lure = UnitFactory.Create(Objects, lureId, unit.Team, lurePos, unit.Facing);
+                var lure = UnitFactory.Create(Objects, lureId, unit.Team, lurePos, unit.Facing, bind: World.BindCreatedUnit);
                 if (lure == null) return PermanentItemEffectResult.Handled;
                 lure.PlayerId = unit.PlayerId;
                 RuntimeAbilityFactory.ApplyTimedLife(Objects, lure, "BTLF",

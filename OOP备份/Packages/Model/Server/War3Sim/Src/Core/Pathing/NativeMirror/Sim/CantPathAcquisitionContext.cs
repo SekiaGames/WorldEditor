@@ -8,8 +8,9 @@ using Unit;
 // ReadSearchPoint corresponds to 03e5b0(CUnit+0x164); the range and
 // placement callbacks must use that same descriptor and native world frame.
 
-public sealed record CantPathAcquisitionContext
-{
+[ET.EnableClass]
+public sealed class CantPathAcquisitionContext
+    {
     public required Func<CUnit, WorldPt> ReadSearchPoint { get; init; }
     public required Func<CUnit, WorldPt, bool> RangeContains { get; init; }
     public required CantPathOwnerPlacement Placement { get; init; }

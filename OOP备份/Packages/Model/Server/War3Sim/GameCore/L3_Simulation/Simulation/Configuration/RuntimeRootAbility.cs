@@ -34,8 +34,11 @@ public sealed class RuntimeRootAbility : Ability
         int mask=GetLevelInt(rooted?"DataA":"DataB");
         // These fields select enabled attacks (Aro2: rooted attack 2,
         // uprooted attack 1), while RootDisabled stores the inverse.
-        foreach(var weapon in Owner.WeaponList)
+        for(int index=0;index<Owner.WeaponList.Count;index++)
+        {
+            ref Weapon weapon=ref Owner.WeaponAt(index);
             if(weapon.Slot is 1 or 2)weapon.RootDisabled=(mask&(1<<(weapon.Slot-1)))==0;
+        }
     }
     public void SetForm(bool rooted,Vec2? point=null)
     {

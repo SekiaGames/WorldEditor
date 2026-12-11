@@ -11,7 +11,6 @@ public sealed partial class UnitLegacy
     {
         ArgumentNullException.ThrowIfNull(previous);
         ArgumentNullException.ThrowIfNull(template);
-        using var update = new TypeUpdateScope(this);
         ApplyTypeIdentityFields(previous, template);
         ApplyTypeCombatFields(previous, template);
         ApplyTypeSpatialFields(previous, template);
@@ -25,6 +24,5 @@ public sealed partial class UnitLegacy
         }
         Life = Math.Min(Life, MaxLife);
         Mana = Math.Min(Mana, MaxMana);
-        update.RefreshSpatialShape();
     }
 }

@@ -8,8 +8,9 @@ namespace ET.OpenWC3.Pathing;
 // request+78 or target-mover+98; request+f4 is a distinct object payload.
 // The request route owns separate coarse/fine buffers and its own lifecycle.
 
-internal sealed record MovementRequest
-{
+[ET.EnableClass]
+internal sealed class MovementRequest
+    {
     // Game.dll 115f90 -> 114040 -> 1153b0 writes Route+0x86 = 5000.
     const int RequestFineBudget = 5000;
     internal MovementRequest(int groupId = 0, int requestId = 0, int tick = 0)
@@ -28,7 +29,7 @@ internal sealed record MovementRequest
     int _waypointCursor = -1;
     List<Vec2> _fineWaypoints;
     int _fineCursor = -1;
-    NativeFineSlotCursor _nativeFineCursor;
+    NativeFineSlotCursor? _nativeFineCursor;
     bool _reachedCommandTarget;
     Vec2 _activeCommandTarget;
     int _lastCommandTargetUpdateTick = int.MinValue;
@@ -71,37 +72,31 @@ internal sealed record MovementRequest
         LastRefreshFailed = false;
         LastUpdateReusedRoute = false;
         LastRefreshEligible = false;
-        Identity = new Reservation
-        {
-            GroupId = groupId, RequestId = requestId, CreatedTick = tick
-        };
+        (Identity as War3MovementReservation)?.Dispose();
+        Identity = null;
+        _groupId = groupId;
+        _requestId = requestId;
+        _createdTick = tick;
     }
 
     // Native code propagates one Movement pointer. A stable reference models
     // that identity without conflating it with any member CLrPath.
-    internal Reservation Identity { get; private set; }
+    internal object Identity { get; private set; }
+    int _groupId, _requestId, _createdTick;
+
+    internal War3MovementReservation EnsureIdentity(World world)
+    {
+        if (Identity is War3MovementReservation existing) return existing;
+        if (world == null) return null;
+        War3MovementReservation created = world.Scene.AddChild<War3MovementReservation>();
+        created.GroupId = _groupId;
+        created.RequestId = _requestId;
+        created.CreatedTick = _createdTick;
+        Identity = created;
+        return created;
+    }
 
     // 诊断: 配额门 owner 身份的溯源标签, 不参与任何判定 (等价于匿名 object 键)。
-        internal sealed record Reservation
-    {
-        public int GroupId;
-        public int RequestId;
-        public int CreatedTick;
-        public int LastDriveTick = -1;
-        public int LastDriveUnit = -1;
-
-        public int LastAttemptTick = -1;
-        public bool LastAttemptGated = true;
-        public bool NeedsRoute;
-        internal WeakReference<MovementGroup> DiagnosticGroup;
-
-        internal string OwnerDescription => $"res#{RequestId} g{GroupId}"
-            + $" lastDrive={LastDriveTick}/u{LastDriveUnit}"
-            + $" lastAsk={LastAttemptTick} gated={LastAttemptGated}"
-            + $" needsRoute={NeedsRoute}"
-            + (DiagnosticGroup?.TryGetTarget(out var group) == true
-                ? $" groupState=[{group.DescribeRequestLifetime(RequestId)}]" : "");
-    }
 
     internal bool RouteCapable => _hasRouteCapableMember;
     internal int Tier => _tier;
@@ -139,9 +134,9 @@ internal sealed record MovementRequest
             (_nativeFineCursor == null && IsFinalTarget));
     internal int NativeFineCursorIndex => _nativeFineCursor?.Cursor ?? -1;
     internal int NativeFineSlotCount => _nativeFineCursor?.Slots.Count ?? 0;
-    internal bool HasInteriorNativeFineCursor => _nativeFineCursor != null
-        && _nativeFineCursor.Cursor > 0
-        && _nativeFineCursor.Cursor < _nativeFineCursor.Slots.Count;
+    internal bool HasInteriorNativeFineCursor => _nativeFineCursor is { } nativeFineCursor
+        && nativeFineCursor.Cursor > 0
+        && nativeFineCursor.Cursor < nativeFineCursor.Slots.Count;
     internal Vec2 ActiveCommandTarget => _activeCommandTarget;
     internal string DebugState => $"capable={RouteCapable} age={Age} protected={Protected} "
         + $"generation={Generation} target={(HasTarget ? CurrentTarget : null)} "
@@ -154,13 +149,13 @@ internal sealed record MovementRequest
     {
         get
         {
-            if (_nativeFineCursor == null) return "<none>";
-            int cursor = _nativeFineCursor.Cursor;
+            if (_nativeFineCursor is not { } nativeFineCursor) return "<none>";
+            int cursor = nativeFineCursor.Cursor;
             int first = Math.Max(0, cursor - 2);
-            int last = Math.Min(_nativeFineCursor.Slots.Count - 1, cursor + 2);
+            int last = Math.Min(nativeFineCursor.Slots.Count - 1, cursor + 2);
             return string.Join(';', Enumerable.Range(first, last - first + 1).Select(i =>
             {
-                Vec2 slot = _nativeFineCursor.Slots[i];
+                Vec2 slot = nativeFineCursor.Slots[i];
                 return $"{i}:({slot.X:R},{slot.Y:R})";
             }));
         }
@@ -220,7 +215,7 @@ internal sealed record MovementRequest
             && !targetObject.FullyRemoved;
         if (_hasObjectAnchor != hasObjectAnchor)
         {
-            world.PathingWork.Release(Identity);
+            if (Identity != null) world.PathingWork.Release(Identity);
             _hasObjectAnchor = hasObjectAnchor;
             // 115200 preserves Route+80; changing pools cannot bypass its slot.
         }
@@ -229,8 +224,9 @@ internal sealed record MovementRequest
 
         bool needsRoute = _waypointCursor < 0
             || (_waypoints == null && _nativeFineCursor == null);
-        Identity.NeedsRoute = needsRoute;
-        Identity.LastDriveTick = tick;
+        War3MovementReservation identity = EnsureIdentity(world);
+        identity.NeedsRoute = needsRoute;
+        identity.LastDriveTick = tick;
         // 119560@1195ab returns success from a live fine buffer even when
         // 114590 has throttled a changed target. It does not publish another
         // point or replace Route+0x1c on that branch.
@@ -333,7 +329,7 @@ internal sealed record MovementRequest
     internal bool RearmPendingFrontier(World world)
     {
         if (!HasInteriorNativeFineCursor || world == null) return false;
-        _nativeFineCursor.ResetFrontier();
+        if (_nativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
         return PublishNativeFineTarget(world, _activeCommandTarget,
             protect: false);
     }
@@ -347,7 +343,7 @@ internal sealed record MovementRequest
     {
         if (_nativeFineCursor != null)
         {
-            _nativeFineCursor.ResetFrontier();
+            if (_nativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
             return PublishNativeFineTarget(world, commandTarget, protect: false);
         }
         if (CurrentTargetIsConnector
@@ -367,7 +363,7 @@ internal sealed record MovementRequest
     PathResult? RunCoarseSearch(World world, UnitLegacy anchor,
         Vec2 commandTarget, float collisionSize, int tick)
     {
-        if (!PathingWorkSchedulerSystem.TryEnterSearchSlot(ref _fineStamp,
+        if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _fineStamp,
                 unchecked((uint)tick)))
             return null;
         // FUN_6f113870 route-capable branch (0x6f1139c3) calls FUN_6f113380 -
@@ -375,10 +371,10 @@ internal sealed record MovementRequest
         // Its entry (0x6f113404) runs the Acc quota gate (0x6f114a60); a
         // refusal returns 2 -> 0x6f119560 returns 0 -> the cluster pass holds
         // this frame with the published point untouched. Returns null there.
-        if (!world.PathingWork.TryAcquire(Identity, RequestFineBudget,
+        if (!world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
                 hasObjectAnchor: _hasObjectAnchor)
-            && (!anchor.IsHero || !world.PathingWork.TryAcquire(Identity, RequestFineBudget,
+            && (!anchor.IsHero || !world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
                 quotaGated: false, hasObjectAnchor: _hasObjectAnchor)))
         {
@@ -429,9 +425,10 @@ internal sealed record MovementRequest
             && result.SpecialEdges is not { Count: > 0 })
         {
             _waypointCursor = 0;
-            _nativeFineCursor = new NativeFineSlotCursor(result.NativeFineSlots);
-            _nativeFineCursor.InstallSearchResult();
-            _nativeFineCursor.ResetFrontier();
+            NativeFineSlotCursor cursor = new(result.NativeFineSlots);
+            cursor.InstallSearchResult();
+            cursor.ResetFrontier();
+            _nativeFineCursor = cursor;
             // This cursor owns all subsequent reads. The ordinary point list is
             // not consumed by this branch; needsRoute also accepts the cursor.
             _waypoints = null;
@@ -573,10 +570,10 @@ internal sealed record MovementRequest
 
     bool PublishNativeFineTarget(World world, Vec2 commandTarget, bool protect)
     {
-        if (_nativeFineCursor == null) return false;
-        Vec2 target = _nativeFineCursor.SelectWorldTarget(commandTarget,
+        if (_nativeFineCursor is not { } nativeFineCursor) return false;
+        Vec2 target = nativeFineCursor.SelectWorldTarget(commandTarget,
             new Vec2(world.Terrain.OriginX, world.Terrain.OriginY), 64f);
-        return Publish(target, finalTarget: _nativeFineCursor.Cursor == 0,
+        return Publish(target, finalTarget: nativeFineCursor.Cursor == 0,
             protect: protect);
     }
 

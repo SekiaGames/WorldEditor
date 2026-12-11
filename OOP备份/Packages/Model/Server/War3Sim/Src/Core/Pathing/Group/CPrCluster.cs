@@ -3,48 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
 
-// NIpse::CPrClusterGroup (链 1 元素, 虚表 0x6f960358, ctor FUN_6f0fc4d0) ——
+// NIpse::War3CPrClusterGroup (链 1 元素, 虚表 0x6f960358, ctor FUN_6f0fc4d0) ——
 // 聚合挂在它下面的簇。四个字段全部由字节直接定 (EP14 §3 P5/P6)。
 
-[EnableClass]
-public sealed class CPrClusterGroup
-{
-    // P6: 0x6fb59478 全 .text 零写者, 静态字节 0x7f7fffff。
-    public const float MinSentinel = float.MaxValue;
-    // P6: 0x6fbb81d4 在 BSS, 初值桩 0x6f001a37 经 FUN_6f053b90(0) ⇒ 0.0f。
-    public const float MaxSentinel = 0.0f;
-
-    public int RefCount;         // +0x1c 引用本组的簇数
-    public float PreviousMin;    // +0x20 上一帧的 min 结果
-    public float CurrentMin;     // +0x24 本帧 min 累积器
-    public float CurrentMax;     // +0x28 本帧 max 累积器
-
-    public CPrClusterGroup()
-    {
-        PreviousMin = MinSentinel;
-        CurrentMin = MinSentinel;
-        CurrentMax = MaxSentinel;
-    }
-
-    // FUN_6f118970 (链 1 回调): 计数非零 ⇒ 翻帧并复位本帧累积器; 归零 ⇒ 槽 0x10 解链自毁。
-    public bool BeginFrame()
-    {
-        if (RefCount == 0) return false;
-        PreviousMin = CurrentMin;
-        CurrentMin = MinSentinel;
-        CurrentMax = MaxSentinel;
-        return true;
-    }
-
-    // FUN_6f11a940 (链 2a 回调) 的 max 侧: 源是移动者 +0x90。
-    // FUN_6f676e70→03f100→10c640 写入 max(type collisionSize,1)/32。
-    public void AccumulateMax(float value)
-    {
-        if (value > CurrentMax) CurrentMax = value;
-    }
-}
-
-// NIpse::CClMember —— CPrCluster+0x1c 内嵌容器的元素, 步长 0x2c (EP1 §3 / EP14 §3 P7)。
+// NIpse::War3CClMember —— CPrCluster+0x1c 内嵌容器的元素, 步长 0x2c (EP1 §3 / EP14 §3 P7)。
 // 头 8 字节 = 池句柄 {索引@0x00, 序号@0x04}: 原生经 FUN_6f1185f0 -> FUN_6f037350
 // 解析成移动者对象; 本层直接持引用, 不做句柄往返。
 // 原生偏移: +0x0c/+0x10 f32 操作数对; +0x14 -> 移动者;
@@ -52,24 +14,6 @@ public sealed class CPrClusterGroup
 // 见 EP128 §4.3); +0x20 f32 (与 0x6fb5939c=0.01f 比较后置 0x100000); +0x24 dword;
 // +0x28 标志字 (掩码 0x300000, 每轮清 0x200000)。后三者本层暂无落位, 不虚设字段。
 // 求值与提交分两相位: 求值写 Result, 提交相位才读 —— 与原生次序一致。
-public sealed record CClMember
-{
-    public UnitLegacy UnitLegacy;           // 句柄解析结果
-    public MovementExecution Mover;  // +0x14 -> 移动者
-    public Vec2 Operand;        // +0x0c/+0x10 操作数对 (本层写入请求目标)
-    // 本层装的是本帧求值速度; 原生 +0x18/+0x1c 是**只读目标点**, 不是求值结果
-    // —— 字段落位冲突见 U-EP128-2, 本包只订正注释。
-    public Vec2 Result;
-    public float Dt;            // 本层簿记, 原生记录无此偏移
-    public MovementResult PlanResult;
-    public float? NativeFacingAfterCommit; // 11c570 +8c write, deferred from 11c320.
-    public Vec2? SettlementVelocity; // Average over native .03-second velocity intervals.
-    public Vec2? SettlementPosition;
-    public bool StopTranslation; // Adapter for 11c320 -> 11cfd0 nonzero cursor result.
-    public UnitLegacy BlockingUnit;
-    internal uint UnitIntentVersion, MoverIntentVersion;
-}
-
 // NIpse::CPrCluster (虚表 0x6f960424, ctor FUN_6f0fc3a0) —— 世界第 2 条链
 // (world+0x3b0 / 首节点 +0x3b8) 的元素, 逐帧回调 FUN_6f1188a0。
 // 每个簇 = 一个请求(CMoveReq)的成员集合, 挂在可选的组 (+0x7c) 下。
@@ -111,25 +55,27 @@ public sealed class CPrCluster
     }
 
     // ---- 组回指 + 引用计数 (EP14 §3 P5) ----
-    public CPrClusterGroup Group { get; private set; }   // +0x7c
+    EntityRef<War3CPrClusterGroup> _group;
+    internal War3CPrClusterGroup GroupCluster() => _group.Entity;
 
     // FUN_6f119fe0: 旧组计数减, 新组计数加, 再写回指。调用点恰 2 处。
-    public void SetGroup(CPrClusterGroup group)
+    public void SetGroup(War3CPrClusterGroup group)
     {
-        if (Group != null) Group.RefCount--;
+        War3CPrClusterGroup current = _group.Entity;
+        if (current != null) current.RefCount--;
         if (group != null) group.RefCount++;
-        Group = group;
+        _group = group;
     }
 
     // ---- 逐帧计数 (EP14 §3 P9) ----
     public int FrameCount { get; private set; }          // +0x5c, 链 2 回调每帧自增
 
     // ---- 成员容器 (EP14 §3 P7): +0x1c 内嵌容器, 基址 +0x28, 计数 +0x38 ----
-    List<CClMember> _memberRecordsStorage;
-    List<CClMember> _memberRecords => _memberRecordsStorage ??= new();
+    List<EntityRef<War3CClMember>> _memberRecordsStorage;
+    List<EntityRef<War3CClMember>> _memberRecords => _memberRecordsStorage ??= new();
     int _memberRecordCursor;
-    List<CClMember> _members = new();
-    internal List<CClMember> Members => _members;
+    List<EntityRef<War3CClMember>> _members = new();
+    internal List<EntityRef<War3CClMember>> Members => _members;
     // FUN_6f5dd3d0 要求枚举到的 CMoveReq 少于 12 项 (CMoveReq +0x38),
     // 即一个请求的成员数不超过内嵌容器的预分配容量。
     internal const int NativeMemberCapacity = 12;
@@ -179,8 +125,8 @@ public sealed class CPrCluster
     // Reuse them only after unlinking and clearing their member references.
     List<CPrCluster> _settlementBucketPool;
     bool _transientSettlementBucket;
-    Stack<List<CClMember>> _commitMemberListsStorage;
-    Stack<List<CClMember>> _commitMemberLists => _commitMemberListsStorage ??= new();
+    Stack<List<EntityRef<War3CClMember>>> _commitMemberListsStorage;
+    Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _commitMemberListsStorage ??= new();
     Stack<List<UnitLegacy>> _installedSnapshotsStorage;
     Stack<List<UnitLegacy>> _installedSnapshots => _installedSnapshotsStorage ??= new();
     Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
@@ -271,7 +217,7 @@ public sealed class CPrCluster
     // and world-wide same-destination counts are different quantities.
     public bool TryGetNearbyRequest(UnitLegacy unit,out Vec2 point,out int count)
     {
-        if(_independentHostOfUnit.TryGetValue(unit,out var solo)
+        if(TryHostOfUnit(unit,out var solo)
             &&solo.Order?.IsActive==true&&solo.HasCommandTarget)
         {point=solo.CommandTarget;count=solo.Members.Count;return true;}
         var mover=MoveReqPolicy.MoverOf(unit);
@@ -358,8 +304,8 @@ public sealed class CPrCluster
     HashSet<UnitLegacy> _intentUnitsStorage;
     HashSet<UnitLegacy> _intentUnits => _intentUnitsStorage ??= new();
     // 链 1 (world+0x384): 本层按 MovementGroup 建组, 计数 = 挂上来的请求簇数。
-    Dictionary<MovementGroup, CPrClusterGroup> _groupsStorage;
-    Dictionary<MovementGroup, CPrClusterGroup> _groups => _groupsStorage ??= new();
+    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groupsStorage;
+    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _groupsStorage ??= new();
     List<MovementGroup> _groupScratchStorage;
     List<MovementGroup> _groupScratch => _groupScratchStorage ??= new();
 
@@ -403,59 +349,55 @@ public sealed class CPrCluster
     // +0x5c 帧计数 -> FrameCount, +0x60 波次计数 -> PostProcessCount (0x6f118ae0
     // 的载荷, 本阶段只维护字段不驱动), 链节点 -> Node (+0x04/+0x08)。
 
-internal sealed record IndependentRequestHost
-    {
-        internal (int CellX, int CellY, MovementType Mt) Key;
-        internal readonly List<UnitLegacy> Members = new();   // +0x28 / +0x38
-        internal MovementRequest Route;                 // +0x3c 请求 CLrPath
-        internal MovementExecution Order;                    // 登记该请求的订单身份
-        internal CPrCluster Node;                       // [world+0x3b8] 元素
-        internal Vec2 CommandTarget;                    // 0x6f119480 的命令点
-        internal bool HasCommandTarget;
-        internal int FrameCount;                        // +0x5c (0x6f1188c5 INC)
-        internal int PostProcessCount;                  // +0x60
-        internal int AnchorUnitId = -1;                 // 0x6f117710 当前锚成员
-        internal int LastDrivenTick = -1;
-        internal bool RefreshSucceeded;                 // 0x6f119560 的返回值
-        internal int AdvanceWaitCount;                  // 0x6f118c40 的 +0x60 等待计数
-        // 成员记录 +0x28 bit 0x10000 (入口完成位) 的端口对位物: 由 0x6f116ee0 写入,
-        // 由请求的 0x6f117870 逐代消费。判据与 MovementGroup._pointCompletionGenerations
-        // 相同 —— 按请求代数作用域, 不能带给下一个前沿。
-        internal readonly Dictionary<UnitLegacy, int> PointCompletionGenerations = new();
-        internal long AdvanceEvaluated, AdvanceFired;   // 诊断: 推进门
-    }
-
+Dictionary<(int CellX, int CellY, MovementType Mt),
+        List<EntityRef<War3IndependentRequestHost>>> _independentHostsStorage;
     Dictionary<(int CellX, int CellY, MovementType Mt),
-        List<IndependentRequestHost>> _independentHostsStorage;
-    Dictionary<(int CellX, int CellY, MovementType Mt),
-        List<IndependentRequestHost>> _independentHosts => _independentHostsStorage ??= new();
-    List<IndependentRequestHost> _independentHostOrderStorage;
-    List<IndependentRequestHost> _independentHostOrder => _independentHostOrderStorage ??= new();
-    Dictionary<CPrCluster, IndependentRequestHost> _independentHostByNodeStorage;
-    Dictionary<CPrCluster, IndependentRequestHost> _independentHostByNode => _independentHostByNodeStorage ??= new();
-    Dictionary<UnitLegacy, IndependentRequestHost> _independentHostOfUnitStorage;
-    Dictionary<UnitLegacy, IndependentRequestHost> _independentHostOfUnit => _independentHostOfUnitStorage ??= new();
-    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), IndependentRequestHost> _independentHostByOrderStorage;
-    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), IndependentRequestHost> _independentHostByOrder => _independentHostByOrderStorage ??= new();
+        List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _independentHostsStorage ??= new();
+    List<EntityRef<War3IndependentRequestHost>> _independentHostOrderStorage;
+    List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _independentHostOrderStorage ??= new();
+    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNodeStorage;
+    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _independentHostByNodeStorage ??= new();
+    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnitStorage;
+    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _independentHostOfUnitStorage ??= new();
+    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrderStorage;
+    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _independentHostByOrderStorage ??= new();
     List<(int CellX, int CellY, MovementType Mt)> _hostKeyScratchStorage;
     List<(int CellX, int CellY, MovementType Mt)> _hostKeyScratch => _hostKeyScratchStorage ??= new();
     List<(int CellX, int CellY, MovementType Mt)> _hostStaleScratchStorage;
     List<(int CellX, int CellY, MovementType Mt)> _hostStaleScratch => _hostStaleScratchStorage ??= new();
     int _independentHostSerial;
     const int IndependentHostPoolLimit = 256;
-    Stack<IndependentRequestHost> _independentHostFree;
-    List<IndependentRequestHost> _independentHostRetired;
+    List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
     int _requestChainDepth;
     const int MovementPoolLimit = 256;
     Stack<MovementExecution> _movementFree;
     List<MovementExecution> _movementRetired;
     bool _memberRecordsDirty;
 
+    bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
+    {
+        host = _independentHostOfUnit.TryGetValue(unit, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
+        return host != null;
+    }
+
+    bool TryHostOfNode(CPrCluster node, out War3IndependentRequestHost host)
+    {
+        host = _independentHostByNode.TryGetValue(node, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
+        return host != null;
+    }
+
+    bool TryHostByOrder((UnitLegacy UnitLegacy, MovementExecution Order) key, out War3IndependentRequestHost host)
+    {
+        host = _independentHostByOrder.TryGetValue(key, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
+        return host != null;
+    }
+
+
     void ResetMemberRecords()
     {
         for(int i=0;i<_memberRecordCursor;i++)
         {
-            CClMember member=_memberRecords[i];
+            War3CClMember member=_memberRecords[i];
             member.UnitLegacy=null;member.Mover=null;member.BlockingUnit=null;
         }
         _memberRecordCursor=0;
@@ -534,15 +476,14 @@ internal sealed record IndependentRequestHost
     {
         if (!IndependentRequestHosts || !SoloNoMerge || unit == null || order == null)
             return;
-        if (_independentHostByOrder.TryGetValue((unit, order),
-            out IndependentRequestHost previous))
+        if (TryHostByOrder((unit, order), out War3IndependentRequestHost previous))
         {
             previous.CommandTarget = commandTarget;
             _independentHostOfUnit[unit] = previous;
             return;
         }
         var key = (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
-        IndependentRequestHost host = CreateIndependentHost(key);
+        War3IndependentRequestHost host = CreateIndependentHost(key);
         host.Order = order;
         host.Members.Add(unit);
         host.CommandTarget = commandTarget;
@@ -558,7 +499,7 @@ internal sealed record IndependentRequestHost
 
     public void UpdateSoloOrderTarget(UnitLegacy unit, MovementExecution order, Vec2 commandTarget)
     {
-        if (unit != null && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        if (unit != null && TryHostOfUnit(unit, out War3IndependentRequestHost host)
             && ReferenceEquals(host.Order, order))
             host.CommandTarget = commandTarget;
     }
@@ -567,20 +508,20 @@ internal sealed record IndependentRequestHost
     {
         if (unit == null || order == null) return;
         if (!_independentHostByOrder.Remove((unit, order),
-                out IndependentRequestHost host))
+                out EntityRef<War3IndependentRequestHost> removedEntry))
         {
-            if (_independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost alive)
+            if (TryHostOfUnit(unit, out War3IndependentRequestHost alive)
                 && ReferenceEquals(alive.Order, order))
-                _world.PathingWork.Cancel(alive.Route.Identity);
+                _world.PathingWork.Cancel(alive.Route.EnsureIdentity(_world));
             return;
         }
-        if (_independentHostOfUnit.TryGetValue(unit,
-            out IndependentRequestHost active) && ReferenceEquals(active, host))
+        War3IndependentRequestHost host = removedEntry.Entity;
+        if (TryHostOfUnit(unit, out War3IndependentRequestHost active) && ReferenceEquals(active, host))
         {
             _independentHostOfUnit.Remove(unit);
             for (int index = _independentHostOrder.Count - 1; index >= 0; index--)
             {
-                IndependentRequestHost earlier = _independentHostOrder[index];
+                War3IndependentRequestHost earlier = _independentHostOrder[index];
                 if (!ReferenceEquals(earlier, host)
                     && earlier.Members.Contains(unit)
                     && earlier.Order?.IsActive == true)
@@ -600,7 +541,7 @@ internal sealed record IndependentRequestHost
     {
         for (int i = _independentHostOrder.Count - 1; i >= 0; i--)
         {
-            IndependentRequestHost host = _independentHostOrder[i];
+            War3IndependentRequestHost host = _independentHostOrder[i];
             if (host.Order == null) continue; // 兼容模式创建的宿主由同步器管理
             UnitLegacy unit = host.Members.Count != 0 ? host.Members[0] : null;
             if (unit == null)
@@ -610,7 +551,7 @@ internal sealed record IndependentRequestHost
             }
             else if (!unit.Alive || unit.Removed || !host.Order.IsActive)
             {
-                _world.PathingWork.Cancel(host.Route.Identity);
+                _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
                 UnregisterSoloOrder(unit, host.Order);
             }
         }
@@ -626,11 +567,11 @@ internal sealed record IndependentRequestHost
 
         _hostStaleScratch.Clear();
         foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt),
-            List<IndependentRequestHost>> entry in _independentHosts)
+            List<EntityRef<War3IndependentRequestHost>>> entry in _independentHosts)
             if (!_hostKeyScratch.Contains(entry.Key)) _hostStaleScratch.Add(entry.Key);
         for (int index = 0; index < _hostStaleScratch.Count; index++)
         {
-            foreach (IndependentRequestHost host in _independentHosts[_hostStaleScratch[index]])
+            foreach (War3IndependentRequestHost host in _independentHosts[_hostStaleScratch[index]])
                 DestroyIndependentHost(host);
             _independentHosts.Remove(_hostStaleScratch[index]);
         }
@@ -642,15 +583,15 @@ internal sealed record IndependentRequestHost
         {
             (int CellX, int CellY, MovementType Mt) key = _hostKeyScratch[keyIndex];
             List<List<UnitLegacy>> requests = _independentRequests[key];
-            if (!_independentHosts.TryGetValue(key, out List<IndependentRequestHost> hosts))
+            if (!_independentHosts.TryGetValue(key, out List<EntityRef<War3IndependentRequestHost>> hosts))
             {
-                hosts = new List<IndependentRequestHost>();
+                hosts = new List<EntityRef<War3IndependentRequestHost>>();
                 _independentHosts[key] = hosts;
             }
             for (int index = 0; index < requests.Count; index++)
             {
                 if (index == hosts.Count) hosts.Add(CreateIndependentHost(key));
-                IndependentRequestHost host = hosts[index];
+                War3IndependentRequestHost host = hosts[index];
                 host.Members.Clear();
                 host.Members.AddRange(requests[index]);
                 for (int member = 0; member < host.Members.Count; member++)
@@ -683,12 +624,11 @@ internal sealed record IndependentRequestHost
         }
     }
 
-    IndependentRequestHost CreateIndependentHost(
+    War3IndependentRequestHost CreateIndependentHost(
         (int CellX, int CellY, MovementType Mt) key)
     {
-        IndependentRequestHost host = _independentHostFree?.Count > 0
-            ? _independentHostFree.Pop()
-            : new IndependentRequestHost { Node = new CPrCluster(_world) };
+        War3IndependentRequestHost host = _world.Scene.AddChild<War3IndependentRequestHost>();
+        host.Node = new CPrCluster(_world);
         host.Key = key;
         // The request object may be reused, but its scheduler Reservation is
         // always fresh and all retained route state is replaced.
@@ -714,9 +654,9 @@ internal sealed record IndependentRequestHost
         return host;
     }
 
-    void DestroyIndependentHost(IndependentRequestHost host, bool reuse = false)
+    void DestroyIndependentHost(War3IndependentRequestHost host, bool reuse = false)
     {
-        _world.PathingWork.Cancel(host.Route.Identity);
+        _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
         host.Route.ReleaseRetainedReferences();
         if (host.Node != null) _independentHostByNode.Remove(host.Node);
         host.Node?.Unlink();
@@ -732,20 +672,9 @@ internal sealed record IndependentRequestHost
         host.Node.BucketKey = null;
         // A request snapshot retains node references. Reusing one now could map
         // an old snapshot to a new order during EndMove -> BeginMove in the same
-        // pass, so only the outermost ReleaseRequestChain may promote to free.
-        if (_requestChainDepth == 0) ReleaseIndependentHostToPool(host);
+        // pass, so only the outermost ReleaseRequestChain may dispose it.
+        if (_requestChainDepth == 0) host.Dispose();
         else (_independentHostRetired ??= new()).Add(host);
-    }
-
-    void ReleaseIndependentHostToPool(IndependentRequestHost host)
-    {
-        var pool = _independentHostFree ??= new();
-        if (pool.Count < IndependentHostPoolLimit) pool.Push(host);
-        else
-        {
-            host.Node = null;
-            host.Route = null;
-        }
     }
 
     internal void RetireMovementForReuse(MovementExecution order)
@@ -798,15 +727,14 @@ internal sealed record IndependentRequestHost
     void DriveIndependentRequestHosts(int tick)
     {
         for (int index = 0; index < _independentHostOrder.Count; index++)
-            DriveIndependentRequestHost(_independentHostOrder[index], tick);
+            DriveHost(_independentHostOrder[index], tick);
     }
 
-    public void DriveIndependentRequestHost(UnitLegacy unit, int tick)
+    public void DriveHost(UnitLegacy unit, int tick)
     {
         if (!IndependentRequestHosts || !InterleaveIndependentRequestHosts
-            || unit == null || !_independentHostOfUnit.TryGetValue(unit,
-                out IndependentRequestHost host)) return;
-        DriveIndependentRequestHost(host, tick);
+            || unit == null || !TryHostOfUnit(unit, out War3IndependentRequestHost host)) return;
+        DriveHost(host, tick);
     }
 
     internal void FinishIndependentRequestHosts(int tick)
@@ -832,9 +760,8 @@ internal sealed record IndependentRequestHost
                 key.Item1.DriveUndrivenRequest(key.Item2, tick);
             }
             else if (IndependentRequestHosts && InterleaveIndependentRequestHosts
-                && _independentHostByNode.TryGetValue(node,
-                    out IndependentRequestHost solo))
-                DriveIndependentRequestHost(solo, tick);
+                && TryHostOfNode(node, out War3IndependentRequestHost solo))
+                DriveHost(solo, tick);
             node = next;
         }
     }
@@ -868,8 +795,7 @@ internal sealed record IndependentRequestHost
                 foreach (UnitLegacy unit in key.Item1.Members)
                     if (unit.MoveReqId == key.Item2) members.Add(unit);
             }
-            else if (_independentHostByNode.TryGetValue(node,
-                out IndependentRequestHost solo))
+            else if (TryHostOfNode(node, out War3IndependentRequestHost solo))
                 members.AddRange(solo.Members);
             // 1071d0@107234 calls 1188a0 for every linked host. A paused
             // strategic member may expose its solo chase request id here;
@@ -897,8 +823,8 @@ internal sealed record IndependentRequestHost
         if (_requestChainDepth > 0) _requestChainDepth--;
         if (_requestChainDepth != 0 || _independentHostRetired is not { Count: > 0 })
             return;
-        foreach (IndependentRequestHost host in _independentHostRetired)
-            ReleaseIndependentHostToPool(host);
+        foreach (EntityRef<War3IndependentRequestHost> host in _independentHostRetired)
+            host.Entity?.Dispose();
         _independentHostRetired.Clear();
     }
 
@@ -913,7 +839,7 @@ internal sealed record IndependentRequestHost
     }
 
     internal MovementExecution RegisteredMover(CPrCluster host, UnitLegacy unit)
-        => _independentHostByNode.TryGetValue(host, out IndependentRequestHost solo)
+        => TryHostOfNode(host, out War3IndependentRequestHost solo)
             ? solo.Order : MoveReqPolicy.MoverOf(unit);
 
     void DriveRequestHostCore(CPrCluster node, int tick)
@@ -922,9 +848,8 @@ internal sealed record IndependentRequestHost
             && _groupRequestHosts.TryGetValue(key, out CPrCluster grouped)
             && ReferenceEquals(grouped, node))
             key.Item1.DriveUndrivenRequest(key.Item2, tick);
-        else if (IndependentRequestHosts && _independentHostByNode.TryGetValue(
-            node, out IndependentRequestHost solo))
-            DriveIndependentRequestHost(solo, tick);
+        else if (IndependentRequestHosts && TryHostOfNode(node, out War3IndependentRequestHost solo))
+            DriveHost(solo, tick);
     }
 
     // 1071d0 visits each registered request cluster, including a grouped
@@ -938,7 +863,7 @@ internal sealed record IndependentRequestHost
                 key.Item1.DriveUndrivenRequest(key.Item2, tick);
     }
 
-    void DriveIndependentRequestHost(IndependentRequestHost host, int tick)
+    void DriveHost(War3IndependentRequestHost host, int tick)
     {
         if (host.LastDrivenTick == tick) return;
         host.LastDrivenTick = tick;
@@ -956,7 +881,7 @@ internal sealed record IndependentRequestHost
         {
             host.RefreshSucceeded = false;
             host.AnchorUnitId = -1;
-            _world.PathingWork.Cancel(host.Route.Identity);
+            _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
             return;
         }
         host.AnchorUnitId = anchor.SimulationId;
@@ -1026,7 +951,7 @@ internal sealed record IndependentRequestHost
     // MovementGroup.CanAdvanceSharedTarget 同判据 (同一常量 256.0 = DAT_6fbc670c),
     // 含它的 pointCompleted 分支 (成员经 CAbilityMove.AcknowledgeSharedPointTerminal
     // 写入的点完成代数 —— 原生入口完成位 0x10000)。
-    bool IndependentAdvanceDue(IndependentRequestHost host, int tick)
+    bool IndependentAdvanceDue(War3IndependentRequestHost host, int tick)
     {
         if (!host.Route.HasTarget || host.Route.IsFinalTarget) return false;
         Vec2 published = host.Route.CurrentTarget;
@@ -1061,7 +986,7 @@ internal sealed record IndependentRequestHost
 
     // 0x6f117710/FUN_6f118e20: 成员表里距请求命令点最近的成员, 分"路线可用"与
     // "退档"两桶并优先前桶; 严格小于保持先出现者 (与 MovementGroup.RequestAnchor 同判据)。
-    UnitLegacy SelectHostAnchor(IndependentRequestHost host)
+    UnitLegacy SelectHostAnchor(War3IndependentRequestHost host)
     {
         UnitLegacy capable = null;
         UnitLegacy fallback = null;
@@ -1092,19 +1017,18 @@ internal sealed record IndependentRequestHost
     }
 
     // 宿主存在性的只读读数 (诊断用): 该单位此刻是否挂在独立点订单的请求宿主上。
-    public bool HasIndependentRequestHost(UnitLegacy unit) =>
+    public bool HasWar3IndependentRequestHost(UnitLegacy unit) =>
         unit != null && _independentHostOfUnit.ContainsKey(unit);
 
     internal CPathingFootprint IndependentRequestTargetRecord(UnitLegacy unit) =>
-        unit != null && _independentHostOfUnit.TryGetValue(unit,
-            out IndependentRequestHost host) ? host.Route.TargetRecord : null;
+        unit != null && TryHostOfUnit(unit, out War3IndependentRequestHost host) ? host.Route.TargetRecord : null;
     internal CPathingFootprint IndependentObjectRequestRecord(UnitLegacy unit) =>
-        unit!=null&&_independentHostOfUnit.TryGetValue(unit,out IndependentRequestHost host)
+        unit!=null&&TryHostOfUnit(unit, out War3IndependentRequestHost host)
             ?host.Route.ObjectRequestRecord:null;
 
     public bool SoloRequestConsumeFailed(UnitLegacy unit) =>
         unit != null
-        && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && !host.RefreshSucceeded;
 
     // ---- 成员侧消费面 (stage 2) ----
@@ -1117,14 +1041,14 @@ internal sealed record IndependentRequestHost
     {
         target = default;
         if (unit == null
-            || !_independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+            || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
             || !host.Route.HasTarget) return false;
         target = host.Route.CurrentTarget;
         return true;
     }
 
     public bool IsSharedPointFinal(UnitLegacy unit) => unit == null
-        || !_independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
         || !host.Route.HasTarget || host.Route.IsFinalTarget;
 
     // 0x6f116ee0 gates the entry completion bit on 0x6f11b060's distance test
@@ -1142,7 +1066,7 @@ internal sealed record IndependentRequestHost
         bool nativeCompletion = false)
     {
         if (unit == null
-            || !_independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+            || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
             || !host.Route.HasTarget || host.Route.IsFinalTarget
             || (!nativeCompletion && !MemberAtSharedPoint(unit))) return false;
         if (host.PointCompletionGenerations.TryGetValue(unit, out int generation)
@@ -1155,34 +1079,34 @@ internal sealed record IndependentRequestHost
     }
 
     internal bool SharedRefreshFailed(UnitLegacy unit) => unit == null
-        || !_independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
         || host.Route.LastRefreshFailed;
 
     // FUN_6f118ae0: the bit17 teardown runs only while [cluster+0x60] < 0x14;
     // the count resets to zero after any member teardown (0x6f118c26).
     internal bool SharedPostProcessWindowOpen(UnitLegacy unit) => unit != null
-        && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && host.PostProcessCount < 0x14;
 
     internal void ResetSharedPostProcessCount(UnitLegacy unit)
     {
         if (unit != null
-            && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host))
+            && TryHostOfUnit(unit, out War3IndependentRequestHost host))
             host.PostProcessCount = 0;
     }
     internal int SharedPostProcessCount(UnitLegacy unit) => unit != null
-        && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
             ? host.PostProcessCount : 0;
 
     public string SharedPointDebug(UnitLegacy unit) => unit != null
-        && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
             ? $"host#{_independentHostOrder.IndexOf(host)} {host.Route.DebugState}"
                 + $" slots=[{host.Route.DebugNativeFineWindow}]"
                 + $" anchor={host.AnchorUnitId}"
             : "<none>";
 
     // 诊断: 本帧存活的独立请求宿主数 (原生 [world+0x3b8] 链长度)。
-    public int IndependentRequestHostCount => _independentHostOrder.Count;
+    public int War3IndependentRequestHostCount => _independentHostOrder.Count;
     public long IndependentRequestPassCount { get; private set; }
     public long IndependentRequestRefreshCount { get; private set; }
 
@@ -1191,20 +1115,19 @@ internal sealed record IndependentRequestHost
     {
         if (_groups.Count == 0) return;
         _groupScratch.Clear();
-        foreach (KeyValuePair<MovementGroup, CPrClusterGroup> entry in _groups)
-            if (!entry.Value.BeginFrame()) _groupScratch.Add(entry.Key);
+        foreach (KeyValuePair<MovementGroup, EntityRef<War3CPrClusterGroup>> entry in _groups)
+            if (entry.Value.Entity == null || !entry.Value.Entity.BeginFrame()) _groupScratch.Add(entry.Key);
         for (int index = 0; index < _groupScratch.Count; index++)
             _groups.Remove(_groupScratch[index]);
     }
 
-    CPrClusterGroup GroupOf(MovementGroup group)
+    War3CPrClusterGroup GroupOf(MovementGroup group)
     {
-        if (!_groups.TryGetValue(group, out CPrClusterGroup native))
-        {
-            native = new CPrClusterGroup();
-            _groups[group] = native;
-        }
-        return native;
+        if (_groups.TryGetValue(group, out EntityRef<War3CPrClusterGroup> native)
+            && native.Entity != null) return native.Entity;
+        War3CPrClusterGroup created = _world.Scene.AddChild<War3CPrClusterGroup>();
+        _groups[group] = created;
+        return created;
     }
 
     // 118500 creates a request cluster and attaches its group once; 116110
@@ -1212,7 +1135,7 @@ internal sealed record IndependentRequestHost
     // across frames rather than rebuilding a group reference in every Commit.
     public string DescribeGroupedHost(MovementGroup group, int requestId)
         => _groupRequestHosts.TryGetValue((group, requestId), out var host)
-            ? $"host=registered linked={host.Prev != null} refs={host.Group?.RefCount} "
+            ? $"host=registered linked={host.Prev != null} refs={host.GroupCluster()?.RefCount} "
                 + $"orders={_groupRequestOrders.GetValueOrDefault((group, requestId))?.Count}"
             : "host=missing";
 
@@ -1256,9 +1179,9 @@ internal sealed record IndependentRequestHost
         order.LastEnqueueTick = _tick;
         _intentUnits.Add(unit);
         // Retain records through partial request passes; recycle after final commit.
-        CClMember member;
-        if(_memberRecordCursor<_memberRecords.Count)member=_memberRecords[_memberRecordCursor];
-        else { member=new CClMember();_memberRecords.Add(member); }
+        War3CClMember member;
+        if(_memberRecordCursor<_memberRecords.Count)member=_memberRecords[_memberRecordCursor].Entity;
+        else { member=_world.Scene.AddChild<War3CClMember>();_memberRecords.Add(member); }
         _memberRecordCursor++;
         member.UnitLegacy=unit;member.Mover=order;member.Operand=target;member.Dt=dt;
         member.UnitIntentVersion=unit.Transform.MovementIntentVersion;
@@ -1310,20 +1233,20 @@ internal sealed record IndependentRequestHost
         // 空快速路径: 无成员且无已装速度时, 分区/结算/undriven 扫描均为空操作
         // (7.17M 次/局调用大多落此)。租借两个工作表与快照拷贝纯属浪费。
         if (_members.Count == 0 && _installedOrder.Count == 0) return;
-        List<CClMember> original;
+        List<EntityRef<War3CClMember>> original;
         var selected = RentCommitMembers();
         var pending = RentCommitMembers();
         
         try
         {
             original = _members;
-            foreach (CClMember member in _members)
+            foreach (EntityRef<War3CClMember> entry in _members)
             {
+                War3CClMember member = entry.Entity;
                 bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
                     ? ReferenceEquals(member.Mover.Group, key.Item1)
                         && member.UnitLegacy.MoveReqId == key.Item2
-                    : _independentHostByNode.TryGetValue(host,
-                        out IndependentRequestHost solo)
+                    : TryHostOfNode(host, out War3IndependentRequestHost solo)
                         && ReferenceEquals(solo.Order, member.Mover)
                         && solo.Members.Contains(member.UnitLegacy);
                 (belongs ? selected : pending).Add(member);
@@ -1351,10 +1274,10 @@ internal sealed record IndependentRequestHost
         CommitUndrivenInstalledForHost(host);
     }
 
-    List<CClMember> RentCommitMembers() => _commitMemberLists.Count != 0
+    List<EntityRef<War3CClMember>> RentCommitMembers() => _commitMemberLists.Count != 0
         ? _commitMemberLists.Pop() : new();
 
-    void ReturnCommitMembers(List<CClMember> members)
+    void ReturnCommitMembers(List<EntityRef<War3CClMember>> members)
     {
         members.Clear();
         _commitMemberLists.Push(members);
@@ -1374,7 +1297,7 @@ internal sealed record IndependentRequestHost
     {
         object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
             ? groupKey.Item1
-            : _independentHostByNode.TryGetValue(host,out IndependentRequestHost request)
+            : TryHostOfNode(host, out War3IndependentRequestHost request)
                 ? request.Order : null;
         // 118cc0 loops only over this request's records. Empty requests need
         // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
@@ -1430,7 +1353,7 @@ internal sealed record IndependentRequestHost
         bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
             ? ReferenceEquals(installed.Order.Group, key.Item1)
                 && unit.MoveReqId == key.Item2
-            : _independentHostByNode.TryGetValue(host, out IndependentRequestHost solo)
+            : TryHostOfNode(host, out War3IndependentRequestHost solo)
                 && ReferenceEquals(solo.Order, installed.Order)
                 && solo.Members.Contains(unit);
         return belongs;
@@ -1446,12 +1369,12 @@ internal sealed record IndependentRequestHost
         // FUN_6f1162a0 returns zero for the whole request if any member has
         // record+0x28 bit 0x10000 or 0x200000. FUN_6f118cc0 then passes FLT_MAX to every
         // member instead of calling FUN_6f1177b0 for a partial minimum.
-        foreach (CClMember member in _members)
+        foreach (War3CClMember member in _members)
             if (member.UnitLegacy.MoveReqId >= 0
                 && (_suppressed.Contains(member.Mover)
                     || member.Mover.Group?.IsSharedPointComplete(member.UnitLegacy) == true))
                 _requestsWithoutSharedSpeed.Add(member.UnitLegacy.MoveReqId);
-        foreach (CClMember member in _members)
+        foreach (War3CClMember member in _members)
         {
             UnitLegacy unit = member.UnitLegacy;
             if (!unit.Alive || unit.Removed || !member.Mover.IsActive
@@ -1466,7 +1389,7 @@ internal sealed record IndependentRequestHost
     }
 
     // FUN_6f1189a0 evaluates one member in its request's phase.
-    void PlanMemberVelocity(CClMember member)
+    void PlanMemberVelocity(War3CClMember member)
     {
         UnitLegacy unit = member.UnitLegacy;
         if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) return;
@@ -1497,11 +1420,11 @@ internal sealed record IndependentRequestHost
         || unit.State.Paused || unit.State.Sleeping || unit.State.Is(StateModType.Phased)
         || unit.TransportUnit != null || unit.Abilities.Move?.IsDisabled == true;
 
-    static bool CurrentMovementIntent(CClMember member) =>
+    static bool CurrentMovementIntent(War3CClMember member) =>
         member.UnitIntentVersion == member.UnitLegacy.Transform.MovementIntentVersion
         && member.MoverIntentVersion == member.Mover.IntentVersion;
 
-    MovementVelocityPlan ComputeMemberPlan(CClMember member, bool zeroBroadcast,
+    MovementVelocityPlan ComputeMemberPlan(War3CClMember member, bool zeroBroadcast,
         Vec2 gateTarget, float speedCap)
     {
         UnitLegacy unit = member.UnitLegacy;
@@ -1555,7 +1478,7 @@ internal sealed record IndependentRequestHost
             unit.Transform.NativeMemberReadout(interval));
     }
 
-    static void EvaluateMember(CClMember member, MovementVelocityPlan plan)
+    static void EvaluateMember(War3CClMember member, MovementVelocityPlan plan)
     {
         member.Result = plan.Velocity;
         member.PlanResult = plan.Result;
@@ -1571,13 +1494,13 @@ internal sealed record IndependentRequestHost
     // releases every member route's quota seat, including waiting members.
     bool SoloZeroBroadcast(UnitLegacy unit) => ConsumeGatedVelocity
         && unit != null
-        && _independentHostOfUnit.TryGetValue(unit, out IndependentRequestHost host)
+        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && host != null && !host.RefreshSucceeded;
 
     bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
         || (ConsumeGatedVelocity && mover.Group?.SharedMovementRefreshFailed(unit) == true);
 
-    void ApplyConsumeGate(CClMember member)
+    void ApplyConsumeGate(War3CClMember member)
     {
         UnitLegacy unit = member.UnitLegacy;
         if (!RequestZeroBroadcast(unit, member.Mover)) return;
@@ -1600,7 +1523,7 @@ internal sealed record IndependentRequestHost
             host.Members.Clear();
         
         
-        foreach (CClMember member in _members)
+        foreach (War3CClMember member in _members)
         {
             if (!member.Mover.IsActive) continue;
             UnitLegacy unit = member.UnitLegacy;
@@ -1650,8 +1573,7 @@ internal sealed record IndependentRequestHost
                     // Linking this bucket at intent-collection time would put
                     // later World.Units entries ahead of a fresh command.
                     if (SoloNoMerge
-                        && _independentHostOfUnit.TryGetValue(unit,
-                            out IndependentRequestHost soloHost)
+                        && TryHostOfUnit(unit, out War3IndependentRequestHost soloHost)
                         && ReferenceEquals(soloHost.Order, member.Mover)
                         && soloHost.Node != null)
                         _soloCommitByRequestHost[soloHost.Node] = cluster;
@@ -1714,9 +1636,9 @@ internal sealed record IndependentRequestHost
         if (_groups.Count != 0)
             foreach (CPrCluster cluster in _perRequestOrder)
             {
-                if (cluster.Group == null) continue;
-                foreach (CClMember member in cluster.Members)
-                    cluster.Group.AccumulateMax(
+                if (cluster.GroupCluster() == null) continue;
+                foreach (War3CClMember member in cluster.Members)
+                    cluster.GroupCluster().AccumulateMax(
                         MathF.Max(member.UnitLegacy.CollisionSize, 1f) / 32f);
             }
 
@@ -1733,10 +1655,11 @@ internal sealed record IndependentRequestHost
         }
         foreach (CPrCluster cluster in _perRequestOrder)
         {
-            LastCommittedRequestUnitIds.Add(cluster.Members[0].UnitLegacy.SimulationId);
+            LastCommittedRequestUnitIds.Add(cluster.Members[0].Entity.UnitLegacy.SimulationId);
             // FUN_6f1189a0: 本请求全成员方向求值 (共享当前 Presence 快照)。
-            foreach (CClMember member in cluster.Members)
+            foreach (EntityRef<War3CClMember> entry in cluster.Members)
             {
+                War3CClMember member = entry.Entity;
                 UnitLegacy unit = member.UnitLegacy;
                 if (!unit.Alive || unit.Removed || !member.Mover.IsActive) continue;
                 PlanMemberVelocity(member);
@@ -1744,11 +1667,12 @@ internal sealed record IndependentRequestHost
             // 豁免位在方向求值完成后、提交前清除 (原生时序)。
             if (cluster.FilterScope != null) Unfilter(cluster.FilterScope);
             else
-                foreach (CClMember member in cluster.Members)
+                foreach (War3CClMember member in cluster.Members)
                     UnfilterMember(member.UnitLegacy);
             // FUN_6f118cc0: 逐成员提交, 每提交一个即时结算 + 刷 Presence。
-            foreach (CClMember member in cluster.Members)
+            foreach (EntityRef<War3CClMember> entry in cluster.Members)
             {
+                War3CClMember member = entry.Entity;
                 UnitLegacy unit = member.UnitLegacy;
                 if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) continue;
                 if (MovementControlDisabled(unit) || member.Mover.BehaviorSuspended)
@@ -1791,7 +1715,7 @@ internal sealed record IndependentRequestHost
                 SettleAndCommit(unit, member.Mover, member.Operand, member.Dt,
                     previousVelocity, member.Result, settle, movementStart);
             }
-            if (cluster.Group == null) cluster.Unlink();
+            if (cluster.GroupCluster() == null) cluster.Unlink();
             if (cluster._transientSettlementBucket)
             {
                 cluster._members.Clear();
@@ -2035,7 +1959,7 @@ internal sealed record IndependentRequestHost
         else
         {
             for (int index = 0; index < _members.Count; index++)
-                ConsiderIndependentRequest(_members[index].UnitLegacy);
+                ConsiderIndependentRequest(_members[index].Entity.UnitLegacy);
         }
         // EP149/EP143 回流（2026-09-22 转正）: native 收人键 = 句柄对身份段 + 点段
         // 浮点精确等值 ⇒ 独立点命令**永不合簇**（各自单成员簇, 6f5dd3d0 字节）。
@@ -2075,7 +1999,7 @@ internal sealed record IndependentRequestHost
         members.Add(unit);
     }
 
-    void SelectSuppressedMembers(IReadOnlyList<CClMember> members,
+    void SelectSuppressedMembers(IReadOnlyList<EntityRef<War3CClMember>> members,
         HashSet<MovementExecution> result)
     {
         result.Clear();
@@ -2085,7 +2009,7 @@ internal sealed record IndependentRequestHost
         bool allPrepared = true;
         for (int index = 0; index < members.Count; index++)
         {
-            CClMember member = members[index];
+            War3CClMember member = members[index].Entity;
             MovementGroup group = member.Mover.Group;
             int requestId = member.UnitLegacy.MoveReqId;
             if (requestId < 0 || group == null
@@ -2104,7 +2028,7 @@ internal sealed record IndependentRequestHost
             // only through Contains; its insertion order does not drive commits.
             for (int index = 0; index < members.Count; index++)
             {
-                CClMember member = members[index];
+                War3CClMember member = members[index].Entity;
                 MovementGroup group = member.Mover.Group;
                 int requestId = member.UnitLegacy.MoveReqId;
                 if (requestId >= 0 && group != null
@@ -2118,12 +2042,12 @@ internal sealed record IndependentRequestHost
             return;
         }
         preparedByRequest.Clear();
-        foreach (IGrouping<(MovementGroup Group, int RequestId), CClMember> request
+        foreach (IGrouping<(MovementGroup Group, int RequestId), EntityRef<War3CClMember>> request
             in members
-                .Where(member => member.UnitLegacy.MoveReqId >= 0 && member.Mover.Group != null)
-                .GroupBy(member => (member.Mover.Group, member.UnitLegacy.MoveReqId)))
+                .Where(entry => entry.Entity.UnitLegacy.MoveReqId >= 0 && entry.Entity.Mover.Group != null)
+                .GroupBy(entry => (entry.Entity.Mover.Group, entry.Entity.UnitLegacy.MoveReqId)))
         {
-            CClMember[] requestMembers = request.ToArray();
+            War3CClMember[] requestMembers = request.Select(entry => entry.Entity).ToArray();
             if (request.Key.Group.TryGetPreparedSuppressed(request.Key.RequestId,
                     requestMembers[0].UnitLegacy.World?.MovementTick ?? 0,
                     out IReadOnlySet<UnitLegacy> prepared))
@@ -2144,7 +2068,7 @@ internal sealed record IndependentRequestHost
         }
     }
 
-    static void AddPreparedSuppression(IReadOnlyList<CClMember> members,
+    static void AddPreparedSuppression(IReadOnlyList<War3CClMember> members,
         MovementGroup group,int requestId,IReadOnlySet<UnitLegacy> prepared,
         HashSet<MovementExecution> result)
     {
@@ -2154,7 +2078,7 @@ internal sealed record IndependentRequestHost
         // never carry its old bit over to the replacement movement behavior.
         for(int index=0;index<members.Count;index++)
         {
-            CClMember member=members[index];
+            War3CClMember member=members[index];
             if(member.Mover.IsActive&&ReferenceEquals(member.Mover.Group,group)
                 &&member.UnitLegacy.MoveReqId==requestId&&prepared.Contains(member.UnitLegacy))
                 result.Add(member.Mover);

@@ -59,7 +59,7 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
         if(Owner?.Alive!=true||Owner.World==null||SwarmUnitRawcode.Length!=4
             ||objects?.Get(SwarmUnitRawcode)==null){_remainingUnits=0;return;}
         // 629ba0 creates at the caster position, then configures Aloc before orders.
-        var unit=UnitFactory.Create(objects,SwarmUnitRawcode,Owner.PlayerId,Owner.Pos,0);
+        var unit=UnitFactory.Create(objects,SwarmUnitRawcode,Owner.PlayerId,Owner.Pos,0,bind:Owner.World.BindCreatedUnit);
         unit.Team=Owner.Team;unit.PlayerId=Owner.PlayerId;unit.TeamColorIndex=Owner.TeamColorIndex;
         unit.Classifications|=Classification.Summoned;unit.AutoAttack=false;
         var agent=new RuntimeLocustSwarmAgent(this,Owner,DamageReturnFactor,DamageReturnThreshold,

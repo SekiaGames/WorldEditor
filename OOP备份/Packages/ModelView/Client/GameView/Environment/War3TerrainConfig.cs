@@ -45,11 +45,6 @@ public sealed class War3TerrainConfig
     private readonly Dictionary<string, CliffType> _cliffs = new(StringComparer.OrdinalIgnoreCase);
     private War3WaterConfig? _water;
 
-    [StaticField]
-    public static War3TerrainConfig Current { get; private set; }
-
-    public static void SetCurrent(War3TerrainConfig config) => Current = config;
-
     public char Tileset { get; private init; }
 
     public string BlightTexturePath { get; private init; } = DefaultBlightPath;

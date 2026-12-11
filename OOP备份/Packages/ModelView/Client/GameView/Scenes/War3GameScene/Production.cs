@@ -144,7 +144,7 @@ public sealed partial class War3GameScene
             || (layer == War3PathLayer.Amphibious && pathfinding != null
                 && !pathfinding.IsBlockedWorld(worldX, worldZ, War3PathLayer.Water)))
         {
-            return MapWorldBuilder.WaterHeightAt(State.Visual.World.Entity.Map.Entity.Terrain, worldX, worldZ);
+            return State.Visual.TerrainBuilder.WaterHeightAt(State.Visual.World.Entity.Map.Entity.Terrain, worldX, worldZ);
         }
         return MapWorldBuilder.HeightAt(State.Visual.World.Entity.Map.Entity.Terrain, worldX, worldZ);
     }

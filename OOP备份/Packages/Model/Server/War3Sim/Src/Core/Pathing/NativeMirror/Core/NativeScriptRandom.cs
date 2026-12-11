@@ -5,8 +5,9 @@ using ET.StandalonePathing.Sim;
 
 // Original script random globals and FUN_6f675fe0's 45 simulation streams.
 
-public sealed record NativeScriptRandom
-{
+[ET.EnableClass]
+public sealed class NativeScriptRandom
+    {
     readonly NativeRng[] _streams = new NativeRng[45];
     public NativeRng Global { get; private set; }
     public NativeScriptRandom(uint seed) => Reseed(seed);

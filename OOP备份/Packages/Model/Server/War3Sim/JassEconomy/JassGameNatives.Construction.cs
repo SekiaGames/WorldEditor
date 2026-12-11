@@ -233,7 +233,7 @@ public sealed partial class JassGameNatives
                 return null;
             }
             UnitLegacy building = UnitFactory.Create(Objects, rawcode, builder.PlayerId, point,
-                -MathF.PI * 0.5f, hpPercent: 10);
+                -MathF.PI * 0.5f, hpPercent: 10, bind: World.BindCreatedUnit);
             if (building == null)
             {
                 failure = "建筑模型缺失。";
@@ -378,7 +378,7 @@ public sealed partial class JassGameNatives
         int resources = source.ResourceAmount;
         Vec2 point = source.Pos;
         float facing = source.Facing;
-        UnitLegacy mine = UnitFactory.Create(Objects, rawcode, player.Number, point, facing);
+        UnitLegacy mine = UnitFactory.Create(Objects, rawcode, player.Number, point, facing, bind: World.BindCreatedUnit);
         if (mine == null) return null;
         mine.ResourceAmount = resources;
         mine.PathingTexture = ResolveConstructionMask(rawcode) ?? source.PathingTexture;

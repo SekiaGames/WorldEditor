@@ -1,399 +1,485 @@
 # OOP备份
 
-存放**尚未实体化**的 War3 逻辑（普通 class 形状）。已放回 Launcher 的：Entity/Component/Event、enum、static class、struct。
+存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。
 
-剩余 393 个 `.cs`：
+同步时间：2026-12-12（Round 60）；文件 430 个、总行数 68478 行、磁盘 3.8 MB。
 
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/ItemOrders.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/LocustOrders.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAcidBombAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAlternateFormAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAncestralSpiritAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAnimateDeadAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAntiMagicShellAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeArmyTemplateAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackBonusAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackModAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackSpeedBonusAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttributeModSkillAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBanishAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBashAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBattleRoarAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlackArrowAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlightGrowthAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlizzardBuffs.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBloodlustAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBreathOfFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBrillianceAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBurningOilAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCannibalizeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCargoHoldAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCargoHoldDeathAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCarrionBeetlesAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCarrionSwarmAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeChaosAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCharmAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeChemicalRageAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicHeroAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCleavingAttackAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCloudOfFogAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClusterRocketsAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeColdArrowsAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCommandAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCoupleAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCrippleAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCurseAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCycloneAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCycloneBuffTemplateAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDarkSummoningAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDeathSpawnAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDecoupleAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefendAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefenseBonusAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDemolishAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDestroyerAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDevourAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDivineShieldAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDoomAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrainAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrunkenBrawlerAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrunkenHazeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEatTreeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeElementalFuryAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEngineeringUpgradeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEnsnareAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEntanglingRootsAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEtherealAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeExhumeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFaerieFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFeedbackAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFireBoltAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlameStrikeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlamingArrowsAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlareAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeForkedLightningAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrenzyAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostAttackAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostBreathAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostNovaAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGhostAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineDepletion.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineOverlayRestoration.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGrabTreeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHardenedSkinAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealingSprayAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealingWardAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHexAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHideAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHowlOfTerrorAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeImmolationAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInfernoAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInnerFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvisibilityAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvisibleGhostAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvulnerableAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemChangeTimeOfDayAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemHealAreaAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemIllusionAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemOrbAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemPlaceMineAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemRegenerationAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemRestoreAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeKaboomAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLavaMonsterAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLavaSpawnSplit.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLifeRegenerationAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLightningShieldAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLiquidFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMagicImmunityAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMagicLeashAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaFlareAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaRegenerationAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaShieldAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxManaBonusAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMeatCargoAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMetamorphosisAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMilitiaAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMirrorImageAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMoonGlaiveAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNeutralRegenAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNightElfHeroAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeParasiteAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveDefenseAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentAttributeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentImmolationAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentInvisibilityAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhaseShiftAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhoenixAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhoenixFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePillageAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePoisonArrowsAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePoisonAttackAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePolymorphAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePurgeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRainOfFireAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRaiseDeadAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeReincarnationAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRepairAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRestorationAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeResurrectionAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRevengeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRoarAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRoboGoblinAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRootAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSentinelAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSentryWardAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSilenceAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSleepAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSlowAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSlowAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSoulBurnAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellBookAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldRuneAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpikedCarapaceAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStampedeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStandDownAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStarfallAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStasisTrapAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStaticNameAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStunBuffTemplateAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeThornsAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeThunderClapAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTimedLifeAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTornadoAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTornadoDamageAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTownPortalAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTranquilityAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTransmuteAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTrueSightAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUndeadHeroAbilities.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUnholyAuraAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUnsummonAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWanderAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarStompAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWardAbility.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarlockStateSkills.cs
-- Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWindWalkAbility.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.AllianceControl.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.AsyncSounds.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Cameras.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Chat.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Cheats.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Construction.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.DestructableBlight.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Dialogs.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.EnvironmentQueries.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Food.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.FoodEvents.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroAwakening.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroDeathFeedback.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroExperience.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Heroes.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.IdleWorkerDispatch.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.IllusionInventory.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.InteractionContact.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemEntities.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUseEffects.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUsePlacement.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUseRuntime.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemViews.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Morph.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.NativeTimerCallbacks.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.NativeTimerRequests.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ObjectRules.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderControls.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderForms.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderImmediate.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderTargets.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Attributes.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Progress.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Stats.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.World.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Pillage.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PlayerNames.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PlayerScores.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Production.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Resources.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.RuntimeUtils.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Sounds.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.SpatialEvents.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.StockAndShops.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Tech.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.TimersAndEvents.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.TreeMembers.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.UnitRace.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Units.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Unsummon.cs
-- Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/AbilityDisplayBuff.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.GuardReturn.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetOrder.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetRequests.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityGoldMineBase.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointRequests.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityRally.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/CAbilityWarp.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs
-- Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.LocalCollision.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.NativePresenceProbe.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.ProducerPlacement.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.GuardReview.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Availability.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Events.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Initialize.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Wake.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CSplashData.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Combat/NativeAttackTimers.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeRng.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeScriptRandom.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/NativeFineSlotCursor.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Occupancy.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/UnitMotion.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTask.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskAction.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskPoint.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/TaskLinkage.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Sim/CantPathAcquisitionContext.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Sim/DirectMoveTaskContext.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CUnit.cs
-- Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingAcc.Transport.cs
-- Packages/Model/Server/War3Sim/Src/Core/Weapon.TypeFields.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.DamageMembers.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.HeroSelectionOrder.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.OrderTargetNotifications.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.Rally.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.RepulseMembers.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.SpatialFlush.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.Targeting.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.UiMembers.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.UnitLookup.cs
-- Packages/Model/Server/War3Sim/Src/Core/World.cs
-- Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs
-- Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs
-- Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs
-- Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs
-- Packages/Model/Server/War3Sim/Src/Orders/COrder.cs
-- Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs
-- Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs
-- Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs
-- Packages/Model/Server/War3Sim/Src/Orders/RootAngleOrder.cs
-- Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs
-- Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs
-- Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs
-- Packages/Model/Server/War3Sim/Src/Skills/AvatarBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Berserk.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Blink.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Bloodlust.cs
-- Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Charm.cs
-- Packages/Model/Server/War3Sim/Src/Skills/CriticalStrike.cs
-- Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs
-- Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/EnduranceAura.cs
-- Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Evasion.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Hero.cs
-- Packages/Model/Server/War3Sim/Src/Skills/HeroStat.cs
-- Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs
-- Packages/Model/Server/War3Sim/Src/Skills/Silence.cs
-- Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/SlowBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs
-- Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs
-- Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs
-- Packages/Model/Server/War3Sim/Src/Skills/VampiricOrb.cs
-- Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs
-- Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Animation.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Combat.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.InfoPanelName.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Items.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Lifecycle.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.OrderSeam.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Orders.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.RuntimeFields.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.TypeFields.cs
-- Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Yield.cs
-- Packages/Model/Share/War3Sim/Src/Abilities/IRuntimeObjectData.cs
-- Packages/Model/Share/War3Sim/Src/Core/IExternalUnitStateSource.cs
-- Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs
-- Packages/ModelView/Client/GameView/Configuration/War3UnitType.cs
-- Packages/ModelView/Client/GameView/Environment/MapWorldBuilder.cs
-- Packages/ModelView/Client/GameView/Environment/TreeState.cs
-- Packages/ModelView/Client/GameView/GameUserSettings.cs
-- Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs
-- Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs
-- Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Animation.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/AudioBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraFollow.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraFollowTrack.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Cheats.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Commands.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/EffectsBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Environment.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Floats.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Input.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/InteractionsBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/ItemsBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Melee.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/NoticeBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Production.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/QuickCast.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Rally.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/SceneUnits.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/ShopBuyer.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/TerrainBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/UnitAuthorityBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3AudioPortBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameEventBridge.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Coordinates.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.PathPlayback.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Players.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs
-- Packages/ModelView/Client/GameView/Scenes/War3GameScene/WorldEffectBridge.cs
-- Packages/ModelView/Client/GameView/UI/GameHudScreen.cs
-- Packages/ModelView/Client/GameView/UI/GlueModelLayer.cs
-- Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs
-- Packages/ModelView/Client/GameView/UI/MeleeHudController.cs
-- Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs
-- Packages/ModelView/Client/GameView/UI/RaceSelectionDialogFrame.cs
-- Packages/ModelView/Client/GameView/UI/War3UiTextureResolver.cs
+## 最大的 12 个文件
+
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2161 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1592 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1343 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 1343 行
+- `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1227 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1215 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 1084 行
+- `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 1005 行
+- `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 992 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 964 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Environment.cs` — 802 行
+
+## 按区域统计
+
+### 运行时技能装配（Simulation/Configuration）（187 个，23273 行）
+
+- `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 1005 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 794 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 541 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarlockStateSkills.cs` — 476 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 454 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 421 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUndeadHeroAbilities.cs` — 348 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrainAbility.cs` — 324 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDestroyerAbilities.cs` — 298 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAlternateFormAbility.cs` — 286 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 257 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMeteorRainAbility.cs` — 249 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHexAbility.cs` — 244 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRoarAbility.cs` — 242 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCloudOfFogAbility.cs` — 239 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeShadowStrikeAbility.cs` — 227 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeVenomSpearAbility.cs` — 220 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCarrionSwarmAbility.cs` — 208 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEnsnareAbility.cs` — 207 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRestorationAbilities.cs` — 206 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeImmolationAbility.cs` — 203 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSleepAbility.cs` — 203 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWindWalkAbility.cs` — 203 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePurgeAbility.cs` — 197 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeIncinerateAbility.cs` — 194 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMilitiaAbility.cs` — 191 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMonsoonAbility.cs` — 187 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMagicLeashAbility.cs` — 186 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeArmyTemplateAbilities.cs` — 181 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePoisonArrowsAbility.cs` — 173 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicHeroAbilities.cs` — 172 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBloodlustAbility.cs` — 169 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMirrorImageAbility.cs` — 166 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellBookAbility.cs` — 165 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDoomAbility.cs` — 164 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFaerieFireAbility.cs` — 163 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentImmolationAbility.cs` — 163 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeThunderClapAbility.cs` — 163 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemIllusionAbility.cs` — 157 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhoenixFireAbility.cs` — 157 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostNovaAbility.cs` — 156 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRainOfFireAbility.cs` — 148 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBrillianceAuraAbility.cs` — 146 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCarrionBeetlesAbility.cs` — 146 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvisibilityAbility.cs` — 146 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMeatCargoAbilities.cs` — 144 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBashAbility.cs` — 143 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTornadoDamageAbility.cs` — 143 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBanishAbility.cs` — 142 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStampedeAbility.cs` — 136 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTownPortalAbility.cs` — 136 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAnimateDeadAbility.cs` — 134 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCommandAuraAbility.cs` — 134 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLifeRegenerationAuraAbility.cs` — 134 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUnholyAuraAbility.cs` — 134 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeParasiteAbility.cs` — 133 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBreathOfFireAbility.cs` — 131 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeColdArrowsAbility.cs` — 131 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGrabTreeAbility.cs` — 130 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInnerFireAbility.cs` — 130 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSilenceAbility.cs` — 130 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentInvisibilityAbility.cs` — 129 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAcidBombAbility.cs` — 128 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealAbility.cs` — 127 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSoulBurnAbility.cs` — 127 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDevourAbility.cs` — 126 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrunkenHazeAbility.cs` — 125 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaRegenerationAuraAbility.cs` — 124 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTranquilityAbility.cs` — 124 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNeutralRegenAbility.cs` — 123 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStarfallAbility.cs` — 122 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaFlareAbility.cs` — 121 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCargoHoldAbility.cs` — 120 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemRegenerationAbility.cs` — 120 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStasisTrapAbility.cs` — 120 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlackArrowAbility.cs` — 118 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeElementalFuryAbility.cs` — 117 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineOverlayRestoration.cs` — 117 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhoenixAbility.cs` — 117 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePocketFactoryAbility.cs` — 117 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeChemicalRageAbility.cs` — 114 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDivineShieldAbility.cs` — 114 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEngineeringUpgradeAbility.cs` — 114 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeResurrectionAbility.cs` — 114 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSlowAbility.cs` — 114 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMetamorphosisAbility.cs` — 113 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLiquidFireAbility.cs` — 112 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBattleRoarAbility.cs` — 109 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCoupleAbility.cs` — 109 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrunkenBrawlerAbility.cs` — 108 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWanderAbility.cs` — 105 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealingSprayAbility.cs` — 103 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeKaboomAbility.cs` — 103 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNightElfHeroAbilities.cs` — 103 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFeedbackAbility.cs` — 102 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClusterRocketsAbility.cs` — 101 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCycloneAbility.cs` — 100 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAncestralSpiritAbility.cs` — 99 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRootAbility.cs` — 99 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEntanglingRootsAbility.cs` — 97 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemRestoreAbility.cs` — 97 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDarkSummoningAbility.cs` — 96 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaShieldAbility.cs` — 96 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarStompAbility.cs` — 96 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCurseAbility.cs` — 95 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePolymorphAbility.cs` — 94 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePoisonAttackAbility.cs` — 93 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrenzyAbility.cs` — 92 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFireBoltAbility.cs` — 89 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLavaSpawnSplit.cs` — 89 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRoboGoblinAbility.cs` — 87 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSlowAuraAbility.cs` — 87 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSentinelAbility.cs` — 86 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTimedLifeAbility.cs` — 86 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlameStrikeAbility.cs` — 83 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeForkedLightningAbility.cs` — 82 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeReincarnationAbility.cs` — 82 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAntiMagicShellAbility.cs` — 81 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlightGrowthAbility.cs` — 81 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlamingArrowsAbility.cs` — 80 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemOrbAbility.cs` — 79 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRaiseDeadAbility.cs` — 79 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttributeModSkillAbility.cs` — 78 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlizzardBuffs.cs` — 75 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefendAbility.cs` — 75 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostBreathAbility.cs` — 75 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCleavingAttackAbility.cs` — 74 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCharmAbility.cs` — 73 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTrueSightAbility.cs` — 73 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLightningShieldAbility.cs` — 72 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCannibalizeAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEatTreeAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHealingWardAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHowlOfTerrorAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInfernoAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLavaMonsterAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRepairAbility.cs` — 71 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackModAbility.cs` — 69 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/ItemOrders.cs` — 68 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCrippleAbility.cs` — 67 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackBonusAbility.cs` — 66 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeThornsAuraAbility.cs` — 64 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineDepletion.cs` — 62 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhaseShiftAbility.cs` — 61 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStandDownAbility.cs` — 59 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTornadoAbility.cs` — 59 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRevengeAbility.cs` — 57 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGhostAbility.cs` — 56 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefenseBonusAbility.cs` — 55 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTransmuteAbility.cs` — 54 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackSpeedBonusAbility.cs` — 53 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWardAbility.cs` — 53 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpikedCarapaceAbility.cs` — 52 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMagicImmunityAbility.cs` — 50 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldRuneAbility.cs` — 49 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSentryWardAbility.cs` — 47 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDemolishAbility.cs` — 45 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrostAttackAbility.cs` — 45 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemHealAreaAbility.cs` — 44 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvisibleGhostAbility.cs` — 40 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCargoHoldDeathAbility.cs` — 39 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMoonGlaiveAbility.cs` — 39 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUnsummonAbility.cs` — 39 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveDefenseAbility.cs` — 38 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeExhumeAbility.cs` — 37 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustAbility.cs` — 37 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBurningOilAbility.cs` — 36 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDecoupleAbility.cs` — 36 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEtherealAbility.cs` — 36 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHideAbility.cs` — 35 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 35 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxManaBonusAbility.cs` — 35 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCycloneBuffTemplateAbility.cs` — 34 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvulnerableAbility.cs` — 34 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDeathSpawnAbility.cs` — 33 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/LocustOrders.cs` — 32 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemPlaceMineAbility.cs` — 32 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldAbility.cs` — 32 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemChangeTimeOfDayAbility.cs` — 31 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStunBuffTemplateAbility.cs` — 28 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeChaosAbility.cs` — 27 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePermanentAttributeAbility.cs` — 25 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlareAbility.cs` — 22 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHardenedSkinAbility.cs` — 12 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePillageAbility.cs` — 12 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStaticNameAbility.cs` — 9 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
+
+### 视图层（ModelView/Client/GameView）（55 个，14411 行）
+
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 1343 行
+- `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1227 行
+- `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 992 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 964 行
+- `Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs` — 553 行
+- `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 518 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 490 行
+- `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 474 行
+- `Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs` — 443 行
+- `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 388 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 387 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Commands.cs` — 373 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Players.cs` — 361 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/SceneUnits.cs` — 341 行
+- `Packages/ModelView/Client/GameView/UI/ChatFrame.cs` — 294 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyBridge.cs` — 267 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Environment.cs` — 238 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/QuickCast.cs` — 201 行
+- `Packages/ModelView/Client/GameView/Configuration/War3UnitType.cs` — 197 行
+- `Packages/ModelView/Client/GameView/UI/MeleeHudController.cs` — 197 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/ShopBuyer.cs` — 192 行
+- `Packages/ModelView/Client/GameView/Environment/MapWorldBuilder.cs` — 189 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Input.cs` — 189 行
+- `Packages/ModelView/Client/GameView/UI/GlueModelLayer.cs` — 179 行
+- `Packages/ModelView/Client/GameView/UI/RaceSelectionDialogFrame.cs` — 163 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Production.cs` — 151 行
+- `Packages/ModelView/Client/GameView/Presentation/FloatingTexts.cs` — 143 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3AudioPortBridge.cs` — 137 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraFollowTrack.cs` — 135 行
+- `Packages/ModelView/Client/GameView/Environment/TreeState.cs` — 133 行
+- `Packages/ModelView/Client/GameView/Environment/War3TerrainConfig.cs` — 132 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Rally.cs` — 125 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Floats.cs` — 118 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Animation.cs` — 115 行
+- `Packages/ModelView/Client/GameView/GameUserSettings.cs` — 113 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraBridge.cs` — 101 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/ItemsBridge.cs` — 84 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EffectsBridge.cs` — 81 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/WorldEffectBridge.cs` — 81 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameEventBridge.cs` — 80 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AudioBridge.cs` — 77 行
+- `Packages/ModelView/Client/GameView/UI/War3UiTextureResolver.cs` — 69 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/NoticeBridge.cs` — 60 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/UnitAuthorityBridge.cs` — 59 行
+- `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Melee.cs` — 40 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Coordinates.cs` — 40 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.PathPlayback.cs` — 37 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraFollow.cs` — 23 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/InteractionsBridge.cs` — 23 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/TerrainBridge.cs` — 23 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Cheats.cs` — 20 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
+
+### 路径镜像（Src/Core/Pathing）（42 个，13821 行）
+
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2161 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1592 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1343 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1215 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 1084 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 762 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 740 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs` — 702 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 659 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 571 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeAgentSpatialQuery.cs` — 273 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/PathingWorkScheduler.cs` — 263 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/NativeRelationClock.cs` — 245 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/UnitMotion.cs` — 229 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/IpseTypes.cs` — 211 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs` — 206 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.ProducerPlacement.cs` — 175 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.NativePresenceProbe.cs` — 171 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/NativeFineSlotCursor.cs` — 140 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.LocalCollision.cs` — 111 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeRng.cs` — 90 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskPoint.cs` — 85 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbility.Availability.cs` — 75 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.cs` — 69 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CUnit.cs` — 69 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CBaseMap.cs` — 62 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Events.cs` — 60 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CAgent.cs` — 59 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Wake.cs` — 58 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Availability.cs` — 40 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.cs` — 39 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeScriptRandom.cs` — 38 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/TaskLinkage.cs` — 33 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Initialize.cs` — 32 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs` — 28 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.GuardReview.cs` — 23 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Occupancy.cs` — 22 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingAcc.Transport.cs` — 20 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Sim/CantPathAcquisitionContext.cs` — 19 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskAction.cs` — 17 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CSplashData.cs` — 15 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTask.cs` — 15 行
+
+### Jass 引擎门面（JassEconomy）（57 个，9127 行）
+
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Environment.cs` — 802 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Production.cs` — 789 行
+- `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Construction.cs` — 581 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.StockAndShops.cs` — 528 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 513 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Destructables.cs` — 432 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Heroes.cs` — 331 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Sounds.cs` — 291 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Tech.cs` — 268 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Cameras.cs` — 203 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Cheats.cs` — 181 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUseEffects.cs` — 178 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.TimersAndEvents.cs` — 174 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderControls.cs` — 168 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderTargets.cs` — 161 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Pillage.cs` — 144 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Dialogs.cs` — 140 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemEntities.cs` — 140 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.IdleWorkerDispatch.cs` — 136 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ObjectRules.cs` — 134 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroExperience.cs` — 125 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassRuntimeHost.cs` — 124 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Melee.cs` — 120 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.TreeMembers.cs` — 107 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUsePlacement.cs` — 105 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUseRuntime.cs` — 91 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Units.cs` — 83 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemUseRequests.cs` — 75 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.ItemViews.cs` — 75 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Attributes.cs` — 75 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.EnvironmentQueries.cs` — 73 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Food.cs` — 72 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.DestructableBlight.cs` — 69 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.World.cs` — 69 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.SpatialEvents.cs` — 69 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroAwakening.cs` — 66 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderImmediate.cs` — 64 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderForms.cs` — 60 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.HeroDeathFeedback.cs` — 58 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrderRequests.cs` — 58 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.AllianceControl.cs` — 54 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.InteractionContact.cs` — 52 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.RuntimeUtils.cs` — 48 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Progress.cs` — 47 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PlayerNames.cs` — 46 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.IllusionInventory.cs` — 41 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.FoodEvents.cs` — 39 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Chat.cs` — 38 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PlayerScores.cs` — 38 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.AsyncSounds.cs` — 36 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Unsummon.cs` — 35 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.PermanentItems.Stats.cs` — 32 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Resources.cs` — 32 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Morph.cs` — 23 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.UnitRace.cs` — 15 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.NativeTimerRequests.cs` — 6 行
+
+### 世界门面（World 分片）（13 个，2066 行）
+
+- `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 764 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.Spatial.cs` — 385 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.Targeting.cs` — 373 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.RelationMembers.cs` — 118 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.MechanismMembers.cs` — 113 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.DamageMembers.cs` — 73 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.UnitLookup.cs` — 64 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.RepulseMembers.cs` — 49 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.UiMembers.cs` — 39 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.OrderTargetNotifications.cs` — 25 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.HeroSelectionOrder.cs` — 22 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.SpatialFlush.cs` — 22 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.Rally.cs` — 19 行
+
+### 技能与 Buff（Src/Skills）（29 个，1805 行）
+
+- `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 430 行
+- `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 141 行
+- `Packages/Model/Server/War3Sim/Src/Skills/CriticalStrike.cs` — 99 行
+- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs` — 81 行
+- `Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs` — 71 行
+- `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAura.cs` — 70 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 70 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Blink.cs` — 64 行
+- `Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs` — 64 行
+- `Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs` — 62 行
+- `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 59 行
+- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs` — 56 行
+- `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs` — 55 行
+- `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 54 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs` — 52 行
+- `Packages/Model/Server/War3Sim/Src/Skills/AvatarBuff.cs` — 43 行
+- `Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs` — 43 行
+- `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 42 行
+- `Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs` — 37 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Charm.cs` — 35 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Evasion.cs` — 31 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Silence.cs` — 30 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Berserk.cs` — 23 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Bloodlust.cs` — 20 行
+- `Packages/Model/Server/War3Sim/Src/Skills/SlowBuff.cs` — 20 行
+- `Packages/Model/Server/War3Sim/Src/Skills/HeroStat.cs` — 18 行
+- `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 12 行
+- `Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs` — 12 行
+- `Packages/Model/Server/War3Sim/Src/Skills/VampiricOrb.cs` — 11 行
+
+### 能力（Src/Abilities）（18 个，1613 行）
+
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 477 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 349 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 187 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 99 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 69 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 40 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 40 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/AbilityDisplayBuff.cs` — 31 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityGoldMineBase.cs` — 31 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.GuardReturn.cs` — 24 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetOrder.cs` — 22 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityWarp.cs` — 22 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityRally.cs` — 20 行
+- `Packages/Model/Share/War3Sim/Src/Abilities/IRuntimeObjectData.cs` — 15 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointRequests.cs` — 14 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetRequests.cs` — 13 行
+
+### 单位（UnitLegacy 分片）（11 个，731 行）
+
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 172 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.TypeFields.cs` — 102 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Lifecycle.cs` — 68 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Animation.cs` — 65 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Combat.cs` — 64 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Orders.cs` — 44 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Yield.cs` — 39 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.RuntimeFields.cs` — 28 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.InfoPanelName.cs` — 18 行
+- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Items.cs` — 12 行
+
+### 资源（Src/Resources）（2 个，665 行）
+
+- `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 591 行
+- `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
+
+### 订单族（Src/Orders）（9 个，609 行）
+
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 132 行
+- `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 124 行
+- `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 120 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 66 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 56 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 53 行
+- `Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs` — 24 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 21 行
+- `Packages/Model/Server/War3Sim/Src/Orders/RootAngleOrder.cs` — 13 行
+
+### 其它（7 个，357 行）
+
+- `Packages/Model/Server/War3Sim/Src/Core/Weapon.cs` — 129 行
+- `Packages/Model/Server/War3Sim/Src/Core/Weapon.TypeFields.cs` — 65 行
+- `Packages/Model/Share/War3Sim/Adapters/JassGameNativesCompat.cs` — 47 行
+- `Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs` — 42 行
+- `Packages/Model/Share/War3Unit/Command/War3PathMessages.cs` — 35 行
+- `Packages/Model/Share/War3Sim/Src/Components/CargoHold.cs` — 32 行
+- `Packages/Model/Share/War3Sim/Src/Core/IExternalUnitStateSource.cs` — 7 行

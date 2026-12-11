@@ -78,8 +78,9 @@ public sealed partial class JassGameNatives
             raise.TechDurationBonus = 0;
         War3UnitBridge.WriteAbilityNumber(unit, "Aspi", 0, "SpikeTechBonus", 0f);
         War3UnitBridge.WriteAbilityFlag(unit, "Arbr", "PersistentTargetArt", false);
-        foreach (Weapon weapon in unit.WeaponList)
+        for (int weaponIndex = 0; weaponIndex < unit.WeaponList.Count; weaponIndex++)
         {
+            ref Weapon weapon = ref unit.WeaponAt(weaponIndex);
             weapon.TechRangeBonus = 0;
             weapon.TechSpillDistanceBonus = 0;
             weapon.TechBounceCountBonus = 0;
@@ -100,16 +101,19 @@ public sealed partial class JassGameNatives
                 switch (effect)
                 {
                     case "ratc":
-                        foreach (Weapon weapon in unit.WeaponList)
-                            weapon.TechBounceCountBonus += (int)value;
+                        for (int weaponIndex = 0; weaponIndex < unit.WeaponList.Count; weaponIndex++)
+                            unit.WeaponAt(weaponIndex).TechBounceCountBonus += (int)value;
                         break;
                     case "rasd":
-                        foreach (Weapon weapon in unit.WeaponList)
-                            weapon.TechSpillDistanceBonus += value;
+                        for (int weaponIndex = 0; weaponIndex < unit.WeaponList.Count; weaponIndex++)
+                            unit.WeaponAt(weaponIndex).TechSpillDistanceBonus += value;
                         break;
                     case "renw":
-                        foreach (Weapon weapon in unit.WeaponList)
+                        for (int weaponIndex = 0; weaponIndex < unit.WeaponList.Count; weaponIndex++)
+                        {
+                            ref Weapon weapon = ref unit.WeaponAt(weaponIndex);
                             weapon.Enabled = ((int)value & (1 << (weapon.Slot - 1))) != 0;
+                        }
                         break;
                     case "ratd":
                         unit.Stats.TechDamageBonus += value;
@@ -145,7 +149,7 @@ public sealed partial class JassGameNatives
                         break;
                     case "ratr":
                         unit.Stats.TechAttackRangeBonus += value;
-                        foreach (Weapon weapon in unit.WeaponList) weapon.TechRangeBonus += value;
+                        for (int weaponIndex = 0; weaponIndex < unit.WeaponList.Count; weaponIndex++) unit.WeaponAt(weaponIndex).TechRangeBonus += value;
                         break;
                     case "rats":
                         unit.Stats.TechAttackSpeedBonusPct += Pct(value);
@@ -234,7 +238,7 @@ public sealed partial class JassGameNatives
 
     void ApplyUnitTypeReplacement(UnitLegacy unit, string targetRawcode)
     {
-        UnitLegacy template = UnitFactory.Create(Objects, targetRawcode, unit.Team, unit.Pos, unit.Facing);
+        UnitLegacy template = UnitFactory.Create(Objects, targetRawcode, unit.Team, unit.Pos, unit.Facing, bind: World.BindCreatedUnit);
         float lifeRatio = unit.MaxLife > 0 ? unit.Life / unit.MaxLife : 1f;
         float manaRatio = unit.MaxMana > 0 ? unit.Mana / unit.MaxMana : 1f;
         var templateRawcodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

@@ -105,7 +105,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
             if(GoldMineIdentity.ResourceAbility(overlay) is CAbilityPossessedGoldMine possessed)possessed.Underlying84=null;
             return;
         }
-        UnitLegacy neutral=ET.OpenWC3.Game.UnitFactory.Create(_objects,_neutralType,_neutralTeam,_position,_facing);
+        UnitLegacy neutral=ET.OpenWC3.Game.UnitFactory.Create(_objects,_neutralType,_neutralTeam,_position,_facing,bind:_world.BindCreatedUnit);
         if(neutral==null)return;
         _restored=true;
         neutral.PlayerId=_neutralPlayerId;
