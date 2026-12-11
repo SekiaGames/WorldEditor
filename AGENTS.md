@@ -16,6 +16,7 @@
 - ET框架，使用Unity做的ECS网络游戏框架实现，这里用于框架设计参考：/test/ET
 - SekiaWorld，基于ET框架的Godot实现，这里用于框架设计参考：/test/SekiaWorld
 - test目录：用于存放参考项目或临时资源
+- 测试流程相关：测试流程.md
 
 ## 项目目标
 
