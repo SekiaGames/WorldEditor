@@ -113,7 +113,14 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 实体的访问器也踩了 ET0111：`public CPrClusterGroup Group { get; private set; }` 这种属性同样报错，改成私有 `EntityRef<War3CPrClusterGroup> _group` + `GroupCluster()` 方法返回实体，调用点改成 `GroupCluster()?.RefCount`。
 - 60 秒冒烟两次 0 异常。
 
-`NativeAttackTimers`（守卫返回/攻击计时的包装类，持有 `_clock`+`_owner`）删掉，改成 `CAbilityAttackSystem` 里的扩展方法（`5b8e3ef9`）：`ArmGuardReturnTimers`/`CancelGuardReturnTimers` 直接挂 `CAbilityAttack`，`_guardTimers` 字段一并删除。这正是「辅助类 → 扩展方法」那条规则，类本身没有独立状态，只有两个引用。60 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`NativeAttackTimers`（守卫返回/攻击计时的包装类，持有 `_clock`+`_owner`）删掉，改成 `CAbilityAttackSystem` 里的扩展方法（`5b8e3ef9`）：`ArmGuardReturnTimers`/`CancelGuardReturnTimers` 直接挂 `CAbilityAttack`，`_guardTimers` 字段一并删除。这正是「辅助类 → 扩展方法」那条规则，类本身没有独立状态，只有两个引用。
+
+`CPrCluster` 的成员记录 `CClMember`（原 `record`，`CPrCluster+0x1c` 容器元素）改实体 `War3CClMember`（`4408070c`）：
+
+- 两处容器 `_memberRecords`/`_members` 与它们的工作表池 `_commitMemberLists` 全部换成 `List<EntityRef<War3CClMember>>`，`Members` 属性保持 `List<EntityRef<...>>`（属性里不出现裸 Entity，避开 ET0111）。
+- 成员创建点用 `_world.Scene.AddChild<War3CClMember>()`，靠 `_memberRecordCursor` 复用，不随簇销毁单独释放（簇本身长期存活）。
+- 三处 `foreach (CClMember …)`、`IGrouping<…,CClMember>`、`IReadOnlyList<CClMember>` 签名逐点改成 `EntityRef<…>` 或 `.Entity`，`AddPreparedSuppression` 参数改为接收实体本身。
+- 60 秒 / 90 秒冒烟各一次，0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
