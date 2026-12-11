@@ -273,7 +273,7 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 **`UnitLegacy` 的 `*Fallback` 双轨字段已清零**（175 → 0）。所有字段现在是唯一的 `EntityRef<组件>` 存储：`Transform` 用构造位置只读种子 `_spawnPosition` 供 `AddUnit` 前读取，`WeaponSystem` 在 ctor 里不再预建（绑定后 `EnsureWeapons` 才创建），`Path`/`Death`/`Health`/`AbilityContainer`/`State` 全部直接落组件。
 
-方法簇实体化试点（Round 39 起）：`UnitLegacy.PendingWeapons.cs` 的构造期武器初始化数据 → `UnitPendingWeaponInit` 组件（`Config`/`Data`/`RootedAncient`/`WeaponsOn`/`PrimaryWeaponSlot`/`HasInit`，`Set`/`Take` 直接读写组件，`Take` 顺带清空）；`UnitLegacy.Yield.cs` 的命令生命周期诊断字段 → `UnitMoveRequestState` 组件（`OrderCommandIdentity`/`MoveReqId`/`MoveReqCellX|Y`）；`UnitLegacy.Combat.cs` 的炮塔注视（`TurretLookAtOrder`/`TurretLookAtTarget`）→ `UnitTurretLookAtState` 组件、`UnitLegacy.InfoPanelName.cs` 的两项标志 → `UnitInfoPanelState` 组件。两者都是“小文件 → 组件 + 直连属性”的模板：组件挂在 `Unit` 上、`UnitLegacy` 只留属性、冒烟 0 异常后提交。剩余较大的簇（状态机 `UnitLegacy.Lifecycle`、战斗 `UnitLegacy.Combat`、物品 `UnitLegacy.Items`、变身 `UnitLegacy.TypeChange`）可按同一模板逐个推进。
+方法簇实体化试点（Round 39 起）：`UnitLegacy.PendingWeapons.cs` 的构造期武器初始化数据 → `UnitPendingWeaponInit` 组件（`Config`/`Data`/`RootedAncient`/`WeaponsOn`/`PrimaryWeaponSlot`/`HasInit`，`Set`/`Take` 直接读写组件，`Take` 顺带清空）；`UnitLegacy.Yield.cs` 的命令生命周期诊断字段 → `UnitMoveRequestState` 组件（`OrderCommandIdentity`/`MoveReqId`/`MoveReqCellX|Y`）；`UnitLegacy.Combat.cs` 的炮塔注视（`TurretLookAtOrder`/`TurretLookAtTarget`）→ `UnitTurretLookAtState` 组件、`UnitLegacy.InfoPanelName.cs` 的两项标志 → `UnitInfoPanelState` 组件；英雄序号/类型创建序号/选择优先级并入已有的 `UnitStaticStats` 组件（`SelectionPriority` 默认 1f 写在组件里）；`TypeUpdateScope` 这个只做空转的 IDisposable 壳删除。两者都是“小文件 → 组件 + 直连属性”的模板：组件挂在 `Unit` 上、`UnitLegacy` 只留属性、冒烟 0 异常后提交。剩余较大的簇（状态机 `UnitLegacy.Lifecycle`、战斗 `UnitLegacy.Combat`、物品 `UnitLegacy.Items`、变身 `UnitLegacy.TypeChange`）可按同一模板逐个推进。
 
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
