@@ -298,3 +298,5 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 
 record 清理进度（Round 43）：`Packages/Model` 的 record 声明从 59 降到 57——`TaskOwnerRegistry`（106 行，全仓库零引用）与 `DirectMoveTaskContext`（全仓库仅声明处引用）确认为死代码后 `git rm`，编译与冒烟通过。`SearchRecord` 已按“先改调用方、再换类型”的顺序完成 record→struct（Round 44）：`AllocBlockRecord` 的 `??=` 改为 `Array.Resize` + `ref SearchRecord`，`Pump`/`UnbindFromChain`/`SourcePush` 三个写点改 `ref SearchRecord rec = ref Records[...]`，复位循环从 `foreach` 改索引 + `ref`；其余读点保持值拷贝。编译 0 Error、120 秒冒烟 0 异常、79 单位，并且路径搜索不再为每条记录分配对象。
+
+死文件清理（Round 45）：删除 4 个空 `partial` 文件（`UnitLegacy.OrderSeam.cs`、`UnitLegacy.TypeChange.cs`、`JassGameNatives.NativeTimerCallbacks.cs`、`RuntimeAbilityFactory.Initializers.cs`）。注意 `[EnableClass]` 是挂在某个 partial 文件上的，删掉承载它的文件会立刻让 ET0032 在其余所有 partial 上爆发（本轮先踩到、已把特性移到 `UnitLegacy.cs` 主声明再删）。
