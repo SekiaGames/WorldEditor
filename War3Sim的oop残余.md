@@ -91,7 +91,9 @@
 
 实测（2026-12-11）：把 59 处 `record` 机械改成 `class` 会让 ET0032 立刻报「Model/ModelView 程序集禁止声明非 Object 类」——说明这批 `record` 当初正是绕 ET0032 的写法（不是语法洁癖问题）。因此清理 `record` = 逐个决定 ECS 归属：值语义的改 `struct`（`WorldClock`/`CPoModifier`/`PathingTextureMask`/`PathingOverlay` 这类），有生命周期或可变引用的改实体/组件（`NativeFineSlotCursor`、`MovementRequest`、`PathingWorkScheduler.Tier` 等），`NativeMirror` 下的路径镜像记录随 P3 一起处理。`CPoPos` 里 `WorldClock` 相关的 `ElapsedSeconds`/`RefreshClock`/`CommitPosition`/`AddVelocity`/`Step` 已确认无外部调用，可直接删。
 
-record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连同其 5 个无调用方的方法）删除；`CPoModifier`、`TreeMember` 改 struct（`CPoModifier?` 用 `is { } x` 取值再写回，避免结构体副本丢失修改）。剩 55 处。清洗时注意语义陷阱：`HeroStat` 目前靠引用语义生效——`SetHeroStat` 取一份 `HeroStat` 改完直接 `hero.Recalculate()`，若改成 struct 修改会丢，必须先把它做成英雄实体上的组件再改。
+record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连同其 5 个无调用方的方法）删除；`CPoModifier`、`TreeMember` 改 struct（`CPoModifier?` 用 `is { } x` 取值再写回，避免结构体副本丢失修改）。剩 55 处。Jass 侧继续把实例状态交给 `WorldEntity` 组件：`War3TimedTextState`（定时文字列表/下一 id）、`War3ScriptEnvironmentState`（出生点、小地图信号、过滤器与回放开关），`JassGameNatives` 只剩转发属性（`85c27322`、`27a7c499`、`56f9aedb`）。
+
+清洗时注意语义陷阱：`HeroStat` 目前靠引用语义生效——`SetHeroStat` 取一份 `HeroStat` 改完直接 `hero.Recalculate()`，若改成 struct 修改会丢，必须先把它做成英雄实体上的组件再改。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
