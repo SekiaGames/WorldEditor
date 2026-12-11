@@ -330,3 +330,9 @@ Round 49：`PathingWorkScheduler`（`Src/Core/Pathing/Contact/PathingWorkSchedul
 Round 50：`MapUnit`（`GameCore/L3_Simulation/Simulation/Maps/War3MapUnits.cs`，地图 `war3mapUnits.doo` 的解析 DTO）从 `sealed record` 改成 `struct`，显式补了参数化构造（字段初始化器要求），4 个 `readonly List<>` 在构造里建好；`JassGameNatives.ApplyPlacedUnitState` 的第二个参数改成 `MapUnit?` 并用 `is not MapUnit placed` 解包（原来用 `== null` 判空）。剩下两个 `record`（`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`，都在 `GameCore/L4_Composition/Game/UI/NativeCommandCard.cs`）是 UI 命令卡缓存：它们靠字典取引用后原地改字段，改成 struct 会丢写入，要等 P5 把命令卡缓存做成组件再一起处理。验证：编译 0 Error、2 玩家与 4 玩家各 120 秒冒烟 0 异常、79 单位。
 
 Round 51：按 `测试流程.md` 的固定参数跑了完整单机冒烟（`--race 1 --players 1 --time 2 --smoke --run-seconds 160`）——exit=0、异常 0 条，`/tmp/smoke_*.png` 八张阶段截图齐（`eco_select`/`eco_order`/`build_plan`/`rebalance`/`altar`/`barracks`/`army`/`combat`）；另外 2 玩家、4 玩家各 120 秒冒烟也各跑了一遍，均 0 异常、79 单位。这轮同时看了几个 P5 候选：`CommandEntry`（`Packages/ModelView/UI/Module/GameHud/CommandEntry.cs`，54 行，命令卡条目）被 `SlotEntryAt`/`InventoryEntryAt`/`CommandAtHotkey` 以返回值返回、调用方会改字段，改 struct 会丢写入；`War3TerrainConfig` 是地形配置数据类。这两个留待 UI 层重构时一起处理。
+
+Round 52（P5 视图层起步）：`FogSettings`（`Packages/ModelView/Client/GameView/Environment/FogSettings.cs`，`readonly struct` 但带 `[StaticField] public static FogSettings Current` + `SetCurrent` 全局单例）删掉了静态入口，改为显式传参：
+- `CommandMarkerViewSystem.Issue(..., FogSettings fog)`、`SpawnArrow(..., FogSettings fog)`；
+- `RallyPointViewSystem.FrameSeconds(..., Func<int, Color> colorOf, FogSettings fog, War3UiSkin? skin = null)`、`Build(..., skin, fog)`；
+- 调用点 `Lifecycle.cs:1017`、`1172` 传 `State.Visual.FogConfig`（`War3SceneStateView` 上早就有这个字段）；`Environment.cs:170` 的「环境三件套对齐检查」去掉与静态变量比对的第二个条件；`Lifecycle.LoadTextures` 不再 `SetCurrent`。
+- 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、`[FOG]` 日志正常。`FogSettings.Current`/`SetCurrent` 全项目 0 引用。
