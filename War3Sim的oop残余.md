@@ -138,7 +138,7 @@ Launcher.csproj
 
 | 候选 | 现在位置 | 理由 | 动作 |
 | --- | --- | --- | --- |
-| FDF 运行时 | 已完成：纯 C# 部分（`Fdf`/`RHI`/`Render`/`Frames`/`Frame`/`Events`/`UiRoot`/`UiFontScale`）在 `Packages/Core/Fdf`；`Godot` 渲染层已移到独立工程 `Packages/Fdf/Godot`（`ET.Fdf.csproj`，依赖 `ET.Core`+`GodotSharp`） | 声明式 UI 模板引擎，契约来自 `.fdf` 文件，与 War3 模拟无关 | 已完成：`ET.Core` 不引 `GodotSharp`，Launcher 与 Editor 均 build 0 error、冒烟 0 异常 |
+| FDF 运行时 | 已完成：纯 C# 部分（`Fdf`/`RHI`/`Render`/`Frames`/`Frame`/`Events`/`UiRoot`/`UiFontScale`）在 `Packages/Core/Fdf`；解析/模板/布局/事件/根节点/字号倍率等纯 C# 引擎与 `Godot` 渲染层都在独立工程 `ET.Fdf`（`Packages/Fdf/Engine`、`Packages/Fdf/Godot`），只依赖 `ET.Core`+`GodotSharp`；仿真侧用到的 `UiCommand`/`UiCommandKind`/`IUiCommandListener`/`UiNativeCommandBinding` 契约留在 `Packages/Core/UiCommand`（命名空间仍是 `ET.Fdf`），避免 `ET.Model` 反向依赖 UI 渲染工程 | 声明式 UI 模板引擎，契约来自 `.fdf` 文件，与 War3 模拟无关 | 已完成：`ET.Core` 不引 `GodotSharp`，Launcher 与 Editor 均 build 0 error、冒烟 0 异常 |
 | MPQ/StormLib 适配 | `Packages/Model/Share/War3Sim/Adapters/MpqArchive.cs`、`War3ArchiveLease` | 文件格式读写，边界清晰 | 评估依赖面后决定是否抽 `Packages/Core/Storm` |
 | 命令行解析 | NuGet `CommandLineParser` | 已是第三方包 | 不动 |
 
@@ -202,7 +202,7 @@ Launcher.csproj
 改动：
 
 1. 事件划界：`EventBus` 只保留 JASS 可观察事件（带 unit/team/scope 过滤的 71 个调用点整理成事件名表）；内部系统间改用 `AEvent`，删除重复发布。
-2. 抽包试点（已完成）：FDF 的解析/布局/事件/根节点/字号倍率等纯 C# 部分已从 `Packages/ModelView/Fdf` 移到 `Packages/Core/Fdf`（`Fdf`、`RHI`、`Render`、`Frames`、`Frame`、`Events`、`UiRoot.cs`、`UiFontScale.cs`），Godot 渲染层已独立为 `Packages/Fdf/Godot` + `Packages/ET.Fdf.csproj`，`ET.ModelView` 引用它；`ET.Core.csproj` 未引 `GodotSharp`，Launcher/Editor build 0 error，8 秒冒烟 HUD FDF 正常。
+2. 抽包试点（已完成）：FDF 的解析/布局/事件/根节点/字号倍率等纯 C# 部分已从 `Packages/ModelView/Fdf` 移到 `Packages/Core/Fdf`（`Fdf`、`RHI`、`Render`、`Frames`、`Frame`、`Events`、`UiRoot.cs`、`UiFontScale.cs`），整个 FDF 引擎（`Packages/Fdf/Engine`+`Godot`）已独立为 `Packages/ET.Fdf.csproj`，`ET.ModelView` 引用它；`ET.Model` 不引用 Fdf，指令卡用的 `UiCommand` 契约在 `Packages/Core/UiCommand`；`ET.Core.csproj` 未引 `GodotSharp`，Launcher/Editor build 0 error，8 秒冒烟 HUD FDF 正常。
 3. `ModelView` 里 8 个 `Update` 系统迁 `HotfixView`；`Packages/package.json` 补齐实际引用。
 
 验收：
