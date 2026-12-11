@@ -120,7 +120,9 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 两处容器 `_memberRecords`/`_members` 与它们的工作表池 `_commitMemberLists` 全部换成 `List<EntityRef<War3CClMember>>`，`Members` 属性保持 `List<EntityRef<...>>`（属性里不出现裸 Entity，避开 ET0111）。
 - 成员创建点用 `_world.Scene.AddChild<War3CClMember>()`，靠 `_memberRecordCursor` 复用，不随簇销毁单独释放（簇本身长期存活）。
 - 三处 `foreach (CClMember …)`、`IGrouping<…,CClMember>`、`IReadOnlyList<CClMember>` 签名逐点改成 `EntityRef<…>` 或 `.Entity`，`AddPreparedSuppression` 参数改为接收实体本身。
-- 60 秒 / 90 秒冒烟各一次，0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+- 60 秒 / 90 秒冒烟各一次，0 异常。
+
+`CGroup` 静态入口 struct 删除（`4f9c2b0` 之后）：`IssueTransportSmart`/`CreateGroup`/`IssueMove`/`IssueAttackMove`/`IssueCaptainMove`/`IssueCaptainAttackMove`/`IssueAttackMoveKill`/`IssuePatrol`/`IssueAttack`/`IssueCaptainAttack` 全部变成 `IReadOnlyList<UnitLegacy>` 上的扩展方法（`War3GroupOrderExtensions`），8 处 `CGroup.Xxx(units, …)` 调用点改为 `units.Xxx(…)`；`PlayerCommandProcessor`（攻移/巡逻/攻击/运输）与 `War3ServerPatrolWorld` 两处改完，60/90 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
