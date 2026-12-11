@@ -336,3 +336,10 @@ Round 52（P5 视图层起步）：`FogSettings`（`Packages/ModelView/Client/Ga
 - `RallyPointViewSystem.FrameSeconds(..., Func<int, Color> colorOf, FogSettings fog, War3UiSkin? skin = null)`、`Build(..., skin, fog)`；
 - 调用点 `Lifecycle.cs:1017`、`1172` 传 `State.Visual.FogConfig`（`War3SceneStateView` 上早就有这个字段）；`Environment.cs:170` 的「环境三件套对齐检查」去掉与静态变量比对的第二个条件；`Lifecycle.LoadTextures` 不再 `SetCurrent`。
 - 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、`[FOG]` 日志正常。`FogSettings.Current`/`SetCurrent` 全项目 0 引用。
+
+Round 53（P5 视图层）：迷雾 uniform 静态注册表 `FogOfWarUniforms`（`[StaticField] HashSet<ShaderMaterial> Receivers` + `Texture`/`Uvp`/`Enabled` 三个静态属性 + 全静态方法）改成场景组件：
+- 删 `Packages/ModelView/Client/GameView/Rendering/FogOfWarUniforms.cs`，新增 `War3FogUniforms.cs`：`[ComponentOf(typeof(Scene))] public sealed class War3FogUniforms : Entity, IAwake`（`HashSet<ShaderMaterial> Receivers; Texture2D Texture; Vector4 Uvp; bool Enabled`），配套 `War3FogUniformsAwakeSystem.cs`（`[EntitySystemOf(typeof(War3FogUniforms))] public static partial class ... { [EntitySystem] private static void Awake(...) => self.Receivers = new(); }`）。
+- `War3FogUniformsSystem`（同文件静态类）提供 `FogUniforms(this Scene scene)` 懒创建 + `Publish/Reset/Register/Upload` 扩展方法，按 `ComponentOf(Scene)` 挂在场景上。
+- 调用点：`TerrainGridFactory.cs:78`、`WaterRenderer.cs:37`、`MapWorldBuilder.Cliffs.cs:65` → `_scene.Entity.FogUniforms().Register(shaderMaterial)`；`FogOfWarRenderer.cs:106` → `(self.IScene as Scene).FogUniforms().Publish(...)`；`Lifecycle.cs:297/1340` → `ClientScene.Entity.FogUniforms().Reset()`。
+- 踩坑（已解决）：`Awake`/`Destroy` 必须单独 `[EntitySystemOf] public static partial class XxxAwakeSystem` + `[EntitySystem]` 方法，写进普通静态系统类里不会被调用（`Reset` 里 `Receivers.Clear()` 直接 NRE，日志表现为「载入地形纹理 失败」）；把 `IAwake` 去掉又会被 `AddComponent<K>` 的 `K : IAwake` 约束挡成 `CS0311`。
+- 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、世界单位 79、`[FOG]` 正常；`FogOfWarUniforms` 全项目 0 引用。
