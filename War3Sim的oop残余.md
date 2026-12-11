@@ -87,6 +87,8 @@
 
 **硬规则（用户要求）**：不用 record（record 是逃避 ECS 的写法），纯数据用小 struct 或实体；不用 static/helper 工具类，行为写成 `World`/实体上的扩展方法或系统。
 
+分析器已加 `ET0204 RecordDeclarationAnalyzer`（`Packages/Analyzer/RecordDeclarationAnalyzer.cs`）：禁 `record`/`record struct`。当前 Launcher 里还有 59 处 record 声明（集中在 `Src/Core/Pathing/NativeMirror/` 的原生镜像层、`Core/Tables`、`Core/UiCommand`、`Model/Server` 的配置缓存），规则暂定 Warning；清零后改 Error 并把 `RecordDeclarationAnalyzerRule` 的 `DiagnosticSeverity` 提回 Error。
+
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
 | P0 | `War3ObjectData` | 295 | 配置表 | 物编配置不能是 class：改 struct 表 + 配置实体（随 `World` 加载）；`UnitTypeData`(57)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批。`Weapon` 已完成 struct 化 |
