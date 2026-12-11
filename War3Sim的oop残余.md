@@ -13,11 +13,11 @@
 服务端（`Model/Server` + `Hotfix/Server`）的 ECS 化已经收口，证据：
 
 - **子系统 1–7**：命令队列 `OrderQueue`（第 8 轮）、COrder 族（第 11–30 轮）、能力/武器（第 27–43 轮）、路径移动 `CLrPath`（第 51–85 轮）、World 门面（第 46–58 轮）全部完成；`UnitLegacy` 只余字段与 ref 转发属性（各 partial 合计 1783 行），查询与转发方法在第 89–90 轮迁到 `UnitLegacyQuerySystem`/`UnitLegacyFacadeSystem`。
-- **剩余 `[EnableClass]`**：Model 51、ModelView 43、Hotfix 0。Model 侧的剩余项经逐个核对属于数据/格式层（`War3ObjectData` SLK/TXT 合并结果、`War3ResourceManager` 一次性 `IDisposable` 句柄、`TerrainGrid` 网格数据 + 纯查询）或算法状态（`NativeMirror` 的 A* 搜索器/金字塔/游标），包成组件只会更慢，不迁（G1-M 行有完整依据）。
+- **剩余 `[EnableClass]`**（第 93 轮按文件数复核）：Model 40 个文件、ModelView 33 个文件、Hotfix 0。Model 侧的剩余项经逐个核对属于数据/格式层（`War3ObjectData` SLK/TXT 合并结果、`War3ResourceManager` 一次性 `IDisposable` 句柄、`TerrainGrid` 网格数据 + 纯查询）或算法状态（`NativeMirror` 的 A* 搜索器/金字塔/游标），包成组件只会更慢，不迁（G1-M 行有完整依据）。
 - **G1-S（`JassGameNatives`）**：10469 行但已按域切成 50 多个 partial（平均约 130 行），且 JASS 虚拟机按名字把原生函数绑到实例（`WorldHostBridge.cs:131`），转静态系统会断掉脚本绑定，保持门面 + 状态组件即可。
 - **真正未做的只有 G1-MV1**：客户端 62 个表现/交互类（渲染、输入、面板、表现缓存），headless 冒烟覆盖不到，需要 Godot 真机跑一轮才能验证；这也是后续唯一还值得投入的批次。
 
-验证基线（第 91 轮）：`dotnet build` 0 error；160s 单人冒烟 0 异常（金 10130/木 720/农民 6/建筑 4/部队 13）；200s 双人冒烟 0 异常（金 13445/木 620）。每轮冒烟口令见「验证方式」。
+验证基线（第 93 轮）：`dotnet build` 0 error；160s 单人冒烟 0 异常（金 10130/木 720/农民 6/建筑 4/部队 13）；200s 双人冒烟 0 异常（金 13445/木 620）。第 91–92 轮另迁出 `UnitLegacy` 的订单/集结点/信息面板 10 个方法与换类型/炮塔注视 6 个方法。历史基线（第 91 轮）：`dotnet build` 0 error；160s 单人冒烟 0 异常（金 10130/木 720/农民 6/建筑 4/部队 13）；200s 双人冒烟 0 异常（金 13445/木 620）。每轮冒烟口令见「验证方式」。
 
 ## 已提交的 ECS 基线（Launcher 1f4f34df）
 
