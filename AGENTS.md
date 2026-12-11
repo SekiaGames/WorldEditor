@@ -38,6 +38,7 @@
 ## Launcher的ECS构架
 - 基本特色
     客户端代码固定ClientServer模式，玩家可以本地单机、好友联机(房主扮演服务端)、云服务器联机
+        玩家拥有客户端、服务器、数据备份的自主权，可以任意部署。
     仅TCP、无Router、状态同步、仅Gate、无ActorLocation、无Bson/数据库
     不用分布式的方式做分线功能(cn.etetet.mapmanager)，可以用多纤程的方式做。
 - 联机方式 - 邀请制（未实现）
