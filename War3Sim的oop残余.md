@@ -318,3 +318,11 @@ Round 49：`PathingWorkScheduler`（`Src/Core/Pathing/Contact/PathingWorkSchedul
 - 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
 
 进度快照（Round 50）：`Packages/Model` 共 1242 个 `.cs`、12.3 万行；`[EnableClass]` 标记合计 50 处（含 partial 文件重复标记）。已完成的 P0/P1 与部分 P2/P3 见上文各 Round 记录；剩余集中在大件：`UnitLegacy`（3724 引用）、`World`（2451）、`JassGameNatives`（450）、`War3ObjectData`（298）、`COrderTarget`（200）、`CLrPath`（159）、`EventContext`（110）、`CPrCluster`（103）、`MovementGroup`（90）、`CAbilityMove`（86）、`CAbilityAttack`（85）、`Pyramid`（64）、`TerrainGrid`（60）、`CAbilitySleepAlways`（60）、`CPathingFootprint`（56）、`COrderPoint`（50 且带 `COrderPoint2`/`COrderTarget` 继承链，不能简单改 struct）。
+
+## 剩余大件的分阶段路线（Round 50 补）
+
+1. **`World`（2451 引用）**：已经改成“`World` 逻辑门面 + `WorldEntity` 组件”双轨。剩余是 700 多行门面里还在直读写状态的属性。分三步：①把只剩转发、没有逻辑的属性删到调用方直连组件；②把 `World` 上仍在算东西的方法（`Tick`/`Spawn`/查询）逐簇搬进组件系统；③最后删掉 `World` 类本身、调用方改成 `scene` 扩展。每步以“编译 0 Error + 120 秒冒烟”为门槛。
+2. **`UnitLegacy`（3724 引用）**：模板是先切“方法簇→扩展系统”，把状态挂到 `Unit` 的组件（照 `UnitMoveRuntimeState`/`UnitCombatTargetState`/`UnitDeathState` 的做法），最后再决定 `UnitLegacy` 本体是删除还是退化为只读视图。顺序建议：武器/攻击簇 → 死亡/尸体 → 采集/建造 → 英雄/技能。
+3. **路径/移动簇（`CPrCluster` 103、`MovementGroup` 90、`CLrPath` 159）**：`CLrPath` 已完成双轨收敛；`CPrCluster`/`MovementGroup` 都是“每世界一个 + 逐单位成员”，改成 `WorldEntity` 下的组件实体、成员用 `EntityRef<Unit>`，逐方法搬进 system。这块动之前先把 `PathingWorkScheduler` 那套 `PathingOwnerHistory` 并进组件。
+4. **订单族（`COrderTarget` 200 / `COrderPoint` 50）**：`COrderPoint → COrderPoint2 → COrderTarget` 是继承链，ECS 化方案是按“订单 = 实体 + `OrderKind` 枚举 + 目标字段”重写，而不是把 class 改 struct；先做 `Issue` 入口和两个消费者（`MoveRouter`、`CAbilityMove`），其余订单在迁移期共存。
+5. **事件/数据（`EventContext` 110、`War3ObjectData` 298、`JassGameNatives` 450）**：`EventContext` 带 `_damageDispatch=this` 的嵌套身份语义，不能直接改 struct，方案是“每次分发一个池化实体”或“只保留数据、分发逻辑搬进 system”，二者都要先摸清 `TryReplaceEventDamage` 的嵌套调用点；`JassGameNatives` 按原生域拆成多个 system（它是 53 个 partial 文件），`War3ObjectData` 走“类型表 + 运行时实体”的反射建对象路径。
