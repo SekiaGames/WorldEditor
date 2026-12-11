@@ -119,8 +119,8 @@ Launcher.csproj
 
 | ID | 位置 | 现状证据 | 决定 |
 | --- | --- | --- | --- |
-| R1 | `UnitAttributes`、`UnitCombat` 每帧由 `War3UnitBridge.Sync` 写入；`UnitAttributesSystem` 还有未接线的 `SetLife/ApplyDamage/Heal` | 四份数值副本 | **改**（批 1） |
-| R2 | `Packages/Model/Share/Numeric`、`Move`、`Hotfix/Server/Move`、`Hotfix/Server/AOI`、`Hotfix/Server/Map` | ET demo 的移动/视野实现，`UnitHelper.GetBeSeePlayers`、`ChangePosition_NotifyAOI` 仍引用 | **查**：确认 War3Server 是否注册这些系统；未注册则整包删除（批 1） |
+| R1 | `UnitAttributes`、`UnitCombat` 每帧由 `War3UnitBridge.Sync` 写入 | `Stats` 是唯一真值，`UnitAttributes` 只有 `Sync.cs:504-518` 一个写点（读点：`Queries`、`SimState`）；离线状态写函数 `SetLife/ApplyDamage/Heal` 已删 | **完成**（批 1） |
+| R2 | `Packages/Model/Share/Numeric`、`Move`、`Hotfix/Server/Move`、`Hotfix/Server/AOI`、`Hotfix/Server/Map` | ET demo 的移动/视野实现；War3 服务器单位（`War3UnitWorldComponentSystem.EnsureUnit`）不挂 `NumericComponent/MoveComponent/AOIEntity`，系统空转，仅 `UnitHelper.GetBeSeePlayers`、`ChangePosition_NotifyAOI` 引用 | **整包删除**：单列专项，删前先确认 `Hotfix/Server/Map` 里哪些是 War3 在用 |
 | R3 | `War3SceneStateView` | 50 个字段，选择/UI/模拟/环境混在一起 | **拆 4 个组件**（批 2） |
 | R4 | `War3GameScene` 7737 行、`IWar3GameHost` 约 70 成员、`HostImpl.cs` 315 行 | 一个接口服务所有调用方 | **拆接口 + 桥接下沉**（批 2） |
 | R5 | `UnitSceneComponent` 424 行、`UnitAnimationController`、`War3Camera` 991 行、视图 `Unit` 649 行 | plain class，`new` 出来、手动管 | **先试点一个兵种**（批 3），其余暂留 |
