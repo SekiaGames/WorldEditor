@@ -93,7 +93,11 @@
 
 record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连同其 5 个无调用方的方法）删除；`CPoModifier`、`TreeMember` 改 struct（`CPoModifier?` 用 `is { } x` 取值再写回，避免结构体副本丢失修改）。剩 55 处。Jass 侧继续把实例状态交给 `WorldEntity` 组件：`War3TimedTextState`（定时文字列表/下一 id）、`War3ScriptEnvironmentState`（出生点、小地图信号、过滤器与回放开关），`JassGameNatives` 只剩转发属性（`85c27322`、`27a7c499`、`56f9aedb`）。寻路调度器里 `Tier`/`SubTable` 与 `NativeFineSlotCursor` 改 struct：写 `Used`/`Countdown` 走 `CollectionsMarshal.GetValueRefOrAddDefault` 拿引用再改，游标以 `NativeFineSlotCursor?` 传递、修改前先 `is { } cursor`（`e307782d`、`daf116a2`）。剩 53 处。
 
-`HeroStat` 已改 struct：`Hero.Str/Agi/Int` 改成可变字段，`SetHeroStat` 改为按属性下标 `which` 写回（0 力/1 敏/2 智），`UnitFactory` 的幻象属性拷贝改为 `copy.Str = CopyStat(original.Str)`（`58bf4d76`）。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`HeroStat` 已改 struct：`Hero.Str/Agi/Int` 改成可变字段，`SetHeroStat` 改为按属性下标 `which` 写回（0 力/1 敏/2 智），`UnitFactory` 的幻象属性拷贝改为 `copy.Str = CopyStat(original.Str)`（`58bf4d76`）。
+
+尝试把 `CPrCluster` 的 `IndependentRequestHost`（现 `War3IndependentRequestHost`）改成 `Entity` 时确认了一个硬约束：ET0111 不允许成员类型直接引用 Entity，`Dictionary<键, Host>`、`List<Host>`、`Stack<Host>` 全部要换成 `EntityRef<Host>`，`host.X` 全部要改成 `host.Entity.X`（`CPrCluster.cs:407-425` 一次报 7 条）。这类路径组状态机的实体化是「容器 + 调用点」级改造，不是改声明，已回退，留待 P3 单独做。
+
+`BinaryTablePack.Entry` 改 struct（`052b2352`），纯只读值。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
