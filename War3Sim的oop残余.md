@@ -245,6 +245,22 @@ Launcher.csproj
 
 CCD001 已在 `58b01407` 清零：`.editorconfig` 不再有两处输入类豁免，全仓除 `War3Sim` 外默认严重级别生效，`dotnet build Launcher.csproj` 0 条。其余 ET 分析器（`ET0011` 实体成员、`ET0012` 实体返回、`ET0014/ET0015` 子实体访问、`ET0024` 路径检索）同样在每次构建里生效——不额外加 `[AllowEntityMember]` / `[EnableAccessEntiyChild]` / `.editorconfig` 豁免，遇到报错改结构：`EntityRef`、`GetParent<T>()`、`[ChildOf]` + 具体父类型、把纯函数下沉到叶子静态类。
 
+### 6.5 批 3 第 3 条评估：客户端 `Unit` 本体实体化（暂不执行）
+
+量化（2026-12-11，`Packages/ModelView/Client/GameView/Presentation`）：
+
+| 项 | 数值 |
+|---|---|
+| `Unit.cs` 行数 | 649（三个 partial 段） |
+| 行为方法 | 16 个（`DistanceTo`、`Is(Classification)`、`HasSharedVisionWith`、`IsDetectedByPlayer`、`ApplyAnimationProperties`、`HasState` 及状态快捷属性族） |
+| `new Unit` 构造点 | 2 |
+| `unit.` 调用点 | 51 |
+| 已实体化部分 | `UnitSceneComponent`/`UnitVisualComponent`/`UnitAnimationState` 全部为 Entity |
+
+换 `Entity` 需要同时做三件事：把 16 个行为方法迁到 `UnitSystem`（ET 实体类不允许方法）；`Vitals` 兜底属性族改为字段+同步，否则 getter 里的 `Vitals != null` 分支全部失效；`War3UnitBridge` 的 `AddUnit` 改 `AddChild` 并在视图销毁时统一回收。预估 3–5 天，且 `Unit` 同时被 HUD、选择、命令、镜头跟随读取，冒烟回归面最大。
+
+决定：本轮不动手，等批 5 收尾后单独立项；在此之前 `Unit` 保持普通数据类，`UnitSceneComponent` 继续作为表现状态的实体边界（已完成）。
+
 ## 7. 验证
 
 构建、冒烟、截图一律按 [测试流程.md](测试流程.md) 执行：`dotnet build Launcher.csproj` → BootyBay 160 秒冒烟 → 日志检查点 → 截图。本文件不重复抄命令，只列批次附加判据。
