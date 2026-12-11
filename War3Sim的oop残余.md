@@ -351,3 +351,7 @@ Round 54（P5 视图层）：`War3TerrainConfig`（`[EnableClass]` 数据类，�
 - 静态路径工具改成显式收配置：`TerrainTexturePathMath.BlightPath/PathFor/NameFor(config, ...)`、`CliffTextureMath.PathFor/GroundTileFor/UpperTileFor/CliffModelDirectoryFor/RampModelDirectoryFor(config, cliffId)`。
 - 水量高度那条链 `MapWorldBuilder.WaterHeightAt(..., War3TerrainConfig config = null)`（默认 null 时退回 `.slk` 路径，外部不传配置的调用点行为不变）、`WaterOffset(char tileset, War3TerrainConfig config)`，`WaterRenderer.BuildWater` 用 `TerrainConfig?.WaterFor(...)`。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常；`[TERRAIN] 地表 177 种，悬崖 36 种，腐地 TerrainArt/Blight/Lords_Blight.blp` 正常，世界单位 79。
+
+Round 55（P5 视图层）：`MapWorldBuilder` 的 `[StaticField] private static readonly Dictionary<char, float> _waterOffsets` 是跨场景的水量偏移缓存，改成实例字段 `private readonly Dictionary<char, float> _waterOffsets`（每张图新建构建器时自然清空）；`WaterHeightAt`/`WaterOffset` 随之从静态改实例，取 `TerrainConfig` 也不再需要参数，外部调用点 `Lifecycle.cs:489`、`Production.cs:147` 改走 `State.Visual.TerrainBuilder.WaterHeightAt(...)`。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
+- 说明：`War3Root.FirstScreenResources`（资源根切换）是进程级平台配置、被大量静态路径工具使用，转换会把场景参数穿进整个 UI 资源层，收益低，暂列文档「保留项」。
