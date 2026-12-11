@@ -57,19 +57,19 @@
 | 指标 | 数值 | 命令 |
 | --- | --- | --- |
 | `[EnableClass]` 类型 | 80（Core 3 / JASS 镜像 28 / JASS 运行时 15 / UI·FDF 16 / 视图 18） | 见 §8.1 |
-| `[EntitySystemOf]` 文件 | 199（Hotfix 95、ModelView 67、Model 22、HotfixView 9、Core 6） | `grep -rl "\[EntitySystemOf" Packages --include=*.cs \| awk -F/ '{print $2}' \| sort \| uniq -c` |
-| `[StaticField]` | 392 | `grep -rn "\[StaticField\]" Packages --include=*.cs \| wc -l` |
-| `EventBus.Fire/On` | 71 | 同上 |
+| `[EntitySystemOf]` 文件 | 205（Hotfix 95、ModelView 73、Model 22、HotfixView 9、Core 6） | `grep -rl "\[EntitySystemOf" Packages --include=*.cs \| awk -F/ '{print $2}' \| sort \| uniq -c` |
+| `[StaticField]` | 393 | `grep -rn "\[StaticField\]" Packages --include=*.cs \| wc -l` |
+| `EventBus.Fire/On` 引用 | 73（36 个事件名，见 §5.2） | `grep -rn "EventBus\." Packages --include=*.cs \| wc -l` |
 | `AEvent` 处理器 / 发布点 | 138 / 140 | `grep -rn "class .*: AEvent<"`、`grep -rn "EventSystem.Instance.Publish\|\.World\.Publish"` |
-| `War3UnitBridge.Find(` / `FindUnit(` | 1 / 0（接口已删） | 同上 |
+| `War3UnitBridge.Find(` / `FindUnit(` | 1 / 0（接口已删） | `grep -rn "\.FindUnit("` |
 | 引用 `War3UnitBridge` 的文件 | 95 | `grep -rl` |
 | `UnitLegacy` | 923 行 + 15 个 partial/伴生，约 1900 行 | `wc -l` |
 | `Units/Components` | 98 个文件 | `ls ... \| wc -l` |
 | `War3GameScene` | 7564 行 / 36 个 partial，最大 `Lifecycle.cs` 1344 行 | `wc -l .../*.cs` |
 | `War3SceneStateView` | 110 行，约 50 个字段/字典 | 读文件 |
-| CCD001 | 全局 `none`，仅两处精确豁免（`Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent*.cs`、`Scenes/War3Scene/War3SceneInputSystem.cs`，由 `CancelPending`/`TryEnterCommand`/`CanControl` 互引形成）；其余分析器（ET0010/ET0011/ET0014/ET0015/ET0024）**已全量启用并逐次构建** | 读 `.editorconfig`；`dotnet build` 不再带 `-p:RunAnalyzers=false` |
+| CCD001 | 全量启用，仅 `[Packages/Model/**/War3Sim/**]` 保留 `none`（JASS 镜像层豁免）；无函数级/文件级豁免，`[AllowEntityMember]`/`[EnableAccessEntiyChild]`/`.editorconfig` 定向豁免已全部删除；ET0010/ET0011/ET0014/ET0015/ET0024 逐次构建全开 | 读 `.editorconfig`；`dotnet build` 不带 `-p:RunAnalyzers=false` |
 
-`Find` 分布：`Hotfix` 11、`GameCore` 40、`UnitLegacy.cs` 4（`:120/:121/:590/:591`）、其余 8。
+`Find` 分布（`.Find(` 29 处）：`Hotfix` 1、`Model` 14、`ModelView` 14；`War3UnitBridge.FindUnit` 0、`War3UnitBridge.Find(` 1。基线口径更新于 2026-12-11（本轮实测）。
 
 ## 3. Launcher 现有 ECS 结构
 
@@ -242,6 +242,8 @@ Launcher.csproj
 - `EventBus` 调用点全部能对应到 JASS 事件名；无同一事件双发。
 - `Packages/Core/Fdf` 可独立编译，反向依赖为零。
 - 包引用图无缺失；build 0 error。
+
+状态（2026-12-11）：三条验收已过——事件名表见 §5.2 且 `(事件, scope)` 无重复投递；`ET.Fdf` 独立工程 build 0 error、反向依赖仅 `Core`；`Packages/package.json` 已按 csproj 实际引用补齐 11 个工程。`Update` 系统不迁的结论见本条前文。
 
 ### 收尾验收门：CCD001
 
