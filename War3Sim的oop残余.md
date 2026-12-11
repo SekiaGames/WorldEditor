@@ -228,12 +228,11 @@ War3 逻辑相关文件按「是否已实体化」二分：
 - 预估 3–5 天；`Unit` 被 HUD、选择、命令、镜头跟随同时读取，冒烟回归面最大。
 - 验收：`grep -rn "\[EnableClass\]" Packages/ModelView/Client/GameView/Presentation/Unit.cs` 为 0；build 0 error；160 秒冒烟经济/训练/英雄线与改造前一致。
 
-### T4 消息 DTO 的 `[EnableClass]` 清理（小）
+### T4 消息 DTO 的 `[EnableClass]`：已核实不可清理（关闭）
 
-`Packages/Model/Share/War3Unit/Unit/War3UnitMessages.cs` 的 5 个：`War3AbilityCooldownInfo`、`War3BuffStateInfo`、`War3UnitDetailInfo`、`War3UnitSpawnInfo`、`War3UnitVisualEffectInfo`。
+实测：把 `Packages/Model/Share/War3Unit/Unit/War3UnitMessages.cs` 的 7 行 `[EnableClass]` 删掉后，编译直接报 ET0032——`War3AbilityCooldownInfo`、`War3BuffStateInfo`、`War3UnitDetailInfo`、`War3UnitSpawnInfo`、`War3UnitVisualEffectInfo` 等 5 个类型全部是「Model 程序集禁止声明非 Object 类」的命中对象，`[EnableClass]` 正是这条规则的豁免标记，不是残留装饰。
 
-- 目标：改为 `struct` 或字段直接暴露，去掉 `[EnableClass]`。
-- 验收：该文件 `[EnableClass]` 为 0；build 0 error；冒烟通过。
+结论：这些是 MemoryPack 网络 DTO，且 §8 明确不改 message 结构，所以本项保留 `[EnableClass]` 并关闭。要真正消掉它们只能改 struct，但那会动协议结构，超出边界。
 
 ### T5 表现/场景层 `[EnableClass]` 逐个复核
 
