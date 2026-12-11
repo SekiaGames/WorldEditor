@@ -355,3 +355,9 @@ Round 54（P5 视图层）：`War3TerrainConfig`（`[EnableClass]` 数据类，�
 Round 55（P5 视图层）：`MapWorldBuilder` 的 `[StaticField] private static readonly Dictionary<char, float> _waterOffsets` 是跨场景的水量偏移缓存，改成实例字段 `private readonly Dictionary<char, float> _waterOffsets`（每张图新建构建器时自然清空）；`WaterHeightAt`/`WaterOffset` 随之从静态改实例，取 `TerrainConfig` 也不再需要参数，外部调用点 `Lifecycle.cs:489`、`Production.cs:147` 改走 `State.Visual.TerrainBuilder.WaterHeightAt(...)`。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
 - 说明：`War3Root.FirstScreenResources`（资源根切换）是进程级平台配置、被大量静态路径工具使用，转换会把场景参数穿进整个 UI 资源层，收益低，暂列文档「保留项」。
+
+Round 56（P3/P4 数据层）：按「不用 record」的约定，把 `Packages/Model/Server/War3Sim` 下 33 个「只有类体、没有位置参数」的 `record` 统一改成普通 `class`，并给它们补 `[ET.EnableClass]`（ET0032 要求 Model 程序集里的非 Object 类显式标注）：
+- 覆盖类型：`MovementRequest`、`CPriorityQSlim`、`NativeAgentContext`、`NativeRng`、`NativeAgentSpatialQuery.Context`、`PyramidLevel`/`PyramidCtx`、`NativeScriptRandom`、`NativeFineSlotCursor`、`AbilityOwnerContext`、`AbilityLookup.AbilityCache`、`LocalRouteCost`、`NativeRelationClock.Timer`、`PoPoint`/`PoPointPool`、`NeighborBucket`/`PathingSingleton`/`SeparationObject`、`ContextLinkNode`、`OrderPointData`、`PointAgentBinding`、`CantPath*` 与 `PlacementQuery` 系列、`RuntimeConfigCache.Parsed`。
+- 依据：这些类型此前用 `record` 只为省样板，实际都是可变状态容器（含 `Dictionary`/链表/计数器），value 相等语义没人依赖；改成 `class` 保持引用语义，同时不再让 `record` 躲过 ET0032。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
+- 剩余位置参数 record（`UiNativeCommandBinding`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`PrRelation` 等）还带着自动生成的构造与相等语义，留待后续按引用/值语义分别处理。
