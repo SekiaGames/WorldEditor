@@ -106,6 +106,7 @@
 **P1 实测（2026-12-11 起）**
 - `PlayerState` 本身已是 `Entity`（`Packages/Model/Server/War3Sim/JassEconomy/JassRuntimeHost.cs:91`），无需迁移。
 - 首块已落地（Launcher 提交「World时钟状态迁入War3WorldClockState组件」）：`World.Tick`/`Compatibility`/`TimeOfDay`/`TimeOfDayOverride` 从类字段改为转发 `War3WorldClockState`（`Packages/Model/Share/War3Sim/Src/Components/War3WorldClockState.cs`）组件，`AttachScene` 里创建并用旧字段播种；`World` 仍保留 fallback 字段以支持 `AttachScene` 之前访问。
+- `World` 实体化二次实测（2026-12-11）：48 处 `World` 字段机械改为 `EntityRef<World>` 后，所有 `字段.X` 访问都需改 `字段.Entity.X`，编译错误 1492 个。`World` 实体化 = 独立的「访问改写批次」（48 个文件、约 1500 处访问），不能夹在别的改动里做；先保持 `World` 作为组件之上的门面，状态已全部在组件。
 - `World` 直接改 `Entity` 实测 296 个 ET0111：所有把 `World` 当字段的实体组件（`War3Blizzard`/`War3ChainLightning` 等约 60 个）要改 `EntityRef<World>`。因此 `World` 实体化必须与 P2（`UnitLegacy.World`）、P4（能力类）合并成一个扫描批次，不能单独一步完成。
 
 **P0 实测（2026-12-11 起）**
