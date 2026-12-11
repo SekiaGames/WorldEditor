@@ -252,6 +252,13 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 
 
+### 3.6.1 P2 UnitLegacy 现状（实测）
+
+- `UnitLegacy` 已是「组件容器 + 门面属性转发」：`Unit.cs` 只留 `_commandStateBound`/`_ecsUnitBound` 等少量绑定字段与门面属性，状态在 `Src/Units/Components/` 的 98 个组件里。
+- 残留的是 **`*Fallback` 双轨字段**：`Packages/Model/Server/War3Sim/Src/Units/UnitLegacy*.cs` 里 201 处引用，最大的几组是 `_abilityVisionFallback`/`_abilityDetectionFallback`（各 8 处）、`_weaponsFallback`（7）、`_pathFallback`（5），其余多为 4 处的布尔/标量镜像。
+- 双轨存在的原因：`Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/UnitFactory.cs:140` 的 `new UnitLegacy(name, team, pos, capabilities)` 走创建路径时没有场景/`World`，组件未绑定，门面属性回落到字段。服务端 `War3UnitBridge.Registry.cs` 创建后立即 `BindEcsUnit`/`BindState`/`BindLifecycle`/`BindCommandState`。
+- 结论：清掉 201 处 fallback 的前提是**所有创建路径都能拿到场景**（工厂签名补 `World` 或在服务端入口统一构造）。这是 P2 剩余唯一的结构性工作；单纯删字段会让工厂/编辑器路径 NRE。
+
 ## 7. 验收
 
 - `dotnet build Launcher.csproj` 0 Warning / 0 Error；分析器全开。`-p:RunAnalyzers=false` 仅作诊断用，不作为提交依据。
