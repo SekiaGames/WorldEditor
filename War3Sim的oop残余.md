@@ -203,7 +203,7 @@ Launcher.csproj
 
 1. 事件划界：`EventBus` 只保留 JASS 可观察事件（带 unit/team/scope 过滤的 71 个调用点整理成事件名表）；内部系统间改用 `AEvent`，删除重复发布。
 2. 抽包试点（已完成）：FDF 的解析/布局/事件/根节点/字号倍率等纯 C# 部分已从 `Packages/ModelView/Fdf` 移到 `Packages/Core/Fdf`（`Fdf`、`RHI`、`Render`、`Frames`、`Frame`、`Events`、`UiRoot.cs`、`UiFontScale.cs`），整个 FDF 引擎（`Packages/Fdf/Engine`+`Godot`）已独立为 `Packages/ET.Fdf.csproj`，`ET.ModelView` 引用它；`ET.Model` 不引用 Fdf，指令卡用的 `UiCommand` 契约在 `Packages/Core/UiCommand`；`ET.Core.csproj` 未引 `GodotSharp`，Launcher/Editor build 0 error，8 秒冒烟 HUD FDF 正常。
-3. `Packages/package.json` 已补齐为 11 个工程的真实依赖图（Core→MemoryPack/SourceGenerator/SourceGeneratorAttribute/MemoryPack.Generator，Fdf→Core，Model→Core/Mathematics，ModelView→Model/Fdf，Hotfix→Model，HotfixView→Hotfix/ModelView，分析器与生成器按 OutputItemType 计入）；`ModelView` 里 9 个含 `Update` 系统的文件（`War3CameraComponent`、`War3AudioSystem`、`War3MusicPlayer`、`War3LoopingSoundService`、`War3StackedSoundManager`、`TerrainShadowMap`、`DynamicLight`、`SceneLighting`、`War3SplatViewSystem`）迁 `HotfixView` 待做——组件声明需留在 ModelView，系统类拆出去。
+3. `Packages/package.json` 已补齐为 11 个工程的真实依赖图（Core→MemoryPack/SourceGenerator/SourceGeneratorAttribute/MemoryPack.Generator，Fdf→Core，Model→Core/Mathematics，ModelView→Model/Fdf，Hotfix→Model，HotfixView→Hotfix/ModelView，分析器与生成器按 OutputItemType 计入）；`ModelView` 的 9 个含 `Update` 系统的文件（`War3CameraComponent`、`War3AudioSystem`、`War3MusicPlayer`、`War3LoopingSoundService`、`War3StackedSoundManager`、`TerrainShadowMap`、`DynamicLight`、`SceneLighting`、`War3SplatViewSystem`）**决定不迁**：客户端唯一的 tick 入口是 `War3SceneStateViewSystem.Tick`（ModelView），这些 `Update(this X, ...)` 由它直接调用；搬到 `HotfixView` 会让 ModelView 反向依赖 HotfixView，且 HotfixView 里没有任何 `SceneUpdate/EntryUpdate` 入口。结论：视图系统的 `Update` 留在 ModelView，HotfixView 只承载需要 ET 生命周期回调的系统。
 
 验收：
 
