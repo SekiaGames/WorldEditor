@@ -89,6 +89,8 @@
 
 分析器已加 `ET0204 RecordDeclarationAnalyzer`（`Packages/Analyzer/RecordDeclarationAnalyzer.cs`）：禁 `record`/`record struct`。当前 Launcher 里还有 59 处 record 声明（集中在 `Src/Core/Pathing/NativeMirror/` 的原生镜像层、`Core/Tables`、`Core/UiCommand`、`Model/Server` 的配置缓存），规则暂定 Warning；清零后改 Error 并把 `RecordDeclarationAnalyzerRule` 的 `DiagnosticSeverity` 提回 Error。
 
+实测（2026-12-11）：把 59 处 `record` 机械改成 `class` 会让 ET0032 立刻报「Model/ModelView 程序集禁止声明非 Object 类」——说明这批 `record` 当初正是绕 ET0032 的写法（不是语法洁癖问题）。因此清理 `record` = 逐个决定 ECS 归属：值语义的改 `struct`（`WorldClock`/`CPoModifier`/`PathingTextureMask`/`PathingOverlay` 这类），有生命周期或可变引用的改实体/组件（`NativeFineSlotCursor`、`MovementRequest`、`PathingWorkScheduler.Tier` 等），`NativeMirror` 下的路径镜像记录随 P3 一起处理。`CPoPos` 里 `WorldClock` 相关的 `ElapsedSeconds`/`RefreshClock`/`CommitPosition`/`AddVelocity`/`Step` 已确认无外部调用，可直接删。
+
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
 | P0 | `War3ObjectData` | 295 | 配置表 | 物编配置不能是 class：改 struct 表 + 配置实体（随 `World` 加载）；`UnitTypeData`(57)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批。`Weapon` 已完成 struct 化 |
