@@ -368,3 +368,7 @@ error ET0204: 禁止声明record类型 ProbeRecord，请改用class或struct，�
 ```
 - 改动：`NativeCommandDescriptor<T>`/`NativeCommandCardState<T>`、`SharedArchive`（补显式构造）、`PathingTextureMask`/`PathingOverlay`（位置参数改只读字段 + 构造，默认值保留）、`UiNativeCommandBinding`（只读字段 + 构造，`SelectAction`/`SelectSlot` 保留）。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
+
+Round 58（`EventContext` 起步）：`Packages/Model/Share/War3Sim/Src/Events/EventContext.cs` 里夹带的伤害分发逻辑（`HasActiveDamageDispatch`/`BeginDamageDispatch`/`EndDamageDispatch`/`TryReplaceEventDamage`/`TryReplaceEventDamageTypes`）搬进新文件 `Packages/Model/Share/War3Sim/Src/Events/EventContextSystem.cs` 的 `public static class EventContextSystem`，按 ECS 惯例写成 `this EventContext` 扩展方法；`EventContext` 只剩字段（`_damageDispatch`/`_damageVersion`/`_nextDamageVersion`/`_damageActive`/`_damageLifeApplied` 改 `internal` 供系统访问）。`HasActiveDamageDispatch` 由属性变方法，仓库内除本文件外无调用点，其他四个方法调用语法不变。
+- 意义：`EventContext` 从「数据 + 行为」变成纯数据载体，为下一步「每次分发一个池化实体」或「改 struct」扫清行为耦合。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
