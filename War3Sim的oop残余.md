@@ -44,7 +44,7 @@ War3 逻辑相关 OOP 文件已整体迁出到 `/Volumes/Data/Work/WorldEditor/O
 | `Packages/ModelView/Client/GameView/Scenes/War3GameScene` | 36 |
 | ModelView 其余 OOP 单文件（`Unit.cs`、`UnitSceneComponent.cs`、`War3Camera.cs`、`ItemView.cs`、UI 对话框等） | 24 |
 
-`Launcher/.editorconfig` 现在只剩 `root = true`，CCD001 的 War3Sim 豁免已删除。Launcher 当前 `dotnet build` 有 326 个编译错误（预期内，用户已确认接受短期失败）：主要集中在 `Packages/Model/Share/War3Server`（WorldHostBridge 等）、`Packs/ModelView` 的 ECS 系统对 `War3Sim`/`War3Unit` 类型的引用。
+`Launcher/.editorconfig` 现在只剩 `root = true`，CCD001 的 War3Sim 豁免已删除。Launcher 当前 `dotnet build` 有 326 个编译错误（预期内，用户已确认接受短期失败）：主要集中在 `Packages/Model/Share/War3Server`（WorldHostBridge 等）、`Packages/ModelView` 的 ECS 系统对 `War3Sim`/`War3Unit` 类型的引用。
 
 迁回顺序（按依赖倒序，每步迁移后修正引用再进下一步）：
 
