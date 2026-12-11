@@ -361,3 +361,10 @@ Round 56（P3/P4 数据层）：按「不用 record」的约定，把 `Packages/
 - 依据：这些类型此前用 `record` 只为省样板，实际都是可变状态容器（含 `Dictionary`/链表/计数器），value 相等语义没人依赖；改成 `class` 保持引用语义，同时不再让 `record` 躲过 ET0032。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
 - 剩余位置参数 record（`UiNativeCommandBinding`、`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`、`PrRelation` 等）还带着自动生成的构造与相等语义，留待后续按引用/值语义分别处理。
+
+Round 57：把剩余的位置参数 `record` 也改成普通类，`Packages` 内除第三方 `Packages/MemoryPack/ET.MemoryPack` 外已无自造 `record`；`Packages/Analyzer/RecordDeclarationAnalyzer.cs` 的 `ET0204` 规则（「禁止声明 record 类型」）严重级别由 `Warning` 提为 `Error`，分析器实测生效：
+```
+error ET0204: 禁止声明record类型 ProbeRecord，请改用class或struct，避免绕过按class/struct声明的分析器
+```
+- 改动：`NativeCommandDescriptor<T>`/`NativeCommandCardState<T>`、`SharedArchive`（补显式构造）、`PathingTextureMask`/`PathingOverlay`（位置参数改只读字段 + 构造，默认值保留）、`UiNativeCommandBinding`（只读字段 + 构造，`SelectAction`/`SelectSlot` 保留）。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
