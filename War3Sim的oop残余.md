@@ -252,6 +252,19 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 
 
+### 3.6.0 剩余 `[EnableClass]` 分类（实测 41 个文件）
+
+| 类别 | 文件 | 处置 |
+| --- | --- | --- |
+| native 镜像 | `Core/Pathing/NativeMirror/**`（`Pyramid`/`PathCursor`/`SearchEngine`/`CAgent`/`IpseTypes`/`NativeRelationClock`/`UnitMotion`/`TaskLinkage`/`NativeAgentSpatialQuery`）、`Move/CLrPath`、`CPoPos`、`Group/CPrCluster`、`Map/CBaseMap`、`Contact/CPathingFootprint`、`Contact/PathingWorkScheduler`、`Search/CLrPathingSys`、`Search/CLrPathingAcc.Transport` | §8 保护，保留 |
+| 镜像基类派生 | `Orders/COrder.cs`、`Orders/COrderTarget.Execution.cs`、`Abilities/Ability.cs`、`CAbility*`（4 个）、`JassEconomy/JassGameNatives.AllianceControl.cs` | 需要“脱镜像”设计决策后才能动 |
+| 已组件化的外壳 | `Core/World.cs`、`Units/UnitLegacy.TypeChange.cs` | 保留外壳（状态已在 `WorldEntity`/`Unit` 组件），只做 P2 fallback 收尾 |
+| 资源/配置/工具 | `Resources/War3ResourceManager`、`War3ArchiveLease`、`War3CampaignResourceRegistry`、`Adapters/MpqArchive`、`Core/TerrainGrid`、`War3ObjectData`、`War3CustomObjectData`、`ConfigLoaderHelper` | 非游戏状态，保留 |
+| 事件载荷/消息 | `Src/Events/EventContext.cs`、`War3Unit/Unit/War3UnitMessages.cs` | ET0032 豁免 + §8 不改 message，保留 |
+| 行为树特性 | `Behaviortree/BTInput`、`BTOutput` | 特性类型，保留 |
+
+结论：P3（COrder/移动）、P4（Ability/Buff）的剩余目标全落在 `native 镜像`/`镜像基类派生` 两行，必须先解开 §8 边界与镜像基类继承，才有继续转 ECS 的空间；纯游戏状态的 OOP 已经清完。
+
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
 - `UnitLegacy` 已是「组件容器 + 门面属性转发」：`Unit.cs` 只留 `_commandStateBound`/`_ecsUnitBound` 等少量绑定字段与门面属性，状态在 `Src/Units/Components/` 的 98 个组件里。
