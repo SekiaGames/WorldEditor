@@ -271,7 +271,7 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 全部 21 处 `UnitFactory.Create` 调用已注入绑定钩子（含 `RuntimeDecoupleAbility` 的两个召唤物、镜像/幻象/瘟疫/蜂群/挖掘/金矿复原、JASS 训练/出售/建造/科技/诱捕、哨兵守卫），`AddUnit` 幂等保证事件期不重复建实体。`UnitCommandState` 的两个标量 fallback（`AttackResetRequested`/`TeleportVersion`）已删除并改为直连组件，`BootyBay` 2 玩家 120 秒冒烟 0 异常。
 
-剩余 13 处 `*Fallback` 双轨字段，全部需要“绑定前访问”：`Transform`（AddUnit 前要读 `unit.Pos`）、`WeaponSystem`（构造函数按能力建武器）、`CLrPath`（路径状态）。`Death`/`Health`/`AbilityContainer`/`State` 已改为纯组件 ref。
+**`UnitLegacy` 的 `*Fallback` 双轨字段已清零**（175 → 0）。所有字段现在是唯一的 `EntityRef<组件>` 存储：`Transform` 用构造位置只读种子 `_spawnPosition` 供 `AddUnit` 前读取，`WeaponSystem` 在 ctor 里不再预建（绑定后 `EnsureWeapons` 才创建），`Path`/`Death`/`Health`/`AbilityContainer`/`State` 全部直接落组件。
 
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
