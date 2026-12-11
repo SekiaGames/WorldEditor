@@ -138,7 +138,7 @@ Launcher.csproj
 
 | 候选 | 现在位置 | 理由 | 动作 |
 | --- | --- | --- | --- |
-| FDF 运行时 | `Packages/ModelView/Fdf`；纯 C# 的命令接口层已在 `Packages/Core/Fdf/Client/UI` | 声明式 UI 模板引擎，契约来自 `.fdf` 文件，与 War3 模拟无关 | 批 4：把解析/布局等纯 C# 部分抽成 `Packages/Core/Fdf` 独立包；**Godot 渲染留在 ModelView**（Core 不引 GodotSharp） |
+| FDF 运行时 | 已完成：纯 C# 部分（`Fdf`/`RHI`/`Render`/`Frames`/`Frame`/`Events`/`UiRoot`/`UiFontScale`）在 `Packages/Core/Fdf`；`Godot` 渲染层仍在 `Packages/ModelView/Fdf/Fdf/Godot` | 声明式 UI 模板引擎，契约来自 `.fdf` 文件，与 War3 模拟无关 | 已完成：`ET.Core` 不引 `GodotSharp`，Launcher 与 Editor 均 build 0 error、冒烟 0 异常 |
 | MPQ/StormLib 适配 | `Packages/Model/Share/War3Sim/Adapters/MpqArchive.cs`、`War3ArchiveLease` | 文件格式读写，边界清晰 | 评估依赖面后决定是否抽 `Packages/Core/Storm` |
 | 命令行解析 | NuGet `CommandLineParser` | 已是第三方包 | 不动 |
 
@@ -201,7 +201,7 @@ Launcher.csproj
 改动：
 
 1. 事件划界：`EventBus` 只保留 JASS 可观察事件（带 unit/team/scope 过滤的 71 个调用点整理成事件名表）；内部系统间改用 `AEvent`，删除重复发布。
-2. 抽包试点：把 FDF 的解析/布局等纯 C# 部分从 `Packages/ModelView/Fdf` 抽到 `Packages/Core/Fdf` 独立包（见 §5.1），`package.json` 声明依赖；验收标准是只依赖 `Core`，不引用 `Godot`/`Model`/`ModelView`。
+2. 抽包试点（已完成）：FDF 的解析/布局/事件/根节点/字号倍率等纯 C# 部分已从 `Packages/ModelView/Fdf` 移到 `Packages/Core/Fdf`（`Fdf`、`RHI`、`Render`、`Frames`、`Frame`、`Events`、`UiRoot.cs`、`UiFontScale.cs`），Godot 渲染层留在 `Packages/ModelView/Fdf/Fdf/Godot`；`ET.Core.csproj` 未引 `GodotSharp`，Launcher/Editor build 0 error，8 秒冒烟 HUD FDF 正常。
 3. `ModelView` 里 8 个 `Update` 系统迁 `HotfixView`；`Packages/package.json` 补齐实际引用。
 
 验收：
