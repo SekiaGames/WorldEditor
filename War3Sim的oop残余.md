@@ -104,7 +104,14 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 它是**唯一不落在 ET0111 容器里**的路径组对象——没有 `List<Reservation>`，只作为 `object` 身份传给 `PathingWorkScheduler`，所以可以单独实体化，不动容器。
 - 实体按需创建：`MovementRequest.EnsureIdentity(World world)` 在首次 `Release`/`TryAcquire`/`LastDriveTick` 写点 `world.Scene.AddChild<War3MovementReservation>()`，`ResetForReuse` 里 `Dispose()` 旧的，避免每轮重建泄漏。
 - 一个绕不过去的细节：`MovementRequest` 不是 Entity，但 `ET0111` 对**任何类型的成员声明**都检查（属性 `War3MovementReservation Identity` 直接报错），所以字段声明成 `object Identity`，局部变量里 `is War3MovementReservation` 取类型——实体本身仍然在场景里。
-- 第一版在 `MovementGroup.DriveUndrivenRequest` 用 `EnsureIdentity(null).LastDriveTick` 直接 NRE（1644 条 `NullReferenceException`），已改成模式匹配空判；之后 45 秒、90 秒（race 3）冒烟均 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+- 第一版在 `MovementGroup.DriveUndrivenRequest` 用 `EnsureIdentity(null).LastDriveTick` 直接 NRE（1644 条 `NullReferenceException`），已改成模式匹配空判；之后 45 秒、90 秒（race 3）冒烟均 0 异常。
+
+`CPrClusterGroup`（路径簇的分组引用计数/包围盒累积）改实体 `War3CPrClusterGroup`（`56a6968c`）：
+
+- 原来挂在 `Dictionary<MovementGroup, CPrClusterGroup>` 里，是 ET0111 容器——这次把容器值改成 `EntityRef<War3CPrClusterGroup>`，读点用隐式转换，写点直接赋实体。
+- 实体的两个方法 `BeginFrame`/`AccumulateMax` 触发 ET0006（实体类内不能声明方法），拆成 `War3CPrClusterGroupSystem` 里的扩展方法。
+- 实体的访问器也踩了 ET0111：`public CPrClusterGroup Group { get; private set; }` 这种属性同样报错，改成私有 `EntityRef<War3CPrClusterGroup> _group` + `GroupCluster()` 方法返回实体，调用点改成 `GroupCluster()?.RefCount`。
+- 60 秒冒烟两次 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
