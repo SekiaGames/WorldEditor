@@ -130,7 +130,9 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 原来的 `Stack<IndependentRequestHost> _independentHostFree` 池化删除：宿主改为 `_world.Scene.AddChild<War3IndependentRequestHost>()`，销毁时 `host.Dispose()`（不在请求链中间时），链中间仍先进退休表、`EndRequestChainSnapshot` 里统一 `Dispose`。`host.Route` 因此总是新建 `MovementRequest`，不再走 `ResetForReuse`。
 - 结构体性的 `out` 查找统一收敛到三个辅助方法 `TryHostOfUnit`/`TryHostOfNode`/`TryHostByOrder`，调用点照旧拿实体。
 - 改名时误伤过属性 `IndependentRequestHosts`/`SyncIndependentRequestHosts`/`InterleaveIndependentRequestHosts`，已改回；`DriveWar3…` 三个重载统一为 `DriveHost`/`DriveHosts`。
-- 60/90 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+- 60/90 秒冒烟 0 异常。
+
+`World` 的两组索引缓存迁入 `WorldEntity` 组件（`4f657a6e`）：`_unitsByType`/`_unitsByName`/`_unitLookupOrder`/`_unitLookupVersion`/`_unitLookupCollectionVersion`/`_unitLookupCount` → `War3UnitLookupState`；`_uiHeroes`/`_uiWorkers`/`_uiMemberCollectionVersion`/`_uiClassificationDirty` → `War3UiMemberIndexState`。`World` 只留 `UnitLookupState`/`UiMemberIndex` 两个惰性访问器，`AttachScene` 里预建两份状态；`UnitLookupIndexRebuildCount`/`UiMemberIndexRebuildCount` 变成状态的读写转发。组件挂到 `WorldEntity` 需要 `[ComponentOf(typeof(WorldEntity))]`（`[ChildOf]` 不够，ET0007）。60/120 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
