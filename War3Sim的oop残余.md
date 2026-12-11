@@ -32,6 +32,81 @@
 | 客户端 `Unit` | 649 行三段 partial、16 个行为方法、2 处 `new Unit`、51 处 `unit.` 调用 |
 | 分析器 | CCD001 全量开（仅 `[Packages/Model/**/War3Sim/**]` 豁免）；ET0010/ET0011/ET0014/ET0015/ET0024 逐次构建全开；无 `[AllowEntityMember]`/`[EnableAccessEntiyChild]`/文件级豁免 |
 
+## 3.5 Ability 转 ECS 的方案（2026-12-11）
+
+现状（Launcher 还原后实测）：`Src/Abilities/Ability.cs` 477 行抽象基类，公开 60 个 `virtual`/`abstract` 成员；全仓 **202 个文件、26013 行**派生自 `Ability`，`.Abilities` 引用 458 处、`Ability.` 静态调用 158 处。全部要转 ECS 的就是这 26k 行。
+
+拆法分三层，顺序执行：
+
+**层 1：实例数据 → 实体（1 周内可验证）**
+
+- 新建 `AbilityComponent : Entity, [ChildOf(typeof(Scene))]`（父级挂 `Scene`，用 `EntityRef<UnitLegacy>` 指回拥有者，与 `UnitAnimationState` 同范式；`UnitLegacy` 尚非实体，不能直接当父亲）。
+- 搬入实例字段：`Rawcode`、`PermanentReferenceCount`、`CommandInstanceId`、`AttachmentVersion`、`InitializedAttachmentVersion`、`LastTickStep`、`ScriptHideCount`、`ContainerRawcode`、`ContainerAbility` 的 `EntityRef`、`Member`（`EntityRef<UnitAbilityMember>`）。原 `Fallback` 字段全部删除，`Member.Entity` 缺失即视为未注册。
+- 类型级只读数据不再放类里：`Name`、图标、`TargetMode`、`AbilityTargetMode`、各类 `virtual bool` 标志都进 `AbilityKindData`（`Dictionary<string, AbilityKindData>`），由配置表构建一次。
+
+**层 2：容器与索引 → 组件 + 系统**
+
+- `AbilityContainer` 改为 `AbilityContainerComponent : Entity`（子表 `List<EntityRef<AbilityComponent>>` + `CommandInstanceId` 分配器），`Ability Membership` 的 `OnAbilityMembershipKeyChanged` 改成 `AbilityMembershipSystem.OnKeyChanged`。
+- 单位侧 `UnitLegacy.Abilities` 列表 → `UnitAbilityContainerComponent`，`Abilities.Add/Remove` 改系统调用。
+
+**层 3：60 个 virtual 钩子 → 事件 + 行为表（主要工作量）**
+
+- 纯标志位（`IsPassive`、`SupportsAutoCast`、`NativeCommandProviderEmpty`、`Y ...`）：直接来自层 1 的 `AbilityKindData`，零代码。
+- 生命周期钩子（`OnAdd/OnRemove/OnSpawn/OnTick/OnDeath/OnLevelUp/OnLevelDown/OnOwnerActionStarted/OnOwnerAbilityCast`）：由 `AbilityLifecycleSystem` 统一发 `AEvent`（如 `AbilitySpawned`、`AbilityTick`），每个技能的行为改成 `[AbilityBehavior("ANme")] static class MeteorRainBehavior` 挂在 `AbilityBehaviorSystem` 的注册表里。
+- 判定/目标/施法钩子（`CheckCanUse`、`CheckCanTarget`、`CheckConfiguredTarget`、`IsCastReady`、`PrepareCastTiming`、`CreateBehavior`、`PrepareAttack`）：改为 `AbilityRuleTable` 的委托列（`Func<AbilityComponent, ...>` 静态方法），不再继承。
+- 特殊：`CreateBehavior` 返回 `COrder`，随 `COrder` 一起转（同一批做）。
+
+**顺序：UnitLegacy 先于 Ability**
+
+- 现状：`Src/Units/UnitLegacy*.cs` 15 个文件 1903 行；全仓 **608 个文件、3721 处引用**。它已经是半壳——`Unit.EcsUnit` 已指向实体 `Unit : Entity, [ChildOf(typeof(War3SimUnitComponent))]`，`_commandStateBound` 已指向 `UnitCommandState`，其余字段仍是普通成员。
+- `Ability.Owner` 的类型就是 `UnitLegacy`，所以 Ability 层 1 的 `EntityRef` 目标必须先变成 `Unit` 实体；**Ability 不可能先于 UnitLegacy 完成**。
+- 但也不能一口气删：3721 处引用里大部分是 `unit.Hp`/`unit.Pos` 这种热路径属性。
+
+子步骤（每步 build + 冒烟）：
+
+1. **补 `Unit` 实体组件**：按 `UnitLegacy` 的 partial 分组建组件——`UnitRuntimeFieldsComponent`（`RuntimeFields.cs` 30 行）、`UnitTypeFieldsComponent`（`TypeFields.cs` 102 行）、`UnitOrderComponent`（`Orders.cs` 44 行 + `OrderSeam.cs` 7 行）、`UnitCombatComponent`（`Combat.cs` 52 行）、`UnitAnimationComponent`（`Animation.cs` 65 行）、`UnitItemsComponent`（`Items.cs` 12 行）、`UnitJassCompatComponent`（`JassCompatibility.cs` 119 行）、`UnitLifecycleComponent`（`Lifecycle.cs` 72 行）、`UnitFacadeComponent`（`Facade.cs` 172 行里的残余状态）。`UnitLegacy.cs` 主文件 929 行优先处理，它是字段最多的一块。
+2. **属性改系统**：每个 `UnitLegacy` 属性/方法按组改成 `UnitSystem.X(Unit unit, ...)` 静态方法（用 `[EntitySystemOf(typeof(Unit))]`），`UnitLegacy` 同组成员改为转发，引用点一次只改一个包。
+3. **引用清零**：按 `War3Sim/Src/Core` → `JassEconomy` → `ModelView` 的顺序消引用；`UnitLegacy` 每消掉一组就删对应 partial。
+4. **收尾**：`UnitLegacy` 删除，`[EnableClass]` 一起删；`Ability.Owner` 改 `EntityRef<Unit>`，再进 Ability 层 1。
+
+预计：UnitLegacy 4–6 天（3721 处引用，机械但量大），比 Ability 的 26k 行先做更划算，因为 Ability 的 458 处 `.Abilities` 全挂在它上面。
+
+**先做试点，再做量产**：选 3 个技能验证模式——`RuntimeMeteorRainAbility`（持续引导+多段伤害，状态最复杂）、一个光环被动、一个瞬发直伤——把它们的 60 个钩子压到「1 个 `AbilityComponent` 子类 + 1 个行为系统 + 1 张数据表」，跑通 build + 冒烟后再按钩子族批量迁移剩下 199 个。预计试点 2–3 天，量产每个技能 0.5–1 天。
+
+**风险点**
+
+- `AbilityDispatch` 与 `COrder` 的互相引用是当前最深的耦合，层 3 必须先解 `CreateBehavior`。
+- 26k 行里约 40% 是"读物编 + 算数值"的样板（`RefreshXxxData`），迁移时可以整体压成 `AbilityKindData` 的加载器，代码量会显著下降。
+- JASS 侧 `UnitMakeAbilityPermanent`、`GetUnitAbilityLevel` 等入口按 `Rawcode` 查实例，层 1 完成后要保证「实例表 → 组件查询」的等价替换。
+
+## 3.6 OOP 类型清单与 ECS 优先级（2026-12-11）
+
+口径：`OOP备份/` 现有 464 个 OOP 类型（432 个文件）；引用数是 Launcher 内 `\bTypeName\b` 的命中次数，代表改造后的调用面。
+
+**排序原则**：ECS 是父子聚合，所以先父后子（父不实体化，子没有合法的挂载点）；同层内按引用数降序；纯数据类可以提前到 P0，因为它们没有行为、改起来无连锁。
+
+| 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
+| --- | --- | --- | --- | --- |
+| P0 | `War3ObjectData` | 295 | 配置表 | 物编数据，转 `War3ObjectDataComponent`；`UnitTypeData`(57)、`Weapon`(151)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批 |
+| P0 | `War3GameplayConfig` | 47 | 配置 | 纯数据 |
+| P1 | `World` | 2679 | `Scene` 根 | 仿真根，`World : Entity` 后所有 `world.` 调用改系统 |
+| P1 | `JassGameNatives` | 469 | `World` | JASS native 宿主，改 `World` 上的系统分派 |
+| P1 | `PlayerState` | 54 | `World`/`Scene` | 玩家槽位 |
+| P2 | **`UnitLegacy`** | **4090** | `Unit` 实体 | 第一优先：`Ability.Owner`/`COrder.Owner`/`Buff.Owner` 全挂在它上面 |
+| P2 | `Hero` | 145 | `Unit` | 英雄数据，随 `UnitLegacy` 一起转 |
+| P3 | `COrder` | 282 | `UnitLegacy` | 命令队列；`COrderTarget`(214)、`CastOrder`(58)、`COrderPoint`(52) 同族 |
+| P3 | `MovementExecution` | 172 | `UnitLegacy` | 移动执行；`MovementGroup`(92)、`CPrCluster`(104)、`CProximityMap`(57)、`CAgent`(17) 同族 |
+| P3 | `Pyramid`/`Record` | 77 | 路径镜像 | 原生路径空间索引，双向链表结构 |
+| P4 | `Ability` | 981 | `UnitLegacy` | 技能实例；`CAbility`(55)、`CAbilityMove`(88)、`CAbilityAttack`(84)、`CAbilitySleepAlways`(62) 是镜像层，最后转 |
+| P4 | `Buff` | 254 | `UnitLegacy` | `AuraBuff`(59)、`StunBuff`(23)、`Silence`(31) 同族 |
+| P5 | `War3Camera` | 23 | `Scene` 视图 | 已实体化过一版，可复用 |
+| P5 | `FloatingText` | 25 | `Scene` 视图 | 浮动文字 |
+| P5 | `CommandEntry` | 69 | UI | 命令卡条目 |
+
+**建议执行顺序**：P0（1–2 天，纯数据无连锁）→ P1 `World`（3–5 天）→ P2 `UnitLegacy`（4–6 天）→ P3 命令/移动（各 2–3 天）→ P4 Ability/Buff（按 §3.5 试点后批量，每个 0.5–1 天）→ P5 视图（T1–T5 里已有方案）。
+
+**View 层不算优先级**：`War3Camera`、`FloatingText`、UI 框架依赖 Godot 节点生命周期，放在 `ModelView` 内按 T1/T2 单独收，不和仿真层抢顺序。
+
 ## 4. 当前状态（2026-12-11 17:12）
 
 War3 逻辑相关文件按「是否已实体化」二分：
