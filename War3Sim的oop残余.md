@@ -376,3 +376,10 @@ Round 58（`EventContext` 起步）：`Packages/Model/Share/War3Sim/Src/Events/E
 Round 59（`[EnableClass]` 复核）：对 `Packages` 里 97 处 `[EnableClass]` 做了「类名在其它文件出现次数」统计，零外部引用的为 0（无死类可删）；顺带发现 `Packages/Model/Share/War3Sim/Src/Core/DamageTable.cs`（`public static class DamageTable` 唯一方法 `Ratio` 用 `War3GameplayConfig.Default` 兜底）全仓库零引用，已删除。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
 - 现状判断：剩余 `[EnableClass]`/OOP 集中在四类——路径镜像（`Pyramid`/`CPathingFootprint`/`CPrCluster`/`MovementGroup`/`CLrPath`）、订单族（`COrderPoint→COrderPoint2→COrderTarget` 继承链）、引擎门面（`World`/`JassGameNatives`）、UI 屏（`MapSelectionScreen`/`MeleeHudController` 等）。这些都不是「改 struct/搬方法」能解决的，要按文档 §3.6 路线的实体化重写，单轮成本高。
+
+Round 60（`World` 门面收缩的实测基数）：`Packages/Model/Server/War3Sim/Src/Core/World.cs` 现在 780 行、69 个属性 + 9 个方法、`World` 全仓库 2451 处引用。按「转发是否有逻辑」分成三档，作为 §3.6.1 路线第①步的施工图：
+- **纯转发（可删到调用方直连组件）**：`HarvestClaims`(1)、`ItemPlacement`(2)、`GuardTimerClock`(2)、`MemberRelationClock`(3)、`EventSubscriptions`(3)、`EffectPool`(7)、`BaseMap`/`CBaseMap` 系列少量；删这些只动个位数调用点，风险低。
+- **转发但有 set 逻辑**：`Tick`（写 `War3WorldClockState` 或 `_tick` 兜底）、`TimeOfDay`/`TimeOfDayOverride`、`PathingMap`(81)、`CLrPathingSys`(9)、`CLrPathingAcc`(16)、`PathingWork`(49)、`Terrain`(504 行附近)、各 `*Version`（8 个版本计数器）；这些要先把「无实体时兜底」改成「必须绑定」，才能删。
+- **真逻辑**：`Tick` 步进、`AttachScene`（149 行）、`BindCreatedUnit`、`CreateUnitById`、`Publish`/`PublishDamageCallback`、`GameplayConfig`（带 edition 兜底）、`PlayableBounds`、`Scratch`/`StepState` 状态机 —— 这部分要按方法簇搬进 system 后才可能删 `World` 本体。
+- 结论：`World` 不能「一轮删掉」，正确顺序是先删第 1 档（本轮可做）、再把第 2 档的兜底改成绑定期初始化、最后搬第 3 档。第 1 档每删一个都是「调用点改成 `world.WorldEntityState.GetComponent<T>()` 或 `scene.GetComponent<T>()`」，编译+冒烟为门槛。
+- 同时确认：`War3GameplayConfig.Default` 这类 `[StaticField]` 静态表是**不可变数据常量**（`War3GameplayConfig` 全部字段 `readonly`，`War3FloatingTextStyle` 也只有 `private set` 的构造期赋值），把它们改组件是纯搬运、无状态收益；ET0015 还强制所有 static 字段必须带 `[StaticField]`，因此「静态数据常量」统一按保留项处理，不再作为 OOP 迁移目标。
