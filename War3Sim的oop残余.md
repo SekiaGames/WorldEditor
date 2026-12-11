@@ -134,7 +134,9 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 
 `World` 的两组索引缓存迁入 `WorldEntity` 组件（`4f657a6e`）：`_unitsByType`/`_unitsByName`/`_unitLookupOrder`/`_unitLookupVersion`/`_unitLookupCollectionVersion`/`_unitLookupCount` → `War3UnitLookupState`；`_uiHeroes`/`_uiWorkers`/`_uiMemberCollectionVersion`/`_uiClassificationDirty` → `War3UiMemberIndexState`。`World` 只留 `UnitLookupState`/`UiMemberIndex` 两个惰性访问器，`AttachScene` 里预建两份状态；`UnitLookupIndexRebuildCount`/`UiMemberIndexRebuildCount` 变成状态的读写转发。组件挂到 `WorldEntity` 需要 `[ComponentOf(typeof(WorldEntity))]`（`[ChildOf]` 不够，ET0007）。60/120 秒冒烟 0 异常。
 
-`World.RelationMembers.cs` 的关系索引迁入 `War3RelationIndexState`（`[ComponentOf(typeof(WorldEntity))]`）：世界序表 `RelationWorldOrder`、观测目标 `ObservedTargets`、目标者表 `CurrentTargeters`、能力成员桶 `AbilityMemberBuckets`（值类型 `War3AbilityMemberBucket`，Model 程序集禁止非 Object 引用类）、三项版本与 `RelationUnitCount`、重建计数。`RelationMemberCursor` 仍嵌在 `World` 里，改为经 `World.RelationIndex` 读这些表；`AttachScene` 预建该状态。`--players 1` 与 `--players 2` 各 120 秒冒烟 0 异常（关系索引在战斗中持续重建，两个玩家能覆盖目标关系路径）。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`World.RelationMembers.cs` 的关系索引迁入 `War3RelationIndexState`（`[ComponentOf(typeof(WorldEntity))]`）：世界序表 `RelationWorldOrder`、观测目标 `ObservedTargets`、目标者表 `CurrentTargeters`、能力成员桶 `AbilityMemberBuckets`（值类型 `War3AbilityMemberBucket`，Model 程序集禁止非 Object 引用类）、三项版本与 `RelationUnitCount`、重建计数。`RelationMemberCursor` 仍嵌在 `World` 里，改为经 `World.RelationIndex` 读这些表；`AttachScene` 预建该状态。`--players 1` 与 `--players 2` 各 120 秒冒烟 0 异常（关系索引在战斗中持续重建，两个玩家能覆盖目标关系路径）。
+
+`World.Spatial.cs` 的空间镜像状态迁入 `War3SpatialMirrorState`：原生查询 `NativeSpatial`、地形 `SpatialTerrain`、单位记录表 `SpatialEntries`、溢出表 `SpatialOverflow`。两个排序比较器 `_spatialOrderComparison`/`_simulationOrderComparison` 留在 `World` 上——实体类禁止声明委托字段（ET0010，`Comparison<UnitLegacy>` 触发）。嵌套记录类 `SpatialUnitRecord : CellRecordTable.Record` 由 `private` 提到 `internal`，供组件引用。`--players 1/2` 各 120 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
