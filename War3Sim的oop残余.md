@@ -8,6 +8,11 @@
 - 每批必须"新增 Entity/Component/Event 并改旧代码"，不允许只改旧代码或空跑计数。
 - 每批保持：`dotnet build Launcher.csproj` 0 错误；headless 600 帧 0 异常。
 
+## 验证纪律（第 92 轮起）
+
+- 构建验证只看 `dotnet build` 退出码和完整 `error ` 行（含 `ET*` 分析器错误）；只 grep `error CS` 会让分析器错误静默通过，游戏实际跑旧 DLL。
+- 2026-12-11 第 92 轮修掉从第 39 轮起积压的分析器错误前，多轮冒烟跑的都是旧 DLL，结论作废。
+
 ## 完成度评估（第 91 轮复核）
 
 服务端（`Model/Server` + `Hotfix/Server`）的 ECS 化已经收口，证据：
