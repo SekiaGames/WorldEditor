@@ -87,7 +87,7 @@
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
-| P0 | `War3ObjectData` | 295 | 配置表 | 物编数据，转 `War3ObjectDataComponent`；`UnitTypeData`(57)、`Weapon`(151)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批 |
+| P0 | `War3ObjectData` | 295 | 配置表 | 物编配置不能是 class：改 struct 表 + 配置实体（随 `World` 加载）；`UnitTypeData`(57)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批。`Weapon` 已完成 struct 化 |
 | P0 | `War3GameplayConfig` | 47 | 配置 | 纯数据 |
 | P1 | `World` | 2679 | `Scene` 根 | 仿真根，`World : Entity` 后所有 `world.` 调用改系统 |
 | P1 | `JassGameNatives` | 469 | `World` | JASS native 宿主，改 `World` 上的系统分派 |
@@ -102,6 +102,14 @@
 | P5 | `War3Camera` | 23 | `Scene` 视图 | 已实体化过一版，可复用 |
 | P5 | `FloatingText` | 25 | `Scene` 视图 | 浮动文字 |
 | P5 | `CommandEntry` | 69 | UI | 命令卡条目 |
+
+**P0 实测（2026-12-11 起）**
+
+- `ItemRef`、`UnitCargoHoldData`、`DestructableRef`：Launcher 里已经是 `Entity`，P0 无需改造。
+- `War3GameplayConfig`：`World` 已有 `War3GameplayConfigState : Entity` 承载，Share 里是 struct；ModelView 的同名类是 UI 侧视图配置，等 T4/T5 处理。
+- `War3ObjectData`：只读配置也是 ECS 数据（用户要求配置不能用 class 承载）：`War3ObjectData`/`UnitTypeData`/`War3CustomObjectData` 改为 struct 表 + 配置实体（`World` 上挂 `War3ObjectDatabaseComponent`，`TechTree.Source` 静态持有改为经实体取），`War3GameplayConfig` 同理（ModelView 的 UI 配置类归 T4）。
+- **`Weapon` 已改为 struct（数据化，Launcher 提交「Weapon 改为 struct 数据」）**：`Present` 标记替代 null 语义，`WeaponList` 遍历改索引 + `UnitLegacy.WeaponAt(int)` 取 `ref`，`Dictionary<Weapon,*>` 改按索引键。转换前遇到的时序阻塞：`UnitFactory.CreateCore` 在 `War3UnitBridge.AddUnit` 之前就调用 `InitializeWeapons`，武器在 `Unit` 实体存在前就被创建，无法挂 `Entity` 父节点。
+- 第一步已落地（Launcher 提交「单位武器初始化推迟到ECS实体绑定之后」）：`InitializeWeapons` 拆成 `SetPendingWeaponInit` + `AddUnit` 内的 `UnitFactory.ApplyPendingWeapons`，武器创建现在发生在 `BindEcsUnit`/`BindWeapons` 之后；`ItemRef` 等三步验证见上。
 
 **建议执行顺序**：P0（1–2 天，纯数据无连锁）→ P1 `World`（3–5 天）→ P2 `UnitLegacy`（4–6 天）→ P3 命令/移动（各 2–3 天）→ P4 Ability/Buff（按 §3.5 试点后批量，每个 0.5–1 天）→ P5 视图（T1–T5 里已有方案）。
 
