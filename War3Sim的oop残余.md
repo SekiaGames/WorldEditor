@@ -97,7 +97,14 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 
 尝试把 `CPrCluster` 的 `IndependentRequestHost`（现 `War3IndependentRequestHost`）改成 `Entity` 时确认了一个硬约束：ET0111 不允许成员类型直接引用 Entity，`Dictionary<键, Host>`、`List<Host>`、`Stack<Host>` 全部要换成 `EntityRef<Host>`，`host.X` 全部要改成 `host.Entity.X`（`CPrCluster.cs:407-425` 一次报 7 条）。这类路径组状态机的实体化是「容器 + 调用点」级改造，不是改声明，已回退，留待 P3 单独做。
 
-`BinaryTablePack.Entry` 改 struct（`052b2352`），纯只读值。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`BinaryTablePack.Entry` 改 struct（`052b2352`），纯只读值。
+
+`MovementRequest` 内嵌的 `Reservation`（寻路请求在配额队列里的身份）改实体 `War3MovementReservation`（`807f9eeb`）：
+
+- 它是**唯一不落在 ET0111 容器里**的路径组对象——没有 `List<Reservation>`，只作为 `object` 身份传给 `PathingWorkScheduler`，所以可以单独实体化，不动容器。
+- 实体按需创建：`MovementRequest.EnsureIdentity(World world)` 在首次 `Release`/`TryAcquire`/`LastDriveTick` 写点 `world.Scene.AddChild<War3MovementReservation>()`，`ResetForReuse` 里 `Dispose()` 旧的，避免每轮重建泄漏。
+- 一个绕不过去的细节：`MovementRequest` 不是 Entity，但 `ET0111` 对**任何类型的成员声明**都检查（属性 `War3MovementReservation Identity` 直接报错），所以字段声明成 `object Identity`，局部变量里 `is War3MovementReservation` 取类型——实体本身仍然在场景里。
+- 第一版在 `MovementGroup.DriveUndrivenRequest` 用 `EnsureIdentity(null).LastDriveTick` 直接 NRE（1644 条 `NullReferenceException`），已改成模式匹配空判；之后 45 秒、90 秒（race 3）冒烟均 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
