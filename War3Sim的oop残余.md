@@ -144,6 +144,36 @@ Launcher.csproj
 
 抽包不是“把 OOP 挪个地方”。抽出去的包必须同时满足：不持有游戏状态、不查全局、只通过参数/返回值工作；否则留在原地按批 3 实体化。
 
+### 5.2 EventBus 事件名表（可复现）
+
+`Packages/Model/Server/War3Sim/Src/Events/EventBus.cs` 的 `Fire/On/HasListeners` 都以 `GameEvent` 枚举名为键，带 `unit/team/scope` 过滤。统计口径：`Event = GameEvent.X`（Fire）与 `EventBus.On(..., GameEvent.X`（订阅），共 36 个事件名、58 处 Fire、12 处 On、5 处 HasListeners。
+
+| 事件 | Fire | On | | 事件 | Fire | On |
+|---|---|---|---|---|---|---|
+| `AbilityEffectSound` | 1 | 0 | | `HeroLevel` | 2 | 1 |
+| `HeroRevivable` | 1 | 0 | | `HeroReviveCancel` | 1 | 0 |
+| `HeroReviveStart` | 1 | 0 | | `HeroSkill` | 1 | 0 |
+| `ItemDropped` | 1 | 0 | | `ItemPawned` | 1 | 0 |
+| `ItemPickedUp` | 2 | 0 | | `ItemSold` | 1 | 0 |
+| `ItemUsed` | 10 | 0 | | `OrderIssued` | 0 | 1 |
+| `PlayerAllianceChanged` | 1 | 0 | | `PlayerChat` | 1 | 0 |
+| `PlayerEndCinematic` | 1 | 0 | | `PlayerStateChanged` | 1 | 0 |
+| `SpellCast` | 1 | 1 | | `SpellChannel` | 1 | 0 |
+| `SpellEffect` | 1 | 1 | | `SpellEndcast` | 1 | 0 |
+| `SpellFinish` | 1 | 0 | | `UnitAcquiredTarget` | 1 | 0 |
+| `UnitAttacked` | 1 | 1 | | `UnitChangedOwner` | 3 | 0 |
+| `UnitConstructFinish` | 0 | 2 | | `UnitDamaged` | 2 | 1 |
+| `UnitDamaging` | 1 | 0 | | `UnitDecay` | 1 | 0 |
+| `UnitDies` | 1 | 2 | | `UnitLoaded` | 1 | 0 |
+| `UnitRemoved` | 1 | 0 | | `UnitRevived` | 6 | 1 |
+| `UnitSold` | 1 | 0 | | `UnitSummoned` | 6 | 0 |
+| `UnitTrainFinish` | 1 | 1 | | `UnitTrainStart` | 1 | 0 |
+
+划界规则：
+- `EventBus` 只发上面这 36 个 JASS 可观察事件，新代码不得为内部通信新增 `EventBus` 事件。
+- 系统间通信走 ET `AEvent`；同一事件不允许既 `EventBus.Fire` 又 `AEvent` 发布。
+- `ItemUsed`（10）、`UnitSummoned`/`UnitRevived`（各 6）发布最密，合并发布路径前先核对 JASS 订阅者语义。
+
 ## 6. 下一阶段：四批
 
 依赖关系：批 1 → 批 2/3 可并行 → 批 4 收尾。每批单独 commit，验收不过不进入下一批。
@@ -201,7 +231,7 @@ Launcher.csproj
 
 改动：
 
-1. 事件划界：`EventBus` 只保留 JASS 可观察事件（带 unit/team/scope 过滤的 71 个调用点整理成事件名表）；内部系统间改用 `AEvent`，删除重复发布。
+1. 事件划界：`EventBus` 只保留 JASS 可观察事件——事件名表见 §5.2（36 个事件名、58 处 Fire、12 处 On、5 处 HasListeners）；内部系统间改用 `AEvent`，删除重复发布。
 2. 抽包试点（已完成）：FDF 的解析/布局/事件/根节点/字号倍率等纯 C# 部分已从 `Packages/ModelView/Fdf` 移到 `Packages/Core/Fdf`（`Fdf`、`RHI`、`Render`、`Frames`、`Frame`、`Events`、`UiRoot.cs`、`UiFontScale.cs`），整个 FDF 引擎（`Packages/Fdf/Engine`+`Godot`）已独立为 `Packages/ET.Fdf.csproj`，`ET.ModelView` 引用它；`ET.Model` 不引用 Fdf，指令卡用的 `UiCommand` 契约在 `Packages/Core/UiCommand`；`ET.Core.csproj` 未引 `GodotSharp`，Launcher/Editor build 0 error，8 秒冒烟 HUD FDF 正常。
 3. `Packages/package.json` 已补齐为 11 个工程的真实依赖图（Core→MemoryPack/SourceGenerator/SourceGeneratorAttribute/MemoryPack.Generator，Fdf→Core，Model→Core/Mathematics，ModelView→Model/Fdf，Hotfix→Model，HotfixView→Hotfix/ModelView，分析器与生成器按 OutputItemType 计入）；`ModelView` 的 9 个含 `Update` 系统的文件（`War3CameraComponent`、`War3AudioSystem`、`War3MusicPlayer`、`War3LoopingSoundService`、`War3StackedSoundManager`、`TerrainShadowMap`、`DynamicLight`、`SceneLighting`、`War3SplatViewSystem`）**决定不迁**：客户端唯一的 tick 入口是 `War3SceneStateViewSystem.Tick`（ModelView），这些 `Update(this X, ...)` 由它直接调用；搬到 `HotfixView` 会让 ModelView 反向依赖 HotfixView，且 HotfixView 里没有任何 `SceneUpdate/EntryUpdate` 入口。结论：视图系统的 `Update` 留在 ModelView，HotfixView 只承载需要 ET 生命周期回调的系统。
 
