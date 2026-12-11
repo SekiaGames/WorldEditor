@@ -122,7 +122,15 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 三处 `foreach (CClMember …)`、`IGrouping<…,CClMember>`、`IReadOnlyList<CClMember>` 签名逐点改成 `EntityRef<…>` 或 `.Entity`，`AddPreparedSuppression` 参数改为接收实体本身。
 - 60 秒 / 90 秒冒烟各一次，0 异常。
 
-`CGroup` 静态入口 struct 删除（`4f9c2b0` 之后）：`IssueTransportSmart`/`CreateGroup`/`IssueMove`/`IssueAttackMove`/`IssueCaptainMove`/`IssueCaptainAttackMove`/`IssueAttackMoveKill`/`IssuePatrol`/`IssueAttack`/`IssueCaptainAttack` 全部变成 `IReadOnlyList<UnitLegacy>` 上的扩展方法（`War3GroupOrderExtensions`），8 处 `CGroup.Xxx(units, …)` 调用点改为 `units.Xxx(…)`；`PlayerCommandProcessor`（攻移/巡逻/攻击/运输）与 `War3ServerPatrolWorld` 两处改完，60/90 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+`CGroup` 静态入口 struct 删除（`4f9c2b0` 之后）：`IssueTransportSmart`/`CreateGroup`/`IssueMove`/`IssueAttackMove`/`IssueCaptainMove`/`IssueCaptainAttackMove`/`IssueAttackMoveKill`/`IssuePatrol`/`IssueAttack`/`IssueCaptainAttack` 全部变成 `IReadOnlyList<UnitLegacy>` 上的扩展方法（`War3GroupOrderExtensions`），8 处 `CGroup.Xxx(units, …)` 调用点改为 `units.Xxx(…)`；`PlayerCommandProcessor`（攻移/巡逻/攻击/运输）与 `War3ServerPatrolWorld` 两处改完，
+
+`IndependentRequestHost`（`CPrCluster` 的独立请求宿主 `record`，83 处引用）改实体 `War3IndependentRequestHost`（`9f9a0e18`）：
+
+- 六个容器全部换成 `EntityRef`：`Dictionary<键, List<EntityRef<…>>>`、`List<EntityRef<…>>` 顺序表、`Dictionary<CPrCluster, EntityRef<…>>`、`Dictionary<UnitLegacy, EntityRef<…>>`、`Dictionary<(UnitLegacy, MovementExecution), EntityRef<…>>`、`List<EntityRef<…>>` 退休表。
+- 原来的 `Stack<IndependentRequestHost> _independentHostFree` 池化删除：宿主改为 `_world.Scene.AddChild<War3IndependentRequestHost>()`，销毁时 `host.Dispose()`（不在请求链中间时），链中间仍先进退休表、`EndRequestChainSnapshot` 里统一 `Dispose`。`host.Route` 因此总是新建 `MovementRequest`，不再走 `ResetForReuse`。
+- 结构体性的 `out` 查找统一收敛到三个辅助方法 `TryHostOfUnit`/`TryHostOfNode`/`TryHostByOrder`，调用点照旧拿实体。
+- 改名时误伤过属性 `IndependentRequestHosts`/`SyncIndependentRequestHosts`/`InterleaveIndependentRequestHosts`，已改回；`DriveWar3…` 三个重载统一为 `DriveHost`/`DriveHosts`。
+- 60/90 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
