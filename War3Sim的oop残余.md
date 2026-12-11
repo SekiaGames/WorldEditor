@@ -316,3 +316,5 @@ Round 49：`PathingWorkScheduler`（`Src/Core/Pathing/Contact/PathingWorkSchedul
 - 遇到三条分析器规则：ET0006（实体类不得有方法，必须搬到 system 扩展）、ET0007（组件必须用 `[ComponentOf]` 挂对父实体，这里是 `Scene`）、ET0032（Model 程序集里的非 Object 类要 `[EnableClass]`）。
 - `OwnerHistory` 原先是个嵌套 `record`（`ConditionalWeakTable` 的值），record 不能用了、`ConditionalWeakTable` 又要求引用类型，所以改成顶层的 `[EnableClass] internal sealed class PathingOwnerHistory`——这是目前唯一保留的 `[EnableClass]` 辅助数据类，等 P3 把 `MovementGroup`/`CPrCluster` 变成实体后，这份历史记录可以并进对应组件字段。
 - 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
+
+进度快照（Round 50）：`Packages/Model` 共 1242 个 `.cs`、12.3 万行；`[EnableClass]` 标记合计 50 处（含 partial 文件重复标记）。已完成的 P0/P1 与部分 P2/P3 见上文各 Round 记录；剩余集中在大件：`UnitLegacy`（3724 引用）、`World`（2451）、`JassGameNatives`（450）、`War3ObjectData`（298）、`COrderTarget`（200）、`CLrPath`（159）、`EventContext`（110）、`CPrCluster`（103）、`MovementGroup`（90）、`CAbilityMove`（86）、`CAbilityAttack`（85）、`Pyramid`（64）、`TerrainGrid`（60）、`CAbilitySleepAlways`（60）、`CPathingFootprint`（56）、`COrderPoint`（50 且带 `COrderPoint2`/`COrderTarget` 继承链，不能简单改 struct）。
