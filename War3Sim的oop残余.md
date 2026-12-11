@@ -310,3 +310,9 @@ Round 46 `CLrPath` 双轨收敛：删除 `_coarseFallback`/`_fineFallback`/`_map
 Round 48 `CAbilityMove` 的 `[AllowEntityMember] _followFallback` 删除：14 个跟随状态字段改为“读写都直连 `UnitAbilityFollowState` 组件”，组件不存在时 getter 返回 `default`、setter 在无单位时忽略写入（原来那次“先写兜底、首次建组件再拷贝”的语义由 `EnsureFollowState` 直接 `AddComponent` 后写覆盖，不会丢）。全部写入点都在 `CAbilityMoveSystem.Follow.cs` 的 Begin/Execute 里，此时 `Owner.World` 已就绪，所以不存在绑定前写入。
 
 至此 `Packages/Model*` + `Hotfix*` 里 `[AllowEntityMember]`/`[EnableAccessEntiyChild]` 两处绕过标注计数为 0；编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
+
+Round 49：`PathingWorkScheduler`（`Src/Core/Pathing/Contact/PathingWorkScheduler.cs`，40 引用）改成 `Scene` 的组件 `War3PathingWork : Entity, IAwake`：
+- 20 多个 `internal` 字段原样保留（档位表 `_tiers`、队列 `_queuedIn`、当前搜索、计数器），`Awake`/`Enqueue` 挪进 `War3PathingWorkAwakeSystem` 扩展方法（ET0006 禁止实体类里声明方法），`War3PathingState.Work` 改成 `EntityRef<War3PathingWork>`，`World.PathingWork` 属性返回实体，创建点从 `pathing.Work ??= new PathingWorkScheduler()` 改成 `if (pathing.Work.Entity == null) pathing.Work = scene.AddComponent<War3PathingWork>()`。
+- 遇到三条分析器规则：ET0006（实体类不得有方法，必须搬到 system 扩展）、ET0007（组件必须用 `[ComponentOf]` 挂对父实体，这里是 `Scene`）、ET0032（Model 程序集里的非 Object 类要 `[EnableClass]`）。
+- `OwnerHistory` 原先是个嵌套 `record`（`ConditionalWeakTable` 的值），record 不能用了、`ConditionalWeakTable` 又要求引用类型，所以改成顶层的 `[EnableClass] internal sealed class PathingOwnerHistory`——这是目前唯一保留的 `[EnableClass]` 辅助数据类，等 P3 把 `MovementGroup`/`CPrCluster` 变成实体后，这份历史记录可以并进对应组件字段。
+- 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
