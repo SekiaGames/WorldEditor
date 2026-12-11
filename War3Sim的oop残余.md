@@ -108,6 +108,8 @@
 - `ItemRef`、`UnitCargoHoldData`、`DestructableRef`：Launcher 里已经是 `Entity`，P0 无需改造。
 - `War3GameplayConfig`：`World` 已有 `War3GameplayConfigState : Entity` 承载，Share 里是 struct；ModelView 的同名类是 UI 侧视图配置，等 T4/T5 处理。
 - `War3ObjectData`：只读配置也是 ECS 数据（用户要求配置不能用 class 承载）：`War3ObjectData`/`UnitTypeData`/`War3CustomObjectData` 改为 struct 表 + 配置实体（`World` 上挂 `War3ObjectDatabaseComponent`，`TechTree.Source` 静态持有改为经实体取），`War3GameplayConfig` 同理（ModelView 的 UI 配置类归 T4）。
+- 配置 ECS 实测（2026-12-11）：把 `War3ObjectData` 直接改成 `Entity` 会触发 ET0111 级联——所有把 `War3ObjectData` 当字段持有的运行时能力/组件（`RuntimeXxxAbility` 约 75 个 `Objects` 字段）都要改 `EntityRef<War3ObjectData>`，而这些正是 P4 要改的类。结论：**配置 ECS 与 P1（`World` 实体）、P4（能力组件化）耦合，不能单独先做**；顺序改为 P1 `World` 实体化 → 能力 `Objects` 字段改 `EntityRef`（随 P4）→ `War3ObjectData`/`War3TypeData` 家族改 struct 表 + 配置实体。记录型配置（`War3TypeData` 的 5 个子类）也无 struct 继承路径，只能合并成单个 struct + `Kind` 判别，随上一步一起做。
+
 - **`Weapon` 已改为 struct（数据化，Launcher 提交「Weapon 改为 struct 数据」）**：`Present` 标记替代 null 语义，`WeaponList` 遍历改索引 + `UnitLegacy.WeaponAt(int)` 取 `ref`，`Dictionary<Weapon,*>` 改按索引键。转换前遇到的时序阻塞：`UnitFactory.CreateCore` 在 `War3UnitBridge.AddUnit` 之前就调用 `InitializeWeapons`，武器在 `Unit` 实体存在前就被创建，无法挂 `Entity` 父节点。
 - 第一步已落地（Launcher 提交「单位武器初始化推迟到ECS实体绑定之后」）：`InitializeWeapons` 拆成 `SetPendingWeaponInit` + `AddUnit` 内的 `UnitFactory.ApplyPendingWeapons`，武器创建现在发生在 `BindEcsUnit`/`BindWeapons` 之后；`ItemRef` 等三步验证见上。
 
