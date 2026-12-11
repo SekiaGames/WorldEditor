@@ -265,6 +265,17 @@ CCD001 已在 `58b01407` 清零：`.editorconfig` 不再有两处输入类豁免
 
 决定：本轮不动手，等批 5 收尾后单独立项；在此之前 `Unit` 保持普通数据类，`UnitSceneComponent` 继续作为表现状态的实体边界（已完成）。
 
+## 7. 状态汇总（2026-12-11）
+
+| 批次 | 状态 | 依据 |
+|---|---|---|
+| 批 1 数值单一来源 | 完成 | 仿真单位属性只经 `UnitAttributes`；视图侧裸 `War3UnitData` live 面板读 0、`CopyFrom` 后写 0；`UnitLegacy` 数值委托 |
+| 批 2 场景状态拆分 | 完成 | `War3SceneStateView` 拆为 Sim/Visual/Ui/Settings 四个 `[EnableClass]` 数据块；`War3GameScene` 宿主删除；`WorldRoot` 由 `War3SceneStateViewSystem` 管理 |
+| 批 3 视图实体化 | 完成（第 3 条评估暂缓，见 §6.5） | `UnitSceneComponent`→`UnitVisualComponent`/`UnitAnimationState`；`War3CameraComponent`；`Wc3GroundItemView`→`War3GroundItemView`；12 个输入组件 + `War3SceneInputSystem` |
+| 批 4 事件与抽包 | 完成 | `EventBus` 36 个事件名表 §5.2、`(事件, scope)` 无重复；`ET.Fdf` 独立工程；`Packages/package.json` 11 个工程补齐 |
+
+最终验证：`dotnet build Launcher.csproj` 0 Warning/0 Error；BootyBay 160 秒冒烟 145 条 `[SMOKE]`——金 10005→10805、木 720、农民 6、祭坛/兵营在建 False、`hpal Lv1 XP68` 参战、世界单位 72→70，无崩溃/异常。
+
 ## 7. 验证
 
 构建、冒烟、截图一律按 [测试流程.md](测试流程.md) 执行：`dotnet build Launcher.csproj` → BootyBay 160 秒冒烟 → 日志检查点 → 截图。本文件不重复抄命令，只列批次附加判据。
