@@ -269,7 +269,9 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 `UnitFactory.Create` 增加可选 `Action<UnitLegacy> bind` 钩子，在 `new UnitLegacy(...)` 之后、类型初始化之前调用；`World.BindCreatedUnit` 用它取场景 `War3SimUnitComponent` 并 `War3UnitBridge.AddUnit`；`AddUnit` 按 `SimulationId` 幂等，事件期的 `War3UnitSpawned` 处理器不再重复建实体。`WorldHostBridge` 的 `CreateUnitById` 与 `Spawn` 已注入该钩子。实测：`BootyBay` 90 秒冒烟 73 单位、0 异常。
 
-剩余 130 处 `*Fallback` 双轨字段（`UnitLegacy.cs` 为主）现在只在“无场景创建路径”（编辑器/工具/测试直接 `new UnitLegacy`）里被读写；下一步用同类钩子把这些路径也接上，再按组删除 fallback。
+全部 21 处 `UnitFactory.Create` 调用已注入绑定钩子（含 `RuntimeDecoupleAbility` 的两个召唤物、镜像/幻象/瘟疫/蜂群/挖掘/金矿复原、JASS 训练/出售/建造/科技/诱捕、哨兵守卫），`AddUnit` 幂等保证事件期不重复建实体。`UnitCommandState` 的两个标量 fallback（`AttackResetRequested`/`TeleportVersion`）已删除并改为直连组件，`BootyBay` 2 玩家 120 秒冒烟 0 异常。
+
+剩余 110 处 `*Fallback` 双轨字段（`UnitLegacy.cs` 为主）现在只在“无场景创建路径”（编辑器/工具/测试直接 `new UnitLegacy`）里被读写；下一步用同类钩子把这些路径也接上，再按组删除 fallback。已删 `UnitCommandState` 一组；批量正则替换会把多行 getter 改坏，必须逐组人工核对。
 
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
