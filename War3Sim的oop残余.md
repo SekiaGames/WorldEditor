@@ -111,7 +111,9 @@ record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连�
 - 原来挂在 `Dictionary<MovementGroup, CPrClusterGroup>` 里，是 ET0111 容器——这次把容器值改成 `EntityRef<War3CPrClusterGroup>`，读点用隐式转换，写点直接赋实体。
 - 实体的两个方法 `BeginFrame`/`AccumulateMax` 触发 ET0006（实体类内不能声明方法），拆成 `War3CPrClusterGroupSystem` 里的扩展方法。
 - 实体的访问器也踩了 ET0111：`public CPrClusterGroup Group { get; private set; }` 这种属性同样报错，改成私有 `EntityRef<War3CPrClusterGroup> _group` + `GroupCluster()` 方法返回实体，调用点改成 `GroupCluster()?.RefCount`。
-- 60 秒冒烟两次 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
+- 60 秒冒烟两次 0 异常。
+
+`NativeAttackTimers`（守卫返回/攻击计时的包装类，持有 `_clock`+`_owner`）删掉，改成 `CAbilityAttackSystem` 里的扩展方法（`5b8e3ef9`）：`ArmGuardReturnTimers`/`CancelGuardReturnTimers` 直接挂 `CAbilityAttack`，`_guardTimers` 字段一并删除。这正是「辅助类 → 扩展方法」那条规则，类本身没有独立状态，只有两个引用。60 秒冒烟 0 异常。其余直接 `hero.Str.Bonus += x` 的写法在 struct 下仍然有效，因为 `Str` 是英雄对象上的字段、可取地址。
 
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
