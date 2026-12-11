@@ -36,10 +36,10 @@
 
 War3 逻辑相关文件按「是否已实体化」二分：
 
-- **Launcher**：已做成 Entity/Component/Event 的 226 个文件（判据：`: Entity`、`[ComponentOf]`、`[EntitySystemOf]`、`AEvent<>`、`EventSystem<>`、`[ChildOf]`），含 `Src/Components/War3FogTemplateCache.cs` 这类 `[ComponentOf(typeof(Scene))]`。
-- **OOP 备份**：`/Volumes/Data/Work/WorldEditor/OOP备份/`，874 个 `.cs`，仍为普通类/OOP 形状，清单见其 `README.md`；后续按需迁回 Launcher 并以 ECS 重写。
+- **Launcher**：已做成 Entity/Component/Event、enum、static class、struct 的 724 个文件（判据：`: Entity`、`[ComponentOf]`、`[EntitySystemOf]`、`AEvent<>`、`EventSystem<>`、`[ChildOf]`），含 `Src/Components/War3FogTemplateCache.cs` 这类 `[ComponentOf(typeof(Scene))]`。
+- **OOP 备份**：`/Volumes/Data/Work/WorldEditor/OOP备份/`，432 个 `.cs`，均为普通 class（39 个混有 OOP 类的文件已退回），清单见其 `README.md`；后续按需迁回 Launcher 并以 ECS 重写。
 
-`Launcher/.editorconfig` 只剩 `root = true`，CCD001 的 War3Sim 豁免已删除。当前 `dotnet build` 1500 个错误（预期内）：实体文件已回到 Launcher，但它们引用的 OOP 类型仍在备份里。
+`Launcher/.editorconfig` 只剩 `root = true`，CCD001 的 War3Sim 豁免已删除。当前 `dotnet build` 2232 个错误（预期内）：主要缺 `Ability`(456)、`COrder`(224)、`War3ObjectData`(154)、`IRuntimeObjectData`(92)、`CUnit`(84)、`UnitCargoHoldData`(74)、`MovementExecution`(72)、`Weapon`(64)。
 
 迁回顺序（按依赖倒序，每步迁移后修正引用再进下一步）：
 

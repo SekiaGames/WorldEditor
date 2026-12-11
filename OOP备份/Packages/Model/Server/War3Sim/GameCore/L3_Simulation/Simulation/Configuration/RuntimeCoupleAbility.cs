@@ -1,0 +1,109 @@
+﻿﻿using System;
+using System.Linq;
+namespace ET.OpenWC3.Game;
+
+/// <summary>Acoi claims a reciprocal partner; the moving member creates the result.</summary>
+
+
+public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
+{
+    UnitLegacy _partner;
+    RuntimeCoupleAbility _mate;
+    bool _releasing;
+    bool _orderSeen;
+    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
+    public void RefreshCoupleData()=>OrderId="coupleinstant";
+    public override void OnLevelUp()=>RefreshCoupleData();
+    public override void OnLevelDown()=>RefreshCoupleData();
+    public string PartnerType=>RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",Math.Max(1,Level)).Trim();
+    public string ResultType=>RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",Math.Max(1,Level)).Trim();
+    public bool MovingMember=>RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)!=0;
+    public bool WaitForOrderCompletion=>!MovingMember&&_partner!=null;
+    public void OnCastOrderEnded(bool interrupted){if(_partner!=null)Release();}
+    public override int ResolveCastOrderId(int requested)=>requested==0?0xd021c:requested;
+    public override bool CheckCastOrder(int order)=>order is 0xd021b or 0xd021c;
+    RuntimeCoupleAbility Mate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
+        .FirstOrDefault(a=>a.PartnerType==Owner.TypeId&&a.ResultType==ResultType);
+    bool Legal(UnitLegacy unit)
+    {
+        if(Owner?.Alive!=true||Owner.Removed||IsDisabled||Level<1||objects.Get(ResultType)==null
+            ||unit==null||unit==Owner||!unit.Alive||unit.Removed||unit.Hidden
+            ||unit.PlayerId!=Owner.PlayerId||unit.TypeId!=PartnerType||unit.IsIllusion
+            ||unit.State.Paused||unit.State.Stunned||unit.State.Sleeping)return false;
+        var mate=Mate(unit);
+        return mate!=null&&!mate.IsDisabled&&mate.Level>0
+            &&(mate._partner==null||mate._partner==Owner)
+            &&(_partner==null||_partner==unit)
+            &&(mate._partner==Owner||mate.CdRemaining<=0);
+    }
+    public UnitLegacy FindPartner()=>_partner!=null?(Legal(_partner)?_partner:null):RuntimeSpatialUnitQuery.Around(Owner?.World,Owner?.Pos??default,GetLevelFloat("Area",fallback:900))
+        .Where(Legal).Where(u=>Vec2.Dist(Owner.Pos,u.Pos)<=GetLevelFloat("Area",fallback:900))
+        .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
+    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null?FindPartner()!=null:Legal(target);
+    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
+        &&(target==null?FindPartner()!=null:Legal(target));
+    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckCanUse(target,point);
+    public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)
+    {
+        UnitLegacy partner=target??FindPartner();
+        if(!Legal(partner))return null;
+        _orderSeen=true;
+        if(_partner==null)
+        {
+            _partner=partner;_mate=Mate(partner);
+            _mate._partner=Owner;_mate._mate=this;
+        }
+        // DataB=0 is the waiting member; its Rng is authored as 99999.
+        // DataB=1 has Rng=0 and uses CastOrder's actual contact approach.
+        return partner;
+    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)
+    {
+        var partner=target??_partner??FindPartner();
+        if(!Legal(partner)){Release();return;}
+        if(_partner==null)ResolveCastApproachTarget(partner,point);
+        if(!MovingMember)
+        {
+            // 4c6fa0 avoids notifying an already paired member. Replacing its
+            // active approach would cancel both reservations and lose the pair.
+            if(partner.Current is CastOrder existing&&existing.Ability==_mate
+                &&(existing.Target==null||existing.Target==Owner))return;
+            partner.Issue(new CastOrder{Ability=_mate,Target=Owner,Point=Owner.Pos,JassOrderId=0xd021b});
+            return;
+        }
+        if(Owner.DistanceTo(partner)>CastRange){Release();return;}
+        var world=Owner.World;
+        float ratio=(Owner.Life+partner.Life)/Math.Max(1,Owner.MaxLife+partner.MaxLife);
+        UnitLegacy result=ET.OpenWC3.Game.UnitFactory.Create(objects,ResultType,Owner.Team,Owner.Pos,Owner.Facing);
+        result.PlayerId=Owner.PlayerId;
+        ClearPair();
+        world.RemoveUnitSilent(Owner);world.RemoveUnitSilent(partner);world.Spawn(result);
+        world.Publish(new War3UnitTypeChanged { Unit = result });
+        result.Life=Math.Max(1,ratio*result.MaxLife);world.SetUnitPosition(result,result.Pos);
+        foreach(var a in result.Abilities.OfType<RuntimeDecoupleAbility>())a.CdRemaining=a.Cooldown;
+    }
+    void ClearPair()
+    {
+        var mate=_mate;_partner=null;_mate=null;_orderSeen=false;
+        if(mate?._mate==this){mate._mate=null;mate._partner=null;mate._orderSeen=false;}
+    }
+    void Release()
+    {
+        if(_releasing)return;_releasing=true;
+        var partner=_partner;var mate=_mate;ClearPair();
+        if(partner?.Current is CastOrder order&&order.Ability==mate)partner.CancelOrders();
+        _releasing=false;
+    }
+    public override void OnTick(float dt)
+    {
+        base.OnTick(dt);
+        if(_partner==null)return;
+        bool ownOrder=Owner.Current is CastOrder cast&&cast.Ability==this;
+        if(!Legal(_partner)||!ownOrder&&(_orderSeen||Owner.Current!=null))
+            Release();
+    }
+    public override void OnDeath()=>Release();
+    public override void OnRemove()=>Release();
+    public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
+    {target=FindPartner();point=target?.Pos??Owner.Pos;return target!=null&&CheckCanUse(target,point);}
+}
