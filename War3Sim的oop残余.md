@@ -125,7 +125,7 @@ Launcher.csproj
 | R4 | `War3GameScene` 7564 行（`IWar3GameHost` 105 成员、`HostImpl.cs` 已删除） | 一个接口服务所有调用方 | 已完成：调用方改持具体组件/实体引用，跨模块动作直接调系统；场景内仍有已迁移方法的重复副本待清理（批 2 收尾） |
 | R5 | `UnitSceneComponent` 424 行、`UnitAnimationController`、`War3Camera` 991 行、视图 `Unit` 649 行 | plain class，`new` 出来、手动管 | **先试点一个兵种**（批 3），其余暂留 |
 | R6 | `EventBus` 71 处 vs `AEvent` 138/140 | 双轨，边界靠约定 | **划界**（批 4） |
-| R7 | `.editorconfig:4` CCD001 `none` | 当前两处输入类互引靠豁免通过，其余已合规 | **不修**：把这两处互引拆掉后即可全局改 `warning`（§6 末） |
+| R7 | `.editorconfig:4` CCD001 `none`（仅 `War3Sim`） | 曾经的输入类互引两处精确豁免已删除；`dotnet build` 全量分析 0 条 CCD001（commit `58b01407`） | **已完成**：依赖形状改为“叶子系统 `War3SceneStateViewSystem` 只读数据、实体只持 `EntityRef` 或 `GetParent<T>()`”，类间调用单向化；新增代码不得引入类间环 |
 | R8 | `[StaticField]` 392 处 | 分三类：模拟内核查找表、客户端配置缓存、UI 单例 | **保留**，新增需说明理由 |
 | R9 | `[EnableClass]` 中 JASS 镜像 28、UI/FDF 16 | 形态由外部契约决定 | **保留**（§1.2）；视图 18 不在此列，按批 3 逐步实体化 |
 | R10 | `Ability`/`Buff` 及 345 个 `Runtime*` 类 | JASS 技能/增益语义，状态在 `AbilityContainer` struct | **保留 JASS 语义对象，但去掉 OOP 写法**：`State()/Ensure()` 的服务定位已随批 1 改为 `Owner.EcsUnit`；新字段一律进组件，类退化为策略/ABI 形状 |
@@ -170,7 +170,7 @@ Launcher.csproj
 改动：
 
 1. `War3SceneStateView` 拆为四个组件（已完成）：`War3SceneSimComponent`（30 个 Sim 镜字段）、`War3SceneUIComponent`（33 个 UI/交互字段）、`War3SceneVisualComponent`（29 个视图字段）、`War3SceneSettingsComponent`（12 个设置字段）。`War3SceneStateView` 只保留 4 个 `EntityRef` 与 `Sim`/`UI`/`Visual`/`Settings` 属性，子组件由 `War3SceneStateViewAwakeSystem.Awake` 创建（ECS 禁止实体类内写方法）。全仓 `State.X` 1205 处改名为 `State.<组>.X`。
-2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`、`War3CameraComponent`、`CameraFollowViewSystem`、`GroundItemViewSystem`、`War3InputComponent`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem`/`War3SceneInputSystem` 的系统方法；相机跟随实体收进 `War3SceneVisualComponent.CameraFollow`，贴花事件 tick 回到 `Lifecycle`。输入组件的按键/鼠标状态机现在调 `War3SceneInputSystem`（选择/编队/聊天/待定命令/英雄热键/镜头跟随/物品热键/城镇大厅轮换都成了系统方法），`Awake` 参数从 `IWar3GameHost` 换成 `War3SceneStateView`。已完成全部七个消费方：`War3WorldInteractionComponent`、`War3CommandInteractionComponent` 改为持 `War3SceneStateView` 普通字段，交互动作迁入 `War3SceneInteractionSystem` 与 `War3SceneCommandSystem`，`HostImpl.cs`/`IWar3GameHost.cs` 已删除（commit `0b864604`）。
+2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`、`War3CameraComponent`、`CameraFollowViewSystem`、`GroundItemViewSystem`、`War3InputComponent`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem`/`War3SceneInputSystem` 的系统方法（输入组件不存场景字段，统一 `self.GetParent<War3SceneStateView>()`）；相机跟随实体收进 `War3SceneVisualComponent.CameraFollow`，贴花事件 tick 回到 `Lifecycle`。输入组件的按键/鼠标状态机现在调 `War3SceneInputSystem`（选择/编队/聊天/待定命令/英雄热键/镜头跟随/物品热键/城镇大厅轮换都成了系统方法），`Awake` 参数从 `IWar3GameHost` 换成 `War3SceneStateView`。已完成全部七个消费方：`War3WorldInteractionComponent`、`War3CommandInteractionComponent` 改为持 `EntityRef<War3SceneStateView>`（不存在 `[AllowEntityMember]` 例外），交互动作迁入 `War3SceneInteractionSystem` 与 `War3SceneCommandSystem`，`HostImpl.cs`/`IWar3GameHost.cs` 已删除（commit `0b864604`）。
 3. `War3GameScene` 只保留组合根职责（创建 Node、装组件、跑初始化），目标 ≤ 4000 行；当前 `Scenes/War3GameScene/*.cs` 7564 行。剩余体量集中在 `Lifecycle.cs`、`Ui.cs`、`Production.cs`、`Camera.cs` 的旧 HUD/生产/相机 helper，需按批 3/批 4 逐段外迁或随 HUD 切换删除。
 
 验收：
@@ -185,7 +185,7 @@ Launcher.csproj
 
 改动：
 
-1. 动画状态先实体化（已完成）：`UnitAnimationController`（386 行）拆成 `UnitAnimationState : Entity` + `[EntitySystemOf] UnitAnimationStateSystem`——序列标签缓存、当前序列/形态锁/队尾补播、建造出生/升级出生、定时播放全是无状态扩展方法；实体挂在场景根（`War3GameScene` 创建）或 `PortraitRenderTarget`（肖像预览创建）下，`UnitSceneComponent` 只持有 `EntityRef<UnitAnimationState>`，用 `[EnableAccessEntiyChild] Create` 创建子实体；`UnitAnimationController.cs` 已删除。
+1. 动画状态先实体化（已完成）：`UnitAnimationController`（386 行）拆成 `UnitAnimationState : Entity` + `[EntitySystemOf] UnitAnimationStateSystem`——序列标签缓存、当前序列/形态锁/队尾补播、建造出生/升级出生、定时播放全是无状态扩展方法；`UnitAnimationState` 标注 `[ChildOf(typeof(Scene))]`、挂在客户端根 `Scene` 下（`SceneUnits`/`PortraitRenderTarget` 传 `State.Root()`/`self.Root()`），`UnitSceneComponent` 只持有 `EntityRef<UnitAnimationState>`，创建走 `host.AddChild<UnitAnimationState>()`，不用 `[EnableAccessEntiyChild]`；`UnitAnimationController.cs` 已删除。
 2. 完整视图实体化（未做）：把 `UnitSceneComponent` 的 `Root`/`AnimationPlayer`/雾状态/贴花节点迁到 `UnitVisualComponent : Entity`（`[ChildOf(typeof(Unit))]` 不成立，`Unit` 是普通类）；改为挂场景实体，`Unit.View` 换 `EntityRef`。
 3. 打通“创建 → 播放动画 → 死亡 → 销毁 → 复用”全链路，节点用 `Entity` 生命周期管理。
 
@@ -213,7 +213,7 @@ Launcher.csproj
 
 ### 收尾验收门：CCD001
 
-所有批次完成后，删掉 `.editorconfig` 里那两段 CCD001 豁免，把全局改 `warning`，用 `dotnet build -t:Rebuild` 验证 0 条。其余分析器已经在每次构建里生效，新增代码必须当场合规，不要依赖“以前不报”的旧结论。
+CCD001 已在 `58b01407` 清零：`.editorconfig` 不再有两处输入类豁免，全仓除 `War3Sim` 外默认严重级别生效，`dotnet build Launcher.csproj` 0 条。其余 ET 分析器（`ET0011` 实体成员、`ET0012` 实体返回、`ET0014/ET0015` 子实体访问、`ET0024` 路径检索）同样在每次构建里生效——不额外加 `[AllowEntityMember]` / `[EnableAccessEntiyChild]` / `.editorconfig` 豁免，遇到报错改结构：`EntityRef`、`GetParent<T>()`、`[ChildOf]` + 具体父类型、把纯函数下沉到叶子静态类。
 
 ## 7. 验证
 
@@ -226,7 +226,7 @@ Launcher.csproj
 - 批 3：Godot orphan node 计数不增长；单位死亡/隐藏/再创建无残留。
 - 批 4：`Packages/Core/Fdf` 可独立编译，反向依赖为零。
 
-注意：CCD001 全局 `none`、两处精确豁免；将来删掉豁免改 `warning` 后要验证 0 条，用 `dotnet build -t:Rebuild` 确保全量分析。
+注意：CCD001 现在 0 条，`.editorconfig` 只剩 `War3Sim` 一段；重排依赖后若出现新环，按 §6 收尾门给的四种改法解决，不加豁免。
 
 ## 8. 口径命令
 
