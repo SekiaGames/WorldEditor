@@ -300,3 +300,7 @@ War3 逻辑相关文件按「是否已实体化」二分：
 record 清理进度（Round 43）：`Packages/Model` 的 record 声明从 59 降到 57——`TaskOwnerRegistry`（106 行，全仓库零引用）与 `DirectMoveTaskContext`（全仓库仅声明处引用）确认为死代码后 `git rm`，编译与冒烟通过。`SearchRecord` 已按“先改调用方、再换类型”的顺序完成 record→struct（Round 44）：`AllocBlockRecord` 的 `??=` 改为 `Array.Resize` + `ref SearchRecord`，`Pump`/`UnbindFromChain`/`SourcePush` 三个写点改 `ref SearchRecord rec = ref Records[...]`，复位循环从 `foreach` 改索引 + `ref`；其余读点保持值拷贝。编译 0 Error、120 秒冒烟 0 异常、79 单位，并且路径搜索不再为每条记录分配对象。
 
 死文件清理（Round 45）：删除 4 个空 `partial` 文件（`UnitLegacy.OrderSeam.cs`、`UnitLegacy.TypeChange.cs`、`JassGameNatives.NativeTimerCallbacks.cs`、`RuntimeAbilityFactory.Initializers.cs`）。注意 `[EnableClass]` 是挂在某个 partial 文件上的，删掉承载它的文件会立刻让 ET0032 在其余所有 partial 上爆发（本轮先踩到、已把特性移到 `UnitLegacy.cs` 主声明再删）。
+
+Round 46 `CLrPath` 双轨收敛：删除 `_coarseFallback`/`_fineFallback`/`_mapFallback`/`_selfFallback`，只留一个 `_stagingCursor`（绑定前写入的暂存区，`BindPathState` 时整体晋升到 `UnitPathState.Cursor`）；`PathState` 改为 `EntityRef<UnitPathState>` + 属性，`[AllowEntityMember]` 绕过标注删除；ctor 只存 `_createdCoarse/_createdFine/_createdWorkOwner`。结果：编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
+
+两条教训：`Self` 属性的 setter 不能顺手做 `value.Path = this` 绑定——`SetPath` 里 `self.Path = this` 已经绑过一次，二次绑定会用旧暂存游标覆盖刚写好的路径字段（表现为 `CoarseWaypoints` 变 null、NRE）。判断某成员是否“绑定前可用”要按真实调用序（`SetPath` 全程可能未绑定），不能假设构造后立刻绑定。
