@@ -372,3 +372,7 @@ error ET0204: 禁止声明record类型 ProbeRecord，请改用class或struct，�
 Round 58（`EventContext` 起步）：`Packages/Model/Share/War3Sim/Src/Events/EventContext.cs` 里夹带的伤害分发逻辑（`HasActiveDamageDispatch`/`BeginDamageDispatch`/`EndDamageDispatch`/`TryReplaceEventDamage`/`TryReplaceEventDamageTypes`）搬进新文件 `Packages/Model/Share/War3Sim/Src/Events/EventContextSystem.cs` 的 `public static class EventContextSystem`，按 ECS 惯例写成 `this EventContext` 扩展方法；`EventContext` 只剩字段（`_damageDispatch`/`_damageVersion`/`_nextDamageVersion`/`_damageActive`/`_damageLifeApplied` 改 `internal` 供系统访问）。`HasActiveDamageDispatch` 由属性变方法，仓库内除本文件外无调用点，其他四个方法调用语法不变。
 - 意义：`EventContext` 从「数据 + 行为」变成纯数据载体，为下一步「每次分发一个池化实体」或「改 struct」扫清行为耦合。
 - 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
+
+Round 59（`[EnableClass]` 复核）：对 `Packages` 里 97 处 `[EnableClass]` 做了「类名在其它文件出现次数」统计，零外部引用的为 0（无死类可删）；顺带发现 `Packages/Model/Share/War3Sim/Src/Core/DamageTable.cs`（`public static class DamageTable` 唯一方法 `Ratio` 用 `War3GameplayConfig.Default` 兜底）全仓库零引用，已删除。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常、世界单位 79。
+- 现状判断：剩余 `[EnableClass]`/OOP 集中在四类——路径镜像（`Pyramid`/`CPathingFootprint`/`CPrCluster`/`MovementGroup`/`CLrPath`）、订单族（`COrderPoint→COrderPoint2→COrderTarget` 继承链）、引擎门面（`World`/`JassGameNatives`）、UI 屏（`MapSelectionScreen`/`MeleeHudController` 等）。这些都不是「改 struct/搬方法」能解决的，要按文档 §3.6 路线的实体化重写，单轮成本高。
