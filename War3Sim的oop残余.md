@@ -85,6 +85,8 @@
 
 **排序原则**：ECS 是父子聚合，所以先父后子（父不实体化，子没有合法的挂载点）；同层内按引用数降序；纯数据类可以提前到 P0，因为它们没有行为、改起来无连锁。
 
+**硬规则（用户要求）**：不用 record（record 是逃避 ECS 的写法），纯数据用小 struct 或实体；不用 static/helper 工具类，行为写成 `World`/实体上的扩展方法或系统。
+
 | 优先级 | 类型 | 引用 | 所属（ECS 父） | 说明 |
 | --- | --- | --- | --- | --- |
 | P0 | `War3ObjectData` | 295 | 配置表 | 物编配置不能是 class：改 struct 表 + 配置实体（随 `World` 加载）；`UnitTypeData`(57)、`ItemRef`(151)、`UnitCargoHoldData`(61)、`DestructableRef`(60) 同批。`Weapon` 已完成 struct 化 |
@@ -107,7 +109,7 @@
 - `PlayerState` 本身已是 `Entity`（`Packages/Model/Server/War3Sim/JassEconomy/JassRuntimeHost.cs:91`），无需迁移。
 - 首块已落地（Launcher 提交「World时钟状态迁入War3WorldClockState组件」）：`World.Tick`/`Compatibility`/`TimeOfDay`/`TimeOfDayOverride` 从类字段改为转发 `War3WorldClockState`（`Packages/Model/Share/War3Sim/Src/Components/War3WorldClockState.cs`）组件，`AttachScene` 里创建并用旧字段播种；`World` 仍保留 fallback 字段以支持 `AttachScene` 之前访问。
 - `World.CurrentDamageDispatch` 已迁入 `War3WorldScratchState.CurrentDamageDispatch`（`Packages/Model/Share/War3Sim/Src/Components/War3WorldScratchState.cs`），`World` 只做转发；`_playableBounds` 经核查从未被赋值，`PlayableBounds` 实际由地形推导，属死字段。
-- `JassGameNatives` 的实例状态开始外迁：`DialogRef`/`DialogButtonRef` 从嵌套 record 提升为 `Packages/Model/Server/War3Sim/JassEconomy/DialogRef.cs` 的命名空间级 record；对话框状态（`Dialogs`/`Selections`/`NextDialogId`/`NextDialogButtonId`/`GameEnded`）进 `War3DialogState` 组件，定时文字（`Entries`/`NextId`）进 `War3TimedTextState` 组件，都挂在 `WorldEntity` 下；`JassGameNatives` 只保留转发属性。作弊状态（`InfiniteManaPlayers`/`ConstructionSpeedMultipliers`）进 `War3CheatState`，建筑寻路掩码缓存进 `War3ConstructionMaskCache`，单位掉落表进 `War3UnitDropSetState`，同样挂 `WorldEntity`。
+- `JassGameNatives` 的实例状态外迁：对话框改实体 `War3Dialog`（`[ChildOf(typeof(WorldEntity))]`，`Id`/`Message`/`Destroyed`/`VisiblePlayers`/`Buttons`）与 `War3DialogButton`（`[ChildOf(typeof(War3Dialog))]`），不用 record；对话框状态（`Dialogs`/`Selections`/`NextDialogId`/`NextDialogButtonId`/`GameEnded`）进 `War3DialogState` 组件，定时文字（`Entries`/`NextId`）进 `War3TimedTextState` 组件，都挂在 `WorldEntity` 下；`JassGameNatives` 只保留转发属性。作弊状态（`InfiniteManaPlayers`/`ConstructionSpeedMultipliers`）进 `War3CheatState`，建筑寻路掩码缓存进 `War3ConstructionMaskCache`，单位掉落表进 `War3UnitDropSetState`，同样挂 `WorldEntity`。
 - **已落地**：`WorldEntity`（`Packages/Model/Share/War3Sim/Src/Components/WorldEntity.cs`，`[ChildOf(typeof(Scene))]`）由 `World.AttachScene` 创建，是 `Scene` 的子实体；`War3WorldClockState`、`War3WorldScratchState`、`War3WorldVersions`、`War3DeathRules`、`War3SimRandomState`、`War3RelationClock`、`War3GuardTimerState`、`War3FloatingTextPool`、`War3EffectPool`、`War3WorldConfigState`、`War3WorldUnits`、`War3SpatialState`、`War3EventSubscriptions`、`War3HarvestClaims`、`War3ItemPlacementState` 均改为 `[ComponentOf(typeof(WorldEntity))]` 挂到它下面，`World` 通过 `WorldEntityRef` 转发访问。`World` 仍是组件之上的门面，但世界级状态已有真实实体宿主。
 - `World` 直接改 Entity 的 1492/1792 处访问改写不适合夹带做：C# 成员访问不套用 `EntityRef<T>` 的隐式转换，`world.X` 全部要写 `world.Entity.X`，散布在属性返回、扩展方法接收者等处，脚本按字段名正则无法可靠覆盖。
 - `World` 实体化二次实测（2026-12-11）：48 处 `World` 字段机械改为 `EntityRef<World>` 后，所有 `字段.X` 访问都需改 `字段.Entity.X`，编译错误 1492 个。`World` 实体化 = 独立的「访问改写批次」（48 个文件、约 1500 处访问），不能夹在别的改动里做；先保持 `World` 作为组件之上的门面，状态已全部在组件。
