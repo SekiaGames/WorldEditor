@@ -32,7 +32,29 @@
 | 客户端 `Unit` | 649 行三段 partial、16 个行为方法、2 处 `new Unit`、51 处 `unit.` 调用 |
 | 分析器 | CCD001 全量开（仅 `[Packages/Model/**/War3Sim/**]` 豁免）；ET0010/ET0011/ET0014/ET0015/ET0024 逐次构建全开；无 `[AllowEntityMember]`/`[EnableAccessEntiyChild]`/文件级豁免 |
 
-## 4. 任务列表（剩余）
+## 4. 当前状态（2026-12-11 17:12）
+
+War3 逻辑相关 OOP 文件已整体迁出到 `/Volumes/Data/Work/WorldEditor/OOP备份/`（1075 个 `.cs`，目录镜像 `Packages/` 路径，`README.md` 为清单）：
+
+| 迁出目录/文件 | 文件数 |
+| --- | --- |
+| `Packages/Model/Server/War3Sim` | 895 |
+| `Packages/Model/Share/War3Sim` | 97 |
+| `Packages/Model/Share/War3Unit` | 47 |
+| `Packages/ModelView/Client/GameView/Scenes/War3GameScene` | 36 |
+| ModelView 其余 OOP 单文件（`Unit.cs`、`UnitSceneComponent.cs`、`War3Camera.cs`、`ItemView.cs`、UI 对话框等） | 24 |
+
+`Launcher/.editorconfig` 现在只剩 `root = true`，CCD001 的 War3Sim 豁免已删除。Launcher 当前 `dotnet build` 有 326 个编译错误（预期内，用户已确认接受短期失败）：主要集中在 `Packages/Model/Share/War3Server`（WorldHostBridge 等）、`Packs/ModelView` 的 ECS 系统对 `War3Sim`/`War3Unit` 类型的引用。
+
+迁回顺序（按依赖倒序，每步迁移后修正引用再进下一步）：
+
+1. `Model/Share/War3Unit`（消息/DTO，无行为依赖）；
+2. `Model/Share/War3Sim/GameCore`（配置表：`War3ObjectData`、`War3CustomObjectData`、`TerrainGrid`、`EventContext`）；
+3. `Model/Server/War3Sim/Src/Core`（路径/战斗镜像：`World`、`CPoPos`、`Pyramid`、`UnitMotion` 等）；
+4. `Model/Server/War3Sim/Src/{Units,Orders,Abilities,Resources,JassEconomy}`（按依赖逐个迁）；
+5. ModelView 视图层（`Unit`、`War3GameScene` 等按 T1–T5 的 ECS 范式重写，不再原样迁回）。
+
+## 5. 任务列表（剩余）
 
 ### T1 `War3GameScene` 三个宿主接口拆分（最高优先）
 
@@ -73,17 +95,17 @@
 - 处理：能变成 Entity 的按 T2 范式迁；纯数据/配置类直接去掉 `[EnableClass]`；剩下的在本文列出保留理由。
 - 验收：该目录 `[EnableClass]` 数量下降，且每个保留项在 §5 有理由。
 
-## 5. 保留项（复核后补充）
+## 6. 保留项（复核后补充）
 
 （T5 执行时填写每个剩余 `[EnableClass]` 的保留理由。）
 
-## 6. 验收
+## 7. 验收
 
 - `dotnet build Launcher.csproj` 0 Warning / 0 Error；分析器全开。`-p:RunAnalyzers=false` 仅作诊断用，不作为提交依据。
 - 冒烟按 `测试流程.md` §二两段：`--smoke --run-seconds 160`（BootyBay）。通过标准：经济行金/木持续增长、农民 ≥ 6、祭坛/兵营在建 False、英雄 `hpal` 出现且参战、世界单位数下降。
 - 无脚本错误：`grep -iE "error|exception"` 无未屏蔽异常；无泄漏：`grep -i "leaked"` 为空。
 
-## 7. 边界
+## 8. 边界
 
 - 不改 `test/ET/Packages`（ET 框架原实现）。
 - 不改 FDF 引擎与新增插件（按第三方打包与管理）。
