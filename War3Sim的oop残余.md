@@ -265,6 +265,12 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 结论：P3（COrder/移动）、P4（Ability/Buff）的剩余目标全落在 `native 镜像`/`镜像基类派生` 两行，必须先解开 §8 边界与镜像基类继承，才有继续转 ECS 的空间；纯游戏状态的 OOP 已经清完。
 
+### 3.6.0b 创建即绑定（P2 收尾第一步，已实现）
+
+`UnitFactory.Create` 增加可选 `Action<UnitLegacy> bind` 钩子，在 `new UnitLegacy(...)` 之后、类型初始化之前调用；`World.BindCreatedUnit` 用它取场景 `War3SimUnitComponent` 并 `War3UnitBridge.AddUnit`；`AddUnit` 按 `SimulationId` 幂等，事件期的 `War3UnitSpawned` 处理器不再重复建实体。`WorldHostBridge` 的 `CreateUnitById` 与 `Spawn` 已注入该钩子。实测：`BootyBay` 90 秒冒烟 73 单位、0 异常。
+
+剩余 130 处 `*Fallback` 双轨字段（`UnitLegacy.cs` 为主）现在只在“无场景创建路径”（编辑器/工具/测试直接 `new UnitLegacy`）里被读写；下一步用同类钩子把这些路径也接上，再按组删除 fallback。
+
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
 - `UnitLegacy` 已是「组件容器 + 门面属性转发」：`Unit.cs` 只留 `_commandStateBound`/`_ecsUnitBound` 等少量绑定字段与门面属性，状态在 `Src/Units/Components/` 的 98 个组件里。
