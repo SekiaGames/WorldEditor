@@ -304,3 +304,5 @@ record 清理进度（Round 43）：`Packages/Model` 的 record 声明从 59 降
 Round 46 `CLrPath` 双轨收敛：删除 `_coarseFallback`/`_fineFallback`/`_mapFallback`/`_selfFallback`，只留一个 `_stagingCursor`（绑定前写入的暂存区，`BindPathState` 时整体晋升到 `UnitPathState.Cursor`）；`PathState` 改为 `EntityRef<UnitPathState>` + 属性，`[AllowEntityMember]` 绕过标注删除；ctor 只存 `_createdCoarse/_createdFine/_createdWorkOwner`。结果：编译 0 Error、2 玩家 120 秒冒烟 0 异常、79 单位。
 
 两条教训：`Self` 属性的 setter 不能顺手做 `value.Path = this` 绑定——`SetPath` 里 `self.Path = this` 已经绑过一次，二次绑定会用旧暂存游标覆盖刚写好的路径字段（表现为 `CoarseWaypoints` 变 null、NRE）。判断某成员是否“绑定前可用”要按真实调用序（`SetPath` 全程可能未绑定），不能假设构造后立刻绑定。
+
+绕过标注清零进展（Round 47）：删除 `HotfixView/UI/UI/UIHelper.cs`（调用点改为 `root.GetComponent<UIComponent>().Create/Remove` 并移除 `CodeAssemblies.cs` 里的程序集引用）；`UILoadingHelper`/`UIGameHudHelper` 改为系统扩展（`Scene.ShowLoadingAsync()`/`HideLoading()`、`Scene.ShowGameHudAsync()`/`HideGameHud()`、`hud.GetHudPanel<T>()`），去掉 `[EnableAccessEntiyChild]`。ET0014 的真实条件是“接收者静态类型恰好是 `Entity` 基类”，所以面板查找改为先 `hud.Parent as UI` 再取组件即可通过。剩下唯一一处 `[AllowEntityMember]` 在 `CAbilityMove.Target.cs`（`_followFallback`，P4 技能时处理）。
