@@ -186,7 +186,7 @@ Launcher.csproj
 改动：
 
 1. 动画状态先实体化（已完成）：`UnitAnimationController`（386 行）拆成 `UnitAnimationState : Entity` + `[EntitySystemOf] UnitAnimationStateSystem`——序列标签缓存、当前序列/形态锁/队尾补播、建造出生/升级出生、定时播放全是无状态扩展方法；`UnitAnimationState` 标注 `[ChildOf(typeof(Scene))]`、挂在客户端根 `Scene` 下（`SceneUnits`/`PortraitRenderTarget` 传 `State.Root()`/`self.Root()`），`UnitSceneComponent` 只持有 `EntityRef<UnitAnimationState>`，创建走 `host.AddChild<UnitAnimationState>()`，不用 `[EnableAccessEntiyChild]`；`UnitAnimationController.cs` 已删除。
-2. 完整视图实体化（未做）：把 `UnitSceneComponent` 的 `Root`/`AnimationPlayer`/雾状态/贴花节点迁到 `UnitVisualComponent : Entity`（`[ChildOf(typeof(Unit))]` 不成立，`Unit` 是普通类）；改为挂场景实体，`Unit.View` 换 `EntityRef`。
+2. 完整视图实体化（进行中）：`UnitVisualComponent : Entity`（`[ChildOf(typeof(Scene))]`，`IAwake<AnimationPlayer, UnitSceneComponent>, IDestroy`）已建立，`UnitAnimationState` 改为 `[ChildOf(typeof(UnitVisualComponent))]`、由 `UnitVisualComponentSystem.Awake` 创建并 `Bind`；`UnitSceneComponent` 只持 `EntityRef<UnitVisualComponent>`，`Animation` 经它取。下一步把 `Root`/`AnimationPlayer`/雾状态/贴花节点搬进该实体（`Unit` 是普通类，`[ChildOf(typeof(Unit))]` 不成立，只能挂场景根），再谈 `Unit.View` 换 `EntityRef`。
 3. 打通“创建 → 播放动画 → 死亡 → 销毁 → 复用”全链路，节点用 `Entity` 生命周期管理。
 
 验收：
