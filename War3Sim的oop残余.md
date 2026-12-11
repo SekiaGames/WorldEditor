@@ -89,7 +89,7 @@
 
 分析器已加 `ET0204 RecordDeclarationAnalyzer`（`Packages/Analyzer/RecordDeclarationAnalyzer.cs`）：禁 `record`/`record struct`。当前 Launcher 里还有 59 处 record 声明（集中在 `Src/Core/Pathing/NativeMirror/` 的原生镜像层、`Core/Tables`、`Core/UiCommand`、`Model/Server` 的配置缓存），规则暂定 Warning；清零后改 Error 并把 `RecordDeclarationAnalyzerRule` 的 `DiagnosticSeverity` 提回 Error。
 
-实测（2026-12-11）：把 59 处 `record` 机械改成 `class` 会让 ET0032 立刻报「Model/ModelView 程序集禁止声明非 Object 类」——说明这批 `record` 当初正是绕 ET0032 的写法（不是语法洁癖问题）。因此清理 `record` = 逐个决定 ECS 归属：值语义的改 `struct`（`WorldClock`/`CPoModifier`/`PathingTextureMask`/`PathingOverlay` 这类），有生命周期或可变引用的改实体/组件（`NativeFineSlotCursor`、`MovementRequest`、`PathingWorkScheduler.Tier` 等），`NativeMirror` 下的路径镜像记录随 P3 一起处理。`CPoPos` 里 `WorldClock` 相关的 `ElapsedSeconds`/`RefreshClock`/`CommitPosition`/`AddVelocity`/`Step` 已确认无外部调用，可直接删。
+实测（2026-12-11）：把 59 处 `record` 机械改成 `class` 会让 ET0032 立刻报「Model/ModelView 程序集禁止声明非 Object 类」——说明这批 `record` 当初正是绕 ET0032 的写法（不是语法洁癖问题）。因此清理 `record` = 逐个决定 ECS 归属：值语义的改 `struct`（`WorldClock`/`CPoModifier`/`PathingTextureMask`/`PathingOverlay` 这类），有生命周期或可变引用的改实体/组件（`NativeFineSlotCursor`、`MovementRequest`、`PathingWorkScheduler.Tier` 等），`NativeMirror` 下的路径镜像记录随 P3 一起处理。`CPoPos` 已按此判定删除（Round 42：文件只剩 1 处外部引用 `Transform.FacingFromInstalledVelocity` 用的 `FacingEpsilonSq` 常量，内联为字面量后 `git rm`，编译与冒烟均通过）。
 
 record 清洗进度（2026-12-11，Launcher `3154616b`）：`WorldClock`（连同其 5 个无调用方的方法）删除；`CPoModifier`、`TreeMember` 改 struct（`CPoModifier?` 用 `is { } x` 取值再写回，避免结构体副本丢失修改）。剩 55 处。Jass 侧继续把实例状态交给 `WorldEntity` 组件：`War3TimedTextState`（定时文字列表/下一 id）、`War3ScriptEnvironmentState`（出生点、小地图信号、过滤器与回放开关），`JassGameNatives` 只剩转发属性（`85c27322`、`27a7c499`、`56f9aedb`）。寻路调度器里 `Tier`/`SubTable` 与 `NativeFineSlotCursor` 改 struct：写 `Used`/`Countdown` 走 `CollectionsMarshal.GetValueRefOrAddDefault` 拿引用再改，游标以 `NativeFineSlotCursor?` 传递、修改前先 `is { } cursor`（`e307782d`、`daf116a2`）。剩 53 处。
 
@@ -274,6 +274,8 @@ War3 逻辑相关文件按「是否已实体化」二分：
 **`UnitLegacy` 的 `*Fallback` 双轨字段已清零**（175 → 0）。所有字段现在是唯一的 `EntityRef<组件>` 存储：`Transform` 用构造位置只读种子 `_spawnPosition` 供 `AddUnit` 前读取，`WeaponSystem` 在 ctor 里不再预建（绑定后 `EnsureWeapons` 才创建），`Path`/`Death`/`Health`/`AbilityContainer`/`State` 全部直接落组件。
 
 方法簇实体化试点（Round 39 起）：`UnitLegacy.PendingWeapons.cs` 的构造期武器初始化数据 → `UnitPendingWeaponInit` 组件（`Config`/`Data`/`RootedAncient`/`WeaponsOn`/`PrimaryWeaponSlot`/`HasInit`，`Set`/`Take` 直接读写组件，`Take` 顺带清空）；`UnitLegacy.Yield.cs` 的命令生命周期诊断字段 → `UnitMoveRequestState` 组件（`OrderCommandIdentity`/`MoveReqId`/`MoveReqCellX|Y`）；`UnitLegacy.Combat.cs` 的炮塔注视（`TurretLookAtOrder`/`TurretLookAtTarget`）→ `UnitTurretLookAtState` 组件、`UnitLegacy.InfoPanelName.cs` 的两项标志 → `UnitInfoPanelState` 组件；英雄序号/类型创建序号/选择优先级并入已有的 `UnitStaticStats` 组件（`SelectionPriority` 默认 1f 写在组件里）；`TypeUpdateScope` 这个只做空转的 IDisposable 壳删除。两者都是“小文件 → 组件 + 直连属性”的模板：组件挂在 `Unit` 上、`UnitLegacy` 只留属性、冒烟 0 异常后提交。剩余较大的簇（状态机 `UnitLegacy.Lifecycle`、战斗 `UnitLegacy.Combat`、物品 `UnitLegacy.Items`、变身 `UnitLegacy.TypeChange`）可按同一模板逐个推进。
+
+当前 `[EnableClass]` 清点（Round 42）：全 `Packages/Model` 剩 40 个，全部集中在路径/移动/技能原生镜像（`CLrPath` 160 引用、`CPrCluster` 100、`MovementGroup` 90、`CAgent` 16、`CBaseMap` 8、`CLrPathingSys`/`CLrPathingAcc.Transport`/`PathingWorkScheduler`/`CAbilitySleepAlways`/`CAbilityAttack`/`SearchEngine`/`NativeRelationClock`/`CPathingFootprint` 等），属 P3/P4 范围。早期审计里的 `HeroState`(41)/`UnitClass`(18) 在当前树中已不存在，文档 §3.6 P2 行的引用数是历史快照。
 
 ### 3.6.1 P2 UnitLegacy 现状（实测）
 
