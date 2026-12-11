@@ -169,6 +169,8 @@ Launcher.csproj
 | `UnitSold` | 1 | 0 | | `UnitSummoned` | 6 | 0 |
 | `UnitTrainFinish` | 1 | 1 | | `UnitTrainStart` | 1 | 0 |
 
+验收（按 `(事件, scope)` 计）：`FireScoped` 把 `ItemUsed` 这类事件按 `PlayerUnit`/`UnitLegacy`/`Any` 三个 scope 各发一次，`War3EventSubscriptionsOps.Fire` 按 `s.Scope == scope` 过滤，订阅者只收到一次；全仓 `(事件, scope)` 组合无重复，不存在同一事件在同一 scope 下被两条路径触发。§5.2 表的 Fire 列是调用点计数，不是投递次数。
+
 划界规则：
 - `EventBus` 只发上面这 36 个 JASS 可观察事件，新代码不得为内部通信新增 `EventBus` 事件。
 - 系统间通信走 ET `AEvent`；同一事件不允许既 `EventBus.Fire` 又 `AEvent` 发布。
