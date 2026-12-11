@@ -295,3 +295,6 @@ War3 逻辑相关文件按「是否已实体化」二分：
 - 不改 `test/ET/Packages`（ET 框架原实现）。
 - 不改 FDF 引擎与新增插件（按第三方打包与管理）。
 - 不改 JASS 镜像、运行时与 message 结构（见 §2）。
+
+
+record 清理进度（Round 43）：`Packages/Model` 的 record 声明从 59 降到 57——`TaskOwnerRegistry`（106 行，全仓库零引用）与 `DirectMoveTaskContext`（全仓库仅声明处引用）确认为死代码后 `git rm`，编译与冒烟通过。反向验证：把 `SearchRecord` 从 record 改 struct 会立刻产生 12 个错误（`??=` 不能用于 struct、`foreach` 迭代变量不能改成员），说明这类带“可空引用 + 遍历时改字段”的镜像记录不能机械转 struct，要么改成带 `SearchRecord?` 的实体/组件，要么先重写调用方。
