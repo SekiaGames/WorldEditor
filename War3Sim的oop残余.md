@@ -343,3 +343,11 @@ Round 53（P5 视图层）：迷雾 uniform 静态注册表 `FogOfWarUniforms`�
 - 调用点：`TerrainGridFactory.cs:78`、`WaterRenderer.cs:37`、`MapWorldBuilder.Cliffs.cs:65` → `_scene.Entity.FogUniforms().Register(shaderMaterial)`；`FogOfWarRenderer.cs:106` → `(self.IScene as Scene).FogUniforms().Publish(...)`；`Lifecycle.cs:297/1340` → `ClientScene.Entity.FogUniforms().Reset()`。
 - 踩坑（已解决）：`Awake`/`Destroy` 必须单独 `[EntitySystemOf] public static partial class XxxAwakeSystem` + `[EntitySystem]` 方法，写进普通静态系统类里不会被调用（`Reset` 里 `Receivers.Clear()` 直接 NRE，日志表现为「载入地形纹理 失败」）；把 `IAwake` 去掉又会被 `AddComponent<K>` 的 `K : IAwake` 约束挡成 `CS0311`。
 - 验证：编译 0 Error、2 玩家 120 秒冒烟 0 异常、世界单位 79、`[FOG]` 正常；`FogOfWarUniforms` 全项目 0 引用。
+
+Round 54（P5 视图层）：`War3TerrainConfig`（`[EnableClass]` 数据类，带 `[StaticField] public static War3TerrainConfig Current` + `SetCurrent`）的静态单例删掉，配置挪到场景视觉状态：
+- `War3SceneVisualComponent`（`Packages/ModelView/Client/GameView/Scenes/War3Scene/War3SceneStateView.cs` 里和 `FogConfig` 同一个类）新增 `public War3TerrainConfig TerrainConfig;`。
+- `TerrainGridFactory.BuildTerrain`：`War3TerrainConfig.Load(terrain)` 的返回值写进 `sceneState.Visual.TerrainConfig`，不再 `SetCurrent`。
+- 取配置一律走 `scene.GetComponent<War3SceneStateView>()?.Visual.TerrainConfig`（`CliffTextureSet.BuildCliffTextureSet`、`TerrainTextureLoader.Get`、`MapWorldBuilder.TerrainConfig` 属性）；`Environment.cs:191` 用 `State.Visual.TerrainConfig`。
+- 静态路径工具改成显式收配置：`TerrainTexturePathMath.BlightPath/PathFor/NameFor(config, ...)`、`CliffTextureMath.PathFor/GroundTileFor/UpperTileFor/CliffModelDirectoryFor/RampModelDirectoryFor(config, cliffId)`。
+- 水量高度那条链 `MapWorldBuilder.WaterHeightAt(..., War3TerrainConfig config = null)`（默认 null 时退回 `.slk` 路径，外部不传配置的调用点行为不变）、`WaterOffset(char tileset, War3TerrainConfig config)`，`WaterRenderer.BuildWater` 用 `TerrainConfig?.WaterFor(...)`。
+- 验证：编译 0 Error；2 玩家 120 秒冒烟 0 异常；`[TERRAIN] 地表 177 种，悬崖 36 种，腐地 TerrainArt/Blight/Lords_Blight.blp` 正常，世界单位 79。
