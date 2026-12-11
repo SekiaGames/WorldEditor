@@ -243,7 +243,14 @@ War3 逻辑相关文件按「是否已实体化」二分：
 
 ## 6. 保留项（复核后补充）
 
-（T5 执行时填写每个剩余 `[EnableClass]` 的保留理由。）
+实测复核（`7da9c9c` 前后）：
+
+- **native 镜像族**（`CAgent`/`CAgentWar3`/`COrder*`/`CPoPos`/`CPrCluster`/`CLr*`/`CellRecordTable`/`Record`/`NativeRelationClock`/`TaskOwner`/`SearchEngine`/`PathCursor`/`MotionHost`）——这些类是对暴雪原生对象布局的移植镜像（注释里带 `+0x??` 偏移），§8 明确不改 JASS 镜像与运行时，保留。`COrder` 家族继承镜像基类 `CAgentWar3`，所以 P3 的“COrder 实体化”必须先做**脱镜像基类**的设计决策，不是纯搬字段。
+- **MemoryPack 消息 DTO**（`War3AbilityCooldownInfo` 等 5 个）——`[EnableClass]` 是 ET0032「Model 程序集禁止声明非 Object 类」的豁免标记，删掉即 0 Error 变 14 Error；且 §8 不改 message 结构，保留（T4 已关闭）。
+- **资源租约/句柄**（`War3ArchiveLease` 等 `IDisposable` 句柄）——生命周期型句柄而非游戏状态，保留。
+- **Attribute/框架声明**（`BTOutput`/`BTInput` 等）——特性类型，保留。
+
+
 
 ## 7. 验收
 
