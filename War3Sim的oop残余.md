@@ -170,8 +170,8 @@ Launcher.csproj
 改动：
 
 1. `War3SceneStateView` 拆为四个组件（已完成）：`War3SceneSimComponent`（30 个 Sim 镜字段）、`War3SceneUIComponent`（33 个 UI/交互字段）、`War3SceneVisualComponent`（29 个视图字段）、`War3SceneSettingsComponent`（12 个设置字段）。`War3SceneStateView` 只保留 4 个 `EntityRef` 与 `Sim`/`UI`/`Visual`/`Settings` 属性，子组件由 `War3SceneStateViewAwakeSystem.Awake` 创建（ECS 禁止实体类内写方法）。全仓 `State.X` 1205 处改名为 `State.<组>.X`。
-2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem` 的 `AreAllied`/`IsPositionVisible`/`TreeAlive`/`IsDetectedByViewer`/`IsNeutralShop`/`Camera3D` 系统方法；剩 `War3CameraComponent`(8)、`War3InputComponent`(21)、`War3WorldInteractionComponent`(33)、`War3CommandInteractionComponent`(33)、`GroundItemViewSystem`(13)、`CameraFollowViewSystem`(7)。
-3. `War3GameScene` 只保留组合根职责（创建 Node、装组件、跑初始化），目标 ≤ 4000 行。
+2. 删除 `IWar3GameHost`：接口是 OOP 抽象，ECS 不需要。`HostImpl` 的 105 个成员按去向分三类——纯数据读取改成调用方直接读 `State` 的对应组件字段；纯动作调用改成直接调对应系统（`IssueMoveOrders` → `War3CommandSystem` 之类）；只做转发的删除。组件只持具体组件/实体引用，不持行为接口。已完成 `War3PickingComponent`、`War3CursorController`、`War3CameraComponent`、`CameraFollowViewSystem`、`GroundItemViewSystem`：改持 `War3SceneStateView` 数据 + `War3SceneStateViewSystem` 的系统方法；相机跟随实体收进 `War3SceneVisualComponent.CameraFollow`，贴花事件 tick 回到 `Lifecycle`。剩 `War3InputComponent`(21)、`War3WorldInteractionComponent`(33)、`War3CommandInteractionComponent`(33)：这三者调用的是场景交互行为（`SendTargetCommand`、`UpdateCommandCard`、`UpdateBuildPlacementPreview`、`TryGroundPoint`、建造/集结逻辑），必须先按 §6 批 4 的划界把 `War3GameScene` 的交互 partial 迁成系统，再摘接口。
+3. `War3GameScene` 只保留组合根职责（创建 Node、装组件、跑初始化），目标 ≤ 4000 行；当前 `Scenes/War3GameScene/*.cs` 7737 行。
 
 验收：
 
