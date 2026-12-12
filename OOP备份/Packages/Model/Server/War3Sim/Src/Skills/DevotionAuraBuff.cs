@@ -7,6 +7,7 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
 {
     float _applied;
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
     public float ArmorBonus=>armorBonus;
     public override string Name => "虔诚";
 
@@ -20,7 +21,6 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
         return armorBonus;
     }
 
-    // 非叠加护甲(同源光环取最大, 对标 NonStackingStatBuff DEF)
     protected override void OnBuffAdd()
     {
         _applied=ComputeContribution();
@@ -54,9 +54,4 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
         return true;
     }
 
-    public override void OnTick(float dt)
-    {
-        _remaining-=dt;
-        if(_remaining<=0)Owner.RemoveAbility(this);
-    }
 }

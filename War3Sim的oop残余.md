@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,668 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,648 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -92,7 +92,7 @@
 3c. **已完成**：`CanRetainBuff` 的 3 处重写与基类虚方法删除，改由 `AuraAbilitySystem.CanRetainBuff` 按类型判定（生命回复/命令/邪恶在目标失效时回收 buff，其余恒 true）；`AuraBuff` 的调用点不变。
 3d. **已完成**：`AuraBuff.SourceAura` 从 `AuraAbility` 收窄为 `Ability`，buff 仅靠类型转换取光环专有成员；光环子类现在只有数据字段。
 4. 生命周期事件化：9 处调用已收敛到 `AbilityDispatchSystem`（候选 seam），后续把 `AEvent` 处理器挂到 `WorldEntity`，再逐类删除 `Ability` 上的虚钩子。
-4a. **Tick 分派起步**：`AbilityDispatch.Tick` 从「只走冷却」扩成「冷却 + 按类型分派」，`AbilityContainer.Step` 对未重写 `OnTick` 的技能改调 `AbilityDispatch.Tick`；首批迁入 `RuntimeFlamingArrowsAbility`（手动命令失效清理）与 `RuntimeDeathSpawnAbility`（复活后重置 `Done`），两个类的 `OnTick` 重写删除，状态字段改为 `internal`（`ManualCommand`/`EnsureState`）。首批之后再迁引导族：`RuntimeRainOfFireAbility`、`RuntimeManaFlareAbility` 的 `OnTick`（引导中断判定）收进 `ChannelAbilitySystem`；手动命令族 `RuntimeBlackArrowAbility`/`RuntimeColdArrowsAbility`/`RuntimeOrbOfAnnihilationAbility` 收进 `ManualAttackCommandSystem`；引导族第二批 `RuntimeTornadoAbility`/`RuntimeTranquilityAbility`/`RuntimeMonsoonAbility`/`RuntimeTownPortalAbility` 也进 `ChannelAbilitySystem`。`RuntimeDrainAbility`、`RuntimeMassTeleportAbility`、`RuntimeStarfallAbility`、`RuntimeStampedeAbility`、`RuntimePossessionAbility`、`RuntimeMeteorRainAbility`、`RuntimeRainOfChaosAbility`、`RuntimeDeathAndDecayAbility` 也已迁入，共 22 个技能走分派。DoT 族（`RuntimeSoulBurnBuff`/`RuntimeBreathOfFireBurnBuff`/`RuntimeDoomBuff`/`RuntimeAcidBombBuff`）的 `OnTick` 迁进 `DamageOverTimeBuffSystem`，`AbilityDispatch.Tick` 前置分派并保留「先结算伤害、再走到期」的原顺序。其余 100+ 个 `OnTick` 重写含逐技能周期逻辑（持续伤害、计时器、形态切换），按族分批搬进各自系统后填进同一 switch。
+4a. **Tick 分派起步**：`AbilityDispatch.Tick` 从「只走冷却」扩成「冷却 + 按类型分派」，`AbilityContainer.Step` 对未重写 `OnTick` 的技能改调 `AbilityDispatch.Tick`；首批迁入 `RuntimeFlamingArrowsAbility`（手动命令失效清理）与 `RuntimeDeathSpawnAbility`（复活后重置 `Done`），两个类的 `OnTick` 重写删除，状态字段改为 `internal`（`ManualCommand`/`EnsureState`）。首批之后再迁引导族：`RuntimeRainOfFireAbility`、`RuntimeManaFlareAbility` 的 `OnTick`（引导中断判定）收进 `ChannelAbilitySystem`；手动命令族 `RuntimeBlackArrowAbility`/`RuntimeColdArrowsAbility`/`RuntimeOrbOfAnnihilationAbility` 收进 `ManualAttackCommandSystem`；引导族第二批 `RuntimeTornadoAbility`/`RuntimeTranquilityAbility`/`RuntimeMonsoonAbility`/`RuntimeTownPortalAbility` 也进 `ChannelAbilitySystem`。`RuntimeDrainAbility`、`RuntimeMassTeleportAbility`、`RuntimeStarfallAbility`、`RuntimeStampedeAbility`、`RuntimePossessionAbility`、`RuntimeMeteorRainAbility`、`RuntimeRainOfChaosAbility`、`RuntimeDeathAndDecayAbility` 也已迁入，共 22 个技能走分派。DoT 族（`RuntimeSoulBurnBuff`/`RuntimeBreathOfFireBurnBuff`/`RuntimeDoomBuff`/`RuntimeAcidBombBuff`）的 `OnTick` 迁进 `DamageOverTimeBuffSystem`，`AbilityDispatch.Tick` 前置分派并保留「先结算伤害、再走到期」的原顺序。倒计时型光环 buff（`RuntimeBrillianceAuraBuff`/`RuntimeUnholyAuraBuff`/`DevotionAuraBuff`/`EnduranceAuraBuff`）的 `OnTick` 迁进 `BuffExpirySystem`。其余 100+ 个 `OnTick` 重写含逐技能周期逻辑（持续伤害、计时器、形态切换），按族分批搬进各自系统后填进同一 switch。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
 
 卡点：`AbilityContainer` 是 struct + `List<Ability>`，换成 `EntityRef` 会动 100+ 处 `unit.Abilities.Items` 调用点，放到 1–4 完成后再评估。

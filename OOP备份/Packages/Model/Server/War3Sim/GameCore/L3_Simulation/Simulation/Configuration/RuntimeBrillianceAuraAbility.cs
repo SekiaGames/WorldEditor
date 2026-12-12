@@ -26,6 +26,7 @@ public sealed class RuntimeBrillianceAuraBuff(
 {
     float _appliedManaRegen;
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Brilliance Aura")??"Brilliance Aura";
     public float ManaRegeneration=>manaRegeneration;
@@ -74,9 +75,4 @@ public sealed class RuntimeBrillianceAuraBuff(
         return true;
     }
 
-    public override void OnTick(float dt)
-    {
-        _remaining-=dt;
-        if(_remaining<=0)Owner.RemoveAbility(this);
-    }
 }

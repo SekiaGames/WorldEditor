@@ -30,6 +30,7 @@ public sealed class RuntimeUnholyAuraBuff(float moveSpeedFactor,
     float _moveSpeedFactor=moveSpeedFactor;
     float _lifeRegeneration=lifeRegeneration;
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Unholy Aura")??"Unholy Aura";
     public float MoveSpeedFactor=>_moveSpeedFactor;
@@ -39,7 +40,7 @@ public sealed class RuntimeUnholyAuraBuff(float moveSpeedFactor,
     {
         RefreshModifiers();
     }
-    void RefreshModifiers()
+    internal void RefreshModifiers()
     {
         float move=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(Owner.MoveSpeedBase,_moveSpeedFactor);
         float regeneration=percentLifeRegeneration
@@ -47,12 +48,6 @@ public sealed class RuntimeUnholyAuraBuff(float moveSpeedFactor,
         Owner.SpeedBonus+=move-_appliedMove;
         Owner.AlwaysLifeRegenBonus+=regeneration-_appliedLifeRegen;
         _appliedMove=move;_appliedLifeRegen=regeneration;
-    }
-    public override void OnTick(float dt)
-    {
-        RefreshModifiers();
-        _remaining-=dt;
-        if(_remaining<=0)Owner.RemoveAbility(this);
     }
     public bool RefreshFrom(RuntimeUnholyAuraAbility aura,int level)
     {

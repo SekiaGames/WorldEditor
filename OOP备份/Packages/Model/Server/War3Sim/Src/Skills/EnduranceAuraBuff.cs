@@ -10,16 +10,16 @@ public sealed class EnduranceAuraBuff : AuraBuff
     float _appliedSpeed;
     float _appliedAttack;
     double _remaining=4;
+    internal double Remaining { get => _remaining; set => _remaining = value; }
 
     public override string Name => "耐久";
 
     protected override void OnBuffAdd()
     {
-        // 原版耐久光环按基础移速的百分比加成, 不是固定值。
         RefreshModifiers();
     }
 
-    void RefreshModifiers()
+    internal void RefreshModifiers()
     {
         float speed=Owner.Stats.MoveSpeedBase*MoveSpeedPct;
         Owner.Stats.SpeedBonus+=speed-_appliedSpeed;
@@ -39,12 +39,6 @@ public sealed class EnduranceAuraBuff : AuraBuff
         RefreshModifiers();return true;
     }
 
-    public override void OnTick(float dt)
-    {
-        RefreshModifiers();
-        _remaining-=dt;
-        if(_remaining<=.000001f)Owner.RemoveAbility(this);
-    }
 
     protected override void OnBuffRemove()
     {
