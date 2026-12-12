@@ -2,7 +2,6 @@
 using System.Linq;
 namespace ET.OpenWC3;
 
-// 光环 Buff 基类 (对标 CBuffAuraBase): 持源引用, 离场 2s 衰减后自删
 
 
 public abstract class AuraBuff : Buff
@@ -10,11 +9,11 @@ public abstract class AuraBuff : Buff
     protected AuraBuff() { Aura = true; }
     public override bool TickRunsWhilePaused=>true;
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)
-    public AuraAbility SourceAura;
+    public Ability SourceAura;
     public int AuraLevel;
     float _outOfRangeTimer;
     float _visualAge;
-    const float DecayTime = 2f;    // 离场后保留 2s (对标 AURA_BUFF_DECAY_TIME)
+    const float DecayTime = 2f;
 
     // 光环 buff 不走到期 tick(Duration/RemainingSeconds 恒为 0), 基类的
     // "Duration - RemainingSeconds" 会固定返回 0, 让物编 TargetArt 永远停在第
@@ -39,12 +38,12 @@ public abstract class AuraBuff : Buff
     {
         _visualAge+=MathF.Max(0,dt);
         // 源失效/离场 → 计时衰减; 仍在范围 → 持续刷新
-        var aura = SourceAura;
-        if (Source == null || !Source.Alive || aura == null
-            || aura.IsRuntimeLocked
+        Ability source = SourceAura;
+        AuraAbility aura = source as AuraAbility;
+        if (Source == null || !Source.Alive || source == null || aura == null
+            || source.IsRuntimeLocked
             || !aura.CanBestowInCurrentForm
-            || aura is not Ability auraAbility
-            || !Source.Abilities.Items.Contains(auraAbility)
+            || !Source.Abilities.Items.Contains(source)
             || !aura.CanRetainBuff(this)
             || Vec2.Dist(Owner.Pos, Source.Pos) > aura.Radius)
         {

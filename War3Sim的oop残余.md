@@ -90,7 +90,7 @@
 3a. **已完成**：`FindExistingBuff`/`RefreshExistingBuff` 的 10 处虚重写与基类两个虚方法删除，改走 `AuraAbilitySystem` 的类型分派；`CanAffect`/`CanAffectExotic` 的 13 处虚重写与基类两个虚方法同样迁进 `AuraAbilitySystem`（按光环类型保留原判据：虚弱/魅魔的最大法力门、法力回复的满蓝与 `regenMana` 门、辉煌的变形门、吸血的近战武器门、耐力的 `ConfiguredTargets|Alive`）。光环子类现在只剩数据字段与 `CanRetainBuff` 重写。
 3b. **已完成**：`AuraAbility.OnTick` 的扫描循环（含空间查询、距离/阵营判定、buff 授予与等级重挂）迁 `AuraAbilitySystem.TickAura`，`AuraAbility` 从 133 行降到 39 行，只剩构造、`TickRunsWhilePaused`、`CanBestowInCurrentForm` 与一行 `OnTick` 转发。
 3c. **已完成**：`CanRetainBuff` 的 3 处重写与基类虚方法删除，改由 `AuraAbilitySystem.CanRetainBuff` 按类型判定（生命回复/命令/邪恶在目标失效时回收 buff，其余恒 true）；`AuraBuff` 的调用点不变。
-3d. 光环只剩 `AuraBuff.SourceAura` 的 `AuraAbility` 类型引用，等 `AbilityAspect` 落地后一起换。光环子类现在只有数据字段。
+3d. **已完成**：`AuraBuff.SourceAura` 从 `AuraAbility` 收窄为 `Ability`，buff 仅靠类型转换取光环专有成员；光环子类现在只有数据字段。
 4. 生命周期事件化：9 处调用已收敛到 `AbilityDispatchSystem`（候选 seam），后续把 `AEvent` 处理器挂到 `WorldEntity`，再逐类删除 `Ability` 上的虚钩子。
 4a. **Tick 分派起步**：`AbilityDispatch.Tick` 从「只走冷却」扩成「冷却 + 按类型分派」，`AbilityContainer.Step` 对未重写 `OnTick` 的技能改调 `AbilityDispatch.Tick`；首批迁入 `RuntimeFlamingArrowsAbility`（手动命令失效清理）与 `RuntimeDeathSpawnAbility`（复活后重置 `Done`），两个类的 `OnTick` 重写删除，状态字段改为 `internal`（`ManualCommand`/`EnsureState`）。首批之后再迁引导族：`RuntimeRainOfFireAbility`、`RuntimeManaFlareAbility` 的 `OnTick`（引导中断判定）收进 `ChannelAbilitySystem`；手动命令族 `RuntimeBlackArrowAbility`/`RuntimeColdArrowsAbility`/`RuntimeOrbOfAnnihilationAbility` 收进 `ManualAttackCommandSystem`；引导族第二批 `RuntimeTornadoAbility`/`RuntimeTranquilityAbility`/`RuntimeMonsoonAbility`/`RuntimeTownPortalAbility` 也进 `ChannelAbilitySystem`。`RuntimeDrainAbility`、`RuntimeMassTeleportAbility` 也已迁入，共 16 个技能走分派。其余 100+ 个 `OnTick` 重写含逐技能周期逻辑（持续伤害、计时器、形态切换），按族分批搬进各自系统后填进同一 switch。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
