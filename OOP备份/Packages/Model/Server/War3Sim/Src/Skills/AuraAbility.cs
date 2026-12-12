@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
@@ -13,11 +12,8 @@ public abstract class AuraAbility : Ability
     public float Radius = 300f;
     public float CheckInterval = 2f;
     public bool AffectsAllies = true;    // 光环作用于盟友(虔诚/专注) 还是敌人(减速)
-    float _timer;
-    int _auraLevel = 1;
-    // ★ 报告 W11: 原来的 `readonly List<UnitLegacy> _scanUnits` 已删除 ——
-    //   它只用于"每 2s 把全图单位拷一份", 现在改走World 的空间查询 + 池化列表,
-    //   每单位每光环常驻一个 List 本身就是浪费(光环数量 = 单位数 × 技能数)。
+    internal float TickTimer;
+    internal int AuraLevel = 1;
 
     public override string Name => "光环";
     public virtual bool CanRetainBuff(AuraBuff buff)=>true;
@@ -39,55 +35,6 @@ public abstract class AuraAbility : Ability
     public override void OnTick(float dt)
     {
         base.OnTick(dt);
-        if (IsRuntimeLocked || Learnable && Level < 1) return;
-        _auraLevel = Math.Max(1, Level);
-        _timer -= dt;
-        if (_timer > 0) return;
-        _timer = CheckInterval;
-        if(!CanBestowInCurrentForm)return;
-        // 扫描范围内目标, 授予/刷新 Buff
-        //
-        // ★ 报告 W11: 此前是 `_scanUnits.AddRange(Owner.World.Units)` ——
-        //   把**全地图单位**拷进临时列表, 再逐个判距离。即"光环数 × 全图单位数"
-        //   的距离计算, 而真正在光环半径内的通常只有个位数。
-        //   改用世界已有的空间哈希(CollectNearbyUnits)直接取半径内候选,
-        //   复杂度降到 O(光环数 × 半径内单位数)。
-        //
-        //   候选列表走 RentUnitList/ReturnUnitList 池(池在 World.Spatial,
-        //   支持嵌套查询): 不再每 2s 为每个光环分配一个新List, 也不引入
-        //   跨光环共享的可变列表(那会在"一个光环正在遍历、另一个光环要复用
-        //   同一份候选"时互相清空)。CreateBuff/AddAbility 内部若再触发
-        //   别的空间查询,池的嵌套语义正好覆盖。
-        List<UnitLegacy> candidates=Owner.World.RentUnitListForAura();
-        try
-        {
-            Owner.World.CollectNearbyUnits(Owner.Pos,Radius,candidates);
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                UnitLegacy u = candidates[i];
-                if (!u.Alive) continue;
-                // 先判距离再判阵营: 原顺序是 CanAffect -> 距离, 等于对全世界每个单位
-                // 都做一次联盟查询, 而光环每 2s 扫一次、每个光环一条, 是 O(光环数 x
-                // 全世界单位数) 的无谓开销。距离是纯数值比较, 放前面等价且更便宜。
-                // (CollectNearbyUnits 不做距离过滤, 所以这里仍需判距离。)
-                if (Vec2.Dist(u.Pos, Owner.Pos) > Radius) continue;
-                if (!this.CanAffect(u)) continue;
-                // ★ 报告 S3: 此前 `foreach(Ability ability in u.Abilities)` 会因
-                //   IEnumerable 而**装箱**; 改用索引器 + Count。
-                //   注意容器没有 this[] 索引器, 要走 .Items[i]。
-                AuraBuff existing=this.FindExistingBuff(u);
-                if (existing != null && this.RefreshExistingBuff(existing,_auraLevel))continue;
-                if (existing != null) u.RemoveAbility(existing); // 等级改变时按新数值重挂，避免旧增量残留
-                var buff = AuraBuffSystem.CreateBuff(this, Owner, u, _auraLevel);
-                if (buff == null) continue;
-                buff.SourceAura = this;
-                buff.AuraLevel = _auraLevel;
-                u.AddAbility(buff);
-            }
-        }
-        finally
-        {
-            Owner.World.ReturnUnitListForAura(candidates);
-        }
+        this.TickAura(dt);
     }
 }
