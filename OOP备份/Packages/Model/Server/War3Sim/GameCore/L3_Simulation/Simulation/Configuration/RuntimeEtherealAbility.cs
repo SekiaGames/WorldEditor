@@ -8,29 +8,6 @@
 
 public sealed class RuntimeEtherealAbility : Ability
 {
-    bool _applied;
-
     public override string Name => ObjectData?.GetString("Name",
         ObjectData.GetString("EditorName", Rawcode)) ?? Rawcode;
-
-    public override void OnAdd() => RefreshEtherealState();
-    public override void OnSpawn() => RefreshEtherealState();
-    public override void OnLevelUp() => RefreshEtherealState();
-    public override void OnLevelDown() => RefreshEtherealState();
-
-    public override void OnRemove()
-    {
-        if (!_applied || Owner == null) return;
-        Owner.State.Remove(StateModType.Ethereal);
-        _applied = false;
-    }
-
-    public void RefreshEtherealState()
-    {
-        bool shouldApply = Owner != null && Level > 0;
-        if (shouldApply == _applied) return;
-        if (shouldApply) Owner.State.Add(StateModType.Ethereal);
-        else Owner.State.Remove(StateModType.Ethereal);
-        _applied = shouldApply;
-    }
 }
