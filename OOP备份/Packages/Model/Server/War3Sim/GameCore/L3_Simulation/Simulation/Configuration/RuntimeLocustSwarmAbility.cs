@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.OpenWC3.Pathing;
@@ -9,78 +9,40 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 {
-    int _remainingUnits;
-    float _releaseTimer,_swarmRemaining;
-    bool _active;
-    internal bool SwarmActive => _active;
-    internal float SwarmRemaining { get => _swarmRemaining; set => _swarmRemaining = value; }
-    internal float ReleaseTimer { get => _releaseTimer; set => _releaseTimer = value; }
-    internal int RemainingUnits => _remainingUnits;
-    readonly HashSet<RuntimeLocustSwarmAgent> _agents=[];
-    UnitLocustSwarm State()=>Owner?.EcsUnit?.GetComponent<UnitLocustSwarm>();
-    UnitLocustSwarm Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitLocustSwarm>()??u.AddComponent<UnitLocustSwarm>();}return s;}
-    List<UnitLegacy> SpawnedUnits=>Ensure()?.LastSpawned;
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int UnitCount { get; private set; }
-    public float ReleaseInterval { get; private set; }
-    public int MaximumUnitsPerTarget { get; private set; }
-    public float DamageReturnFactor { get; private set; }
-    public float DamageReturnThreshold { get; private set; }
-    public float SwarmDuration { get; private set; }
-    public float TechDurationBonus { get; set; }
-    public string SwarmUnitRawcode { get; private set; }="";
-    public void RefreshLocustSwarmData()
+    internal bool SwarmActive=>LocustSwarmSystem.SwarmActive(this);
+    internal float SwarmRemaining
     {
-        int level=Math.Max(1,Level);
-        UnitCount=Math.Clamp(RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,1),1,40);
-        ReleaseInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        MaximumUnitsPerTarget=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0);
-        DamageReturnFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        DamageReturnThreshold=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
-        SwarmDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0);
-        SwarmUnitRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
-        if(SwarmUnitRawcode.Length>4)SwarmUnitRawcode=SwarmUnitRawcode[..4];
+        get => LocustSwarmSystem.SwarmRemaining(this);
+        set => LocustSwarmSystem.SetSwarmRemaining(this,value);
     }
-    public override void OnLevelUp()=>RefreshLocustSwarmData();
-    public override void OnLevelDown()=>RefreshLocustSwarmData();
+    internal float ReleaseTimer
+    {
+        get => LocustSwarmSystem.ReleaseTimer(this);
+        set => LocustSwarmSystem.SetReleaseTimer(this,value);
+    }
+    internal int RemainingUnits=>LocustSwarmSystem.RemainingUnits(this);
+    public int UnitCount=>LocustSwarmSystem.UnitCount(this);
+    public float ReleaseInterval=>LocustSwarmSystem.ReleaseInterval(this);
+    public int MaximumUnitsPerTarget=>LocustSwarmSystem.MaximumUnitsPerTarget(this);
+    public float DamageReturnFactor=>LocustSwarmSystem.DamageReturnFactor(this);
+    public float DamageReturnThreshold=>LocustSwarmSystem.DamageReturnThreshold(this);
+    public float SwarmDuration=>LocustSwarmSystem.SwarmDuration(this);
+    public float TechDurationBonus
+    {
+        get => LocustSwarmSystem.TechDurationBonus(this);
+        set => LocustSwarmSystem.SetTechDurationBonus(this,value);
+    }
+    public string SwarmUnitRawcode=>LocustSwarmSystem.SwarmUnitRawcode(this);
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        Recall();SpawnedUnits.Clear();_remainingUnits=UnitCount;
-        _releaseTimer=0;_active=true;
-        _swarmRemaining=ET.StandalonePathing.Core.NativeSoftFloat.Add(SwarmDuration,TechDurationBonus);
-        ReleaseOne();
-    }
-    internal void ReleaseOne()
-    {
-        if(Owner?.Alive!=true||Owner.World==null||SwarmUnitRawcode.Length!=4
-            ||objects?.Get(SwarmUnitRawcode)==null){_remainingUnits=0;return;}
-        // 629ba0 creates at the caster position, then configures Aloc before orders.
-        var unit=UnitFactory.Create(objects,SwarmUnitRawcode,Owner.PlayerId,Owner.Pos,0,bind:Owner.World.BindCreatedUnit);
-        unit.Team=Owner.Team;unit.PlayerId=Owner.PlayerId;unit.TeamColorIndex=Owner.TeamColorIndex;
-        unit.Classifications|=Classification.Summoned;unit.AutoAttack=false;
-        var agent=new RuntimeLocustSwarmAgent(this,Owner,DamageReturnFactor,DamageReturnThreshold,
-            ConfiguredAreaOfEffect);
-        agent.ForgetCallback = Forget;
-        _agents.Add(agent);unit.AddAbility(agent);SpawnedUnits.Add(unit);
-        _remainingUnits--;_releaseTimer+=ReleaseInterval;
-        Owner.World.Spawn(unit);
-        EventBus.Fire(Owner.World, new EventContext{Event=GameEvent.UnitSummoned,Source=Owner,
-            Target=unit,TriggerUnit=Owner,TriggerPlayerId=Owner.PlayerId,SummoningUnit=Owner,SummonedUnit=unit});
-    }
-    internal void Recall()
-    {
-        _active=false;_remainingUnits=0;
-        foreach(var agent in _agents.ToArray())agent.Recall();
-    }
-    internal void Forget(RuntimeLocustSwarmAgent agent)=>_agents.Remove(agent);
-    void KillAgents()
-    {
-        _active=false;_remainingUnits=0;
-        foreach(var agent in _agents.ToArray())if(agent.Owner?.Alive==true)agent.Owner.Death.Die(null,allowBounty:false);
-    }
-    public override void OnDeath(){KillAgents();base.OnDeath();}
-    public override void OnRemove(){KillAgents();base.OnRemove();}
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>LocustSwarmSystem.Begin(this,objects);
+
+    public override void OnDeath()
+    {LocustSwarmSystem.KillAgents(this);base.OnDeath();}
+    public override void OnRemove()
+    {LocustSwarmSystem.KillAgents(this);base.OnRemove();}
 }
 
 /// <summary>Aloc swarm controller; 606e00 accumulates damage * DataD in +98.</summary>
@@ -126,8 +88,6 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     {
         if(target==null||Owner?.World==null||MaximumUnitsPerTarget<=0)return 0;
         int occupied=0;
-        // 46ff20/5813a0 identify a counter by rawcode and exact player ID.
-        // Separate casters owned by one player therefore share the target cap.
         foreach(var unit in Owner.World.Units)
         foreach(var agent in unit.Abilities.OfType<RuntimeLocustSwarmAgent>())
             if(unit.Alive&&!unit.Removed&&agent.Target==target
@@ -135,15 +95,12 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         if(occupied>=MaximumUnitsPerTarget)return 0;
         float ratio=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(target.Life,target.MaxLife);
         float missing=ET.StandalonePathing.Core.NativeSoftFloat.Add(1f,-ratio);
-        // 623bd0 adds 0x05000000 to a nonzero float's exponent, then truncates.
         int bits=BitConverter.SingleToInt32Bits(missing);
         if((bits&0x7f800000)!=0)bits=unchecked(bits+0x05000000);
         return Math.Max(1,unchecked((int)BitConverter.Int32BitsToSingle(bits)));
     }
     public bool SourceUsable=>caster?.Alive==true&&!caster.Removed&&!caster.Hidden
         &&Owner?.World!=null&&(caster.Pos-Owner.Pos).LengthSquared<=9*area*area;
-    // 6260a9 subtracts the threshold from stored healing before the epsilon
-    // comparison. Equality (and a near-equal value below it) already returns.
     public bool NeedsReturn=>Math.Abs(ET.StandalonePathing.Core.NativeSoftFloat.Add(StoredHealing,-threshold))<.001f
         ||StoredHealing>threshold;
     public float NativeTargetDistanceSquared(UnitLegacy target)
@@ -160,7 +117,6 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     public bool WithinAttackTether(UnitLegacy target)
     {
         if(target==null||Owner==null||caster==null)return false;
-        // 47b330 disables the restriction for near-zero or negative radii.
         if(Math.Abs(area)<.001f||area<0)return true;
         float weaponRange=0;
         foreach(var weapon in Owner.WeaponList)
@@ -181,7 +137,6 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     }
     internal IEnumerable<UnitLegacy> TetherCandidates()
     {
-        // 47b330 explicitly disables the tether for negative/near-zero areas.
         float radius=float.PositiveInfinity;
         if(float.IsFinite(area)&&area>=.001f)
         {
@@ -220,8 +175,4 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     }
     public override void OnDeath()=>Target=null;
     public override void OnRemove(){Target=null;ForgetCallback?.Invoke(this);}
-
-
-
-
 }
