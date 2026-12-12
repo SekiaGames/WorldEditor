@@ -8,9 +8,16 @@ using ET.StandalonePathing.Abilities;
 
 
 
-public partial class CUnit : CAgentWar3
+[ET.EnableClass]
+public partial class CUnit
 {
-    public override uint VtableVa => 0x6fa4a704;   // CSelectable::vftable → CUnit::vftable
+    public int FieldC = -1;
+    public int Field10 = -1;
+    public int ReferenceCount4;
+    public int RefCount = 1;
+    public int Field20;
+
+    public virtual uint VtableVa => 0x6fa4a704;   // CSelectable::vftable → CUnit::vftable
 
     public uint Field44, Field48;
     public AgentTimer Timer68 = new();
