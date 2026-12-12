@@ -73,7 +73,7 @@ public sealed partial class JassGameNatives
             || baseId.Equals("Awha", StringComparison.OrdinalIgnoreCase);
     }
 
-    bool CanHarvest(UnitLegacy worker) =>
+    internal bool CanHarvest(UnitLegacy worker) =>
         worker != null && worker.Alive && worker.GetAbility<RuntimeHarvestAbility>() != null;
 
     internal static string AbilityBase(Ability ability) =>
@@ -156,7 +156,7 @@ public sealed partial class JassGameNatives
         return duration > 0f ? MathF.Max(0.01f, duration) : 1f;
     }
 
-    int GoldMineAmount(UnitLegacy mine) =>
+    internal int GoldMineAmount(UnitLegacy mine) =>
         Math.Max(1, GoldMineAbility(mine)?.GetLevelInt("DataA", fallback: 10) ?? 10);
 
     internal float GoldMineChannelRadius(UnitLegacy mine) =>
@@ -249,7 +249,7 @@ public sealed partial class JassGameNatives
     public static int ApplyMeleeAiResourceCredit(int amount, bool computer, int aiDifficulty) =>
         computer && aiDifficulty >= 2 ? JassScoreMath.SaturatingAdd(amount, amount) : amount;
 
-    bool CanHarvestLumber(UnitLegacy worker) => CanHarvest(worker)
+    internal bool CanHarvestLumber(UnitLegacy worker) => CanHarvest(worker)
         && worker.TypeId is not ("uaco" or "ugar");
 
     public bool CanPlayerHarvest(UnitLegacy worker) => CanHarvest(worker);
@@ -257,11 +257,11 @@ public sealed partial class JassGameNatives
     public bool IsWispMountedOnTree(UnitLegacy worker) =>
         worker?.Current is PlayerHarvestOrder order && order.IsWispMounted;
 
-    bool IsLiveHarvestTree(int treeId) => treeId >= 0 && TreeAlive(treeId)
-        && !IsDestructableInvulnerable(treeId)
-        && GetDestructableLife(treeId) > 0f;
+    bool IsLiveHarvestTree(int treeId) => treeId >= 0 && this.TreeAlive(treeId)
+        && !this.IsDestructableInvulnerable(treeId)
+        && this.GetDestructableLife(treeId) > 0f;
 
-    public Vec2 TreePositionOf(int treeId) => TreePosition(treeId);
+    public Vec2 TreePositionOf(int treeId) => this.TreePosition(treeId);
 
     public int FindHarvestTree(Vec2 point, float radius)
     {
@@ -273,7 +273,7 @@ public sealed partial class JassGameNatives
         foreach (int tree in nearby)
         {
             if (!IsLiveHarvestTree(tree)) continue;
-            Vec2 position = TreePosition(tree);
+            Vec2 position = this.TreePosition(tree);
             float distance = Vec2.Dist(position, point);
             if (distance > radius) continue;
             if (best >= 0 && (distance > bestDistance
@@ -318,87 +318,8 @@ public sealed partial class JassGameNatives
     }
 
 
-readonly Dictionary<int, EntityRef<War3GoldChannel>> _goldChannels = new();
-    readonly List<EntityRef<War3GoldChannel>> _goldChannelScratch = new();
-
-    War3GoldChannel ChannelOf(UnitLegacy mine)
-    {
-        if (!_goldChannels.TryGetValue(mine.SimulationId, out EntityRef<War3GoldChannel> channel))
-        {
-            channel = World.WorldEntityState.AddComponent<War3GoldChannel>();
-            channel.Entity.Mine = mine;
-            _goldChannels[mine.SimulationId] = channel;
-        }
-        return channel.Entity;
-    }
-
-    internal void LeaveGoldChannel(PlayerHarvestOrder order)
-    {
-        UnitLegacy mine = order?.Mine;
-        if (mine == null) return;
-        if (!_goldChannels.TryGetValue(mine.SimulationId, out EntityRef<War3GoldChannel> channel)) return;
-        channel.Entity.Orders.Remove(order);
-        if (channel.Entity.Orders.Count == 0)
-        {
-            _goldChannels.Remove(mine.SimulationId);
-            channel.Entity.Dispose();
-        }
-    }
-
-    void AdvanceGoldChannels(float delta)
-    {
-        if (_goldChannels.Count == 0 || World == null) return;
-        _goldChannelScratch.Clear();
-        foreach (EntityRef<War3GoldChannel> channel in _goldChannels.Values) _goldChannelScratch.Add(channel);
-        for (int index = 0; index < _goldChannelScratch.Count; index++)
-        {
-            War3GoldChannel channel = _goldChannelScratch[index].Entity;
-            UnitLegacy mine = channel.Mine;
-            if (mine == null || mine.Removed || !mine.Alive || channel.Orders.Count == 0)
-            {
-                if (mine != null) _goldChannels.Remove(mine.SimulationId);
-                channel.Dispose();
-                continue;
-            }
-            if (mine.ResourceAmount <= 0)
-            {
-                FinishGoldExtraction(mine);
-                continue;
-            }
-            int channels = channel.Orders.Count;
-            channel.Progress += delta * channels / (GoldMineCapacity(mine) * GoldMineDuration(mine));
-            for (int events = 0; channel.Progress >= 1.0 && mine.ResourceAmount > 0
-                && events < JassHarvestTiming.EventBudget; events++)
-            {
-                channel.Progress -= 1.0;
-                int amount = Math.Min(GoldMineAmount(mine), mine.ResourceAmount);
-                mine.ResourceAmount -= amount;
-                DepositHarvest(mine, true, amount);
-                if (mine.ResourceAmount <= 0) FinishGoldExtraction(mine);
-            }
-        }
-    }
-
-    internal void FinishGoldExtraction(UnitLegacy mine)
-    {
-        if (mine?.Alive != true || mine.Removed || mine.ResourceAmount > 0
-            || mine.GetAbility<RuntimeGoldMineDepletion>() != null) return;
-        if (IsHauntedMine(mine))
-            mine.AddAbility(new RuntimeGoldMineDepletion(Objects, mine,
-                (gold, lumber) => this.AddResources(mine.PlayerId, gold, lumber)));
-        else
-            mine.Death.Die(null, allowBounty: false);
-    }
-
-
-
     public sealed class PlayerHarvestOrder : COrder
     {
-        internal readonly Func<UnitLegacy,bool> _hasAcolyteHarvest;
-        internal readonly Func<UnitLegacy,bool> _isHauntedMine;
-        internal readonly Func<UnitLegacy,bool> _hasWispHarvest;
-        internal readonly Func<UnitLegacy,bool> _isEntangledMine;
-        internal readonly Func<UnitLegacy,War3GoldChannel> _channelOf;
         public const int OrderHarvest = 852018;
         public const int OrderResume = 852017;
         public const float ReachRange = 120f;
@@ -429,22 +350,17 @@ readonly Dictionary<int, EntityRef<War3GoldChannel>> _goldChannels = new();
         internal CPathingFootprint _minePath;
         internal float _timer;
 
-        internal PlayerHarvestOrder(JassGameNatives owner, UnitLegacy worker, UnitLegacy mine, int treeId, Func<UnitLegacy,bool> hasAcolyteHarvest = null, Func<UnitLegacy,bool> isHauntedMine = null, Func<UnitLegacy,bool> hasWispHarvest = null, Func<UnitLegacy,bool> isEntangledMine = null, Func<UnitLegacy,War3GoldChannel> channelOf = null)
+        internal PlayerHarvestOrder(JassGameNatives owner, UnitLegacy worker, UnitLegacy mine, int treeId)
         {
-            _hasAcolyteHarvest = hasAcolyteHarvest ?? HasAcolyteHarvest;
-            _isHauntedMine = isHauntedMine ?? IsHauntedMine;
-            _hasWispHarvest = hasWispHarvest ?? HasWispHarvest;
-            _isEntangledMine = isEntangledMine ?? IsEntangledMine;
             _owner = owner;
-            _channelOf = channelOf ?? owner.ChannelOf;
             _mine = mine;
             _treeId = treeId;
             _workerId = worker?.SimulationId ?? -1;
             _returnGold = worker?.HarvestCargoGold == true;
-            _acolyteChannel = mine != null && _hasAcolyteHarvest(worker) && _isHauntedMine(mine);
-            _wispGoldChannel = mine != null && _hasWispHarvest(worker) && _isEntangledMine(mine);
+            _acolyteChannel = mine != null && HasAcolyteHarvest(worker) && IsHauntedMine(mine);
+            _wispGoldChannel = mine != null && HasWispHarvest(worker) && IsEntangledMine(mine);
             _goldChannel = _acolyteChannel || _wispGoldChannel;
-            _wispLumberChannel = mine == null && _hasWispHarvest(worker);
+            _wispLumberChannel = mine == null && HasWispHarvest(worker);
             JassOrderId = mine != null ? OrderHarvest : OrderResume;
         }
 

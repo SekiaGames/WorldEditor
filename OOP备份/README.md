@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-12（Round 19）；文件 361 个、总行数 60,880 行。
+同步时间：2026-12-12（Round 20）；文件 360 个、总行数 59,995 行。
 
 ## 最大的 12 个文件
 
@@ -17,7 +17,7 @@
 - `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 992 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 964 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Environment.cs` — 802 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 794 行
 
 ## 按区域统计
 
@@ -317,12 +317,12 @@
 
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 764 行
 
-### Jass 引擎门面（JassEconomy）（18 个，6919 行）
+### Jass 引擎门面（JassEconomy）（17 个，6033 行）
 
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Environment.cs` — 802 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 794 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Production.cs` — 790 行
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 584 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 500 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Construction.cs` — 581 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrdersAndItems.cs` — 541 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 540 行
