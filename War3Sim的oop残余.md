@@ -22,9 +22,9 @@
 
 **Jass 门面**
 
-3 个 partial / 262 行，行为已迁到 68 个 `*System.cs`（9,352 行）。
+3 个 partial / 257 行，行为已迁到 68 个 `*System.cs`（9,352 行）。
 
-- `JassGameNatives.cs`(57)：只剩 `ActiveItemCasts`（P4 处理）、`ClockScale`/`ExpiredTimer`/`LocalPlayerId`/`TrackedInventoryOwners` 四个转发成员、资源扣减三方法。字段袋已全部下沉：作弊与记账 → `War3CheatRuntimeState`，食物观测 → `War3FoodObservationState`，树枯萎缓存 → `War3BlightCacheState`，本地化/原始码/英雄死亡文案 → `War3ScriptStringState`，时钟缩放与过期计时器 → `War3TimerRuntimeState`。
+- `JassGameNatives.cs`(55)：只剩 `ClockScale`/`ExpiredTimer`/`LocalPlayerId`/`TrackedInventoryOwners` 四个转发成员、资源扣减三方法；`ActiveItemCasts` 已删（只写不读的死列表）。字段袋已全部下沉：作弊与记账 → `War3CheatRuntimeState`，食物观测 → `War3FoodObservationState`，树枯萎缓存 → `War3BlightCacheState`，本地化/原始码/英雄死亡文案 → `War3ScriptStringState`，时钟缩放与过期计时器 → `War3TimerRuntimeState`。
 - `JassGameNatives.Harvest.cs`(141)：只剩嵌套 `PlayerHarvestOrder`（`COrder` 家族，按 §7 边界保留）。
 - `JassGameNatives.OrdersAndItems.cs`(64)：只剩嵌套静态表 `OrdersAndItems`/`HarvestSpec`/`Harvest`。
 - 环境域：`War3ScriptEnvironmentState` 承接 19 个字段（开始点、小地图 ping/图标序号、过滤器状态、地图名/描述、日夜模型、天空、环境音、水色、玩家数、电影滤镜引用、过场文字、任务视图缓存），行为在 `JassScriptEnvironmentSystem`/`JassTextTagSystem`/`JassLightningSystem`/`JassQuestSystem`/`JassCinematicSystem`/`JassMinimapSystem`。
@@ -85,9 +85,9 @@
 迁移顺序（每步可编译可冒烟）：
 
 1. **已完成**：`AbilityDispatchSystem` 接管攻击侧 `PrepareAttack`，`AttackLaunchContext` 两处虚调用改成按类型分派；`CriticalStrike`(89→18) 的 `PrepareAttack`/`ApplyOutgoing`/`TryRoll`/`ApplyCrit`/`ForcePunch` 与 `NativeProcThreshold` 静态表迁 `CriticalStrikeSystem`，伤害事件处理器与 `RuntimeDemolishAbility`/`RuntimeDrunkenBrawlerAbility` 改调系统方法。
-2. **已完成**：`Evasion`(29→22) 的 `_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；五个生命周期钩子保留为一行转发，等容器事件化后删除。
+2. **已完成**：`Evasion`(29→15) 的 `_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；五个生命周期钩子已删，改由 `AbilityDispatchSystem.OnAdd/OnRemove/OnLevelUp/OnLevelDown/OnDisabledStateChanged` 分派（`AbilityContainer.Lifecycle` 3 处、`AbilityDataSystem` 5 处、`OnSpawn` 1 处共 9 处虚调用已收敛）。
 3. 光环族：`AuraKind` + `AuraBuffSystem.CreateBuff` 的 switch，删 14 个子类的虚重写（`DevotionAura`/`EnduranceAura` 的 BuffID 单实例合并语义按原样保留）；`AuraBuff.SourceAura` 类型随 `AbilityAspect` 一起换。
-4. 生命周期事件化：`AbilityContainer.Lifecycle`(41/72/139) 与 `AbilityDataSystem`(218/512/518/537/538) 的 9 处 `OnAdd`/`OnRemove`/`OnLevelUp`/`OnLevelDown`/`OnDisabledStateChanged` 改成 `EventBus` 派发，之后才能删掉 `Ability` 上的虚钩子。
+4. 生命周期事件化：9 处调用已收敛到 `AbilityDispatchSystem`（候选 seam），后续把 `AEvent` 处理器挂到 `WorldEntity`，再逐类删除 `Ability` 上的虚钩子。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
 
 卡点：`AbilityContainer` 是 struct + `List<Ability>`，换成 `EntityRef` 会动 100+ 处 `unit.Abilities.Items` 调用点，放到 1–4 完成后再评估。
@@ -118,7 +118,7 @@ pkill -f "smoke --run-seconds"
 grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 ```
 
-- 通过标准同 `测试流程.md`：经济行金/木增长、农民 ≥ 6、祭坛/兵营 `在建=False`、英雄 `hpal` 出现且参战、步兵 ≥ 2、野怪被击杀；`grep -ciE "exception|unhandled"` 为 0。冒烟脚本在英雄到 2 级后 5 秒自动退出，`--run-seconds 600` 是兜底。
+- 通过标准同 `测试流程.md`：经济行金/木增长、农民 ≥ 6、祭坛/兵营 `在建=False`、英雄 `hpal` 出现且参战、步兵 ≥ 2、野怪被击杀；`grep -ciE "exception|unhandled"` 为 0。冒烟脚本在英雄到 2 级后 10 秒自动退出，`--run-seconds 600` 是兜底。
 
 ## 7. 边界
 

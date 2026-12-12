@@ -6,8 +6,6 @@ namespace ET.OpenWC3.Game;
 [EnableClass]
 public sealed partial class JassGameNatives
 {
-    internal readonly List<Ability> ActiveItemCasts = new();
-
     internal float ClockScale
     {
         get => World == null ? 1f : JassTimerEventSystem.TimerState(this).ClockScale;
