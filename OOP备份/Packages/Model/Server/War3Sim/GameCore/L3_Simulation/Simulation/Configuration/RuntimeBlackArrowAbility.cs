@@ -6,8 +6,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 {
-    COrderTarget _manualCommand;
-    public int AttackEffectPriority=>_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)?0xb:0x18;
+    internal COrderTarget ManualCommand;
+    public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -36,27 +36,22 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         if(!CheckTarget(target,point))return null;
-        return _manualCommand=new COrderTarget(target)
+        return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!ReferenceEquals(Owner?.Current,_manualCommand))_manualCommand=null;
-    }
-    public override void OnRemove()=>_manualCommand=null;
-    public override void OnDeath(){_manualCommand=null;base.OnDeath();}
+    public override void OnRemove()=>ManualCommand=null;
+    public override void OnDeath(){ManualCommand=null;base.OnDeath();}
 
     public void PrepareAttack(UnitLegacy target)
     {
-        bool requested=_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)
-            &&ReferenceEquals(_manualCommand.Target,target);
+        bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)
+            &&ReferenceEquals(ManualCommand.Target,target);
         if((!requested&&!AutoCastActive)||Level<1||IsDisabled||IsTechTreeLocked||CdRemaining>0
             ||!CheckTarget(target,target?.Pos??default)||Owner.Mana<ManaCost)return;
         // 4ff530 records DataA in the attack description and pays once at
         // release. In-flight arrows cannot change when autocast/level changes.
         Owner.Mana-=ManaCost;
-        if(requested)_manualCommand=null;
+        if(requested)ManualCommand=null;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
         execution.BlackArrow=true;

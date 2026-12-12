@@ -8,8 +8,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    COrderTarget _manualCommand;
-    public int AttackEffectPriority=>_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)?0xb:0x18;
+    internal COrderTarget ManualCommand;
+    public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
@@ -54,24 +54,19 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
     {
         // +424=4eded0 requests one shot from the ordinary weapon module.
         if(!CheckTarget(target,point)||!Owner.SelectWeapon(target).Present)return null;
-        return _manualCommand=new COrderTarget(target)
+        return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!ReferenceEquals(Owner?.Current,_manualCommand))_manualCommand=null;
-    }
-    public override void OnRemove()=>_manualCommand=null;
-    public override void OnDeath(){_manualCommand=null;base.OnDeath();}
+    public override void OnRemove()=>ManualCommand=null;
+    public override void OnDeath(){ManualCommand=null;base.OnDeath();}
     public void PrepareAttack(UnitLegacy target)
     {
-        bool requested=_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)
-            &&ReferenceEquals(_manualCommand.Target,target);
+        bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)
+            &&ReferenceEquals(ManualCommand.Target,target);
         if((!requested&&!AutoCastActive)||Level<1||IsDisabled||IsRuntimeLocked||CdRemaining>0
             ||!CheckTarget(target,target?.Pos??default)||Owner.Mana<ManaCost)return;
         Owner.Mana-=ManaCost;
-        if(requested)_manualCommand=null;
+        if(requested)ManualCommand=null;
         // 4b0000 prepares each missile's slow and duration before dispatch.
         // An illusion keeps the arrow selection but contributes zero slow.
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;

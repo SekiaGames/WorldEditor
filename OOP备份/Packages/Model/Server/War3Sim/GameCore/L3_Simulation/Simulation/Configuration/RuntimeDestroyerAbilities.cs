@@ -73,7 +73,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
         var affected=world.RentUnitList();
         try
         {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize,candidates);
+            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
             foreach(UnitLegacy candidate in candidates)
             {
                 if(Owner.DistanceTo(candidate)>CastRange||!Worth(candidate))continue;
@@ -104,10 +104,6 @@ public sealed class RuntimeDevourMagicAbility : Ability
             int count=0;
             foreach(Buff buff in affected.Abilities.Snapshot().OfType<Buff>().ToArray())
             {
-                // ★ D-07: 吞噬魔法只驱散**魔法类且可自动驱散**的 buff
-                //   (原版 Devour Magic / 对标同引擎 RuntimePurgeAbility 的
-                //   `AutoDispel && Magic` 过滤)。旧实现无差别 RemoveAbility 所有
-                //   buff, 会误删物理类/永久类(如 DoT 之外的引擎 buff、圣盾等)。
                 if(!Removable(affected,buff))continue;
                 affected.RemoveAbility(buff);
                 count++;
@@ -160,13 +156,6 @@ public sealed class RuntimeAbsorbManaAbility : Ability
     {
         // Original CAbilityAbsorb +308 returns 852529 (absorb).
         OrderId="absorb";
-        // 物编 Aabs 实测 DataB=99999(法力吸取上限, 一等级, 非零) -> 中性化行为不变。
-        //
-        // ★ 保留 99999 不改, 并显式说明理由: 这个数在原版里是**"无限大"的惯用写法**
-        //   (WC3 物编用极大值表示"吸干对方"), 不是"漏配字段后的兜底猜测"。
-        //   改成 0 会让"吸取法力"直接归零、变成完全无效的技能 —— 属于把
-        //   修复做成事故, 宁可保留。现在补上告警: 真缺字段时能立刻看见,
-        //   且日志里注明这是有意的非中性 fallback。
         int drainLevel=Math.Max(1,Level);
         float drain=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",drainLevel,99999);
         // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
@@ -250,29 +239,24 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&Owner?.SelectWeapon(target)!=null&&CheckConfiguredTarget(target);
     // CAbilityRangerArrow +424 (4eded0) submits a weapon attack, not a spell.
-    COrderTarget _manualCommand;
-    public int AttackEffectPriority=>_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)?0xb:0x18;
+    internal COrderTarget ManualCommand;
+    public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         if(!CheckTarget(target,point))return null;
-        return _manualCommand=new COrderTarget(target)
+        return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!ReferenceEquals(Owner?.Current,_manualCommand))_manualCommand=null;
-    }
-    public override void OnRemove()=>_manualCommand=null;
+    public override void OnRemove()=>ManualCommand=null;
     public void PrepareAttack(UnitLegacy target)
     {
-        bool requested=_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)
-            &&ReferenceEquals(_manualCommand.Target,target);
+        bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)
+            &&ReferenceEquals(ManualCommand.Target,target);
         if(IsDisabled||IsTechTreeLocked||Level<1||Owner?.World==null
             ||!CheckTarget(target,target?.Pos??default)
             ||(!requested&&!AutoCastActive)||Owner.Mana<ManaCost)return;
         Owner.Mana-=ManaCost;
-        if(requested)_manualCommand=null;
+        if(requested)ManualCommand=null;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
         execution.OrbAnnihilation=true;
