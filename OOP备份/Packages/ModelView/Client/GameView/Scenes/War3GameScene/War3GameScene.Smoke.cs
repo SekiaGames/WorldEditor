@@ -88,6 +88,8 @@ public sealed partial class War3GameScene
     private double _smokeLootAt = double.NegativeInfinity;
     private double _smokeLootGiveUpAt = double.PositiveInfinity;
     private Item _smokeLootTarget;
+    private Action _smokeLootPending;
+    private double _smokeLootPendingDelay;
 
     private void SmokeTick(float delta)
     {
@@ -98,6 +100,15 @@ public sealed partial class War3GameScene
         }
         if (!Options.Instance.Smoke || !GameStartReady || State.Visual.World.Entity?.NewHud == null) return;
         _smokeElapsed += delta;
+        if (_smokeLootPending != null)
+        {
+            _smokeLootPendingDelay -= delta;
+            if (_smokeLootPendingDelay > 0f) return;
+            Action lootPending = _smokeLootPending;
+            _smokeLootPending = null;
+            lootPending();
+            return;
+        }
         if (_smokePending != null)
         {
             _smokePendingDelay -= delta;
@@ -378,8 +389,8 @@ public sealed partial class War3GameScene
         Unit levelHero = SmokeHero();
         if (_smokeLevel2QuitAt < 0 && levelHero != null && levelHero.Level >= 2)
         {
-            _smokeLevel2QuitAt = _smokeElapsed + 10.0;
-            Log.Info($"[SMOKE] 英雄到2级 等级={levelHero.Level} 10秒后结束冒烟");
+            _smokeLevel2QuitAt = _smokeElapsed + 20.0;
+            Log.Info($"[SMOKE] 英雄到2级 等级={levelHero.Level} 20秒后结束冒烟");
         }
         if (_smokeLevel2QuitAt >= 0 && _smokeElapsed >= _smokeLevel2QuitAt)
         {
@@ -511,7 +522,8 @@ public sealed partial class War3GameScene
             _smokeRetreated = true;
         else if (hero != null && hero.Hp > hero.MaxHp * 0.75f)
             _smokeRetreated = false;
-        if (hero != null && _smokeRetreated && _smokeElapsed - _smokeRetreatAt >= 3.0)
+        if (hero != null && _smokeRetreated && _smokeLootTarget == null
+            && _smokeElapsed - _smokeRetreatAt >= 3.0)
         {
             _smokeRetreatAt = _smokeElapsed;
             _smokeAttacked = false;
@@ -860,7 +872,6 @@ public sealed partial class War3GameScene
         if (_smokeLootTarget == null)
         {
             if (_smokeElapsed - _smokeLootAt < 3.0) return;
-            if (_smokeRetreated) return;
             Vector3 camp = SmokeCurrentCampCenter();
             List<Unit> hostiles = State.Sim.AllUnits
                 .Where(unit => unit.SimAlive && unit.Player == MeleeRules.PlayerNeutralHostile)
@@ -878,12 +889,12 @@ public sealed partial class War3GameScene
             Vector3 at = _smokeLootTarget.Position;
             Item target = _smokeLootTarget;
             SelectPresentedRect(new List<Unit> { hero }, false);
-            _smokePending = () =>
+            _smokeLootPending = () =>
             {
                 ET.OpenWC3.Game.JassGameNatives.PickupItemResult issued = IssueSimPickup(hero, target, false);
                 Log.Info($"[SMOKE] 下达拾取 {ItemLabel(target)} 结果={issued}");
             };
-            _smokePendingDelay = 0.3;
+            _smokeLootPendingDelay = 0.3;
             Log.Info($"[SMOKE] 去捡掉落 物品={ItemLabel(_smokeLootTarget)} 位置=({at.X:0},{at.Z:0}) 英雄=({hero.Position.X:0},{hero.Position.Z:0})");
             return;
         }
@@ -899,8 +910,8 @@ public sealed partial class War3GameScene
             if (_smokeElapsed - _smokeLootAt < 8.0) return;
             _smokeLootAt = _smokeElapsed;
             Item again = _smokeLootTarget;
-            _smokePending = () => IssueSimPickup(hero, again, false);
-            _smokePendingDelay = 0.3;
+            _smokeLootPending = () => IssueSimPickup(hero, again, false);
+            _smokeLootPendingDelay = 0.3;
             return;
         }
         _smokeLootAt = _smokeElapsed;

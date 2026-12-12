@@ -10,7 +10,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     TargetFlags _allowedTargets;
     Vec2 _targetPoint;
     EntityRef<War3RainOfFire> _rain;
-    War3RainOfFire Rain=>_rain.Entity;
+    internal War3RainOfFire Rain=>_rain.Entity;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
     public int WaveCount { get; private set; }
@@ -77,14 +77,6 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
             _allowedTargets,ResolveEffectArt(),BurnBuffRawcode,Math.Max(1,Level),
             WaveCount,WaveInterval);
         Owner.Flags|=UnitFlags.Channeling;
-    }
-
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        if(Rain?.Done==true)FinishChannel(interrupted:false);
     }
 
     protected override void OnCastFinished(bool interrupted,bool successful)

@@ -60,12 +60,6 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         Owner.AddAbility(buff);
         Owner.Flags|=UnitFlags.Channeling;
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Active&&(Owner.State.Stunned||Owner.State.Sleeping||Owner.Silenced||IsDisabled))
-            FinishChannel(true);
-    }
     public void NotifyBuffEnded(RuntimeManaFlareBuff buff)
     {
         if(!ReferenceEquals(_buff,buff))return;
