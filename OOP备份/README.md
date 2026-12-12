@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 45）；文件 361 个、总行数 55,911 行（按 wc -l）。
+同步时间：2026-12-13（Round 46）；文件 361 个、总行数 55,898 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -395,13 +395,13 @@
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（9 个，582 行）
+### 订单族（Src/Orders）（9 个，569 行）
 
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 126 行
 - `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 124 行
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 58 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 56 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 43 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 27 行
 - `Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs` — 22 行

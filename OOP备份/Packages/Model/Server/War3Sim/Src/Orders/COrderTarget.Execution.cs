@@ -14,7 +14,7 @@ public partial class COrderTarget
     {
         Target=t;
         CommandIdentity=movementGroup;
-        ConfigureTargetRequest(autoRetarget,allowChase);
+        this.ConfigureTargetRequest(autoRetarget,allowChase);
     }
     internal bool IsFollowOrder;
     public bool PointRequestConfigured;
@@ -27,11 +27,7 @@ public partial class COrderTarget
     public bool TargetConfigured;
     public bool TargetAutomatic;
     public bool TargetAllowChase = true;
-    WeakReference<CAbilityAttack> _targetBinding;
-    public void ConfigureTargetRequest(bool automatic,bool allowChase)
-    {
-        TargetConfigured=true;TargetAutomatic=automatic;TargetAllowChase=allowChase;
-    }
+    internal WeakReference<CAbilityAttack> _targetBinding;
     public bool AllowsChase=>!TargetConfigured||TargetAllowChase;
     public CAbilityAttack BoundAttack
     {
@@ -40,17 +36,8 @@ public partial class COrderTarget
             return _targetBinding!=null&&_targetBinding.TryGetTarget(out var owner)&&owner.OwnsTargetOrder(this)?owner:null;
         }
     }
-    public void BindTargetRequest(CAbilityAttack owner)=>_targetBinding=new WeakReference<CAbilityAttack>(owner);
-    public void UnbindTargetRequest(CAbilityAttack owner)
-    {
-        if(_targetBinding!=null&&_targetBinding.TryGetTarget(out var bound)&&ReferenceEquals(bound,owner))_targetBinding=null;
-    }
     // Read-only simulation queries, not native fields or virtual slots.
     public bool AutoRetarget=>TargetAutomatic;
     public bool TargetBecameUnreachable=>BoundAttack is { TargetBecameUnreachable:true };
     public MovementExecution ActiveChase=>BoundAttack is CAbilityAttack source?source.ChaseFor(this):null;
-    internal bool IsTargetAttackMovingWith(MovementGroup group)=>
-        BoundAttack is CAbilityAttack host&&host.ChaseIsMovingWith(group);
-    internal bool RetargetTargetAttackFromDamage(UnitLegacy u,UnitLegacy source)=>
-        u.Attack?.RetargetTargetOrder(this,source)==true;
 }
