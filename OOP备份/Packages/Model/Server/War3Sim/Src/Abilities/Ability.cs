@@ -258,14 +258,6 @@ public abstract class Ability
 
     // Independent native timers can remain active while unit control is paused.
     public virtual bool TickRunsWhilePaused=>false;
-    bool _frameTickOverriddenFallback;
-    internal bool FrameTickOverridden
-    {
-        get => Member.Entity is { } ft ? ft.FrameTickOverridden : _frameTickOverriddenFallback;
-        set { if (Member.Entity is { } ft) ft.FrameTickOverridden = value; else _frameTickOverriddenFallback = value; }
-    }
-    public virtual void OnTick(float dt)
-        =>AbilityDispatch.Tick(this,dt);
     // Cooldown has its own native timer; control suspension must not run the
     // rest of a spell's periodic effects just to advance that timer.
 

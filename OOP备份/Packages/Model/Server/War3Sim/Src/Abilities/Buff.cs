@@ -132,9 +132,6 @@ public abstract class Buff : Ability
 
     public override void OnRemove() => OnBuffRemove();
 
-    public override void OnTick(float dt)
-        => TickExpiration();
-
     public void TickExpiration()
     {
         if (Permanent) return;   // 永久 buff 不走到期判定

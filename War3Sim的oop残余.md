@@ -17,7 +17,7 @@
 - `WorldEntity`：41 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜/时钟、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、`CLrPathingSys`/`CLrPathingAcc`、`PathingMap`、`Terrain`、`War3GameplayConfig`、脚本环境、金矿通道等）。
 - `World.cs`：620 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为已迁到 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 102 个组件里；`*Fallback` 双轨字段已清零；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
-- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`FrameTickOverridden`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`。`Ability` 仍是抽象 class，实例存在 `AbilityContainer.Items`（`List<Ability>`）；生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派。`Buff`/`AuraBuff` 的基类实现不再被当成子类覆写；未单独分派的 Buff 回到到期/光环衰减回退。
+- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`。`Ability` 仍是抽象 class，实例存在 `AbilityContainer.Items`（`List<Ability>`）；生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
 - 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。仍有 927 处直接调用 `RuntimeAbilityNumbers.ReadFloat/ReadInt/ReadString`，按技能族逐个改。
 - 事件/容器：`EventContext` 只有字段 + `EventContextSystem`；`War3EventSubscriptions` 是 `WorldEntity` 组件；组件内只放 `List<EntityRef<T>>`，`World` 只存标量缓存。
 - Jass 门面：服务端 3 个 partial / 260 行，行为在 68 个 `*System.cs`（9,388 行）。`JassGameNatives.cs`（55）只剩 4 个转发成员和资源扣减方法；`Harvest.cs`（141）只剩嵌套 `PlayerHarvestOrder`；`OrdersAndItems.cs`（64）只剩静态表。Share 侧 `JassGameNatives.Models.cs`（612）仍是外层普通 class 的 partial，计入残余。
@@ -38,15 +38,15 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 56,193 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 56,160 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 21,363 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,006 |
 | 路径镜像（Src/Core/Pathing） | 42 | 12,619 |
-| 技能与 Buff（Src/Skills） | 29 | 1,657 |
-| 能力（Src/Abilities） | 18 | 1,934 |
+| 技能与 Buff（Src/Skills） | 29 | 1,636 |
+| 能力（Src/Abilities） | 18 | 1,922 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 620 |
@@ -67,11 +67,9 @@
 
 **P4 Ability/Buff**
 
-- `Ability` 的虚钩子已收口到 `AbilityDispatch`/`AbilityDispatchSystem`；`OnTick` 重写只剩 4 处，全部是基类/转发壳：
-  - 2 处基类实现（`Buff`、`AuraBuff`）；
-  - 2 处转发壳（`CAbilityAttack`、`CAbilitySleepAlways`）。
+- `Ability` 的虚钩子已收口到 `AbilityDispatch`/`AbilityDispatchSystem`；`OnTick` 虚方法与 `AbilityTickOverrideTable` 已删除，`CAbilityAttack`/`CAbilitySleepAlways`/`Buff`/`AuraBuff` 全部走类型分派：攻击/睡眠进各自系统，Buff 到期进 `TickExpiration`，AuraBuff 衰减进 `AuraBuffDecaySystem`。
 - 周期/引导/光环类 Tick 已按族分派：`PeriodicDamageBuffSystem`（Shadow Strike、Venom Spear）、`BuffExpirySystem`（Purge、Blizzard Marker）、`ChannelAbilitySystem`（Magic Leash、通用 Channel）、`PlagueAuraSystem`、`ImmolationSystem`、`WhirlWindCasterBuffSystem`、`AutonomousAbilitySystem`（吞噬、挖尸、凤凰火、混乱、游荡）、`LocustSwarmAgentSystem`、`AlternateFormSystem`、`ShadowMeldSystem`。
-- 下一步换容器：`AbilityContainer.Items` 从 `List<Ability>` 改为 `List<EntityRef<AbilityAspect>>`，同步 100+ 处 `Abilities.Items` 调用点；`Runtime*Ability` 逐步退化为模板/数据，行为进系统。
+- 下一步换容器：`AbilityContainer.Items` 从 `List<Ability>` 改为 `List<EntityRef<AbilityAspect>>`，同步 100+ 处 `Abilities.Items` 调用点；`Runtime*Ability` 逐步退化为模板/数据，行为进系统。第一刀：`AbilityAspect` 加 `RuntimeAbility` 过渡引用，容器内部只存 `EntityRef<AbilityAspect>`，`Items` 用版本缓存投影维持现有 API，`AddRegistration`/`RemoveRegistration` 同步引用，`AbilityAspect.Destroy` 清引用。
 - 927 处 `RuntimeAbilityNumbers` 直读按技能族改为快照读取。
 
 **P5 视图**

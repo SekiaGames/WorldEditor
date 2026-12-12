@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 25）；文件 361 个、总行数 56,193 行（按 wc -l）。
+同步时间：2026-12-13（Round 26）；文件 361 个、总行数 56,160 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -323,14 +323,13 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
 
-### 技能与 Buff（Src/Skills）（29 个，1657 行）
+### 技能与 Buff（Src/Skills）（29 个，1636 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 385 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 338 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs` — 71 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Blink.cs` — 60 行
 - `Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs` — 60 行
-- `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 58 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs` — 57 行
 - `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs` — 49 行
 - `Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs` — 49 行
@@ -340,6 +339,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs` — 42 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 41 行
 - `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 41 行
+- `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 34 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs` — 34 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Charm.cs` — 30 行
@@ -355,15 +355,15 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/VampiricOrb.cs` — 11 行
 
-### 能力（Src/Abilities）（18 个，1934 行）
+### 能力（Src/Abilities）（18 个，1922 行）
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 469 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 461 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 384 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 150 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 147 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 99 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 69 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 68 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 40 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 40 行

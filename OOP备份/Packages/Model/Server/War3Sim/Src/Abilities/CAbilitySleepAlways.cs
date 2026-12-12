@@ -51,7 +51,6 @@ public class CAbilitySleepAlways : Ability
     UnitLegacy FindEnemy()=>CAbilitySleepSystem.FindEnemy(this);
     public bool TryStartSleeping()=>CAbilitySleepSystem.TryStartSleeping(this);
     internal void ReactOwnerChanged(UnitLegacy owner)=>CAbilitySleepSystem.ReactOwnerChanged(this,owner);
-    public override void OnTick(float dt){base.OnTick(dt);CAbilitySleepSystem.OnTick(this,dt);}
     public override void OnDisabledStateChanged()=>CAbilitySleepSystem.OnDisabledStateChanged(this);
     public override void OnLevelUp()=>OnDisabledStateChanged();
     public override void OnLevelDown()=>OnDisabledStateChanged();

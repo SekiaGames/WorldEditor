@@ -11,9 +11,9 @@ public abstract class AuraBuff : Buff
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)
     public Ability SourceAura;
     public int AuraLevel;
-    float _outOfRangeTimer;
-    float _visualAge;
-    const float DecayTime = 2f;
+    internal float _outOfRangeTimer;
+    internal float _visualAge;
+    internal const float DecayTime = 2f;
 
     // 光环 buff 不走到期 tick(Duration/RemainingSeconds 恒为 0), 基类的
     // "Duration - RemainingSeconds" 会固定返回 0, 让物编 TargetArt 永远停在第
@@ -34,25 +34,4 @@ public abstract class AuraBuff : Buff
 
     public override void OnAdd() => OnBuffAdd();
     public override void OnRemove() => OnBuffRemove();
-    public override void OnTick(float dt)
-    {
-        _visualAge+=MathF.Max(0,dt);
-        // 源失效/离场 → 计时衰减; 仍在范围 → 持续刷新
-        Ability source = SourceAura;
-        AuraAbility aura = source as AuraAbility;
-        if (Source == null || !Source.Alive || source == null || aura == null
-            || source.IsRuntimeLocked
-            || !aura.CanBestowInCurrentForm
-            || !Source.Abilities.Items.Contains(source)
-            || !aura.CanRetainBuff(this)
-            || Vec2.Dist(Owner.Pos, Source.Pos) > aura.Radius)
-        {
-            _outOfRangeTimer += dt;
-            if (_outOfRangeTimer >= DecayTime)
-            {
-                Owner.RemoveAbility(this);
-            }
-        }
-        else _outOfRangeTimer = 0;
-    }
 }
