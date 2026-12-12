@@ -38,13 +38,13 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,886 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,913 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 21,075 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,006 |
-| 路径镜像（Src/Core/Pathing） | 42 | 12,624 |
+| 路径镜像（Src/Core/Pathing） | 42 | 12,651 |
 | 技能与 Buff（Src/Skills） | 29 | 1,649 |
 | 能力（Src/Abilities） | 18 | 1,922 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
@@ -62,8 +62,8 @@
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
 - 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。`CAbility` 已完成脱基类，内联同一组代理字段，`NativeAgentContext.Agent54`/`AbilityLookupServices.Resolve044150` 收为 `object`。`CUnit` 完成脱基类，内联代理字段并保留 `VtableVa` 虚分派。`COrder` 完成脱基类后，`CAgentWar3` 空壳已删除，两处 cargo delegate 签名改为 `object?`；当前工程没有 `CAgentWar3` 类型，也没有类型继承它。
-- 订单族：`COrderPoint2` 已并入 `COrderPoint`（`X2/Y2/PointB/HasSecondPoint`），巡逻订单不再靠子类类型区分；下一步处理 `COrderTarget` 与 `MovementExecution : COrderPoint` 的继承依赖。
-- 这两项是 `Src/Core/Pathing` 12,619 行和 `MovementExecution` 的前置条件。
+- 订单族：`COrderPoint2` 已并入 `COrderPoint`（`X2/Y2/PointB/HasSecondPoint`），巡逻订单不再靠子类类型区分。`MovementExecution` 已改为组合：内含 `COrderPoint Order`，字段代理到它，隐式转换为 `COrderPoint`；`COrderDispatch` 增加 `MovementExecution` 重载，订单分派语义不变。剩余 `COrderTarget : COrderPoint` 的目标字段拆分。
+- 这两项是 `Src/Core/Pathing` 12,651 行和 `MovementExecution` 的前置条件。
 
 **P4 Ability/Buff**
 

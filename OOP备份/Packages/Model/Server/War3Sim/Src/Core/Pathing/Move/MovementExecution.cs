@@ -12,8 +12,28 @@ namespace ET.OpenWC3.Pathing;
 // migrate into point tasks; do not infer native class identity from this helper.
 
 
-public sealed class MovementExecution : COrderPoint
+[EnableClass]
+public sealed class MovementExecution
 {
+    internal readonly COrderPoint Order = new();
+    public int FieldC { get => Order.FieldC; set => Order.FieldC = value; }
+    public int Field10 { get => Order.Field10; set => Order.Field10 = value; }
+    public int ReferenceCount4 { get => Order.ReferenceCount4; set => Order.ReferenceCount4 = value; }
+    public int RefCount { get => Order.RefCount; set => Order.RefCount = value; }
+    public int Field20 { get => Order.Field20; set => Order.Field20 = value; }
+    public int Field24 { get => Order.Field24; set => Order.Field24 = value; }
+    public int Field28 { get => Order.Field28; set => Order.Field28 = value; }
+    public ET.StandalonePathing.Unit.NativeListHead NextOrder2c { get => Order.NextOrder2c; set => Order.NextOrder2c = value; }
+    public ET.StandalonePathing.Unit.NativeListHead List38 { get => Order.List38; set => Order.List38 = value; }
+    public EventTargetKind EventTargetKind { get => Order.EventTargetKind; set => Order.EventTargetKind = value; }
+    public object OrderTargetItem { get => Order.OrderTargetItem; set => Order.OrderTargetItem = value; }
+    public object CommandIdentity { get => Order.CommandIdentity; set => Order.CommandIdentity = value; }
+    public float X48 { get => Order.X48; set => Order.X48 = value; }
+    public float Y50 { get => Order.Y50; set => Order.Y50 = value; }
+    public ET.StandalonePathing.Orders.OrderPointData? Point54 { get => Order.Point54; set => Order.Point54 = value; }
+    public bool HasPoint => Order.HasPoint;
+    public Vec2 Point { get => Order.Point; set => Order.Point = value; }
+    public static implicit operator COrderPoint(MovementExecution self) => self?.Order;
     internal Vec2 _target;
     internal MovementGroup _group;
     internal HashSet<UnitLegacy> _ignoredUnits;
@@ -78,8 +98,13 @@ public sealed class MovementExecution : COrderPoint
     public MovementExecution(Vec2 target, MovementGroup group = null, IReadOnlySet<UnitLegacy> ignoredUnits = null,
         float completionRadius = 0f,
         UnitLegacy contactTarget = null,CPathingFootprint pathingTarget=null, UnitLegacy requestTargetObject=null,
-        float searchGoalRadius = 0f,CPathingFootprint requestPathingRecord=null) : base(target, 851986)
+        float searchGoalRadius = 0f,CPathingFootprint requestPathingRecord=null)
     {
+        Field24 = 851986;
+        Field28 = 0;
+        X48 = target.X;
+        Y50 = target.Y;
+        Point54 = null;
         _contactTarget = contactTarget;
         RequestTargetObject = requestTargetObject ?? contactTarget ?? group?.TargetObject;
         _pathingTarget=pathingTarget;
@@ -109,12 +134,14 @@ public sealed class MovementExecution : COrderPoint
         RefCount = 1;
         Field20 = 0;
         NextOrder2c = ET.StandalonePathing.Unit.NativeListHead.Empty;
-        this.ClearTargetChanged();
         EventTargetKind = EventTargetKind.None;
         OrderTargetItem = null;
         CommandIdentity = null;
-        ET.StandalonePathing.Orders.NativePointOrderConstruction.Configure(
-            this, 851986, 0, target.X, target.Y);
+        Field24 = 851986;
+        Field28 = 0;
+        X48 = target.X;
+        Y50 = target.Y;
+        Point54 = null;
         List38 = ET.StandalonePathing.Unit.NativeListHead.Empty;
 
         _target = target;
