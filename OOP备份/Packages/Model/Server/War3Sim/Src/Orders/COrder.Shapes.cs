@@ -29,9 +29,38 @@ public partial class COrderPoint : COrder
 
 
 
-public partial class COrderTarget : COrderPoint
+public partial class COrderTarget : COrder
 {
     public override uint VtableVa => 0x6fa4b1e8;   // 槽 31=0x6f66e570
+
+    internal COrderPoint PointData = new();
+    public bool IsRallyMove { get; set; }
+    public float X48 { get => PointData.X48; set => PointData.X48 = value; }
+    public float Y50 { get => PointData.Y50; set => PointData.Y50 = value; }
+    public OrderPointData? Point54 { get => PointData.Point54; set => PointData.Point54 = value; }
+    public bool HasPoint => PointData.HasPoint;
+    public Vec2 Point { get => PointData.Point; set => PointData.Point = value; }
+    public Vec2 PointA { get => PointData.PointA; set => PointData.PointA = value; }
+    public Vec2 PointB { get => PointData.PointB; set => PointData.PointB = value; }
+    public bool HasSecondPoint => PointData.HasSecondPoint;
+
+    public COrderPoint PointOrder()
+    {
+        PointData.FieldC = FieldC;
+        PointData.Field10 = Field10;
+        PointData.ReferenceCount4 = ReferenceCount4;
+        PointData.RefCount = RefCount;
+        PointData.Field20 = Field20;
+        PointData.Field24 = Field24;
+        PointData.Field28 = Field28;
+        PointData.NextOrder2c = NextOrder2c;
+        PointData.List38 = List38;
+        PointData.EventTargetKind = EventTargetKind;
+        PointData.OrderTargetItem = OrderTargetItem;
+        PointData.CommandIdentity = CommandIdentity;
+        PointData.IsRallyMove = IsRallyMove;
+        return PointData;
+    }
 
     internal COrderTargetData TargetData = new();
     public NativeListHead TargetIds => TargetData.TargetIds;

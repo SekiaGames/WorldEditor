@@ -47,9 +47,10 @@ public partial class COrder
             u.Attack?.BeginTargetOrder(attack);
             return;
         }
-        bool pointMove = Field24 is (851986 or 851971) && GetType() == typeof(COrderTarget);
-        bool patrolEntry = Field24 == 851990 && GetType() == typeof(COrderTarget);
-        bool patrol = Field24 == 851991 && this is COrderPoint { HasSecondPoint: true };
+        COrderPoint pointOrder = this.AsPointOrder();
+        bool pointMove = Field24 is (851986 or 851971) && pointOrder != null && GetType() == typeof(COrderTarget);
+        bool patrolEntry = Field24 == 851990 && pointOrder != null && GetType() == typeof(COrderTarget);
+        bool patrol = Field24 == 851991 && pointOrder is { HasSecondPoint: true };
         if (Field24 != 851993 && !pointMove && !patrol && !patrolEntry) return;
         var movement = u.EnsureMovementAbility();
         if (movement == null || !ReferenceEquals(u.Abilities.Move, movement)) return;
@@ -58,11 +59,11 @@ public partial class COrder
         if (Field24 == 851993 && ReferenceEquals(u.Current, this))
             u.Abilities.Move?.BeginHold(this);
         else if (pointMove && Field24 is (851986 or 851971) && ReferenceEquals(u.Current, this))
-            u.Abilities.Move?.BeginMove((COrderPoint)this);
+            u.Abilities.Move?.BeginMove(pointOrder);
         else if (patrolEntry && Field24 == 851990 && ReferenceEquals(u.Current, this))
-            u.Abilities.Move?.BeginInitialPatrol((COrderPoint)this);
+            u.Abilities.Move?.BeginInitialPatrol(pointOrder);
         else if (patrol && Field24 == 851991 && ReferenceEquals(u.Current, this))
-            u.Abilities.Move?.BeginPatrol((COrderPoint)this);
+            u.Abilities.Move?.BeginPatrol(pointOrder);
     }
     public virtual void OnEnd(UnitLegacy u, bool interrupted)
     {
@@ -75,26 +76,30 @@ public partial class COrder
                 {
                     Ability = pointAbility, Point = point, Interrupted = interrupted,
                 });
+        COrder pointCommand = this.AsPointOrder() ?? this;
         u.Abilities.Move?.EndHold(this, interrupted);
-        u.Abilities.Move?.EndMove(this, interrupted);
-        u.Abilities.Move?.EndPatrol(this, interrupted);
+        u.Abilities.Move?.EndMove(pointCommand, interrupted);
+        u.Abilities.Move?.EndPatrol(pointCommand, interrupted);
     }
-    public virtual COrder Execute(UnitLegacy u, float dt) => Field24==0xd0013
-        ? ExecuteGuardContinuation(u)
-        : this is COrderTarget {IsFollowCommand:true} follow
-        &&GetType()==typeof(COrderTarget)?CAbilityMove.FollowAbility(follow)?.ExecuteFollow(follow,dt)
-        : this is COrderTarget pointAttack && pointAttack.IsPointAttackCommand()
-        &&GetType()==typeof(COrderTarget)?(PointRequestRegistry.AbilityOf(pointAttack) as CAbilityMove)?.ExecutePointAttack(pointAttack,dt)
-        : this is COrderTarget attack && attack.IsAttackCommand()
-        && GetType()==typeof(COrderTarget) ? u.Attack?.ExecuteTargetOrder(attack,dt)
-        : Field24 == 851993
-        ? u.Abilities.Move?.ExecuteHold(this, dt)
-        : Field24 is (851986 or 851971) && GetType() == typeof(COrderTarget)
-            ? u.Abilities.Move?.ExecuteMove((COrderPoint)this, dt)
-            : Field24 == 851990 && GetType() == typeof(COrderTarget)
-                ? u.Abilities.Move?.ExecuteInitialPatrol((COrderPoint)this)
-            : Field24 == 851991 && this is COrderPoint { HasSecondPoint: true }
-                ? u.Abilities.Move?.ExecutePatrol((COrderPoint)this, dt) : null;
+    public virtual COrder Execute(UnitLegacy u, float dt)
+    {
+        if (Field24 == 0xd0013) return ExecuteGuardContinuation(u);
+        if (this is COrderTarget {IsFollowCommand:true} follow && GetType()==typeof(COrderTarget))
+            return CAbilityMove.FollowAbility(follow)?.ExecuteFollow(follow,dt);
+        if (this is COrderTarget pointAttack && pointAttack.IsPointAttackCommand() && GetType()==typeof(COrderTarget))
+            return (PointRequestRegistry.AbilityOf(pointAttack) as CAbilityMove)?.ExecutePointAttack(pointAttack,dt);
+        if (this is COrderTarget attack && attack.IsAttackCommand() && GetType()==typeof(COrderTarget))
+            return u.Attack?.ExecuteTargetOrder(attack,dt);
+        COrderPoint pointOrder = this.AsPointOrder();
+        if (Field24 == 851993) return u.Abilities.Move?.ExecuteHold(this, dt);
+        if (Field24 is (851986 or 851971) && GetType() == typeof(COrderTarget))
+            return u.Abilities.Move?.ExecuteMove(pointOrder, dt);
+        if (Field24 == 851990 && GetType() == typeof(COrderTarget))
+            return u.Abilities.Move?.ExecuteInitialPatrol(pointOrder);
+        if (Field24 == 851991 && pointOrder is { HasSecondPoint: true })
+            return u.Abilities.Move?.ExecutePatrol(pointOrder, dt);
+        return null;
+    }
     static COrder ExecuteGuardContinuation(UnitLegacy unit)
     {
         // 47b8c0 resumes intrinsic sleep through the unit's Asla-family slot.
@@ -112,15 +117,22 @@ public partial class COrder
     public virtual IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
         Array.Empty<string>();
     public virtual bool Interruptable => true;
-    public override string ToString() => Field24 switch
-    { 851980 when this is COrderPoint rally => $"设置集结点->{rally.Point}",
-      851972 => "停止", 851993 => "保持原位",
-      851983 when this is COrderTarget march && march.IsPointAttackCommand() => $"A移动->{march.Point}",
-      851983 when this is COrderTarget {Target:not null} attack => $"攻击 {attack.Target.Name}",
-      851971 when this is COrderTarget attack && attack.IsAttackCommand() => $"智能攻击 {attack.Target.Name}",
-      851971 when this is COrderTarget {IsFollowCommand:true} follow => $"智能目标 {follow.Target?.SimulationId}/{follow.Target?.Name}",
-      851986 when this is COrderPoint point => $"移动→{point.Point}",
-      851971 when this is COrderPoint point => $"智能移动→{point.Point}",
-      851990 when this is COrderPoint point => $"巡逻→{point.Point}",
-      851991 when this is COrderPoint patrol => $"巡逻 {patrol.PointB} ↔ {patrol.PointA}", _ => base.ToString() };
+    public override string ToString()
+    {
+        COrderPoint pointOrder = this.AsPointOrder();
+        return Field24 switch
+        {
+            851980 when pointOrder != null => $"设置集结点->{pointOrder.Point}",
+            851972 => "停止", 851993 => "保持原位",
+            851983 when this is COrderTarget march && march.IsPointAttackCommand() => $"A移动->{march.Point}",
+            851983 when this is COrderTarget {Target:not null} attack => $"攻击 {attack.Target.Name}",
+            851971 when this is COrderTarget attack && attack.IsAttackCommand() => $"智能攻击 {attack.Target.Name}",
+            851971 when this is COrderTarget {IsFollowCommand:true} follow => $"智能目标 {follow.Target?.SimulationId}/{follow.Target?.Name}",
+            851986 when pointOrder != null => $"移动→{pointOrder.Point}",
+            851971 when pointOrder != null => $"智能移动→{pointOrder.Point}",
+            851990 when pointOrder != null => $"巡逻→{pointOrder.Point}",
+            851991 when pointOrder != null => $"巡逻 {pointOrder.PointB} ↔ {pointOrder.PointA}",
+            _ => base.ToString()
+        };
+    }
 }

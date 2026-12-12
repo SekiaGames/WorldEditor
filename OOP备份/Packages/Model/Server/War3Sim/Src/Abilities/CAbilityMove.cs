@@ -46,8 +46,8 @@ public sealed partial class CAbilityMove : Ability
     public MovementExecution ActiveMoverFor(COrder command) =>
         ReferenceEquals(command,_followCommand) ? _followMovement
         : command is COrderTarget attackPoint && attackPoint.IsPointAttackCommand() ? PointAttackMover(attackPoint)
-        : ReferenceEquals(command, _moveCommand) ? _movement
-        : ReferenceEquals(command, _patrolCommand) ? _patrolLeg?.ActiveMover() : null;
+        : ReferenceEquals(command?.AsPointOrder(), _moveCommand) ? _movement
+        : ReferenceEquals(command?.AsPointOrder(), _patrolCommand) ? _patrolLeg?.ActiveMover() : null;
 
 
 
