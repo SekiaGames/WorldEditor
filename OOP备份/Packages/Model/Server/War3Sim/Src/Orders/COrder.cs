@@ -21,10 +21,8 @@ public partial class COrderPoint
 
 public partial class COrderTarget
 {
-    // Simulation dispatch query; not an added native field or virtual slot.
+    // Simulation dispatch data; not an added native field or virtual slot.
     public bool IsFollowCommand => false;
-    public bool IsAttackCommand => !IsFollowCommand && (TargetConfigured
-        || GetType()==typeof(COrderTarget) && Field24 is (851983 or 851971) && Target!=null);
     public COrderTarget() { }
     // 1e94b0 descriptor bit4 selects 67e640 even for an empty widget target.
     public COrderTarget(Vec2 point, int orderId, int source = 0) : base(point,orderId,source) { }

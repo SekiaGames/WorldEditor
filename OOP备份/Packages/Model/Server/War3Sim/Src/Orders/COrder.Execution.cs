@@ -35,14 +35,14 @@ public partial class COrder
                 ability.BeginFollow(follow);
             return;
         }
-        if(this is COrderTarget {IsPointAttackCommand:true} pointAttack && GetType()==typeof(COrderTarget))
+        if(this is COrderTarget pointAttack && pointAttack.IsPointAttackCommand() && GetType()==typeof(COrderTarget))
         {
             var dispatchOwner=u.Current;var ability=u.EnsureMovementAbility();
             if(ability!=null&&ReferenceEquals(u.Current,dispatchOwner)&&ReferenceEquals(u.Abilities.Move,ability))
                 ability.BeginPointAttack(pointAttack);
             return;
         }
-        if (this is COrderTarget { IsAttackCommand:true } attack && GetType()==typeof(COrderTarget))
+        if (this is COrderTarget attack && attack.IsAttackCommand() && GetType()==typeof(COrderTarget))
         {
             u.Attack?.BeginTargetOrder(attack);
             return;
@@ -83,9 +83,9 @@ public partial class COrder
         ? ExecuteGuardContinuation(u)
         : this is COrderTarget {IsFollowCommand:true} follow
         &&GetType()==typeof(COrderTarget)?CAbilityMove.FollowAbility(follow)?.ExecuteFollow(follow,dt)
-        : this is COrderTarget {IsPointAttackCommand:true} pointAttack
+        : this is COrderTarget pointAttack && pointAttack.IsPointAttackCommand()
         &&GetType()==typeof(COrderTarget)?(PointRequestRegistry.AbilityOf(pointAttack) as CAbilityMove)?.ExecutePointAttack(pointAttack,dt)
-        : this is COrderTarget {IsAttackCommand:true} attack
+        : this is COrderTarget attack && attack.IsAttackCommand()
         && GetType()==typeof(COrderTarget) ? u.Attack?.ExecuteTargetOrder(attack,dt)
         : Field24 == 851993
         ? u.Abilities.Move?.ExecuteHold(this, dt)
@@ -115,9 +115,9 @@ public partial class COrder
     public override string ToString() => Field24 switch
     { 851980 when this is COrderPoint rally => $"设置集结点->{rally.Point}",
       851972 => "停止", 851993 => "保持原位",
-      851983 when this is COrderTarget {IsPointAttackCommand:true} march => $"A移动->{march.Point}",
+      851983 when this is COrderTarget march && march.IsPointAttackCommand() => $"A移动->{march.Point}",
       851983 when this is COrderTarget {Target:not null} attack => $"攻击 {attack.Target.Name}",
-      851971 when this is COrderTarget {IsAttackCommand:true} attack => $"智能攻击 {attack.Target.Name}",
+      851971 when this is COrderTarget attack && attack.IsAttackCommand() => $"智能攻击 {attack.Target.Name}",
       851971 when this is COrderTarget {IsFollowCommand:true} follow => $"智能目标 {follow.Target?.SimulationId}/{follow.Target?.Name}",
       851986 when this is COrderPoint point => $"移动→{point.Point}",
       851971 when this is COrderPoint point => $"智能移动→{point.Point}",

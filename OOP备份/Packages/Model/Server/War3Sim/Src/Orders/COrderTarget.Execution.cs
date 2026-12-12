@@ -29,5 +29,4 @@ public partial class COrderTarget
     public bool TargetAllowChase = true;
     internal WeakReference<CAbilityAttack> _targetBinding;
     // Read-only simulation queries, not native fields or virtual slots.
-    public bool AutoRetarget=>TargetAutomatic;
 }
