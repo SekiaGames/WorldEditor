@@ -17,37 +17,21 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
     public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
     protected override float ObjectDataArtLifeSpan=>TotalDuration>0
         ?TotalDuration:base.ObjectDataArtLifeSpan;
-    public float FullDamage { get; private set; }
-    public float FullDamageInterval { get; private set; }
-    public float HalfDamage { get; private set; }
-    public float HalfDamageInterval { get; private set; }
-    public float BuildingDamageFactor { get; private set; }
-    public float MaximumDamagePerWave { get; private set; }
-    public float TotalDuration { get; private set; }
+    public float FullDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float FullDamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataB", 0, 1f));
+    public float HalfDamage => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public float HalfDamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataD", 0, 1f));
+    public float BuildingDamageFactor => Math.Max(0, GetLevelFloat("DataE", 0, 1f));
+    public float MaximumDamagePerWave => Math.Max(0, GetLevelFloat("DataF", 0, 0f));
+    public float TotalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public War3ObjectData Objects=>objects;
-    public float FullDamageDuration { get; private set; }
+    public float FullDamageDuration => Math.Clamp(GetLevelFloat("HeroDur", 0, TotalDuration), 0, TotalDuration);
     public TargetFlags AllowedTargets=>_allowedTargets;
     public string EmberArt=>_emberArt;
 
     public void RefreshFlameStrikeData()
     {
         int level=Math.Max(1,Level);
-        FullDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        FullDamageInterval=Math.Max(World.TickSeconds,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,1));
-        HalfDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        HalfDamageInterval=Math.Max(World.TickSeconds,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,1));
-        BuildingDamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,1));
-        MaximumDamagePerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,0));
-        TotalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        FullDamageDuration=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,TotalDuration),0,TotalDuration);
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         string effectId=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level)

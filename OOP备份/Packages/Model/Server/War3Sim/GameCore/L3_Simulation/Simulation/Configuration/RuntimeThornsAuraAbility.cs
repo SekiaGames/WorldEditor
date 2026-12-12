@@ -6,15 +6,12 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeThornsAuraAbility : AuraAbility
 {
     internal War3ObjectData Objects;
-    internal TargetFlags AllowedTargets;
-    public float ReturnedDamage { get; internal set; }
-    public bool Percentage { get; internal set; }
+    public float ReturnedDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public bool Percentage => GetLevelInt("DataB", 0, 1) != 0;
     public string AuraBuffRawcode { get; internal set; } = "";
 
     public RuntimeThornsAuraAbility(War3ObjectData objects) { Objects = objects; }
 
-    public override void OnLevelUp()=>this.RefreshThornsAuraData();
-    public override void OnLevelDown()=>this.RefreshThornsAuraData();
 
 }
 

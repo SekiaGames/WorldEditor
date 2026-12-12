@@ -9,13 +9,10 @@ public sealed class RuntimeBrillianceAuraAbility
 {
     internal War3ObjectData Objects;
     public RuntimeBrillianceAuraAbility(War3ObjectData objects) { Objects = objects; }
-    internal TargetFlags AllowedTargets;
-    public float ManaRegeneration { get; internal set; }
-    public bool PercentBonus { get; internal set; }
+    public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);
+    public bool PercentBonus => GetLevelInt("DataB", 0, 0) != 0;
     public string AuraBuffRawcode { get; internal set; }="";
 
-    public override void OnLevelUp()=>this.RefreshBrillianceAuraData();
-    public override void OnLevelDown()=>this.RefreshBrillianceAuraData();
 
 
 }

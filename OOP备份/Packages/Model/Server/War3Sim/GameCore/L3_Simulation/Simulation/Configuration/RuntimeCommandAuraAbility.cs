@@ -12,12 +12,11 @@ public class RuntimeCommandAuraAbility : AuraAbility
 {
     internal War3ObjectData Objects;
     public RuntimeCommandAuraAbility(War3ObjectData objects) { Objects = objects; }
-    internal TargetFlags AllowedTargets;
-    public float DamageFactor { get; internal set; }
+    public float DamageFactor => GetLevelFloat("DataA", 0, 0f);
     public float TechDamageFactorBonus { get; internal set; }
-    public bool AffectsMelee { get; internal set; }
-    public bool AffectsRanged { get; internal set; }
-    public bool FlatBonus { get; internal set; }
+    public bool AffectsMelee => GetLevelInt("DataB", 0, 1) != 0;
+    public bool AffectsRanged => GetLevelInt("DataC", 0, 1) != 0;
+    public bool FlatBonus => GetLevelInt("DataD", 0, 0) != 0;
     public string AuraBuffRawcode { get; internal set; }="";
 
     public void SetTechDamageFactorBonus(float bonus)
@@ -25,8 +24,6 @@ public class RuntimeCommandAuraAbility : AuraAbility
         TechDamageFactorBonus=bonus;
     }
 
-    public override void OnLevelUp()=>this.RefreshCommandAuraData();
-    public override void OnLevelDown()=>this.RefreshCommandAuraData();
     public bool BuffMatches(AuraBuff buff)=>buff is RuntimeCommandAuraBuff command
         &&command.Matches(DamageFactor+TechDamageFactorBonus,AffectsMelee,AffectsRanged,FlatBonus);
 

@@ -16,6 +16,13 @@ public abstract class AuraAbility : Ability
         set { _radiusFallback = value; if (Member.Entity is { } member) member.AuraRadius = value; }
     }
     internal float RadiusFallback => _radiusFallback;
+    int _allowedTargetsFallback;
+    internal TargetFlags AllowedTargets
+    {
+        get => (TargetFlags)(Member.Entity is { } member ? member.AuraTargets : _allowedTargetsFallback);
+        set { if (Member.Entity is { } member) member.AuraTargets = (int)value; else _allowedTargetsFallback = (int)value; }
+    }
+    internal int AllowedTargetsFallback => _allowedTargetsFallback;
     public float CheckInterval = 2f;
     public bool AffectsAllies = true;    // 光环作用于盟友(虔诚/专注) 还是敌人(减速)
     internal float TickTimer;

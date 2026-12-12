@@ -9,14 +9,11 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
 {
     internal War3ObjectData Objects;
     public RuntimeLifeRegenerationAuraAbility(War3ObjectData objects) { Objects = objects; }
-    internal TargetFlags AllowedTargets;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
-    public float LifeRegeneration { get; internal set; }
-    public bool PercentOfMaximumLife { get; internal set; }
+    public float LifeRegeneration => GetLevelFloat("DataA", 0, 0f);
+    public bool PercentOfMaximumLife => GetLevelInt("DataB", 0, 0) != 0;
     public string AuraBuffRawcode { get; internal set; }="";
 
-    public override void OnLevelUp()=>this.RefreshLifeRegenerationAuraData();
-    public override void OnLevelDown()=>this.RefreshLifeRegenerationAuraData();
 
 
 }

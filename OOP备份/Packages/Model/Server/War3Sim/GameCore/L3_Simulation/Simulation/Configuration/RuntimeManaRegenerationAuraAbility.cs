@@ -9,14 +9,11 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
 {
     internal War3ObjectData Objects;
     public RuntimeManaRegenerationAuraAbility(War3ObjectData objects) { Objects = objects; }
-    internal TargetFlags AllowedTargets;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
-    public float ManaRegeneration { get; internal set; }
-    public bool PercentOfMaximumMana { get; internal set; }
+    public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);
+    public bool PercentOfMaximumMana => GetLevelFloat("DataB", 0, 0f) != 0;
     public string AuraBuffRawcode { get; internal set; }="Barm";
 
-    public override void OnLevelUp()=>this.RefreshManaRegenerationAuraData();
-    public override void OnLevelDown()=>this.RefreshManaRegenerationAuraData();
 
 
 

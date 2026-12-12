@@ -10,15 +10,12 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSlowAuraAbility : AuraAbility
 {
     internal War3ObjectData Objects;
-    public float MoveSpeedFactor { get; internal set; }
-    public float AttackSpeedFactor { get; internal set; }
+    public float MoveSpeedFactor => GetLevelFloat("DataA", 0, 0f);
+    public float AttackSpeedFactor => GetLevelFloat("DataB", 0, 0f);
     public string AuraBuffRawcode { get; internal set; }="";
-    public TargetFlags AllowedTargets { get; internal set; }
 
     public RuntimeSlowAuraAbility(War3ObjectData objects) { Objects = objects; }
 
-    public override void OnLevelUp()=>this.RefreshSlowAuraData();
-    public override void OnLevelDown()=>this.RefreshSlowAuraData();
 
 }
 

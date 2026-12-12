@@ -9,14 +9,11 @@ public sealed class RuntimeUnholyAuraAbility
 {
     internal War3ObjectData Objects;
     public RuntimeUnholyAuraAbility(War3ObjectData objects) { Objects = objects; }
-    internal TargetFlags AllowedTargets;
-    public float MoveSpeedFactor { get; internal set; }
-    public float LifeRegeneration { get; internal set; }
-    public bool PercentLifeRegeneration { get; internal set; }
+    public float MoveSpeedFactor => GetLevelFloat("DataA", 0, 0f);
+    public float LifeRegeneration => GetLevelFloat("DataB", 0, 0f);
+    public bool PercentLifeRegeneration => GetLevelInt("DataC", 0, 0) != 0;
     public string AuraBuffRawcode { get; internal set; }="";
 
-    public override void OnLevelUp()=>this.RefreshUnholyAuraData();
-    public override void OnLevelDown()=>this.RefreshUnholyAuraData();
 
 
 }
