@@ -92,9 +92,17 @@
 
 卡点：`AbilityContainer` 是 struct + `List<Ability>`，换成 `EntityRef` 会动 100+ 处 `unit.Abilities.Items` 调用点，放到 1–4 完成后再评估。
 
-**P5 视图**
+**P5 视图（起步）**
 
-`War3Camera`、`GameHudScreen`、`MeleeHudController`、`MapSelectionScreen` 是 Godot `Control`/`Node` 子类，生命周期由引擎驱动；按 T1/T2 的「宿主字段归零 → 状态进场景组件 → 系统驱动」范式逐个收。
+`War3Camera`(992)、`GameHudScreen`(1227)、`MeleeHudController`(197)、`MapSelectionScreen`(490)、`Presentation.cs`(970)、`Ui.cs`(964) 是 Godot `Control`/`Node` 或宿主类，生命周期由引擎驱动。按 T1/T2 范式逐个收，顺序与切片：
+
+1. `GameHudScreen` 菜单状态：`_spellBookOwner`/`_spellBookId` 进 `War3HudMenuState`（`[ComponentOf(typeof(Scene))]`），宿主只留 `OpenSpellBook`/`BackFromSpellBook` 两行转发；宿主持有的 `Unit` 是普通视图类，组件里存 `SimulationId`，读的时候从 `War3SceneStateView` 反查。
+2. `GameHudScreen` 其余字段按域拆（按钮缓存、提示串、对话框开关），每域一个组件 + 一个系统。
+3. `War3Camera`：相机状态（target/距离/角度/边界）进 `War3CameraState`，`War3Camera` 只做 Godot 节点驱动与输入转发。
+4. `MeleeHudController`：`Func`/`Action` 回调换成对系统的直接调用，类本身退化为轻转发或删除。
+5. `MapSelectionScreen`、`Presentation.cs`、`Ui.cs` 按同法收。
+
+验收同 §6：每切一刀 build 0 Error + BootyBay 冒烟，HUD/相机相关再看截图（`SmokeShot`）。
 
 ## 5. 保留项（已复核，不再作为迁移目标）
 
