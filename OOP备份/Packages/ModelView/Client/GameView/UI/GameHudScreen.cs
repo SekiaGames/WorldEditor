@@ -95,12 +95,6 @@ public sealed partial class GameHudScreen : ET.Client.IUIGameHudView, ET.Client.
     private TimedTextFrame _timedText;
     private QuestDialogFrame _questDialog;
     private DialogFrame _scriptDialog;
-    private IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.QuestView> _questStates =
-        Array.Empty<ET.OpenWC3.Game.JassGameNatives.QuestView>();
-    private IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView> _defeatConditionStates =
-        Array.Empty<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView>();
-    private IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.TimedTextView> _timedTextStates =
-        Array.Empty<ET.OpenWC3.Game.JassGameNatives.TimedTextView>();
     private FdfUiFactory _strings;
     private War3CombatTooltipStrings? _combatText;
     private TextTagFrame _textTag;
@@ -835,13 +829,16 @@ _chat = new ChatFrame(Node, UiToScreen);
         IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView> defeatConditions,
         IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.TimedTextView> timedTexts)
     {
-        _questStates = quests ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.QuestView>();
-        _defeatConditionStates = defeatConditions
-            ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView>();
-        _timedTextStates = timedTexts ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.TimedTextView>();
-        _questDialog.Update(_questStates, _defeatConditionStates,
+        IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.QuestView> questStates =
+            quests ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.QuestView>();
+        IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView> defeatStates =
+            defeatConditions ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView>();
+        IReadOnlyList<ET.OpenWC3.Game.JassGameNatives.TimedTextView> timedStates =
+            timedTexts ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.TimedTextView>();
+        Scene.Entity?.UpdateScriptPanels(questStates, defeatStates, timedStates);
+        _questDialog.Update(questStates, defeatStates,
             War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
-        _timedText.Update(_timedTextStates, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
+        _timedText.Update(timedStates, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
         QueueRedraw();
     }
 
@@ -1203,9 +1200,14 @@ _chat = new ChatFrame(Node, UiToScreen);
         _cheatDialog?.Layout(War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
         _allianceDialog?.Update(War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
         _commandError.Layout();
-        _questDialog.Update(_questStates, _defeatConditionStates,
+        _questDialog.Update(Scene.Entity?.ScriptQuests()
+                ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.QuestView>(),
+            Scene.Entity?.ScriptDefeatConditions()
+                ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.DefeatConditionView>(),
             War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
-        _timedText.Update(_timedTextStates, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
+        _timedText.Update(Scene.Entity?.ScriptTimedTexts()
+                ?? Array.Empty<ET.OpenWC3.Game.JassGameNatives.TimedTextView>(),
+            War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
 
         _device.Begin(HudLayout.DesignWidth, HudLayout.DesignHeight, 1f, 1f, 0f, 0f);
         DrawConsoleBackdrop();

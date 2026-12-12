@@ -98,7 +98,8 @@
 `War3Camera`(992)、`GameHudScreen`(1227)、`MeleeHudController`(197)、`MapSelectionScreen`(490)、`Presentation.cs`(970)、`Ui.cs`(964) 是 Godot `Control`/`Node` 或宿主类，生命周期由引擎驱动。按 T1/T2 范式逐个收，顺序与切片：
 
 1. **已完成**：`GameHudScreen` 的 `_spellBookOwner`/`_spellBookId` 进 `War3HudMenuState`（`[ComponentOf(typeof(Scene))]`），读写走 `War3HudMenuSystem`；宿主只留 `OpenSpellBook`/`BackFromSpellBook` 两行转发，`SpellBookOwner` 属性改成 `SpellBookOwnerId`（组件存 `SimulationId`），渲染侧 `Ui.cs` 的引用比较改成 id 比较。`War3HudMenuSystem` 不再依赖 `War3SceneStateViewSystem`，避免 CCD001 类环。
-2. `GameHudScreen` 其余字段按域拆（按钮缓存、提示串、对话框开关），每域一个组件 + 一个系统。
+2. **已完成（脚本面板）**：`_questStates`/`_defeatConditionStates`/`_timedTextStates` 进 `War3HudScriptPanels`（`[ComponentOf(typeof(Scene))]`）+ `War3HudScriptPanelSystem`，写入与两处读取都走组件；宿主少三个字段。
+2a. 其余域：按钮缓存、提示串、对话框开关按同法逐个迁。
 3. `War3Camera`：相机状态（target/距离/角度/边界）进 `War3CameraState`，`War3Camera` 只做 Godot 节点驱动与输入转发。
 4. `MeleeHudController`：`Func`/`Action` 回调换成对系统的直接调用，类本身退化为轻转发或删除。
 5. `MapSelectionScreen`、`Presentation.cs`、`Ui.cs` 按同法收。
