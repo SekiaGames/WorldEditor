@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 40）；文件 361 个、总行数 55,906 行（按 wc -l）。
+同步时间：2026-12-13（Round 41）；文件 361 个、总行数 55,897 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -268,7 +268,7 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（42 个，12633 行）
+### 路径镜像（Src/Core/Pathing）（42 个，12624 行）
 
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2019 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1346 行
@@ -297,8 +297,8 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.cs` — 69 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Events.cs` — 60 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Wake.cs` — 58 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CAgent.cs` — 54 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CBaseMap.cs` — 53 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CAgent.cs` — 45 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Availability.cs` — 40 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeScriptRandom.cs` — 37 行

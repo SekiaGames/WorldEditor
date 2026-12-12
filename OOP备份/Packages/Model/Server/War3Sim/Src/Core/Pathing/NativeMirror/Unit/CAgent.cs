@@ -43,12 +43,3 @@ public class CAgent
 
     public CAgent() { RefCount = 1; }
 }
-
-
-
-
-public class CAgentWar3 : CAgent
-{
-    public override uint VtableVa => 0x6f950c4c;
-    public int Field20;
-}
