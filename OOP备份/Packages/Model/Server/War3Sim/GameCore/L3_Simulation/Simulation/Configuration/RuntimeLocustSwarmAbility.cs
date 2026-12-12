@@ -50,8 +50,7 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,UnitLegacy caster,
     float factor,float threshold,float area,int? maximumUnitsPerTarget=null) : Ability
 {
-    internal Action<RuntimeLocustSwarmAgent> ForgetCallback;
-    internal float _scan,_retirementRemaining;
+    internal RuntimeLocustSwarmAbility Source=>source;
     public float StoredHealing
     {
         get => State()?.StoredHealing ?? 0;
@@ -62,12 +61,38 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitLocustSwarm>() ?? unit?.AddComponent<UnitLocustSwarm>();
     }
-    public UnitLegacy Target { get; internal set; }
-    public bool Returning { get; internal set; }
-    public bool Ending { get; internal set; }
+    internal float Scan
+    {
+        get => State()?.Scan ?? 0;
+        set { UnitLocustSwarm state = State(); if (state != null) state.Scan = value; }
+    }
+    internal float RetirementRemaining
+    {
+        get => State()?.RetirementRemaining ?? 0;
+        set { UnitLocustSwarm state = State(); if (state != null) state.RetirementRemaining = value; }
+    }
+    public UnitLegacy Target
+    {
+        get => State()?.Target;
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.Target = value; }
+    }
+    public bool Returning
+    {
+        get => State()?.Returning == true;
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.Returning = value; }
+    }
+    public bool Ending
+    {
+        get => State()?.Ending == true;
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.Ending = value; }
+    }
     public UnitLegacy Caster=>caster;
     internal float Area=>area;
-    public Vec2? PatrolDestination { get; internal set; }
+    public Vec2? PatrolDestination
+    {
+        get => State()?.PatrolDestination;
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.PatrolDestination = value; }
+    }
     public static Vec2 NativePatrolPoint(Vec2 center,float radius,float angleFraction,float radialFraction,Vec2 min,Vec2 max)
     {
         float angle=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(angleFraction,6.2831855f);
@@ -79,8 +104,16 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         return new Vec2(Math.Clamp(x,min.X,max.X),Math.Clamp(y,min.Y,max.Y));
     }
     public int MaximumUnitsPerTarget { get; }=maximumUnitsPerTarget??source.MaximumUnitsPerTarget;
-    public int TargetPlayerId { get; internal set; }=-1;
-    public string TargetFamily { get; private set; }="Aloc";
+    public int TargetPlayerId
+    {
+        get => State()?.TargetPlayerId ?? -1;
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.TargetPlayerId = value; }
+    }
+    public string TargetFamily
+    {
+        get => State()?.TargetFamily ?? "Aloc";
+        private set { UnitLocustSwarm state = State(); if (state != null) state.TargetFamily = value; }
+    }
     public override string Name=>"Locust swarm controller";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd()=>TargetFamily=Owner.Abilities.OfType<RuntimeLocustAbility>().FirstOrDefault()?.Rawcode??"Aloc";
@@ -151,7 +184,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     public float HealingFactor=>factor;
     public void Recall()
     {
-        Ending=true;_retirementRemaining=7f;
+        Ending=true;RetirementRemaining=7f;
         if(Owner?.Alive==true&&!Returning)BeginReturn();
     }
     internal void BeginReturn()
@@ -171,8 +204,8 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
             }
         }
         if(Ending){Owner.World.RemoveUnitSilent(Owner);return;}
-        Returning=false;_scan=0;
+        Returning=false;Scan=0;
     }
     public override void OnDeath()=>Target=null;
-    public override void OnRemove(){Target=null;ForgetCallback?.Invoke(this);}
+    public override void OnRemove(){Target=null;LocustSwarmAgentSystem.Forget(this);}
 }
