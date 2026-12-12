@@ -99,12 +99,18 @@
 
 1. **已完成**：`GameHudScreen` 的 `_spellBookOwner`/`_spellBookId` 进 `War3HudMenuState`（`[ComponentOf(typeof(Scene))]`），读写走 `War3HudMenuSystem`；宿主只留 `OpenSpellBook`/`BackFromSpellBook` 两行转发，`SpellBookOwner` 属性改成 `SpellBookOwnerId`（组件存 `SimulationId`），渲染侧 `Ui.cs` 的引用比较改成 id 比较。`War3HudMenuSystem` 不再依赖 `War3SceneStateViewSystem`，避免 CCD001 类环。
 2. **已完成（脚本面板）**：`_questStates`/`_defeatConditionStates`/`_timedTextStates` 进 `War3HudScriptPanels`（`[ComponentOf(typeof(Scene))]`）+ `War3HudScriptPanelSystem`，写入与两处读取都走组件；宿主少三个字段。
-2a. 其余域：按钮缓存、提示串、对话框开关按同法逐个迁。
+2a. 其余域：按钮缓存、提示串、对话框开关按同法逐个迁（`MeleeHudController` 的 `_hint`、`DetailProvider`、`SelectionSlotClicked` 三个只写不读的字段已删）。
+2b. **已完成（相机）**：`War3Camera` 的 `Bounds`/`Margins` 进 `War3CameraState`（`[ComponentOf(typeof(War3SceneStateView))]`），`War3Camera` 只保留过渡/平滑推导。
+2c. 相机剩余：`FieldOfView`/`NearZ`/`FarZ`/`Target`/`Position`/`_fieldTransitions` 与每帧姿态计算还在宿主里。
 3. `War3Camera`：相机状态（target/距离/角度/边界）进 `War3CameraState`，`War3Camera` 只做 Godot 节点驱动与输入转发。
 4. `MeleeHudController`：`Func`/`Action` 回调换成对系统的直接调用，类本身退化为轻转发或删除。
 5. `MapSelectionScreen`、`Presentation.cs`、`Ui.cs` 按同法收。
 
 验收同 §6：每切一刀 build 0 Error + BootyBay 冒烟，HUD/相机相关再看截图（`SmokeShot`）。
+
+**建造链路（本轮顺带修）**
+
+- `JassConstructionSystem` 落位失败补 `Hint` 回执；`War3GameScene.SendBuildQuery`/`War3SceneCommandSystem.SendBuildQuery` 发送前确认 `ProcessInnerSender` 与发送委托可用，避免"UI 等回执、包没发出去"的假死；冒烟侧对 3 秒无回执换点重试。祭坛卡死（工人停在待建）由此闭环。
 
 ## 5. 保留项（已复核，不再作为迁移目标）
 

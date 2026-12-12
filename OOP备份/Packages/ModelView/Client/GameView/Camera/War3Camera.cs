@@ -135,8 +135,17 @@ public sealed class War3Camera
     public float ProjectionFarZ => MathF.Max(ProjectionNearZ + 1f,
         FarZ * (HasScriptedField(1) ? 1f : GameplayProjectionScale));
     public float HorizontalAngle => _horizontalAngle;
-    public Vector4 Bounds { get; set; } = new(-1e9f, -1e9f, 1e9f, 1e9f);
-    public Vector4 Margins { get; }
+    public Vector4 Bounds
+    {
+        get => _view.Entity.CameraState().Bounds;
+        set => _view.Entity.CameraState().Bounds = value;
+    }
+
+    public Vector4 Margins
+    {
+        get => _view.Entity.CameraState().Margins;
+        set => _view.Entity.CameraState().Margins = value;
+    }
     public Vector3 ShakeOffset { get; private set; }
 
     /// <summary>
@@ -559,7 +568,6 @@ public sealed class War3Camera
             Target = look;
             _smoothedTarget = look;
             _rollAngle = roll;
-            // 原版/导出的相机 FOV 都是**竖直全角**；FieldOfView 存半角弧度，直接一半即可。
             FieldOfView = DegreesToRadians(modelFov) * 0.5f;
             NearZ = MathF.Max(0.1f, near);
             FarZ = MathF.Max(NearZ + 1f, far);

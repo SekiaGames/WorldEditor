@@ -17,10 +17,7 @@ namespace ET.WorldEditor.Game.UI;
 public sealed class MeleeHudController : IUiCommandListener, ET.Client.IUIGameHudCommandExecutor
 {
     readonly GameHudScreen _host;
-    string _hint;
 
-    public Func<Unit, string> DetailProvider;
-    public Action<Unit> SelectionSlotClicked;
     public Func<IReadOnlyList<CommandEntry>> CommandSource;
     public Func<UiCommand, bool> CommandRouter;
 
@@ -113,11 +110,7 @@ public sealed class MeleeHudController : IUiCommandListener, ET.Client.IUIGameHu
         _host.RefreshUnitInfoHover();
     }
 
-    public void SetHint(string text)
-    {
-        _hint = text;
-        _host.ShowCommandError(text);
-    }
+    public void SetHint(string text) => _host.ShowCommandError(text);
 
     public bool ActivateItemSlot(int index)
     {

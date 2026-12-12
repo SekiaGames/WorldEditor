@@ -673,6 +673,10 @@ public sealed partial class War3GameScene
     {
         ET.Scene server = EtUnitWorld?.ServerScene.Entity;
         if (server == null) return;
+        var sender = server.GetComponent<ET.ProcessInnerSender>();
+        Action<ET.ProcessInnerSender, ET.FiberInstanceId, ET.IMessage> send =
+            ET.War3ClientSend.Instance?.Send;
+        if (sender == null || send == null) return;
         State.UI.BuildQuery.Entity.Serial++;
         ET.C2M_War3BuildQuery message = ET.C2M_War3BuildQuery.Create();
         message.QueryId = State.UI.BuildQuery.Entity.Serial;
@@ -684,9 +688,7 @@ public sealed partial class War3GameScene
         message.ItemBuild = itemBuild;
         message.FindNearest = findNearest;
         message.PlayerId = State.Sim.ViewPlayer;
-        var sender = server.GetComponent<ET.ProcessInnerSender>();
-        ET.War3ClientSend.Instance?.Send?.Invoke(sender,
-            new ET.FiberInstanceId(server.Fiber.Id, server.InstanceId), message);
+        send(sender, new ET.FiberInstanceId(server.Fiber.Id, server.InstanceId), message);
         State.UI.BuildQuery.Entity.Awaiting = State.UI.BuildQuery.Entity.Serial;
         State.UI.BuildQuery.Entity.SentRawcode = rawcode;
         State.UI.BuildQuery.Entity.SentWorker = worker?.SimulationId ?? 0;
