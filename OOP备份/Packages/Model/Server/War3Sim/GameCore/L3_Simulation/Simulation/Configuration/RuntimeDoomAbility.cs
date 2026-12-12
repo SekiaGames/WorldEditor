@@ -74,9 +74,6 @@ public sealed class RuntimeDoomAbility : Ability
         if(data!=null)buff.BindBuffObjectData(DoomBuffRawcode,data,
             Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(DoomBuffRawcode,ObjectData,Math.Max(1,Level));
-        // ★ Dur=0/HeroDur=0 在原版是**永久** debuff(沉默+DoT 直到目标死亡),
-        //   不能按 0 算到期 tick —— 那会让 buff 下一拍自删, 沉默/每秒 DoT/
-        //   死亡召唤末日守卫全部近乎不生效(差异 D-01)。ApplyDuration 统一处理。
         buff.ApplyDuration(NormalDuration,HeroDuration);
         target.AddAbility(buff);
     }
@@ -87,7 +84,7 @@ public sealed class RuntimeDoomBuff : Buff
 
 {
     readonly War3ObjectData _objects;
-    readonly float _damagePerSecond;
+    internal readonly float _damagePerSecond;
     readonly int _summonCount;
     readonly string _summonedUnitRawcode;
     readonly float _summonedUnitDuration;
@@ -97,8 +94,8 @@ public sealed class RuntimeDoomBuff : Buff
     int summonCount,string summonedUnitRawcode,float summonedUnitDuration,
     int? summonPlayer=null,int? summonTeam=null) { _objects=objects; _damagePerSecond=damagePerSecond; _summonCount=summonCount; _summonedUnitRawcode=summonedUnitRawcode; _summonedUnitDuration=summonedUnitDuration; _summonPlayerOverride=summonPlayer; _summonTeamOverride=summonTeam; _magic=false; }
 
-    double _nextDamageAt,_damageEndsAt;
-    bool _initialPulse;
+    internal double _nextDamageAt,_damageEndsAt;
+    internal bool InitialPulse;
     int _summonPlayer,_summonTeam;
     public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString(
@@ -110,7 +107,7 @@ public sealed class RuntimeDoomBuff : Buff
         // full packet there and then schedules d01c1 every second.
         _nextDamageAt=start+.01;
         _damageEndsAt=Permanent?double.PositiveInfinity:start+Math.Max(0,Duration);
-        _initialPulse=true;
+        InitialPulse=true;
         // 5b7da0 caches the source player in CBuffDoom+108. The death
         // callback uses that player even after owner changes/source loss.
         _summonPlayer=_summonPlayerOverride??Caster?.PlayerId??Owner.PlayerId;
@@ -123,30 +120,6 @@ public sealed class RuntimeDoomBuff : Buff
         RefreshExpiration(roundUp:true);
     }
     protected override void OnBuffRemove()=>Owner.RemoveState(StateModType.Silence);
-    public override void OnTick(float dt)
-    {
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        while(now+.000001>=_nextDamageAt&&_nextDamageAt<_damageEndsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamageAt+=1;
-            bool suppressReaction=!_initialPulse;
-            _initialPulse=false;
-            Owner.TakeDamage(new DamageData
-            {
-                Source=Caster?.Removed==true?null:Caster,
-                Amount=_damagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Universal,
-                // 513D90 derives bit2 from the initial-event marker, which
-                // 513A00 clears after the first pulse. Zero packets also run.
-                SuppressAttackReaction=suppressReaction,
-            });
-        }
-        // 永久 buff(Permanent)由基类豁免时间到期, 这里仍要走到 base 以便
-        // 非永久场景按 Dur 正常结束。Owner 死亡时不再续 base(死亡会移除本 buff)。
-        if(Owner.Alive)base.OnTick(dt);
-    }
     public override void OnDeath()
     {
         UnitLegacy source=Caster?.World==Owner.World?Caster:Owner;

@@ -71,11 +71,11 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
 
 
 
-sealed class RuntimeBreathOfFireBurnBuff : Buff
+public sealed class RuntimeBreathOfFireBurnBuff : Buff
 {
-    float damagePerSecond;
+    internal float damagePerSecond;
     public RuntimeBreathOfFireBurnBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
-    double _nextDamageAt,_burnEndsAt;
+    internal double _nextDamageAt,_burnEndsAt;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Breath of Fire")??"Breath of Fire";
     public float DamagePerSecond=>damagePerSecond;
@@ -111,21 +111,4 @@ sealed class RuntimeBreathOfFireBurnBuff : Buff
     }
     protected override void OnBuffRemove() { }
 
-    public override void OnTick(float dt)
-    {
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        while(now+.000001>=_nextDamageAt&&_nextDamageAt<_burnEndsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamageAt+=1;
-            if(damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster?.Removed==true?null:Caster,
-                Amount=damagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Fire,
-            });
-        }
-        base.OnTick(dt);
-    }
 }

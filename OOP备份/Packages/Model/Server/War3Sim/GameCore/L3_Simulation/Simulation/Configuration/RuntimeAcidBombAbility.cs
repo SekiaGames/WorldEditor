@@ -88,7 +88,9 @@ public sealed class RuntimeAcidBombBuff(float moveReduction,float attackReductio
     float armorReduction,float damage,float interval) : Buff
 {
     float _speedReduction;
-    double _nextDamageAt,_damageEndsAt;
+    internal float DamageAmount=>damage;
+    internal float DamageInterval=>interval;
+    internal double _nextDamageAt,_damageEndsAt;
     public override string Name=>"酸性炸弹";
     protected override void OnBuffAdd()
     {
@@ -109,20 +111,5 @@ public sealed class RuntimeAcidBombBuff(float moveReduction,float attackReductio
     {
         Owner.SpeedBonus+=_speedReduction;Owner.AttackSpeedBonusPct+=attackReduction;
         Owner.ArmorBonus+=armorReduction;
-    }
-    public override void OnTick(float dt)
-    {
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        while(now+.000001>=_nextDamageAt&&_nextDamageAt<_damageEndsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamageAt+=Math.Max(World.TickSeconds,interval);
-            // Native +374 returns mask 0x02000000 (JASS type25), despite
-            // the ability's name. Keep that event/damage identity intact.
-            Owner.TakeDamage(new DamageData{Source=Caster?.Removed==true?null:Caster,Amount=damage,
-                AttackType=AttackType.Spells,DamageType=DamageType.ShadowStrike});
-        }
-        // Lethal damage already removes buffs through OnDeath.
-        if(Owner.Alive)base.OnTick(dt);
     }
 }

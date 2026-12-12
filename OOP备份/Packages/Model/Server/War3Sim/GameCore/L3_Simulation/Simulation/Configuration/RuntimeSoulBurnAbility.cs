@@ -71,15 +71,15 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSoulBurnBuff : Buff
 {
-    float _damageAmount;
-    float _damagePeriod;
+    internal float _damageAmount;
+    internal float _damagePeriod;
     float _damagePenalty;
     float _moveReduction;
     float _attackSpeedReduction;
     public RuntimeSoulBurnBuff(float damageAmount,float damagePeriod,
     float damagePenalty,float moveReduction=0,float attackSpeedReduction=0) { _damageAmount=damageAmount; _damagePeriod=damagePeriod; _damagePenalty=damagePenalty; _moveReduction=moveReduction; _attackSpeedReduction=attackSpeedReduction; _positive=false; }
 
-    double _nextDamageAt,_damageEndsAt;
+    internal double _nextDamageAt,_damageEndsAt;
     float _appliedMove,_appliedAttack;
     public override string Name=>ObjectData?.GetString("Bufftip","Soul Burn")
         ??"Soul Burn";
@@ -108,20 +108,5 @@ public sealed class RuntimeSoulBurnBuff : Buff
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
         if(damage.IsAttack)damage.DamageMultiplier*=Math.Max(0,1-_damagePenalty);
-    }
-    public override void OnTick(float dt)
-    {
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        while(now+.000001>=_nextDamageAt&&_nextDamageAt<_damageEndsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamageAt+=Math.Max(World.TickSeconds,_damagePeriod);
-            if(_damageAmount>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster?.Removed==true?null:Caster,Amount=_damageAmount,
-                AttackType=AttackType.Spells,DamageType=DamageType.Fire,
-            });
-        }
-        if(Owner.Alive)base.OnTick(dt);
     }
 }
