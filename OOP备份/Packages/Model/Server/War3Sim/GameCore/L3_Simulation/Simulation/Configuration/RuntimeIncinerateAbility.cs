@@ -44,22 +44,18 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         }
         finally{_prepaidTarget=null;}
     }
-    public float DamageBonusPerStack { get; private set; }
-    public float DeathDamage { get; private set; }
-    public float DeathRadius { get; private set; }
-    public float DeathOuterDamage { get; private set; }
-    public float DeathOuterRadius { get; private set; }
-    public float DeathDelay { get; private set; }
-    public float BuffDuration { get; private set; }
-    public float HeroBuffDuration { get; private set; }
+    public float DamageBonusPerStack => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float DeathDamage => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float DeathRadius => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public float DeathOuterDamage => Math.Max(0, GetLevelFloat("DataD", 0, 0f));
+    public float DeathOuterRadius => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
+    public float DeathDelay => Math.Max(0, GetLevelFloat("DataF", 0, 0f));
+    public float BuffDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroBuffDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, BuffDuration));
     public string IncinerateBuffRawcode { get; private set; }="";
     public void RefreshIncinerateData()
     {
         int level=Math.Max(1,Level);
-        float Read(string field)=>Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,field,level,0));
-        DamageBonusPerStack=Read("DataA");DeathDamage=Read("DataB");DeathRadius=Read("DataC");
-        DeathOuterDamage=Read("DataD");DeathOuterRadius=Read("DataE");DeathDelay=Read("DataF");
-        BuffDuration=Read("Dur");HeroBuffDuration=Read("HeroDur");
         IncinerateBuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
         if(IncinerateBuffRawcode.Length>4)IncinerateBuffRawcode=IncinerateBuffRawcode[..4];
         if(IncinerateBuffRawcode.Length==0)IncinerateBuffRawcode="BNic";

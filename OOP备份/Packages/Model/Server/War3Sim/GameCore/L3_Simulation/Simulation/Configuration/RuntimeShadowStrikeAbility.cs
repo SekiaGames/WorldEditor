@@ -14,34 +14,19 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float DecayingDamage { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public float DamageInterval { get; private set; }
-    public float SlowRecoveryPower { get; private set; }
-    public float InitialDamage { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float DecayingDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public float DamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("Cast", 0, 1f));
+    public float SlowRecoveryPower => GetLevelFloat("DataD", 0, 1f);
+    public float InitialDamage => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string ShadowStrikeBuffRawcode { get; private set; }="";
 
     public void RefreshShadowStrikeData()
     {
         int level=Math.Max(1,Level);
-        DecayingDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        DamageInterval=Math.Max(World.TickSeconds,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Cast",level,1));
-        SlowRecoveryPower=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,1);
-        InitialDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         ShadowStrikeBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
@@ -52,7 +37,6 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
-
     public override void OnLevelUp()=>RefreshShadowStrikeData();
     public override void OnLevelDown()=>RefreshShadowStrikeData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
