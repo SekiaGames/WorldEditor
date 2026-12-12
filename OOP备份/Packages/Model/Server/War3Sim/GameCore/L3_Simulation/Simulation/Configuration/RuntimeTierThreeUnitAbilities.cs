@@ -222,20 +222,11 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
     public RuntimeCorrosiveBreathBuff(float damagePerSecond) { _damagePerSecond=damagePerSecond; _positive=false; }
 
     float _accumulator;
+    internal float Accumulator { get => _accumulator; set => _accumulator = value; }
+    internal float DamagePerSecondValue => _damagePerSecond;
     public override string Name=>"Corrosive Breath";
     protected override void OnBuffAdd()=>_accumulator=0;
     protected override void OnBuffRemove()=>_accumulator=0;
-    public override void OnTick(float dt)
-    {
-        _accumulator+=Math.Max(0,dt);
-        while(_accumulator>=1f&&Owner.Alive)
-        {
-            _accumulator-=1f;
-            Owner.TakeDamage(new DamageData { Source=Caster,Amount=_damagePerSecond,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic });
-        }
-        base.OnTick(dt);
-    }
 }
 
 

@@ -102,6 +102,7 @@ public sealed class RuntimeSleepBuff : Buff
 
     public override bool BlocksWebAutoCast=>true;
     bool _sleepApplied;
+    internal bool SleepApplied { get => _sleepApplied; set => _sleepApplied = value; }
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Sleep")??"Sleep";
@@ -148,15 +149,6 @@ public sealed class RuntimeSleepBuff : Buff
         }
     }
 
-    public override void OnTick(float dt)
-    {
-        if(_sleepApplied&&!Owner.State.Sleeping)
-        {
-            Owner.RemoveAbility(this);
-            return;
-        }
-        base.OnTick(dt);
-    }
 }
 
 /// <summary>CBuffSleepPause: independent BUsp timer, invulnerability and pause.</summary>

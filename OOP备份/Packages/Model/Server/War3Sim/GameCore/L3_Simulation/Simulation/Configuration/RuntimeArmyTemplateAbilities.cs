@@ -89,6 +89,8 @@ public sealed class RuntimeUnholyFrenzyBuff(
     float attackSpeedFactor,float damagePerSecond) : Buff
 {
     float _damageTimer;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
+    internal float DamagePerSecondValue => damagePerSecond;
     public override string Name=>ObjectData?.GetString("Bufftip","Unholy Frenzy")
         ??"Unholy Frenzy";
     protected override void OnBuffAdd()
@@ -100,22 +102,6 @@ public sealed class RuntimeUnholyFrenzyBuff(
     {
         Owner.AttackSpeedBonusPct-=attackSpeedFactor;
         _damageTimer=0;
-    }
-    public override void OnTick(float dt)
-    {
-        _damageTimer-=Math.Max(0,dt);
-        while(_damageTimer<=0&&Owner.Alive)
-        {
-            _damageTimer+=1f;
-            if(damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,
-                Amount=damagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Universal,
-            });
-        }
-        base.OnTick(dt);
     }
 }
 

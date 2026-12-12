@@ -96,6 +96,9 @@ public sealed class RuntimeItemRegenerationBuff(float lifePerSecond,
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Item Regeneration")??"Item Regeneration";
     float _remaining;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float LifePerSecond => lifePerSecond;
+    internal float ManaPerSecond => manaPerSecond;
     protected override void OnBuffAdd()=>_remaining=Duration;
     protected override void OnBuffRemove(){}
     public override void OnDamaged(ref DamageData damage,float dealt)
@@ -104,17 +107,5 @@ public sealed class RuntimeItemRegenerationBuff(float lifePerSecond,
         // buff contract: any actual incoming damage dispels the effect.
         if(dispelOnAttack&&dealt>0&&Owner?.Abilities.Items.Contains(this)==true)
             Owner.RemoveAbility(this);
-    }
-    public override void OnTick(float dt)
-    {
-        float step=Math.Min(Math.Max(0,_remaining),Math.Max(0,dt));
-        if(Owner.Alive)
-        {
-            Owner.Heal(lifePerSecond*step);
-            if(manaPerSecond>0)
-                Owner.Mana=MathF.Min(Owner.MaxMana,Owner.Mana+manaPerSecond*step);
-        }
-        _remaining-=step;
-        if(_remaining<=.00001f)Owner.RemoveAbility(this);
     }
 }

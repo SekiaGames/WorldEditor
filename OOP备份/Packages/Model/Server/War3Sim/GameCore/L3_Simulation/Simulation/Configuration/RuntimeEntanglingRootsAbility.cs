@@ -56,6 +56,8 @@ public sealed class RuntimeEntanglingRootsBuff : Buff
     public RuntimeEntanglingRootsBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
     public override bool BlocksWebAutoCast=>true;
     float _damageTimer=1;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
+    internal float DamagePerSecondValue => damagePerSecond;
     bool _controlApplied,_attackDisabled;
     public override string Name=>ObjectData?.GetString("Bufftip","Entangling Roots")
         ??"Entangling Roots";
@@ -79,19 +81,5 @@ public sealed class RuntimeEntanglingRootsBuff : Buff
         _controlApplied=false;
         Owner.RemoveState(StateModType.Snare);
         if(_attackDisabled){_attackDisabled=false;Owner.RemoveState(StateModType.Disarm);}
-    }
-    public override void OnTick(float dt)
-    {
-        _damageTimer-=dt;
-        if(_damageTimer<=0&&Owner.Alive)
-        {
-            _damageTimer+=1;
-            if(damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,Amount=damagePerSecond,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-            });
-        }
-        if(Owner.Alive)base.OnTick(dt);
     }
 }

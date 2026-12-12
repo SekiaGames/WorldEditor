@@ -31,9 +31,4 @@ public abstract class AuraAbility : Ability
         }
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        this.TickAura(dt);
-    }
 }

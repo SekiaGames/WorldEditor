@@ -136,7 +136,6 @@ public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=
     readonly Dictionary<int,int> _weaponContributions=new();
     float _appliedArmor;
     float _appliedLife,_appliedMana;
-    // CBuffRoar +0x1e4 (Game.dll 0x4fbf20) returns true for every coefficient.
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Roar")??"Roar";
     public float DamageIncreaseFactor { get; private set; }=damageIncreaseFactor;
@@ -234,9 +233,5 @@ public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=
     public void PrepareAttack(UnitLegacy target)
     {
         ReapplyDamageBonuses();return;
-    }
-    public override void OnTick(float dt)
-    {
-        ReapplyDamageBonuses();base.OnTick(dt);
     }
 }

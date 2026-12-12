@@ -101,8 +101,7 @@ public sealed class RuntimeTranquilityRegenAbility : Ability
     internal void RemoveSource(Ability source)
     {if(_sources.Remove(source)&&_sources.Count==0)Owner?.RemoveAbility(this);}
     public override void OnAdd()=>RefreshRegeneration();
-    public override void OnTick(float dt){base.OnTick(dt);RefreshRegeneration();}
-    void RefreshRegeneration()
+    internal void RefreshRegeneration()
     {
         var config=Owner.World.GameplayConfig;
         float amount=Owner.IsIllusion&&!config.IllusionsCanRestoreLife?0:_rate;

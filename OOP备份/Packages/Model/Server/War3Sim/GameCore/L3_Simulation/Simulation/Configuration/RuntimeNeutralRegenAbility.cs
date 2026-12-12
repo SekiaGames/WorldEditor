@@ -43,7 +43,7 @@ public sealed class RuntimeNeutralRegenBuff(
 
     protected override void OnBuffAdd()=>RefreshRegeneration();
 
-    void RefreshRegeneration()
+    internal void RefreshRegeneration()
     {
         // Game.dll 53fe90 sets the percentage flag for both attached abilities.
         float life=Owner.MaxLife*_lifeFactor;
@@ -63,13 +63,6 @@ public sealed class RuntimeNeutralRegenBuff(
         RefreshRegeneration();
     }
 
-    public override void OnTick(float dt)
-    {
-        // Native maximum-life/mana notifications rebuild the modifier. Polling
-        // also covers changes from hero stats, items and upgrades.
-        RefreshRegeneration();
-        base.OnTick(dt);
-    }
 
     protected override void OnBuffRemove()
     {

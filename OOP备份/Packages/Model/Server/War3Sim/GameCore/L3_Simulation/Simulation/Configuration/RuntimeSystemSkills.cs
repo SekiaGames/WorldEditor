@@ -179,7 +179,6 @@ public sealed class RuntimeDetectAbility : Ability
     public override void OnSpawn()=>RefreshDetectData();
     public override void OnLevelUp()=>RefreshDetectData();
     public override void OnLevelDown()=>RefreshDetectData();
-    public override void OnTick(float dt)=>RefreshDetection();
     public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
     public override void OnRemove()=>ClearDetection();
@@ -191,7 +190,7 @@ public sealed class RuntimeDetectAbility : Ability
     bool Eligible(UnitLegacy unit)=>unit.Alive&&!unit.Removed&&!unit.Hidden
         &&unit.Invisible&&Owner.World.AreEnemies(Owner,unit)
         &&Vec2.Dist(Owner.Pos,unit.Pos)<=Radius;
-    void RefreshDetection()
+    internal void RefreshDetection()
     {
         if(Owner?.World==null||!Owner.Alive||Owner.Removed||Owner.Hidden
             ||IsDisabled||Level<=0||DetectionLevel<=0||Radius<=0)
@@ -322,7 +321,7 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
             ||IsTechTreeLocked||DamagePerSecond<=0||InfectionDuration<=0)return;
         _timer-=Math.Max(0,dt);
         if(_timer>0)return;
-        _timer=1f;   // 原版瘟疫光环每秒一跳
+        _timer=1f;
         using var query=RuntimeSpatialUnitQuery.RentAround(world,Owner.Pos,Radius);
         var targets=query.Units;int count=0;
         for(int i=0;i<targets.Count;i++)
@@ -361,14 +360,16 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
 
 /// <summary>One non-stacking timed disease per victim; no movement/attack penalty.</summary>
 
-sealed class RuntimePlagueBuff : Buff
+public sealed class RuntimePlagueBuff : Buff
 {
     readonly float damagePerSecond;
     public RuntimePlagueBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _damagePerSecond = damagePerSecond; _positive = false; }
     float _damagePerSecond;
     int _nextDamageTick;
+    internal int NextDamageTick { get => _nextDamageTick; set => _nextDamageTick = value; }
+    internal float DamagePerSecondValue => _damagePerSecond;
     [StaticField]
-    static int DamageIntervalTicks=>Math.Max(1,(int)MathF.Round(1f/World.TickSeconds));
+    internal static int DamageIntervalTicks=>Math.Max(1,(int)MathF.Round(1f/World.TickSeconds));
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Plague")??"Plague";
     protected override void OnBuffAdd()=>_nextDamageTick=Owner.World.Tick+DamageIntervalTicks;
@@ -378,16 +379,6 @@ sealed class RuntimePlagueBuff : Buff
         if(damage>=_damagePerSecond){_damagePerSecond=damage;Caster=caster;SourceAbility=source;}
         ApplyDuration(Math.Max(duration,RemainingSeconds),Math.Max(duration,RemainingSeconds));
         RefreshExpiration();
-    }
-    public override void OnTick(float dt)
-    {
-        while(Owner.Alive&&Owner.World.Tick>=_nextDamageTick)
-        {
-            _nextDamageTick+=DamageIntervalTicks;
-            if(!Owner.Is(Classification.Undead))Owner.TakeDamage(new DamageData
-            {Source=Caster,Amount=_damagePerSecond,AttackType=AttackType.Spells,DamageType=DamageType.Magic});
-        }
-        if(Owner.Alive)base.OnTick(dt);
     }
 }
 #endregion
@@ -432,7 +423,6 @@ public sealed class RuntimeDetonateAbility : Ability
                     &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius)
                 .OrderBy(unit=>unit.SimulationId).ToArray())
         {
-            // 自爆同时驱散魔法 buff(原版: 炸掉目标身上的魔法)。
             if(DispelAmount>0)
                 foreach(Buff buff in victim.Abilities.OfType<Buff>()
                             .Where(b=>b.AutoDispel&&b.Magic).ToArray())

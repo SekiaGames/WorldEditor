@@ -14,11 +14,6 @@ public sealed class RuntimePhoenixFireAbility : Ability
     TargetFlags _allowedTargets;
     float _fireRemaining;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    // ★ 原版 CAbilityPhoenixFire 的 +0x1c0 命令提供者是语义空函数(ret N):
-    //   这条能力全自动索敌, 命令卡上**从来不画按钮**。物编 [Apxf] 虽然带
-    //   Art=BTNMarkOfFire.blp 与 Buttonpos=0,2, 但那只是 WE 里识别能力的字段,
-    //   原版运行时不据此生成命令格 —— 项目曾据此在凤凰命令卡第二行画出
-    //   一个不可点的火焰图标。
     public float InitialDamage { get; private set; }
     public float DamagePerSecond { get; private set; }
     public float NormalDuration { get; private set; }
@@ -129,29 +124,15 @@ public sealed class RuntimePhoenixFireAbility : Ability
 
 
 
-sealed class RuntimePhoenixFireBuff : Buff
+public sealed class RuntimePhoenixFireBuff : Buff
 {
     readonly float damagePerSecond;
     public RuntimePhoenixFireBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
     float _damageTimer=1;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
+    internal float DamagePerSecondValue => damagePerSecond;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Phoenix Fire")??"Phoenix Fire";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void OnTick(float dt)
-    {
-        _damageTimer-=dt;
-        while(_damageTimer<=0&&Owner.Alive)
-        {
-            _damageTimer+=1;
-            if(damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,
-                Amount=damagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-        }
-        if(Owner.Alive)base.OnTick(dt);
-    }
 }

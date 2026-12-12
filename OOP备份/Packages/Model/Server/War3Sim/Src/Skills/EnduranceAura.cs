@@ -15,11 +15,5 @@ public sealed class EnduranceAura : AuraAbility
         Radius = 900f;
     }
 
-    public override void OnTick(float dt)
-    {
-        if(IsDisabled)return;
-        Radius = GetLevelFloat("Area", 0, 0f);
-        base.OnTick(dt);
-    }
 
 }

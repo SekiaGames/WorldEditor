@@ -28,6 +28,7 @@ public sealed class RuntimeLifeRegenerationAuraBuff(
     float _applied;
     float _regeneration=lifeRegeneration;
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Life Regeneration Aura")??"Life Regeneration Aura";
@@ -40,7 +41,7 @@ public sealed class RuntimeLifeRegenerationAuraBuff(
         RefreshRegeneration();
     }
 
-    void RefreshRegeneration()
+    internal void RefreshRegeneration()
     {
         float amount=percentOfMaximumLife
             ?Owner.MaxLife*_regeneration:_regeneration;
@@ -48,14 +49,6 @@ public sealed class RuntimeLifeRegenerationAuraBuff(
         _applied=amount;
     }
 
-    public override void OnTick(float dt)
-    {
-        // Original d02a8 maximum-life notification rebuilds the modifier.
-        // Polling here also covers max-life changes from upgrades and items.
-        RefreshRegeneration();
-        _remaining-=dt;
-        if(_remaining<=0)Owner.RemoveAbility(this);
-    }
 
     public bool RefreshFrom(RuntimeLifeRegenerationAuraAbility aura,int level)
     {

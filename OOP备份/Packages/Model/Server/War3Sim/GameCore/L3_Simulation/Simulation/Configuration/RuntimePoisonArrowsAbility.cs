@@ -133,6 +133,7 @@ public sealed class RuntimePoisonArrowsBuff
     float _appliedMove;
     float _appliedAttack;
     float _damageTimer=1f;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Poison")??"Poison";
@@ -154,20 +155,4 @@ public sealed class RuntimePoisonArrowsBuff
         _appliedAttack=0;
     }
 
-    public override void OnTick(float dt)
-    {
-        _damageTimer-=dt;
-        if(_damageTimer<=0&&Owner.Alive)
-        {
-            _damageTimer+=1f;
-            if(_damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,
-                Amount=_damagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-        }
-        if(Owner.Alive)base.OnTick(dt);
-    }
 }

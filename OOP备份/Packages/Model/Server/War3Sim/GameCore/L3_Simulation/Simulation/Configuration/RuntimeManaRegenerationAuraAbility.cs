@@ -31,6 +31,7 @@ public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
     float _regeneration=manaRegeneration;
     float _applied;
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
 
     public float ManaRegeneration=>_regeneration;
     public bool PercentOfMaximumMana=>percentOfMaximumMana;
@@ -40,7 +41,7 @@ public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
 
     protected override void OnBuffAdd()=>RefreshRegeneration();
 
-    void RefreshRegeneration()
+    internal void RefreshRegeneration()
     {
         // 3d9fd0 -> 03ae60/0527e0: scale by maximum mana, not base regen.
         var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
@@ -63,13 +64,6 @@ public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
         return true;
     }
 
-    public override void OnTick(float dt)
-    {
-        // Rebuild after max-mana/item/hero changes without leaving stale deltas.
-        RefreshRegeneration();
-        _remaining-=dt;
-        if(_remaining<=0)Owner.RemoveAbility(this);
-    }
 
     protected override void OnBuffRemove()
     {

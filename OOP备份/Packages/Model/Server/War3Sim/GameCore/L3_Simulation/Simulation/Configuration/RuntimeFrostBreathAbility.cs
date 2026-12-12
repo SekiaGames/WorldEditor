@@ -52,7 +52,7 @@ public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
 
 
 
-sealed class RuntimeFrostBreathBuff : Buff
+public sealed class RuntimeFrostBreathBuff : Buff
 {
     readonly float damagePerSecond;
     public RuntimeFrostBreathBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
@@ -61,15 +61,4 @@ sealed class RuntimeFrostBreathBuff : Buff
     public float DamagePerSecond=>damagePerSecond;
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void OnTick(float dt)
-    {
-        float active=Math.Min(Math.Max(0,dt),RemainingSeconds);
-        if(active>0&&Owner.Alive)
-            Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,Amount=damagePerSecond*active,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-            });
-        base.OnTick(dt);
-    }
 }

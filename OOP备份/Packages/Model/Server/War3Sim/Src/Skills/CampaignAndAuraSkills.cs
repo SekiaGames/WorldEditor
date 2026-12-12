@@ -19,14 +19,6 @@ public sealed class VampiricAura : AuraAbility
         Radius = 900f;
     }
 
-    public override void OnTick(float dt)
-    {
-        // 物编 AUav 实测 Area1~4 = 900(一~四级恒定), 读得到就不走 fallback ->
-        // 改中性值 0 行为不变。Radius=0 时光环扫不到目标, "缺 Area"表现为
-        // 吸血光环静默失效 + 一条 [物编缺字段] 日志, 可直接定位 rawcode。
-        Radius = GetLevelFloat("Area", 0, 0f);
-        base.OnTick(dt);
-    }
 
 }
 
@@ -35,6 +27,7 @@ public sealed class VampiricAura : AuraAbility
 public sealed class VampiricAuraBuff : AuraBuff
 {
     float _remaining=4;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
     public float LifeStealPct;   // 0.15 = 吸取造成伤害的 15%
     public override string Name => "吸血";
 
@@ -49,8 +42,6 @@ public sealed class VampiricAuraBuff : AuraBuff
         Caster=aura.Owner;SourceAbility=aura;
         if(value>LifeStealPct&&Math.Abs(difference)>=.001f)LifeStealPct=value;
     }
-    public override void OnTick(float dt)
-    {_remaining-=dt;if(_remaining<=0)Owner.RemoveAbility(this);}
 
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }

@@ -108,24 +108,12 @@ public sealed class RuntimeParasiteBuff : Buff
     float damagePerSecond,int spawnCount,string spawnUnitRawcode) { _objects=objects; _damagePerSecond=damagePerSecond; _spawnCount=spawnCount; _spawnUnitRawcode=spawnUnitRawcode; _positive=false; }
 
     float _damageTimer=1;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
+    internal float DamagePerSecondValue => _damagePerSecond;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Parasite")??"Parasite";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void OnTick(float dt)
-    {
-        _damageTimer-=Math.Max(0,dt);
-        while(_damageTimer<=0&&Owner.Alive)
-        {
-            _damageTimer+=1;
-            if(_damagePerSecond>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster,Amount=_damagePerSecond,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-            });
-        }
-        if(Owner.Alive)base.OnTick(dt);
-    }
     public override void OnDeath()
     {
         base.OnDeath();
