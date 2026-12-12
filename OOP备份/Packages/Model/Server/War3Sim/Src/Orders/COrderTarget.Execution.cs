@@ -28,16 +28,6 @@ public partial class COrderTarget
     public bool TargetAutomatic;
     public bool TargetAllowChase = true;
     internal WeakReference<CAbilityAttack> _targetBinding;
-    public bool AllowsChase=>!TargetConfigured||TargetAllowChase;
-    public CAbilityAttack BoundAttack
-    {
-        get
-        {
-            return _targetBinding!=null&&_targetBinding.TryGetTarget(out var owner)&&owner.OwnsTargetOrder(this)?owner:null;
-        }
-    }
     // Read-only simulation queries, not native fields or virtual slots.
     public bool AutoRetarget=>TargetAutomatic;
-    public bool TargetBecameUnreachable=>BoundAttack is { TargetBecameUnreachable:true };
-    public MovementExecution ActiveChase=>BoundAttack is CAbilityAttack source?source.ChaseFor(this):null;
 }

@@ -38,7 +38,7 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,898 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,888 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -50,7 +50,7 @@
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 620 |
-| 订单族（Src/Orders） | 9 | 569 |
+| 订单族（Src/Orders） | 9 | 559 |
 | Jass 门面（JassEconomy） | 3 | 808 |
 | 其它 | 5 | 209 |
 
@@ -62,7 +62,7 @@
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
 - 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。`CAbility` 已完成脱基类，内联同一组代理字段，`NativeAgentContext.Agent54`/`AbilityLookupServices.Resolve044150` 收为 `object`。`CUnit` 完成脱基类，内联代理字段并保留 `VtableVa` 虚分派。`COrder` 完成脱基类后，`CAgentWar3` 空壳已删除，两处 cargo delegate 签名改为 `object?`；当前工程没有 `CAgentWar3` 类型，也没有类型继承它。
-- 订单族：`COrderPoint2` 已并入 `COrderPoint`（`X2/Y2/PointB/HasSecondPoint`），巡逻订单不再靠子类类型区分。`MovementExecution` 已改为组合：内含 `COrderPoint Order`，字段代理到它，隐式转换为 `COrderPoint`；`COrderDispatch` 增加 `MovementExecution` 重载，订单分派语义不变。`COrderTarget` 仍继承 `COrderPoint`（组合 `COrderPoint` 会破坏移动链路，已回退），目标字段 `Target64/TargetIds/Field68..F80` 已拆进 `COrderTargetData` 结构，`Target64` 通过属性代理；`ConfigureTargetRequest`/`BindTargetRequest`/`UnbindTargetRequest`/`Retarget*`/`Is*` 等行为方法已迁到 `COrderTargetSystem`。
+- 订单族：`COrderPoint2` 已并入 `COrderPoint`（`X2/Y2/PointB/HasSecondPoint`），巡逻订单不再靠子类类型区分。`MovementExecution` 已改为组合：内含 `COrderPoint Order`，字段代理到它，隐式转换为 `COrderPoint`；`COrderDispatch` 增加 `MovementExecution` 重载，订单分派语义不变。`COrderTarget` 仍继承 `COrderPoint`（组合 `COrderPoint` 会破坏移动链路，已回退），目标字段 `Target64/TargetIds/Field68..F80` 已拆进 `COrderTargetData` 结构，`Target64` 通过属性代理；`ConfigureTargetRequest`/`BindTargetRequest`/`UnbindTargetRequest`/`Retarget*`/`Is*` 等行为方法已迁到 `COrderTargetSystem`；`AllowsChase`/`BoundAttack`/`Request*`/`Diagnostic*`/`Strategic*` 等只读查询也改为系统方法，仅保留模式匹配需要的 `IsPointAttackCommand`/`AutoRetarget` 属性。
 - 这两项是 `Src/Core/Pathing` 12,651 行和 `MovementExecution` 的前置条件。
 
 **P4 Ability/Buff**

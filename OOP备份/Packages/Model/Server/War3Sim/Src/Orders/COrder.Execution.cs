@@ -67,7 +67,7 @@ public partial class COrder
     public virtual void OnEnd(UnitLegacy u, bool interrupted)
     {
         if(this is COrderTarget follow)CAbilityMove.FollowAbility(follow)?.EndFollow(follow, interrupted);
-        if(this is COrderTarget target&&target.BoundAttack is CAbilityAttack attackHost) attackHost.EndTargetOrder(target,interrupted);
+        if(this is COrderTarget target&&target.BoundAttack() is CAbilityAttack attackHost) attackHost.EndTargetOrder(target,interrupted);
         if(this is COrderTarget point&&PointRequestRegistry.AbilityOf(point) is CAbilityMove pointAbility
             &&pointAbility.Owner?.World!=null)
             ET.EventSystem.Instance.Publish(pointAbility.Owner.World.SceneRef.Entity,

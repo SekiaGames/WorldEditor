@@ -17,8 +17,8 @@ public sealed partial class CAbilityMove
     public AttackMoveCursorSource PointAttackCursor(COrderTarget command)=>
         OwnsPointAttack(command)?_pointAttack.DiagnosticCursorSource:AttackMoveCursorSource.Terminal;
     public UnitLegacy PointEngagedTarget(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.EngagedTarget:null;
-    public Vec2 PointStrategicPoint(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.StrategicPoint:command.RequestMoveTarget;
-    public UnitLegacy PointStrategicTarget(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.StrategicTarget:command.RequestStrategicTarget;
+    public Vec2 PointStrategicPoint(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.StrategicPoint:command.RequestMoveTarget();
+    public UnitLegacy PointStrategicTarget(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.StrategicTarget:command.RequestStrategicTarget();
     public bool PointIsMovingWith(COrderTarget command,MovementGroup group)=>OwnsPointAttack(command)&&_pointAttack.IsMovingWith(group);
     public bool PointIsEngagedWith(COrderTarget command,UnitLegacy target)=>OwnsPointAttack(command)&&_pointAttack.IsEngagedWith(target);
     public bool RetargetPointObjective(COrderTarget command,UnitLegacy target)
