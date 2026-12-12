@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-12（Round 21）；文件 360 个、总行数 59,995 行。
+同步时间：2026-12-12（Round 21）；文件 360 个、总行数 58,690 行。
 
 ## 最大的 12 个文件
 
@@ -317,21 +317,11 @@
 
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 764 行
 
-### Jass 引擎门面（JassEconomy）（17 个，6033 行）
+### Jass 引擎门面（JassEconomy）（3 个，275 行）
 
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 794 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Production.cs` — 790 行
-- `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 500 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Construction.cs` — 581 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrdersAndItems.cs` — 541 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 540 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.StockAndShops.cs` — 528 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Destructables.cs` — 432 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Heroes.cs` — 331 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Sounds.cs` — 291 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Tech.cs` — 268 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Melee.cs` — 9 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 70 行
+- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.OrdersAndItems.cs` — 64 行
 
 ### 技能与 Buff（Src/Skills）（28 个，1787 行）
 

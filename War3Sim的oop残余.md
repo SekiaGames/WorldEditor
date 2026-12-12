@@ -6,6 +6,7 @@
 
 - **已 ECS**：`Entity`/`Component`（`[ComponentOf]`、挂在 WorldEntity/Unit/Scene 上）、`AEvent`/`EventSystem`、`enum`、`struct`（数据载体）、`static class` 扩展方法（行为）、`readonly` 数据常量（`[StaticField]`）。
 - **OOP 残余**：普通 `class`——尤其是带继承链、以 `new` 构造、用字段保存状态、方法直接改自身状态的类型。
+- War3相关的游戏逻辑都需要ECS化或转插件（FDF已转插件），下文中的“保留项”需要复查。
 
 行为只能落在 `[EntitySystemOf]` 系统、`[Event]` 处理器或扩展方法上；`Entity` 上只放字段。分析器强制：`ET0006`（实体上禁止方法）、`ET0007`/`ET0010`（组件归属）、`ET0011`（容器不得存 Entity）、`ET0014`（禁止 `[EnableAccessEntiyChild]`）、`ET0024`（禁止 `[AllowEntityMember]`）、`ET0032`（Model 程序集非 Object 类必须标 `[EnableClass]`）、`ET0204`（禁止 record，已提为 error）、`CCD001`（禁止声明 class）。
 
@@ -21,12 +22,16 @@
 
 **Jass 门面**
 
-3 个 partial / 1,583 行，行为已迁到 60 个 `*System.cs`（7,911 行）。
+3 个 partial / 275 行，行为已迁到 68 个 `*System.cs`（9,316 行）。
 
-- `JassGameNatives.cs`(542)：`World`/`Objects`/`AudioScene`/`CameraScene`/`Player`/`AllPlayers`/`Tick` 入口，加物品与背包域（`Inventory*`、`UseInventorySlot*`、冷却、玩家资源与联盟初始化）。
-- `JassGameNatives.Harvest.cs`(500)：采集判定与查询（`CanHarvestGold`/`FindHarvestTree`/`FindHarvestDropOff`…）+ 嵌套 `PlayerHarvestOrder`（`COrder` 家族，按 §7 边界保留）。金矿通道字典与行为已迁 `War3HarvestChannelState` + `JassHarvestChannelSystem`，构造函数里的 `Func` 委托已删除，改为直接调用系统方法。
-- `JassGameNatives.OrdersAndItems.cs`(541)：订单请求/目标/形态/控制、物品实体与使用效果。
-- 环境域拆完：`War3ScriptEnvironmentState` 承接 19 个字段（开始点、小地图 ping/图标序号、过滤器状态、地图名/描述、日夜模型、天空、环境音、水色、玩家数、电影滤镜引用、过场文字、任务视图缓存），行为在 `JassScriptEnvironmentSystem`/`JassTextTagSystem`/`JassLightningSystem`/`JassQuestSystem`/`JassCinematicSystem`/`JassMinimapSystem`。
+- `JassGameNatives.cs`(70)：只剩标量字段袋（作弊、掉落记账、本地化、树枯萎缓存、时间缩放）与资源扣减（`TrySpendResources`/`RefundResources`）、`LocalPlayerId` 转发属性。
+- `JassGameNatives.Harvest.cs`(141)：只剩嵌套 `PlayerHarvestOrder`（`COrder` 家族，按 §7 边界保留）。
+- `JassGameNatives.OrdersAndItems.cs`(64)：只剩嵌套静态表 `OrdersAndItems`/`HarvestSpec`/`Harvest`。
+- 环境域：`War3ScriptEnvironmentState` 承接 19 个字段（开始点、小地图 ping/图标序号、过滤器状态、地图名/描述、日夜模型、天空、环境音、水色、玩家数、电影滤镜引用、过场文字、任务视图缓存），行为在 `JassScriptEnvironmentSystem`/`JassTextTagSystem`/`JassLightningSystem`/`JassQuestSystem`/`JassCinematicSystem`/`JassMinimapSystem`。
+- 物品域：`JassInventorySystem`（栏位、冷却、目标需求、使用入口）、`JassItemTransferSystem`（拾取/丢弃/交易/卖给商店）、`JassItemDropTableSystem`（平衡掉落与随机物品表）、`JassPermanentItemSystem`（常驻物品能力）；掉落集进 `War3ItemDropState`，重置守卫进 `War3ItemTransferState`。
+- 采集域：`JassHarvestSystem`（判定、查询、下单、结算）、`JassHarvestChannelSystem`（金矿通道，状态在 `War3HarvestChannelState`）。
+- 订单域：`JassOrderIssueSystem`（`IssueOrder` 分派、`CurrentOrderId`）+ 既有 `JassOrderRequestSystem`/`JassOrderTargetSystem`/`JassOrderFormSystem`/`JassOrderControlSystem`/`JassOrderImmediateSystem`。
+- 玩家与摆放：`JassPlayerSetupSystem`（队伍/颜色/控制器/槽位/种族/名字读写、联盟初始化、本地玩家解析，标记在 `War3PlayerSetupState`）、`JassMapPlacementSystem`（地图单位属性落位、句柄释放、雾效修饰）。
 
 **客户端**
 
@@ -43,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 59,995 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,690 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -67,10 +72,11 @@
 **P3 门面收缩（进行中）**
 
 - `World`：已完成门面收缩。13 个分片里的行为全部迁成静态系统扩展方法（`WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`，加上此前的 `WorldEntityAccessSystem`），调用点语法不变。`World.cs` 只剩状态门面（组件转发属性）与 6 个真逻辑入口：`AttachScene`、`Publish`、`BindCreatedUnit`、`CreateUnitById`（委托）、`PrimaryWorkersOf`、`ApplyExternalUnitStates`。
-- `JassGameNatives`：环境域已完成。剩余三片按下列顺序收：
-    1. `OrdersAndItems.cs`(541)：订单请求/目标/形态按域拆成 `JassOrderRequestSystem`/`JassOrderTargetSystem`/`JassOrderFormSystem` 之外的残留部分，物品实体与使用效果留在 `JassItemEntitySystem`/`JassItemUseEffectSystem`。
-    2. 核心 `JassGameNatives.cs`(542)：物品与背包域迁 `JassInventorySystem`，只保留 `World`/`Objects`/`Scene` 句柄与玩家查询。
-    3. `Harvest.cs`(500)：查询助手迁 `JassHarvestSystem`；嵌套 `PlayerHarvestOrder` 与 `COrder` 家族按 §7 边界不动。
+- `JassGameNatives`：门面收缩完成，1,583→275 行。剩 70 行里的字段袋（作弊/记账/缓存/时钟缩放）是下一批下沉目标：
+    1. `InfiniteManaCheatPlayers`/`CheatConstructionSpeedMultipliers`/`PillageResourceTenths`/`GoldLostToUpkeep` 迁 `War3CheatRuntimeState`。
+    2. `ObservedPlayerFoodEvents`/`ObservedFoodSupplyByPlayer`/`ScriptFoodUsedOffsets` 迁食物观测组件。
+    3. `TreeBlightTerrain`/`TreeBlightEventTerrain`/`TreeBlightVersion`/`BlightTreeCandidates` 迁枯萎缓存组件；`LocalizedStrings`/`RawcodeCache`/`HeroDeathFormats`/`TimeOfDayScale` 归各自系统。
+    4. 嵌套 `PlayerHarvestOrder`、`OrdersAndItems`/`Harvest` 静态表按 §7 边界保留。
 - 路径镜像：需要先做「脱镜像基类」设计决策（`COrder` 家族继承 `CAgentWar3`，`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 是原生布局镜像），否则实体化会破坏与原生的字段对齐。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 
