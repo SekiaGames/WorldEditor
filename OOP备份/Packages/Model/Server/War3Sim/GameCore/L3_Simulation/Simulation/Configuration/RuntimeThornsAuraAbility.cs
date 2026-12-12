@@ -8,7 +8,6 @@ public sealed class RuntimeThornsAuraAbility : AuraAbility
     internal War3ObjectData Objects;
     public float ReturnedDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public bool Percentage => GetLevelInt("DataB", 0, 1) != 0;
-    public string AuraBuffRawcode { get; internal set; } = "";
 
     public RuntimeThornsAuraAbility(War3ObjectData objects) { Objects = objects; }
 
