@@ -20,13 +20,21 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
+    private readonly HashSet<int> _constructingUnits = new();
+
     private void RefreshConstruction()
     {
         foreach (Unit unit in State.Sim.AllUnits)
         {
-            if (!unit.Alive || !unit.IsUnderConstruction) continue;
-            float progress = unit.BuildTotal <= 0f ? 1f : 1f - unit.BuildRemaining / unit.BuildTotal;
-            unit.View?.SetBuildProgress(progress);
+            if (unit.Alive && unit.IsUnderConstruction)
+            {
+                float progress = unit.BuildTotal <= 0f ? 1f : 1f - unit.BuildRemaining / unit.BuildTotal;
+                unit.View?.SetBuildProgress(progress);
+                _constructingUnits.Add(unit.SimulationId);
+                continue;
+            }
+            if (_constructingUnits.Remove(unit.SimulationId))
+                unit.View?.Play("Stand", restart: true);
         }
     }
 
@@ -320,10 +328,6 @@ public sealed partial class War3GameScene
 
     private void UpdateCommandCard() => State.Visual.World.Entity.Hud?.RefreshCommands();
 
-    /// <summary>
-    /// 游戏性「显示敌人物品栏」（客户端 War3GameplayConfig.GameplayConfig.DisplayEnemyInventory，
-    /// 原版数据 Misc.GameplayConfig.DisplayEnemyInventory=1）。关掉后只看得到己方物品栏。
-    /// </summary>
 
     /// <summary>
     /// 点选择面板里的头像（客户端 OnSelectionGroupClicked）：
@@ -381,7 +385,7 @@ public sealed partial class War3GameScene
     private void CloseStaleSpellBook(Unit primary)
     {
         if (State.Visual.World.Entity.NewHud is not { SpellBookOpen: true }) return;
-        if (ReferenceEquals(State.Visual.World.Entity.NewHud.SpellBookOwner, primary) && primary.SimAlive) return;
+        if (State.Visual.World.Entity.NewHud.SpellBookOwnerId == primary.SimulationId && primary.SimAlive) return;
         State.Visual.World.Entity.NewHud.BackFromSpellBook();
     }
 

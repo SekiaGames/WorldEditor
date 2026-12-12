@@ -71,6 +71,7 @@ public sealed partial class GameHudScreen : ET.Client.IUIGameHudView, ET.Client.
     private IdlePeonFrame _idlePeon;
     private EntityRef<PortraitRenderTarget> _portraitViewport;
     private ET.EntityRef<ET.Client.TimeOfDayView> _timeOfDayViewport;
+    private string _timeOfDayModel;
     public Func<int, CommandEntry> SlotEntryResolver;
     public Func<int, CommandEntry> InventoryEntryResolver;
     public Func<char, CommandEntry> HotkeyEntryResolver;
@@ -236,9 +237,8 @@ private AboutDialogFrame _aboutDialog;
         _textTag = new TextTagFrame();
         _portraitViewport = Scene.Entity.AddChild<PortraitRenderTarget, Node>(Node);
         _portraitTexture = new GodotUiTexture(_portraitViewport.Entity.Texture);
-        _timeOfDayViewport = TimeOfDayCreator != null
-            ? TimeOfDayCreator(Scene, Node, skin.Get("TimeOfDayIndicator", @"UI\Console\Human\HumanUI-TimeIndicator.mdl"))
-            : default;
+        _timeOfDayModel = skin?.Get("TimeOfDayIndicator", @"UI\Console\Human\HumanUI-TimeIndicator.mdl");
+        EnsureTimeOfDay();
         _timeOfDayTexture = new GodotUiTexture(_timeOfDayViewport.Entity?.Texture);
         _portrait.OnStartFollow = () => PortraitFollowStarted?.Invoke(_selectedUnit);
         _portrait.OnStopFollow = () => PortraitFollowStopped?.Invoke();
@@ -673,14 +673,11 @@ _chat = new ChatFrame(Node, UiToScreen);
 
     public bool BuildMenuOpen => _card.BuildMenuOpen;
 
-    private Unit _spellBookOwner;
-    private string _spellBookId;
+    public bool SpellBookOpen => Scene.Entity != null && Scene.Entity.SpellBookOpen();
 
-    public bool SpellBookOpen => _spellBookId != null;
+    public long SpellBookOwnerId => Scene.Entity?.SpellBookOwnerId() ?? 0;
 
-    public Unit SpellBookOwner => _spellBookOwner;
-
-    public string CurrentSpellBookId => _spellBookId;
+    public string CurrentSpellBookId => Scene.Entity?.CurrentSpellBookId();
 
 
 
@@ -695,15 +692,10 @@ _chat = new ChatFrame(Node, UiToScreen);
     public void OpenSpellBook(Unit selected, string bookId)
     {
         if (selected == null || string.IsNullOrEmpty(bookId)) return;
-        _spellBookOwner = selected;
-        _spellBookId = bookId;
+        Scene.Entity?.OpenSpellBookSelection(selected.SimulationId, bookId);
     }
 
-    public void BackFromSpellBook()
-    {
-        _spellBookOwner = null;
-        _spellBookId = null;
-    }
+    public void BackFromSpellBook() => Scene.Entity?.CloseSpellBookSelection();
 
     public void BackMenu() => _card.BackMenu();
 
@@ -740,8 +732,6 @@ _chat = new ChatFrame(Node, UiToScreen);
         bool hasAny = false;
         foreach (CommandEntry entry in data.InventoryEntries)
             if (entry != null) { hasAny = true; break; }
-        // 原版 MeleeHudController.UpdateInventory：有物品栏时把 console 的物品栏遮片反相隐藏，
-        // 没物品栏的单位显示遮片。缺这一步会让底纹一直被盖住，看起来像"没有物品栏"。
         _console.SetInventoryVisible(hasAny);
         QueueRedraw();
     }
@@ -757,7 +747,7 @@ _chat = new ChatFrame(Node, UiToScreen);
             CommandEntry entry = data.InventoryEntries[i];
             if (entry != null)
                 parts.Add($"{i}:{entry.Name}{(entry.Enabled ? "" : "(禁用)")}"
-                    + (entry.Action == null ? "(只读)" : ""));
+                    + (entry.Action == null && entry.RightAction == null ? "(只读)" : ""));
         }
         return $"栏={(_inventory.Visible ? "显示" : "隐藏")}"
             + $" 遮片={(_console.InventoryCoverVisible ? "显示" : "隐藏")}"
@@ -1172,6 +1162,16 @@ _chat = new ChatFrame(Node, UiToScreen);
             new System.Numerics.Vector4(0f, 0f, 0f, 1f));
     }
 
+    private void EnsureTimeOfDay()
+    {
+        if (_timeOfDayViewport.Entity != null || TimeOfDayCreator == null
+            || Scene.Entity == null || string.IsNullOrEmpty(_timeOfDayModel)) return;
+        _timeOfDayViewport = TimeOfDayCreator(Scene, Node, _timeOfDayModel);
+        if (_timeOfDayViewport.Entity is not { } view) return;
+        _timeOfDayTexture = new GodotUiTexture(view.Texture);
+        TimeOfDayClockSetter?.Invoke(view, _timeOfDay);
+    }
+
     private void DrawHud()
     {
         if (_root == null || _device == null) return;
@@ -1218,6 +1218,7 @@ _chat = new ChatFrame(Node, UiToScreen);
         if (_selectionBox is { } box)
             _device.DrawTexturedQuad(box, _device.WhiteTexture,
                 new System.Numerics.Vector4(0.35f, 0.85f, 0.35f, 0.16f));
+        EnsureTimeOfDay();
         if (_timeOfDayViewport.Entity is { Loaded: true } timeOfDayView)
             _device.DrawTexturedQuad(timeOfDayView.ModelArea,
                 _timeOfDayTexture, System.Numerics.Vector4.One);

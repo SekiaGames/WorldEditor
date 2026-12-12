@@ -43,7 +43,7 @@ public sealed class MeleeHudController : IUiCommandListener, ET.Client.IUIGameHu
     public bool SpellBookOpen => _host.SpellBookOpen;
 
     public string CurrentSpellBookId => _host.CurrentSpellBookId;
-    public Unit SpellBookOwner => _host.SpellBookOwner;
+    public long SpellBookOwnerId => _host.SpellBookOwnerId;
 
     public void OpenLearnMenu(Unit selected) => _host.OpenLearnMenu(selected);
 
