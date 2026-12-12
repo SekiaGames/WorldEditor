@@ -175,14 +175,6 @@ public sealed class RuntimePulverizeAbility : Ability
         }
         foreach(string art in SpecialArts)
             Owner.World.AddSpecialEffect(art,center,lifeSpan:1.2f);
-        // ★ 原版 Awar 在**任何一层** AbilityData.slk(war3/War3x/War3Patch) 与
-        //   OrcAbilityFunc.txt 里都没有 art 列 —— 只配了图标 PASBTNSmash.blp；
-        //   CAbilityWarStomp(0x6fa0519c) 也仅覆写 +308(UI 记录)、+348(数据指针)、
-        //   +358(命令回调)，范围释放函数 0x6f562e80 在派发完两圈伤害后只调
-        //   0x6f40a0a0(施法者) 播一次"攻击重击"通知(0x6f33b190/0x6f32da10 声音链)。
-        //   换句话说：原版粉碎本身没有内置模型，表现完全由物编 art 列驱动。
-        //   这里把其余三类 art 一并接入，自定义地图给"粉碎"配了艺术列时就能看到；
-        //   原版数据下这些列表为空，不会凭空生成模型(不引入非原版特效)。
         foreach(string art in AreaEffectArts)
             Owner.World.AddSpecialEffect(art,center,lifeSpan:1.2f);
         foreach(string art in EffectArts)
@@ -305,7 +297,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
         var affected=world.RentUnitList();
         try
         {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize,candidates);
+            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
             foreach(UnitLegacy candidate in candidates)
             {
                 if(candidate.Removed||candidate.Hidden||Owner.DistanceTo(candidate)>CastRange
@@ -369,7 +361,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
         var candidates=world.RentUnitList();
         try
         {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize,candidates);
+            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
             float bestDistance=float.PositiveInfinity;
             foreach(UnitLegacy unit in candidates)
             {
@@ -430,8 +422,8 @@ public sealed class RuntimePossessionAbility : Ability
     TargetFlags CastTargets;
     UnitPossession State()=>Owner?.EcsUnit?.GetComponent<UnitPossession>();
     UnitPossession Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitPossession>()??u.AddComponent<UnitPossession>();}return s;}
-    UnitLegacy CastTarget{get=>State()?.Target;set{var s=Ensure();if(s!=null)s.Target=value;}}
-    float CastRemaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
+    internal UnitLegacy CastTarget{get=>State()?.Target;set{var s=Ensure();if(s!=null)s.Target=value;}}
+    internal float CastRemaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     bool AppliedInvulnerable{get=>State()?.TargetInvulnerable??false;set{var s=Ensure();if(s!=null)s.TargetInvulnerable=value;}}
     bool AppliedMagicImmune{get=>State()?.TargetMagicImmune??false;set{var s=Ensure();if(s!=null)s.TargetMagicImmune=value;}}
     bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
@@ -477,21 +469,7 @@ public sealed class RuntimePossessionAbility : Ability
         target.AddState(StateModType.Stun);AppliedStunned=true;
         Owner.Flags|=UnitFlags.Channeling;
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        // Revalidate the relationship and the caster for the whole channel.
-        // Without this, a dead banshee (or a target that changed sides while the
-        // spell was in flight) could still finish possession on a later tick.
-        if(Owner?.Alive!=true||Owner.Removed||Owner.Silenced||IsDisabled||!IsStillValidChannelTarget(CastTarget))
-        {
-            FinishChannel(interrupted:true);return;
-        }
-        CastRemaining-=Math.Max(0,dt);
-        if(CastRemaining<=0)FinishChannel(interrupted:false);
-    }
-    bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
+    internal bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&Owner?.World!=null&&Owner.World.AreEnemies(Owner,target);
     public override void ModifyIncomingDamage(ref DamageData damage)

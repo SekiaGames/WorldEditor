@@ -3,33 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// 流星雨（ANme / Meteor Rain）原版语义复刻。
-/// 对标原版：引导期内周期性产生"波"，每波召唤若干颗流星；每颗流星在目标区域内
-/// 随机落点、各自有错时的下落延迟，落地后在"小范围"内结算伤害（建筑按系数减伤，
-/// 单波总伤害受上限约束）。因此单位可在两波/两颗流星之间走位躲避。
-/// 字段映射遵循原版物编：DataA=每波流星数, DataB=每目标伤害, DataC=波数,
-/// DataD=建筑减伤系数, DataE=每秒伤害(本技能未用), DataF=单波伤害上限, Cast=波间隔。
-/// </summary>
 
 
 public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
 {
     // 单颗流星落地后的爆炸半径（小范围，区别于"流星可落点"的大目标区）。
     const float MeteorImpactRadius=90f;
-    // 每颗流星从召唤到落地的随机下落延迟（错时，复刻原版"陆续砸下"）。
     const float MeteorMinDelay=.35f, MeteorMaxDelay=1.1f;
-    const float MeteorWaveDuration=MeteorMaxDelay+.2f;
+    internal const float MeteorWaveDuration=MeteorMaxDelay+.2f;
 
     TargetFlags _allowedTargets;
     IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
     Vec2 _targetPoint;
-    float _phaseRemaining;
-    int _completedWaves;
+    internal float _phaseRemaining;
+    internal int _completedWaves;
     /// <summary>★ D-14: 当前波剩余的可造成伤害配额(DataF 单波上限, 跨流星共享)。</summary>
     float _waveDamageBudget=float.MaxValue;
-    bool _waitingForDamage;
-    readonly List<PendingMeteor> _pendingMeteors=new();
+    internal bool _waitingForDamage;
+    internal readonly List<PendingMeteor> _pendingMeteors=new();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*MeteorWaveDuration;
     public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
@@ -98,35 +89,6 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
                 lifeSpan:Math.Max(0,ExpectedChannelDuration));
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        ResolveMeteors(dt);
-        _phaseRemaining-=Math.Max(0,dt);
-        int phaseGuard=0;
-        while(_phaseRemaining<=0&&IsChanneling&&phaseGuard++<4)
-        {
-            if(_waitingForDamage)
-            {
-                _completedWaves++;
-                _waitingForDamage=false;
-                if(_completedWaves>=WaveCount)
-                {
-                    // 等最后一波所有流星落地后再结束引导
-                    if(_pendingMeteors.Count==0){FinishChannel(interrupted:false);return;}
-                    _phaseRemaining+=.25f;
-                }
-                else _phaseRemaining+=WaveDelay;
-            }
-            else
-            {
-                SpawnMeteorWave();
-                _waitingForDamage=true;
-                _phaseRemaining+=MeteorWaveDuration;
-            }
-        }
-    }
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
@@ -136,7 +98,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     }
 
     // 每波在目标区域内随机落点召唤若干颗流星，各自带错时的下落延迟。
-    void SpawnMeteorWave()
+    internal void SpawnMeteorWave()
     {
         World world=Owner?.World;
         if(world==null||MeteorCount<=0||string.IsNullOrWhiteSpace(MeteorEffectArt))
@@ -157,7 +119,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     }
 
     // 推进每颗流星的计时；到点的流星落地结算（小范围伤害 + 落点视觉）。
-    void ResolveMeteors(float dt)
+    internal void ResolveMeteors(float dt)
     {
         if(_pendingMeteors.Count==0)return;
         World world=Owner?.World;
@@ -241,7 +203,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
         return "";
     }
 
-    struct PendingMeteor(Vec2 Position,float Timer)
+    internal struct PendingMeteor(Vec2 Position,float Timer)
     {
         public Vec2 Position=Position;
         public float Timer=Timer;
