@@ -9,7 +9,13 @@ public abstract class AuraAbility : Ability
     public AuraAbility() { _isPassiveOverride = true; HasPersistentTargetArts = true; }
     // 41c9b0/3d99a0 aura timer dispatch is independent of owner +54.
     public override bool TickRunsWhilePaused=>true;
-    public float Radius = 300f;
+    float _radiusFallback = 300f;
+    public float Radius
+    {
+        get => Member.Entity is { } member ? member.AuraRadius : _radiusFallback;
+        set { _radiusFallback = value; if (Member.Entity is { } member) member.AuraRadius = value; }
+    }
+    internal float RadiusFallback => _radiusFallback;
     public float CheckInterval = 2f;
     public bool AffectsAllies = true;    // 光环作用于盟友(虔诚/专注) 还是敌人(减速)
     internal float TickTimer;
