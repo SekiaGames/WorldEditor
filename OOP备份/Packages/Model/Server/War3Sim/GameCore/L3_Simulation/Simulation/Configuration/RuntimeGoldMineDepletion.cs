@@ -14,6 +14,14 @@ public sealed class RuntimeGoldMineDepletion : Ability
     readonly Action<int,int> _refund;
     float _removedLife;
     int _goldRefunded,_lumberRefunded;
+    internal float LifePerSecond => _lifePerSecond;
+    internal float RefundRatio => _refundRatio;
+    internal int GoldCost => _goldCost;
+    internal int LumberCost => _lumberCost;
+    internal Action<int,int> Refund => _refund;
+    internal float RemovedLife { get => _removedLife; set => _removedLife = value; }
+    internal int GoldRefunded { get => _goldRefunded; set => _goldRefunded = value; }
+    internal int LumberRefunded { get => _lumberRefunded; set => _lumberRefunded = value; }
 
     public RuntimeGoldMineDepletion(War3ObjectData objects,UnitLegacy mine,Action<int,int> refund)
     {
@@ -46,17 +54,4 @@ public sealed class RuntimeGoldMineDepletion : Ability
             if(ability!=this)ability.Enable(AbilityDisableType.Construction);
     }
 
-    public override void OnTick(float dt)
-    {
-        if(Owner?.Alive!=true||Owner.Removed)return;
-        float amount=Math.Min(Owner.Health.Life,_lifePerSecond*dt);
-        _removedLife+=amount;
-        Owner.Health.Life-=amount;
-        float fraction=Math.Clamp(_removedLife/Owner.MaxLife,0f,1f)*_refundRatio;
-        int gold=(int)MathF.Floor(_goldCost*fraction);
-        int lumber=(int)MathF.Floor(_lumberCost*fraction);
-        _refund?.Invoke(gold-_goldRefunded,lumber-_lumberRefunded);
-        _goldRefunded=gold;_lumberRefunded=lumber;
-        if(Owner.Health.Life<=0f)Owner.Death.Die(null,allowBounty:false);
-    }
 }

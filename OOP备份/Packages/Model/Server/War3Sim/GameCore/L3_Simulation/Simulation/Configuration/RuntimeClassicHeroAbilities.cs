@@ -133,21 +133,12 @@ sealed class RuntimeDeathDecayBuff : Buff
     readonly float initialDelay;
     public RuntimeDeathDecayBuff(float fraction, float initialDelay) { this.fraction = fraction; this.initialDelay = initialDelay; _positive = false; }
     int _nextPulse;int _regions=1;
+    internal int NextPulse { get => _nextPulse; set => _nextPulse = value; }
+    internal float Fraction => fraction;
     public override string Name=>ObjectData?.GetString("Bufftip","Death and Decay")??"Death and Decay";
     public float InitialDelay=>initialDelay;
     public void AddRegion()=>_regions++;
     public void RemoveRegion(){if(--_regions<=0)Owner.RemoveAbility(this);}
     protected override void OnBuffAdd()=>_nextPulse=Owner.World.Tick+Math.Max(1,(int)MathF.Ceiling(initialDelay/World.TickSeconds));
     protected override void OnBuffRemove(){_regions=0;_nextPulse=int.MaxValue;}
-    public override void OnTick(float dt)
-    {
-        if(Owner.World.Tick<_nextPulse)return;
-        // 5d2170 stops rearming when its saved source reference no longer resolves.
-        // A dead source can still resolve while its unit remains in the world.
-        if(Caster==null||Caster.Removed||Caster.World!=Owner.World){_nextPulse=int.MaxValue;return;}
-        _nextPulse=Owner.World.Tick+(int)MathF.Ceiling(1f/World.TickSeconds);
-        Owner.TakeDamage(new DamageData{Source=Caster,
-            Amount=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(Owner.MaxLife,fraction),
-            AttackType=AttackType.Spells,DamageType=DamageType.Universal});
-    }
 }

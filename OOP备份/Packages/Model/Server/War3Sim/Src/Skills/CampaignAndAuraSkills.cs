@@ -313,6 +313,7 @@ public sealed class DarkConversion : Ability
 sealed class DarkConversionBuff : Buff
 {
     string resultId;
+    internal string ResultId => resultId;
     public DarkConversionBuff(string resultId) {_magic=false; this.resultId = resultId; _positive = false; }
     bool _controlApplied;
     public override string Name => "黑暗转换";
@@ -333,18 +334,5 @@ sealed class DarkConversionBuff : Buff
         Owner.RemoveState(StateModType.Sleep);
         Owner.RemoveState(StateModType.InternalPause);
         _controlApplied=false;
-    }
-    public override void OnTick(float dt)
-    {
-        if (RemainingSeconds > 0) return;
-        Owner.RemoveAbility(this);
-        if (!Owner.Alive || Owner.Removed || Caster?.World != Owner.World) return;
-        var position = Owner.Pos;
-        // Conversion must not be reduced by armor, spell resistance or shields.
-        // Create first so an unresolved object cannot destroy the original unit.
-        UnitLegacy created = SummonBridge.SpawnFor(Caster, resultId, position);
-        if (created == null) return;
-        Owner.Life = 0;
-        Owner.Death.Die(Caster);
     }
 }
