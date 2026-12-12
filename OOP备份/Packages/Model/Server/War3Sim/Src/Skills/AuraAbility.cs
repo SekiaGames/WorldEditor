@@ -21,17 +21,6 @@ public abstract class AuraAbility : Ability
 
     public override string Name => "光环";
     public virtual bool CanRetainBuff(AuraBuff buff)=>true;
-    protected virtual AuraBuff FindExistingBuff(UnitLegacy target)
-    {
-        IReadOnlyList<Ability> abilities=target.Abilities.Items;
-        for(int i=0;i<abilities.Count;i++)
-            if(abilities[i] is AuraBuff buff&&ReferenceEquals(buff.SourceAura,this))return buff;
-        return null;
-    }
-    protected virtual bool RefreshExistingBuff(AuraBuff buff,int level)
-    {
-        return buff.AuraLevel==level&&War3UnitBridge.IsAuraBuffCurrent(this,buff);
-    }
 
     // 3D99A0 checks this before creating OR refreshing any recipient, including
     // self. 4709E0 queries effect +198, not silence or the displayed skin.
@@ -115,8 +104,8 @@ public abstract class AuraAbility : Ability
                 // ★ 报告 S3: 此前 `foreach(Ability ability in u.Abilities)` 会因
                 //   IEnumerable 而**装箱**; 改用索引器 + Count。
                 //   注意容器没有 this[] 索引器, 要走 .Items[i]。
-                AuraBuff existing=FindExistingBuff(u);
-                if (existing != null && RefreshExistingBuff(existing,_auraLevel))continue;
+                AuraBuff existing=this.FindExistingBuff(u);
+                if (existing != null && this.RefreshExistingBuff(existing,_auraLevel))continue;
                 if (existing != null) u.RemoveAbility(existing); // 等级改变时按新数值重挂，避免旧增量残留
                 var buff = AuraBuffSystem.CreateBuff(this, Owner, u, _auraLevel);
                 if (buff == null) continue;

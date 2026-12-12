@@ -10,6 +10,16 @@ namespace ET.WorldEditor.Game;
 public sealed class War3Camera
 {
     private readonly EntityRef<War3SceneStateView> _view;
+    EntityRef<War3CameraState> _camState;
+
+    War3CameraState Cam
+    {
+        get
+        {
+            if (_camState.Entity == null) _camState = _view.Entity.CameraState();
+            return _camState.Entity;
+        }
+    }
     EntityRef<CinematicModelCamera> _modelCamera;
     Node3D _cinematicRoot;
 
@@ -47,12 +57,6 @@ public sealed class War3Camera
 
     /// <summary>电影模型镜头是否正在接管（跟随驱动据此让位）。</summary>
     public bool HasCinematicModel => _modelCamera.Entity != null;
-
-    struct FieldTransition
-    {
-        public float Start, Target, Duration, Elapsed;
-        public bool RemoveWhenDone;
-    }
 
     public readonly struct Preset
     {
@@ -124,17 +128,17 @@ public sealed class War3Camera
 
     public Preset[] Presets { get; }
     public Rates CameraRates { get; }
-    public int CurrentPreset { get; private set; }
-    public Vector3 Target { get; private set; }
-    public Vector3 Position { get; private set; }
-    public Vector3 ViewTarget => _smoothedTarget + ToWorldOffset(_targetNoise.Offset);
-    public float FieldOfView { get; private set; }
-    public float NearZ { get; private set; }
-    public float FarZ { get; private set; }
+    public int CurrentPreset { get => Cam.CurrentPreset; private set => Cam.CurrentPreset = value; }
+    public Vector3 Target { get => Cam.Target; private set => Cam.Target = value; }
+    public Vector3 Position { get => Cam.Position; private set => Cam.Position = value; }
+    public Vector3 ViewTarget => Cam.SmoothedTarget + ToWorldOffset(_targetNoise.Offset);
+    public float FieldOfView { get => Cam.FieldOfView; private set => Cam.FieldOfView = value; }
+    public float NearZ { get => Cam.NearZ; private set => Cam.NearZ = value; }
+    public float FarZ { get => Cam.FarZ; private set => Cam.FarZ = value; }
     public float ProjectionNearZ => HasScriptedField(7) ? NearZ : NearZ * GameplayProjectionScale;
     public float ProjectionFarZ => MathF.Max(ProjectionNearZ + 1f,
         FarZ * (HasScriptedField(1) ? 1f : GameplayProjectionScale));
-    public float HorizontalAngle => _horizontalAngle;
+    public float HorizontalAngle => Cam.HorizontalAngle;
     public Vector4 Bounds
     {
         get => _view.Entity.CameraState().Bounds;
@@ -146,7 +150,7 @@ public sealed class War3Camera
         get => _view.Entity.CameraState().Margins;
         set => _view.Entity.CameraState().Margins = value;
     }
-    public Vector3 ShakeOffset { get; private set; }
+    public Vector3 ShakeOffset { get => Cam.ShakeOffset; private set => Cam.ShakeOffset = value; }
 
     /// <summary>
     /// 玩家设置里的「游戏镜头距离」。只缩放 6 档预设，不碰脚本写入的相机字段
@@ -163,7 +167,7 @@ public sealed class War3Camera
             _distanceScale = next;
             // 已在回归预设的过渡里（RemoveWhenDone）时，只改终点、不动起点，
             // 免得滑条一拖镜头就跳。
-            if (_fieldTransitions.TryGetValue(0, out FieldTransition reset) && reset.RemoveWhenDone)
+            if (_fieldTransitions.TryGetValue(0, out War3CameraFieldTransition reset) && reset.RemoveWhenDone)
             {
                 float current = CurrentFieldValue(0, reset);
                 reset.Duration = MathF.Max(0f, reset.Duration - reset.Elapsed);
@@ -203,18 +207,18 @@ public sealed class War3Camera
 
     public Camera3D Camera { get; }
 
-    readonly Dictionary<int, FieldTransition> _fieldTransitions = new();
+    Dictionary<int, War3CameraFieldTransition> _fieldTransitions => Cam.FieldTransitions;
     CameraNoise _sourceNoise = new();
     CameraNoise _targetNoise = new();
-    float _horizontalAngle;
-    float _verticalAngle;
-    float _rollAngle;
-    float _distance;
-    float _distanceScale = 1f;
-    float _zOffset;
-    float _smoothingFactor;
+    float _horizontalAngle { get => Cam.HorizontalAngle; set => Cam.HorizontalAngle = value; }
+    float _verticalAngle { get => Cam.VerticalAngle; set => Cam.VerticalAngle = value; }
+    float _rollAngle { get => Cam.RollAngle; set => Cam.RollAngle = value; }
+    float _distance { get => Cam.Distance; set => Cam.Distance = value; }
+    float _distanceScale { get => Cam.PlayerDistanceScale; set => Cam.PlayerDistanceScale = value; }
+    float _zOffset { get => Cam.ZOffset; set => Cam.ZOffset = value; }
+    float _smoothingFactor { get => Cam.Smoothing; set => Cam.Smoothing = value; }
     float _shakeMagnitude, _shakeRemaining, _shakeDuration, _shakeElapsed;
-    Vector3 _smoothedTarget;
+    Vector3 _smoothedTarget { get => Cam.SmoothedTarget; set => Cam.SmoothedTarget = value; }
     Vector2 _panStart, _panTarget;
     float _panDuration, _panElapsed;
     bool _panning;
@@ -367,7 +371,7 @@ public sealed class War3Camera
         int[] fields = System.Linq.Enumerable.ToArray(_fieldTransitions.Keys);
         foreach (int field in fields)
         {
-            FieldTransition transition = _fieldTransitions[field];
+            War3CameraFieldTransition transition = _fieldTransitions[field];
             transition.Start = transition.Target = CurrentFieldValue(field, transition);
             transition.Duration = transition.Elapsed = 0f;
             transition.RemoveWhenDone = false;
@@ -498,7 +502,7 @@ public sealed class War3Camera
         if (field is < 0 or > MaxScriptCameraField || !float.IsFinite(value)) return;
         ReleaseCinematicModel();
         float current = GetField(field);
-        _fieldTransitions[field] = new FieldTransition
+        _fieldTransitions[field] = new War3CameraFieldTransition
         {
             Start = current,
             Target = value,
@@ -509,7 +513,7 @@ public sealed class War3Camera
 
     public float GetField(int field)
     {
-        if (_fieldTransitions.TryGetValue(field, out FieldTransition transition))
+        if (_fieldTransitions.TryGetValue(field, out War3CameraFieldTransition transition))
             return CurrentFieldValue(field, transition);
         Preset preset = Presets[CurrentPreset];
         return field switch
@@ -738,14 +742,14 @@ public sealed class War3Camera
             return;
         }
         SetField(field, target, duration);
-        FieldTransition transition = _fieldTransitions[field];
+        War3CameraFieldTransition transition = _fieldTransitions[field];
         transition.RemoveWhenDone = true;
         _fieldTransitions[field] = transition;
     }
 
     float ResolveField(int field, float fallback, float deltaTime)
     {
-        if (!_fieldTransitions.TryGetValue(field, out FieldTransition transition))
+        if (!_fieldTransitions.TryGetValue(field, out War3CameraFieldTransition transition))
             return fallback;
         transition.Elapsed = Math.Min(transition.Duration,
             transition.Elapsed + Math.Max(0f, deltaTime));
@@ -757,7 +761,7 @@ public sealed class War3Camera
         return value;
     }
 
-    static float CurrentFieldValue(int field, FieldTransition transition)
+    static float CurrentFieldValue(int field, War3CameraFieldTransition transition)
     {
         if (transition.Duration <= 0f) return transition.Target;
         float ratio = Math.Clamp(transition.Elapsed / transition.Duration, 0f, 1f);
@@ -881,8 +885,8 @@ public sealed class War3Camera
     const float ImmediateDurationEpsilon = 0.001f;
     const float NoiseMagnitudeFloor = 2.0000000233721948e-07f;
     const float TerrainCollisionClearance = 32f;
-    float _localPitch;
-    float _localYaw;
+    float _localPitch { get => Cam.LocalPitch; set => Cam.LocalPitch = value; }
+    float _localYaw { get => Cam.LocalYaw; set => Cam.LocalYaw = value; }
 
     static float ScriptDuration(float duration)
     {

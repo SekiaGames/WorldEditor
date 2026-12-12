@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,591 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 59,097 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -72,7 +72,7 @@
 **P3 门面收缩（进行中）**
 
 - `World`：已完成门面收缩。13 个分片里的行为全部迁成静态系统扩展方法（`WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`，加上此前的 `WorldEntityAccessSystem`），调用点语法不变。`World.cs` 只剩状态门面（组件转发属性）与 6 个真逻辑入口：`AttachScene`、`Publish`、`BindCreatedUnit`、`CreateUnitById`（委托）、`PrimaryWorkersOf`、`ApplyExternalUnitStates`。
-- `JassGameNatives`：门面收缩已完成，1,583→57 行。三个 partial 里只剩嵌套 `PlayerHarvestOrder`、`OrdersAndItems`/`Harvest` 静态表（§7 边界）与 `ActiveItemCasts`（随 P4 一起处理）。
+- `JassGameNatives`：门面收缩已完成，1,583→55 行。三个 partial 里只剩嵌套 `PlayerHarvestOrder`、`OrdersAndItems`/`Harvest` 静态表（§7 边界）。
 - 路径镜像：需要先做「脱镜像基类」设计决策（`COrder` 家族继承 `CAgentWar3`，`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 是原生布局镜像），否则实体化会破坏与原生的字段对齐。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 
@@ -93,32 +93,56 @@
 
 卡点：`AbilityContainer` 是 struct + `List<Ability>`，换成 `EntityRef` 会动 100+ 处 `unit.Abilities.Items` 调用点，放到 1–4 完成后再评估。
 
-**P5 视图（起步）**
+**P5 视图（进行中）**
 
-`War3Camera`(992)、`GameHudScreen`(1227)、`MeleeHudController`(197)、`MapSelectionScreen`(490)、`Presentation.cs`(970)、`Ui.cs`(964) 是 Godot `Control`/`Node` 或宿主类，生命周期由引擎驱动。按 T1/T2 范式逐个收，顺序与切片：
+宿主是 Godot `Control`/`Node` 或 `War3GameScene` 分片，生命周期由引擎驱动。已完成四刀：
 
-1. **已完成**：`GameHudScreen` 的 `_spellBookOwner`/`_spellBookId` 进 `War3HudMenuState`（`[ComponentOf(typeof(Scene))]`），读写走 `War3HudMenuSystem`；宿主只留 `OpenSpellBook`/`BackFromSpellBook` 两行转发，`SpellBookOwner` 属性改成 `SpellBookOwnerId`（组件存 `SimulationId`），渲染侧 `Ui.cs` 的引用比较改成 id 比较。`War3HudMenuSystem` 不再依赖 `War3SceneStateViewSystem`，避免 CCD001 类环。
-2. **已完成（脚本面板）**：`_questStates`/`_defeatConditionStates`/`_timedTextStates` 进 `War3HudScriptPanels`（`[ComponentOf(typeof(Scene))]`）+ `War3HudScriptPanelSystem`，写入与两处读取都走组件；宿主少三个字段。
-2a. 其余域：按钮缓存、提示串、对话框开关按同法逐个迁（`MeleeHudController` 的 `_hint`、`DetailProvider`、`SelectionSlotClicked` 三个只写不读的字段已删）。
-2b. **已完成（相机）**：`War3Camera` 的 `Bounds`/`Margins` 进 `War3CameraState`（`[ComponentOf(typeof(War3SceneStateView))]`），`War3Camera` 只保留过渡/平滑推导。
-2c. 相机剩余：`FieldOfView`/`NearZ`/`FarZ`/`Target`/`Position`/`_fieldTransitions` 与每帧姿态计算还在宿主里。
-3. `War3Camera`：相机状态（target/距离/角度/边界）进 `War3CameraState`，`War3Camera` 只做 Godot 节点驱动与输入转发。
-4. `MeleeHudController`：`Func`/`Action` 回调换成对系统的直接调用，类本身退化为轻转发或删除。
-5. `MapSelectionScreen`、`Presentation.cs`、`Ui.cs` 按同法收。
+1. **HUD 法术书**：`_spellBookOwner`/`_spellBookId` 进 `War3HudMenuState`（`[ComponentOf(typeof(Scene))]`），读写走 `War3HudMenuSystem`；宿主只留 `OpenSpellBook`/`BackFromSpellBook` 两行转发，`SpellBookOwner` 改 `SpellBookOwnerId`（组件存 `SimulationId`），渲染侧改 id 比较。去掉 `War3HudMenuSystem → War3SceneStateViewSystem` 依赖，避免 CCD001 类环。
+2. **HUD 脚本面板**：`_questStates`/`_defeatConditionStates`/`_timedTextStates` 进 `War3HudScriptPanels` + `War3HudScriptPanelSystem`。
+3. **相机**：`War3CameraState` 承接 `Bounds`/`Margins`/`Target`/`Position`/`SmoothedTarget`/`ShakeOffset`/`FieldOfView`/`NearZ`/`FarZ`/水平·垂直·滚转角/距离/`ZOffset`/局部俯仰·偏航/距离倍率/平滑因子/`FieldTransitions`；`War3Camera` 只留控制器、平移、噪声、震屏计时等每帧过程状态与推导。
+4. **在建集合**：`Ui.cs` 的 `_constructingUnits` 进 `War3PresentationView.ConstructingUnits`，`War3GameScene` 的 `Ui`/`Presentation` 分片不再有实例字段。
+
+剩余：
+
+- `GameHudScreen` 的控件缓存（`UiContainer` 子类实例、按钮/提示串/对话框开关）属于 HUD 渲染层，按 §5.3 的帧类路线统一处理。
+- `MapSelectionScreen`：`SelectedMap`/`SelectedRacePreference`/`_escapeHeld` 三个状态，进选择界面组件。
+- `War3GameScene` 分片：`Lifecycle` 的 `_exiting`/`_back`、`Players` 的 `EntityRef<PlayerSlot>[24]`，属场景生命周期胶水，最后收。
 
 验收同 §6：每切一刀 build 0 Error + BootyBay 冒烟，HUD/相机相关再看截图（`SmokeShot`）。
 
 **建造链路（本轮顺带修）**
 
-- `JassConstructionSystem` 落位失败补 `Hint` 回执；`War3GameScene.SendBuildQuery`/`War3SceneCommandSystem.SendBuildQuery` 发送前确认 `ProcessInnerSender` 与发送委托可用，避免"UI 等回执、包没发出去"的假死；冒烟侧对 3 秒无回执换点重试。祭坛卡死（工人停在待建）由此闭环。
+- `JassConstructionSystem` 落位失败补 `Hint` 回执；`War3GameScene.SendBuildQuery`/`War3SceneCommandSystem.SendBuildQuery` 发送前确认 `ProcessInnerSender` 与发送委托可用，避免"UI 等回执、包没发出去"的假死；冒烟侧对 3 秒无回执换点重试。
+- 冒烟加建造阻塞判定：建筑计划未完成时，专职建造农民连续 5 秒无推进（不移动、工地剩余不减、无新建筑）即打印 `[SMOKE] 建造阻塞` 并退出，不再跑满 `--run-seconds`。
 
-## 5. 保留项（已复核，不再作为迁移目标）
+## 5. 保留项（2026-12-12 复查）
 
-- **静态数据常量**：`War3GameplayConfig.Default`、`War3FloatingTextStyle`、`FrostArmorConstants`、`MiscData` 表、`CommandStrings`、`TopBarFrame`/`AboutDialogFrame`/`UnitInfoPanelFrame`/`MinimapFrame` 的静态只读表——字段全 `readonly`，无状态变更；`ET0015` 强制 static 字段带 `[StaticField]`，改组件是纯搬运。
-- **MemoryPack 消息 DTO**：`War3AbilityCooldownInfo` 等 5 个 `[EnableClass]` 是 ET0032 的豁免标记，改 struct 会动 `War3UnitMessages` 协议结构（§7 边界），保留。
-- **资源租约/句柄**：`War3ArchiveLease`、`War3ResourceManager` 等 `IDisposable` 生命周期对象，保留。
-- **行为树特性/诊断类型**：`BTInput`/`BTOutput` 等特性类型，保留。
-- **原生镜像**：`NativeMirror/**`、`CPoPos`、`PathCursor`、`SearchEngine`、`UnitMotion`、`TaskLinkage` 等带 `+0x??` 偏移注释的布局镜像，按 §7 边界保留；`[EnableClass]` 目前全仓库 76 个（Model 40 / ModelView 27）。
+复查原则：War3 游戏逻辑必须 ECS 化或转插件；只有第三方/引擎边界、协议结构、必须与原生内存布局对齐的数据镜像才留在这里。原判据「字段全 readonly，所以是静态数据」不再成立——类型里只要有 `Layout`/`Update`/`Draw` 或可变状态，就是逻辑。
+
+### 5.1 保留（有边界理由）
+
+| 项 | 规模 | 依据 | 归属 |
+| --- | --- | --- | --- |
+| MemoryPack 消息 DTO（`War3AbilityCooldownInfo` 等 5 个） | `War3UnitMessages.cs` | 协议结构，改 struct 会破 §7 的 message 边界 | Share 协议层 |
+| `War3ArchiveLease`、`War3ResourceManager` | 585 行 | MPQ/文件 IO 与租约，`IDisposable` 生命周期跟引擎走，不含战斗/经济规则 | 资源层，可整包转插件（§5.3） |
+| `BTInput`/`BTOutput` | 40 行 | 行为树编辑器特性类型，不进运行时 | Editor |
+| NativeMirror 的 struct 部分 | 见 5.2 | 带 `+0x??` 偏移的布局镜像，改字段会破原生对齐 | 数据镜像 |
+
+### 5.2 撤销的「保留」（原判断有误，纳入迁移）
+
+| 项 | 规模 | 原判断 | 复查结论 |
+| --- | --- | --- | --- |
+| `TopBarFrame`/`AboutDialogFrame`/`UnitInfoPanelFrame`/`MinimapFrame` | 227/630/636/573 行 | 「静态只读表」 | 四个都是 `UiContainer` 子类，有构造、`Layout`、`Update`、`Draw`、点击/拖拽实现，是 War3 HUD 渲染逻辑 → 转 FDF 插件或按 ECS 化 |
+| NativeMirror 的 33 个 class | 112 文件 / 9,762 行 | 「按 §7 边界保留」 | struct 镜像是数据；class 里的寻路/移动逻辑要迁系统，先做「脱镜像基类」决策（`CLrPath`/`CPrCluster`/`MovementGroup` 不再继承 `CAgentWar3`） |
+| `War3GameplayConfig`（ModelView 同名 class） | 飘字样式表 | 「静态数据常量」 | 与 Share 的 `struct War3GameplayConfig` 同名不同物，容易误判；飘字样式属表现数据，应并进飘字组件或改名 |
+| `FrostArmorConstants`、`CommandStrings` | — | 列入保留 | 已不存在（只剩资源名 `Units\CommandStrings.txt`），记录删除 |
+| `[EnableClass]` 76 个 | — | 统计数字 | 现在 97 个，随 5.2/5.3 迁移递减 |
+
+### 5.3 复查新增的迁移目标
+
+- **HUD 帧类**：四个 `*Frame` 共 2,066 行。ECS 路线是先建 `War3HudFrameState`（可见性/布局矩形/选中项/按钮缓存），帧类退化为布局绘制；插件路线是随 FDF 插件整体搬出 Game 程序集。两条路都要求帧类不再直接持有游戏状态。
+- **资源层插件化**：`War3ResourceManager` + `War3ArchiveLease` + `MpqArchive` 调用面整体搬出游戏程序集，P5 收口后评估。
+- **原生镜像拆分**：`NativeMirror` 的 struct 只留布局，行为迁 `PathingSystem` 系列，依赖「脱镜像基类」决策。
 
 ## 6. 验收
 

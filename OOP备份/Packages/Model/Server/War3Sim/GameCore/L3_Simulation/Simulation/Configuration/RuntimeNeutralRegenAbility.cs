@@ -24,14 +24,7 @@ public sealed class RuntimeNeutralRegenAbility : AuraAbility
     protected override bool CanAffect(UnitLegacy target)=>!IsDisabled
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    protected override AuraBuff FindExistingBuff(UnitLegacy target)=>
-        target.Abilities.Items.OfType<RuntimeNeutralRegenBuff>().FirstOrDefault();
 
-    protected override bool RefreshExistingBuff(AuraBuff buff,int level)
-    {
-        ((RuntimeNeutralRegenBuff)buff).RefreshFrom(this,level);
-        return true;
-    }
 
 }
 

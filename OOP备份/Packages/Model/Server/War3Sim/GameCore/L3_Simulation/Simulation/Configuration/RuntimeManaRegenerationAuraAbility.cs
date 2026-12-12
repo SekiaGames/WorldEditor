@@ -28,16 +28,7 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
             &&CanAffectExotic(target,Owner.World);
     }
 
-    protected override AuraBuff FindExistingBuff(UnitLegacy target)=>target.Abilities.Items
-        .OfType<RuntimeManaRegenerationAuraBuff>()
-        .FirstOrDefault(buff=>buff.Rawcode==AuraBuffRawcode);
 
-    protected override bool RefreshExistingBuff(AuraBuff buff,int level)
-    {
-        ((RuntimeManaRegenerationAuraBuff)buff).RefreshFrom(this,level);
-        // Weaker sources must not replace the stronger timed aura buff.
-        return true;
-    }
 
 }
 

@@ -31,19 +31,6 @@ public sealed class VampiricAura : AuraAbility
         base.OnTick(dt);
     }
 
-    string AuraBuffRawcode=>BuffRawcodes.FirstOrDefault()??"BUav";
-    // Preserve OfType/FirstOrDefault order and the per-candidate BuffRawcodes read;
-    // index access removes the boxed list enumerator allocated per target.
-    protected override AuraBuff FindExistingBuff(UnitLegacy target)
-    {
-        IReadOnlyList<Ability> abilities=target.Abilities.Items;
-        for(int i=0;i<abilities.Count;i++)
-            if(abilities[i] is VampiricAuraBuff buff&&buff.Rawcode==AuraBuffRawcode)
-                return buff;
-        return null;
-    }
-    protected override bool RefreshExistingBuff(AuraBuff buff,int level)
-    {((VampiricAuraBuff)buff).RefreshFrom(this,level);return true;}
 }
 
 

@@ -18,21 +18,6 @@ public sealed class RuntimeUnholyAuraAbility
     public override void OnLevelUp()=>this.RefreshUnholyAuraData();
     public override void OnLevelDown()=>this.RefreshUnholyAuraData();
     public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
-    protected override AuraBuff FindExistingBuff(UnitLegacy target)
-    {
-        // 3d99a0 -> 46f440 reuses the matching BuffID, independently of source.
-        // Preserve first-match order without allocating OfType/enumerator state.
-        IReadOnlyList<Ability> abilities = target.Abilities.Items;
-        for (int i = 0; i < abilities.Count; i++)
-            if (abilities[i] is RuntimeUnholyAuraBuff buff && buff.Rawcode == AuraBuffRawcode)
-                return buff;
-        return null;
-    }
-    protected override bool RefreshExistingBuff(AuraBuff buff,int level)
-    {
-        ((RuntimeUnholyAuraBuff)buff).RefreshFrom(this,level);
-        return true;
-    }
 
     protected override bool CanAffect(UnitLegacy target)
     {

@@ -20,8 +20,6 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
-    private readonly HashSet<int> _constructingUnits = new();
-
     private void RefreshConstruction()
     {
         foreach (Unit unit in State.Sim.AllUnits)
@@ -30,10 +28,10 @@ public sealed partial class War3GameScene
             {
                 float progress = unit.BuildTotal <= 0f ? 1f : 1f - unit.BuildRemaining / unit.BuildTotal;
                 unit.View?.SetBuildProgress(progress);
-                _constructingUnits.Add(unit.SimulationId);
+                _presentation.Entity.ConstructingUnits.Add(unit.SimulationId);
                 continue;
             }
-            if (_constructingUnits.Remove(unit.SimulationId))
+            if (_presentation.Entity.ConstructingUnits.Remove(unit.SimulationId))
                 unit.View?.Play("Stand", restart: true);
         }
     }
