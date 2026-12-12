@@ -71,7 +71,7 @@ public sealed partial class JassGameNatives
     public void SetTextTagColor(TextTagRef tag, int r, int g, int b, int a)
     {
         if (tag == null) return;
-        tag.Color = Rgba(r, g, b, a);
+        tag.Color = JassFourCc.Rgba(r, g, b, a);
         NotifyEnvironment("texttag", tag);
     }
 
@@ -563,7 +563,7 @@ public sealed partial class JassGameNatives
             this.ResolveUiText(text), duration, duration, portraitModel ?? "");
         _cinematicSceneRemaining = duration;
         NotifyEnvironment("cinematic-scene",
-            (portraitModel, Rgba(red, green, blue, 255), this.ResolveUiText(title),
+            (portraitModel, JassFourCc.Rgba(red, green, blue, 255), this.ResolveUiText(title),
                 this.ResolveUiText(text), duration));
     }
 
@@ -697,7 +697,7 @@ public sealed partial class JassGameNatives
 
     public void SetWaterBaseColor(int r, int g, int b, int a)
     {
-        WaterBaseColor = Rgba(r, g, b, a);
+        WaterBaseColor = JassFourCc.Rgba(r, g, b, a);
         NotifyEnvironment("water-color", WaterBaseColor);
     }
 
@@ -791,7 +791,7 @@ public sealed partial class JassGameNatives
     public void DestroyImage(ImageRef image) { if (image != null) { image.Removed = true; War3EnvironmentHandleOps.Destroy(image); } }
     public void ShowImage(ImageRef image, bool visible) { if (image != null) image.Visible = visible; }
     public void SetImagePosition(ImageRef image, float x, float y, float z) { if (image != null) { image.X = x; image.Y = y; image.Z = z; NotifyEnvironment("image", image); } }
-    public void SetImageColor(ImageRef image, int r, int g, int b, int a) { if (image == null) return; var c = Rgba(r, g, b, a); image.Red = c.R; image.Green = c.G; image.Blue = c.B; image.Alpha = c.A; NotifyEnvironment("image", image); }
+    public void SetImageColor(ImageRef image, int r, int g, int b, int a) { if (image == null) return; var c = JassFourCc.Rgba(r, g, b, a); image.Red = c.R; image.Green = c.G; image.Blue = c.B; image.Alpha = c.A; NotifyEnvironment("image", image); }
     public void SetImageRender(ImageRef image, bool render) { if (image != null) image.Render = render; }
     public void SetImageRenderAlways(ImageRef image, bool renderAlways) { if (image != null) image.RenderAlways = renderAlways; }
     public void SetImageConstantHeight(ImageRef image, bool flag, float height) { if (image == null) return; image.ConstantHeight = flag; image.ConstantHeightValue = height; }

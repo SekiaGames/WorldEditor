@@ -55,7 +55,7 @@ public sealed partial class JassGameNatives
                     ? maxLife * Math.Clamp((int)seed.LifePercent, 0, 100) / 100f : 0f;
                 DestructableRef reference = War3DestructableOps.Create(World, seed.CreationNumber);
                 reference.CreationNumber = seed.CreationNumber;
-                reference.TypeId = FourCC(seed.TypeId);
+                reference.TypeId = JassFourCc.FourCC(seed.TypeId);
                 reference.TypeCode = seed.TypeId;
                 reference.Name = data.GetString("Name", seed.TypeId);
                 reference.Position = seed.Position;
@@ -410,7 +410,7 @@ public sealed partial class JassGameNatives
         float maxLife = Math.Max(1f, data.GetInt("hp", 0, 0, 1));
         DestructableRef volcano = War3DestructableOps.Create(World, creationNumber);
         volcano.CreationNumber = creationNumber;
-        volcano.TypeId = FourCC(rawcode);
+        volcano.TypeId = JassFourCc.FourCC(rawcode);
         volcano.TypeCode = rawcode;
         volcano.Name = data.GetString("Name", rawcode);
         volcano.Position = position;

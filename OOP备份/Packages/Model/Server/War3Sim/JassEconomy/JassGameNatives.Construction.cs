@@ -254,7 +254,7 @@ public sealed partial class JassGameNatives
             return new ConstructionWorkOrder(building);
         }, RefundBeforeFoundation, pointCompletion, pathingTarget)
         {
-            JassOrderId = FourCC(rawcode),
+            JassOrderId = JassFourCc.FourCC(rawcode),
         };
         if (queued) worker.Issue(order, true);
         else worker.ForceIssue(order);
@@ -361,7 +361,7 @@ public sealed partial class JassGameNatives
         return mine != null;
     }
 
-    bool WorkerCanBuild(UnitLegacy worker, string rawcode) =>
+    internal bool WorkerCanBuild(UnitLegacy worker, string rawcode) =>
         this.UnitBuilds(worker.TypeId, rawcode);
 
     bool IsMineOverlayBuilding(string rawcode) => this.UnitConsumesMine(rawcode);

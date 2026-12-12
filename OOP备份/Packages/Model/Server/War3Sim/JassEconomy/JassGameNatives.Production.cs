@@ -115,7 +115,7 @@ public sealed partial class JassGameNatives
             case RuntimeProductionQueueAbility.JobKind.Research:
                 if (completed && job.WorkUnit?.Alive == true)
                 {
-                    SetPlayerTechLevel(job.PlayerId, FourCC(job.Rawcode), job.ResearchLevel);
+                    SetPlayerTechLevel(job.PlayerId, JassFourCc.FourCC(job.Rawcode), job.ResearchLevel);
                     if (World?.Scene is { } researchScene)
                         EventSystem.Instance.Publish(researchScene, new War3ResearchCompleted
                         {
@@ -231,11 +231,11 @@ public sealed partial class JassGameNatives
         int playerId = hero.PlayerId;
         int twinked = _meleeTwinkedHeroes.GetValueOrDefault(playerId);
         if (twinked >= MeleeRules.MaxTwinkedHeroes) return false;
-        ItemRef item = CreateItemEntity(MeleeRules.HeroTwinkItem, hero.Pos);
+        ItemRef item = this.CreateItemEntity(MeleeRules.HeroTwinkItem, hero.Pos);
         if (item == null) return false;
-        if (!TryAddInventoryItem(hero, item, -1, false))
+        if (!this.TryAddInventoryItem(hero, item, -1, false))
         {
-            RemoveItemEntity(item);
+            this.RemoveItemEntity(item);
             return false;
         }
         _meleeTwinkedHeroes[playerId] = twinked + 1;
@@ -315,7 +315,7 @@ public sealed partial class JassGameNatives
             TriggerUnit = trained ?? producer,
             TriggerPlayerId = producer.PlayerId,
             TrainedUnit = trained,
-            TrainedUnitTypeId = trained == null ? 0 : FourCC(trained.TypeId),
+            TrainedUnitTypeId = trained == null ? 0 : JassFourCc.FourCC(trained.TypeId),
         });
     }
 
@@ -520,7 +520,7 @@ public sealed partial class JassGameNatives
     {
         UpgradeTypeData data = Objects?.GetUpgrade(rawcode);
         if (data == null) return true;
-        int level = GetPlayerTechLevel(playerId, FourCC(rawcode));
+        int level = GetPlayerTechLevel(playerId, JassFourCc.FourCC(rawcode));
         string[] ids = SplitObjectList(UpgradeRequirement(data, level, "Requires"));
         string[] counts = SplitObjectList(UpgradeRequirement(data, level, "Requiresamount"));
         for (int index = 0; index < ids.Length; index++)
@@ -539,17 +539,17 @@ public sealed partial class JassGameNatives
     public bool IsUnitAvailableForPlayer(int playerId, string rawcode)
     {
         if (string.IsNullOrWhiteSpace(rawcode)) return false;
-        return !(Player(playerId).TechMaxAllowed.TryGetValue(FourCC(rawcode), out int maximum)
+        return !(Player(playerId).TechMaxAllowed.TryGetValue(JassFourCc.FourCC(rawcode), out int maximum)
             && maximum == 0);
     }
 
     public void ApplyMeleeHeroLimits(int playerId)
     {
         PlayerState player = Player(playerId);
-        player.TechMaxAllowed[FourCC("HERO")] = MeleeRules.HeroLimit;
+        player.TechMaxAllowed[JassFourCc.FourCC("HERO")] = MeleeRules.HeroLimit;
         foreach (string hero in MeleeRules.MeleeHeroTypes)
         {
-            int typeId = FourCC(hero);
+            int typeId = JassFourCc.FourCC(hero);
             int current = player.TechMaxAllowed.GetValueOrDefault(typeId, -1);
             if (current < 0 || current > MeleeRules.HeroTypeLimit)
                 player.TechMaxAllowed[typeId] = MeleeRules.HeroTypeLimit;
@@ -558,7 +558,7 @@ public sealed partial class JassGameNatives
 
     bool TryGetHeroLimit(PlayerState player, out int limit)
     {
-        bool configured = player.TechMaxAllowed.TryGetValue(FourCC("HERO"), out limit);
+        bool configured = player.TechMaxAllowed.TryGetValue(JassFourCc.FourCC("HERO"), out limit);
         if (limit < 0) limit = int.MaxValue;
         return configured;
     }
@@ -589,7 +589,7 @@ public sealed partial class JassGameNatives
     {
         error = null;
         PlayerState player = Player(playerId);
-        int typeId = FourCC(rawcode);
+        int typeId = JassFourCc.FourCC(rawcode);
         bool hero = IsHeroUnitId(typeId);
         if (hero && TryGetHeroLimit(player, out int heroLimit)
             && MeleeHeroSlotCount(playerId) >= heroLimit)
@@ -645,7 +645,7 @@ public sealed partial class JassGameNatives
     public int GetUpgradeGoldCost(int playerId, string rawcode)
     {
         UpgradeTypeData data = Objects?.GetUpgrade(rawcode);
-        int level = GetPlayerTechLevel(playerId, FourCC(rawcode));
+        int level = GetPlayerTechLevel(playerId, JassFourCc.FourCC(rawcode));
         return data == null ? 0 : Math.Max(0, data.GetInt("goldbase", 0, 0, 0)
             + data.GetInt("goldmod", 0, 0, 0) * level);
     }
@@ -653,7 +653,7 @@ public sealed partial class JassGameNatives
     public int GetUpgradeWoodCost(int playerId, string rawcode)
     {
         UpgradeTypeData data = Objects?.GetUpgrade(rawcode);
-        int level = GetPlayerTechLevel(playerId, FourCC(rawcode));
+        int level = GetPlayerTechLevel(playerId, JassFourCc.FourCC(rawcode));
         return data == null ? 0 : Math.Max(0, data.GetInt("lumberbase", 0, 0, 0)
             + data.GetInt("lumbermod", 0, 0, 0) * level);
     }
@@ -673,7 +673,7 @@ public sealed partial class JassGameNatives
     {
         UpgradeTypeData data = Objects?.GetUpgrade(rawcode);
         if (data == null) return false;
-        int typeId = FourCC(rawcode);
+        int typeId = JassFourCc.FourCC(rawcode);
         int maximum = Math.Max(1, data.GetInt("maxlevel", 0, 0, 1));
         if (Player(playerId).TechMaxAllowed.TryGetValue(typeId, out int allowed) && allowed >= 0)
             maximum = Math.Min(maximum, allowed);

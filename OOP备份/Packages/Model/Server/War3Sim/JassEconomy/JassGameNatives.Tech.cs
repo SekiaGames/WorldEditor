@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 public sealed partial class JassGameNatives
 {
     public int GetPlayerTechLevel(int playerId, string rawcode) =>
-        Player(playerId).Tech.GetValueOrDefault(FourCC(rawcode));
+        Player(playerId).Tech.GetValueOrDefault(JassFourCc.FourCC(rawcode));
 
     public int GetPlayerTechLevel(int playerId, int techId) =>
         Player(playerId).Tech.GetValueOrDefault(techId);
@@ -37,7 +37,7 @@ public sealed partial class JassGameNatives
     public void RefreshAbilityAvailability(Ability ability, PlayerState player)
     {
         if (ability is Buff || ability.Rawcode.Length != 4) return;
-        if (IsPlayerAbilityAvailable(player.Number, FourCC(ability.Rawcode)))
+        if (IsPlayerAbilityAvailable(player.Number, JassFourCc.FourCC(ability.Rawcode)))
             ability.Enable(AbilityDisableType.PlayerAvailability);
         else
             ability.Disable(AbilityDisableType.PlayerAvailability);
@@ -91,7 +91,7 @@ public sealed partial class JassGameNatives
         foreach (string rawcode in SplitObjectList(unitData.GetString("upgrades", "")))
         {
             UpgradeTypeData upgrade = Objects.GetUpgrade(rawcode);
-            int level = player.Tech.GetValueOrDefault(FourCC(rawcode));
+            int level = player.Tech.GetValueOrDefault(JassFourCc.FourCC(rawcode));
             if (upgrade == null) continue;
             for (int index = 1; index <= 4; index++)
             {
@@ -223,7 +223,7 @@ public sealed partial class JassGameNatives
             string code = data.GetString($"code{index}", "");
             int direction = data.GetInt($"base{index}", 0, 0, 0);
             if (code.Length < 4) continue;
-            int typeId = FourCC(code[..4]);
+            int typeId = JassFourCc.FourCC(code[..4]);
             int maximum = player.TechMaxAllowed.GetValueOrDefault(typeId, -1) + direction;
             if (maximum < 0) player.TechMaxAllowed.Remove(typeId);
             else player.TechMaxAllowed[typeId] = maximum;

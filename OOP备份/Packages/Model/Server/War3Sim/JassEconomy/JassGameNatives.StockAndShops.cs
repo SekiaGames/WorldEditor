@@ -133,7 +133,7 @@ public sealed partial class JassGameNatives
             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (value.Length < 4) continue;
-            int typeId = FourCC(value[..4]);
+            int typeId = JassFourCc.FourCC(value[..4]);
             if (entries.ContainsKey(typeId)
                 || !isUnit && _removedItemTypesFromAllStock.Contains(typeId)
                 || isUnit && _globallyRemovedUnits.Contains(typeId)) continue;
@@ -315,7 +315,7 @@ public sealed partial class JassGameNatives
             return false;
         }
         if (!EnsureConfiguredStock(shop)) return false;
-        int typeId = FourCC(rawcode);
+        int typeId = JassFourCc.FourCC(rawcode);
         if (!War3StockOps.UnitStocks(World).TryGetValue(shop, out var units)
             || !units.TryGetValue(typeId, out EntityRef<StockEntry> stockRef)
             || stockRef.Entity.Current <= 0)
@@ -497,7 +497,7 @@ public sealed partial class JassGameNatives
             int amount = i < amounts.Length && int.TryParse(amounts[i], out int parsed)
                 ? Math.Max(1, parsed) : 1;
             if (this.MeetsRequirement(buyer, requirements[i], amount)) continue;
-            int maximum = buyer.TechMaxAllowed.GetValueOrDefault(FourCC(requirements[i]), -1);
+            int maximum = buyer.TechMaxAllowed.GetValueOrDefault(JassFourCc.FourCC(requirements[i]), -1);
             if (maximum >= 0 && maximum < amount) return false;
         }
         return true;

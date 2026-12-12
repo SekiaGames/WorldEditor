@@ -15,14 +15,14 @@ public sealed partial class JassGameNatives
         if (orderId is >= 852008 and <= 852013)
             return this.IssueInventorySlotOrder(unit, orderId, target, point);
         var request = new JassOrderRequest(unit, orderId, orderName, target, point);
-        if (TryIssueControlOrder(ref request) is bool controlResult) return controlResult;
+        if (this.TryIssueControlOrder(ref request) is bool controlResult) return controlResult;
         if (this.TryIssueFormOrder(ref request) is bool formResult) return formResult;
-        if (target != null) return IssueUnitTargetOrder(ref request);
-        if (point.HasValue) return IssuePointTargetOrder(ref request);
+        if (target != null) return this.IssueUnitTargetOrder(ref request);
+        if (point.HasValue) return this.IssuePointTargetOrder(ref request);
         return JassOrderImmediateSystem.IssueImmediateOrder(this, ref request);
     }
 
-    internal ItemRef CreateItem(int typeId, Vec2 position) => CreateItemEntity(this.Rawcode(typeId), position);
+    internal ItemRef CreateItem(int typeId, Vec2 position) => this.CreateItemEntity(this.Rawcode(typeId), position);
 
     internal bool AddItem(UnitLegacy unit, ItemRef item, int requestedSlot = -1, bool fireEvent = true,
         bool allowFullStackMerge = true)
@@ -55,15 +55,15 @@ public sealed partial class JassGameNatives
             if (!used && item.Owner == unit) item.Owner = null;
             return true;
         }
-        if (!TryAddInventoryItem(unit, item, requestedSlot, allowFullStackMerge)) return false;
-        if (fireEvent) FireItemPickedUp(unit, item);
+        if (!this.TryAddInventoryItem(unit, item, requestedSlot, allowFullStackMerge)) return false;
+        if (fireEvent) this.FireItemPickedUp(unit, item);
         return true;
     }
 
     internal void RemoveItem(ItemRef item)
     {
         if (item == null || item.Removed) return;
-        RemoveItemEntity(item);
+        this.RemoveItemEntity(item);
     }
 
     internal bool InventoryGrantsItemAbilities(UnitLegacy unit) => InventoryDataFlag(unit, "DataC");
@@ -84,7 +84,7 @@ public sealed partial class JassGameNatives
         return false;
     }
 
-    static int ReadItemUses(ItemTypeData data)
+    internal static int ReadItemUses(ItemTypeData data)
     {
         string raw = data?.GetString("uses", 0, 0) ?? string.Empty;
         raw = raw.Trim();
@@ -104,9 +104,9 @@ public sealed partial class JassGameNatives
         {
             COrderTarget { IsAttackCommand: true } or COrderTarget { IsPointAttackCommand: true } => 851983,
             MovementExecution => 851986,
-            CastOrder cast => OrderId(cast.Ability?.OrderId),
+            CastOrder cast => JassFourCc.OrderId(cast.Ability?.OrderId),
             PlayerHarvestOrder harvest => harvest.CurrentJassOrderId,
-            ConstructionWorkOrder work => FourCC(work.Structure?.TypeId ?? ""),
+            ConstructionWorkOrder work => JassFourCc.FourCC(work.Structure?.TypeId ?? ""),
             _ => 0,
         };
     }
@@ -130,7 +130,7 @@ public sealed partial class JassGameNatives
             Target = unit,
             ManipulatedItem = item,
         });
-        return RemoveInventoryItemAt(unit, item, position);
+        return this.RemoveInventoryItemAt(unit, item, position);
     }
 
     List<ItemRef> PhysicalInventory(UnitLegacy unit) => new(Inventory(unit));
@@ -149,7 +149,7 @@ public sealed partial class JassGameNatives
             {
                 ItemRef item = slot < items.Count ? items[slot] : null;
                 if (item == null) continue;
-                RemoveInventoryItemAt(unit, item, unit.Pos);
+                this.RemoveInventoryItemAt(unit, item, unit.Pos);
             }
         }
         finally
@@ -167,7 +167,7 @@ public sealed partial class JassGameNatives
         {
             ItemRef item = inventory[slot];
             if (item == null || !(dropAll || item.DropOnDeath)) continue;
-            RemoveInventoryItemAt(unit, item, unit.Pos);
+            this.RemoveInventoryItemAt(unit, item, unit.Pos);
         }
     }
 
@@ -188,7 +188,7 @@ public sealed partial class JassGameNatives
     public ItemRef UnitAddItemById(UnitLegacy unit, string rawcode)
     {
         if (unit == null || string.IsNullOrEmpty(rawcode)) return null;
-        ItemRef item = CreateItem(FourCC(rawcode), unit.Pos);
+        ItemRef item = CreateItem(JassFourCc.FourCC(rawcode), unit.Pos);
         if (item == null) return null;
         if (!AddItem(unit, item)) { RemoveItem(item); return null; }
         return item;
@@ -526,16 +526,16 @@ public sealed partial class JassGameNatives
             && rawcode[1] is >= 'i' and <= 'p'
             && rawcode[3] is >= '0' and <= '9')
             return ChooseRandomItemType(rawcode[1] - 'i', rawcode[3] - '0');
-        return FourCC(rawcode);
+        return JassFourCc.FourCC(rawcode);
     }
 
     int ChooseRandomItemType(int type, int level)
     {
         ItemTypeData[] candidates = (Objects?.Items ?? Array.Empty<ItemTypeData>())
             .Where(item => (level == -1 || item.GetInt(type == 7 ? "oldLevel" : "Level", 0, 0, 0) == level)
-                && (type is 7 or 8 || ItemTypeId(item.GetString("class", "")) == type)
+                && (type is 7 or 8 || JassFourCc.ItemTypeId(item.GetString("class", "")) == type)
                 && item.GetInt("pickRandom", 0, 0, 0) != 0)
             .OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
-        return candidates.Length == 0 ? 0 : FourCC(candidates[World.Rng.Next(candidates.Length)].Id);
+        return candidates.Length == 0 ? 0 : JassFourCc.FourCC(candidates[World.Rng.Next(candidates.Length)].Id);
     }
 }
