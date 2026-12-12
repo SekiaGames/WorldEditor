@@ -17,7 +17,6 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
 
     public override void OnLevelUp()=>this.RefreshLifeRegenerationAuraData();
     public override void OnLevelDown()=>this.RefreshLifeRegenerationAuraData();
-    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&this.CanAffect(buff.Owner);
 
 
 }

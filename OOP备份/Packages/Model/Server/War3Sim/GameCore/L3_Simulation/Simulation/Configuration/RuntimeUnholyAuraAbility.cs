@@ -17,7 +17,6 @@ public sealed class RuntimeUnholyAuraAbility
 
     public override void OnLevelUp()=>this.RefreshUnholyAuraData();
     public override void OnLevelDown()=>this.RefreshUnholyAuraData();
-    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&this.CanAffect(buff.Owner);
 
 
 }

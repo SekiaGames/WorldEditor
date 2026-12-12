@@ -16,7 +16,6 @@ public abstract class AuraAbility : Ability
     internal int AuraLevel = 1;
 
     public override string Name => "光环";
-    public virtual bool CanRetainBuff(AuraBuff buff)=>true;
 
     // 3D99A0 checks this before creating OR refreshing any recipient, including
     // self. 4709E0 queries effect +198, not silence or the displayed skin.
