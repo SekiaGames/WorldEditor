@@ -12,6 +12,8 @@ public sealed class RuntimeBlightGrowthAbility : Ability
 {
     float _currentRadius;
     float _timer;
+    internal float CurrentRadius { get => _currentRadius; set => _currentRadius = value; }
+    internal float GrowthTimer { get => _timer; set => _timer = value; }
 
     public float GrowthStep { get; private set; }
     public float GrowthInterval { get; private set; }
@@ -57,25 +59,10 @@ public sealed class RuntimeBlightGrowthAbility : Ability
         ApplyBlight();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Owner?.Alive!=true||Owner.Removed)return;
-        if(_currentRadius>=MaximumRadius)return;
-        _timer-=Math.Max(0,dt);
-        if(_timer>0)return;
-        do
-        {
-            _timer+=GrowthInterval;
-            _currentRadius=Math.Min(MaximumRadius,_currentRadius+GrowthStep);
-        }
-        while(_timer<=0&&_currentRadius<MaximumRadius);
-        ApplyBlight();
-    }
 
     public override void OnLevelUp()=>RefreshBlightGrowthData();
     public override void OnLevelDown()=>RefreshBlightGrowthData();
 
-    void ApplyBlight()=>Owner?.World?.Terrain?.SetBlightArea(
+    internal void ApplyBlight()=>Owner?.World?.Terrain?.SetBlightArea(
         Owner.Pos.X,Owner.Pos.Y,_currentRadius,CreatesBlight,Owner.PlayerId);
 }

@@ -1,8 +1,6 @@
 using System;
 namespace ET.OpenWC3.Game;
 
-// Blizzard timers are independent of owner control pause. Keep precise
-// deadlines in addition to Buff's tick deadline used by UI/inspection.
 
 
 public abstract class RuntimeBlizzardTimedBuff : Buff
@@ -23,7 +21,7 @@ public abstract class RuntimeBlizzardTimedBuff : Buff
             Permanent=false;Duration=duration;Deadline=Owner.World.Now+duration;RefreshExpiration(roundUp:true);
         }
     }
-    protected void Expire()
+    internal void Expire()
     {
         if(!Permanent&&Owner.World.Now+1e-5f>=Deadline)Owner.RemoveAbility(this);
     }
@@ -36,6 +34,8 @@ sealed class RuntimeBlizzardDotBuff : RuntimeBlizzardTimedBuff
     readonly float rate;
     public RuntimeBlizzardDotBuff(float rate) { this.rate = rate; Rate = rate; _positive = false; }
     float _next;
+    internal float Next { get => _next; set => _next = value; }
+    internal float DeadlineValue { get => Deadline; set => Deadline = value; }
     public float Rate {get;private set;}
     public override string Name=>ObjectData?.GetString("Bufftip","Blizzard")??"Blizzard";
     protected override void OnBuffAdd(){base.OnBuffAdd();_next=Owner.World.Now+.01f;}
@@ -46,19 +46,6 @@ sealed class RuntimeBlizzardDotBuff : RuntimeBlizzardTimedBuff
         Rate=newRate;
         if(caster!=null){Caster=caster;SourceAbility=ability;}
         Extend(duration); // Do not reset the initial/periodic damage timer.
-    }
-    public override void OnTick(float dt)
-    {
-        while(_next<=Owner.World.Now+1e-5f&&(Permanent||_next<Deadline-1e-5f)
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _next+=1;
-            if(Owner.State.Sleeping)continue;
-            if(Rate<0)Owner.Heal(-Rate*(Owner.World.GameplayConfig).EtherealHealBonus);
-            else Owner.TakeDamage(new DamageData
-            {Source=Caster,Amount=Rate,AttackType=AttackType.Spells,DamageType=DamageType.Cold});
-        }
-        if(Owner.Abilities.Contains(this))Expire();
     }
 }
 

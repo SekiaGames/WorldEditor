@@ -126,6 +126,10 @@ public class RuntimeMonsoonDrainAbility : Ability
     readonly float _damage,_initial;
     int _phase;
     double _due;
+    internal double Due { get => _due; set => _due = value; }
+    internal UnitLegacy DrainSource => _source;
+    internal RuntimeMonsoonAbility Monsoon => _monsoon;
+    internal bool StillOwned => Owner.Abilities.Items.Contains(this);
     internal RuntimeMonsoonDrainAbility(RuntimeMonsoonAbility.Payload payload,bool building,float initial)
         :this(payload.Monsoon,payload.Source,building,initial,payload.Damage,payload.BuildingFactor) { }
     internal RuntimeMonsoonDrainAbility(RuntimeMonsoonAbility monsoon,bool building,float initial)
@@ -145,17 +149,6 @@ public class RuntimeMonsoonDrainAbility : Ability
     public override void OnAdd()=>_due=Owner.World.Tick*(double)World.TickSeconds+_initial;
     public override void OnRemove()=>_sources.Clear();
     public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        for(int guard=0;guard<16&&now+.000001>=_due&&Owner.Abilities.Items.Contains(this);guard++)
-        {
-            bool permitted=_source?.World==Owner.World&&!_source.Removed
-                &&Owner.CanBeTargetedBy(_source,_monsoon.Targets2,useHeroSpellRules:true);
-            _due=now+Math.Max(World.TickSeconds,ProcessPhase(permitted));
-        }
-    }
     internal float ProcessPhase(bool permitted)
     {
         float random=Owner.World.ScriptRandom.Stream(18).NextUnit();

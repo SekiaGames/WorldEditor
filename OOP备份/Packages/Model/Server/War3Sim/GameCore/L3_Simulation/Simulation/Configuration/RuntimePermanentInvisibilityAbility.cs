@@ -11,6 +11,8 @@ public class RuntimePermanentInvisibilityAbility : Ability
 {
     float _fadeRemaining;
     bool _invisibilityApplied;
+    internal float FadeRemaining { get => _fadeRemaining; set => _fadeRemaining = value; }
+    internal bool InvisibilityApplied => _invisibilityApplied;
     bool _autoAttackSuppressed;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public float FadeDuration { get; private set; }
@@ -58,20 +60,6 @@ public class RuntimePermanentInvisibilityAbility : Ability
         _fadeRemaining=FadeDuration;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Level<=0||IsDisabled||IsRuntimeLocked)
-        {
-            RemoveOwnInvisibility();
-            return;
-        }
-        if(_invisibilityApplied)return;
-        _fadeRemaining=Math.Max(0,_fadeRemaining-Math.Max(0,dt));
-        // Dur 通常正好是 20Hz tick 的整数倍；容忍浮点累计尾差，避免 3 秒
-        // 在第 60 tick 仍残留数个 ulp 而晚一帧进入隐身。
-        if(_fadeRemaining<=World.TickSeconds*.5f)ApplyOwnInvisibility();
-    }
 
     public override void OnDeath()
     {
@@ -113,14 +101,14 @@ public class RuntimePermanentInvisibilityAbility : Ability
         else Owner?.RemoveState(StateModType.DisableAutoAttack);
     }
 
-    void ApplyOwnInvisibility()
+    internal void ApplyOwnInvisibility()
     {
         if(_invisibilityApplied||Owner==null)return;
         Owner.State.Add(StateModType.Invisible);
         _invisibilityApplied=true;
     }
 
-    void RemoveOwnInvisibility()
+    internal void RemoveOwnInvisibility()
     {
         if(!_invisibilityApplied||Owner==null)return;
         Owner.State.Remove(StateModType.Invisible);

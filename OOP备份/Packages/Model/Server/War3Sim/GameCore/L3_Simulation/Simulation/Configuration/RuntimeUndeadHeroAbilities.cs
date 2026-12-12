@@ -300,6 +300,8 @@ sealed class RuntimeImpaleBuff : Buff
     readonly float groundDuration;
     public RuntimeImpaleBuff(float damage, float airTime, float groundDuration) {_magic=false; ExpirationRunsWhilePaused=true; this.damage = damage; this.airTime = airTime; this.groundDuration = groundDuration; _airRemaining = Math.Max(0, airTime); _positive = false; _spellStealable=false; }
     float _airRemaining;
+    internal float AirRemaining { get => _airRemaining; set => _airRemaining = value; }
+    internal float ImpactDamageValue => damage;
     float _oldHeight;
     bool _applied,_airActive;
     public bool Airborne=>_airActive;
@@ -316,28 +318,13 @@ sealed class RuntimeImpaleBuff : Buff
         Owner.AddState(StateModType.Invulnerable);
         _applied=true;_airActive=true;
     }
-    void EndAir()
+    internal void EndAir()
     {
         if(!_airActive)return;
         _airActive=false;
         Owner.RemoveState(StateModType.Invulnerable);
         Owner.FlyHeight=Owner.Abilities.OfType<RuntimeImpaleBuff>().Any(b=>b!=this&&b.Airborne)
             ?Math.Max(_oldHeight,180f):_oldHeight;
-    }
-    public override void OnTick(float dt)
-    {
-        if(_airActive)
-        {
-            _airRemaining-=Math.Max(0,dt);
-            if(_airRemaining<=.000001f)
-            {
-                EndAir();
-                if(Owner.Alive&&!Owner.Removed)
-                    Owner.TakeDamage(new DamageData{Source=Caster?.Removed==true?null:Caster,Amount=damage,
-                        AttackType=AttackType.Spells,DamageType=DamageType.Force});
-            }
-        }
-        if(Owner.Abilities.Items.Contains(this))base.OnTick(dt);
     }
     protected override void OnBuffRemove()
     {

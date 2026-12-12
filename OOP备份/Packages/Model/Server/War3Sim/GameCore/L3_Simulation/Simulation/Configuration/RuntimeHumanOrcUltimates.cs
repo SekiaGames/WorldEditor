@@ -68,7 +68,7 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     {
         if(Owner?.World==null)return;
         float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        var members=RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius+Math.Max(1,Owner.World.MaximumCollisionRadiusForQuery)).Where(unit=>radius>0&&unit.Alive&&!unit.Removed
+        var members=RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius+Math.Max(1,Owner.World.MaximumCollisionRadiusForQuery())).Where(unit=>radius>0&&unit.Alive&&!unit.Removed
             &&InProtectionRange(unit,radius)).ToHashSet();
         TargetFlags targets=HasConfiguredTargets?ConfiguredTargets:
             TargetFlags.Self|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Alive|TargetFlags.Ground|TargetFlags.Air
@@ -145,8 +145,8 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     UnitEarthquakeChannel State()=>Owner?.EcsUnit?.GetComponent<UnitEarthquakeChannel>();
     UnitEarthquakeChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitEarthquakeChannel>()??u.AddComponent<UnitEarthquakeChannel>();}return s;}
     Vec2 Point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
-    float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
-    float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
+    internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
+    internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
     public float Duration { get; private set; }
@@ -188,32 +188,15 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
         Owner.Flags|=UnitFlags.Channeling;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        Remaining-=Math.Max(0,dt);
-        TickRemaining-=Math.Max(0,dt);
-        while(TickRemaining<=1e-6f&&Remaining>0)
-        {
-            TickRemaining+=EffectInterval;
-            StepEffect();
-        }
-        if(Remaining<=0)FinishChannel(false);
-    }
 
-    void StepEffect()
+    internal void StepEffect()
     {
         World world=Owner?.World;
         if(world==null)return;
-        // 地面震荡视觉: 每跳在中心刷一圈地面 ring(原版地震有持续地面裂纹)。
         string groundArt=AreaEffectArts.FirstOrDefault()
             ??SpecialArts.FirstOrDefault()
             ??@"Abilities\Spells\Orc\WarStomp\WarStompCaster.mdx";
         world.AddSpecialEffect(groundArt,Point,lifeSpan:EffectInterval*2);
-        // 保留现有地形视觉辅助；其半径/持续时间独立于每秒伤害事件。
-        // 原版连续地形震动的参数和生命周期另行核对。
         if(Radius>0)
             TerrainDeformationTrigger.Crater(world,Point,Radius);
         using var query=RuntimeSpatialUnitQuery.RentAround(world,Point,Radius);
@@ -301,8 +284,8 @@ public sealed class RuntimeEarthquakeBuff : Buff
 
 public sealed class RuntimeMassTeleportAbility : Ability
 {
-    UnitLegacy Destination;
-    float Remaining;
+    internal UnitLegacy Destination;
+    internal float Remaining;
     bool DestinationLocked;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
@@ -344,21 +327,8 @@ public sealed class RuntimeMassTeleportAbility : Ability
         if(Remaining<=0)CompleteTeleport();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        if(Destination?.Alive!=true||Destination.Removed)
-        {
-            FinishChannel(true);
-            return;
-        }
-        Remaining-=Math.Max(0,dt);
-        if(Remaining<=0)CompleteTeleport();
-    }
 
-    void CompleteTeleport()
+    internal void CompleteTeleport()
     {
         World world=Owner?.World;
         if(world==null||Destination?.Alive!=true)

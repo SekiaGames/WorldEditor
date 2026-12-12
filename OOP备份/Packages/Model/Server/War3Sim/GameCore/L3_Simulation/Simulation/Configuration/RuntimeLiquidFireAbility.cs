@@ -63,6 +63,7 @@ public sealed class RuntimeLiquidFireBuff : Buff
     public RuntimeLiquidFireBuff(float damage,float moveSlow,float attackSlow,bool repairAllowed) {_physical=true;_magic=false; DamagePerSecond=_damage; RepairAllowed=_repairAllowed; _damage=damage; _moveSlow=moveSlow; _attackSlow=attackSlow; _repairAllowed=repairAllowed; _positive=false; }
 
     float _nextDamage=.01f;
+    internal float NextDamage { get => _nextDamage; set => _nextDamage = value; }
     float _moveApplied,_attackApplied;
     bool _blocksRepair;
     public float DamagePerSecond { get; private set; }
@@ -95,18 +96,5 @@ public sealed class RuntimeLiquidFireBuff : Buff
         Duration=duration<=0?0:Math.Max(duration,RemainingSeconds);Permanent=duration<=0;
         RefreshExpiration();
         // Reapplication extends the life timer; it does not reset the DoT timer.
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!Owner.Abilities.Contains(this)||!Owner.Alive)return;
-        _nextDamage-=dt;
-        while(_nextDamage<=0&&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamage+=1;
-            if(DamagePerSecond>0)Owner.TakeDamage(new DamageData
-            {Source=Caster,Amount=DamagePerSecond,AttackType=AttackType.Spells,DamageType=DamageType.Fire});
-            else if(DamagePerSecond<0)Owner.Heal(-DamagePerSecond);
-        }
     }
 }
