@@ -14,7 +14,7 @@ public sealed class Immolation : Ability
     public float AreaOfEffect = 160f;
     public const float DamageInterval = 1.0f;
     public bool Active;
-    float _tickAcc, _manaAcc;
+    internal float _tickAcc, _manaAcc;
 
     public Immolation() { OrderId = "immolation"; Cooldown = 0; ManaCost = 0; Learnable = true; MaxLevel = 3; Level = 0; }
     public override void OnLevelUp() { DamagePerInterval = 25f + 15f * Level; }
@@ -35,31 +35,6 @@ public sealed class Immolation : Ability
     {
         Active = false;
         {}
-    }
-
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if (!Active || Level < 1) return;
-        _manaAcc += dt;
-        float drain = ManaDrainedPerSecond * _manaAcc;
-        if (drain >= 1f) { Owner.Mana -= drain; _manaAcc = 0; }
-        if (Owner.Mana <= 0) { Owner.Mana = 0; Deactivate(); return; }
-        _tickAcc += dt;
-        if (_tickAcc >= DamageInterval)
-        {
-            _tickAcc -= DamageInterval;
-            var w = Owner.World;
-            // 池化版(报告 B11): 立即遍历完即归还, 列表不逃逸。
-            var targets = w.RentEnemiesInRange(Owner, Owner.Pos, AreaOfEffect);
-            try
-            {
-                for (int i = 0; i < targets.Count; i++)
-                    targets[i].TakeDamage(new DamageData { Source = Owner, Amount = DamagePerInterval,
-                        AttackType = AttackType.Spells, DamageType = DamageType.Magic, WeaponSound = WeaponSound.Whoknows });
-            }
-            finally { w.ReturnEnemiesInRange(targets); }
-        }
     }
 
     public override void OnDeath() { if (Active) Deactivate(); }

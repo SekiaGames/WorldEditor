@@ -58,5 +58,4 @@ sealed class RuntimeBlizzardMarkerBuff : RuntimeBlizzardTimedBuff
     public float Damage {get;private set;}
     public override string Name=>"Blizzard wave marker";
     public void Refresh(float duration,float damage){Damage=damage;Extend(duration);}
-    public override void OnTick(float dt)=>Expire();
 }

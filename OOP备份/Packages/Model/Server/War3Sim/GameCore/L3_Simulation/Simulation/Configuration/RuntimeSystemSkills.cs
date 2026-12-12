@@ -278,8 +278,9 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
     public float CloudDuration { get; private set; }
     public float Radius { get; private set; }
     public string PlagueUnitRawcode { get; private set; }="";
-    TargetFlags _targets;
-    float _timer;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _targets;
+    internal float _timer;
 
     public void RefreshPlagueAuraData()
     {
@@ -312,49 +313,6 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
         RuntimePlagueCloud.Spawn(objects,Owner.World,PlagueUnitRawcode,Owner.Pos,
             CloudDuration,Owner.Team,Owner.PlayerId,Owner.Facing);
     }
-
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        World world=Owner?.World;
-        if(world==null||!Owner.Alive||Owner.Removed||Level<1||IsDisabled
-            ||IsTechTreeLocked||DamagePerSecond<=0||InfectionDuration<=0)return;
-        _timer-=Math.Max(0,dt);
-        if(_timer>0)return;
-        _timer=1f;
-        using var query=RuntimeSpatialUnitQuery.RentAround(world,Owner.Pos,Radius);
-        var targets=query.Units;int count=0;
-        for(int i=0;i<targets.Count;i++)
-        {
-            UnitLegacy unit=targets[i];
-            if(unit.Alive&&!unit.Removed&&!unit.Is(Classification.Undead)
-                &&unit.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true)
-                &&Vec2.Dist(Owner.Pos,unit.Pos)<=Radius)targets[count++]=unit;
-        }
-        targets.RemoveRange(count,targets.Count-count);world.SortUnitsBySimulationId(targets);
-        foreach(UnitLegacy victim in targets)
-        {
-            RuntimePlagueBuff existing=victim.Abilities.OfType<RuntimePlagueBuff>().FirstOrDefault();
-            if(existing!=null)
-            {existing.Refresh(InfectionDuration,DamagePerSecond,Owner,this);continue;}
-            var buff=new RuntimePlagueBuff(DamagePerSecond)
-            {
-                Caster=Owner,SourceAbility=this,
-            };
-            string id=BuffRawcodes.FirstOrDefault()??"Bapl";
-            var data=objects?.GetBuff(id);
-            if(data!=null)buff.BindBuffObjectData(id,data,Math.Max(1,Level),Owner,this);
-            buff.ApplyDuration(InfectionDuration,InfectionDuration);
-            victim.AddAbility(buff);
-        }
-    }
-
-
-
-
-
-
-
 
 }
 

@@ -13,7 +13,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
 
     public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float DamagePerSecond { get; private set; }
+    public float DamagePerSecond { get; internal set; }
     public float MoveSpeedReduction { get; private set; }
     public float AttackSpeedReduction { get; private set; }
     public int StackingType { get; private set; }
@@ -112,15 +112,15 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
 
 public sealed class RuntimeVenomSpearBuff : Buff
 {
-    float _damagePerSecond;
-    float _moveSpeedReduction;
-    float _attackSpeedReduction;
-    int _stackingType;
+    internal float _damagePerSecond;
+    internal float _moveSpeedReduction;
+    internal float _attackSpeedReduction;
+    internal int _stackingType;
     public RuntimeVenomSpearBuff(float damagePerSecond,
     float moveSpeedReduction,float attackSpeedReduction,int stackingType) {_magic=false;  _movement=_moveSpeedReduction; _attack=_attackSpeedReduction; DamagePerSecond=_damagePerSecond; _damagePerSecond=damagePerSecond; _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _stackingType=stackingType; _positive=false; }
 
 
-struct Contribution
+internal struct Contribution
     {
         public UnitLegacy Source;
         public float Damage,Movement,Attack;
@@ -135,12 +135,12 @@ struct Contribution
             Expires=expires;
         }
     }
-    List<Contribution> _sources=[];
-    float _movement,_attack;
-    float _appliedMove,_appliedAttack;
-    float _damageTimer=.01f;
+    internal List<Contribution> _sources=[];
+    internal float _movement,_attack;
+    internal float _appliedMove,_appliedAttack;
+    internal float _damageTimer=.01f;
     public override string Name=>ObjectData?.GetString("Bufftip","Envenomed Spears")??"Envenomed Spears";
-    public float DamagePerSecond { get; private set; }
+    public float DamagePerSecond { get; internal set; }
     public int StackingType=>_stackingType;
     int Expiration(float duration)=>duration<=0?int.MaxValue:
         Owner.World.Tick+(int)(duration/World.TickSeconds);
@@ -155,7 +155,7 @@ struct Contribution
         }
         ApplyModifiers();
     }
-    void ApplyModifiers()
+    internal void ApplyModifiers()
     {
         Owner.SpeedBonus+=_appliedMove;Owner.AttackSpeedBonusPct+=_appliedAttack;
         _appliedMove=Owner.MoveSpeedBase*_movement;_appliedAttack=_attack;
@@ -190,31 +190,5 @@ struct Contribution
         DamagePerSecond=damage;Caster=source;SourceAbility=ability;
         Duration=duration<=0?0:Math.Max(duration,RemainingSeconds);Permanent=duration<=0;
         RefreshExpiration();
-    }
-    public override void OnTick(float dt)
-    {
-        if((_stackingType&7)!=0)
-        {
-            bool changed=false;
-            for(int i=_sources.Count-1;i>=0;i--)
-            {
-                var entry=_sources[i];if(entry.Expires>Owner.World.Tick)continue;
-                if((_stackingType&1)!=0)DamagePerSecond-=entry.Damage;
-                if((_stackingType&2)!=0)_movement-=entry.Movement;
-                if((_stackingType&4)!=0)_attack-=entry.Attack;
-                _sources.RemoveAt(i);changed=true;
-            }
-            if(_sources.Count==0){Owner.RemoveAbility(this);return;}
-            if(changed)ApplyModifiers();
-        }
-        base.OnTick(dt);
-        if(!Owner.Abilities.Contains(this)||!Owner.Alive)return;
-        _damageTimer-=dt;
-        while(_damageTimer<=0&&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _damageTimer+=1;
-            if(DamagePerSecond>0)Owner.TakeDamage(new DamageData
-            {Source=Caster,Amount=DamagePerSecond,AttackType=AttackType.Spells,DamageType=DamageType.Universal});
-        }
     }
 }

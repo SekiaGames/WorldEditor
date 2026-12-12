@@ -12,11 +12,11 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
     RuntimeMagicLeashBuff _casterBuff;
-    RuntimeMagicLeashBuff _targetBuff;
-    UnitLegacy _leashedTarget;
+    internal RuntimeMagicLeashBuff _targetBuff;
+    internal UnitLegacy _leashedTarget;
     EntityRef<War3ChainLightningBeam> _beam;
-    double _remaining;
-    double _damageTimer;
+    internal double _remaining;
+    internal double _damageTimer;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>_remaining>0
         ?(float)_remaining:NormalDuration;
@@ -97,45 +97,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         else buff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
         buff.Duration=(float)_remaining+World.TickSeconds;
         return buff;
-    }
-
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner?.Alive!=true||Owner.Removed||IsDisabled||Owner.Stunned
-            ||Owner.Silenced||Owner.State.Sleeping||Owner.Snared
-            ||_leashedTarget?.Alive!=true||_leashedTarget.Removed||_targetBuff?.Owner!=_leashedTarget
-            ||!_leashedTarget.Abilities.Contains(_targetBuff))
-        {
-            FinishChannel(interrupted:true);
-            return;
-        }
-        _remaining-=dt;
-        _damageTimer-=dt;
-        if(_damageTimer<=0)
-        {
-            _damageTimer+=1f;
-            UnitLegacy target=_leashedTarget;
-            RuntimeMagicLeashBuff targetBuff=_targetBuff;
-            if(DamagePerSecond>0)target.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=DamagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-            // Damage callbacks can finish this channel or start a new one,
-            // including against the same target. Only continue this cast's tick.
-            if(!IsChanneling||!ReferenceEquals(_targetBuff,targetBuff)
-                ||!ReferenceEquals(_leashedTarget,target))return;
-            if(!target.Alive)
-            {
-                FinishChannel(interrupted:true);
-                return;
-            }
-        }
-        if(_remaining<=0)FinishChannel(interrupted:false);
     }
 
     protected override void OnCastFinished(bool interrupted,bool successful)

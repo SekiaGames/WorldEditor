@@ -151,18 +151,18 @@ readonly struct Shot
 public sealed class RuntimeShadowStrikeBuff
     : Buff
 {
-    float _decayingDamage;
-    float _damageInterval;
-    float _moveSpeedReduction;
-    float _attackSpeedReduction;
-    float _recoveryPower;
+    internal float _decayingDamage;
+    internal float _damageInterval;
+    internal float _moveSpeedReduction;
+    internal float _attackSpeedReduction;
+    internal float _recoveryPower;
     public RuntimeShadowStrikeBuff(float decayingDamage,
     float damageInterval,float moveSpeedReduction,float attackSpeedReduction,float recoveryPower=1) { _decayingDamage=decayingDamage; _damageInterval=damageInterval; _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _recoveryPower=recoveryPower; _positive=false; }
 
-    double _startedAt,_endsAt,_nextDamageAt,_nextRecoveryAt;
-    float _fullMove;
-    float _appliedMove;
-    float _appliedAttack;
+    internal double _startedAt,_endsAt,_nextDamageAt,_nextRecoveryAt;
+    internal float _fullMove;
+    internal float _appliedMove;
+    internal float _appliedAttack;
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Shadow Strike")??"Shadow Strike";
@@ -190,38 +190,5 @@ public sealed class RuntimeShadowStrikeBuff
         _appliedAttack=0;
     }
 
-    public override void OnTick(float dt)
-    {
-        double now=Owner.World.Tick*(double)World.TickSeconds;
-        // 4faa70 arms an independent repeating 1s timer. 4e4ed0 computes
-        // remaining^DataD / duration^DataD, with values below .001 zeroed.
-        while(now+.000001>=_nextRecoveryAt&&_nextRecoveryAt<_endsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            float factor=Duration<.001f||Permanent?0:
-                MathF.Pow((float)Math.Abs(Duration-(_nextRecoveryAt-_startedAt)),_recoveryPower)
-                /MathF.Pow(Duration,_recoveryPower);
-            if(MathF.Abs(factor)<.001f)factor=0;
-            factor=Math.Max(0,factor);
-            float move=_fullMove*factor,attack=_attackSpeedReduction*factor;
-            Owner.SpeedBonus+=_appliedMove-move;
-            Owner.AttackSpeedBonusPct+=_appliedAttack-attack;
-            _appliedMove=move;_appliedAttack=attack;
-            _nextRecoveryAt+=1;
-        }
-        while(now+.000001>=_nextDamageAt&&_nextDamageAt<_endsAt
-            &&Owner.Alive&&Owner.Abilities.Contains(this))
-        {
-            _nextDamageAt+=Math.Max(World.TickSeconds,_damageInterval);
-            if(_decayingDamage>0)Owner.TakeDamage(new DamageData
-            {
-                Source=Caster?.Removed==true?null:Caster,
-                Amount=_decayingDamage,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.ShadowStrike,
-            });
-            FloatingText.ShowShadowStrike(Owner,_decayingDamage,initial:false);
-        }
-        if(Owner.Alive)base.OnTick(dt);
-    }
+
 }

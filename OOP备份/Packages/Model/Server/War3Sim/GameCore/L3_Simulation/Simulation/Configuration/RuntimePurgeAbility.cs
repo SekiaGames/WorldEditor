@@ -122,19 +122,19 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 
 public class RuntimePurgeBuff : Buff
 {
-    float _moveSpeedFactor;
-    float _attackSpeedFactor;
-    float _slowDuration;
-    float _pauseDuration;
-    bool _spellStealable;
+    internal float _moveSpeedFactor;
+    internal float _attackSpeedFactor;
+    internal float _slowDuration;
+    internal float _pauseDuration;
+    internal bool _spellStealable;
     public RuntimePurgeBuff(
     float moveSpeedFactor,float attackSpeedFactor,float slowDuration,float pauseDuration=0,bool spellStealable=true) {_magic=false; _moveSpeedFactor=moveSpeedFactor; _attackSpeedFactor=attackSpeedFactor; _slowDuration=slowDuration; _pauseDuration=pauseDuration; _spellStealable=spellStealable; _positive=false; }
 
-    float _appliedMove;
-    float _appliedAttack;
-    float _elapsed,_moveClock,_attackClock;
-    float _moveReduction,_attackReduction;
-    bool _rooted;
+    internal float _appliedMove;
+    internal float _appliedAttack;
+    internal float _elapsed,_moveClock,_attackClock;
+    internal float _moveReduction,_attackReduction;
+    internal bool _rooted;
     public override bool AutoDispel=>false;
     public override bool SpellStealable=>_spellStealable;
     public override string Name=>ObjectData?.GetString(
@@ -152,18 +152,7 @@ public class RuntimePurgeBuff : Buff
         ApplySlow();
     }
 
-    public override void OnTick(float dt)
-    {
-        dt=Math.Max(0,dt);_elapsed+=dt;
-        if(_rooted&&_elapsed>=_pauseDuration)
-        {Owner.RemoveState(StateModType.Snare);_rooted=false;}
-        Recover(ref _moveClock,ref _moveReduction,_moveSpeedFactor,dt);
-        Recover(ref _attackClock,ref _attackReduction,_attackSpeedFactor,dt);
-        ApplySlow();
-        base.OnTick(dt);
-    }
-
-    void Recover(ref float clock,ref float reduction,float stages,float dt)
+    internal void Recover(ref float clock,ref float reduction,float stages,float dt)
     {
         if(stages<=0||_slowDuration<=0)return;
         float step=1f/stages,period=_slowDuration/ stages;
@@ -172,7 +161,7 @@ public class RuntimePurgeBuff : Buff
         {clock-=period;if(Math.Abs(reduction)>1e-6f)reduction-=step;}
     }
 
-    void ApplySlow()
+    internal void ApplySlow()
     {
         Owner.SpeedBonus+=_appliedMove;
         Owner.AttackSpeedBonusPct+=_appliedAttack;

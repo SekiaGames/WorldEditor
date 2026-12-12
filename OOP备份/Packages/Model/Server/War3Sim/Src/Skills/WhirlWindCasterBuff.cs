@@ -6,11 +6,11 @@ namespace ET.OpenWC3;
 public sealed class WhirlWindCasterBuff : Buff
 {
     public override string Name => "剑刃风暴";
-    readonly WhirlWind _ability;
-    readonly float _pulseDamage;
-    int _pulsesRemaining;
-    float _tickAcc;
-    bool _cleanupDone;
+    internal readonly WhirlWind _ability;
+    internal readonly float _pulseDamage;
+    internal int _pulsesRemaining;
+    internal float _tickAcc;
+    internal bool _cleanupDone;
     public WhirlWindCasterBuff(WhirlWind ability, float duration)
     {
         _ability=ability;
@@ -35,7 +35,7 @@ public sealed class WhirlWindCasterBuff : Buff
     }
     protected override void OnBuffRemove() => RunCleanup();
     // Native 5891a0 runs 570f20 cleanup before the final 6b19e0 dispatch.
-    void RunCleanup()
+    internal void RunCleanup()
     {
         if(_cleanupDone)return;
         _cleanupDone=true;
@@ -45,35 +45,5 @@ public sealed class WhirlWindCasterBuff : Buff
         if(Owner.AnimationProperties.Contains("spin"))
             Owner.AnimationProperties.Remove("spin");
         Owner.AnimationRequestVersion++;
-    }
-    public override void OnTick(float dt)
-    {
-        if (!Owner.Alive) return;
-        _tickAcc += dt;
-        while (_pulsesRemaining>0&&_tickAcc >= WhirlWind.DamageInterval)
-        {
-            _tickAcc -= WhirlWind.DamageInterval;
-            _pulsesRemaining--;
-            if(_pulsesRemaining==0)RunCleanup();
-            var w = Owner.World;
-            // 池化版(报告 B11): 立即遍历完即归还。
-            var targets = w.RentSpellTargetsInRange(Owner, Owner.Pos, _ability.AreaOfEffect,
-                _ability.ConfiguredTargets, useHeroSpellRules:true);
-            try
-            {
-                for (int i = 0; i < targets.Count; i++)
-                {
-                    targets[i].TakeDamage(new DamageData { Source = Owner,
-                        Amount = _pulseDamage,
-                        AttackType = AttackType.Spells, DamageType = DamageType.Enhanced,
-                        WeaponSound = WeaponSound.Whoknows });
-                }
-            }
-            finally { w.ReturnUnitList(targets); }
-        }
-        // Native 5891a0 dispatches the last pulse even after its cleanup call.
-        // Remove only after dispatch here so expiry cannot lose that pulse;
-        // RunCleanup is a no-op now, the states were already reverted above.
-        if(_pulsesRemaining==0)Owner.RemoveAbility(this);
     }
 }
