@@ -24,5 +24,4 @@ public sealed class RuntimeStunBuffTemplateAbility : Buff
         Owner.RemoveState(StateModType.Stun);
         _applied=false;
     }
-    public override void OnTick(float dt) { }
 }

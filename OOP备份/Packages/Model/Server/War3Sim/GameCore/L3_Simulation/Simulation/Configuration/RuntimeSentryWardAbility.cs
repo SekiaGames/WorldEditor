@@ -43,5 +43,4 @@ public sealed class RuntimeSentryWardBuff : Buff
         Owner.TimedLifeBuffRawcode="";Owner.TimedLifeRemaining=-1;
     }
     // UnitLegacy owns the timed-life clock; no second buff-expiration clock.
-    public override void OnTick(float dt) { }
 }

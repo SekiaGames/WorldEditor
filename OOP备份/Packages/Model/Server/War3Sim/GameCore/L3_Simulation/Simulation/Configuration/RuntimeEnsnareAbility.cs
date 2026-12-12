@@ -106,10 +106,6 @@ public sealed class RuntimeEnsnareAbility : Ability
         foreach(RuntimeEnsnareBuff existing in target.Abilities
                     .OfType<RuntimeEnsnareBuff>().ToArray())
             target.RemoveAbility(existing);
-        // ★ D-20: 物编 Aens DataA=0.6 是"被网空军在 0.6s 内落到 DataB 高度"的
-        //   **过渡时长**。旧实现把它读进来却从不使用, FlyHeight 直接 snap 到
-        //   DataB(200) —— 空中单位瞬间砸地, 观感与原版不符。现按 0.6s 渐降,
-        //   期间保持悬空, 到时落到目标高度。
         var buff=new RuntimeEnsnareBuff(airborne?AirUnitHeight:-1,
             airborne?AirUnitLowerDuration:0f,
             (ObjectData?.GetString("code",Rawcode)??Rawcode).Equals("Aweb",StringComparison.OrdinalIgnoreCase)
@@ -128,11 +124,6 @@ public sealed class RuntimeEnsnareAbility : Ability
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;
 }
 
-/// <summary>
-/// Ensnare 束缚：定身(禁移动)，并把空中单位在 DataA 秒内降到 DataB 高度。
-/// ★ D-20: 旧实现把 FlyHeight 直接 snap 到 DataB —— 原版是**渐降过渡**
-///   (物编 Aens DataA=0.6 / DataB=200), 空中单位被网后 0.6s 才落到 200 高。
-/// </summary>
 
 public sealed class RuntimeEnsnareBuff : Buff
 
@@ -149,6 +140,11 @@ public sealed class RuntimeEnsnareBuff : Buff
     bool _lowered;
     float _lowerRemaining;
     float _lowerFrom;
+    internal bool Lowered { get => _lowered; set => _lowered = value; }
+    internal float LowerRemaining { get => _lowerRemaining; set => _lowerRemaining = value; }
+    internal float LowerDuration => _lowerDuration;
+    internal float LowerFrom => _lowerFrom;
+    internal float AirUnitHeight => _airUnitHeight;
     public override bool BlocksWebAutoCast=>true;
     public override bool AutoDispel=>Magic; // +330 calls the configured +1d8.
     public override string Name=>ObjectData?.GetString(
@@ -182,18 +178,6 @@ public sealed class RuntimeEnsnareBuff : Buff
                 Owner.FlyHeight=_airUnitHeight;
             }
         }
-    }
-    public override void OnTick(float dt)
-    {
-        if(_lowered&&_lowerRemaining>0)
-        {
-            _lowerRemaining-=Math.Max(0,dt);
-            float total=Math.Max(World.TickSeconds,_lowerDuration);
-            float ratio=Math.Clamp(1-_lowerRemaining/total,0,1);
-            Owner.FlyHeight=_lowerFrom+(_airUnitHeight-_lowerFrom)*ratio;
-            if(_lowerRemaining<=0)Owner.FlyHeight=_airUnitHeight;
-        }
-        base.OnTick(dt);
     }
     protected override void OnBuffRemove()
     {

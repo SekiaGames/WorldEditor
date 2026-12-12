@@ -30,5 +30,4 @@ public sealed class RuntimeCycloneBuffTemplateAbility : Buff
         _applied=false;
     }
 
-    public override void OnTick(float dt) { }
 }

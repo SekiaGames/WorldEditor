@@ -66,7 +66,6 @@ public sealed class RuntimeTimedLifeAbility : Buff
     }
 
     // UnitLegacy.Step 在其他能力 tick 之前推进倒计时并触发死亡，避免两个计时源漂移。
-    public override void OnTick(float dt) { }
 
     public override void OnDeath()
     {

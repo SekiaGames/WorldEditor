@@ -142,5 +142,4 @@ public sealed class RuntimeCarrionBeetleBuff : Buff
         War3UnitBridge.RemoveTimedLife(Owner);
         Owner.TimedLifeBuffRawcode="";Owner.TimedLifeRemaining=-1;
     }
-    public override void OnTick(float dt) { }
 }

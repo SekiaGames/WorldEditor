@@ -44,12 +44,6 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
         Splitting=true;
         War3LavaSpawnSplitTimerOps.Begin(Owner.World,this);
     }
-    public override void OnTick(float dt)
-    {
-        if(!PendingComplete)return;
-        PendingComplete=false;
-        Complete();
-    }
     public override void OnDeath()=>Cancel();
     public override void OnRemove(){Attached=false;Cancel();}
     void Cancel()
@@ -63,7 +57,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
         Splitting=false;
     }
     internal float FirstPhaseDuration=>delay>1&&Math.Abs(delay-1)>=.001f?delay-1:1;
-    void Complete()
+    internal void Complete()
     {
         // 5db530 decrements before creating the child; -1 is the unlimited sentinel.
         if(RemainingGenerations!=-1)RemainingGenerations--;

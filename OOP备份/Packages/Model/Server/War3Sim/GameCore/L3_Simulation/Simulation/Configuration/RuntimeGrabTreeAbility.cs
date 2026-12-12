@@ -125,6 +125,5 @@ public sealed class RuntimeGrabTreeBuff(int maximumAttacks,int enabledAttackInde
             if(weapon.Slot==index+1)weapon.Enabled=enabled;
         }
     }
-    public override void OnTick(float dt) { }
 
 }

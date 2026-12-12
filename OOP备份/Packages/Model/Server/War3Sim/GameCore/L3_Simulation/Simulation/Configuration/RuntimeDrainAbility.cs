@@ -17,7 +17,7 @@ public sealed class RuntimeDrainAbility : Ability
     public RuntimeDrainAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="drain";}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    UnitDrainChannel Channel()
+    internal UnitDrainChannel Channel()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitDrainChannel>() ?? unit?.AddComponent<UnitDrainChannel>();
@@ -118,35 +118,8 @@ public sealed class RuntimeDrainAbility : Ability
         Owner.Flags|=UnitFlags.Channeling;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        UnitDrainChannel c=Channel();
-        if(c==null)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        if(c.Target?.Alive!=true||c.Target.Removed
-            ||(MaximumRange>0
-                &&Vec2.Dist(Owner.Pos,c.Target.Pos)>MaximumRange))
-        {
-            FinishChannel(interrupted:true);
-            return;
-        }
-        c.Remaining-=Math.Max(0,dt);
-        c.IntervalRemaining-=Math.Max(0,dt);
-        int guard=0;
-        while(c.IntervalRemaining<=0&&c.Remaining>=0&&guard++<16)
-        {
-            DrainOnce();
-            c.IntervalRemaining+=DrainInterval;
-        }
-        if(c.Target?.Alive!=true)
-            FinishChannel(interrupted:true);
-        else if(c.Remaining<=0)
-            FinishChannel(interrupted:false);
-    }
 
-    void DrainOnce()
+    internal void DrainOnce()
     {
         UnitDrainChannel c=Channel();
         if(c==null||c.Target==null)return;
@@ -269,6 +242,10 @@ public sealed class RuntimeDrainBonusBuff(
 {
     float _lifeBonus;
     float _manaBonus;
+    internal float LifeBonus { get => _lifeBonus; set => _lifeBonus = value; }
+    internal float ManaBonus { get => _manaBonus; set => _manaBonus = value; }
+    internal float LifeDecayPerSecond => lifeDecayPerSecond;
+    internal float ManaDecayPerSecond => manaDecayPerSecond;
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Drain Bonus")??"Drain Bonus";
@@ -291,14 +268,6 @@ public sealed class RuntimeDrainBonusBuff(
         Owner.Mana+=amount;
     }
 
-    public override void OnTick(float dt)
-    {
-        DecayLife(Math.Min(_lifeBonus,
-            Math.Max(0,lifeDecayPerSecond)*Math.Max(0,dt)));
-        DecayMana(Math.Min(_manaBonus,
-            Math.Max(0,manaDecayPerSecond)*Math.Max(0,dt)));
-        base.OnTick(dt);
-    }
 
     protected override void OnBuffRemove()
     {
@@ -306,7 +275,7 @@ public sealed class RuntimeDrainBonusBuff(
         DecayMana(_manaBonus);
     }
 
-    void DecayLife(float amount)
+    internal void DecayLife(float amount)
     {
         if(amount<=0)return;
         _lifeBonus-=amount;
@@ -314,7 +283,7 @@ public sealed class RuntimeDrainBonusBuff(
         Owner.Life=Math.Min(Owner.Life,Owner.MaxLife);
     }
 
-    void DecayMana(float amount)
+    internal void DecayMana(float amount)
     {
         if(amount<=0)return;
         _manaBonus-=amount;

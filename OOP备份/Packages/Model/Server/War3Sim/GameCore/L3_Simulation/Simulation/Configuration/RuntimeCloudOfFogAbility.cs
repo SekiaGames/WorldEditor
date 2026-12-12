@@ -191,6 +191,7 @@ public sealed class RuntimeCloudOfFogBuff(
     float _appliedAttackSpeed;
 
     public object Zone=>zone;
+    internal bool Contains(UnitLegacy unit) => inside(unit);
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Cloud of Fog")??"Cloud of Fog";
 
@@ -227,13 +228,4 @@ public sealed class RuntimeCloudOfFogBuff(
             damage.DamageMultiplier=0;
     }
 
-    public override void OnTick(float dt)
-    {
-        if(!inside(Owner))
-        {
-            Owner.RemoveAbility(this);
-            return;
-        }
-        base.OnTick(dt);
-    }
 }
