@@ -21,47 +21,25 @@ public sealed class RuntimeUnholyAuraAbility
 public sealed class RuntimeUnholyAuraBuff(float moveSpeedFactor,
     float lifeRegeneration,bool percentLifeRegeneration) : AuraBuff
 {
-    float _appliedMove;
-    float _appliedLifeRegen;
-    float _moveSpeedFactor=moveSpeedFactor;
-    float _lifeRegeneration=lifeRegeneration;
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float InitialMoveSpeedFactor=>moveSpeedFactor;
+    internal float InitialLifeRegeneration=>lifeRegeneration;
+    internal bool PercentLifeRegeneration=>percentLifeRegeneration;
+    internal float Remaining
+    {
+        get => UnholyAuraSystem.Remaining(this);
+        set => UnholyAuraSystem.SetRemaining(this,value);
+    }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Unholy Aura")??"Unholy Aura";
-    public float MoveSpeedFactor=>_moveSpeedFactor;
-    public float LifeRegeneration=>_lifeRegeneration;
+    public float MoveSpeedFactor=>UnholyAuraSystem.MoveSpeedFactor(this);
+    public float LifeRegeneration=>UnholyAuraSystem.LifeRegeneration(this);
 
-    protected override void OnBuffAdd()
-    {
-        RefreshModifiers();
-    }
-    internal void RefreshModifiers()
-    {
-        float move=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(Owner.MoveSpeedBase,_moveSpeedFactor);
-        float regeneration=percentLifeRegeneration
-            ?ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(Owner.MaxLife,_lifeRegeneration):_lifeRegeneration;
-        Owner.SpeedBonus+=move-_appliedMove;
-        Owner.AlwaysLifeRegenBonus+=regeneration-_appliedLifeRegen;
-        _appliedMove=move;_appliedLifeRegen=regeneration;
-    }
-    public bool RefreshFrom(RuntimeUnholyAuraAbility aura,int level)
-    {
-        const float epsilon=.001f;
-        float move=aura.MoveSpeedFactor,regeneration=aura.LifeRegeneration;
-        // 4c9d50 rejects only when BOTH components are meaningfully weaker.
-        if(move<_moveSpeedFactor&&Math.Abs(move-_moveSpeedFactor)>=epsilon
-            &&regeneration<_lifeRegeneration&&Math.Abs(regeneration-_lifeRegeneration)>=epsilon)return false;
-        _remaining=4;Source=aura.Owner;SourceAura=aura;AuraLevel=level;
-        if(move>_moveSpeedFactor&&Math.Abs(move-_moveSpeedFactor)>=epsilon)_moveSpeedFactor=move;
-        if(regeneration>_lifeRegeneration&&Math.Abs(regeneration-_lifeRegeneration)>=epsilon)_lifeRegeneration=regeneration;
-        RefreshModifiers();return true;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AlwaysLifeRegenBonus-=_appliedLifeRegen;
-        _appliedMove=0;
-        _appliedLifeRegen=0;
-    }
+    protected override void OnBuffAdd()=>UnholyAuraSystem.OnBuffAdd(this);
+
+    internal void RefreshModifiers()=>UnholyAuraSystem.RefreshModifiers(this);
+
+    public bool RefreshFrom(RuntimeUnholyAuraAbility aura,int level)=>
+        UnholyAuraSystem.RefreshFrom(this,aura,level);
+
+    protected override void OnBuffRemove()=>UnholyAuraSystem.OnBuffRemove(this);
 }
