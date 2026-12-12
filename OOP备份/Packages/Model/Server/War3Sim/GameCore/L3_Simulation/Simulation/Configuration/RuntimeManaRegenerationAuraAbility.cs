@@ -12,7 +12,6 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
     public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);
     public bool PercentOfMaximumMana => GetLevelFloat("DataB", 0, 0f) != 0;
-    public string AuraBuffRawcode { get; internal set; }="Barm";
 
 
 

@@ -12,7 +12,6 @@ public sealed class RuntimeUnholyAuraAbility
     public float MoveSpeedFactor => GetLevelFloat("DataA", 0, 0f);
     public float LifeRegeneration => GetLevelFloat("DataB", 0, 0f);
     public bool PercentLifeRegeneration => GetLevelInt("DataC", 0, 0) != 0;
-    public string AuraBuffRawcode { get; internal set; }="";
 
 
 
