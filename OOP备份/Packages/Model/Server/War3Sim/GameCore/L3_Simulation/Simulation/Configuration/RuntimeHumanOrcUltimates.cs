@@ -11,9 +11,9 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
 {
     UnitVoodooField State()=>Owner?.EcsUnit?.GetComponent<UnitVoodooField>();
     UnitVoodooField Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitVoodooField>()??u.AddComponent<UnitVoodooField>();}return s;}
-    float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
-    float ScanRemaining{get=>State()?.ScanRemaining??0;set{var s=Ensure();if(s!=null)s.ScanRemaining=value;}}
-    float RefreshRemaining{get=>State()?.RefreshRemaining??0;set{var s=Ensure();if(s!=null)s.RefreshRemaining=value;}}
+    internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
+    internal float ScanRemaining{get=>State()?.ScanRemaining??0;set{var s=Ensure();if(s!=null)s.ScanRemaining=value;}}
+    internal float RefreshRemaining{get=>State()?.RefreshRemaining??0;set{var s=Ensure();if(s!=null)s.RefreshRemaining=value;}}
     HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
@@ -40,23 +40,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
         // it does not synchronously grant protection during SpellEffect.
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        Remaining-=Math.Max(0,dt);
-        if(Remaining<=1e-6f){FinishChannel(false);return;}
-        ScanRemaining-=Math.Max(0,dt);
-        RefreshRemaining-=Math.Max(0,dt);
-        if(ScanRemaining<=1e-6f)
-        {
-            ScanRemaining+=.25f;
-            bool force=RefreshRemaining<=1e-6f;
-            if(force)RefreshRemaining+=.5f;
-            RefreshProtectedUnits(force);
-        }
-    }
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
@@ -64,7 +47,7 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
         RangeMembers.Clear();
     }
 
-    void RefreshProtectedUnits(bool force)
+    internal void RefreshProtectedUnits(bool force)
     {
         if(Owner?.World==null)return;
         float radius=Math.Max(0,ConfiguredAreaOfEffect);

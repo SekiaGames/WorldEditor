@@ -17,6 +17,8 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     Vec2 _center;
     float _remaining;
     float _scanTimer;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float ScanTimer { get => _scanTimer; set => _scanTimer = value; }
     EntityRef<War3SpecialEffect> _cloudEffect;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ZoneActive?_remaining:ZoneDuration;
@@ -87,31 +89,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
         Scan();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(_remaining<=0)return;
-        if(IsChanneling&&(Owner?.Alive!=true||Owner.Removed||IsDisabled
-                ||Owner.Stunned||Owner.Silenced||Owner.State.Sleeping||Owner.Snared))
-        {
-            FinishChannel(interrupted:true);
-            return;
-        }
-        _remaining-=dt;
-        _scanTimer-=dt;
-        if(_scanTimer<=0)
-        {
-            _scanTimer=.2f;
-            Scan();
-        }
-        if(_remaining<=0)
-        {
-            _remaining=0;
-            RemoveZoneBuffs();
-            ClearCloudEffect();
-            if(IsChanneling)FinishChannel(interrupted:false);
-        }
-    }
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
@@ -129,7 +106,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
         base.OnRemove();
     }
 
-    void ClearCloudEffect(){if (_cloudEffect.Entity is { } cloudEffect) War3SpecialEffectSystem.Destroy(cloudEffect);_cloudEffect=default;}
+    internal void ClearCloudEffect(){if (_cloudEffect.Entity is { } cloudEffect) War3SpecialEffectSystem.Destroy(cloudEffect);_cloudEffect=default;}
 
     internal bool CanAffectTarget(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&(!unit.MagicImmune||unit.Invulnerable)
@@ -138,7 +115,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     internal bool Contains(UnitLegacy unit)=>ZoneActive&&CanAffectTarget(unit)
         &&Vec2.Dist(_center,unit.Pos)<=Radius;
 
-    void Scan()
+    internal void Scan()
     {
         if(Owner?.World==null||!ZoneActive)return;
         List<UnitLegacy> candidates=Owner.World.RentUnitList();
@@ -166,7 +143,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
         Owner.World.ReturnUnitList(candidates);
     }
 
-    void RemoveZoneBuffs()
+    internal void RemoveZoneBuffs()
     {
         World world=Owner?.World;
         if(world==null)return;
