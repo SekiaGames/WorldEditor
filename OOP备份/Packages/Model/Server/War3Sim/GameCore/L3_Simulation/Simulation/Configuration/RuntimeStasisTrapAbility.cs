@@ -51,6 +51,17 @@ public sealed class RuntimeStasisTrapTrigger : Ability
     readonly string _buff;
     int _armedTick,_detonateTick=-1;
     bool _finished,_invisible;
+    internal int ArmedTick { get => _armedTick; set => _armedTick = value; }
+    internal int DetonateTick { get => _detonateTick; set => _detonateTick = value; }
+    internal bool Finished { get => _finished; set => _finished = value; }
+    internal bool Invisible { get => _invisible; set => _invisible = value; }
+    internal Ability Source => _source;
+    internal float Detection => _detection;
+    internal float Radius => _radius;
+    internal float NormalDuration => _normalDuration;
+    internal float HeroDuration => _heroDuration;
+    internal string StunBuff => _buff;
+    internal War3ObjectData Objects => _objects;
     public override string Name=>"Stasis Trap Trigger";
     public override bool IsPassive=>true;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
@@ -65,52 +76,9 @@ public sealed class RuntimeStasisTrapTrigger : Ability
         _buff="BPSE";
     }
     public override void OnAdd()=>_armedTick=Owner.World.Tick+(int)MathF.Ceiling(_activation/World.TickSeconds);
-    bool Eligible(UnitLegacy unit)=>unit!=Owner&&unit.Alive&&!unit.Removed&&!unit.Hidden
+    internal bool Eligible(UnitLegacy unit)=>unit!=Owner&&unit.Alive&&!unit.Removed&&!unit.Hidden
         &&!unit.MagicImmune&&!unit.Invulnerable&&unit.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true);
-    public override void OnTick(float dt)
-    {
-        World world=Owner?.World;
-        if(world==null||_finished||!Owner.Alive||Owner.Removed||world.Tick<_armedTick)return;
-        if(_detonateTick<0)
-        {
-            // 507b80 -> 64bfb0 enters invisibility when the ward arms.
-            if(!_invisible){Owner.AddState(StateModType.Invisible);_invisible=true;}
-            foreach(UnitLegacy unit in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,_detection))
-                if(Eligible(unit)&&Vec2.Dist(unit.Pos,Owner.Pos)<=_detection)
-                {
-                    // 4e6ff0 schedules d01b0 one second after detecting a unit.
-                    _detonateTick=world.Tick+(int)MathF.Ceiling(1f/World.TickSeconds);
-                    RemoveInvisibility();
-                    break;
-                }
-            return;
-        }
-        if(world.Tick<_detonateTick)return;
-        _finished=true;
-        foreach(UnitLegacy unit in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,_radius).ToArray())
-        {
-            if(Vec2.Dist(unit.Pos,Owner.Pos)>_radius)continue;
-            // 4ed0f0 also removes nearby wards of the same unit type.
-            if(unit!=Owner&&unit.Alive&&unit.TypeId==Owner.TypeId)
-            {unit.Death.Die(Owner);continue;}
-            if(!Eligible(unit))continue;
-            float duration=unit.UsesHeroSpellRules?_heroDuration:_normalDuration;
-            var existing=unit.Abilities.OfType<StunBuff>().FirstOrDefault(b=>b.Rawcode==_buff);
-            if(existing!=null)
-            {
-                existing.Caster=Owner;existing.SourceAbility=_source;
-                existing.RefreshDuration(duration);continue;
-            }
-            var stun=new StunBuff(duration){NativeClassId="BPSE"};
-            var data=_objects.GetBuff(_buff);
-            if(data!=null)stun.BindBuffObjectData(_buff,data,Math.Max(1,_source.Level),Owner,_source);
-            else stun.BindObjectData(_buff,new BuffTypeData{Id=_buff,BaseId=_buff},Math.Max(1,_source.Level));
-            stun.Duration=duration;stun.Permanent=duration<=0;unit.AddAbility(stun);
-        }
-        foreach(string art in _source.EffectArts)world.AddSpecialEffect(art,Owner.Pos,lifeSpan:1f);
-        Owner.Death.Die(Owner);
-    }
-    void RemoveInvisibility()
+    internal void RemoveInvisibility()
     {
         if(!_invisible)return;
         Owner.RemoveState(StateModType.Invisible);_invisible=false;
