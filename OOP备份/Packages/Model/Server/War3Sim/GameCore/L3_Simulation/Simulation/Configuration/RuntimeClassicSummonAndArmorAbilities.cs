@@ -66,7 +66,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     string _infernoAbilityId="";
     RuntimeInfernoAbility _inferno;
     EntityRef<War3RainOfChaos> _activeRain;
-    double _endAt;
+    internal double _endAt;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
     public float ChannelDuration { get; private set; }
@@ -85,10 +85,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         // 4d29f0 stores trunc(DataB) * Dur + .01 in the channel duration.
         ChannelDuration=ET.StandalonePathing.Core.NativeSoftFloat.Add(
             ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(InfernalCount,ImpactInterval),.01f);
-        // ★ D-16: 原版每颗地狱火落点要播 EfctID 指定的爆炸美术(XErc)。
-        //   旧实现直接传基类 `EffectArts`, 而 1.27 的 AbilityBuffData.slk 里
-        //   **没有任何模型路径列** -> EffectArts 恒为空 -> 落点视觉全靠
-        //   inferno 自身美术。这里显式按 EfctID 走公共解析器拿候选路径。
         ImpactEffectArts=War3EffectArtResolver.Candidates(
             ReadEffectRawcode(ObjectData,level));
         // 物编显式配置的 EffectArt 优先(自定义地图可能直接配了路径)。
@@ -128,13 +124,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
             ImpactEffectArts);
         _endAt=Owner.World.Tick*(double)World.TickSeconds+ChannelDuration;
         if(IsCasting)Owner.Flags|=UnitFlags.Channeling;
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        if(Owner.World.Tick*(double)World.TickSeconds+.000001>=_endAt)FinishChannel(false);
     }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
@@ -400,7 +389,6 @@ public sealed class RuntimeFrostArmorBuff(float armor,float slowDuration,string 
     War3ObjectData objects) : Buff
 {
     public override string Name=>ObjectData?.GetString("Bufftip","Frost Armor")??"Frost Armor";
-    // 冰甲应包裹身体, 修正挂点(原版 Targetattach 取 chest/body, 不应在头后)。
     public override string VisualAttachmentPoint=>"chest";
     public float ArmorValue=>armor;
     public float SlowDuration=>slowDuration;

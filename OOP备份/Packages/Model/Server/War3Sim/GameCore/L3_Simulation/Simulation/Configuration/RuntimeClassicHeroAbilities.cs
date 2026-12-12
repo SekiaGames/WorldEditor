@@ -47,7 +47,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
-    TargetFlags _targets;Vec2 _point;float _remaining,_tickRemaining,_area,_fraction;
+    TargetFlags _targets;internal Vec2 _point;internal float _remaining,_tickRemaining,_area,_fraction;
     TargetFlags _castTargets;
     EntityRef<War3SpecialEffect> _areaArt;
     string _buffRawcode;
@@ -81,11 +81,6 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
         _area=ConfiguredAreaOfEffect;_fraction=LifeFractionPerSecond;_castTargets=_targets;
         _buffRawcode=BuffRawcodes.FirstOrDefault()??"BUdd";
         Owner.Flags|=UnitFlags.Channeling;
-        // 5b71c0 creates effect XUdd (FUN_6f5c64b0 returns 0x58556464) and
-        // initializes CEffectDeathAndDecay on it. 1.27 UndeadAbilityFunc [XUdd]
-        // supplies Effectart=Abilities\Spells\Undead\DeathandDecay\DeathandDecayTarget.mdl;
-        // AUdd itself has no AreaEffectArt column, so
-        // the old hardcoded DeathAndDecay.mdx fallback never existed in the MPQs.
         string art=AreaEffectArts.FirstOrDefault(candidate=>!string.IsNullOrWhiteSpace(candidate));
         if(string.IsNullOrWhiteSpace(art))
             art=objects?.GetBuff("XUdd")?.GetString("Effectart","")??"";
@@ -94,27 +89,13 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
         _areaArt=Owner.World?.AddSpecialEffect(art,point,lifeSpan:Math.Max(1f,Duration));
         UpdateMembership();
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        _remaining-=dt;_tickRemaining-=dt;
-        if(_remaining<=0){FinishChannel(false);return;}
-        UpdateMembership();
-        while(_tickRemaining<=0&&_remaining>0)
-        {
-            Owner.World.Publish(new War3DestroyTreesInRange { Center = _point, Radius = _area });
-            _tickRemaining+=DamageInterval;
-        }
-        if(_remaining<=0)FinishChannel(false);
-    }
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
         _remaining=_tickRemaining=0;if (_areaArt.Entity is { } areaArt) War3SpecialEffectSystem.Destroy(areaArt);_areaArt=default;
         foreach(var entry in _members.ToArray())Leave(entry.Key,entry.Value);
         _members.Clear();
     }
-    void UpdateMembership()
+    internal void UpdateMembership()
     {
         UnitLegacy[] eligible=RuntimeSpatialUnitQuery.Around(Owner.World,_point,_area).Where(unit=>unit.Alive&&!unit.Removed
             &&Vec2.Dist(unit.Pos,_point)<=_area&&unit.CanBeTargetedBy(Owner,_castTargets,useHeroSpellRules:true)).ToArray();
