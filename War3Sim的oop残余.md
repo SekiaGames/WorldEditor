@@ -38,7 +38,7 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,899 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,906 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -50,7 +50,7 @@
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 620 |
-| 订单族（Src/Orders） | 9 | 588 |
+| 订单族（Src/Orders） | 9 | 595 |
 | Jass 门面（JassEconomy） | 3 | 808 |
 | 其它 | 5 | 209 |
 
@@ -61,7 +61,7 @@
 **P3 门面收缩**
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
-- 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。`CAbility` 已完成脱基类，内联同一组代理字段，`NativeAgentContext.Agent54`/`AbilityLookupServices.Resolve044150` 收为 `object`。`CUnit` 也已完成脱基类，内联代理字段并保留 `VtableVa` 虚分派。后续按同样方式处理 `CPrCluster` 等仍继承 `CAgentWar3` 的类。
+- 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。`CAbility` 已完成脱基类，内联同一组代理字段，`NativeAgentContext.Agent54`/`AbilityLookupServices.Resolve044150` 收为 `object`。`CUnit` 完成脱基类，内联代理字段并保留 `VtableVa` 虚分派。`COrder` 也完成脱基类，代理字段内联后当前工程已无类型继承 `CAgentWar3`。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 按“订单 = 实体 + 枚举 + 字段”重写，才能动 `MovementExecution`。
 - 这两项是 `Src/Core/Pathing` 12,619 行和 `MovementExecution` 的前置条件。
 
