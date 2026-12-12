@@ -107,10 +107,12 @@
 4. **在建集合**：`Ui.cs` 的 `_constructingUnits` 进 `War3PresentationView.ConstructingUnits`，`War3GameScene` 的 `Ui`/`Presentation` 分片不再有实例字段。
 5. **HUD 帧状态**：新建 `War3HudFrameState`（`[ComponentOf(typeof(Scene))]`）+ `War3HudFrameSystem`，承接食物用量、游戏内时间、单位信息面板可见性、镶边可见性；`GameHudScreen` 删掉 `_gold`/`_lumber`/`_food`/`_foodCap`/`_timeOfDay` 五个字段（其中三个只写不读），维持费用提示与时间视图改读组件。
 
+6. **地图选择界面**：`MapSelectionScreen` 的 `PageIndex`/`SelectedMap`/`SelectedRacePreference` 迁入 `UIMapSelectComponent`（`[ComponentOf(typeof(UI))]`），视图只经 `EntityRef<UIMapSelectComponent>` 读写，`AttachState` 在组件 `Awake` 里注入。
+
 剩余：
 
-- `GameHudScreen` 的控件缓存（`UiContainer` 子类实例、按钮/提示串/对话框开关）属于 HUD 渲染层，按 §5.3 的帧类路线统一处理。
-- `MapSelectionScreen`：`SelectedMap`/`SelectedRacePreference`/`_escapeHeld` 三个状态，进选择界面组件。
+- `GameHudScreen` 的控件缓存（`UiContainer` 子类实例、按钮/提示串、`SlotEntryResolver` 等委托）属于 HUD 渲染层：这些字段全是构造期注入的渲染节点与查询委托，没有游戏状态可下沉。
+- 四个 HUD 帧类已核查：`TopBarFrame`/`AboutDialogFrame`/`UnitInfoPanelFrame`/`MinimapFrame` 的实例字段除 `TopBarFrame` 的 7 个每帧计数器（FPS 4 个、时钟 2 个、`_classicOffsetX`）外全部是 `readonly` 的 `ButtonFrame`/`StringFrame`/`TextureFrame`/`ITexture` 引用。没有游戏状态可抽，迁移形态只能是随 FDF 插件整体搬出游戏程序集，不做组件化。
 - `War3GameScene` 分片：`Lifecycle` 的 `_exiting`/`_back`、`Players` 的 `EntityRef<PlayerSlot>[24]`，属场景生命周期胶水，最后收。
 
 验收同 §6：每切一刀 build 0 Error + BootyBay 冒烟，HUD/相机相关再看截图（`SmokeShot`）。
