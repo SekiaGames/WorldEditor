@@ -26,10 +26,10 @@ public sealed partial class CAbilityMove : Ability
     internal COrderTarget _holdAttack;
     internal COrderPoint _moveCommand;
     internal MovementExecution _movement;
-    internal COrderPoint2 _patrolCommand;
+    internal COrderPoint _patrolCommand;
     internal COrderTarget _patrolLeg;
     internal COrderPoint _patrolRequest;
-    internal COrderPoint2 _initialPatrolCycle;
+    internal COrderPoint _initialPatrolCycle;
     internal bool _patrolDeferred;
     internal Func<bool> _availabilityQuery;
 
@@ -74,8 +74,8 @@ public sealed partial class CAbilityMove : Ability
 
 
 
-    internal void BeginPatrol(COrderPoint2 command) => CAbilityMoveSystem.BeginPatrol(this, command);
-    internal COrder ExecutePatrol(COrderPoint2 command, float dt) => CAbilityMoveSystem.ExecutePatrol(this, command, dt);
+    internal void BeginPatrol(COrderPoint command) => CAbilityMoveSystem.BeginPatrol(this, command);
+    internal COrder ExecutePatrol(COrderPoint command, float dt) => CAbilityMoveSystem.ExecutePatrol(this, command, dt);
     internal void EndPatrol(COrder command, bool interrupted) => CAbilityMoveSystem.EndPatrol(this, command, interrupted);
     internal void BeginMove(COrderPoint command) => CAbilityMoveSystem.BeginMove(this, command);
     internal COrder ExecuteMove(COrderPoint command, float dt) => CAbilityMoveSystem.ExecuteMove(this, command, dt);

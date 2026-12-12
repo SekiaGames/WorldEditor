@@ -49,7 +49,7 @@ public partial class COrder
         }
         bool pointMove = Field24 is (851986 or 851971) && GetType() == typeof(COrderTarget);
         bool patrolEntry = Field24 == 851990 && GetType() == typeof(COrderTarget);
-        bool patrol = Field24 == 851991 && GetType() == typeof(COrderPoint2);
+        bool patrol = Field24 == 851991 && this is COrderPoint { HasSecondPoint: true };
         if (Field24 != 851993 && !pointMove && !patrol && !patrolEntry) return;
         var movement = u.EnsureMovementAbility();
         if (movement == null || !ReferenceEquals(u.Abilities.Move, movement)) return;
@@ -62,7 +62,7 @@ public partial class COrder
         else if (patrolEntry && Field24 == 851990 && ReferenceEquals(u.Current, this))
             u.Abilities.Move?.BeginInitialPatrol((COrderPoint)this);
         else if (patrol && Field24 == 851991 && ReferenceEquals(u.Current, this))
-            u.Abilities.Move?.BeginPatrol((COrderPoint2)this);
+            u.Abilities.Move?.BeginPatrol((COrderPoint)this);
     }
     public virtual void OnEnd(UnitLegacy u, bool interrupted)
     {
@@ -93,8 +93,8 @@ public partial class COrder
             ? u.Abilities.Move?.ExecuteMove((COrderPoint)this, dt)
             : Field24 == 851990 && GetType() == typeof(COrderTarget)
                 ? u.Abilities.Move?.ExecuteInitialPatrol((COrderPoint)this)
-            : Field24 == 851991 && GetType() == typeof(COrderPoint2)
-                ? u.Abilities.Move?.ExecutePatrol((COrderPoint2)this, dt) : null;
+            : Field24 == 851991 && this is COrderPoint { HasSecondPoint: true }
+                ? u.Abilities.Move?.ExecutePatrol((COrderPoint)this, dt) : null;
     static COrder ExecuteGuardContinuation(UnitLegacy unit)
     {
         // 47b8c0 resumes intrinsic sleep through the unit's Asla-family slot.
@@ -122,5 +122,5 @@ public partial class COrder
       851986 when this is COrderPoint point => $"移动→{point.Point}",
       851971 when this is COrderPoint point => $"智能移动→{point.Point}",
       851990 when this is COrderPoint point => $"巡逻→{point.Point}",
-      851991 when this is COrderPoint2 patrol => $"巡逻 {patrol.PointB} ↔ {patrol.PointA}", _ => base.ToString() };
+      851991 when this is COrderPoint patrol => $"巡逻 {patrol.PointB} ↔ {patrol.PointA}", _ => base.ToString() };
 }

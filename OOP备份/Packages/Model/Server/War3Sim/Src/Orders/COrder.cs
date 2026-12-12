@@ -10,24 +10,13 @@ public partial class COrderPoint
         ET.StandalonePathing.Orders.NativePointOrderConstruction.Configure(
             this, orderId, source, point.X, point.Y);
     }
+    public COrderPoint(Vec2 first, Vec2 second, int orderId, int source = 0)
+        : this(first, orderId, source) => PointB = second;
     // 订单点位 (move/attack-move 0xd000f 等点型订单的目标坐标)。
     public Vec2 Point { get => new(X48, Y50); set { X48 = value.X; Y50 = value.Y; } }
     // Simulation dispatch provenance for rally AI admission, not a native field.
     public bool IsRallyMove { get; init; }
 }
-
-
-[EnableClass]
-public partial class COrderPoint2
-{
-    public COrderPoint2() { }
-    public COrderPoint2(Vec2 first, Vec2 second, int orderId, int source = 0)
-        : base(first, orderId, source) => PointB = second;
-    // 双点订单 (patrol 往返两点)。
-    public Vec2 PointA { get => Point; set => Point = value; }
-    public Vec2 PointB { get => new(X2.Value, Y2.Value); set { X2.Value = value.X; Y2.Value = value.Y; } }
-}
-
 
 
 public partial class COrderTarget

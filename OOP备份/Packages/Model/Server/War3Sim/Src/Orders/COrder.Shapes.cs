@@ -15,16 +15,16 @@ public partial class COrderPoint : COrder
     public OrderPointData? Point54;
 
     public bool HasPoint => Point54 != null;        // 槽 31 镜像
-}
 
-
-
-public partial class COrderPoint2 : COrderPoint
-{
-    public override uint VtableVa => 0x6fa4b154;
-
+    public Vec2 PointA { get => Point; set => Point = value; }
     public FloatMini X2 = new();
     public FloatMini Y2 = new();
+    public bool HasSecondPoint { get; private set; }
+    public Vec2 PointB
+    {
+        get => new(X2.Value, Y2.Value);
+        set { X2.Value = value.X; Y2.Value = value.Y; HasSecondPoint = true; }
+    }
 }
 
 
