@@ -8,16 +8,16 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMeatCargoAbility : Ability
 {
-        readonly List<(UnitLegacy unit,bool hidden)> _corpses=new();
+        internal readonly List<(UnitLegacy unit,bool hidden)> CorpseEntries = new();
     public int Capacity=>Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",Math.Max(1,Level),0));
-    public IReadOnlyList<UnitLegacy> Corpses=>_corpses.Where(c=>!c.unit.Removed&&c.unit.Death.IsCorpse
+    public IReadOnlyList<UnitLegacy> Corpses=>CorpseEntries.Where(c=>!c.unit.Removed&&c.unit.Death.IsCorpse
         &&c.unit.CorpseCarrier==Owner).Select(c=>c.unit).ToArray();
     public int CorpseCount
     {
         get
         {
             int count=0;
-            foreach(var entry in _corpses)
+            foreach(var entry in CorpseEntries)
                 if(!entry.unit.Removed&&entry.unit.Death.IsCorpse&&entry.unit.CorpseCarrier==Owner)count++;
             return count;
         }
@@ -34,13 +34,13 @@ public sealed class RuntimeMeatCargoAbility : Ability
         // of the public order head, just as at the original death boundary.
         corpse.CancelOrders();
         corpse.World.ReleaseUnitSpatialOnDeath(corpse);
-        _corpses.Add((corpse,corpse.Hidden));corpse.CorpseCarrier=Owner;
+        CorpseEntries.Add((corpse,corpse.Hidden));corpse.CorpseCarrier=Owner;
         corpse.Hidden=true;corpse.Death.SuspendDecay(true);corpse.Pos=Owner.Pos;return true;
     }
     public void DropAll()
     {
         int index=0;
-        foreach(var entry in _corpses.ToArray())
+        foreach(var entry in CorpseEntries.ToArray())
         {
             UnitLegacy corpse=entry.unit;
             if(corpse.CorpseCarrier!=Owner)continue;
@@ -54,30 +54,15 @@ public sealed class RuntimeMeatCargoAbility : Ability
             // renderer's 64-unit large-displacement threshold.
             corpse.TeleportVersion++;
         }
-        _corpses.Clear();
+        CorpseEntries.Clear();
     }
     public bool ReleaseForRevival(UnitLegacy corpse)
     {
-        int index=_corpses.FindIndex(entry=>ReferenceEquals(entry.unit,corpse)&&corpse.CorpseCarrier==Owner);
+        int index=CorpseEntries.FindIndex(entry=>ReferenceEquals(entry.unit,corpse)&&corpse.CorpseCarrier==Owner);
         if(index<0||corpse.Removed||Owner?.Alive!=true)return false;
-        var entry=_corpses[index];_corpses.RemoveAt(index);
+        var entry=CorpseEntries[index];CorpseEntries.RemoveAt(index);
         corpse.CorpseCarrier=null;corpse.Hidden=entry.hidden;corpse.Death.SuspendDecay(false);
         corpse.Pos=Owner.Pos;corpse.TeleportVersion++;return true;
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        for(int index=_corpses.Count-1;index>=0;index--)
-        {
-            var c=_corpses[index];
-            if(c.unit.CorpseCarrier==Owner&&(c.unit.Removed||c.unit.Alive||!c.unit.Death.IsCorpse))
-            {
-                c.unit.CorpseCarrier=null;
-                if(!c.unit.Removed){c.unit.Hidden=c.hidden;c.unit.Death.SuspendDecay(false);}
-            }
-            if(c.unit.Removed||c.unit.CorpseCarrier!=Owner||!c.unit.Death.IsCorpse)_corpses.RemoveAt(index);
-        }
-        foreach(var c in _corpses)c.unit.Pos=Owner.Pos;
     }
     public override void OnDeath(){base.OnDeath();DropAll();}
     public override void OnRemove(){DropAll();base.OnRemove();}
