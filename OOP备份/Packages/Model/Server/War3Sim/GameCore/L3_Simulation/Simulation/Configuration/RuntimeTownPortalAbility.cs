@@ -7,8 +7,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTownPortalAbility(
     Func<UnitLegacy,Vec2,Vec2?> landingResolver,Action<bool> completed) : Ability
 {
-    UnitLegacy _destination;
-    float _remaining;
+    internal UnitLegacy _destination;
+    internal float _remaining;
     bool _casterInvulnerable;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
@@ -45,20 +45,8 @@ public sealed class RuntimeTownPortalAbility(
         if(_remaining<=0)CompleteTeleport();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(!CheckTarget(_destination,_destination?.Pos??default))
-        {
-            FinishChannel(true);
-            return;
-        }
-        _remaining-=Math.Max(0,dt);
-        if(_remaining<=0)CompleteTeleport();
-    }
 
-    void CompleteTeleport()
+    internal void CompleteTeleport()
     {
         World world=Owner?.World;
         if(world==null||_destination?.Alive!=true)
@@ -75,11 +63,6 @@ public sealed class RuntimeTownPortalAbility(
                 &&Vec2.Dist(unit.Pos,source)<=ConfiguredAreaOfEffect)
             .OrderBy(unit=>unit.SimulationId).Take(count).ToArray();
         Vec2 destination=_destination.Pos;
-        // ★ D-09: 原版把范围内友军传送到目标点附近的**小范围群聚落点**
-        //   (War3GameplayConfig.TownPortalCluster, 原版实测 ~4 步内), 而不是
-        //   全部精确叠在同一个点。旧实现每个单位都传同一个 destination, 整队
-        //   叠在一个像素上, 且 TownPortalCluster 这个常量全引擎无消费方。
-        //   现在按 cluster 半径散布(确定性黄金角排布, 可复现不抖动)。
         float cluster=Math.Max(0,
             Owner.World?.GameplayConfigOrNull?.TownPortalCluster??0f);
         bool successful=TeleportNear(Owner,destination,0,cluster,cancelOrders:false);
@@ -107,7 +90,6 @@ public sealed class RuntimeTownPortalAbility(
             float radius=cluster*MathF.Sqrt((slot+.5f)/8f);
             landing+=new Vec2(MathF.Cos(angle),MathF.Sin(angle))
                 *Math.Min(radius,cluster);
-            // 落点必须可通行, 否则回退到 destination(原版允许贴边落点)。
             if(Owner.World?.Terrain?.IsPathable(landing.X,landing.Y,
                     unit.MovementType,unit.CollisionSize)!=true)
                 landing=destination;

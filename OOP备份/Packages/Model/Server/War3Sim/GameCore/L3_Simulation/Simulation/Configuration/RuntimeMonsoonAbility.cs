@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 {
     Vec2 _point;
-    float _remaining;
+    internal float _remaining;
     EntityRef<War3SpecialEffect> _rain;
     public int NextReactionTick;
     TargetFlags _targets;
@@ -54,16 +54,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     // 6f5f0fb0 (+100): react to combat, never search the map from idle.
     // 5e5710/5e5850 count non-magic-immune enemies around the attacker;
     // subtract those whose decoded installed motion speed exceeds 1 world unit/s.
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        float activeDt=Math.Min(Math.Max(0,dt),_remaining);
-        _remaining-=activeDt;
-        if(_remaining<=0)FinishChannel(false);
-        else UpdateRecipients();
-    }
-    void UpdateRecipients()
+    internal void UpdateRecipients()
     {
         World world=Owner.World;
         _seen.Clear();

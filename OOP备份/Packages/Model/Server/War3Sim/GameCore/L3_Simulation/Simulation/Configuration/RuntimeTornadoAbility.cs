@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
 {
-    float _remaining;
+    internal float _remaining;
     UnitLegacy _summoned;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
@@ -37,14 +37,6 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
         _remaining=ChannelDuration;
         if(_summoned!=null&&ChannelDuration>0)
             Owner.Flags|=UnitFlags.Channeling;
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner.Silenced){FinishChannel(interrupted:true);return;}
-        _remaining-=dt;
-        if(_remaining<=0)FinishChannel(interrupted:false);
     }
     protected override void OnCastFinished(bool interrupted,bool successful)
     {

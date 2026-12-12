@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Ability
 {
     TargetFlags _allowedTargets,_castTargets;
-    float _remaining,_area,_rate;
+    internal float _remaining;float _area,_rate;
     Vec2 _point;
     EntityRef<War3SpecialEffect> _areaArt;
     string _regenRawcode;
@@ -48,15 +48,7 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
         _areaArt=Owner.World?.AddSpecialEffect(art,_point,lifeSpan:Math.Max(1,Duration));
         UpdateRecipients();
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        _remaining-=Math.Max(0,dt);
-        if(_remaining<=0){FinishChannel(false);return;}
-        UpdateRecipients();
-    }
-    void UpdateRecipients()
+    internal void UpdateRecipients()
     {
         _seen.Clear();
         using var query=RuntimeSpatialUnitQuery.RentAround(Owner.World,_point,_area);
