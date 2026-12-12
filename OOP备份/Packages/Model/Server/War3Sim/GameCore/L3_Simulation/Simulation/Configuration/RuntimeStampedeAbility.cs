@@ -10,10 +10,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStampedeAbility : Ability
 {
-    double _remaining;
-    double _spawnTimer;
-    float _emissionInterval;
-    int _spawned;
+    internal double _remaining;
+    internal double _spawnTimer;
+    internal float _emissionInterval;
+    internal int _spawned;
 
     float _direction;
     int _usedLanes;
@@ -85,26 +85,7 @@ public sealed class RuntimeStampedeAbility : Ability
             _spawnTimer=_emissionInterval;
         }
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(!Owner.Alive||Owner.Stunned||Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        double activeTime=Math.Min(Math.Max(0,dt),_remaining);
-        _spawnTimer-=activeTime;
-        // A frame can cover several native timer firings. Exclude the endpoint
-        // at Dur so an expiry frame never emits outside the channel window.
-        while(_spawnTimer<=.000001f&&BeastsPerSecond>0
-            &&_remaining-activeTime-_spawnTimer>.000001)
-        {
-            SpawnMissile();
-            _spawned++;
-            _spawnTimer+=_emissionInterval;
-        }
-        _remaining=Math.Max(0,_remaining-activeTime);
-        if(_remaining<=.000001)FinishChannel(false);
-    }
-    void SpawnMissile()
+    internal void SpawnMissile()
     {
         World world=Owner?.World;
         if(world==null)return;

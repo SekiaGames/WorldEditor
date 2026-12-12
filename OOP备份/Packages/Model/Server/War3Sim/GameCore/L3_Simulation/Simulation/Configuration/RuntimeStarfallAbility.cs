@@ -9,13 +9,13 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Ability
 {
     TargetFlags _targets;
-    float _remaining,_watchdog;
-    int _emptyWaves;
+    internal float _remaining,_watchdog;
+    internal int _emptyWaves;
     Vec2 _point;
     EntityRef<War3SpecialEffect> _rain;
     RuntimeMonsoonAbility.Payload _payload;
     readonly Dictionary<UnitLegacy,RuntimeStarfallDrainAbility> _recipients=new();
-    readonly HashSet<UnitLegacy> _seen=new();
+    internal readonly HashSet<UnitLegacy> _seen=new();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
     public float Damage { get; private set; }
@@ -58,23 +58,7 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
         Owner.Flags|=UnitFlags.Channeling;
         UpdateRecipients();
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);if(!IsChanneling)return;
-        if(Owner.Silenced||IsDisabled||IsRuntimeLocked){FinishChannel(true);return;}
-        _remaining-=Math.Max(0,dt);
-        if(_remaining<=0){FinishChannel(false);return;}
-        UpdateRecipients();
-        _watchdog-=dt;
-        while(_watchdog<=.000001f)
-        {
-            // 5f3490, registered independently at one second by 56ec80.
-            _emptyWaves=_seen.Count==0?_emptyWaves+1:0;
-            if(_emptyWaves>=3){FinishChannel(true);return;}
-            _watchdog+=1;
-        }
-    }
-    void UpdateRecipients()
+    internal void UpdateRecipients()
     {
         var world=Owner.World;_seen.Clear();
         using var query=RuntimeSpatialUnitQuery.RentAround(world,_point,_payload.Radius);
