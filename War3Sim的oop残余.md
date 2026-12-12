@@ -17,8 +17,8 @@
 - `WorldEntity`：41 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜/时钟、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、`CLrPathingSys`/`CLrPathingAcc`、`PathingMap`、`Terrain`、`War3GameplayConfig`、脚本环境、金矿通道等）。
 - `World.cs`：620 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为已迁到 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 102 个组件里；`*Fallback` 双轨字段已清零；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
-- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`，以及光环的 `AuraRadius`/`AuraTargets`。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，并用 `Aspect.Id → Ability` 的运行时注册表解析，`Items` 返回按版本缓存的 `Ability[]` 投影；`AbilityAspect` 不再回指 `Ability`。模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态进 `Unit*State` 组件、行为进系统；攻击/防御/攻速/辉煌/邪恶/命令/减速/荆棘/生命回复/魔法回复/中立回复等光环的数值走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派；`RuntimePassiveDefenseAbility`、`RuntimeFlameStrikeAbility`、`RuntimeRainOfFireAbility`、`RuntimePoisonAttackAbility` 改为按快照取数。生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
-- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。仍有 902 处直接调用 `RuntimeAbilityNumbers.Read*`，按技能族逐个改。
+- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`，以及光环的 `AuraRadius`/`AuraTargets`。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，并用 `Aspect.Id → Ability` 的运行时注册表解析，`Items` 返回按版本缓存的 `Ability[]` 投影；`AbilityAspect` 不再回指 `Ability`。模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态进 `Unit*State` 组件、行为进系统；攻击/防御/攻速/辉煌/邪恶/命令/减速/荆棘/生命回复/魔法回复/中立回复等光环的数值走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派；`RuntimePassiveDefenseAbility`、`RuntimeFlameStrikeAbility`、`RuntimeRainOfFireAbility`、`RuntimePoisonAttackAbility`、`RuntimePoisonArrowsAbility`、`RuntimeFrostBreathAbility`、`RuntimeAcidBombAbility` 改为按快照取数。生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
+- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。仍有 884 处直接调用 `RuntimeAbilityNumbers.Read*`，按技能族逐个改。
 - 事件/容器：`EventContext` 只有字段 + `EventContextSystem`；`War3EventSubscriptions` 是 `WorldEntity` 组件；组件内只放 `List<EntityRef<T>>`，`World` 只存标量缓存。
 - Jass 门面：服务端 3 个 partial / 260 行，行为在 68 个 `*System.cs`（9,388 行）。`JassGameNatives.cs`（55）只剩 4 个转发成员和资源扣减方法；`Harvest.cs`（141）只剩嵌套 `PlayerHarvestOrder`；`OrdersAndItems.cs`（64）只剩静态表。Share 侧 `JassGameNatives.Models.cs`（612）仍是外层普通 class 的 partial，计入残余。
 
@@ -38,11 +38,11 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,959 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,932 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 187 | 21,149 |
+| 运行时技能装配（Simulation/Configuration） | 187 | 21,122 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,006 |
 | 路径镜像（Src/Core/Pathing） | 42 | 12,619 |
 | 技能与 Buff（Src/Skills） | 29 | 1,649 |
@@ -70,8 +70,8 @@
 - `Ability` 的虚钩子已收口到 `AbilityDispatch`/`AbilityDispatchSystem`；`OnTick` 虚方法与 `AbilityTickOverrideTable` 已删除，`CAbilityAttack`/`CAbilitySleepAlways`/`Buff`/`AuraBuff` 全部走类型分派：攻击/睡眠进各自系统，Buff 到期进 `TickExpiration`，AuraBuff 衰减进 `AuraBuffDecaySystem`。
 - 周期/引导/光环类 Tick 已按族分派：`PeriodicDamageBuffSystem`（Shadow Strike、Venom Spear）、`BuffExpirySystem`（Purge、Blizzard Marker）、`ChannelAbilitySystem`（Magic Leash、通用 Channel）、`PlagueAuraSystem`、`ImmolationSystem`、`WhirlWindCasterBuffSystem`、`AutonomousAbilitySystem`（吞噬、挖尸、凤凰火、混乱、游荡）、`LocustSwarmAgentSystem`、`AlternateFormSystem`、`ShadowMeldSystem`。
 - 容器与回指：`AbilityContainer` 内部已是 `List<EntityRef<AbilityAspect>>`，`AbilityAspect` 不再回指 `Ability`，容器用 `Aspect.Id → Ability` 注册表解析，`Items` 用版本缓存投影维持现有 API。下一步按技能族继续模板化：状态进 `Unit*State` 组件、行为进系统，类只剩类型标识；注册表随模板化逐族收缩。
-- 模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态分别进 `UnitMaxLifeBonusState`/`UnitMaxManaBonusState`/`UnitInvulnerableState`，`Refresh`/`Clear` 进 `MaxLifeBonusSystem`/`MaxManaBonusSystem`/`InvulnerableSystem`；`RuntimeAttackBonusAbility`/`RuntimeDefenseBonusAbility`/`RuntimeAttackSpeedBonusAbility`/辉煌/邪恶/命令/减速/荆棘/生命回复/魔法回复/中立回复的数值改为 `GetLevelFloat`/`GetLevelInt`，`AuraRadius`/`AuraTargets` 统一进 `AbilityAspect`；`RuntimePassiveDefenseAbility`/`RuntimeFlameStrikeAbility`/`RuntimeRainOfFireAbility`/`RuntimePoisonAttackAbility` 去掉数值字段，按快照取数。
-- 902 处 `RuntimeAbilityNumbers.Read*` 直读按技能族改为快照读取。
+- 模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态分别进 `UnitMaxLifeBonusState`/`UnitMaxManaBonusState`/`UnitInvulnerableState`，`Refresh`/`Clear` 进 `MaxLifeBonusSystem`/`MaxManaBonusSystem`/`InvulnerableSystem`；`RuntimeAttackBonusAbility`/`RuntimeDefenseBonusAbility`/`RuntimeAttackSpeedBonusAbility`/辉煌/邪恶/命令/减速/荆棘/生命回复/魔法回复/中立回复的数值改为 `GetLevelFloat`/`GetLevelInt`，`AuraRadius`/`AuraTargets` 统一进 `AbilityAspect`；`RuntimePassiveDefenseAbility`/`RuntimeFlameStrikeAbility`/`RuntimeRainOfFireAbility`/`RuntimePoisonAttackAbility`/`RuntimePoisonArrowsAbility`/`RuntimeFrostBreathAbility`/`RuntimeAcidBombAbility` 去掉数值字段，按快照取数。
+- 884 处 `RuntimeAbilityNumbers.Read*` 直读按技能族改为快照读取。
 
 **P5 视图**
 

@@ -7,21 +7,15 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
     : RuntimeCarrionSwarmAbility
 {
-    public float DamagePerSecond { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string FrostBuffRawcode { get; private set; }="";
 
     public void RefreshFrostBreathData()
     {
         RefreshCarrionSwarmData();
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         FrostBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(FrostBuffRawcode.Length>4)FrostBuffRawcode=FrostBuffRawcode[..4];

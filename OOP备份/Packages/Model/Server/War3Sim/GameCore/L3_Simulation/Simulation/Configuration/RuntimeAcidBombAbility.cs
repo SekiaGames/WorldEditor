@@ -8,25 +8,17 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float MoveReduction { get; private set; }
-    public float AttackReduction { get; private set; }
-    public float ArmorReduction { get; private set; }
-    public float PrimaryDamage { get; private set; }
-    public float SecondaryDamage { get; private set; }
-    public float DamageInterval { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float MoveReduction => GetLevelFloat("DataA", 0, 0f);
+    public float AttackReduction => GetLevelFloat("DataB", 0, 0f);
+    public float ArmorReduction => GetLevelFloat("DataC", 0, 0f);
+    public float PrimaryDamage => Math.Max(0, GetLevelFloat("DataD", 0, 0f));
+    public float SecondaryDamage => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
+    public float DamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataF", 0, 0f));
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public void RefreshAcidBombData()
     {
         int level=Math.Max(1,Level);
-        MoveReduction=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        AttackReduction=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        ArmorReduction=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        PrimaryDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        SecondaryDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
-        DamageInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

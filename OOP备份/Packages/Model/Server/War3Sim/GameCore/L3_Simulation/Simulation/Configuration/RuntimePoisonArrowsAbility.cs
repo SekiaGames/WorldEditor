@@ -16,31 +16,18 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float ImpactDamage { get; private set; }
-    public float DamagePerSecond { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public int StackingType { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float ImpactDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataD", 0, 0f));
+    public int StackingType => GetLevelInt("DataE", 0, 0);
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string PoisonBuffRawcode { get; private set; }="";
 
     public void RefreshPoisonArrowsData()
     {
         int level=Math.Max(1,Level);
-        ImpactDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        StackingType=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataE",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         PoisonBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(PoisonBuffRawcode.Length>4)
