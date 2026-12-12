@@ -121,8 +121,6 @@ private AboutDialogFrame _aboutDialog;
     public Action<int> FrameRateLimitChanged;
     public Action<float> RenderScaleChanged;
     public Action<float> UiFontScaleChanged;
-    private int _gold, _lumber, _food, _foodCap;
-    private double _timeOfDay;
     private CommandCardView _commands = CommandCardView.Empty;
     private ET.EntityRef<ET.Client.UIGameHudInputComponent> _inputComponent;
     private ET.EntityRef<ET.Client.UIGameHudCommandDataComponent> _commandDataComponent;
@@ -344,10 +342,7 @@ _chat = new ChatFrame(Node, UiToScreen);
 
     public void SetResources(int gold, int lumber, int food, int foodCap)
     {
-        _gold = gold;
-        _lumber = lumber;
-        _food = food;
-        _foodCap = foodCap;
+        Scene.Entity?.SetHudFood(food);
         if (UseFdfResourceBar) _fdf.Entity.SetResources(gold, lumber, food, foodCap);
         else _topBar.UpdateResources(gold, lumber, food, foodCap);
         QueueRedraw();
@@ -355,7 +350,7 @@ _chat = new ChatFrame(Node, UiToScreen);
 
     public void SetClock(double hours)
     {
-        _timeOfDay = hours;
+        Scene.Entity?.SetHudClock(hours);
         _topBar.UpdateTime(hours);
         if (_timeOfDayViewport.Entity is { } timeOfDay) TimeOfDayClockSetter?.Invoke(timeOfDay, hours);
         QueueRedraw();
@@ -369,6 +364,7 @@ _chat = new ChatFrame(Node, UiToScreen);
     {
         _selectedUnit = view;
         _infoPanel.Visible = view != null;
+        Scene.Entity?.SetHudUnitInfoVisible(view != null);
         _infoPanel.Update(view, _skin, techLevel);
         QueueRedraw();
     }
@@ -382,6 +378,7 @@ _chat = new ChatFrame(Node, UiToScreen);
     {
         _selectedUnit = primary;
         _infoPanel.Visible = false;
+        Scene.Entity?.SetHudUnitInfoVisible(false);
         QueueRedraw();
     }
 
@@ -486,7 +483,7 @@ _chat = new ChatFrame(Node, UiToScreen);
     {
         string text = UiString("RESOURCE_UBERTIP_UPKEEP", "");
         if (!string.IsNullOrWhiteSpace(text)) return text;
-        int tier = GameplayConfig.UpkeepTier(_food);
+        int tier = GameplayConfig.UpkeepTier(Scene.Entity?.HudFood() ?? 0);
         float tax = tier switch { 0 => 0f, 1 => 0.3f, _ => 0.6f };
         string detail = tier switch
         {
@@ -1166,7 +1163,7 @@ _chat = new ChatFrame(Node, UiToScreen);
         _timeOfDayViewport = TimeOfDayCreator(Scene, Node, _timeOfDayModel);
         if (_timeOfDayViewport.Entity is not { } view) return;
         _timeOfDayTexture = new GodotUiTexture(view.Texture);
-        TimeOfDayClockSetter?.Invoke(view, _timeOfDay);
+        TimeOfDayClockSetter?.Invoke(view, Scene.Entity?.HudClock() ?? 0);
     }
 
     private void DrawHud()
@@ -1183,6 +1180,7 @@ _chat = new ChatFrame(Node, UiToScreen);
         _infoPanel.Layout(HudLayout.ChromeWidth, HudLayout.ChromeHeight);
         _itemDetail.Layout(HudLayout.ChromeWidth, HudLayout.ChromeHeight);
         _card.Layout(HudLayout.ChromeWidth, HudLayout.ChromeHeight);
+        Scene.Entity?.SetHudChromeVisible(!UseFdfResourceBar);
         _topBar.SetChromeVisible(!UseFdfResourceBar);
         _topBar.Layout(HudLayout.ChromeWidth, HudLayout.ChromeHeight);
         if (UseFdfResourceBar && _fdf.Entity.UpkeepText is { } upkeep)

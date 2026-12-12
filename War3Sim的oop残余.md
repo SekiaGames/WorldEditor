@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,951 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,949 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -103,6 +103,7 @@
 2. **HUD 脚本面板**：`_questStates`/`_defeatConditionStates`/`_timedTextStates` 进 `War3HudScriptPanels` + `War3HudScriptPanelSystem`。
 3. **相机**：`War3CameraState` 承接 `Bounds`/`Margins`/`Target`/`Position`/`SmoothedTarget`/`ShakeOffset`/`FieldOfView`/`NearZ`/`FarZ`/水平·垂直·滚转角/距离/`ZOffset`/局部俯仰·偏航/距离倍率/平滑因子/`FieldTransitions`；`War3Camera` 只留控制器、平移、噪声、震屏计时等每帧过程状态与推导。
 4. **在建集合**：`Ui.cs` 的 `_constructingUnits` 进 `War3PresentationView.ConstructingUnits`，`War3GameScene` 的 `Ui`/`Presentation` 分片不再有实例字段。
+5. **HUD 帧状态**：新建 `War3HudFrameState`（`[ComponentOf(typeof(Scene))]`）+ `War3HudFrameSystem`，承接食物用量、游戏内时间、单位信息面板可见性、镶边可见性；`GameHudScreen` 删掉 `_gold`/`_lumber`/`_food`/`_foodCap`/`_timeOfDay` 五个字段（其中三个只写不读），维持费用提示与时间视图改读组件。
 
 剩余：
 
