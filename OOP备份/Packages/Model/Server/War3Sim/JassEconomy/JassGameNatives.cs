@@ -8,32 +8,19 @@ public sealed partial class JassGameNatives
 {
     internal readonly List<Ability> ActiveItemCasts = new();
 
-    internal float ClockScale = 1f;
-    internal EntityRef<TimerRef> ExpiredTimer;
-    bool _forceCinematicSubtitles;
-    internal bool ForceCinematicSubtitlesValue
+    internal float ClockScale
     {
-        get => _forceCinematicSubtitles;
-        set => _forceCinematicSubtitles = value;
+        get => World == null ? 1f : JassTimerEventSystem.TimerState(this).ClockScale;
+        set { if (World != null) JassTimerEventSystem.TimerState(this).ClockScale = value; }
     }
 
-    internal readonly HashSet<int> InfiniteManaCheatPlayers = new();
-    internal readonly Dictionary<int, float> CheatConstructionSpeedMultipliers = new();
-    internal readonly Dictionary<(int Player, int Resource), int> PillageResourceTenths = new();
+    internal EntityRef<TimerRef> ExpiredTimer
+    {
+        get => World == null ? default : JassTimerEventSystem.TimerState(this).ExpiredTimer;
+        set { if (World != null) JassTimerEventSystem.TimerState(this).ExpiredTimer = value; }
+    }
 
-    internal readonly Dictionary<int, int> GoldLostToUpkeep = new();
-    internal readonly Dictionary<string, string> LocalizedStrings = new(StringComparer.Ordinal);
-    internal readonly Dictionary<int, string> RawcodeCache = new();
-    internal string[] HeroDeathFormats;
-    internal readonly Dictionary<(int Player, int State), int> ObservedPlayerFoodEvents = new();
-    internal readonly Dictionary<int, int> ObservedFoodSupplyByPlayer = new();
-    internal readonly Dictionary<int, int> ScriptFoodUsedOffsets = new();
-    internal TerrainGrid TreeBlightTerrain;
-    internal TerrainGrid TreeBlightEventTerrain;
-    internal int TreeBlightVersion = -1;
-    internal readonly List<int> BlightTreeCandidates = new();
-    internal double TimeOfDayScale = 1.0;
-    internal bool TimeOfDaySuspended;
+
 
     public int LocalPlayerId => JassPlayerSetupSystem.LocalPlayerId(this);
 

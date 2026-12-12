@@ -22,9 +22,9 @@
 
 **Jass 门面**
 
-3 个 partial / 275 行，行为已迁到 68 个 `*System.cs`（9,316 行）。
+3 个 partial / 262 行，行为已迁到 68 个 `*System.cs`（9,352 行）。
 
-- `JassGameNatives.cs`(70)：只剩标量字段袋（作弊、掉落记账、本地化、树枯萎缓存、时间缩放）与资源扣减（`TrySpendResources`/`RefundResources`）、`LocalPlayerId` 转发属性。
+- `JassGameNatives.cs`(57)：只剩 `ActiveItemCasts`（P4 处理）、`ClockScale`/`ExpiredTimer`/`LocalPlayerId`/`TrackedInventoryOwners` 四个转发成员、资源扣减三方法。字段袋已全部下沉：作弊与记账 → `War3CheatRuntimeState`，食物观测 → `War3FoodObservationState`，树枯萎缓存 → `War3BlightCacheState`，本地化/原始码/英雄死亡文案 → `War3ScriptStringState`，时钟缩放与过期计时器 → `War3TimerRuntimeState`。
 - `JassGameNatives.Harvest.cs`(141)：只剩嵌套 `PlayerHarvestOrder`（`COrder` 家族，按 §7 边界保留）。
 - `JassGameNatives.OrdersAndItems.cs`(64)：只剩嵌套静态表 `OrdersAndItems`/`HarvestSpec`/`Harvest`。
 - 环境域：`War3ScriptEnvironmentState` 承接 19 个字段（开始点、小地图 ping/图标序号、过滤器状态、地图名/描述、日夜模型、天空、环境音、水色、玩家数、电影滤镜引用、过场文字、任务视图缓存），行为在 `JassScriptEnvironmentSystem`/`JassTextTagSystem`/`JassLightningSystem`/`JassQuestSystem`/`JassCinematicSystem`/`JassMinimapSystem`。
@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,690 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,597 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -72,17 +72,25 @@
 **P3 门面收缩（进行中）**
 
 - `World`：已完成门面收缩。13 个分片里的行为全部迁成静态系统扩展方法（`WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`，加上此前的 `WorldEntityAccessSystem`），调用点语法不变。`World.cs` 只剩状态门面（组件转发属性）与 6 个真逻辑入口：`AttachScene`、`Publish`、`BindCreatedUnit`、`CreateUnitById`（委托）、`PrimaryWorkersOf`、`ApplyExternalUnitStates`。
-- `JassGameNatives`：门面收缩完成，1,583→275 行。剩 70 行里的字段袋（作弊/记账/缓存/时钟缩放）是下一批下沉目标：
-    1. `InfiniteManaCheatPlayers`/`CheatConstructionSpeedMultipliers`/`PillageResourceTenths`/`GoldLostToUpkeep` 迁 `War3CheatRuntimeState`。
-    2. `ObservedPlayerFoodEvents`/`ObservedFoodSupplyByPlayer`/`ScriptFoodUsedOffsets` 迁食物观测组件。
-    3. `TreeBlightTerrain`/`TreeBlightEventTerrain`/`TreeBlightVersion`/`BlightTreeCandidates` 迁枯萎缓存组件；`LocalizedStrings`/`RawcodeCache`/`HeroDeathFormats`/`TimeOfDayScale` 归各自系统。
-    4. 嵌套 `PlayerHarvestOrder`、`OrdersAndItems`/`Harvest` 静态表按 §7 边界保留。
+- `JassGameNatives`：门面收缩已完成，1,583→57 行。三个 partial 里只剩嵌套 `PlayerHarvestOrder`、`OrdersAndItems`/`Harvest` 静态表（§7 边界）与 `ActiveItemCasts`（随 P4 一起处理）。
 - 路径镜像：需要先做「脱镜像基类」设计决策（`COrder` 家族继承 `CAgentWar3`，`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 是原生布局镜像），否则实体化会破坏与原生的字段对齐。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 
-**P4 Ability/Buff**
+**P4 Ability/Buff（进行中）**
 
-`Runtime*Ability` 187 个文件是 `Ability` 子类，每个含 `OnCast`/`OnTick` 行为。统一路线已定：`Ability` 抽象 → `AbilityAspect` 组件 + `[EntitySystemOf]` 处理器，先做 2–3 个试点（攻击/移动/光环）再批量。
+现状：`Ability` 是抽象类，虚钩子 `OnAdd`/`OnLevelUp`/`OnDisabledStateChanged`/`OnRemove`/`OnTick`/`PrepareAttack`/`ApplyOutgoing`，实例存在 `AbilityContainer.Items`（`List<Ability>`）；`Runtime*Ability` 187 个、`AuraAbility` 子类 14 个；伤害侧已有一半走 `War3OutgoingDamage_Abilities` 的类型 switch，攻击侧仍是 `AttackLaunchContext` 里的虚调用。
+
+目标形状：能力 = 单位上的 `AbilityAspect` 组件（`Rawcode`/`Level`/`Cooldown`/`SourceItem`/`Member`）+ `[EntitySystemOf(typeof(AbilityAspect))]` 系统；容器存 `List<EntityRef<AbilityAspect>>`。
+
+迁移顺序（每步可编译可冒烟）：
+
+1. **已完成**：`AbilityDispatchSystem` 接管攻击侧 `PrepareAttack`，`AttackLaunchContext` 两处虚调用改成按类型分派；`CriticalStrike`(89→18) 的 `PrepareAttack`/`ApplyOutgoing`/`TryRoll`/`ApplyCrit`/`ForcePunch` 与 `NativeProcThreshold` 静态表迁 `CriticalStrikeSystem`，伤害事件处理器与 `RuntimeDemolishAbility`/`RuntimeDrunkenBrawlerAbility` 改调系统方法。
+2. 下一步 `Evasion`(29)：`_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；`OnAdd`/`OnLevelUp`/`OnLevelDown`/`OnDisabledStateChanged`/`OnRemove` 五个钩子暂时保留为一行转发，等容器事件化后删除。
+3. 光环族：`AuraKind` + `AuraBuffSystem.CreateBuff` 的 switch，删 14 个子类的虚重写（`DevotionAura`/`EnduranceAura` 的 BuffID 单实例合并语义按原样保留）；`AuraBuff.SourceAura` 类型随 `AbilityAspect` 一起换。
+4. 生命周期事件化：`AbilityContainer.Lifecycle`(41/72/139) 与 `AbilityDataSystem`(218/512/518/537/538) 的 9 处 `OnAdd`/`OnRemove`/`OnLevelUp`/`OnLevelDown`/`OnDisabledStateChanged` 改成 `EventBus` 派发，之后才能删掉 `Ability` 上的虚钩子。
+5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
+
+卡点：`AbilityContainer` 是 struct + `List<Ability>`，换成 `EntityRef` 会动 100+ 处 `unit.Abilities.Items` 调用点，放到 1–4 完成后再评估。
 
 **P5 视图**
 
