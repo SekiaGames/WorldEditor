@@ -33,13 +33,11 @@ public partial class COrderTarget : COrderPoint
 {
     public override uint VtableVa => 0x6fa4b1e8;   // 槽 31=0x6f66e570
 
-    public NativeListHead TargetIds = NativeListHead.Empty;
-    public object? Target64;
-    public int Field68, Field6c, Field70, Field74;    // ctor=0
-    public FloatMini F78;
-    public FloatMini F80;
+    internal COrderTargetData TargetData = new();
+    public NativeListHead TargetIds => TargetData.TargetIds;
+    public object? Target64 { get => TargetData.Target64; set => TargetData.Target64 = value; }
 
-    public bool HasTarget => HasPoint && Target64 != null;    // 槽 31 镜像
+    public bool HasTarget => HasPoint && TargetData.Target64 != null;    // 槽 31 镜像
 
     protected static object? ResolveTarget(NativeListHead identity,
         Func<NativeListHead, object?>? resolveTarget)
