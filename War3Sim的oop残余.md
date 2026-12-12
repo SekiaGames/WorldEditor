@@ -34,7 +34,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**363 个文件 / 61,892 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 60,880 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -59,7 +59,7 @@
 **P3 门面收缩（进行中）**
 
 - `World`：已完成门面收缩。13 个分片里的行为全部迁成静态系统扩展方法（`WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`，加上此前的 `WorldEntityAccessSystem`），调用点语法不变。`World.cs` 620 行只剩状态门面（组件转发属性）与 6 个真逻辑入口：`AttachScene`、`Publish`、`BindCreatedUnit`、`CreateUnitById`（委托）、`PrimaryWorkersOf`、`ApplyExternalUnitStates`。状态字段全部下沉到 `WorldEntity`/`Scene` 组件（`War3ClockState` 家族、`War3HeroSelectionOrderState`、`War3RepulseCandidateState`、`War3SpatialPendingState` 等），`GuardTimerClock`/`MemberRelationClock` 已是扩展方法。游标结构体（`RelationMemberCursor`/`RescueUnitCursor`/`PlayerUnitCursor`/`SpatialUnitRecord`）提到顶层，类型名不变。
-- `JassGameNatives`：6 个 partial 文件 / 3,479 行仍是 `public sealed partial class`。已迁 40 个分片的行为到静态扩展系统（`JassPlayerResourceSystem`、`JassUnitRaceSystem`、`JassUnitMorphSystem`、`JassPermanentItemStatSystem`、`JassUnsummonSystem`、`JassPlayerScoreSystem`、`JassSoundPlaybackSystem`、`JassIllusionInventorySystem`、`JassPlayerNameSystem`、`JassRuntimeUtilsSystem`、`JassPermanentItemProgressSystem`、`JassAllianceControlSystem`、`JassHeroDeathFeedbackSystem`、`JassChatSystem`、`JassFoodEventSystem`、`JassInteractionContactSystem`、`JassHeroAwakeningSystem`、`JassOrderRequestSystem`、`JassPermanentItemWorldSystem`、`JassUnitEnumerationSystem`、`JassOrderFormSystem`、`JassOrderImmediateSystem`、`JassPermanentItemEffectSystem`、`JassEnvironmentQuerySystem`、`JassFoodSystem`、`JassHarvestMineTimingSystem`、`JassDestructableBlightSystem`）；嵌套 `HarvestTiming`/`HarvestMineTiming` 已提到顶层为 `JassHarvestTiming`/`HarvestMineTiming`；嵌套 `ItemUseRequest` 已提顶层；`JassUnitQuerySystem`、`JassItemUseRequestSystem`、`JassInventoryViewSystem`、`JassPermanentItemAttributeSystem`、`JassHeroExperienceSystem`、`JassObjectRuleSystem`、`JassPillageSystem`、`JassIdleWorkerSystem`、`JassMeleeSystem`、`JassTreeMemberSystem`、`JassTimerEventSystem`、`JassItemEntitySystem`、`JassOrderTargetSystem`、`JassOrderControlSystem`、`JassFourCc`、`JassTechSystem`、`JassSoundSystem`（全部声音/音乐 API，走 `self.AudioScene`）、`JassHeroStateSystem`（单位状态/类型、等级经验、三围、技能点、buff 计数与移除、技能等级）、`JassStockSystem`（商店库存/槽位/购买、需求判定，库存状态挪到 World 组件 `War3StockRuntimeState`）、`JassProductionSystem`（训练/研究/升级队列、复活英雄、建筑替换、拾取木材与采集派遣，melee 送装备计数挪到 `War3MeleeState.TwinkedHeroes`）（接管 `Get/SetPlayerTechLevel`、`RefreshUnitTech*`、`RefreshAbilityAvailability`、升级效果推导与单位类型替换）为近期新增（`JassItemEntitySystem` 接管物品实体增删与背包格子，`TryUseRuntimeItemAbility`/`UseScriptItemCarrier` 并入 `JassItemUseRequestSystem`，物品施法列表移到类内 `ActiveItemCasts` 字段；`JassOrderTargetSystem` 接管 `IssueOrder`/单位与点目标订单/`SubmitJassOrder`/`FindAbility`/`UnresolvedOrder`，`JassOrderControlSystem` 接管自动施法与取消建造的订单分发，`WorkerCanBuild` 因扩展方法调用提为 internal；`JassFourCc` 接管 `FourCC`/`ToFourCC`/`OrderId`/`ItemTypeId`/`Rgba`，`MeleeStatus` 提为顶层 `readonly struct`）；树的成员索引已挪到 World 侧组件 `War3TreeMemberState` + `WorldTreeMemberSystem`；melee 结算状态已挪到 World 组件 `War3MeleeState`，`JassMeleeSystem` 直接读写组件；`ClockScale`/`PillageResourceTenths` 作为跨分片状态改 internal 字段留在类内；`JassPermanentItemEffectSystem`/`JassInventoryViewSystem` 已接管物品效果与背包视图；嵌套 `ref struct JassOrderRequest` 已提到顶层，类内剩余调用点改 `this.Xxx(...)`，Hotfix/Model 外部调用点补 `using ET.OpenWC3.Game;`。迁移时踩到的两类硬阻塞已定位：① 实例事件：`ScriptChatMessage`/`PlayerFoodObserved` 已确认全工程零订阅者，直接删除事件并迁方法（剩余带事件的类需同样先查订阅者）；② 私有嵌套类型（`PermanentItemEffectResult`/`PermanentItemEffectContext`）已提为顶层 internal 类型，`SoundRef`/`PlayerHarvestOrder` 这类公共嵌套类型要按 `JassGameNatives.Xxx` 限定引用。③ private 成员从扩展方法不可达，用到就提 internal（`CreateItem`/`RemoveItem`/`SetScriptHeroLevel`/`FireHeroLevel`/`ChatPlayerColors` 已提）；④ 纯静态工具方法（`FourCC`/`Rgba`/`OrderId`）留在类的 `JassGameNatives.Codec.cs`，等整类实体化时再搬。下一步按分片从小到大推，事件类分片留到最后。
+- `JassGameNatives`：4 个 partial 文件 / 2,467 行仍是 `public sealed partial class`。已迁 42 个分片的行为到 `public static class` 扩展系统，覆盖玩家资源/种族/变形/常驻属性/取消召唤/评分/声音/幻象背包/玩家名/运行工具/常驻物品进度/联盟控制/英雄死亡反馈/聊天/食物事件/交互接触/英雄苏醒/订单请求/常驻物品世界/单位枚举/订单形态/立即订单/常驻物品效果/环境查询/食物/采矿计时/可破坏物枯萎/单位查询/物品使用请求/背包视图/常驻物品属性书/英雄经验/对象规则/掠夺/闲置农民/近战/树木成员/计时器事件/物品实体/订单目标/订单控制/FourCC/科技/声音系统/英雄状态/商店/生产/可破坏物/建造。嵌套 `HarvestTiming`/`HarvestMineTiming`/`ItemUseRequest` 已提到顶层；`PlayerRepairOrder`、`PlayerHarvestOrder` 等 COrder 类型留在门面 partial。剩余 4 个大门面与下一步见 §8。
 - 路径镜像：需要先做「脱镜像基类」设计决策（`COrder` 家族继承 `CAgentWar3`，`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 是原生布局镜像），否则实体化会破坏与原生的字段对齐。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 
@@ -89,7 +89,7 @@ cd /Volumes/Data/Work/WorldEditor/Launcher
 pkill -f "smoke --run-seconds"
 /Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- \
   --play '(2)BootyBay.gmap' --race 1 --players 1 --time 2 \
-  --smoke --run-seconds 160 > /tmp/smoke.log 2>&1
+  --smoke --run-seconds 600 > /tmp/smoke.log 2>&1
 grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 ```
 
@@ -100,3 +100,56 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 - 不改 `test/ET/Packages`（ET 框架原实现）与 `MemoryPack` 第三方包。
 - 不改 FDF 引擎与新增插件（第三方打包管理）。
 - 不改 JASS 镜像运行时与 `War3UnitMessages` 的 message 结构。
+
+## 8. 交接信息（2026-12-12，Round 20 收尾）
+
+### 8.1 当前进度
+
+- 整体残余：**361 文件 / 60,880 行**（`OOP备份/README.md` 同步），已迁 Jass 门面 **42 个分片**。
+- `JassGameNatives` 门面剩 **4 个 partial / 2,467 行**：`JassGameNatives.cs`(541，核心句柄/上下文，计划保留)、`JassGameNatives.Environment.cs`(801)、`JassGameNatives.Harvest.cs`(584)、`JassGameNatives.OrdersAndItems.cs`(541)。
+- 最近提交：`1ac2eec0`（建造）、`cd639e6b`（可破坏物）。每轮一个提交，提交信息用中文。
+
+### 8.2 迁移落点（接手先看这些）
+
+- 组件统一放 `Launcher/Packages/Model/Share/War3Sim/Src/Components/`，命名 `War3*RuntimeState`/`War3*State`，`[ComponentOf(typeof(WorldEntity))]`，只放字段。
+- 系统扩展方法放 `Launcher/Packages/Model/Server/War3Sim/JassEconomy/*System.cs`，`public static class`，实例方法形态为 `(this JassGameNatives self, ...)`，纯函数形态 `internal static`。
+- 事件：`War3GameEventQueue` 在 `Attach` 里统一 `EventBus.On(world, GameEvent.X, ...)`；新增事件往 `GameEvent` 枚举末尾追加，`EventContext` 加字段。**不要在 Entity 上放 `class`/`Action`/event**（ET 分析器 ET0006/ET0010/ET0032 会拦）。
+- 嵌套订单类型（`PlayerRepairOrder`、`PlayerHarvestOrder`）属于 COrder 行为对象，允许留在门面 partial；`COrder` 家族与路径镜像（`CAgentWar3`/`CLrPath`/`MovementGroup`）按 §7 边界暂不动。
+
+### 8.3 已知坑（脚本迁移时踩过）
+
+- 生成脚本识别方法定义时只认「行首 4 空格」的签名，否则续行上的同名调用会被插 `self` 参数，产生语法错。
+- 兄弟方法前缀替换后要排除定义行本身（`(?!this JassGameNatives self)`），否则会生成 `static  Name(...)` 之类的坏行。
+- 嵌套类型限定名只加在类型引用上，构造函数名不能加（否则 `public X.Y(` 语法错）。
+- 跨文件调用（`TrySpendResources`/`RefundResources`/`Player`/`CanSpendResources`/`TryAutoEntangleGoldMine`）需要 `self.` 或 `JassXxxSystem.Y(self, ...)`；`World.TickSeconds` 是静态，用 `ET.OpenWC3.World.TickSeconds`。
+- 外部文件补 `using ET.OpenWC3.Game;` 才能用扩展方法；Hotfix 侧文件命名空间是 `namespace ET.OpenWC3;`，using 要加在 namespace 之后。
+
+### 8.4 验证流程（每轮固定）
+
+```bash
+cd /Volumes/Data/Work/WorldEditor/Launcher
+dotnet build Launcher.csproj -v q --nologo | grep -E "Error\(s\)"
+pkill -f "smoke --run-seconds"
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- \
+  --play '(2)BootyBay.gmap' --race 1 --players 1 --time 2 \
+  --smoke --run-seconds 600 > /tmp/smokeN.log 2>&1
+grep -ciE "exception|unhandled" /tmp/smokeN.log
+grep -E "\[SMOKE\] (状态|经济|升级结果)" /tmp/smokeN.log | tail -3
+```
+
+- 冒烟脚本 `Launcher/Packages/ModelView/Client/.../War3GameScene.Smoke.cs` 已支持「英雄到 2 级后 5 秒自动退出」（`Client.RunControl.ExitRequested`），`--run-seconds 600` 只是兜底；验收看退出码 0 + exception 计数 0 + 经济/建筑/部队行正常。
+- 当前基线（smoke69）：`0 exception`、`金 11805 / 木 1200`、`农民 8`、`建筑 8`、`部队 17`、英雄 `hpal Lv2`。
+
+### 8.5 下一步（建议顺序）
+
+1. `JassGameNatives.Environment.cs`(801)：过场计时 `_cinematicSceneRemaining` 进组件，`EnvironmentChanged` 事件改走 `EventBus`，其余按 `JassEnvironmentQuerySystem` 的方式拆。
+2. `JassGameNatives.Harvest.cs`(584)：`_goldChannels`/`_goldChannelScratch` 进 `War3HarvestRuntimeState`；`PlayerHarvestOrder` 保留为门面内嵌套类型，构造函数里的 `Func` 委托收敛为对系统方法的直接引用。
+3. `JassGameNatives.OrdersAndItems.cs`(541) 与核心 `JassGameNatives.cs`(541)：只拆业务域，核心保留 `World`/`Objects`/句柄存储。
+4. P3 完成后进 P4：`Runtime*Ability` 先做攻击/移动/光环 3 个试点（`AbilityAspect` 组件 + `[EntitySystemOf]`），再批量。
+5. 进行中待办：英雄与部队同时抵达怪点、复活后 XP 不清零（复活已实现待复核）、英雄滞后。
+
+### 8.6 协作约定
+
+- 每次改动先说明本轮目标与阶段；改完 build + 冒烟 + 更新 `War3Sim的oop残余.md` 与 `OOP备份/`（`OOP备份` 只收普通 class，enum/static class 不放）。
+- 不写注释；不留历史变更说明；不回退兼容。
+- 用户明确要求：ECS 里不用 `class`/`Action`，参考 `test/ET/Book/` 的事件机制。
