@@ -30,30 +30,25 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
 
     // Temporary attack-command bridge; one-shot request state belongs to the
     // ability. Native +424 submits a weapon request, not an order subclass.
-    COrderTarget _manualCommand;
-    public int AttackEffectPriority=>_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)?0xb:0x18;
+    internal COrderTarget ManualCommand;
+    public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         if(!CheckTarget(target,point)||!CheckConfiguredTarget(target))return null;
-        return _manualCommand=new COrderTarget(target)
+        return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!ReferenceEquals(Owner?.Current,_manualCommand))_manualCommand=null;
-    }
-    public override void OnRemove()=>_manualCommand=null;
+    public override void OnRemove()=>ManualCommand=null;
 
     public void PrepareAttack(UnitLegacy target)
     {
-        bool requested=_manualCommand!=null&&ReferenceEquals(Owner?.Current,_manualCommand)
-            &&ReferenceEquals(_manualCommand.Target,target);
+        bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)
+            &&ReferenceEquals(ManualCommand.Target,target);
         if((!requested&&!AutoCastActive)||Level<=0||IsDisabled||IsTechTreeLocked
             ||!CheckTarget(target,target?.Pos??default)||!CheckConfiguredTarget(target)
             ||Owner.Mana<RequiredMana)return;
         Owner.Mana-=ManaCost;
-        if(requested)_manualCommand=null;
+        if(requested)ManualCommand=null;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
         execution.FlamingArrows=true;

@@ -11,12 +11,11 @@ public sealed class RuntimeDeathSpawnAbility : Ability
     readonly War3ObjectData _objects;
     public RuntimeDeathSpawnAbility(War3ObjectData objects) { _objects = objects; }
     UnitDeathSpawned State()=>Owner?.EcsUnit?.GetComponent<UnitDeathSpawned>();
-    UnitDeathSpawned Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathSpawned>()??u.AddComponent<UnitDeathSpawned>();}return s;}
-    public override void OnTick(float dt){var s=Ensure();if(s!=null)s.Done=false;} // a revived owner may die again
+    internal UnitDeathSpawned EnsureState(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathSpawned>()??u.AddComponent<UnitDeathSpawned>();}return s;}
     public override void OnDeath()
     {
         base.OnDeath();
-        UnitDeathSpawned state=Ensure();
+        UnitDeathSpawned state=EnsureState();
         if(state==null)return;
         if(state.Done||IsDisabled||Level<=0||Owner?.World==null||Owner.Removed)return;
         state.Done=true;
