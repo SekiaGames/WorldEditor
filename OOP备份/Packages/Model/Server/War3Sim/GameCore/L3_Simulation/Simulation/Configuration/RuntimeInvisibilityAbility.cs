@@ -2,13 +2,6 @@
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// Invisibility（Aivs）：目标在 DataA 淡入后隐身，动作会解除。
-/// 原版 CBuffInvisibility 在隐身来源生效时（事件 0xd01de）由 6f6256a0 ->
-/// 6f60b2e0 给 CAbilityAttack+220 增加一份"禁止自动索敌"计数并打断当前攻击，
-/// 因此隐身期间不会自动开火；玩家主动攻击才由 6f626880（虚表 +12c）移除
-/// 该 Buff 并显形。移除路径 6f613da0 通过 6f478020 撤销同一份计数。
-/// </summary>
 
 
 public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
@@ -72,7 +65,9 @@ public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeInvisibilityBuff(float transitionTime) : Buff
 {
     float _transitionRemaining;
+    internal float TransitionRemaining { get => _transitionRemaining; set => _transitionRemaining = value; }
     bool _invisible;
+    internal bool Invisible => _invisible;
     bool _autoAttackSuppressed;
 
     public override string Name=>ObjectData?.GetString(
@@ -109,20 +104,13 @@ public sealed class RuntimeInvisibilityBuff(float transitionTime) : Buff
         _invisible=false;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Owner==null||!Owner.Abilities.Contains(this)||_invisible)return;
-        _transitionRemaining-=Math.Max(0,dt);
-        if(_transitionRemaining<=World.TickSeconds*.5f)ApplyInvisibility();
-    }
 
     public override void OnOwnerActionStarted()
     {
         if(Owner?.Abilities.Contains(this)==true)Owner.RemoveAbility(this);
     }
 
-    void ApplyInvisibility()
+    internal void ApplyInvisibility()
     {
         if(_invisible)return;
         Owner.AddState(StateModType.Invisible);
@@ -131,7 +119,6 @@ public sealed class RuntimeInvisibilityBuff(float transitionTime) : Buff
 
     void SuppressAutoAttack()
     {
-        // 原版只在单位存在 1e8 攻击组件时占用计数；没有攻击组件不会产生状态。
         if(_autoAttackSuppressed||Owner?.Attack==null)return;
         Owner.AddState(StateModType.DisableAutoAttack);
         _autoAttackSuppressed=true;

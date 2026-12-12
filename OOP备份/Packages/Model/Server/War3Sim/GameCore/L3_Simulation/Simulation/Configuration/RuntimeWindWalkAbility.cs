@@ -79,10 +79,14 @@ public sealed class RuntimeWindWalkBuff(
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // 586f00 returns zero.
     float _fadeRemaining;
+    internal float FadeRemaining { get => _fadeRemaining; set => _fadeRemaining = value; }
     float _appliedMove;
     bool _invisible;
     bool _revealedForAttack;
     bool _backstabConsumed;
+    internal bool Invisible => _invisible;
+    internal bool RevealedForAttack => _revealedForAttack;
+    internal bool BackstabConsumed => _backstabConsumed;
     bool _collisionDisabled;
 
     public override string Name=>
@@ -90,7 +94,6 @@ public sealed class RuntimeWindWalkBuff(
     public float FadeDuration=>fadeDuration;
     public float MoveSpeedFactor=>moveSpeedFactor;
     public float BackstabDamage=>backstabDamage;
-    // 隐身烟雾模型: 让风行者身上挂淡蓝烟雾(原版疾风步标志视觉)。
     public override string VisualModelPath=>
         !string.IsNullOrWhiteSpace(windWalkArt)?windWalkArt:base.VisualModelPath;
 
@@ -134,19 +137,6 @@ public sealed class RuntimeWindWalkBuff(
         }
     }
 
-    public override void OnTick(float dt)
-    {
-        if(RemainingSeconds<=0)
-        {
-            base.OnTick(dt);
-            return;
-        }
-        if(!_invisible&&!_revealedForAttack&&!_backstabConsumed)
-        {
-            _fadeRemaining=Math.Max(0,_fadeRemaining-Math.Max(0,dt));
-            if(_fadeRemaining<=World.TickSeconds*.5f)ApplyInvisibility();
-        }
-    }
 
     public override void OnOwnerActionStarted()
     {
@@ -187,7 +177,7 @@ public sealed class RuntimeWindWalkBuff(
         }
     }
 
-    void ApplyInvisibility()
+    internal void ApplyInvisibility()
     {
         if(_invisible)return;
         Owner.AddState(StateModType.Invisible);
