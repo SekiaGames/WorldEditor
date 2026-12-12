@@ -351,7 +351,7 @@ _chat = new ChatFrame(Node, UiToScreen);
     public void SetClock(double hours)
     {
         Scene.Entity?.SetHudClock(hours);
-        _topBar.UpdateTime(hours);
+        if (_topBar != null && Scene.Entity is { } clockScene) _topBar.UpdateTime(hours, clockScene.HudFrames());
         if (_timeOfDayViewport.Entity is { } timeOfDay) TimeOfDayClockSetter?.Invoke(timeOfDay, hours);
         QueueRedraw();
     }
@@ -1110,7 +1110,7 @@ _chat = new ChatFrame(Node, UiToScreen);
     {
         _commandError?.Update();
         _portraitViewport.Entity?.FrameSeconds(delta);
-        _topBar?.UpdateFps();
+        if (Scene.Entity is { } frameScene) _topBar?.UpdateFps(frameScene.HudFrames());
         QueueRedraw();
     }
 

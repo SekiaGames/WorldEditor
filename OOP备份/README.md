@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 44）；文件 361 个、总行数 55,911 行（按 wc -l）。
+同步时间：2026-12-13（Round 45）；文件 361 个、总行数 55,911 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
