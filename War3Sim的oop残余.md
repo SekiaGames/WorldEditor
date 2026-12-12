@@ -16,7 +16,7 @@
 
 - `WorldEntity`：每张地图一个，27 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜色、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、CLrPathingSys/Acc、PathingMap、Terrain、`War3GameplayConfig` 相关、脚本环境、金矿通道等）。
 - `UnitLegacy`：已长成「组件容器 + 门面属性」，状态在 `Src/Units/Components/` 102 个组件里；`*Fallback` 双轨字段已清零；创建即绑定（`UnitFactory.Create` 的 bind 钩子 + `World.BindCreatedUnit`）保证实体先于类型初始化存在。
-- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），但**运行时数值已经改为快照**：`AbilityAspect.LevelNumbers` 存「字段+数据指针 → 当级数值」，`AbilityDataSystem.GetLevelFloat` 命中即取组件、未命中才读表并写入；等级变化（`RefreshLevelData`）与数据重绑（`BindObjectData`）都会清缓存。`GetLevelFloat`/`GetLevelInt` 共 124 处调用点已走快照；另有 707 处直接调用 `RuntimeAbilityNumbers.ReadFloat/ReadInt`，需按技能族逐个改走快照。
+- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），但**运行时数值已经改为快照**：`AbilityAspect.LevelNumbers` 存「字段+数据指针 → 当级数值」，`AbilityDataSystem.GetLevelFloat` 命中即取组件、未命中才读表并写入；等级变化（`RefreshLevelData`）与数据重绑（`BindObjectData`）都会清缓存。`GetLevelFloat` 的读取顺序是**运行时改数（`War3UnitBridge.WriteAbilityNumber` 写的 `UnitAbility.Numbers`）→ 等级快照（`AbilityAspect.LevelNumbers`）→ 配置表**，所以科技改数不需要手动清缓存。`GetLevelFloat`/`GetLevelInt` 共 124 处调用点已走快照，五个光环刷新系统与 `AuraAbilityDataSystem` 的 19 处直读也已改走快照；另有约 690 处直接调用 `RuntimeAbilityNumbers.ReadFloat/ReadInt`，按技能族逐个改。
 - 事件：`EventContext` 只剩字段 + `EventContextSystem` 扩展；`War3EventSubscriptions` 是 WorldEntity 组件；死事件（如原 `JassGameNatives.EnvironmentChanged`）已随迁移删除。
 - 容器：组件内只放 `List<EntityRef<T>>`，不再放实体引用本身；`World` 上只存标量缓存（版本号、uch 上限、tick 等）。
 
