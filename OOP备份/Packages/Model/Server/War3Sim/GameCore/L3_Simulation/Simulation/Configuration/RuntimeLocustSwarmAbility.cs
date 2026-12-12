@@ -89,22 +89,23 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     float factor,float threshold,float area,int? maximumUnitsPerTarget=null) : Ability
 {
     internal Action<RuntimeLocustSwarmAgent> ForgetCallback;
-    float _scan,_retirementRemaining;
+    internal float _scan,_retirementRemaining;
     public float StoredHealing
     {
         get => State()?.StoredHealing ?? 0;
-        private set { UnitLocustSwarm state = State(); if (state != null) state.StoredHealing = value; }
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.StoredHealing = value; }
     }
     UnitLocustSwarm State()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitLocustSwarm>() ?? unit?.AddComponent<UnitLocustSwarm>();
     }
-    public UnitLegacy Target { get; private set; }
-    public bool Returning { get; private set; }
-    public bool Ending { get; private set; }
+    public UnitLegacy Target { get; internal set; }
+    public bool Returning { get; internal set; }
+    public bool Ending { get; internal set; }
     public UnitLegacy Caster=>caster;
-    public Vec2? PatrolDestination { get; private set; }
+    internal float Area=>area;
+    public Vec2? PatrolDestination { get; internal set; }
     public static Vec2 NativePatrolPoint(Vec2 center,float radius,float angleFraction,float radialFraction,Vec2 min,Vec2 max)
     {
         float angle=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(angleFraction,6.2831855f);
@@ -116,7 +117,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         return new Vec2(Math.Clamp(x,min.X,max.X),Math.Clamp(y,min.Y,max.Y));
     }
     public int MaximumUnitsPerTarget { get; }=maximumUnitsPerTarget??source.MaximumUnitsPerTarget;
-    public int TargetPlayerId { get; private set; }=-1;
+    public int TargetPlayerId { get; internal set; }=-1;
     public string TargetFamily { get; private set; }="Aloc";
     public override string Name=>"Locust swarm controller";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
@@ -178,7 +179,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
             ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(dy,dy));
         return square>distance||Math.Abs(ET.StandalonePathing.Core.NativeSoftFloat.Add(distance,-square))<.001f;
     }
-    IEnumerable<UnitLegacy> TetherCandidates()
+    internal IEnumerable<UnitLegacy> TetherCandidates()
     {
         // 47b330 explicitly disables the tether for negative/near-zero areas.
         float radius=float.PositiveInfinity;
@@ -193,40 +194,12 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         return RuntimeSpatialUnitQuery.Around(Owner.World,caster.Pos,radius);
     }
     public float HealingFactor=>factor;
-    public override void OnTick(float dt)
-    {
-        if(Owner?.Alive!=true||Owner.Removed)return;
-        if(!SourceUsable){Owner.Death.Die(null,allowBounty:false);return;}
-        if(Ending){_retirementRemaining-=dt;if(_retirementRemaining<=0){Owner.Death.Die(null,allowBounty:false);return;}}
-        if(Returning){if(Owner.Current==null)DeliverReturn();return;}
-        if(Ending||NeedsReturn){BeginReturn();return;}
-        _scan-=dt;if(_scan>0)return;_scan=.4f;
-        if(Target?.Alive==true&&!Target.Removed&&Owner.Current is LocustAttackOrder attack&&attack.Target==Target
-            &&WithinAttackTether(Target)&&Owner.CanUseWeaponOn(Owner.SelectWeapon(Target),Target))return;
-        if(Owner.Current is LocustAttackOrder)Owner.ForceIssue(new COrder(851972));
-        Target=null;
-        var next=TetherCandidates().Where(u=>u.Alive&&!u.Removed&&!u.Hidden&&!u.Untargetable
-                &&WithinAttackTether(u)&&Owner.World.AreEnemies(Owner,u)&&Owner.CanUseWeaponOn(Owner.SelectWeapon(u),u))
-            .Select(u=>(UnitLegacy:u,Score:TargetScore(u))).Where(candidate=>candidate.Score>0)
-            // 4763f0 only replaces an equal-score target at a strictly shorter
-            // native cell distance; an exact tie preserves enumeration order.
-            .OrderByDescending(candidate=>candidate.Score).ThenBy(candidate=>NativeTargetDistanceSquared(candidate.UnitLegacy))
-            .Select(candidate=>candidate.UnitLegacy).FirstOrDefault();
-        if(next!=null){PatrolDestination=null;Target=next;TargetPlayerId=Owner.PlayerId;Owner.ForceIssue(new LocustAttackOrder(Owner,caster.Pos,area,next));}
-        else if(Owner.Current is not LocustPatrolOrder)
-        {
-            var bounds=Owner.World.PlayableBounds;
-            var rng=Owner.World.LocustSwarmRng;
-            var point=NativePatrolPoint(caster.Pos,area,rng.NextUnit(),rng.NextUnit(),bounds.Min,bounds.Max);
-            PatrolDestination=point;Owner.ForceIssue(new LocustPatrolOrder(point));
-        }
-    }
     public void Recall()
     {
         Ending=true;_retirementRemaining=7f;
         if(Owner?.Alive==true&&!Returning)BeginReturn();
     }
-    void BeginReturn()
+    internal void BeginReturn()
     {
         Target=null;PatrolDestination=null;Returning=true;Owner.ForceIssue(new LocustReturnOrder(caster));
     }

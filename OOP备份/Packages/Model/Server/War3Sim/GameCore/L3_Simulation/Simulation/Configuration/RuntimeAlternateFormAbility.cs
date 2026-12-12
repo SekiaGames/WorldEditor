@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Raven/Bear Form（Arav/Abrf）：在 DataA 普通形态和 UnitID 替代形态间切换。</summary>
@@ -17,12 +17,12 @@ public class RuntimeAlternateFormAbility(
     public float TransformDuration { get; private set; }
     public bool Permanent => baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)
         && (RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)&8)!=0;
-    double _reverseScanRemaining = 5d;
-    float _undeadScanRemaining=1f,_stoneRegen;
-    float _corporealScanRemaining=1f;
-    bool _burrowInvisible,_stoneImmune,_restSnared;
-    bool _corporealEthereal;
-    bool IsUndeadRestForm=>baseCode.Equals("Abur",StringComparison.OrdinalIgnoreCase)
+    internal double _reverseScanRemaining = 5d;
+    internal float _undeadScanRemaining=1f,_stoneRegen;
+    internal float _corporealScanRemaining=1f;
+    internal bool _burrowInvisible,_stoneImmune,_restSnared;
+    internal bool _corporealEthereal;
+    internal bool IsUndeadRestForm=>baseCode.Equals("Abur",StringComparison.OrdinalIgnoreCase)
         ||baseCode.Equals("Astn",StringComparison.OrdinalIgnoreCase);
     public bool IsAlternate => Owner?.TypeId.Equals(AlternateFormId,
         StringComparison.OrdinalIgnoreCase) == true;
@@ -61,58 +61,12 @@ public class RuntimeAlternateFormAbility(
         RuntimeDruidSpellAi.React(this, attacker, protectedUnit);
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(baseCode.Equals("Acpf",StringComparison.OrdinalIgnoreCase))
-        {
-            _corporealScanRemaining-=dt;
-            if(_corporealScanRemaining<=0)
-            {
-                _corporealScanRemaining=1f;
-                // 5e8b30 schedules d01bf at one second; 5ec7d0 toggles
-                // an ethereal computer unit when cast preflight permits it.
-                if(Owner.Ethereal&&CanUseCorporealComputer())
-                    RuntimeDruidSpellAi.Issue(this,null,ResolveCastOrderId(0));
-            }
-            return;
-        }
-        if(IsUndeadRestForm)
-        {
-            SyncUndeadForm();
-            if(RuntimeDruidSpellAi.IsComputerEnabled(Owner))
-            {
-                _undeadScanRemaining-=dt;
-                if(_undeadScanRemaining<=0)
-                {
-                    _undeadScanRemaining=5f;
-                    // Game.dll 5edae0: emergency <=150 HP; otherwise at least
-                    // 100 HP missing and no combat target. Leave at full HP.
-                    bool use=IsAlternate?Owner.Life==Owner.MaxLife:
-                        Owner.Life<=150||(Owner.Life<=Owner.MaxLife-100&&Owner.CurrentTarget()==null);
-                    if(use&&RuntimeDruidSpellAi.CanInterrupt(Owner)&&CheckCanUse(null,Owner.Pos))
-                        RuntimeDruidSpellAi.Issue(this,null,IsAlternate?ReverseOrderId:ForwardOrderId);
-                }
-            }
-            return;
-        }
-        if (!baseCode.Equals("Abrf", StringComparison.OrdinalIgnoreCase)
-            || !IsAlternate || !RuntimeDruidSpellAi.IsComputerEnabled(Owner)) return;
-        _reverseScanRemaining -= dt;
-        if (_reverseScanRemaining > 0f) return;
-        _reverseScanRemaining = 5f;
-        // 5ec230: exact current/max mana equality, not a low-health heuristic.
-        if (Owner.Mana == Owner.MaxMana && RuntimeDruidSpellAi.CanInterrupt(Owner)
-            && CheckCanUse(null, Owner.Pos))
-            RuntimeDruidSpellAi.Issue(this, null, ReverseOrderId);
-    }
-
-    bool CanUseCorporealComputer()=>RuntimeDruidSpellAi.IsComputerEnabled(Owner)
+    internal bool CanUseCorporealComputer()=>RuntimeDruidSpellAi.IsComputerEnabled(Owner)
         &&RuntimeDruidSpellAi.CanInterrupt(Owner)
         &&NativeSpellAiAdmission.AllowsCombatOrder(Owner)
         &&CheckCastOrder(ResolveCastOrderId(0))&&CheckCanUse(null,Owner.Pos);
 
-    void SyncUndeadForm()
+    internal void SyncUndeadForm()
     {
         if(Owner==null)return;
         bool burrow=baseCode.Equals("Abur",StringComparison.OrdinalIgnoreCase)&&IsAlternate;
@@ -127,7 +81,7 @@ public class RuntimeAlternateFormAbility(
         float regen=stone?Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",Math.Max(1,Level),0)):0;
         Owner.AlwaysLifeRegenBonus+=regen-_stoneRegen;_stoneRegen=regen;
     }
-    void SyncCorporealForm()
+    internal void SyncCorporealForm()
     {
         if(!baseCode.Equals("Acpf",StringComparison.OrdinalIgnoreCase)||Owner==null)return;
         bool ethereal=Owner.TypeId.Equals(NormalFormId,StringComparison.OrdinalIgnoreCase);

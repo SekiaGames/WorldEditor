@@ -340,15 +340,15 @@ public sealed class RuntimeShadowMeldAbility : Ability
     public float StationarySeconds { get; private set; }
     public float DayNightTransitionSeconds { get; private set; }
     public float ActionRetrySeconds { get; private set; }
-    UnitShadowMeld State()=>Owner?.EcsUnit?.GetComponent<UnitShadowMeld>();
+    internal UnitShadowMeld State()=>Owner?.EcsUnit?.GetComponent<UnitShadowMeld>();
     UnitShadowMeld Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitShadowMeld>()??u.AddComponent<UnitShadowMeld>();}return s;}
-    bool Melded{get=>State()?.Melded??false;set{var s=Ensure();if(s!=null)s.Melded=value;}}
-    Vec2 LastPosition{get=>State()?.LastPosition??default;set{var s=Ensure();if(s!=null)s.LastPosition=value;}}
-    bool? WasDay{get=>State()?.WasDay;set{var s=Ensure();if(s!=null)s.WasDay=value;}}
-    bool WasBusy{get=>State()?.WasBusy??false;set{var s=Ensure();if(s!=null)s.WasBusy=value;}}
-    float RetryDue{get=>State()?.RetryDue??0;set{var s=Ensure();if(s!=null)s.RetryDue=value;}}
-    float FadeDue{get=>State()?.FadeDue??float.PositiveInfinity;set{var s=Ensure();if(s!=null)s.FadeDue=value;}}
-    bool ManualSuppressed{get=>State()?.ManualSuppressed??false;set{var s=Ensure();if(s!=null)s.ManualSuppressed=value;}}
+    internal bool Melded{get=>State()?.Melded??false;set{var s=Ensure();if(s!=null)s.Melded=value;}}
+    internal Vec2 LastPosition{get=>State()?.LastPosition??default;set{var s=Ensure();if(s!=null)s.LastPosition=value;}}
+    internal bool? WasDay{get=>State()?.WasDay;set{var s=Ensure();if(s!=null)s.WasDay=value;}}
+    internal bool WasBusy{get=>State()?.WasBusy??false;set{var s=Ensure();if(s!=null)s.WasBusy=value;}}
+    internal float RetryDue{get=>State()?.RetryDue??0;set{var s=Ensure();if(s!=null)s.RetryDue=value;}}
+    internal float FadeDue{get=>State()?.FadeDue??float.PositiveInfinity;set{var s=Ensure();if(s!=null)s.FadeDue=value;}}
+    internal bool ManualSuppressed{get=>State()?.ManualSuppressed??false;set{var s=Ensure();if(s!=null)s.ManualSuppressed=value;}}
 
     public void RefreshShadowMeldData()
     {
@@ -381,7 +381,7 @@ public sealed class RuntimeShadowMeldAbility : Ability
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:852131;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852131;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)=>new MeldOrder();
-    MeldOrder ManualOrder{get=>State()?.ManualOrder;set{var s=Ensure();if(s!=null)s.ManualOrder=value;}}
+    internal MeldOrder ManualOrder{get=>State()?.ManualOrder;set{var s=Ensure();if(s!=null)s.ManualOrder=value;}}
     internal void EndManual()
     {
         if(ManualOrder!=null)ManualOrder=null;
@@ -390,61 +390,16 @@ public sealed class RuntimeShadowMeldAbility : Ability
         InterruptFade();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        UnitLegacy owner=Owner;
-        if(owner?.World==null)return;
-        bool positionChanged=owner.Pos.X!=LastPosition.X||owner.Pos.Y!=LastPosition.Y;
-        LastPosition=owner.Pos;
-        if(!owner.Alive||Level<=0)
-        {
-            EndManual();
-            return;
-        }
-        var state=State();
-        if(state!=null&&state.ManualReturned){state.ManualReturned=false;RetryDue=owner.World.Now+ActionRetrySeconds;}
-        float now=owner.World.Now;
-        bool day=owner.World.IsDay;
-        bool dayChanged=WasDay.HasValue&&WasDay.Value!=day;
-        WasDay=day;
-        bool manualDispatch=owner.Current is CastOrder cast&&ReferenceEquals(cast.Ability,this);
-        bool busy=positionChanged
-            ||owner.Attack?.EngagedTarget!=null
-            ||!manualDispatch&&owner.Current!=ManualOrder&&owner.Current is not (null or COrder { Field24: 851972 } or COrder { Field24: 851993 });
-        // Mirror state-change interruption, not a new DataC delay every frame
-        // of a long move. An idle transition respects the remaining retry time.
-        if(busy&&!WasBusy)InterruptFade();
-        WasBusy=busy;
-        if(day)
-        {
-            Unmeld();
-            return;
-        }
-        if(busy)return;
-        if(Melded)return;
-        // 4e9080 refuses to start a new fade while +3c is positive or
-        // +268 rejects availability. Keep ticking for day/action cleanup.
-        if(IsDisabled||IsRuntimeLocked){FadeDue=float.PositiveInfinity;return;}
-        if(now<RetryDue)return;
-        // 4ff960 selects DataB only on the night-change notification itself.
-        // A later idle/availability notification starts the normal DataA fade.
-        if(dayChanged||float.IsPositiveInfinity(FadeDue))
-            FadeDue=now+(dayChanged?DayNightTransitionSeconds:StationarySeconds);
-        if(now+0.00001f<FadeDue)return;
-        Melded=true;
-        owner.AddState(StateModType.Invisible);
-    }
     public override void OnOwnerActionStarted()
     {
         InterruptFade();
     }
-    void InterruptFade()
+    internal void InterruptFade()
     {
         Unmeld();
         RetryDue=(Owner?.World?.Now??0)+ActionRetrySeconds;
     }
-    void Unmeld()
+    internal void Unmeld()
     {
         if(Melded)
         {
