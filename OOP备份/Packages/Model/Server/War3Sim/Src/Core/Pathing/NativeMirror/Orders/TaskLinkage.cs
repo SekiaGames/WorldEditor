@@ -14,7 +14,7 @@ public sealed class TaskOwner
     public object? Group2c;
     public int Identity14, Identity18;
     public int Field20;
-    public CAgentWar3? CurrentTask54;
+    public CTask? CurrentTask54;
     public TaskOwner? Parent30;
     public object? Association40;
     public uint Flags4c;

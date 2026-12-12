@@ -38,13 +38,13 @@
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,885 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 55,892 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 21,075 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,006 |
-| 路径镜像（Src/Core/Pathing） | 42 | 12,619 |
+| 路径镜像（Src/Core/Pathing） | 42 | 12,626 |
 | 技能与 Buff（Src/Skills） | 29 | 1,649 |
 | 能力（Src/Abilities） | 18 | 1,922 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
@@ -61,7 +61,7 @@
 **P3 门面收缩**
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
-- 路径镜像：先做“脱镜像基类”决策——`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 不再继承 `CAgentWar3`，把寻路/移动行为迁到 `PathingSystem` 系列；`struct` 只留布局。
+- 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 已完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。后续按同样方式处理 `CAbility`/`CUnit`/`CPrCluster` 等仍继承 `CAgentWar3` 的类。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 按“订单 = 实体 + 枚举 + 字段”重写，才能动 `MovementExecution`。
 - 这两项是 `Src/Core/Pathing` 12,619 行和 `MovementExecution` 的前置条件。
 

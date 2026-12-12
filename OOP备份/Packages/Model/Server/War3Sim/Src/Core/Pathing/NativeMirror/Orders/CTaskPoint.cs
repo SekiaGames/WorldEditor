@@ -5,6 +5,7 @@ namespace ET.StandalonePathing.Orders;
 
 
 
+[EnableClass]
 public sealed class CTaskPoint : CTask
 {
     public const uint NativeVtable = 0x6fa4b714;
