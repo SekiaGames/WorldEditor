@@ -119,10 +119,6 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
     }
 }
 
-/// <summary>
-/// 原版 5400e0 初始化完全减速，53e920/53e740 按固定阶段恢复。
-/// 移动固定独立于攻击/施法，不使用 Stun。
-/// </summary>
 
 public class RuntimePurgeBuff : Buff
 {

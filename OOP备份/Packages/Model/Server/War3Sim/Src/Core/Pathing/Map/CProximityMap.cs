@@ -2,18 +2,6 @@ using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Pathing;
 
-// NIpse::CProximityMap (vtable 0x6f960104, 基类 CBaseMap<CPmCell>) —— 细搜的寻路格网。
-// RTTI 侧旁证: 同一格网类型出现在 CSiRequest<CProximityMap,K> / CSiDispatch<CProximityMap,K>,
-// 即细搜 (hierarchical search) 的加速结构本体; 粗搜对侧是 CAcceleratorMap : CBaseMap<CPaCell>。
-//
-// 障碍三层载体 (对标 Game.dll pathing map, FUN_6f0f5100):
-//   基础地形层 -> TerrainGrid 的 wpm 烘焙。
-//   PathTex 层 -> 托管 TerrainGrid overlay 供应普通阻挡；原版 EP490
-//                  使用 kind-1 对象记录，目标身份在该记录阻挡前检查。
-//   单位层 -> Presence 双向链表 (原生 tag 0x01, 低 24 位链头)。
-// 原生 entry 是 uint32 (高 8 位静态 + 低 24 位链头索引); 托管层的
-// PathTex overlay 与原版记录链不是同形存储，身份早停由专用方环探针恢复。
-// Waygate 连接层已抽到 CPaWarp (它只借用格载荷的 ConnectorId 字段)。
 
 public sealed partial class CProximityMap : CBaseMap<CPmCell>
 {
@@ -139,12 +127,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
                      records };
     }
 
-    // 普通阻挡查询：托管地形/PathTex 覆盖 + 单位 Presence 链。
-    // 原版 PathTex 是对象记录；目标身份方环另由 PathTexRecordInRing 判定。
-    // ⚠️ 已登记差距 (对照矩阵 §4): 原生硬谓词写 ctx+0xd0 (被挡) 与 ctx+0xcc
-    // (命中 +0xa8 关注对象) 两个查询上下文副作用, 并另有 +0xa4 查询掩码设置器
-    // 链 (FUN_6f0f5b30, WP4 P1/P4)。本作无查询上下文对象, 其"命中即早停"语义
-    // 由 CLrPathingSys._contactHit 近似。
     public bool IsBlocked(int cx, int cy, MovementType mt, UnitLegacy self,
         IReadOnlySet<UnitLegacy> ignore = null, IReadOnlySet<UnitLegacy> forceOccupancy = null)
     {
@@ -160,8 +142,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         if (!IsStaticPathable(cx, cy, mt,self)) return true;
         uint searcher = QueryMaskOf(mt, self);
         if (searcher == 0) return false;
-        // Ghost/Aeth 的执行碰撞已经忽略单位层；规划层必须使用相同状态。
-        // Game.dll FUN_6f0f5100 也会在通道相交前过滤 Presence 的活动/状态位。
         if (self?.State.Is(StateModType.DisableUnitCollision) == true) return false;
         int node = Cells[IndexOf(cx, cy)].ChainHead;
         while (node != -1)
@@ -182,29 +162,9 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
     static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => u != null && u.Alive
         && u.PathingEnabled
-        // FUN_6f10ce30 sets Presence 0x20000000 for an installed positive
-        // velocity; FUN_6f0f5100 excludes it from normal local path queries.
-        // This is global moving occupancy, unlike the request-evaluation-only
-        // 0x40000000 state below. Physical collision is not disabled.
         && !u.MovingPresenceFilteredForPlanning
-        // Native sets the Presence bit only inside one FUN_6f1189a0 request
-        // evaluation. The membership of that request is decided by
-        // FUN_6f5dd3d0 = equal command handle pair ([unit+0x240/+0x244],
-        // -1 = none; EP144 P9) + exactly equal normalized order point
-        // ((order point - map origin) / 32, float equality, not integer cell;
-        // EP145 P3/P4) + cluster size < 12 (CMoveReq +0x38). It is NOT a
-        // group handle. The managed batch premarks several requests before
-        // their cursors run, unlike native's request-local marking window.
-        // Restrict observation to actual request membership to prevent those
-        // simultaneous marks leaking across the 12-member boundary. This is
-        // a scheduling adapter, not an extra condition in native 0f5100.
-        // ShareMovementRequest also handles independent JASS orders whose
-        // MoveReqId remains -1; equality of that sentinel is not membership.
         && !u.State.Is(StateModType.DisableUnitCollision);
 
-    // FUN_6f0f5100 的 this+0xd4=1 查询模式：移动中(0x20000000)/请求期(0x40000000)
-    // 过滤的 Presence 也算阻挡。FUN_6f11b5d0 消费，供 CPoSeparate 位置提交的
-    // 合法点校验 (FUN_6f11c6f0)。
     public bool IsFootprintBlockedInclusive(Vec2 position, MovementType mt,
         float collisionSize, UnitLegacy self, Func<UnitLegacy, bool> ignoreUnit = null)
     {
@@ -243,10 +203,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // FUN_6f11c7d0 supplies a degenerate point rectangle to 6f0f6940.
-    // 041c60 converts it to one cell, independent of footprint tier. Side 2
-    // (0f7ce0) starts after the top-left corner and visits each perimeter cell once.
-    // Native instruction comparison and remaining callback gaps: EP67.
     public Vec2 FindNearestLegalPointInclusive(UnitLegacy self, Vec2 desired, int maxRings,
         Func<Vec2, bool> extraCheck = null, Func<UnitLegacy, bool> ignoreUnit = null)
     {
@@ -313,11 +269,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // FUN_6f0f5460: 顺时针遍历以 (cx,cy) 为参考、起点 (cx-ring, cy-ring)、边长
-    // span 的方环, 逐格按 FUN_6f0f5100 单格语义置位阻挡位。位序: 顶行 span 位、
-    // 右列 span-1 位、底行逆序 span-1 位、左列逆序 span-2 位 (共 4*span-4 位)。
-    // A* 分档邻域判定 (FUN_6f0f7ff0..FUN_6f0f8370) 消费该掩码: 移动方向的前沿
-    // 弧段全清才放行, 站位格本身不做整块 footprint 校验。
     internal uint BlockMaskRing(int cx, int cy, int ring, int span, MovementType mt,
         UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, IReadOnlySet<UnitLegacy> forceOccupancy = null)
         => BlockMaskRing(cx, cy, ring, span, mt, self, ignore, forceOccupancy,
@@ -358,10 +309,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return mask;
     }
 
-    // FUN_6f0f5460 -> FUN_6f0f5100: the coarse ring records a match with
-    // Sys+0xa8 while probing its perimeter. The static cell word is checked
-    // before the record chain. An earlier blocking record ends that cell probe
-    // before it can reach the target record.
     internal bool ContactRecordInRing(int cx, int cy, int ring, int span,
         MovementType mt, UnitLegacy target, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore,
         IReadOnlySet<UnitLegacy> forceOccupancy)
@@ -589,9 +536,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // CLrPathingAcc 的 2x2 边界辅助函数把分层节点坐标当作占位的
-    // 最小格坐标：FUN_6f10fac0 例如检查 (x+1,y)/(x,y+1)/(x+1,y+1)，
-    // 而 (x,y) 已由 FUN_6f10ed40 判定。
     internal bool IsStaticAnchorFootprintBlocked(int cx, int cy,
         MovementType mt, int cells)
     {
@@ -602,8 +546,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // 几何 footprint 覆盖格是否触及指定单位。粗搜目标记录早停由
-    // ContactRecordInRing 按原版方环和静态格门槛处理。
     public bool FootprintTouchesUnit(int cx, int cy, float collisionSize, UnitLegacy target)
     {
         if (target == null) return false;
@@ -627,10 +569,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // 沿线视线检查 (对标 FUN_6f115480): 步长 1 格, 只在跨入新格时校验 footprint,
-    // 对角跨入还要验两侧轴向格 —— 必须与 A* 邻域判定用同一套禁穿角语义。
-    // 旧实现是均匀采样且不验穿角, 比 A*/移动判定宽松, 会把"斜穿对角缝隙"判成可通,
-    // 于是视线拉绳会拉到一个实际走不到的点, 单位卡住后反复挂起。
     public bool IsBlockedAlong(float startX, float startY, float endX, float endY,
         MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null)
     {
@@ -737,17 +675,12 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // FUN_6f115480 的格线消费必须枚举线段真正跨过的每一道 pathing-cell
-    // 边界。固定每 32 世界单位采样会在任意起点处漏掉第一个不足 32 的跨格，
-    // 造成拉绳判通而下一帧连续位移撞墙。这里用参数化 DDA；同时保留对角跨格
-    // 必须验证两侧轴向格的原生禁穿角语义。
     bool IsGridTraversalBlocked(float startX, float startY, float endX, float endY,
         MovementType mt, float collisionSize, UnitLegacy self,
         IReadOnlySet<UnitLegacy> ignore, bool staticOnly)
     {
         int cellX = CellX(startX), cellY = CellY(startY);
         int endCellX = CellX(endX), endCellY = CellY(endY);
-        // 站位从不整块足迹校验 (FUN_6f115480 只在跨格时判定), 起始格按单格。
         if (!TraversalCellOpen(cellX,cellY,mt,self,ignore,staticOnly)) return true;
         if (cellX == endCellX && cellY == endCellY) return false;
 
@@ -801,13 +734,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    // FUN_6f115480 执行层跨格判定: 按档位(16/32/48)分发到 FUN_6f0f5ba0/5d90/
-    // 60d0/6420 的前沿边格段表。方向位: 1=dy<0 2=dx>0 4=dy>0 8=dx<0。
-    // H/V/块谓词 (FUN_6f0f5540/53d0/5340) 逐格用 FUN_6f0f5100 单格语义。
-    // ⚠️ 待核 (对照矩阵 §5.4): 上述四个段表函数的 VA **不在 `_re_path` 证据集内**
-    // (RE 只闭合了 FUN_6f0f5460 前沿弧段与四档 (offset,side))。本表内容仍为早期
-    // 反汇编所得；细搜的附加格只在 Acc+0x90==2 时检查，不能沿用此表。
-    // 档位入参来源 (`FpLevel(collisionSize)`) 亦无 RE 依据 —— 在补证前不得当作已对标。
     bool TraversalCellOpen(int x,int y,MovementType mt,UnitLegacy self,
         IReadOnlySet<UnitLegacy> ignore,bool staticOnly)=>staticOnly
             ?IsStaticPathable(x,y,mt,self):!IsBlocked(x,y,mt,self,ignore);
@@ -946,9 +872,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
     // 动态层维护 ----------------------------------------------------------
 
-    // FUN_6f10cce0 -> FUN_6f041c60 registers a discrete, cell-anchored
-    // Presence rectangle. This is separate from the continuous mover bounds
-    // used by FUN_6f10cc20. The four classes cover 1x1, 2x2, 3x3 and 4x4.
     internal (int Left, int Bottom, int Right, int Top) NativePresenceCellBounds(
         Vec2 position, float collisionSize)
     {

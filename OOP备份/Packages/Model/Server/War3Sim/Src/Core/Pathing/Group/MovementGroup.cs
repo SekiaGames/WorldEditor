@@ -18,11 +18,6 @@ public sealed class MovementGroup
     readonly HashSet<UnitLegacy> _completed = new();
     readonly Dictionary<UnitLegacy, bool> _routeCapable = new();
     readonly Dictionary<UnitLegacy, int> _requestIds = new();
-    // 请求成员的当前活订单。原生抑制(FUN_6f1189a0 清 0x200000 /
-    // FUN_6f117a40 置位)是请求条目上的位, 只被该条目自己的活移动求值
-    // 消费——成员订单被打断后条目虽留在数组做簿记, 位对它已惰性。
-    // 本作的 _suppressed 是 UnitLegacy 集合, 会直接压零该单位"当前的任意订单"
-    // (含后续 solo 追击), 故必须以活订单资格重建这个条目级作用域。
     readonly Dictionary<UnitLegacy, MovementExecution> _activeOrders = new();
     readonly Dictionary<int, Vec2> _requestDirections = new();
     readonly Dictionary<int, MovementRequest> _requestRoutes = new();
@@ -58,7 +53,6 @@ public sealed class MovementGroup
     public int Id { get; }
     public Vec2 GroupTarget { get; private set; }
     public bool FormationEnabled { get; }
-    // Request +0x80 bit 0x200, independent of the UI's 0x02/0x04/0x08 bits.
     public bool SuppressMemberOffsets { get; }
     public bool CaptainWideRequest { get; }
     public UnitLegacy TargetObject { get; private set; }
@@ -86,22 +80,12 @@ public sealed class MovementGroup
         TargetObject=targetObject;
     }
 
-    // Source approximation of FUN_6f119480's request point. Native 119480
-    // reads Route+0x1c after its actor-relation callback accepts an anchor;
-    // first rejection uses predicted target position plus the builder offset.
-    // The native relation-clock mode uses the target's old-velocity
-    // projection. Default source motion still reads live Pos; GroupTarget
-    // remains the fallback when the object handle is gone.
     internal Vec2 CommandTarget => TargetObject != null
         && !TargetObject.Removed
             ? TargetObject.World?.MovementBatch?.PredictedObjectPoint(TargetObject)
                 ?? TargetObject.Pos
             : GroupTarget;
 
-    // FUN_6f118440 -> FUN_6f118500 -> FUN_6f117f00：每批最多 12 槽，
-    // 从首个未消费成员创建 MovementRequest，再递归吸收局部路径代价 <= 40 的成员。
-    // Captain AI 设置 MovementRequest +0x100 bit 0x100，把局部搜索从
-    // 60/40 扩为 150/90；普通玩家点命令保持清位。
     internal void BuildSpatialRequests()
     {
         _groupExtentTick = int.MinValue;
@@ -161,9 +145,6 @@ public sealed class MovementGroup
                 ? direction : new Vec2(1f, 0f);
             RebuildRequestTargets(request.Key, GroupTarget,
                 request.Select(pair => pair.Key).ToArray());
-            // FUN_6f1127b0 constructs every member CLrPath with +0x88 bit
-            // 0x200000 set. Later request-level route failure does not mutate
-            // these member categories.
             foreach (KeyValuePair<UnitLegacy, int> member in request)
                 _routeCapable[member.Key] = true;
         }
@@ -200,9 +181,6 @@ public sealed class MovementGroup
         return requestId;
     }
 
-    // FUN_6f1189a0 clears entry 0x200000, selects suppression, applies
-    // FUN_6f118d80's +0x5c/protection gate, then temporarily marks Presence
-    // 0x40000000 only for entries whose 0x100000/0x200000 bits are both clear.
     internal void PreparePresencePlanning(UnitLegacy unit, int tick,
         CPrCluster coordinator)
     {
@@ -251,8 +229,6 @@ public sealed class MovementGroup
                 });
         }
 
-        // FUN_6f118d80: no protected request route, or age >= 0x42, sets
-        // entry 0x100000 for every member before the temporary filter pass.
         if (!route.Protected || route.Age >= 0x42)
             foreach (UnitLegacy member in _presenceMembersScratch)
                 _entryPlanningComplete[member] = true;
@@ -273,8 +249,6 @@ public sealed class MovementGroup
             || !_requestIds.TryGetValue(unit, out int requestId)
             || (_preparedSuppressed.TryGetValue(requestId, out HashSet<UnitLegacy> suppressed)
                 && suppressed.Contains(unit))) return;
-        // FUN_6f1189a0 post-pass sets entry 0x100000 only when the entry was
-        // eligible for temporary filtering and produced positive speed.
         if (!_entryPlanningComplete.GetValueOrDefault(unit))
             _entryPlanningComplete[unit] = true;
     }
@@ -291,9 +265,6 @@ public sealed class MovementGroup
         return true;
     }
 
-    // FUN_6f117710 returns one request Movement object and FUN_6f119bc0 writes
-    // that same pointer into every member CLrPath +0xa4. Requests remain
-    // isolated even when they belong to one network command group.
     internal object SharedMovementIdentity(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId))
@@ -302,11 +273,6 @@ public sealed class MovementGroup
             && route.RouteCapable ? route.EnsureIdentity(unit.World) : null;
     }
 
-    // Compatibility filter for same-request units. It is not the native
-    // FUN_6f113380 rectangle transaction: +0xa0/+0xa4 are entity records with
-    // inline AABBs, and +0xa4 can carry the selected PathTex target. Native
-    // mode 1 temporarily clears pyramid channels for those rectangles and
-    // mode 0 rebakes them after fine search (EP540).
     internal IReadOnlySet<UnitLegacy> HierarchicalPathingIgnore(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId))
@@ -406,8 +372,6 @@ public sealed class MovementGroup
             world.PathingWork.Cancel(route.EnsureIdentity(world));
     }
 
-    // Called only by the request-owned shared route when its FUN_6f113870
-    // equivalent succeeds. A member CLrPath result must never call this.
     internal void CompleteSharedMovementRefresh(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId)
@@ -417,20 +381,12 @@ public sealed class MovementGroup
         _postProcessCounts[requestId] = 0;
     }
 
-    // Request-level equivalent of FUN_6f119560 -> FUN_6f113870 ->
-    // FUN_6f115ef0 -> FUN_6f11a0e0. Only the request route runs the shared
-    // search. Member PathCursors remain independent and merely receive the
-    // newly published request target plus their recomputed formation offset.
     internal bool UpdateSharedMovement(UnitLegacy unit, int tick)
     {
         if (unit?.World == null || !_requestIds.TryGetValue(unit, out int requestId)
             || !_requestRoutes.TryGetValue(requestId, out MovementRequest route))
             return false;
         if (route.EnsureIdentity(unit.World).LastDriveTick == tick) return false;
-        // FUN_6f118e20/FUN_6f119090/FUN_6f116d00 scan the request's stable
-        // entry array. Entry 0x10000 completion is consulted by suppression
-        // and member execution, but it does not shrink the shared Movement,
-        // its maximum footprint, or its formation slots.
         _movementMembersScratch.Clear();
         for (int index = 0; index < Members.Count; index++)
         {
@@ -443,9 +399,6 @@ public sealed class MovementGroup
                 _movementMembersScratch.Add(member);
         }
         if (_movementMembersScratch.Count == 0) return false;
-        // 1188a0 increments cluster+0x5c before selecting the anchor and
-        // calling 119560. A newly installed route may reset that counter;
-        // the later member-side AdvancePostProcess must not add it back.
         route.BeginBatch(tick);
         UnitLegacy anchor = RequestAnchor(unit);
         if (anchor == null) return false;
@@ -500,11 +453,6 @@ public sealed class MovementGroup
         return true;
     }
 
-    // 117870 counts the request's stable entry array. Its first output is
-    // entry bit 0x10000 (completion of this published generation), whereas
-    // its returned count excludes unfinished entries already near their own
-    // target. With no completed entry 118c90 exits without aging or rearming;
-    // otherwise +0x60 ages through the 99/198/396 gate.
     bool AgePendingSharedRequest(int requestId, MovementRequest route,
         IReadOnlyList<UnitLegacy> activeMembers)
     {
@@ -569,9 +517,6 @@ public sealed class MovementGroup
             }
     }
 
-    // 11a940 accumulates mover+0x90 for every live request in the group
-    // before 119090 supplies any one request's search footprint. Keep one
-    // frame snapshot so a later member change cannot alter a sibling request.
     float GroupExtentForTick(int tick)
     {
         if (_groupExtentTick == tick) return _groupExtent;
@@ -587,12 +532,6 @@ public sealed class MovementGroup
         return _groupExtent;
     }
 
-    // FUN_6f117870 -> FUN_6f118c40: once one entry has completed the current
-    // shared point, request bit 0x04 advances immediately. With that bit clear,
-    // all remaining entries must satisfy native squared distance < 256 (or
-    // < 16 for bit8 requests), or the request
-    // waits until +0x60 has exceeded 99. The project keeps this mutually
-    // exclusive route-hold branch separate from the final-terminal counter.
     bool CanAdvanceSharedTarget(int requestId, MovementRequest route,
         IReadOnlyList<UnitLegacy> members, int tick)
     {
@@ -611,9 +550,6 @@ public sealed class MovementGroup
                 ?.PredictedObjectPoint(member) ?? member.Pos;
             Vec2 delta = predicted - target;
             float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
-            // A still-live member terminal acknowledges only the current
-            // published generation. Once FUN_6f119c30 has removed its member
-            // order, it is no longer allowed to advance every later point.
             bool pointCompleted = _pointCompletionGenerations.TryGetValue(
                     member, out int completedGeneration)
                     && completedGeneration == route.Generation;
@@ -651,7 +587,6 @@ public sealed class MovementGroup
                 anyCompleted = true;
                 continue;
             }
-            // FUN_6f117870 compares squared distance with 256.0.
             if (!(distance * distance < 256f)) anyFar = true;
         }
         if (!anyCompleted) return (false, waitCount);
@@ -668,8 +603,6 @@ public sealed class MovementGroup
             && _requestDirections.TryGetValue(requestId, out direction);
     }
 
-    // 原生 簇+0x38 = 请求装配期一次定下的成员数 (FUN_6f115120 短档谓词的右操作数),
-    // 不过滤死亡或已完成 —— 稳定请求数组仍为占地与编队簿记保留这些条目。
     internal int RequestMemberCount(int requestId)
     {
         int count = 0;
@@ -707,12 +640,6 @@ public sealed class MovementGroup
         return true;
     }
 
-    // FUN_6f118e20 is called whenever the shared Movement route is refreshed.
-    // FUN_6f1152d0 keeps Movement +0x1c/+0x20 at the fixed command point;
-    // published formation points live on the request, not in this comparison.
-    // It keeps separate nearest-member buckets for CLrPaths with and without
-    // +0x88 bit 0x200000, prefers the capable bucket when non-empty, and uses
-    // strict comparisons so equal distances preserve the earlier entry.
     internal UnitLegacy RequestAnchor(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId))
@@ -724,10 +651,6 @@ public sealed class MovementGroup
         for (int index = 0; index < Members.Count; index++)
         {
             UnitLegacy member = Members[index];
-            // The stable request array still owns completed entries for
-            // footprint/formation bookkeeping, but FUN_6f118e20 refreshes
-            // from a live current entry. A terminal GivenUp/Arrived member
-            // cannot remain the nearest route anchor for every later point.
             if (member == null || !member.Alive || member.Removed
                 || _completed.Contains(member)
                 || !_requestIds.TryGetValue(member, out int memberRequest)
@@ -780,14 +703,8 @@ public sealed class MovementGroup
         return capableAnchor ?? fallbackAnchor;
     }
 
-    // FUN_6f116250/FUN_6f1189a0: an entry with 0x40000 makes the suppression
-    // precondition fail and installs request +0x68 = 0x42. The batch tail
-    // decrements it once. With a fixed blocked member target, FUN_6f11a9a0
-    // reproduces 0x40000 when the window expires, so suppression stays gated.
     internal bool CanSelectSuppressed(int requestId)
     {
-        // FUN_6f773530 copies the UI Formation boolean to request bit 0x02;
-        // FUN_6f1189a0 skips FUN_6f117a40 while that bit is set.
         if (FormationEnabled) return false;
         if (_suppressionCooldowns.TryGetValue(requestId, out int remaining)
             && remaining > 0)
@@ -795,11 +712,6 @@ public sealed class MovementGroup
             _suppressionCooldowns[requestId] = remaining - 1;
             return false;
         }
-        // (原"连续抑制 100 tick 后复用冷却"块已删: 其引的 FUN_6f11a9a0 支实为**距离门**
-        //  "2·dist>20", 且 FUN_6f10ef30 恒返 -1 或 2×欧氏距离, 不是 tick 窗口。
-        //  台账 reports/csharp_alignment_ledger_20260915.md §四 W-A。)
-        // 116250 rejects special-terminal/adjusted/connector members (bits17..19)
-        // and partial coarse/fine routes (bits28..29).
         bool memberGateFailed=false;
         for(int index=0;index<Members.Count;index++)
         {
@@ -862,8 +774,6 @@ public sealed class MovementGroup
         IReadOnlyList<UnitLegacy> members)
     {
         _adjustedTargetRequests.Remove(requestId);
-        // FUN_6f11a0e0 gates FUN_6f116d00 on bit 0x200, not UI Formation.
-        // Captain's FUN_6f8a5f40 calls 773630/7735e0; both clear 0x200.
         if (SuppressMemberOffsets)
         {
             foreach (UnitLegacy member in members)
@@ -901,9 +811,6 @@ public sealed class MovementGroup
             _suppressionCooldowns[requestId] = 0x42;
     }
 
-    // FUN_6f118ae0 increments request +0x60 once per completed batch, not once
-    // per member. A completion in that batch resets the counter at the tail, so
-    // make that reset visible only when the next tick begins.
     internal void AdvancePostProcess(UnitLegacy unit, int tick)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId)) return;
@@ -912,10 +819,6 @@ public sealed class MovementGroup
             route.BeginBatch(tick);
         if (_postProcessTicks.TryGetValue(requestId, out int lastTick) && lastTick == tick)
             return;
-        // FUN_6f118ae0: target-object requests carrying +0x80 bit 0 do not
-        // enter completed-member post-processing until +0x6c exceeds 0x20.
-        // A fixed/structure/invalid target keeps +0x6c at zero, so this is not
-        // the fixed-point request's independent +0x60 twenty-batch window.
         if (TargetObject != null
             && _targetObjectTicks.GetValueOrDefault(requestId) <= 0x20)
         {
@@ -933,11 +836,6 @@ public sealed class MovementGroup
         _postProcessCounts[requestId] = count + 1;
     }
 
-    // FUN_6f119480 resolves the request's handle/generation pair at +0x40/+0x44.
-    // The installed game callback (FUN_6f21cb30) checks target and first-member
-    // actor handles, then accepts only when FUN_6f6526a0 returns zero.
-    // This source port still approximates that relation with Removed/IsBuilding.
-    // Accepted batches increment +0x6c; rejected ones clear it and latch +0x64.
     void PrepareTargetObjectLifecycle(UnitLegacy unit, int requestId, int tick)
     {
         if (_preparedTargetTicks.TryGetValue(requestId, out int prepared)
@@ -970,9 +868,6 @@ public sealed class MovementGroup
         unit != null && _requestIds.TryGetValue(unit, out int requestId)
             && _targetFallbackLatched.Contains(requestId);
 
-    // FUN_6f118ae0: entry 0x10000|0x20000, more than one request member,
-    // request +0x60 < 0x14, and a non-zero remaining target distance. The
-    // CLrPath-specific 0x20000 gate is supplied separately by CLrPath.
     internal bool CanResetSpecialTerminal(UnitLegacy unit, int tick,
         bool specialTerminal, bool awayFromTarget)
     {
@@ -994,11 +889,6 @@ public sealed class MovementGroup
         return members > 1;
     }
 
-    // FUN_6f116ee0 writes entry 0x10000 before FUN_6f117870 evaluates whether
-    // the request may consume its current published point. The caller owns
-    // 11c320's completion gate; this method records its output for the current
-    // shared Movement generation only. 116ee0 has no final-point exemption:
-    // its completion output also marks a member at the command endpoint.
     internal bool AcknowledgeSharedPointTerminal(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId)
@@ -1010,8 +900,6 @@ public sealed class MovementGroup
         return true;
     }
 
-    // FUN_6f1162a0 reads record+0x28 bit 0x10000 for every request member.
-    // The acknowledgement belongs only to the currently published point.
     internal bool IsSharedPointComplete(UnitLegacy unit)
     {
         return unit != null && _requestIds.TryGetValue(unit, out int requestId)

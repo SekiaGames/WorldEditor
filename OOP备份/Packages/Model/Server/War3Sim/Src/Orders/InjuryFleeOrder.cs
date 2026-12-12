@@ -2,8 +2,6 @@
 
 namespace ET.OpenWC3;
 
-// Game.dll FUN_6f5dec30 的临时受伤逃跑行为。它不是外部 Move 命令，
-// 因而保留被打断的 Captain/AttackMove 行为并在撤离完成后恢复。
 
 
 public sealed class InjuryFleeOrder : COrder

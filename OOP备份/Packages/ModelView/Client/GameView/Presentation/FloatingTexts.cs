@@ -122,7 +122,6 @@ public sealed class War3GameplayConfig
     // —— 飘字样式（UI\MiscData + UI\MiscUI）：默认值即经典 TFT，地图可在表里覆盖 ——
     public readonly War3FloatingTextStyle CriticalStrikeText =
         War3FloatingTextStyle.Load("CriticalStrikeText", .04f, 5f, 2f, new Godot.Color(1f, 0f, 0f));
-    // 普通伤害数字是「伤害数字显示」开关的玩家设置，原版表里没有对应键，只有代码默认值。
     public readonly War3FloatingTextStyle OrdinaryDamageText =
         War3FloatingTextStyle.Load("OrdinaryDamageText", .03f, .9f, .4f, new Godot.Color(1f, 1f, 1f), 1f, .018f);
     public readonly War3FloatingTextStyle MissText =
@@ -137,7 +136,6 @@ public sealed class War3GameplayConfig
         War3FloatingTextStyle.Load("LumberText", .03f, 2f, 1f, new Godot.Color(0f, 200f / 255f, 80f / 255f));
     public readonly War3FloatingTextStyle BountyText =
         War3FloatingTextStyle.Load("BountyText", .03f, 3f, 2f, new Godot.Color(1f, 220f / 255f, 0f));
-    // 原版档案里没有木材赏金的键，缺省即"零字号零透明度"——也就是不显示。
     public readonly War3FloatingTextStyle LumberBountyText =
         War3FloatingTextStyle.Load("LumberBountyText", 0f, 0f, 0f, new Godot.Color(0f, 0f, 0f), 0f, 0f);
 }

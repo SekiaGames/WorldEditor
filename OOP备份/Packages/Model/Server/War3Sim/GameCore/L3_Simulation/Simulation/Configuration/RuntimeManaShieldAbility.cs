@@ -86,9 +86,6 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     }
     public override void OnRemove()=>Deactivate();
 
-    // Buff 到期 / 被驱散后复位能力侧激活态。原版 CBuffManaShield 与
-    // CAbilityManaShield 的开关是同一份状态; 不复位会让命令卡停在
-    // "关闭护盾"而实际已经没有任何护盾。
 
 }
 

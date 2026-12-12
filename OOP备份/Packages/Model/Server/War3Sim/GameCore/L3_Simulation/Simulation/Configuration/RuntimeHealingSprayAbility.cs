@@ -9,7 +9,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
     Vec2 _center;
-    int _nextWaveTick;
+    internal int _nextWaveTick;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
     public float HealingPerWave { get; private set; }
@@ -18,7 +18,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
     public float MaximumHealingPerWave { get; private set; }
     public float BuildingHealingFactor { get; private set; }
     public int WaveCount { get; private set; }
-    public int CompletedWaves { get; private set; }
+    public int CompletedWaves { get; internal set; }
 
     public void RefreshHealingSprayData()
     {
@@ -46,19 +46,8 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
         Owner.Flags|=UnitFlags.Channeling;
         SprayMissiles();
     }
-    int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(WaveInterval/World.TickSeconds));
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(!Owner.Alive||Owner.Stunned||Owner.Silenced||IsDisabled||IsRuntimeLocked)
-        {FinishChannel(interrupted:true);return;}
-        if(Owner.World.Tick<_nextWaveTick)return;
-        HealWave();CompletedWaves++;
-        if(CompletedWaves>=WaveCount)FinishChannel(interrupted:false);
-        else {_nextWaveTick+=IntervalTicks;SprayMissiles();}
-    }
-    void HealWave()
+    internal int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(WaveInterval/World.TickSeconds));
+    internal void HealWave()
     {
         var world=Owner.World;
         using var query=RuntimeSpatialUnitQuery.RentAround(world,_center,ConfiguredAreaOfEffect);
@@ -86,7 +75,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
                     world.AddSpecialEffectTarget(model,unit,lifeSpan:WaveInterval);
         }
     }
-    void SprayMissiles()
+    internal void SprayMissiles()
     {
         if(string.IsNullOrWhiteSpace(MissileArt)||MissileArt=="_")return;
         for(int i=0;i<MissileCount;i++)

@@ -85,7 +85,7 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
         var recipients=world.RentUnitList();
         try
         {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize,candidates);
+            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
             float bestDistance=float.PositiveInfinity;
             foreach(UnitLegacy unit in candidates)
             {
@@ -294,9 +294,6 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
 
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
-        // 原版下潜是"单位变形成潜行形态并获得状态", 由 UnitLegacy.TypeChange 管线消费。
-        // 这里挂一个限时 buff 记录形态与时长, 由 D 步骤的换装组件读取;
-        // 真正的单位替换在 UnitLegacy 侧按 SubmergedUnitRawcode 执行。
         if(Owner?.World==null||SubmergedUnitRawcode.Length!=4)return;
         foreach(RuntimeSubmergeBuff old in Owner.Abilities
                     .OfType<RuntimeSubmergeBuff>().ToArray())
@@ -322,7 +319,6 @@ public sealed class RuntimeSubmergeBuff(
         "Bufftip","Submerge")??"Submerge";
     protected override void OnBuffAdd()
     {
-        // 潜行形态不可被选中/攻击不到(原版下潜期间单位隐于水下)。
         Owner.AddState(StateModType.Invisible);
     }
     protected override void OnBuffRemove()
@@ -333,13 +329,6 @@ public sealed class RuntimeSubmergeBuff(
 #endregion
 
 #region 影遁 Shadow Meld (AShm)
-/// <summary>
-/// 影遁：DataA 为普通淡入时间，DataB 为昼夜过渡时间，DataC 为动作中断重试间隔。
-/// 标准 Ashm 分别为 1.5、2.5、0.5 秒；手动姿态复用普通淡入路径。
-///
-/// 暗夜精灵夜间静止后影遁；影遁本身不占用自动索敌抑制，敌人进入射程时
-/// 该单位会照常自动开火，并在攻击起手时立即显形（原版 4e9080 只调用
-/// 64bfb0 淡入服务，不碰 1e8 攻击组件 +220 计数；只有手动伏击姿态
 
 /// 4ed4a0 才通过 478010 占用一份计数）。
 /// </summary>
@@ -419,11 +408,6 @@ public sealed class RuntimeShadowMeldAbility : Ability
         bool day=owner.World.IsDay;
         bool dayChanged=WasDay.HasValue&&WasDay.Value!=day;
         WasDay=day;
-        // 移动中显形(原版: 移动立刻破隐)。
-        // All active work/approach orders can move, including attack-move,
-        // smart follow and cast approach. Also catch relocation without an order.
-        // Hold retains its outer order while the attack ability owns combat;
-        // a stationary shooter must not restart its fade between swings.
         bool manualDispatch=owner.Current is CastOrder cast&&ReferenceEquals(cast.Ability,this);
         bool busy=positionChanged
             ||owner.Attack?.EngagedTarget!=null

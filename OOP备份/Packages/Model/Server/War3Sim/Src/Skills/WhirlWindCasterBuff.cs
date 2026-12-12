@@ -1,7 +1,6 @@
 ﻿using System;
 namespace ET.OpenWC3;
 
-// 剑刃风暴施法者 Buff (对标 CBuffWhirlWindCaster): onTick 周期 AoE + 魔免 + 缴械
 
 
 public sealed class WhirlWindCasterBuff : Buff
@@ -24,8 +23,8 @@ public sealed class WhirlWindCasterBuff : Buff
 
     protected override void OnBuffAdd()
     {
-        Owner.AddState(StateModType.MagicImmune);      // 对标 addUnitType MAGIC_IMMUNE
-        Owner.AddState(StateModType.Disarm);           // 对标 DISABLE_ATTACK (旋转中不能普攻)
+        Owner.AddState(StateModType.MagicImmune);
+        Owner.AddState(StateModType.Disarm);
         // 56f570 -> 46e150(1) adds the casting-disable counters; 570f20
         // -> 471600(1) removes only this source's contribution.
         Owner.AddState(StateModType.Silence);
@@ -47,7 +46,6 @@ public sealed class WhirlWindCasterBuff : Buff
             Owner.AnimationProperties.Remove("spin");
         Owner.AnimationRequestVersion++;
     }
-    // 对标 onTick: 每 DamageInterval 对范围内敌人造成 DPS 伤害
     public override void OnTick(float dt)
     {
         if (!Owner.Alive) return;
@@ -56,7 +54,7 @@ public sealed class WhirlWindCasterBuff : Buff
         {
             _tickAcc -= WhirlWind.DamageInterval;
             _pulsesRemaining--;
-            if(_pulsesRemaining==0)RunCleanup();   // 原版最后一次脉冲先清理后分发
+            if(_pulsesRemaining==0)RunCleanup();
             var w = Owner.World;
             // 池化版(报告 B11): 立即遍历完即归还。
             var targets = w.RentSpellTargetsInRange(Owner, Owner.Pos, _ability.AreaOfEffect,

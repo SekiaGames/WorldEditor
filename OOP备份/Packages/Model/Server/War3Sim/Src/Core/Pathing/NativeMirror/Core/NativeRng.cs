@@ -3,9 +3,6 @@ namespace ET.StandalonePathing.Core;
 
 using System.Buffers.Binary;
 
-// FUN_6f1ae7e0 (seed) + FUN_6f199400 (advance) + FUN_6f1b8590 (bounded draw).
-// The table is Game.dll's 256 bytes at 0x6f964e48. This generator has two
-// 32-bit state words; it is not the 624-word MT19937 described in an early audit.
 
 [ET.EnableClass]
 public sealed class NativeRng

@@ -4,18 +4,6 @@ using System.Runtime.CompilerServices;
 
 namespace ET.OpenWC3.Pathing;
 
-// 依据 (2026-09-14 EP24 取证, contracts/EP24_quota_gate.md):
-//   ✅ 成员 Route 初始化 700/400，请求 Route 经 115f90 改写为 700/5000
-//      (EP575 原版执行)。预算表基址与步长
-//      `0x6fbc5ff8 + tier*0x70` 及档位派生 `[CLrPath+0x88]>>16 & 0xf`;
-//      `FUN_6f113a60` 每帧无条件调用 = WP10 P9 / EP1 P1。
-//   ✅ 配额门 `FUN_6f114a60` 的 used/limit/FIFO 语义 = EP24 §5–§8 (13 条不变量全绿)。
-//      16 档 × 4 子表 = 64 槽, 三配置字段由静态构造器 `FUN_6f111e20` 写死,
-//      16 档逐字节相同 ⇒ 档位只作"独立预算池"。
-//   ✅ `FUN_6f1146f0` 的周期清零 = EP24 §6: `countdown == 0` 时清零并从 `period`
-//      重载, 否则自减 ⇒ 每 `period+1` 帧清零一次 (不是每帧)。
-//   ✅ EP744: CUnit+0x58 的归属槽值同步写进 CLrPath+0x88 bits16..19;
-//      生产调用方传 UnitLegacy.PlayerId & 0xf。分离/占地档仍由 FpLevel 计算。
 
 public enum PathingWorkKind
 {
@@ -23,30 +11,13 @@ public enum PathingWorkKind
     Fine,
 }
 
-/// <summary>
-/// Game.dll CLrPath 的单次搜索计量器。
-/// 700/400 是每条路线一次粗搜/细搜的节点上限; FUN_6f115060 是路线自身的 10 tick 节流。
-/// 0x6fbc5ff8 + playerSlot*0x70 的档位条目含 4 张子表 (+0x00/+0x1c/+0x38/+0x54),
-/// 子表 = (threshold u16, period u16, limit u32, used, countdown, 计数, 头, 尾)。
-/// 门 FUN_6f114a60: <c>used &gt; limit</c> 时拒绝并入队; 队列空或队首则放行。
-/// used 累计<b>展开节点数</b>, 每 <c>period+1</c> 帧清零 (FUN_6f1146f0) ⇒
-/// <b>每个子表在它的窗口内允许展开 limit 个节点, 超限按 FIFO 排队</b> ——
-/// 大量单位"分批移动"的来源。调用方按玩家槽号分池。
-/// </summary>
 
 [ComponentOf(typeof(Scene))]
 public sealed class War3PathingWork : Entity, IAwake
 {
-    /// <summary>
-    /// 席位宿主: 显式取消预约时同步宿主记录的持有位。
-    /// 宿主必须同步清掉自己记录的那一级持有位 —— 对应 `0x6f114f50` 调用
-    /// `0x6f114df0` 摘链之后的 `0x6f114f7c` `AND dword [ESI+0x88],0xfdffffff`。
-    /// </summary>
     public const int MaxNodesPerSearch = 700;
     public const int FineNodesPerSearch = 400;
 
-    // FUN_6f115060, slots 0/1: zero is an ordinary timestamp. A clock
-    // rewind (including wrap) rebases the slot and permits this attempt.
 
 
     /// <summary>子表数 (每档 4 张: 偏移 0x00/0x1c/0x38/0x54)。</summary>
@@ -56,21 +27,15 @@ public sealed class War3PathingWork : Entity, IAwake
     /// <summary>子表 2 = 成员细搜 400；请求细搜 5000 按 bit26 选子表 0/1。</summary>
     internal const int FineSubTable = 2;
     internal const int RequestFineSubTable = 0;
-    /// <summary>子表 3 = 粗搜门 (IN_B `FUN_6f1135e0` 先 OR bit25 ⇒ 恒落此)。</summary>
     internal const int CoarseSubTable = 3;
 
-    /// <summary>
-    /// 静态构造器 `FUN_6f111e20` 的 12 个实参 (16 档逐字节相同):
-    /// (threshold, period, limit)。请求预算 5000 按对象锚点 bit26 选子表 0/1，
-    /// 池的 threshold 不替换路线自身的单次搜索上限。
-    /// </summary>
     [StaticField]
     static readonly (int Threshold, int Period, int Limit)[] SubTables =
     {
-        (5000, 3, 800),     // +0x00
-        (2000, 2, 300),     // +0x1c
-        (400, 2, 900),      // +0x38 ← 细搜
-        (700, 1, 1100),     // +0x54 ← 粗搜
+        (5000, 3, 800),
+        (2000, 2, 300),
+        (400, 2, 900),
+        (700, 1, 1100),
     };
 
     /// <summary>
@@ -89,14 +54,10 @@ public sealed class War3PathingWork : Entity, IAwake
     }
     internal struct SubTable
     {
-        public readonly int Period;                  // +0x02 (u16, 静态构造)
-        public readonly int Limit;                   // +0x04 (u32, 静态构造)
-        public int Used;                             // +0x08
-        public int Countdown;                        // +0x0c
-        // 原生 +0x8c/+0x90 是侵入式双向链表 (FUN_6f114df0 可摘任意节点),
-        // Queue<object> 只能出队首 ⇒ 换链表。
-        // +0x10 计数; +0x18 = 首个入队者 (FUN_6f1125f0 插此端, 其 prev 置 -1),
-        // +0x14 = 最后一个入队者 (FUN_6f114df0 在 next==-1 时改写此端) ⇒ 队首 = 最早入队。
+        public readonly int Period;
+        public readonly int Limit;
+        public int Used;
+        public int Countdown;
         public readonly LinkedList<object> Waiters;
 
         public SubTable(int period, int limit)
@@ -109,7 +70,6 @@ public sealed class War3PathingWork : Entity, IAwake
 
     internal readonly Dictionary<int, Tier> _tiers = new();
 
-    // 原生 CLrPath+0x8c/+0x90 是**单对**侵入式链 ⇒ 一个 owner 同一时刻只能在一个子表队列里。
     internal readonly Dictionary<object, LinkedListNode<object>> _queuedIn = new();
     // Historical bookkeeping must not keep retired routes and their units alive.
     // Waiting queues and the current search retain owners only while in use.
@@ -128,11 +88,6 @@ public sealed class War3PathingWork : Entity, IAwake
 
     public bool MetricsEnabled { get; set; }
 
-    /// <summary>
-    /// FUN_6f114a60 全局配额门开关。原生<b>恒开</b> —— 只用本开关在差异 1/2
-    /// (双重 swept-AABB 硬拒绝 → UnitBlocked → 每帧重寻, 见 S6 差异表) 拆除期间
-    /// 做 A/B, 设 `OPENWC3_QUOTA_GATE=0` 关闭。生产语义 = 开。
-    /// </summary>
     [StaticField]
     public static bool DefaultQuotaGateEnabled { get; } =
         Environment.GetEnvironmentVariable("OPENWC3_QUOTA_GATE") != "0";
@@ -203,18 +158,14 @@ public sealed class War3PathingWork : Entity, IAwake
 
 
 
-    /// <summary>FUN_6f1146f0: countdown 归零时 used 清零并从 period 重载, 否则自减。</summary>
 
 
 
 
-    /// <summary>FUN_6f114a60 逐指令对照 (EP24 §5)。</summary>
 
 
     internal string LastAdmissionReason { get; set; } = "not-gated";
 
-    // FUN_6f114df0: 侵入式双向链表的中段摘除 (头 +0x14 / 尾 +0x18 用 -1 哨兵),
-    // 原生**无队首前置判定** —— 头判据属于门 FUN_6f114a60 第 4 条, 不在这。
 
 
  // 114110: Route+88 bit26.

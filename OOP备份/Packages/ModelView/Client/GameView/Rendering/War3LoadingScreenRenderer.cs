@@ -458,8 +458,6 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
             : text.Split('\n').Sum(line => Math.Max(size * 1.5f,
                 Device.MeasureTextHeight(string.IsNullOrEmpty(line) ? "Ag国" : line, size))) + 8f;
 
-    // 逐元件位置日志, 输出格式与客户端 War3LoadingScreenRenderer.DumpLayout 完全一致.
-    // 两侧设 OPENWC3_LOADING_DEBUG=1 各跑一次, 逐行 diff 即可定位偏移来自哪个元件.
     private void DumpLayout(UiRect bar)
     {
         if (!_debugLayout || _loading == null) return;

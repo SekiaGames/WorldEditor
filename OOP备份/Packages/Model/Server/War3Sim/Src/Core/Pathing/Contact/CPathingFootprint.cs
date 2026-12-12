@@ -3,12 +3,6 @@ using ET.OpenWC3.War3Formats;
 
 namespace ET.OpenWC3.Pathing;
 
-// NIpse::CPathingFootprint (vtable 0x6f970be8, 基类 TRefCnt) —— 建筑/可破坏物的 PathTex 接触足迹。
-// 字段: +0x8 w / +0xc h / +0x20 字节位图 (addresses/bake.tsv A5)。
-// 消费侧 FUN_6f211780 = "世界坐标 → 位图局部格" (含 w/h 交换与符号翻转);
-// FUN_6f210d30 = 逐覆盖格回调。native 是"位图对象 + 直读字段", 无查询虚函数。
-// PathTex 是静态障碍形状, 不是圆形碰撞半径: 可达性在 32 单位寻路格上对红/不可走像素求值;
-// 移动者的量化足迹仍是寻路器里另一套独立的地形净空判定。
 
 [EnableClass]
 public sealed class CPathingFootprint

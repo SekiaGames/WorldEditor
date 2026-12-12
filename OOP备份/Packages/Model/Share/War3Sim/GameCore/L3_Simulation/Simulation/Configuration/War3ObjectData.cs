@@ -8,10 +8,6 @@ using ET.OpenWC3.War3Formats.Text;
 
 namespace ET.OpenWC3.Game;
 
-// 对标 Java StandardObjectData.getStandardUnits：全量读取 6 族 *UnitFunc.txt/*UnitStrings.txt
-// + UnitAbilities/UnitBalance/UnitData/UnitUI/UnitWeapons.slk，按 typeId 合并到 UnitTypeData。
-// Game.dll 1.27: resolve each SLK/TXT file from the mounted archive stack,
-// then query map/campaign custom modifications above those database values.
 
 [EnableClass]
 public sealed class War3ObjectData
@@ -190,10 +186,6 @@ public sealed class War3ObjectData
     public UnitTypeData Get(string typeId) => TryGet(typeId, out var d) ? d : null;
     public IReadOnlyCollection<UnitTypeData> Units => _units.Values;
 
-    // 物编字段引用: <对象原始码,字段名>。例 "<Aplp,Dur1>" = 能力 Aplp 的 Dur1(持续时间),
-    // "<Aplp,DataB1>" = 其等级1 的数据B1(恢复魔法值)。原版会把它就地替换成被引用
-    // 对象里那个字段的实际值; 此前完全不解析, 标记被原样显示在提示框里(表现为
-    // "技能数值读取不到")。引用可以嵌在文本中间, 所以必须全局替换而非整串匹配。
     [StaticField]
     static readonly System.Text.RegularExpressions.Regex FieldReference =
         new(@"<(?<id>[^,<>\s]{1,4}),(?<field>[^<>\s]+)>",
@@ -374,11 +366,6 @@ public sealed class War3ObjectData
             if (string.IsNullOrWhiteSpace(typeId)) continue;
             var ud = GetOrCreate(typeId);
 
-            // Each profile field is independent (Game.dll 1.27: 0x6f338a20,
-            // Makeitems +0x204, Sellunits +0x1d4, Sellitems +0x1ec).
-            // Another file/section may provide the other lists for this rawcode.
-            // Only an explicitly authored blank clears a field via MergeField;
-            // declaring one stock list must never erase its sibling lists.
             foreach (var f in seg.Value)
                 MergeField(ud, f.Key, f.Value, authoritative);
         }
@@ -763,24 +750,6 @@ public sealed class War3ObjectData
         return result;
     }
 
-    /// <summary>
-    /// 物品字段代码表。**war3map.w3t 里存的是 4 字符编辑器代码**(igol/ilum/ides/...),
-    /// 必须映射成ItemData.slk 的列名(goldcost/lumbercost/Description/...) 才会生效。
-    ///
-    /// 坑: `Units\ItemMetaData.slk` 在**三个游戏 MPQ 里都不存在**
-    /// (War3Patch / war3 / War3x 用 MpqArchive.FileExists 实测确认, 而
-    ///  UnitMetaData / AbilityMetaData / AbilityBuffMetaData / DestructableMetaData /
-    ///  UpgradeMetaData / MiscMetaData 全部存在)。缺了它, MergeMapTable 的
-    ///  `metadata.TryGetValue(rawField)` 全部落空 -> 自定义物品的**每一个**字段覆盖
-    ///  都被静默丢弃(售价/描述/图标/库存/可购买性... 全部退回原版值)。
-    ///
-    /// 物品与单位的字段代码是**同一套全局代码空间**(igol 就是 goldcost, 见
-    /// UnitMetaData.slk 同时收录 igol/ugol 两个码), 所以退回 UnitMetaData.slk 即可:
-    /// 对 18 张真实地图统计出的 41 个物品字段代码, UnitMetaData 命中 40 个
-    /// (唯一未命中的 ista 保持未解析, 与修复前一致, 不引入新风险)。
-    ///
-    /// 仍优先用 ItemMetaData.slk: 万一将来某个版本真的带了这个文件, 以它为准。
-    /// </summary>
     static Dictionary<string, FieldMetadata> LoadItemFieldCodes(War3GameDataSource source)
     {
         var item=LoadMetadata(source,@"Units\ItemMetaData.slk");
@@ -810,8 +779,6 @@ public sealed class War3ObjectData
                     bool hasMetadata = metadata.TryGetValue(rawField, out FieldMetadata resolved);
                     if (!hasMetadata)
                     {
-                        // 未解析的字段代码 = 该覆盖会被**静默丢弃**。必须留痕,
-                        // 否则"地图设了10000金币、商店显示原版价"这类问题无从追查。
                         if (_unresolvedFieldCodes.Add(rawField))
                             {}
                     }
@@ -828,22 +795,6 @@ public sealed class War3ObjectData
                     data.LevelFields[new(rawField, modification.Key.Level, modification.Key.DataPointer)] = value;
                     if (modification.Key.Level == 0)
                     {
-                        // 直接写值(与原实现一致)。
-                        //
-                        // ★ 撤回上一版"空值就 Remove 两个 key"的改动 —— 那个根因判断
-                        //   是错的。实机解析 (1)神之墓地3.4.26.w3x 证明:
-                        //     · 该地图**没有 war3map.w3u**, 自定义单位压平到
-                        //       map-local `units\unitdata.slk` + 6 族 `*UnitStrings.txt`;
-                        //     · `units\unitdata.slk` 只有 24 列表现属性(buffRadius/
-                        //       turnRate/propWin/race...), **根本没有 Sellunits 列**;
-                        //     · `CampaignUnitStrings.txt` 的 [ndrk] 段只写了 Sellitems,
-                        //       **没有 Sellunits**。
-                        //   而 [ndrk] 是原版 "Dragon Roost"(中立商店), 原版 UnitFunc.txt
-                        //   里 Sellunits='nbdr,nbdk,nbwm'。**售卖清单是"添加制": 地图只声明
-                        //   自己额外卖什么, 没声明就继承基线。**
-                        //   所以"地图里没有该字段"= 保留原版, 而不是"清空"。
-                        //   真正的清空必须由地图显式写空值 —— 那时走 MergeField 的
-                        //   authoritative 语义即可, 不该在这里无条件 Remove。
                         data.Fields[field] = mergedValue;
                         data.Fields[rawField] = value;
                     }
@@ -965,7 +916,6 @@ public sealed class War3ObjectData
             && wts.TryGetValue(value, out string resolved) ? resolved : value;
 }
 
-// 单位类型全部字段的原始字符串包，按字段名取值（跨表合并）。对标 Java MutableGameObject。
 
 
 public sealed class UnitTypeData : War3TypeData

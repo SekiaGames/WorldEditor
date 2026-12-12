@@ -6,10 +6,6 @@ using System.Collections.Generic;
 using ET.Client;
 namespace ET.WorldEditor.Game;
 
-/// <summary>
-/// 技能施放输入与命令卡。对标客户端 Game/Scenes/War3GameScene/QuickCast.cs：
-/// 点技能按钮进入待施放状态 → 再点目标/地面施放；右键或 Esc 取消。
-/// </summary>
 public sealed partial class War3GameScene
 {
     public void CancelCast() => State.UI.CommandInteraction?.CancelPending();
@@ -26,10 +22,6 @@ public sealed partial class War3GameScene
     private void ActivateItem(Unit hero, int slot)
         => State.UI.CommandInteraction?.ActivateUseItemFor(hero, slot);
 
-    /// <summary>
-    /// 原版命令卡是 4×3，物品栏固定占**右两列**（第 3、4 列 × 3 行），技能占左两列。
-    /// 槽位顺序按行铺：2,3 / 6,7 / 10,11。
-    /// </summary>
 
     internal bool HasPendingItemDrop => State.UI.PendingDropItemHero != null;
 
@@ -96,7 +88,6 @@ public sealed partial class War3GameScene
         return true;
     }
 
-    /// <summary>小键盘 1~6 对应物品栏六格（原版物品热键就在小键盘上）。</summary>
     public bool TryInventoryHotkey(Key keycode)
     {
         if (State.Visual.World.Entity.Hud == null) return false;
@@ -131,11 +122,6 @@ public sealed partial class War3GameScene
         return (char)('A' + (int)(keycode - Key.A));
     }
 
-    /// <summary>
-    /// 物品格：原版是英雄面板右下 2×3 的格子，这里先并到命令卡上（一物一格）。
-    /// 能主动用的点一下就用（或进选目标），用不了的/右键都是丢到地上。
-    /// <paramref name="controllable"/> 为 false 时是「看敌人的包」：照样显示图标与提示，但一律不可点。
-    /// </summary>
     private void AddInventoryCommands(Unit hero, bool controllable)
     {
         var entries = new List<CommandEntry>(Unit.InventorySize);

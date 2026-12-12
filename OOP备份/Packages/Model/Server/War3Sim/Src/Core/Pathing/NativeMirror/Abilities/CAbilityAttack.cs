@@ -12,8 +12,6 @@ public partial class CAbilityAttack : CAbility
     public const uint VtableVaCAbilityAttack = 0x6f9addbc;
     public override uint VtableVa=>VtableVaCAbilityAttack;
     public override uint ClassTag()=>AbilityLookup.TagAtka; // 47bb70
-    // 4747f0 initializes +0x6c/+0x70 to -1 and +0x74 to zero.
-    // 5e59f0 reads this target identity directly from the cached Atka ability.
     public NativeListHead Target6c = NativeListHead.Empty;
     // 4e5280 reads the second weak target independently before sleep admission.
     public NativeListHead Target78 = NativeListHead.Empty;

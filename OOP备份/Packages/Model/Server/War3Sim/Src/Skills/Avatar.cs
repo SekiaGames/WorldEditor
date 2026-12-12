@@ -15,10 +15,6 @@ public sealed class Avatar : Ability
     public float DamageBonus = 20f;
     public float ArmorBonus = 5f;
     public float HitPointBonus = 500f;
-    // 原版 AHav(AbilityData.slk): levels=1, DataA=5(护甲), DataB=500(生命),
-    // DataC=20(攻击), Dur=60, HeroDur=60, Cool=180, Cost=150。
-    // 旧实现把三个 Data 项错配成 DataA=伤害/DataB=护甲/DataC=生命,
-    // 于是实际给的是 护甲+500、生命+20、攻击+5 —— 与数值顺序完全对不上。
     public Avatar() { OrderId = "avatar"; Cooldown = 180f; ManaCost = 150f; Learnable = true; Ultimate = true; MaxLevel = 1; Level = 0; }
     public override void OnLevelUp()
     {
@@ -39,9 +35,6 @@ public sealed class Avatar : Ability
     public override void OnEffect(UnitLegacy target, Vec2 point)
     {
         {}
-        // 对标 doEffect: 授予 CBuffAvatar (+HP/+伤害/+护甲+魔免, 按 Level 缩放)
-        // Native add notifies existing Avatar instances without replacing them.
-        // 4ae020 converts DataC through 052f30 before CBuffAvatar initialization.
         var buff=new AvatarBuff(BuffDuration,HitPointBonus,(int)DamageBonus,ArmorBonus)
         { MagicImmunityCleanup=MagicImmunityCleanup };
         // CBuffAvatar always identifies as BHav, even with an empty AHav BuffID.

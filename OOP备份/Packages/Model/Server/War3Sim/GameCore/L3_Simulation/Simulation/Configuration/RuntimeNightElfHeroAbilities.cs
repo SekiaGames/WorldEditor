@@ -35,7 +35,6 @@ public sealed class RuntimeManaBurnAbility : Ability
 
     public override void OnLevelUp()=>RefreshManaBurnData();
     public override void OnLevelDown()=>RefreshManaBurnData();
-    // 原版施放门禁 FUN_6f5ecfe0 只查通用施放条件, 没有"目标有蓝"分支。
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 

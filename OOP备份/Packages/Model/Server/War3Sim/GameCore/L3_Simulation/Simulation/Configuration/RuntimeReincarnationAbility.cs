@@ -29,9 +29,6 @@ public sealed class RuntimeReincarnationAbility : Ability
             StringComparison.OrdinalIgnoreCase);
     bool HasPreferredAbilityReincarnation(UnitLegacy owner)
     {
-        // 原版 470ca0 按 +280 优先级 2(AOre) → 3(AIrc) 分派。项目的 OnDeath
-        // 是逆序，后装配的物品会先跑；物品让位给仍可触发的非物品重生，
-        // 保持“第一次死亡消耗技能冷却、第二次才消耗十字章”的顺序。
         foreach(Ability ability in owner.Abilities)
             if(!ReferenceEquals(ability,this)
                 &&ability is RuntimeReincarnationAbility other
@@ -68,8 +65,6 @@ public sealed class RuntimeReincarnationAbility : Ability
         if(cooldown<=0)cooldown=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
             ObjectData,"Cool",Math.Max(1,Level),0));
         CdRemaining=cooldown;
-        // AIrc 复活后只恢复 DataB 点生命，魔法值与死亡时相同（原版物品说明
-        // 与 4fc2b0 -> 4fadd0 的 effect+0x50/0x58 参数一致）；AOre 满生命/魔法。
         float manaAtDeath=Math.Clamp(owner.Mana,0,owner.MaxMana);
         Triggered?.Invoke();
         {}

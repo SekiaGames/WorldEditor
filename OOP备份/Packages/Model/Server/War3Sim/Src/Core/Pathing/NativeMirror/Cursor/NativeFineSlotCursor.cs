@@ -4,8 +4,6 @@ namespace ET.StandalonePathing.Cursor;
 using Core;
 using System.Collections.Generic;
 
-// CLrPath+0x60/+0x70/+0x78 的槽级消费核。
-// 调用方负责 115650 的位置提交及连接表查询；本类只复现 112780/112460/114230 的分支。
 
 
 
@@ -22,11 +20,8 @@ public sealed class NativeFineSlotCursor
         Cursor = cursor;
     }
 
-    // FUN_6f114fc0(level=1), called by 113380 immediately after 10f400:
-    // Route+0x78 = Route+0x70 - 1. An empty result leaves the -1 sentinel.
     public void InstallSearchResult() => Cursor = Slots.Count - 1;
 
-    // FUN_6f112780：前一槽 x 与零有序相等，y 向零截断后取 AL。
     public byte ConnectorBefore()
     {
         if (Cursor < 2) return 0;
@@ -35,8 +30,6 @@ public sealed class NativeFineSlotCursor
         return slot.X == 0f ? unchecked((byte)(int)slot.Y) : (byte)0;
     }
 
-    // FUN_6f114230：从 cursor-1 往前累计相邻槽段长；特殊槽或累计 ≥10 即停。
-    // markerMode 对应原版第三实参：0 返回特殊槽后一个索引，非零返回前一个索引。
     public int Reposition(bool markerMode, out bool hitMarker)
     {
         hitMarker = false;
@@ -64,16 +57,12 @@ public sealed class NativeFineSlotCursor
         return 0;
     }
 
-    // FUN_6f112580: first scan stops before a marker; if one was seen, scan again
-    // from that returned cursor with markerMode=0. Both writes target Route+0x78.
     public void ResetFrontier()
     {
         Cursor = Reposition(true, out bool hitMarker);
         if (hitMarker) Cursor = Reposition(false, out _);
     }
 
-    // FUN_6f1144c0(selector=0): active slot is scaled by the Route system's
-    // cell-to-world factor. Exhausted/invalid slot cursors publish Route+0x1c.
     public WorldPt SelectMoveTarget(WorldPt fallback, float cellToWorld)
     {
         if (Cursor == 0 || (uint)Cursor >= (uint)Slots.Count) return fallback;
@@ -81,8 +70,6 @@ public sealed class NativeFineSlotCursor
         return new WorldPt(slot.X * cellToWorld, slot.Y * cellToWorld);
     }
 
-    // FUN_6f112460：connectorEnabled = 111950(table[id].flag & 1)，
-    // tryConnector = 115650(槽[cursor-2] × Route系统 scale64)。失败保留游标。
     public bool Consume(bool allowConnector, float cellToWorld, Func<byte, bool> connectorEnabled,
         Func<WorldPt, bool> tryConnector, out bool connectorUsed)
     {
@@ -109,10 +96,6 @@ public sealed class NativeFineSlotCursor
         return true;
     }
 
-    // FUN_6f112660: a far (or unordered) active slot returns 0 without changing
-    // the cursor. A near slot calls 112460(1); failure latches +0x94 to at least
-    // 20 and returns 2. Success invalidates coarse +0x74, returning 1 only if
-    // 115650 submitted a connector landing, otherwise 0.
     public int Step(WorldPt positionCell, bool forceConsume, float cellToWorld,
         Func<byte, bool> connectorEnabled, Func<WorldPt, bool> tryConnector,
         ref int waitCounter, ref int coarseCursor)

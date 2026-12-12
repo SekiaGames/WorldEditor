@@ -154,10 +154,6 @@ public sealed class UnitSceneComponent
     private Dictionary<Material, Color> BaseGeosetTint => Visual?.BaseGeosetTint;
     private List<Node> FrozenEmitters => Visual?.FrozenEmitters;
 
-    /// <summary>
-    /// 进雾冻结：定格最后看到的样子。暂停序列、关掉自带粒子和丝带（原版会把它们摘掉），
-    /// 模型本身继续画，所以仍然吃战争迷雾的压暗（客户端 FogMemory 同款效果）。
-    /// </summary>
     public void SetFogFrozen(bool frozen)
     {
         FogFrozen = frozen;

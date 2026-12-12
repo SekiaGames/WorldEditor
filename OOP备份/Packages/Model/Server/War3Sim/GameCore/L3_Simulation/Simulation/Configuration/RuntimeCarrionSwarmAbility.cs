@@ -3,11 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// 恐惧魔王腐臭蜂群（AUcs / Carrion Swarm）的原版基类语义：
-/// 飞弹沿施法方向移动，命中半径从 Area 线性扩张到 DataD；
-/// 每个合法单位只命中一次，并受 DataB 最大总伤害约束。
-/// </summary>
 
 
 public class RuntimeCarrionSwarmAbility : Ability

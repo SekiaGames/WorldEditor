@@ -7,20 +7,6 @@ using ET.Fdf;
 
 namespace ET.WorldEditor.Game.UI;
 
-/// <summary>
-/// 盟友对话框（原版 <c>CAllianceDialog</c> / <c>CAllianceSlot</c>）。
-///
-/// 证据（Game.dll 1.27，SHA-256 e04d1716…）：
-///  - 构造/字段：<c>0x6f37e710</c>；<c>0x6f37e82e/0x6f37e83e</c> 从 Misc 读
-///    <c>TradingIncSmall</c> / <c>TradingIncLarge</c>；
-///  - 刷新：<c>0x6f3a8fc0</c> 遍历 0..11，跳过空槽/观察者，逐槽调用 <c>0x6f3b2950</c>；
-///  - 槽位绑定：<c>0x6f3b2950</c> 读目标玩家 <c>+0x38</c>（结盟）、<c>+0x88</c>（共享视野）、
-///    <c>+0x98</c>（共享单位）中 <c>1&lt;&lt;localPlayer</c> 位；Playing 槽名字金色，其余灰色；
-///  - 资源交易：<c>0x6f3a5820</c> 左键赠送、右键请求，Shift 用 Large 增量，
-///    写入槽位 <c>+0x17c/+0x180</c> 并更新 <c>GoldText/LumberText</c>；
-///  - 布局：<c>0x6f3b58xx</c> 克隆 <c>AllianceSlot</c>，资源图标为
-///    <c>AllianceGold/AllianceLumber</c>，不可用时换 <c>…Disabled</c> 贴图。
-/// </summary>
 [EnableClass]
 public sealed class AllianceDialogFrame : UiContainer
 {
@@ -28,10 +14,8 @@ public sealed class AllianceDialogFrame : UiContainer
     // AllianceDialog.fdf: 0.576 x 0.48；AllianceSlot.fdf: 0.528 x 0.024。
     const float DialogWidth = .576f, DialogHeight = .48f;
     const float SlotWidth = .528f, SlotHeight = .024f;
-    // PlayersHeader 在对话框顶部 0.060875；槽位从标题行下方开始（原版 CAllianceDialog::InitSlots）。
     const float SlotsTop = .084f, SlotsLeft = .024f;
 
-    /// <summary>一行的原始状态。勾选关系方向 = 该行玩家 → 本地玩家（原版读取的是目标玩家掩码）。</summary>
     public readonly struct SlotView
     {
         public readonly int PlayerId;
@@ -119,7 +103,6 @@ sealed class Slot
     public Action<bool> SetAlliedVictory { get; set; }
     /// <summary>转移资源：targetId, stateId(1 金/2 木), 带符号的实际资源量。</summary>
     public Action<int, int, int> TransferResource { get; set; }
-    /// <summary>Shift 增量选择（原版 0x6f0576f0）。</summary>
     public Func<bool> ShiftHeld { get; set; }
 
     public AllianceDialogFrame(IUiTextureResolver textures, War3UiSkin? skin, FdfUiFactory fdf)
@@ -146,7 +129,7 @@ sealed class Slot
             || !fdf.LoadTemplate(@"UI\FrameDef\UI\AllianceSlot.fdf")
             || fdf.Create("AllianceDialog", this) is not { } root)
         {
-            ET.Log.Info("[alliance] 原版 AllianceDialog.fdf 缺失，盟友面板无法装配");
+            ET.Log.Info("[alliance] AllianceDialog.fdf 缺失，盟友面板无法装配");
             Visible = false;
             return;
         }
@@ -196,7 +179,6 @@ sealed class Slot
     {
         if (!_ready) return;
         _snapshot = Read?.Invoke();
-        // 原版打开时刷新所有槽位（CAllianceDialog::Update 0x6f3a8fc0）。
         for (int i = 0; i < _slots.Count; i++)
         {
             Slot slot = _slots[i];
@@ -318,7 +300,6 @@ sealed class Slot
         if (slot.Ally != null) slot.Ally.Checked = slot.AllyState;
         if (slot.Vision != null) slot.Vision.Checked = slot.VisionState;
         if (slot.Units != null) slot.Units.Checked = slot.UnitsState;
-        // 原版 0x6f39ed80：未结盟或未共享视野时共享单位不可用。
         if (slot.Units != null) slot.Units.Disabled = !slot.Enabled
             || !slot.AllyState || !slot.VisionState;
         if (slot.GoldHit != null)
@@ -375,7 +356,6 @@ sealed class Slot
                 slot.Units.Checked = slot.UnitsState;
                 break;
         }
-        // 视野/结盟变化后立即重算 Units 的可用性（原版 UI 同帧刷新）。
         if (slot.Units != null)
             slot.Units.Disabled = !slot.Enabled || !slot.AllyState || !slot.VisionState;
     }
@@ -409,9 +389,6 @@ sealed class Slot
         }
         else
         {
-            // 原版 0x6F3A5820 用全局已承诺量 (0x6FBE6574/0x6FBE6578) 限制总赠送；
-            // 每个槽位的 pending 不能各自按本地总量封顶，否则多个盟友可重复送出
-            // 同一笔资源，Accept 时又会 Math.Max(0) 只扣本地、目标照收，凭空造资源。
             int committed = 0;
             foreach (Slot other in _slots)
             {
@@ -465,14 +442,12 @@ sealed class Slot
             if (slot.Enabled)
             {
                 int target = slot.Original.Value.PlayerId;
-                // 原版 CAllianceSlot 勾选写入目标玩家对本地玩家的授权（target → local）。
                 if (slot.AllyState != slot.Original.Value.Ally)
                     SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 0, slot.AllyState);
                 if (slot.VisionState != slot.Original.Value.Vision)
                     SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 5, slot.VisionState);
                 if (slot.UnitsState != slot.Original.Value.Units)
                 {
-                    // 原版在未结盟/未共享视野时禁用 Units；禁用态的勾选不提交。
                     bool units = slot.UnitsState && slot.AllyState && slot.VisionState;
                     if (units != slot.Original.Value.Units)
                     {

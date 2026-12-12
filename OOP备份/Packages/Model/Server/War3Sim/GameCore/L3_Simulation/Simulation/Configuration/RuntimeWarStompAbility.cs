@@ -49,14 +49,10 @@ public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
     {
         World world=Owner?.World;
         if(world==null)return;
-        // 地面冲击波/凹陷特效(原版每释放一次播一圈地面 ring)。
         world.AddSpecialEffect(
             @"Abilities\Spells\Orc\WarStomp\WarStompCaster.mdx",
             Owner.Pos,lifeSpan:1.2f);
         float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        // ★ 地面凹陷: 原版战争践踏把施法者周围地面压出一圈浅坑。半径与上面的
-        //   伤害/眩晕判定用**同一个** radius(物编Area), 保证视觉与判定一致。
-        //   深度取 TerrainDeformationTrigger 默认值(原版硬编码在C++ 内部, 无物编字段)。
         if(radius>0)
             TerrainDeformationTrigger.Crater(world,Owner.Pos,radius);
         foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,radius)

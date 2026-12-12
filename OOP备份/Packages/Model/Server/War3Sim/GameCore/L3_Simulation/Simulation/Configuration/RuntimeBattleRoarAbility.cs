@@ -99,10 +99,6 @@ public sealed class RuntimeBattleRoarBuff(
     }
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
-        // ★ D-02 口径纠错: Battle Roar 的 DataA=10/20/30/40 是**固定攻击加成**,
-        //   不是百分比。此前实现 `DamageMultiplier *= 1 + DataA/100` 把 +10 点
-        //   变成 +10% —— 基础攻击 ~20 的单位只吃到 +2 点(差 5 倍), 高攻单位
-        //   反而超额。原版走 bonusDamage(固定附加), 这里改用 BonusAmount。
         if(damage.IsAttack)
             damage.BonusAmount+=Math.Max(0,attackDamageBonus);
     }

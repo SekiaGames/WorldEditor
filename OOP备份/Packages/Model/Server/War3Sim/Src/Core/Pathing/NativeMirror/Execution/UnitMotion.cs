@@ -12,18 +12,18 @@ using Sim;
 [EnableClass]
 public sealed class MotionHost
 {
-    public float PosX, PosY;        // +0x78/+0x7c（6f10cb20 settle 存点）
-    public float VelX, VelY;        // +0x80/+0x84（速度向量；6f10ce30 += delta）
-    public float MaxSpeed;          // +0x88（>0 才置 moving 位）
-    public float Facing;            // +0x8c
-    public float Speed;             // +0xc0（标量，6f11c570 直写）
-    public float TurnDelta;         // +0xc4（=mirrorwrap(facing−angle)；11cd10 不读取此槽）
-    public NativeAngularState Angular = new(); // +0xc8/+0xcc
-    public bool AngularLinked;       // 11cf50: world+0x438 angular list
-    public uint Flags40;            // [this+0x98]→obj+0x40：bit29 = moving
-    public Action<uint>? MotionFlagsCommitted; // 10ce30 写 [mover+0x98]→Presence+0x40 后的记录同步
-    public int NotifyCount;         // vt+0x50 通知沿计数
-    public float ArrivalRadiusB0 = NativeConstants.ArrivalRadiusDefault;   // [unit+0xb0] 出厂 0.8（FA-T6；授予距离门/完成族到达档）
+    public float PosX, PosY;
+    public float VelX, VelY;
+    public float MaxSpeed;
+    public float Facing;
+    public float Speed;
+    public float TurnDelta;
+    public NativeAngularState Angular = new();
+    public bool AngularLinked;
+    public uint Flags40;
+    public Action<uint>? MotionFlagsCommitted;
+    public int NotifyCount;
+    public float ArrivalRadiusB0 = NativeConstants.ArrivalRadiusDefault;
     public float TurnCapB8 = 0.4f; // 11b1c0 slot 0x0c: 每拍最大转角，11cfd0 读
     public float SmoothThresholdBc = 1.2f; // 11b1c0 slot 0x0c; 11cfd0 strict turn-speed gate
     public float CommandSpeedB4 = 0.75f; // 11b1c0 slot 0x0c default; later command-speed writer may replace
@@ -31,7 +31,7 @@ public sealed class MotionHost
     public Action? MoveLinkCleared; // Host adapter's resolved view of the same +9c/+a0 identity.
     public uint OrderFlagsD8;       // 11bcb0 清 bit16，到达状态
     public NativeRelationClock? RelationClock; // 10d790 → 108da0 Signals/Queue 流
-    public bool QueueClockSelected; // mover+0x14 bit31
+    public bool QueueClockSelected;
     public NativeRelationClock.Cache RelationClockCache;
 
     public float ReadMotionReadout() => RelationClock is { } clock
@@ -88,20 +88,17 @@ public sealed class MotionHost
     {
         var mirror = cursor.RequestTargetMirror;
         cursor.RequestReSearch(new WorldPt(-128000f, -128000f));
-        cursor.RequestTargetMirror = mirror; // 1152d0 flag=0 leaves +0x2c/+0x30
+        cursor.RequestTargetMirror = mirror;
         cursor.ReleaseSearchQuota(); // 11da90@db6d: explicit 114f50 after 1152d0
         cursor.Status |= NativeConstants.CurBit20Closed;
     }
 
-    // FUN_6f10c690 + FUN_6f11d6b0，输入已由壳虚表 +0x18 钳位和 ÷32。
     public void InstallCommandSpeedBound(float bound)
     {
         MaxSpeed = bound;
         float length = MathF.Sqrt(VelX * VelX + VelY * VelY);
         if (length > bound)
         {
-            // 10c690 的超限支用 10bf30(零向量,0) 先结算，再经 10ce30
-            // 对当前 +0x80/+0x84 向量按新 +0x88 上界限幅。
             SettleAdvance();
             length = MathF.Sqrt(VelX * VelX + VelY * VelY);
             if (length > bound && length > 0f)
@@ -115,14 +112,12 @@ public sealed class MotionHost
         CommandSpeedB4 = bound;
     }
 
-    // FUN_6f11c570：速度安装（vel/angle 均为指针语义的值）。
-    // 顺序 = 先 settle 按旧速度推进一拍（6f10bf30 前半），再重瞄准（后半）⇒ 一拍延迟。
     public void InstallVelocity(float vel, float angle)
     {
         Speed = vel;
         TurnDelta = AngleOps.MirrorWrap(Facing - angle);
 
-        SettleAdvance();                       // FUN_6f10cb20(this, &零向量)
+        SettleAdvance();
         float dx, dy;
         if (vel > 0f)
         {
@@ -143,9 +138,6 @@ public sealed class MotionHost
         if (vel <= 0f) Facing = Normalize2Pi(angle);       // 仅零速支归一 facing
     }
 
-    // FUN_6f10ce30：vel += delta；|v|² < 2e-7 → 清零+清 bit29；
-    // 否则超 MaxSpeed 时 6f10c3c0 作用于【累加后的当前速度】（传入 EDI=EBX+0x80）；
-    // 6f10c3c0 把向量长度设为 max，6f054380 = 1/√x。
     public void InstallDelta(float dx, float dy)
     {
         float nx = CantPathSearchPoint.NativeAdd(VelX, dx);
@@ -176,14 +168,9 @@ public sealed class MotionHost
         if (MaxSpeed > 0f) Flags40 |= 0x20000000u;
         else Flags40 &= ~0x20000000u;
         MotionFlagsCommitted?.Invoke(Flags40);
-        NotifyCount++;                                 // vt+0x50 通知沿
+        NotifyCount++;
     }
 
-    // FUN_6f10cb20：pos += vel·s + delta(=0)。s = 6f10d790 读算子 =
-    // 命令流子上下文（ctx "Signals"/"Queue"，[agent+0x14] bit31 选）坐标累加器 − 主机缓存
-    // （EP-X2 定案：版本项 vel48·Δver 结构性死码——流 +0x44/+0x48 全库零运行期写者；
-    // 流每有效拍累加一个 BSS 配置幅值 ⇒ s ≈ 每有效拍 1.0，settle ≈ pos += vel）。
-    // 10cb20 contains no legality branch before writing the settled point.
     public Action<WorldPt>? PositionCommitted; // 10cb20 写点之后的 10cc20/10cce0 空间登记入口
 
     // 10d790→03ebf0：native-clock mode uses the relation-stream readout;

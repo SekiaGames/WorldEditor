@@ -39,7 +39,6 @@ public sealed class BuildOrder : COrder
         _pathingTarget=pathingTarget;
     }
 
-    // 闹鬼金矿: 进入通道半径即视为到位 (原版侍僧靠近后瞬移进站位环开工)。
     public float? ContactRadius { get; set; }
 
     // Compatibility constructor used by existing JASS/AI callers.

@@ -2,9 +2,6 @@
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>CAbilityDivineShield（AHds）：无需选择目标，为施法者添加限时无敌 Buff。
-/// 原版效果 FUN_6f5baff0：英雄 HeroDur/普通 Dur，按 'BHds' 查已有 buff 原地
-/// Refresh（只延长不缩短，新时长<=0 转永久），并移除身上的 Purge(Bprg)。</summary>
 
 
 public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
@@ -60,12 +57,10 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
         if(Owner==null)return;
-        // 原版 Init 0x6f5ca500 在获得无敌前主动移除 Purge。
         foreach(ObjectDataBuff purge in Owner.Abilities.OfType<ObjectDataBuff>()
                     .Where(buff=>buff.Rawcode.Equals("Bprg",
                         StringComparison.OrdinalIgnoreCase)).ToArray())
             Owner.RemoveAbility(purge);
-        // 原版按类内硬编码 'BHds' 查找; BuffID 缺省即 BHds。
         string buffId=DivineShieldBuffRawcode is {Length:>=4} id?id[..4]:"BHds";
         var existing=Owner.Abilities.OfType<RuntimeDivineShieldBuff>()
             .FirstOrDefault(buff=>buff.Rawcode.Equals(buffId,

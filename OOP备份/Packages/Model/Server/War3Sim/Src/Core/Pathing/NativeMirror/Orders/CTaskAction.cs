@@ -1,6 +1,5 @@
 ﻿namespace ET.StandalonePathing.Orders;
 
-// RTTI: CTaskAction -> CTaskParam -> CTask. FUN_6f66c510 writes +0x34.
 
 
 public class CTaskParam : CTask

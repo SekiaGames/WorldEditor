@@ -333,9 +333,6 @@ internal sealed class TargetAttackExecution
         {
             if(unit?.World==null||target==null
                 ||!EventBus.HasListeners(unit.World, GameEvent.UnitAcquiredTarget,unit))return;
-            // Game.dll's CBehaviorAttack target installation publishes
-            // EVENT_UNIT_ACQUIRED_TARGET (60).  Captain AI consumes the same
-            // transition through FUN_6f4768c0 -> FUN_6f8ad370.
             EventBus.Fire(unit.World, new EventContext
             {
                 Event=GameEvent.UnitAcquiredTarget,

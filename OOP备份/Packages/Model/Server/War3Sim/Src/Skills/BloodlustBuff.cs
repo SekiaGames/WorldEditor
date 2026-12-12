@@ -1,6 +1,5 @@
 ﻿namespace ET.OpenWC3;
 
-// 增量 apply/undo (对标 CBuffSlow): OnBuffAdd 改累加字段, OnBuffRemove 精确反向; 数值按施放等级
 
 
 public sealed class BloodlustBuff : Buff

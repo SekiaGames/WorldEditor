@@ -13,13 +13,12 @@ public sealed class Immolation : Ability
     public float ManaDrainedPerSecond = 5f;
     public float AreaOfEffect = 160f;
     public const float DamageInterval = 1.0f;
-    public bool Active;             // 对标 isToggleOn / this.active
+    public bool Active;
     float _tickAcc, _manaAcc;
 
     public Immolation() { OrderId = "immolation"; Cooldown = 0; ManaCost = 0; Learnable = true; MaxLevel = 3; Level = 0; }
     public override void OnLevelUp() { DamagePerInterval = 25f + 15f * Level; }
 
-    // 对标 checkBeforeQueue: 切换技能不产出行为, 只切换 on/off (Java AbstractGenericSingleIconNoSmartActiveAbility)
     public override bool CheckBeforeQueue(UnitLegacy target, Vec2 point)
     {
         if (Active) Deactivate();
@@ -38,17 +37,14 @@ public sealed class Immolation : Ability
         {}
     }
 
-    // 对标 onTick: 激活时持续扣法力 + 周期 AoE 伤害; 法力不足自动关闭
     public override void OnTick(float dt)
     {
         base.OnTick(dt);
         if (!Active || Level < 1) return;
-        // 持续法力消耗 (对标 nextChargeManaTick)
         _manaAcc += dt;
         float drain = ManaDrainedPerSecond * _manaAcc;
         if (drain >= 1f) { Owner.Mana -= drain; _manaAcc = 0; }
         if (Owner.Mana <= 0) { Owner.Mana = 0; Deactivate(); return; }
-        // 周期 AoE 伤害 (对标 CBuffImmolationCaster.onTick)
         _tickAcc += dt;
         if (_tickAcc >= DamageInterval)
         {
@@ -66,5 +62,5 @@ public sealed class Immolation : Ability
         }
     }
 
-    public override void OnDeath() { if (Active) Deactivate(); }   // 对标 onDeath
+    public override void OnDeath() { if (Active) Deactivate(); }
 }

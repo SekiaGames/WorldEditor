@@ -53,13 +53,6 @@ public sealed class MovementExecution : COrderPoint
     internal bool _sharedMovementBudgetExhausted;
     internal Vec2 _lastSharedRequestTarget;
     internal bool _hasSharedRequestTarget;
-    // 0x20000 member-record bit17 latch. FUN_6f116ee0 sets it (0x6f1170e5/0x6f1170eb
-    // `OR [EBX+0x28],0x20000`) from FUN_6f11c320's seventh output, which is 1 exactly
-    // when FUN_6f112230 returned 4 and FUN_6f114590's out was non-zero
-    // (0x6f11c46a-0x6f11c471); FUN_6f11a9a0 clears it (0x6f11a9e7 `AND [EBX+0x28],0xfff8ffff`).
-    // FUN_6f119c30 then reads it (0x6f119c3b). Latch it where both the cursor state and
-    // the eligibility snapshot are known, instead of recomputing the expression at the
-    // single consumption site.
     internal bool NativeSpecialTerminal;
     // Member bit19 is sampled from Route bit24 at the end of 116ee0.
     internal bool _memberFineHasConnectors;
@@ -71,30 +64,14 @@ public sealed class MovementExecution : COrderPoint
     internal bool SuppressionSpecialTerminal => NativeSpecialTerminal;
     internal bool SuppressionFinePartial => _cursor?.FineResultPartial==true;
     internal bool SuppressionFineHasConnectors => _memberFineHasConnectors;
-    // mover+0xd8 bit16: 11d7b0 sets it after a qualified cursor 3/4;
-    // the next 11b060 completion check consumes it.
     internal bool _nativeMoverDa;
 
-    // CLrPath constructor FUN_6f1127b0 begins in route-capable category
-    // (+0x88 bit 0x200000) and tier 0. FUN_6f11a5a0's failure clear targets
-    // the request-owned Movement, not an individual member CLrPath; GivenUp
-    // therefore does not change this member category.
     internal bool NativeRouteCapable => true;
     internal int NativeRouteTier => 0;
 
     internal const float ProgressDistance = 32f;          // 走出 1 格即视为有进展
-    // FUN_6f11b1c0 initializes movement +0xb0 to 0.8 pathing cells and
-    // FUN_6f11b060 checks it before CLrPath consumption. This is distinct from
-    // CLrPath's 0.49-cell waypoint/goal tolerance.
     public const float NativeMovementArrivalRadius = 0.8f * 32f;
-    // FUN_6f11b1c0 inits CLrPath+0xb0 = [0x6fb59408] = 0.8 cells (25.6);
-    // FUN_6f116ee0's guarded write (angr check_b0_dual: [cluster+0x6c]!=0
-    // -> +0xb0 = DAT_6fb593e8 = 0.49) tightens the completion radius to
-    // 15.68 while the request owns a live goal. FUN_6f11b060 compares the
-    // LINEAR distance against it (0x6f054290 sqrt before the COMISS).
     public const float NativeMovementArrivalTightRadius = 0.49f * 32f;
-    // EP609/610 原版成员消费证明这里的 0.2 是朝向误差（弧度）。
-    // 默认完成判据已改读原生成员朝向快照；托管 Facing 不再提前结束点移动。
     public const float NativeMovementArrivalAngle = 0.2f;
     internal const int ContactBlockWindowTicks = 20;
 
@@ -210,8 +187,6 @@ public sealed class MovementExecution : COrderPoint
         CursorFailureObserved = false;
     }
 
-    // Network/order target remains shared. MovementTarget is the later
-    // MovementRequest entry target after FUN_6f11a9a0 adds its member offset.
     public Vec2 FinalTarget => Point;
     internal float _searchGoalRadius;
     public Vec2 MovementTarget => _target;
@@ -339,21 +314,11 @@ public sealed class MovementExecution : COrderPoint
 
 
 
-    // FUN_6f114f50: 停止驱动本 CLrPath 时释放它的配额预约。
-    // 门 FUN_6f114a60 只放行队尾(ECX+0x14 = 最早入队者), 队列只能由队首自己再来请求时排空;
-    // 一个不再请求却仍占队首的 mover 会把整张子表永久冻死(而 used 恒 0 使分支①永不触发, 无法自愈)。
     internal void ReleasePathingWorkReservation(UnitLegacy u)
     {
         u?.World?.PathingWork.Cancel(this);
     }
-    // 席位在原生是 CLrPath 自持的 (一对 +0x8c/+0x90 链接), 端口把 owner 身份给了本
-    // CAbilityMove ⇒ 调度器摘席位时要转交给 CLrPath 清它的 bit25 记录 (E-A)。
     public void OnPathingWorkSeatReleased() => _cursor?.OnPathingWorkSeatReleased();
-    // 目标移动重算 (对标 COrderTarget 追击: 每帧 FUN_6f47adf0 取最新位置)
-    // 包装层(COrderTarget 等)的重建通道: 只清路径状态, 保留进展/耐心
-    // 计数——每次 new CAbilityMove 会把拥挤耐心终到重置回零, "差一点到不了"
-    // 的堆叠目标在 60tick 重建 × 100tick 耐心的组合下永远等不到终到。
-    // 注意 _initialized 保持 true: 初始化块会重写 _lastGoalImprovementTick。
     internal void ResetForRebuild()
     {
         _cursor = null;
@@ -401,10 +366,6 @@ public sealed class MovementExecution : COrderPoint
             _finishAfterCommit = true; // The outer order consumes completion on its next tick.
     }
 
-    // 移动执行状态机 (对标 CAbilityMove 事件驱动的移动处理)。
-    // 原 362 行单体按原生处理阶段拆为具名步骤, 顺序与短路语义不变:
-    // 共享请求刷新 → PathTex 接触 → 惰性初始化
-    // → 拥挤终到 → 到达判定 → 游标推进 → 终态分派。
     internal COrder ExecuteCore(UnitLegacy u, float dt)
     {
         if (_behaviorSuspended || u.Abilities.Move?.IsDisabled == true) return this;
@@ -420,9 +381,6 @@ public sealed class MovementExecution : COrderPoint
             && _completionRadius <= 0f
             && this.SoloRequestHosts(world) is CPrCluster failedHost && failedHost.SoloRequestConsumeFailed(u))
         {
-            // FUN_6f1188a0 skips 1189a0/118cc0 after a failed 119560.
-            // The member must not search or consume its own cursor before
-            // the request's 118d20 zero broadcast.
             LastWaypoint = _target;
             world.MovementBatch.Enqueue(u, this, LastWaypoint, dt,
                 stopTranslation: true);
@@ -434,11 +392,6 @@ public sealed class MovementExecution : COrderPoint
         if (_cursor == null && !TryBuildInitialPath(world, u)) return this;
         if (ShouldHoldForRequestRouteFailure(u))
         {
-            // 原生 FUN_6f1188a0: FUN_6f119560 返回 0 (FUN_6f113870 解算失败) 时
-            // 直接走 FUN_6f115dd0 + FUN_6f118d20 停止 pass 并 return, **不跑驱动
-            // pass** ⇒ 该请求的全员这一帧都不装新速度 (只由提交阶段结算旧区间一次)。
-            // C# 的 Stepping 分支此前不检查共享刷新失败, 成员会沿自己的残留细路径
-            // 继续推进; 这里补上同一门控, 并保持原生"本帧不推进游标"的语义。
             LastWaypoint = _group?.MemberTarget(u, _target) ?? _target;
             _group?.CompletePresencePlanning(u, 0f);
             world.MovementBatch.Enqueue(u, this, LastWaypoint, dt, stopTranslation: true);
@@ -448,9 +401,6 @@ public sealed class MovementExecution : COrderPoint
         return EvaluateCursor(u, world, dt);
     }
 
-    // FUN_6f119560 解算失败 (返回 0) 的 C# 对应物: 请求共享路线本帧没有刷新成功。
-    // 边界: contact / pathTex / completionRadius 订单有自己的完成谓词, 本轮不纳入
-    // 门控; 已到最终共享目标的请求交给既有终态链 (IsSharedMovementFinal)。
     internal bool ShouldHoldForRequestRouteFailure(UnitLegacy u)
     {
         if (_group == null || u == null) return false;
@@ -478,10 +428,6 @@ public sealed class MovementExecution : COrderPoint
             evaluationPosition = NativeMemberVelocityCommit.Settle(u.Pos,
                 world.MovementBatch.InstalledMovementVelocity(u),
                 u.Transform.NativeMemberReadout(u.Transform.NativeMemberPredictionInterval(dt)));
-        // E1: 0x6f11c320 在 tick (0x6f11c455 CALL 0x6f112230) 之前按 114590 的判据清两个路线槽。
-        // F1: 点操作数 = 成员派发目标 (114590 的 arg1), 与 1152d0 写进 +0x1c/+0x20 的点同源
-        // ⇒ 传 _target。落地 E1 传 evaluationPosition (单位位置) 与 `_goal` 比较, 两个操作数
-        // 种类不同 ⇒ 同块项对一支远离目的地的单位结构性恒假, 触发器退化成 bothOld。
         if (_cursor.NativeNormalContactDispatch
             && _cursor.NativeMemberRouteSlotResetDue(_target, world.MovementTick))
             _cursor.ResetRouteSlotsForMemberTick(_target);
@@ -535,12 +481,6 @@ public sealed class MovementExecution : COrderPoint
     // Independent orders previously lost the request-entry 0x100000 latch
     // every frame. Zero desired speed does not clear it in 1189a0.
 
-    // 对标 FUN_6f1188a0 前段: 先刷新共享 Movement (FUN_6f119560), 之后才进
-    // FUN_6f118ae0 的 +0x60 终态 pass。+0x60 若在刷新之前推进, 成功的刷新会在
-    // 同一 tick 把它清回 0, 不可达的编组成员便能无限重置自己的 CLrPath。
-    // 独立点订单 (solo) 的请求宿主住在 world.MovementBatch 的 CPrCluster 里, 它的
-    // 请求刷新已经在 BeginTick (早于单位循环 = 早于成员 pass, 与原生 0x6f119560 早于
-    // 0x6f1189a0 同序) 跑完 ⇒ 成员侧只消费宿主发布的点。
     internal void RefreshSharedMovementState(UnitLegacy u, World world)
     {
         if (_group == null)
@@ -558,8 +498,6 @@ public sealed class MovementExecution : COrderPoint
             return;
         }
         _group.UpdateSharedMovement(u, world.MovementTick);
-        // 1188a0 returns through 118d20 when 119560 fails; the 118ae0
-        // success tail must not advance +0x60 on that request frame.
         if (!_group.SharedMovementRefreshFailed(u)
             && _group.SharedMovementNotifyEndpoint(u))
             _group.AdvancePostProcess(u, world.MovementTick);
@@ -601,16 +539,8 @@ public sealed class MovementExecution : COrderPoint
         _target = requestTarget;
         _bestGoalDistance = Vec2.Dist(u.Pos, _target);
         _lastGoalImprovementTick = world.Tick;
-        // FUN_6f5dd3d0 merges by the COMMAND point (EP143 point segment);
-        // the frontier application must not move u.MoveReqCellX/Y, which
-        // anchor both the host grouping and ShareMovementRequest. Driving
-        // the merge key per frontier cross-wired members between hosts
-        // whose paths share a cell (S11 u=3 walked toward u=1's goal).
     }
 
-    // ---- 独立点订单的请求宿主 (原生 [world+0x3b8] 链节点 = CPrCluster + CMoveReq) ----
-    // _group 为空时 MovementGroup 的五个共享点入口在这里取同一判据的 solo 对位物;
-    // 宿主不可用时按"没有共享请求"处理 (IsSharedPointFinal=true 即不得拦住终态)。
     internal delegate bool SoloTryGetSharedPoint(CPrCluster host, UnitLegacy unit, out Vec2 point);
 
 
@@ -627,15 +557,9 @@ public sealed class MovementExecution : COrderPoint
     // output. CLrPath terminal 4 alone does not set that output (EP163).
 
 
-    // The dynamic +0xb0 completion radius: tight (0.49 cells) while the
-    // request owns a live goal, loose (0.8 cells) at the init state. The
-    // legacy flag-OFF path keeps the init value.
 
 
 
-    // 源码订单适配规则: 量化格可达即结单 (含 0.49 格容差 + 接触按压判定)。
-    // EP506: 原版 11c320 成员回调即使进入接触格，仍先按发布的数值点
-    // 执行 11b060；对象能力是否另有接触结单门尚未证实。
     internal bool TryFinishPathTexContact(UnitLegacy u, World world)
     {
         if (_pathingTarget?.CanReach(u.Pos) != true
@@ -689,10 +613,6 @@ public sealed class MovementExecution : COrderPoint
         HasSustainedNoProgress = false;
     }
 
-    // FUN_6f116ee0 -> FUN_6f11c320 -> FUN_6f11b060 performs this member
-    // completion test before advancing its CLrPath. Within the distance but
-    // outside the 0.2-radian direction window, FUN_6f11cfd0 keeps turning;
-    // it does not force the member into the narrower 0.49-cell path goal.
     internal bool TryFinishArrival(UnitLegacy u, World world, float dt, out COrder result)
     {
         result = this;
@@ -725,12 +645,6 @@ public sealed class MovementExecution : COrderPoint
         _nativeMoverDa = false; // 11c320 -> 11bcb0
         if (!this.IsSharedPointFinal(u, world))
         {
-            // FUN_6f116ee0 writes the entry completion bit before
-            // FUN_6f117870 evaluates the current shared point. The
-            // next request batch, not this member CLrPath, advances
-            // the shared cursor. Previously only GivenUp acknowledged
-            // a generation, so a normally arrived member waited at
-            // the same non-final point forever.
             this.AcknowledgeSharedPointTerminal(u, world, nativeCompletion: true);
             if (this.SharedPointRefreshFailed(u, world)
                 && this.SharedPointPostProcessCount(u, world) >= 0x14)
@@ -786,10 +700,6 @@ public sealed class MovementExecution : COrderPoint
             case CursorState.Suspended:
             case CursorState.SoftBlocked:
             case CursorState.Rerouted:
-                // EP57 P4/P5: 11c320 只有 FUN_6f112230 恰好返回 0 才把 arg3 置 0;
-                // 返回码 1/2/0x100000/3/4 都让 11cfd0 把速度写 0。重寻/重算落地的
-                // 那一帧就是非 0 返回 ⇒ 该帧只转向、不平移 (旧速度区间仍结算一次)。
-                // 这条门控在订单/游标层, 与是否处于显式群组无关, 单独寻路同样生效。
                 LastWaypoint = next;
                 _group?.CompletePresencePlanning(u, 0f);
                 if (world.MovementBatch is CPrCluster enqueueHost) enqueueHost.Enqueue(u, this, next, dt, true);
@@ -853,9 +763,6 @@ public sealed class MovementExecution : COrderPoint
         return null;
     }
 
-    // FUN_6f1139e0 在 remaining retry == 1 时返回终态 4。
-    // 群组上下文不改变每个成员自己的 CLrPath 终态；不能从这里
-    // 无限重建同一 700 节点搜索 (会让局部最近点上的订单永不结束)。
     internal COrder HandleGivenUpState(UnitLegacy u, World world, int stationaryTicks, bool specialTerminal)
     {
         // Combat contact pursuit consumes its own target/cursor, not the
@@ -889,10 +796,6 @@ public sealed class MovementExecution : COrderPoint
         // the start of every Execute. PathTex request rewrites still need a
         // separate source-side connection to the independent request host.
         if (_pathingTarget != null) return this;
-        // FUN_6f118ae0: the bit17 keep window is bounded by [cluster+0x60]
-        // < 0x14 - after 20 passes the member takes 0x6f119c30 teardown and
-        // the order ends, even with a healthy frontier. An unbounded keep
-        // froze boxed members for 1000+ ticks (S9/S11).
         if (_contactTarget == null && !this.IsSharedPointFinal(u, world)
             && !this.SharedPointRefreshFailed(u, world)
             && this.SharedPointPostProcessCount(u, world) < 0x14)
@@ -911,24 +814,9 @@ public sealed class MovementExecution : COrderPoint
             return this;
         }
         AbandonedByFriendlyBlock = BlockingUnit?.Team == u.Team;
-        // 0x6f118c26: the cluster +0x60 count resets after any member
-        // teardown, granting the survivors a fresh 0x14 window.
         if (_group == null)
             if (this.SoloRequestHosts(world) is CPrCluster resetHost) resetHost.ResetSharedPostProcessCount(u);
-        // E3: the 0x6f119c30 landing ("四道门不成立"). FUN_6f119c30 builds its EDI argument
-        // from the member record's bit17 combined with CLrPath+0x88 bit28/bit29
-        // (0x6f119c3b-0x6f119c66); the managed equivalents are `specialTerminal` (E2 latch)
-        // and CoarseResultPartial/FineResultPartial. Opt-in through OPENWC3_NAV_TRACE so both
-        // configurations' default log output stays byte-identical.
         {}
-        // E4: native order is 119c30 (reads the bit17/bit28/bit29 triple above) and then
-        // FUN_6f11da90, whose tail closes the CLrPath — both route slots, both cursors,
-        // the sentinel target write and the +0x88 bit20 latch (0x6f11db72). The managed
-        // equivalent of "close" is a cursor that 0x6f112230's bit20 test short-circuits
-        // (CLrPath.UpdateCore) instead of one left with a re-search armed.
-        // Gate required: NativeNormalContactDispatch. The CanResetSpecialTerminal call
-        // sites above (0x6f118ae0's distance branch -> 114e90(-1,1,0,1)) have no flag gate
-        // and are not this action, so they deliberately stay ungated.
         if (_cursor.NativeNormalContactDispatch)
             _cursor.CloseForMovementRequestTerminal();
         {}
@@ -942,20 +830,12 @@ public sealed class MovementExecution : COrderPoint
         if (!IsActive || _cursor == null || u?.World == null) return;
         World world = u.World;
         LastMovementResult = result;
-        // FUN_6f117a40 sets entry 0x200000 and FUN_6f11c4e0 keeps the order and
-        // CLrPath alive while submitting zero movement for this batch. It is not
-        // a collision, NoOp failure, or completion signal.
-        // EP71: a cursor wait likewise emits zero speed without a failed-move retry.
         if (result is MovementResult.Suppressed or MovementResult.CursorWaiting
             or MovementResult.CursorHeld)
         {
             BlockingUnit = null;
             return;
         }
-        // 原生 FUN_6f1188a0 → FUN_6f118ae0(+0x60 计数) → FUN_6f119c30 → FUN_6f11da90
-        // 的环搜预算是 0 (EP28 E3/E9/E10): 簇逐帧路径不做位置合法化环搜,
-        // 故此处不再有终态 pass (原 OPENWC3_TERMINAL_LEGAL_POS 分支已删)。
-        // Patience measures the command target, never a temporary terrain leg.
         float goalDistance = Vec2.Dist(u.Pos, _target);
         bool goalImproved = goalDistance <= _bestGoalDistance - ProgressDistance;
         // Revisiting an old cell cannot refill retries. New terrain cells still
@@ -982,9 +862,6 @@ public sealed class MovementExecution : COrderPoint
         }
         if (result == MovementResult.Moved)
         {
-            // FUN_6f1139e0 的 7/8 次终止窗口只能被有生产力的路径推进
-            // 清除。任意亚格小步都清零会让单位在悬崖边 A-B-A 往返时
-            // 永远保持活跃；这里复用上方已经按一格(32)建立的进展门槛。
             if (madeProgress) _cursor.NotifyMovementProgress();
             _consecutiveNoOpFrames = 0;
             _blockedFrames = 0;
@@ -1001,21 +878,11 @@ public sealed class MovementExecution : COrderPoint
             // friendly contact 错分类为 enemy-block)。
             UnitLegacy blocker = reportedBlockingUnit;
             BlockingUnit = blocker;
-            // 被挡处理 (规格: 碰撞后一方原地等/挂起, 另一方立刻绕路):
-            // 撞静止者 → 第 1 tick 立即细层 level-0 逃逸 (400 节点局部);
-            // 细层仍被挡才进 FUN_6f112660 20 帧挂起节流 (防 A* 风暴),
-            // 到期再试。移动 blocker 保持每帧等待 (对方停下即转静止分支)。
-            // moving 位是规划瞬时结果: 减速到 0/束缚/建筑留下的 moving
-            // 余波必须立即转成 A* 动态占用, 不让后续单位等满接触窗口。
             bool blockerCanTranslate = blocker != null && !blocker.IsBuilding
                 && !blocker.Snared && blocker.MoveSpeed > 0f;
             bool movingBlocker = blockerCanTranslate
                 && blocker.MovingPresenceFilteredForPlanning;
             int blockerId = blocker?.SimulationId ?? -1;
-            // FUN_6f5dd230 的唯一调用者 FUN_6f5e2440 属于移动命令事件链；
-            // CMoveReq 在发令时按 unit+0x240/+0x244 枚举并一次性消费，不是
-            // FUN_6f10cb20 结算旧速度后的实体碰撞回调。物理阻挡在这里仅恢复
-            // blocker 的 Dynamic Presence 并请求 CLrPath 正式重寻。
             if (blocker != null) _ignoredUnits?.Remove(blocker);
             if (blockerId == _lastBlockerId) _sameBlockerCollisionTicks++;
             else
@@ -1074,11 +941,6 @@ public sealed class MovementExecution : COrderPoint
             }
             return;
         }
-        // FUN_6f10bf30/10ce30 also commits a zero old-velocity interval.
-        // A turn-only frame has not attempted translation, so its NoOp is
-        // not evidence that the route is blocked. The old managed two-frame
-        // fallback repeatedly armed a coarse reroute while the member was
-        // still rotating toward the existing waypoint.
         if (result == MovementResult.NoOp
             && world.MovementBatch is CPrCluster speedHost && speedHost.InstalledMovementVelocity(u).LengthSquared > 0.0001f
             && !u.Snared && u.CanMove)
@@ -1164,8 +1026,6 @@ public sealed class MovementExecution : COrderPoint
             InstallInitialPath(world, unit, route, nativeFineBuffer: true);
             return true;
         }
-        // 原版群组共享的是 CMoveReq 请求上下文/候选裁决，不是 A* 结果。
-        // 每个成员必须从自己的位置、footprint 和路线状态建立独立 CLrPath。
 
         if (!_initialBaseSearched && !world.PathingWork.Active
             && !(CLrPath.NativeContactEnabled && _pathingTarget != null))
@@ -1183,11 +1043,6 @@ public sealed class MovementExecution : COrderPoint
                 && !War3PathingWorkSystem.TryEnterSearchSlot(ref _initialCoarseStamp,
                     unchecked((uint)world.MovementTick))) return false;
             InitialBuildAttempts++;
-            // Legacy bootstrap; native fine-capable member entry above runs
-            // 1122b0 before 1123b0 -> 114430 -> 1135e0, including PathTex.
-            // 原生重算路径 FUN_6f112890 (档位直调 FUN_6f0f5cc0/5f20/
-            // 6260/65c0, 体内 0 处 call FUN_6f114a60) 是游标用尽时的
-            // 续算, 不是初建; 初建一律过配额门, 无旁路 (EP61)。
             if (!world.PathingWork.TryAcquire(this,
                     CLrPathingSys.DefaultBudget,
                     PathingWorkKind.Coarse,
@@ -1210,10 +1065,6 @@ public sealed class MovementExecution : COrderPoint
                 _initialCoarseStamp = (world.PathingWork.Active
                     ? world.PathingWork.CompletedSearchQuotaUsed : initial.ExpandedNodes) < 0x40
                     ? 0u : unchecked((uint)world.MovementTick);
-            // 连接器边只由细搜产出 (粗搜核无 CLrCellNode+0x20 读者, WP10 P6), 故
-            // 粗搜**结构性**给不出穿门的路线。粗搜到不了目标而地图上有激活连接器时
-            // 补一次细搜: 能到就整条换用它 (它同时带出 typed 边), 到不了仍用粗搜的
-            // closest partial —— 既有的"到不了交 partial"语义不变。
             if (!initial.ReachedGoal && world.PathingMap.HasActiveConnectors
                 && world.PathingWork.TryAcquire(this, CLrPathingAcc.DefaultBudget,
                     PathingWorkKind.Fine, unit.PlayerId & 0xf))
@@ -1249,8 +1100,6 @@ public sealed class MovementExecution : COrderPoint
             nativeFineBuffer = false;
             return contactRoute;
         }
-        // 原版预算耗尽会交出 closest partial，由路线消费后再从新位置排队；
-        // 不能在同一帧通过 1200 或 width*height 把它偷偷变成完整搜索。
         PathResult result = world.CLrPathingAcc.FindPath(unit.Pos, _target,
             unit.MovementType, unit.CollisionSize, unit,
             CLrPathingAcc.DefaultBudget,
@@ -1269,11 +1118,6 @@ public sealed class MovementExecution : COrderPoint
                 nativeFineBuffer = false;
             }
         }
-        // 原实现在 HasActiveConnectors 时另跑一趟粗搜, 期望它的 SpecialEdges
-        // 带出 typed 连接器边。该期望不成立: 连接器边**只属细搜** —— 格记录的
-        // 连接点下标字节 (CLrCellNode+0x20) 在全 dump 集里的唯一读者是细搜展开
-        // 分派 0x6f110725, 粗搜核无读者 (WP10 P6), 且 CLrPathingSys 的四个返回
-        // 路径都不产 PathSpecialEdge ⇒ 该分支恒假, 属自创, 已删。
         InitialCoarseContinuationCount = 1;
         InitialCoarseBudgetUsed = CLrPathingAcc.DefaultBudget;
         RetriedInitialStaticRoute = false;

@@ -180,8 +180,6 @@ public class RuntimeAlternateFormAbility(
                 ObjectData,"DataB",level));
         TransformDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
             ObjectData,"Dur",level,0));
-        // CAbilityAvengerForm +0x308/+0x318 return 852531/852532.
-        // Stock's "sphinxform" string does not resolve in the native order table.
         if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";
     }
 
@@ -234,8 +232,6 @@ public class RuntimeAlternateFormAbility(
             :ET.OpenWC3.Game.UnitFactory.Transform(objects,Owner,destination)==true);
         if(!converted)
         { {} return; }
-        // AvengerForm +0x40c=4ece30 resets mana from the destination type's
-        // mana0 lookup (67cec0); it does not retain the statue's mana ratio.
         if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))
         {
             // 5276f0 -> 633000 mode 1: retain the life ratio using native

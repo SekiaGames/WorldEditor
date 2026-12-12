@@ -61,13 +61,9 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
     {
         World world=Owner?.World;
         if(world==null)return;
-        // 地面冲击波/凹陷特效(原版每释放一次播一圈地面 ring)。
         world.AddSpecialEffect(
             @"Abilities\Spells\Human\ThunderClap\ThunderClapCaster.mdx",
             Owner.Pos,lifeSpan:1.2f);
-        // ★ 地面凹陷: 原版雷霆一击会把施法者周围地面压出一圈浅坑(肉眼可见的地表下沉),
-        //   不只是播一个 ring 特效。半径取物编 Area(与伤害判定同一个圆),
-        //   触发后由TerrainDeformationTrigger 按模拟时间自动复原。
         float craterRadius=Math.Max(0,ConfiguredAreaOfEffect);
         if(craterRadius>0)
             TerrainDeformationTrigger.Crater(world,Owner.Pos,craterRadius);

@@ -4,10 +4,6 @@ using ET.OpenWC3.Pathing;
 
 namespace ET.OpenWC3;
 
-// COrder 的模拟执行适配。Game.dll COrder 数据与能力执行仍需逐条拆分；
-// 这些生命周期入口不是原版 COrder 虚表槽。Execute 返回:
-//   null  = 订单完成, 取队列下一个(对标 Game.dll 订单完成取链上下一个)
-//   非 null = 自决切换为该订单(如攻击完续攻), 下次 Execute 起生效
 
 
 public partial class COrder
@@ -68,7 +64,6 @@ public partial class COrder
         else if (patrol && Field24 == 851991 && ReferenceEquals(u.Current, this))
             u.Abilities.Move?.BeginPatrol((COrderPoint2)this);
     }
-    // 行为结束/被替换通知（对标 CBehavior.end(interrupted)）。攻击前摇等临时状态必须在这里清理。
     public virtual void OnEnd(UnitLegacy u, bool interrupted)
     {
         if(this is COrderTarget follow)CAbilityMove.FollowAbility(follow)?.EndFollow(follow, interrupted);
@@ -116,7 +111,6 @@ public partial class COrder
     // looping work (which cannot align a swing to its damage point).
     public virtual IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
         Array.Empty<string>();
-    // 是否可被打断 (对标 Game.dll 订单相位): 前摇/移动可打断, 后摇不可
     public virtual bool Interruptable => true;
     public override string ToString() => Field24 switch
     { 851980 when this is COrderPoint rally => $"设置集结点->{rally.Point}",

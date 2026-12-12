@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -12,7 +12,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
     readonly War3ObjectData _objects;
     public RuntimePhoenixFireAbility(War3ObjectData objects) { _objects = objects; NativeCommandProviderEmpty = true; }
     TargetFlags _allowedTargets;
-    float _fireRemaining;
+    internal float FireRemaining;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float InitialDamage { get; private set; }
     public float DamagePerSecond { get; private set; }
@@ -43,24 +43,11 @@ public sealed class RuntimePhoenixFireAbility : Ability
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        _fireRemaining=0;
+        FireRemaining=0;
     }
     public override void OnLevelUp()=>RefreshPhoenixFireData();
     public override void OnLevelDown()=>RefreshPhoenixFireData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Owner?.World==null||Level<=0||!Owner.Alive)return;
-        _fireRemaining-=dt;
-        if(_fireRemaining>0)return;
-        UnitLegacy target = FindTarget();
-        if(target==null)return;
-        _fireRemaining=Math.Max(World.TickSeconds,Cooldown);
-        War3AbilityMissileOps.Create(Owner.World, Owner,target,MissileArt,
-            MissileSpeed>0?MissileSpeed:1000,MissileArc,Impact,
-            homing:MissileHoming);
-    }
 
     internal UnitLegacy FindTarget()
     {
@@ -95,7 +82,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
         return false;
     }
 
-    void Impact(World world,UnitLegacy target)
+    internal void Impact(World world,UnitLegacy target)
     {
         if(target?.Alive!=true)return;
         if(InitialDamage>0)target.TakeDamage(new DamageData

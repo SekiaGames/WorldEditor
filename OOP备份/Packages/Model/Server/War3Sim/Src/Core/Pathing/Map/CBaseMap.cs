@@ -1,8 +1,6 @@
 ﻿using System;
 namespace ET.OpenWC3.Pathing;
 
-// 移动通道 (对标原生 moveMask 位交集判断): 同通道单位互相阻挡, 跨通道不挡。
-// FOOT/HORSE/HOVER=Ground, FLY=Air, FLOAT=Sea, AMPHIBIOUS=Ground|Sea, 其余=None。
 [Flags]
 public enum MovementChannel : byte
 {
@@ -12,23 +10,16 @@ public enum MovementChannel : byte
     Sea = 4,
 }
 
-// NIpse::CPmCell —— 一格寻路格的动态载荷。
-// 类名有 RTTI 背书, 字段布局无 (provisional); 归并口径由三个消费点决定:
-// Presence 链头 / Waygate 编号 / A* 前沿查询缓存。
 public struct CPmCell
 {
     // 原生 entry 低 24 位: Presence 双向链链头节点索引, -1 = 空
     public int ChainHead;
-    // Game.dll path cell +6: 0 = 普通格, 1..255 = Waygate id (FUN_6f031180 盖印)
     public byte ConnectorId;
     // 前沿查询缓存: 本格最近被哪个 job 求值过
     public int QueryJob;
     public bool QueryBlocked;
 }
 
-// NIpse::CBaseMap<T> (vtable 0x6f96009c, 基类 CPresenceTagged) —— 格网基类。
-// 派生关系取自 RTTI: CProximityMap : CBaseMap<CPmCell> / CAcceleratorMap : CBaseMap<CPaCell>。
-// 只承载"几何 + 格寻址 + 格数组", 与原生格子系统的分工一致 (CPmRegion 是它的兄弟类, 不在此链上)。
 
 [EnableClass]
 public abstract class CBaseMap<TCell> where TCell : struct

@@ -45,6 +45,7 @@ public sealed partial class War3GameScene
         if (items == null || !items.Received) return;
         Item.ServerTick = items.Tick;
 
+        bool changed = false;
         var seen = new HashSet<int>();
         foreach (ET.War3ItemStateInfo info in items.Items.Values)
         {
@@ -53,11 +54,13 @@ public sealed partial class War3GameScene
             if (info.OwnerUnitId == 0)
             {
                 if (State.Sim.GroundItems.Contains(view)) continue;
+                changed = true;
                 CreateItemNode(view);
                 DropGroundItem(view, view.Position);
                 continue;
             }
             if (!State.Sim.GroundItems.Remove(view)) continue;
+            changed = true;
             if (view.Node == null || !GodotObject.IsInstanceValid(view.Node)) { view.Node = null; continue; }
             view.Node.QueueFree();
             view.Node = null;
@@ -66,6 +69,7 @@ public sealed partial class War3GameScene
         List<int> stale = null;
         foreach (int id in Item.Views.Keys)
             if (!seen.Contains(id)) (stale ??= new List<int>()).Add(id);
+        if (changed) UpdateCommandCard();
         if (stale == null) return;
         foreach (int id in stale)
         {

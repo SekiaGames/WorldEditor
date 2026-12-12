@@ -3,15 +3,12 @@ using ET.StandalonePathing.Sim;
 
 namespace ET.OpenWC3.Game;
 
-/// <summary>CAbilityWander (Awan), installed only on units actually owning it.</summary>
-/// <remarks>Native 0x6f6608c0 notifies existing abilities; it does not install
-/// Awan on canFlee units. Wander's +0xc4/+0xc8 notification slots are no-ops.</remarks>
 
 
 public sealed class RuntimeWanderAbility : Ability
 {
-        bool _armed;
-    float _remaining;
+        internal bool Armed;
+    internal float Remaining;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
     public override bool TickRunsWhilePaused=>true;
 
@@ -30,47 +27,18 @@ public sealed class RuntimeWanderAbility : Ability
         base.OnRemove();
     }
     public void OnOrderChanged()=>CancelTimer();
-    void CancelTimer(){_armed=false;_remaining=0;}
+    internal void CancelTimer(){Armed=false;Remaining=0;}
 
-    bool CanMoveAutonomously=>Owner?.World!=null&&!Owner.NativeDeadOrRemoved100
+    internal bool CanMoveAutonomously=>Owner?.World!=null&&!Owner.NativeDeadOrRemoved100
         &&!IsDisabled&&!IsRuntimeLocked&&(!Learnable||Level>0)&&Owner.CanMove&&!Owner.Snared
         &&Owner.TransportUnit==null&&!Owner.State.Paused&&!Owner.Stunned
         &&!Owner.State.Sleeping&&!Owner.State.Channeling;
 
     // Native unit +5c bit20000000 and +200 distinguish airborne from snared
     // flyers (also used by native camp-strength classification).
-    bool Airborne=>Owner.MovementType==MovementType.Fly&&!Owner.Snared;
+    internal bool Airborne=>Owner.MovementType==MovementType.Fly&&!Owner.Snared;
 
-    public override void OnTick(float dt)
-    {
-        if(!CanMoveAutonomously||!Owner.HasOrders||Owner.Orders.Queue.Count!=0
-            ||Owner.Current is not (null or COrder {Field24:851972}))
-        {CancelTimer();return;}
-        if(!_armed)
-        {
-            // 57d920: grounded 5..10 seconds on the global native stream;
-            // airborne .01 seconds without consuming that random draw.
-            _remaining=Airborne ? .01f : Owner.World.ScriptRandom.GetReal(5,10);
-            _armed=true;
-            return;
-        }
-        _remaining-=dt;
-        if(_remaining>0)return;
-        CancelTimer();
-        var random=Owner.World.ScriptRandom.Stream(8);
-        float half=Airborne?1000:250;
-        Vec2 point=new(
-            Offset(Owner.Pos.X,half,random.NextUnit()),
-            Offset(Owner.Pos.Y,half,random.NextUnit()));
-        var bounds=Owner.World.PlayableBounds;
-        point=new(Math.Clamp(point.X,bounds.Min.X,bounds.Max.X),
-            Math.Clamp(point.Y,bounds.Min.Y,bounds.Max.Y));
-        // 592c90 -> 67e640(d0012) -> 662bf0. Ordinary movement/pathing owns
-        // collision and order completion; do not teleport or move every tick.
-        Owner.Orders.Issue(new COrderPoint(point,851986,Owner.PlayerId));
-    }
-
-    static float Offset(float center,float half,float fraction)=>
+    internal static float Offset(float center,float half,float fraction)=>
         CantPathSearchPoint.NativeAdd(center,CantPathSearchPoint.NativeAdd(
             CantPathSearchPoint.NativeMultiply(fraction,half*2),-half));
 

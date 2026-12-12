@@ -1,9 +1,6 @@
 using System;
 namespace ET.OpenWC3;
 
-// 守望者 - 闪烁(Blink)。对标 CAbilityBlink(FUN_6f4a0d30 准入 / FUN_6f4abe80 执行):
-// 准入 = 落点可通行(0xba) + 距离>=DataB(0x53, DataB 缺省 0 不拒) ; 跨区域悬崖(0x41)语义未反出, 待办。
-// 执行 = 超 DataA 上限沿方向钳制, 落点不可走时沿来路回推(对标 FUN_6f4af640 深度回推)。
 
 
 public sealed class Blink : Ability
@@ -30,7 +27,6 @@ public sealed class Blink : Ability
     {
         var caster = Owner;
         float dist = Vec2.Dist(caster.Pos, point);
-        // 准入不拒远点(1200>DataA 仍可施法), 执行时沿方向钳到 0.8*DataA(FUN_6f4af640 实测)。
         Vec2 dest = point;
         if (dist > MaximumRange)
         {

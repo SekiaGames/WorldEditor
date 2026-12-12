@@ -3,7 +3,6 @@ namespace ET.StandalonePathing.Core;
 
 using ET.StandalonePathing.Sim;
 
-// Original script random globals and FUN_6f675fe0's 45 simulation streams.
 
 [ET.EnableClass]
 public sealed class NativeScriptRandom

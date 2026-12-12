@@ -1,6 +1,5 @@
 ﻿﻿namespace ET.OpenWC3;
 
-// ========== W 嗜血术: 主动增益, 授予目标限时 Buff (对标 §7.3/§8.4 Buff→属性聚合) ==========
 
 
 public sealed class Bloodlust : Ability

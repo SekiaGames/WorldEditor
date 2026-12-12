@@ -47,10 +47,29 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
     readonly War3UiSkin? _skin;
 
     GodotUiTexture _previewTexture;
-    int _pageIndex;
+    EntityRef<ET.Client.UIMapSelectComponent> _stateRef;
 
-    public string SelectedMap { get; private set; }
-    public int? SelectedRacePreference { get; private set; }
+    ET.Client.UIMapSelectComponent _state => _stateRef;
+
+    public void AttachState(EntityRef<ET.Client.UIMapSelectComponent> state) => _stateRef = state;
+
+    int _pageIndex
+    {
+        get => _state?.PageIndex ?? 0;
+        set { if (_state != null) _state.PageIndex = value; }
+    }
+
+    public string SelectedMap
+    {
+        get => _state?.SelectedMap;
+        private set { if (_state != null) _state.SelectedMap = value; }
+    }
+
+    public int? SelectedRacePreference
+    {
+        get => _state?.SelectedRacePreference;
+        private set { if (_state != null) _state.SelectedRacePreference = value; }
+    }
     public bool RaceSelectionOpen => _raceSelection.Visible;
     public event Action RaceSelectRequested;
     public event Action RaceSelectionCancelled;

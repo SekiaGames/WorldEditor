@@ -76,7 +76,7 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
         // 4c50b0 -> 4b8680 shares the native critical coefficient table.
         // Misses increase +84; a proc resets it to one. Availability changes
         // do not reset this attempt state.
-        float threshold=CriticalStrike.NativeProcThreshold(_criticalPercent,_procAttempts);
+        float threshold=CriticalStrikeSystem.NativeProcThreshold(_criticalPercent,_procAttempts);
         if(Owner.World.ScriptRandom.Stream(3).NextUnit()>threshold){_procAttempts++;return false;}
         _procAttempts=1;
         return true;

@@ -4,8 +4,6 @@ using ET.OpenWC3.War3Formats.Jass;
 
 namespace ET.OpenWC3;
 
-// 英雄能力 (对标 CAbilityHero): 力/敏/智 → 数值派生 + 等级/经验
-// 属性贡献以 delta 应用到单位累加字段(保当前生命/法力百分比), 与 Buff 增量模型一致
 
 
 public sealed class Hero : Ability
@@ -20,8 +18,8 @@ public sealed class Hero : Ability
     public int MaximumLevel=>Owner?.World?.GameplayConfigOrNull?.MaxHeroLevel
         ??War3GameplayConfig.Default.MaxHeroLevel;
     public bool XpSuspended;
-    public bool AwaitingRevive;   // 死亡腐化完毕, 等待复活 (对标 isAwaitingRevive)
-    public bool Reviving;         // 复活倒计时中 (对标 isReviving)
+    public bool AwaitingRevive;
+    public bool Reviving;
     bool _reviveStartNotified;
     public float ReviveLifeFactor => (Owner?.World?.GameplayConfig ?? War3GameplayConfig.Default).HeroReviveLifeFactor;
     public UnitLegacy Altar;            // 所属祭坛(复活点); 无则原地复活
@@ -63,7 +61,6 @@ public sealed class Hero : Ability
             TriggerUnit=Owner,Target=Owner });
     }
 
-    // 在祭坛开始复活 (对标 CAbilityReviveHero: 校验 awaitingRevive → reviving + 排队计时)
     public bool StartRevive(UnitLegacy altar,bool notifyStarted=true)
     {
         if (Owner.IsIllusion || !AwaitingRevive || Reviving) return false;
@@ -101,7 +98,6 @@ public sealed class Hero : Ability
         return true;
     }
 
-    // 复活完成 (对标 CUnit 复活完成时序: 清尸体/移到祭坛/部分回血/事件)
     void Revive(bool awaken=false)
     {
         Reviving = false;
@@ -141,9 +137,6 @@ public sealed class Hero : Ability
         AwaitingRevive=false;
         Reviving=false;
         Owner.Pos=position;
-        // Native 678380 calls CUnit +0x180 before 677ef0 restores life.
-        // Resolve while the hero is still dead/detached so buildings and living
-        // units at the requested point are rejected before the revive event.
         Owner.World.ResolveUnitPositionBeforeRevive(Owner);
         Owner.Flags&=~UnitFlags.Dead;
         Owner.ResetDeathState();
@@ -186,7 +179,6 @@ public sealed class Hero : Ability
         Recalculate();
     }
 
-    // 重算属性→数值 (对标 calculateDerivatedFields): 以 delta 应用, 保生命/法力百分比
     public void Recalculate()
     {
         Str.Calculate(HeroLevel); Agi.Calculate(HeroLevel); Int.Calculate(HeroLevel);
@@ -223,7 +215,7 @@ public sealed class Hero : Ability
         float oldMax = Owner.MaxLife;
         Owner.MaxLifeBonus += delta;
         float newMax = Owner.MaxLife;
-        if (oldMax > 0) Owner.Life = Owner.Life * newMax / oldMax;   // 保百分比 (对标 newLife=oldLife*newMax/oldMax)
+        if (oldMax > 0) Owner.Life = Owner.Life * newMax / oldMax;
     }
     void ApplyMaxManaDelta(float delta)
     {
@@ -234,19 +226,12 @@ public sealed class Hero : Ability
         if (oldMax > 0) Owner.Mana = Owner.Mana * newMax / oldMax;
     }
 
-    // 获得经验 → 检查升级 → 重算 (对标 addXp)
     public void AddXp(int xp, bool suppressVisual = false)
     {
         if (Owner.IsIllusion || XpSuspended || xp <= 0 || HeroLevel >= MaximumLevel) return;
         ApplyExperience(unchecked(Xp + xp), suppressVisual);
     }
 
-    // AddHeroXP: native integer -> real -> rounded integer (Game.dll 0x6F053B90),
-    // **包括负增量**。原版 0x6F1D9DA0 入口没有任何 test/jle 符号门控:
-    // 6f1d9ded 取参数 → 6f1d9dfe call 053b90 → 6f1d9e06 call 6f662f00。
-    // 400 组原版数值样本证实负增量可减 XP (历史执行计划 2026-10-16 条:
-    // 「负增量可生效; 原实现拒绝负数且直接整数相加, 已新增 AddScriptXp 修复」)。
-    // 曾有实现拒绝负数, 已被证伪, 不得恢复。负增量只减 XP, 不降级。
     public void AddScriptXp(int xp,bool suppressVisual=false)
     {
         if (Owner.IsIllusion || XpSuspended || xp==0) return;
@@ -262,13 +247,6 @@ public sealed class Hero : Ability
         ApplyExperience(config.KillExperienceTotal(Xp,HeroLevel,share,neutralOwner),false);
     }
 
-    // 对标 Game.dll 0x6F50ADB0 段与 0x6F50C2B3..C2EF: 统计英雄技能槽的
-    // 「剩余可学等级总数」Σ max(0, MaxLevel − Level)。
-    // 原版固定 5 个槽 (hero+0xF4..+0x104, 每槽调 6F50A640 / 6F50C1F0);
-    // 项目用「可学习技能集合」等价表达, 不做数量硬截断 —— 自定义地图可能经
-    // AddAbility(..., learnable:true) 挂载额外英雄技能, 硬截断会让它们突然
-    // 不可学, 是兼容性退化。容量语义只在此处定义, 升级裁剪与
-    // UnitModifySkillPoints 共用, 避免再次分叉 (报告 7.2 / D03)。
     public int RemainingSkillCapacity()
     {
         var abilities = Owner == null ? null : Owner.Abilities.Items;
@@ -284,9 +262,6 @@ public sealed class Hero : Ability
         return sum;
     }
 
-    // 装配期护栏: 单位刚创建时可学习技能可能尚未挂全, 此时裁剪会把点数误清零。
-    // 原版 5 槽在单位生成时即固定存在, 不会出现该中间态; 这是项目侧为兼容
-    // 装配时序保留的兜底, 仅在「一个可学技能都没有」时跳过裁剪。
     bool HasLearnableSlots()
     {
         var abilities = Owner == null ? null : Owner.Abilities.Items;
@@ -296,15 +271,6 @@ public sealed class Hero : Ability
         return false;
     }
 
-    // 唯一的经验/等级结算入口 (对标 0x6F662F00 -> 0x6F50A9D0)。
-    // 三条 JASS native 归一化成「经验增量」后全部汇入此处, 但门控各不相同:
-    //   AddHeroXP    : 0x6F1D9DA0 无符号门控, 增量可为负 (400 组原版样本证实);
-    //                  负增量只减 XP、不降级 (结算循环只升不降)。
-    //   SetHeroXP    : 0x6F1F5947 sub / 0x6F1F594B jle 拒绝非正增量。
-    //   SetHeroLevel : 0x6F1F5859 sub / 0x6F1F585D jle 拒绝非正增量。
-    // 后两者的门控在各自 native 层完成, 本入口**不代做**, 否则会误伤 AddHeroXP
-    // 的负增量 (第二轮报告曾把该门控错误泛化到三入口, 已按字节证据勘误)。
-    // 击杀经验等内部来源仍直接走 ApplyExperience, 共享同一份结算核心 (D01)。
     public void ApplyHeroExperienceDelta(int delta,bool suppressVisual=false)
     {
         if(Owner.IsIllusion||XpSuspended)return;
@@ -313,11 +279,6 @@ public sealed class Hero : Ability
         ApplyExperience(total>int.MaxValue?int.MaxValue:total<int.MinValue?int.MinValue:(int)total,suppressVisual);
     }
 
-    // 对标 0x6F50C280..C2FA (UnitModifySkillPoints 实体)。判定顺序不可交换:
-    //   delta = max(delta, −points) → delta==0 早退(完全不写内存)
-    //   → delta = min(delta, RemainingSkillCapacity()) → points += delta
-    // 上界是「容量本身」而非「容量 − 当前点数」, 故允许 points > capacity 的
-    // 中间态; 压回由升级结算的裁剪负责, 此处不得额外裁剪 (报告 7.5)。
     public bool ModifySkillPoints(int delta)
     {
         int points=SkillPoints;
@@ -336,19 +297,14 @@ public sealed class Hero : Ability
         int before = HeroLevel;
         while (HeroLevel < MaximumLevel && Xp >= (Owner.World?.GameplayConfig ?? War3GameplayConfig.Default).XpToReach(HeroLevel + 1))
         {
-            // O3: 原版附带门控 levelIndex < MaxHeroLevel; 这里的循环条件在
-            // 自增之前求值, 与之等价, 正常路径恒真 (D04, 不额外加分支)。
             HeroLevel++;
-            SkillPoints++;   // 每升级 +1 技能点 (对标 skillPoints++)
+            SkillPoints++;
         }
         // 50acc5 -> 50ace1 caps the stored XP after reaching maximum level.
         if (HeroLevel >= MaximumLevel)
             Xp = (Owner.World?.GameplayConfig ?? War3GameplayConfig.Default).XpToReach(MaximumLevel);
         if (HeroLevel > before)
         {
-            // O7: 0x6F50ADAA mov [edi+0x90], ecx —— 仅当本次发生过升级,
-            // 才把技能点裁到 Σ(剩余可学等级); 未升级绝不触碰点数 (Oracle A4/A5/A7)。
-            // 顺序与 50a9d0 一致: 逐级发点 → 钉 XP → 裁剪 → 一次事件。
             if(HasLearnableSlots())
                 SkillPoints=Math.Min(SkillPoints,RemainingSkillCapacity());
             // 50a9d0 finishes level/point changes and XP capping before one notification.
@@ -359,7 +315,6 @@ public sealed class Hero : Ability
         }
     }
 
-    // 学习/升级一个技能 (对标 learnSkill + innerCheckCanUse): 扣点, 未学则起1级/已学则+1级
     public bool LearnSkill(Ability ab)
     {
         if (!CanLearnSkill(ab)) return false;
@@ -371,7 +326,7 @@ public sealed class Hero : Ability
             { {} return false; }
         }
         SkillPoints--;
-        ab.SetLevel(ab.Level + 1, ab.MaxLevel);   // 逐级走 OnLevelUp (对标 vtable +0x2e4)
+        ab.SetLevel(ab.Level + 1, ab.MaxLevel);
         EventBus.Fire(Owner.World, new EventContext { Event=GameEvent.HeroSkill,
             Source=Owner,Target=Owner,TriggerUnit=Owner,TriggerPlayerId=Owner.PlayerId,
             LearnedSkillId=FourCC(ab.Rawcode),LearnedSkillLevel=ab.Level });

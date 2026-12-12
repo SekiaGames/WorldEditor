@@ -8,9 +8,9 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDevourAbility : Ability
 {
     TargetFlags _allowedTargets;
-    UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
+    internal UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
     UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}
-    float _damageClock;
+    internal float DamageClock;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // Advc is the cargo/digestion data provider, never a second cast button.
     public override bool IsPassive=>ObjectData?.GetString("code",ObjectData.BaseId)
@@ -66,43 +66,13 @@ public sealed class RuntimeDevourAbility : Ability
         target.State.Paused=true;
         target.Untargetable=true;
         target.Pos=Owner.Pos;
-        _damageClock=0;
-    }
-
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        UnitDevourState state=State();
-        if(state?.Devoured==null)return;
-        if(Owner?.Alive!=true||Owner.Removed)
-        {
-            ReleaseDevouredUnit(removeDead:false);
-            return;
-        }
-        if(!state.Devoured.Alive||state.Devoured.Removed)
-        {
-            ReleaseDevouredUnit(removeDead:true);
-            return;
-        }
-        state.Devoured.Pos=Owner.Pos;
-        _damageClock+=Math.Max(0,dt);
-        while(_damageClock>=1f&&state.Devoured?.Alive==true)
-        {
-            _damageClock-=1f;
-            state.Devoured.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=DamagePerSecond,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-        }
+        DamageClock=0;
     }
 
     public override void OnDeath()=>ReleaseDevouredUnit(removeDead:false);
     public override void OnRemove()=>ReleaseDevouredUnit(removeDead:false);
 
-    void ReleaseDevouredUnit(bool removeDead)
+    internal void ReleaseDevouredUnit(bool removeDead)
     {
         UnitDevourState state=State();
         UnitLegacy target=state?.Devoured;

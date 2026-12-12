@@ -5,10 +5,6 @@ namespace ET.StandalonePathing.Execution;
 using Sim;
 using System.Numerics;
 
-// 108da0 selects Signals/Queue; 1095f0 reads the selected stream against
-// the mover's +0x70/+0x74 cache. Registered 0x40090092/94 callbacks
-// drive 036fb0 through separate domain wrappers; request-node creation
-// only schedules future callbacks (EP424).
 
 [EnableClass]
 public sealed class NativeRelationClock
@@ -43,11 +39,11 @@ public sealed class NativeRelationClock
 
     public struct Stream
     {
-        public float Coordinate; // +0x40
-        public int Version;       // +0x44
-        public float Period;      // +0x48
-        public bool Paused;       // +0x4c bit0
-        public uint RequestSerial; // +0x50, shared by all agents on this stream
+        public float Coordinate;
+        public int Version;
+        public float Period;
+        public bool Paused;
+        public uint RequestSerial;
     }
 
     public readonly struct Cache
@@ -85,7 +81,7 @@ public sealed class NativeRelationClock
         internal Action? Dispatching { get; set; }
         internal Action? Rearmed { get; set; }
         internal Action? Retired { get; set; }
-        public bool Released { get; private set; } // node+0x10 bit16
+        public bool Released { get; private set; }
         public void Release() => Released = true;
     }
     private readonly struct TimerPriorityComparer : IComparer<(float Coordinate, uint Serial)>

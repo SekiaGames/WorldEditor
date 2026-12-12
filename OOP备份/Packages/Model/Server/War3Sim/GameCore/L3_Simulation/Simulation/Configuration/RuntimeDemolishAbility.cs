@@ -35,7 +35,7 @@ public sealed class RuntimeDemolishAbility : Ability
             ||target?.Alive!=true||!target.IsBuilding||Owner?.World==null)return;
         // 5866d0 -> 57b300 shares 5e3210's PRD buckets. Stream 40
         // supplies 675f70; only eligible, available attacks advance attempts.
-        float threshold=CriticalStrike.NativeProcThreshold(_procPercent,State()?.Attempts??1);
+        float threshold=CriticalStrikeSystem.NativeProcThreshold(_procPercent,State()?.Attempts??1);
         if(Owner.World.ScriptRandom.Stream(40).NextUnit()>threshold)
         {var s=EnsureState();if(s!=null)s.Attempts++;return;}
         {var s=EnsureState();if(s!=null)s.Attempts=1;}

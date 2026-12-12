@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 namespace ET.OpenWC3;
 
-// 天神下凡 Buff (对标 CBuffAvatar): 增量 +HP/+伤害/+护甲 + 魔免
 
 
 public sealed class AvatarBuff : Buff
@@ -19,7 +18,7 @@ public sealed class AvatarBuff : Buff
     {
         Owner.MaxLifeBonus += hp; Owner.Life += hp;          // 最大与当前生命均增加 hp（并非补满）
         Owner.DamageBonus += dmg; Owner.ArmorBonus += armor;
-        Owner.AddState(StateModType.MagicImmune);            // 魔免 (对标 setMagicImmune(true))
+        Owner.AddState(StateModType.MagicImmune);
         // 4bced0 -> 46e150(1): immunity entry removes both polarities,
         // regardless of AutoDispel, excluding aura and timed-life classes.
         if(MagicImmunityCleanup!=null)MagicImmunityCleanup(Owner);

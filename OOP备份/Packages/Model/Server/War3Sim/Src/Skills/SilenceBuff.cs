@@ -1,6 +1,5 @@
 ﻿namespace ET.OpenWC3;
 
-// 沉默 Buff: 时限 + 沉默状态(计数式, 对标 StateModBuff DISABLE_SPELLS)
 
 
 public sealed class SilenceBuff : Buff

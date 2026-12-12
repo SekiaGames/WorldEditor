@@ -1,9 +1,6 @@
 ﻿﻿using System;
 namespace ET.OpenWC3;
 
-// ========== 剑圣 - 剑刃风暴(WhirlWind) ==========
-// 翻译自 Java CAbilityWhirlWind + CBuffWhirlWindCaster: 无目标法术, 自身时限 Buff
-// Buff onTick 周期 AoE 伤害 + 魔免 + 缴械 (对标 CBuffWhirlWindCaster)
 
 
 public sealed class WhirlWind : Ability
@@ -17,14 +14,6 @@ public sealed class WhirlWind : Ability
     public float BuffDuration;
     // Native CRT 011960 initializes the pulse frequency to five per second.
     public const float DamageInterval = 0.2f;
-    // 原版 AOww(AbilityData.slk) 实测: levels=1, DataA=110/150/150/150,
-    // Dur=7/5/5/5, HeroDur=5, Area=200(一~四级恒定), Cool=240, Cost=250。
-    //
-    // ★ 纠正旧注释"Area 字段原版为空(必须给固定兜底)": 实测 Area1~4 = 200,
-    //   字段**存在**。它之所以没被读到, 是旧 slk 用 Data11 命名而读取层只按
-    //   "AreaN" 查; 现已由 Ability.RefreshLevelData 统一读取并配了缺字段告警。
-    //   因此硬编码的 250f 半径兜底可以退休 —— 它与物编真实值 200 本身就冲突,
-    //   且作用是"读不到就静默按 250 打", 恰好掩盖配置问题。
     public WhirlWind() { OrderId = "whirlwind"; Cooldown = 240f; ManaCost = 250f; Learnable = true; Ultimate = true; MaxLevel = 1; Level = 0; }
     public override void OnLevelUp()=>RefreshWhirlWindData();
     public override void OnLevelDown()=>RefreshWhirlWindData();
@@ -50,7 +39,6 @@ public sealed class WhirlWind : Ability
     public override void OnEffect(UnitLegacy target, Vec2 point)
     {
         {}
-        // 对标 doEffect: 授予 CBuffWhirlWindCaster(周期 AoE + 魔免 + 缴械)
         Owner.AddAbility(new WhirlWindCasterBuff(this, BuffDuration));
     }
 }

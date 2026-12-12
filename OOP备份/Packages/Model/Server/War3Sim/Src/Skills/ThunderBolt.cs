@@ -28,7 +28,6 @@ public sealed class ThunderBolt : Ability
     {
         if (target == null || !target.Alive) return;
         {}
-        // 发射投射物, 命中回调: 伤害(LIGHTNING) + 眩晕 Buff (对标 doEffect + onHit)
         War3AbilityMissileOps.Create(Owner.World, Owner,target,
             string.IsNullOrWhiteSpace(MissileArt)?FallbackMissileArt:MissileArt,
             MissileSpeed>0?MissileSpeed:ProjectileSpeed,MissileArc,

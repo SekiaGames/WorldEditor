@@ -6,7 +6,6 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
-    /// <summary>玩家设置「游戏镜头距离」（缩放 6 档预设，1 = 原版）。</summary>
     public float CameraDistanceScale() => State.Visual.CameraDistanceScale;
 
     /// <summary>玩家设置「滑动镜头灵敏度」（方向键/边缘滚屏的平移速度倍率）。</summary>

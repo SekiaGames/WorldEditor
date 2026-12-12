@@ -83,11 +83,17 @@ public sealed partial class War3GameScene
     private Vector3 _smokeBuilderMark;
     private float _smokeBuildRemainingMark = -1f;
     private int _smokeBuildDoneMark = -1;
+    private double _smokeBuildShortfallAt = double.NegativeInfinity;
     private readonly List<Vector3> _smokeRoute = new();
     private int _smokeCampIndex;
     private double _smokeLootAt = double.NegativeInfinity;
     private double _smokeLootGiveUpAt = double.PositiveInfinity;
     private Item _smokeLootTarget;
+    private double _smokeItemUseCheckAt = double.PositiveInfinity;
+    private Unit _smokeItemUser;
+    private int _smokeItemSlot = -1;
+    private string _smokeItemName;
+    private float _smokeItemHpBefore;
     private Action _smokeLootPending;
     private double _smokeLootPendingDelay;
 
@@ -367,9 +373,17 @@ public sealed partial class War3GameScene
             return;
         }
 
+        string hint = State.Visual.World.Entity?.NewHud?.CommandErrorMessage ?? "";
+        if (hint.Contains("不足")) _smokeBuildShortfallAt = _smokeElapsed;
+        if (_smokeBuildQueryInFlight || _smokeElapsed - _smokeBuildShortfallAt < 6.0)
+        {
+            _smokeBuildProgressAt = _smokeElapsed;
+            return;
+        }
+
         double idle = _smokeElapsed - _smokeBuildProgressAt;
         if (idle < 5.0) return;
-        Log.Info($"[SMOKE] 建造阻塞 建造农民={_smokeBuilder.TypeId}#{_smokeBuilder.SimulationId} 空闲={idle:0.0}s 完成={done}/{_smokeBuilds.Count} 在建={building} 查询中={_smokeBuildQueryInFlight} 剩余={remaining:0}");
+        Log.Info($"[SMOKE] 建造阻塞 建造农民={_smokeBuilder.TypeId}#{_smokeBuilder.SimulationId} 空闲={idle:0.0}s 完成={done}/{_smokeBuilds.Count} 在建={building} 查询中={_smokeBuildQueryInFlight} 剩余={remaining:0} 提示={hint}");
         ET.Client.RunControl.ExitRequested = true;
     }
 
@@ -441,6 +455,7 @@ public sealed partial class War3GameScene
         SmokeHealWoundedFootman();
         SmokeAssignIdleWorkers();
         SmokePickupLoot();
+        SmokeCheckItemUse();
         SmokeUpgradeKeep();
         SmokeResearchBlacksmith();
         SmokeReportRevive();
@@ -865,9 +880,12 @@ public sealed partial class War3GameScene
         if (hero == null) return;
         if (_smokeLootTarget != null && (!State.Sim.GroundItems.Contains(_smokeLootTarget) || _smokeLootTarget.Owner != null))
         {
-            Log.Info($"[SMOKE] 掉落已入包 {ItemLabel(_smokeLootTarget)} 物品栏={DescribeHudInventory()}");
+            string picked = ItemLabel(_smokeLootTarget);
+            string pickedType = _smokeLootTarget.Type?.Id;
+            Log.Info($"[SMOKE] 掉落已入包 {picked} 物品栏={DescribeHudInventory()}");
             _smokeLootTarget = null;
             _smokeLootGiveUpAt = double.PositiveInfinity;
+            if (picked.Contains("药水")) SmokeClickUseItem(hero, pickedType, picked);
         }
         if (_smokeLootTarget == null)
         {
@@ -917,6 +935,33 @@ public sealed partial class War3GameScene
         _smokeLootAt = _smokeElapsed;
         ET.OpenWC3.Game.JassGameNatives.PickupItemResult result = IssueSimPickup(hero, _smokeLootTarget, false);
         Log.Info($"[SMOKE] 拾取物品 结果={result} 物品={ItemLabel(_smokeLootTarget)} 距离={distance:0} 地面物品={State.Sim.GroundItems.Count} 物品栏={DescribeHudInventory()}");
+    }
+
+    private void SmokeClickUseItem(Unit hero, string typeId, string label)
+    {
+        for (int slot = 0; slot < hero.Inventory.Length; slot++)
+        {
+            Item view = hero.Inventory[slot];
+            if (view == null || view.Type?.Id != typeId) continue;
+            _smokeItemUseCheckAt = _smokeElapsed + 1.5;
+            _smokeItemUser = hero;
+            _smokeItemSlot = slot;
+            _smokeItemName = label;
+            _smokeItemHpBefore = hero.Hp;
+            bool clicked = State.UI.CommandInteraction?.ActivateUseItemFor(hero, slot) == true;
+            Log.Info($"[SMOKE] 点击使用物品 {label} 槽={slot} 点击={clicked} HP={hero.Hp:0}/{hero.MaxHp:0} MP={hero.Mana:0}/{hero.MaxMana:0}");
+            return;
+        }
+    }
+
+    private void SmokeCheckItemUse()
+    {
+        if (_smokeItemUser == null || _smokeElapsed < _smokeItemUseCheckAt) return;
+        Unit user = _smokeItemUser;
+        _smokeItemUser = null;
+        Item view = _smokeItemSlot >= 0 && _smokeItemSlot < user.Inventory.Length
+            ? user.Inventory[_smokeItemSlot] : null;
+        Log.Info($"[SMOKE] 使用物品结果 {_smokeItemName} 槽={_smokeItemSlot} HP {_smokeItemHpBefore:0}→{user.Hp:0}/{user.MaxHp:0} MP={user.Mana:0}/{user.MaxMana:0} 剩余物品={(view == null ? "空" : ItemLabel(view))} 物品栏={DescribeHudInventory()}");
     }
 
     private string DescribeWorkers()

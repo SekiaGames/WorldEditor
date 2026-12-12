@@ -42,7 +42,7 @@ public sealed class QuestDialogFrame : UiContainer
         if (_fdf == null || !_fdf.LoadTemplate(@"UI\FrameDef\UI\QuestDialog.fdf")
             || _fdf.Create("QuestDialog", this) is not { } root)
         {
-            ET.Log.Info("[quest] 原版 QuestDialog.fdf 缺失，任务日志无法装配");
+            ET.Log.Info("[quest] QuestDialog.fdf 缺失，任务日志无法装配");
             Visible = false;
             return;
         }
@@ -54,7 +54,7 @@ public sealed class QuestDialogFrame : UiContainer
         _detailsTitle = root.FindByName<StringFrame>("QuestDetailsTitle");
         if (_detailsTitle != null) _detailsTitle.TruncateWidth = FdfScale.S(.25f);
         _display = root.FindByName<TextAreaFrame>("QuestDisplay");
-        if (_display != null) _display.MaxLines = 0; // Native Init resets +0x21c after inflating the FDF.
+        if (_display != null) _display.MaxLines = 0;
         // These are independent FDF templates, explicitly instantiated by native Init.
         _mainScroll = CreateListScroll("QuestMainListScrollBar", _mainContainer);
         _optionalScroll = CreateListScroll("QuestOptionalListScrollBar", _optionalContainer);

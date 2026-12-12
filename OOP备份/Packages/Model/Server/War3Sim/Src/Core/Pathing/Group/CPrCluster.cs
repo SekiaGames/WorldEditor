@@ -3,25 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
 
-// NIpse::War3CPrClusterGroup (链 1 元素, 虚表 0x6f960358, ctor FUN_6f0fc4d0) ——
-// 聚合挂在它下面的簇。四个字段全部由字节直接定 (EP14 §3 P5/P6)。
 
-// NIpse::War3CClMember —— CPrCluster+0x1c 内嵌容器的元素, 步长 0x2c (EP1 §3 / EP14 §3 P7)。
-// 头 8 字节 = 池句柄 {索引@0x00, 序号@0x04}: 原生经 FUN_6f1185f0 -> FUN_6f037350
-// 解析成移动者对象; 本层直接持引用, 不做句柄往返。
-// 原生偏移: +0x0c/+0x10 f32 操作数对; +0x14 -> 移动者;
-// +0x18/+0x1c f32 **目标点** (FUN_6f11a9a0 写 = 载体锚点+槽位; 逐帧求值期只读,
-// 见 EP128 §4.3); +0x20 f32 (与 0x6fb5939c=0.01f 比较后置 0x100000); +0x24 dword;
-// +0x28 标志字 (掩码 0x300000, 每轮清 0x200000)。后三者本层暂无落位, 不虚设字段。
-// 求值与提交分两相位: 求值写 Result, 提交相位才读 —— 与原生次序一致。
-// NIpse::CPrCluster (虚表 0x6f960424, ctor FUN_6f0fc3a0) —— 世界第 2 条链
-// (world+0x3b0 / 首节点 +0x3b8) 的元素, 逐帧回调 FUN_6f1188a0。
-// 每个簇 = 一个请求(CMoveReq)的成员集合, 挂在可选的组 (+0x7c) 下。
-// 本类同时充当该链的头哨兵 (原生的头就是同一个类, 只换析构槽 0x08)。
-// 相位边界:
-//   FUN_6f1189a0 先算出每个成员的期望速度;
-//   FUN_6f118cc0 只在该 pass 结束后才提交已解算的速度。
-// 本类复现该次序, 不含转向/分离。
 
 [EnableClass]
 public sealed class CPrCluster
@@ -31,13 +13,11 @@ public sealed class CPrCluster
             plan.NativeFacingAfterCommit, plan.SettlementVelocity, plan.SettlementPosition);
 
     // ---- 链节点基类 (EP14 §3 P2) ----
-    public CPrCluster Prev { get; private set; }   // +0x04
-    public CPrCluster Next { get; private set; }   // +0x08
-    public int PoolIndex { get; set; } = -1;       // +0x14 (0xffffffff = 无效)
-    public int Serial { get; set; } = -1;          // +0x18 (0xffffffff = 无效)
+    public CPrCluster Prev { get; private set; }
+    public CPrCluster Next { get; private set; }
+    public int PoolIndex { get; set; } = -1;
+    public int Serial { get; set; } = -1;
 
-    // FUN_6f118fd0 / FUN_6f118ff0 (逐字节相同的两个前置插入):
-    // [node+4]=head; [node+8]=[head+8]; if([head+8]) [head+8].prev=node; [head+8]=node。
     public void LinkInto(CPrCluster head)
     {
         Prev = head;
@@ -58,7 +38,6 @@ public sealed class CPrCluster
     EntityRef<War3CPrClusterGroup> _group;
     internal War3CPrClusterGroup GroupCluster() => _group.Entity;
 
-    // FUN_6f119fe0: 旧组计数减, 新组计数加, 再写回指。调用点恰 2 处。
     public void SetGroup(War3CPrClusterGroup group)
     {
         War3CPrClusterGroup current = _group.Entity;
@@ -68,16 +47,13 @@ public sealed class CPrCluster
     }
 
     // ---- 逐帧计数 (EP14 §3 P9) ----
-    public int FrameCount { get; private set; }          // +0x5c, 链 2 回调每帧自增
+    public int FrameCount { get; private set; }
 
-    // ---- 成员容器 (EP14 §3 P7): +0x1c 内嵌容器, 基址 +0x28, 计数 +0x38 ----
     List<EntityRef<War3CClMember>> _memberRecordsStorage;
     List<EntityRef<War3CClMember>> _memberRecords => _memberRecordsStorage ??= new();
     int _memberRecordCursor;
     List<EntityRef<War3CClMember>> _members = new();
     internal List<EntityRef<War3CClMember>> Members => _members;
-    // FUN_6f5dd3d0 要求枚举到的 CMoveReq 少于 12 项 (CMoveReq +0x38),
-    // 即一个请求的成员数不超过内嵌容器的预分配容量。
     internal const int NativeMemberCapacity = 12;
 
     // ---- 本层簿记 (原生无对应偏移) ----
@@ -237,14 +213,6 @@ public sealed class CPrCluster
         return first.MoveReqId >= 0 && first.MoveReqId == second.MoveReqId;
     }
 
-    // 逐请求结算 (reports/csharp_pathing_disposition_plan_20260914.md §4.7)。
-    // 原生 FUN_6f1071d0 -> FUN_6f1188a0(全成员方向求值) -> FUN_6f118cc0(逐成员
-    // EP-W1 (fresh_audit 22/23): 消费制零速广播旗门 —— FUN_6f118d20 对位。
-    // 原生 6f1188a0 的请求侧刷新 (6f119560) 失败 → 整簇走不消费支:
-    // 逐成员 6f11c570(host, 0, facing) 装零速、清阻塞者; 订单保持、不烧搜索,
-    // 旧速度区间仍先结算一拍 (settle 先于 install 的一拍延迟)。
-    // 端口对位 = 本 tick 独立宿主 RefreshSucceeded == false 的成员, 装速段覆盖为 0。
-    // 每次读取 (契约内可翻转); EP-Y1 转正: 默认 ON (=1 或未设), OPENWC3_CONSUME_GATED_VELOCITY=0 可关。
     [StaticField]
     public static bool DefaultConsumeGatedVelocity { get; } =
         Environment.GetEnvironmentVariable("OPENWC3_CONSUME_GATED_VELOCITY") != "0";
@@ -303,34 +271,14 @@ public sealed class CPrCluster
     Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _groupRequestOrdersStorage ??= new();
     HashSet<UnitLegacy> _intentUnitsStorage;
     HashSet<UnitLegacy> _intentUnits => _intentUnitsStorage ??= new();
-    // 链 1 (world+0x384): 本层按 MovementGroup 建组, 计数 = 挂上来的请求簇数。
     Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groupsStorage;
     Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _groupsStorage ??= new();
     List<MovementGroup> _groupScratchStorage;
     List<MovementGroup> _groupScratch => _groupScratchStorage ??= new();
 
-    // ---- 独立点订单的请求宿主 (原生 [world+0x3b8] 链节点 = CPrCluster + CMoveReq) ----
-    // 原生世界帧循环 0x6f1071d0 对 [world+0x3b8] 上**每个订单对象**每帧调一次
-    // 0x6f1188a0 (全镜像唯一调用点 0x6f107237); 其最前面的 0x6f119560 是请求级刷新
-    // (唯一调用点 0x6f1188ec), 入口门只要求"成员数 != 0"
-    // (0x6f118360 -> 0x6f119910, 切片 M6b) ⇒ solo 点订单同样进入该 pass。
-    // 端口此前只在 CGroup 命令 (MovementGroup) 下才有这一层请求对象
-    // (MovementRequest 的构造点唯一: MovementGroup.cs:120), 而雅典娜波次是 solo 订单
-    // (selfMoveReqId=-1) ⇒ 请求级刷落在端口整体没有宿主
-    // (docs/request-level-invalidation-20260919.md §7.1)。
-    // 单成员请求宿主随 CAbilityMove.OnStart/OnEnd 登记和撤销；native 模式在成员
-    // 求值前驱动对应宿主，帧尾补驱动未执行成员的宿主。成员数组/计数
-    // (+0x28/+0x38)、请求 CLrPath (+0x3c)、帧计数
-    // (+0x5c)、链节点 (+0x04/+0x08) 仍由同一宿主承载。
-    // 只在 OPENWC3_NATIVE_CONTACT_DISPATCH=1 下建立, flag-OFF 路径一行不变。
     [StaticField]
     public static bool DefaultIndependentRequestHosts { get; } = CLrPath.NativeContactEnabled;
     public bool IndependentRequestHosts { get; set; } = DefaultIndependentRequestHosts;
-    // FUN_6f1188a0 refreshes one request before evaluating its members.
-    // Keep the old all-hosts-first schedule available for map A/B runs.
-    // These are process-level experiment switches: read them once instead of
-    // costing two environment lookups for every cluster constructed per tick.
-    // The instance properties stay settable, so contract overrides are unchanged.
     [StaticField]
     static readonly bool DefaultInterleaveIndependentRequestHosts =
         CLrPath.NativeContactEnabled
@@ -344,10 +292,6 @@ public sealed class CPrCluster
     public bool NativeRequestPumpEnabled { get; set; } =
         DefaultNativeRequestPumpEnabled;
 
-    // 原生簇节点 (CPrCluster) 与它的请求 CLrPath (+0x3c) 在本层是同一个宿主对象;
-    // 原生字段 -> 本层落位: +0x28/+0x38 成员表 -> Members, +0x3c -> Route,
-    // +0x5c 帧计数 -> FrameCount, +0x60 波次计数 -> PostProcessCount (0x6f118ae0
-    // 的载荷, 本阶段只维护字段不驱动), 链节点 -> Node (+0x04/+0x08)。
 
 Dictionary<(int CellX, int CellY, MovementType Mt),
         List<EntityRef<War3IndependentRequestHost>>> _independentHostsStorage;
@@ -422,11 +366,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         _intentUnits.Clear();
         LastCommittedRequestUnitIds.Clear();
         LastDrivenSoloHostUnitIds.Clear();
-        // 过滤窗口必须覆盖**成员方向求值**(本项目 = World.Step 的单位循环,
-        // 订单在那里跑游标/寻路查询), 而不是 Commit 里的速度规划。
-        // 原生 FUN_6f1189a0 是"先给成员打豁免位, 再统一求方向", 因此
-        // 归并必须在单位循环之前完成; 标记由 Commit 的
-        // ClearPresencePlanningFilters 在安装速度前清除。
         if (SoloNoMerge)
         {
             if (IndependentRequestHosts && _world != null)
@@ -607,8 +546,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                     host.Route.SetObjectRequestRecord(order?.RequestPathingRecord);
                     if (!host.HasCommandTarget)
                     {
-                        // 0x6f773630 在请求装配期把订单点写进请求 +0x4c/+0x50;
-                        // 兼容路径按目标格归并，命令点取该桶首成员并保持稳定。
                         host.CommandTarget = order?.FinalTarget ?? unit.Pos;
                         host.HasCommandTarget = true;
                     }
@@ -649,7 +586,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         host.PointCompletionGenerations.Clear();
         host.Node.BucketKey = null;
         _independentHostByNode.Add(host.Node, host);
-        // 原生 FUN_6f118fd0 前置插入 [world+0x3b0] 链头。
         host.Node.LinkInto(this);
         return host;
     }
@@ -717,13 +653,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             requestPathingRecord);
     }
 
-    // 原生 0x6f1188a0 的前段 (每帧每订单对象一次):
-    //   INC [簇+0x5c] (0x6f1188c5) → 锚成员 0x6f117710 (成员表里距命令点最近者)
-    //   → 命令点 0x6f119480 → 0x6f119560 (请求级刷新) → 0x6f1189a0 (成员方向 pass)。
-    // 端口对位: MovementRequest.Update —— 与 MovementGroup.cs:400 是同一个入口。
-    // 只跑这一条 pass: 0x6f118ae0 的成员分离支 (bit16 实测不可达) 与 0x6f1189a0 的
-    // 请求级投影停让不在本阶段范围内; +0x60 只作批次计数维护 (成员侧的终态窗口
-    // 由 SharedPostProcessCount 读出)。
     void DriveIndependentRequestHosts(int tick)
     {
         for (int index = 0; index < _independentHostOrder.Count; index++)
@@ -743,9 +672,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             DriveIndependentRequestHosts(tick);
     }
 
-    // 1071d0 visits the single +0x3b8 chain. An undriven solo host and an
-    // undriven grouped host must therefore share one traversal; running all
-    // groups and then all solos changes both request age and quota order.
     internal void FinishRequestHostsInChainOrder(int tick)
     {
         for (CPrCluster node = Next; node != null;)
@@ -793,10 +719,11 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             if (node.BucketKey is ValueTuple<MovementGroup, int> key)
             {
                 foreach (UnitLegacy unit in key.Item1.Members)
-                    if (unit.MoveReqId == key.Item2) members.Add(unit);
+                    if (!unit.Removed && unit.MoveReqId == key.Item2) members.Add(unit);
             }
             else if (TryHostOfNode(node, out War3IndependentRequestHost solo))
-                members.AddRange(solo.Members);
+                foreach (UnitLegacy unit in solo.Members)
+                    if (!unit.Removed) members.Add(unit);
             // 1071d0@107234 calls 1188a0 for every linked host. A paused
             // strategic member may expose its solo chase request id here;
             // omitting that host leaves its shared search FIFO seat silent.
@@ -873,8 +800,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         host.Route.BeginBatch(tick);
         host.FrameCount = unchecked((int)host.Route.Age);
         IndependentRequestPassCount++;
-        // FUN_6f113870 失败不写跨帧锁存; 下一帧 0x6f119560 会再次请求
-        // 配额。端口的失败旗只保留到本帧的零速广播。
         host.Route.RearmFailedRefresh();
         UnitLegacy anchor = SelectHostAnchor(host);
         if (anchor == null)
@@ -938,19 +863,9 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         if (host.RefreshSucceeded)
         {
             IndependentRequestRefreshCount++;
-            // FUN_6f118ae0 clears +0x60 ONLY on a member teardown
-            // (0x6f118c26, after 0x6f119c30); a refresh success does not
-            // touch it. The old success-clear kept the 0x14 window open
-            // forever and froze boxed members (S9/S11).
         }
     }
 
-    // 原生 FUN_6f117870 → FUN_6f118c40: 请求只有在"有成员走完当前发布点"(且其余成员
-    // 到发布点的距离平方小于 256, 或 +0x60 等待计数已超过 99)时才能消费 +0x50 游标推进到下一个
-    // 前沿; 没有成员完成时该批不推进 (也不该重搜)。端口对位与
-    // MovementGroup.CanAdvanceSharedTarget 同判据 (同一常量 256.0 = DAT_6fbc670c),
-    // 含它的 pointCompleted 分支 (成员经 CAbilityMove.AcknowledgeSharedPointTerminal
-    // 写入的点完成代数 —— 原生入口完成位 0x10000)。
     bool IndependentAdvanceDue(War3IndependentRequestHost host, int tick)
     {
         if (!host.Route.HasTarget || host.Route.IsFinalTarget) return false;
@@ -963,10 +878,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             if (member == null || !member.Alive || member.Removed) continue;
             Vec2 delta = PredictedObjectPoint(member) - published;
             float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
-            // 成员终态应答的是它完成的那一代请求 (FUN_6f116ee0 写入口完成位
-            // 0x10000 → 0x6f117870 消费); 订单结束后该成员不再被允许推进每一个
-            // 后续前沿。判据与 MovementGroup.CanAdvanceSharedTarget 的
-            // pointCompleted 分支逐条相同。
             bool pointCompleted = host.PointCompletionGenerations.TryGetValue(
                     member, out int completedGeneration)
                     && completedGeneration == host.Route.Generation;
@@ -984,8 +895,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         return advance;
     }
 
-    // 0x6f117710/FUN_6f118e20: 成员表里距请求命令点最近的成员, 分"路线可用"与
-    // "退档"两桶并优先前桶; 严格小于保持先出现者 (与 MovementGroup.RequestAnchor 同判据)。
     UnitLegacy SelectHostAnchor(War3IndependentRequestHost host)
     {
         UnitLegacy capable = null;
@@ -1051,10 +960,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
         || !host.Route.HasTarget || host.Route.IsFinalTarget;
 
-    // 0x6f116ee0 gates the entry completion bit on 0x6f11b060's distance test
-    // (mover within unit+0xb0 of record+0x18). Acknowledging a generation
-    // without standing on the published point let the solo host run the
-    // publication to the final target while members were still en route (S1).
     internal bool MemberAtSharedPoint(UnitLegacy unit)
     {
         return unit != null
@@ -1082,8 +987,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
         || host.Route.LastRefreshFailed;
 
-    // FUN_6f118ae0: the bit17 teardown runs only while [cluster+0x60] < 0x14;
-    // the count resets to zero after any member teardown (0x6f118c26).
     internal bool SharedPostProcessWindowOpen(UnitLegacy unit) => unit != null
         && TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && host.PostProcessCount < 0x14;
@@ -1105,12 +1008,10 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                 + $" anchor={host.AnchorUnitId}"
             : "<none>";
 
-    // 诊断: 本帧存活的独立请求宿主数 (原生 [world+0x3b8] 链长度)。
     public int War3IndependentRequestHostCount => _independentHostOrder.Count;
     public long IndependentRequestPassCount { get; private set; }
     public long IndependentRequestRefreshCount { get; private set; }
 
-    // EP14 §3 P4: 链 1 (world+0x384) 无条件每帧; 计数归零的组当帧自毁 (P5)。
     void Chain1()
     {
         if (_groups.Count == 0) return;
@@ -1199,8 +1100,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         _presenceFiltered.Add(unit);
     }
 
-    // FUN_6f1188a0 consumes request hosts in linked-list order. Each host
-    // evaluates its members before FUN_6f118cc0 settles and installs them.
     public void Commit()
     {
         Collecting = false;
@@ -1359,16 +1258,10 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         return belongs;
     }
 
-    // FUN_6f118cc0→FUN_6f1162a0: request+0x80 bit 0x08(队形)置位返回 0
-    // → 不共享限速; 位清零时 FUN_6f1177b0 取请求内最小速度(已抑制
-    // 0x200000 的成员不参与)。此前的"置位=共享"是 je/jne 极性误读。
     void BuildSharedSpeedCaps()
     {
         _sharedSpeedCaps.Clear();
         _requestsWithoutSharedSpeed.Clear();
-        // FUN_6f1162a0 returns zero for the whole request if any member has
-        // record+0x28 bit 0x10000 or 0x200000. FUN_6f118cc0 then passes FLT_MAX to every
-        // member instead of calling FUN_6f1177b0 for a partial minimum.
         foreach (War3CClMember member in _members)
             if (member.UnitLegacy.MoveReqId >= 0
                 && (_suppressed.Contains(member.Mover)
@@ -1388,7 +1281,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         }
     }
 
-    // FUN_6f1189a0 evaluates one member in its request's phase.
     void PlanMemberVelocity(War3CClMember member)
     {
         UnitLegacy unit = member.UnitLegacy;
@@ -1490,8 +1382,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
 
     }
 
-    // FUN_6f118d20: failed solo/group request broadcasts zero velocity and
-    // releases every member route's quota seat, including waiting members.
     bool SoloZeroBroadcast(UnitLegacy unit) => ConsumeGatedVelocity
         && unit != null
         && TryHostOfUnit(unit, out War3IndependentRequestHost host)
@@ -1510,7 +1400,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         ConsumeGateZeroBroadcasts++;
     }
 
-    // FUN_6f1188a0 consumes each request host in chain order.
     void CommitPerRequest(bool final)
     {
         
@@ -1587,9 +1476,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         }
         
 
-        // 1071d0 starts at world+0x3b8 and follows node+0x8. Existing
-        // request hosts retain their position; newly issued hosts are at
-        // the head. UnitLegacy/intent enumeration is a different order.
         
         _activeRequestBuckets.Clear();
         CPrCluster singleBucket = _perRequestOrder.Count == 1 ? _perRequestOrder[0] : null;
@@ -1630,9 +1516,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         
         
 
-        // FUN_6f1071d0 runs 11a940 over grouped clusters before 1188a0
-        // consumes any request. The value comes from mover+0x90, not from
-        // the member's newly planned velocity vector.
         if (_groups.Count != 0)
             foreach (CPrCluster cluster in _perRequestOrder)
             {
@@ -1656,7 +1539,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         foreach (CPrCluster cluster in _perRequestOrder)
         {
             LastCommittedRequestUnitIds.Add(cluster.Members[0].Entity.UnitLegacy.SimulationId);
-            // FUN_6f1189a0: 本请求全成员方向求值 (共享当前 Presence 快照)。
             foreach (EntityRef<War3CClMember> entry in cluster.Members)
             {
                 War3CClMember member = entry.Entity;
@@ -1669,7 +1551,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             else
                 foreach (War3CClMember member in cluster.Members)
                     UnfilterMember(member.UnitLegacy);
-            // FUN_6f118cc0: 逐成员提交, 每提交一个即时结算 + 刷 Presence。
             foreach (EntityRef<War3CClMember> entry in cluster.Members)
             {
                 War3CClMember member = entry.Entity;
@@ -1763,10 +1644,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         _fallbackSettled.Add(unit);
     }
 
-    // FUN_6f10cb20 -> FUN_6f10d7e0: 结算本帧速度并提交; settle 被拒 = 速度归零,
-    // 单位立即成为"不移动目标"。供逐请求桶与"无 intent 已装速度"补结算共用。
-    // settleVelocity = 本帧实际位移所用速度(上一帧装的), installVelocity = 本帧末
-    // 安装的新速度。原生 FUN_6f10bf30 正是这个两步序; 两者在"无变向"时相同。
     void SettleAndCommit(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
         Vec2 settleVelocity, Vec2 installVelocity,
         MovementResult settle, Vec2 movementStart)
@@ -1832,11 +1709,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     internal static MovementVelocityPlan PlanSuppressedMovement(
         UnitLegacy unit,Vec2 target,float dt)
     {
-        // Game.dll FUN_6f11c4e0 still runs FUN_6f11b060/FUN_6f11cfd0 for an
-        // entry carrying 0x200000. CAbilityMove already performs the shared
-        // member-arrival test before enqueueing this intent; preserve the
-        // remaining native effect here: turn toward the evaluated waypoint,
-        // submit zero velocity, and do not advance the member CLrPath.
         unit?.Transform.TurnToward(target,dt);
         return new(default,MovementResult.Suppressed);
     }
@@ -1938,14 +1810,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         _presenceFiltered.Clear();
     }
 
-    // 旧目标格归并兼容路径；默认单成员路径不调用本函数。
-    //
-    // 成员资格必须来自**持单状态**而不是"本帧算出方向": 原生 CMoveReq 的 entry
-    // 在 addMain (FUN_6f115d70) 注册时就确定, FUN_6f1189a0 枚举的是成员表,
-    // 与本帧是否得到正速度无关。本作 CAbilityMove 只在 CursorState.Stepping/
-    // Rerouted 才 Enqueue, 处于 Suspended/Refining 的单位不会出现, 若只扫
-    // _members 就会漏掉"正是堵住通道的那批静止单位"。
-    // CMoveReq.CreateReq 对 FUN_6f5dd3d0 用的也是同一条世界枚举判据。
     void GroupIndependentRequests()
     {
         _independentRequests.Clear();
@@ -1968,8 +1832,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         IndependentRequestGroupCount += _independentRequestLists.Count;
     }
 
-    // 刀1: 独立点订单不合桶不豁免（EP149 单成员簇语义）。
-    // 转正（2026-09-22）: 默认 ON，OPENWC3_SOLO_NO_MERGE=0 可回退桶豁免模型。
     [StaticField]
     internal static readonly bool SoloNoMerge =
         Environment.GetEnvironmentVariable("OPENWC3_SOLO_NO_MERGE") != "0";
@@ -2085,10 +1947,6 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         }
     }
 
-    // Game.dll FUN_6f117a40/FUN_6f11a720. The request direction is established
-    // from the initial member centroid to the shared target (FUN_6f116640 ->
-    // FUN_6f11a030). Each collision circle becomes a half-open interval on that
-    // axis with the exact native +1.0 expansion.
     internal static HashSet<UnitLegacy> SelectSuppressed(
         IReadOnlyList<SuppressionCandidate> candidates, Vec2 direction)
     {

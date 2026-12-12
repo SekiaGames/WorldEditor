@@ -16,7 +16,7 @@ public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Abil
         try
         {
             // DistanceTo includes both collision radii.
-            float range=CastRange+Owner.CollisionSize+world.MaximumCollisionRadiusForQuery;
+            float range=CastRange+Owner.CollisionSize+world.MaximumCollisionRadiusForQuery();
             world.CollectNearbyUnitsInWorldOrder(Owner.Pos,range,carriers);
             int bestScore=0;float bestDistance=float.PositiveInfinity;
             foreach(UnitLegacy carrier in carriers)

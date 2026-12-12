@@ -101,7 +101,6 @@ public sealed partial class War3GameScene
                 continue;
             }
             bool own = unit.Player == State.Sim.ViewPlayer || AreAllied(unit.Player, State.Sim.ViewPlayer);
-            // 金矿是地图地标：已探明就保持可见，原版不会因为它暂时离开单位视野就消失
             bool landmark = unit.IsBuilding && unit.Player == MeleeRules.PlayerNeutralPassive
                 && State.Visual.Fog.Entity.Fog.Entity.IsExplored(unit.Position.X, unit.Position.Z);
             bool visible = own || landmark || State.Visual.Fog.Entity.Fog.Entity.IsVisible(unit.Position.X, unit.Position.Z);

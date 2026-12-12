@@ -6,7 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCannibalizeAbility : Ability
 {
-    float _remaining;
+    internal float _remaining;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>ConsumptionDuration;
     public override bool RepeatsChannelAnimation=>true;
@@ -53,17 +53,6 @@ public sealed class RuntimeCannibalizeAbility : Ability
         Owner.World.RemoveUnitSilent(corpse);
         _remaining=ConsumptionDuration;
         Owner.Flags|=UnitFlags.Channeling;
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!IsChanneling)return;
-        if(Owner?.Alive!=true||Owner.Removed||Owner.Silenced||Owner.Stunned||IsDisabled)
-        {FinishChannel(interrupted:true);return;}
-        float elapsed=Math.Min(_remaining,Math.Max(0,dt));
-        Owner.Heal(HealingPerSecond*elapsed);
-        _remaining-=elapsed;
-        if(_remaining<=.0001f||Owner.Life>=Owner.MaxLife)FinishChannel(interrupted:false);
     }
     protected override void OnCastFinished(bool interrupted,bool successful)=>_remaining=0;
     public override void OnRemove()

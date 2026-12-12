@@ -15,9 +15,6 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
     public float HeroDuration { get; private set; }
     public float LifeBonus { get; private set; }
     public string MorphBuffRawcode { get; private set; }="";
-    // EXSetAbilityAEmeDataA writes the runtime removal form (+0xfc).
-    // YDWEUnitTransform sets this field and removes the ability without casting.
-    // Keep it independent of level data and of the alternate UnitID field.
     string _ydweRemovalForm;
     public override void OnRemove()
     {
@@ -34,9 +31,6 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
         AlternateFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level));
         NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
         HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
-        // 原版 FUN_6f6108c0: 生命加成=DataE(WE 名"变换单位生命值奖励", 500);
-        // DataD 是"着陆延迟"; 观测到的第二笔 +500 (this+0x1a8) 初始化点未追踪到,
-        // 不能断言为法力加成, 故 C# 只实现生命加成。
         LifeBonus=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
         MorphBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
     }

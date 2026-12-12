@@ -57,7 +57,6 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
 
     /// <summary>调试用：强制所有电脑座位用同一个种族（0 表示按默认随机）。</summary>
 
-    /// <summary>一昼夜多少秒。原版是 8 分钟，可用 --day-seconds 覆盖。</summary>
 
     /// <summary>0=简单 1=普通 2=困难：只影响波次间隔、编成厚度与后撤阈值。</summary>
 
@@ -828,6 +827,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void SendSimGate()
     {
+        if (_exiting) return;
         if (!State.Sim.GameStart) return;
         bool canStep = !LoadingBlocked && !SimulationBlocked;
         if (State.Sim.SimGateSent == canStep) return;
@@ -895,8 +895,11 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         Node.GetTree().PhysicsFrame += OnPhysicsFrame;
     }
 
+    private bool _exiting;
+
     private void OnSceneTreeExiting()
     {
+        _exiting = true;
         OnExitSceneTree();
         if (Node.GetTree() != null)
         {
@@ -1001,9 +1004,6 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
             + $" 中立被动={neutralPassive} 中立敌对={neutralHostile} 金矿/矿点={mines} 总计={State.Sim.AllUnits.Count}");
     }
 
-    // 客户端 Blizzard.j:7903 用 VersionGet()（运行版本）决定 750/200 还是 500/150。
-    // Launcher 是 TFT 客户端（读 TFT 表、TFT 平衡），没有 RoC 运行模式，故恒为 false。
-    // 不能按地图文件头 FormatVersion 判定——RoC 格式地图在 TFT 里跑，资源仍是 500/150。
     private bool IsReignOfChaos => false;
 
 
@@ -1135,6 +1135,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void OnProcessFrame()
     {
+        if (_exiting) return;
         double delta = Node.GetProcessDeltaTime();
         float frame = (float)delta;
         State.Settings.KeepAliveClock += frame;
@@ -1302,6 +1303,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void OnPhysicsFrame()
     {
+        if (_exiting) return;
         double delta = Node.GetPhysicsProcessDeltaTime();
         SendSimGate();
         if (LoadingBlocked) return;

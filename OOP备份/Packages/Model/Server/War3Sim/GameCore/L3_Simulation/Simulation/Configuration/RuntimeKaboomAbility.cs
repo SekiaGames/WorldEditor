@@ -2,30 +2,6 @@
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// 地精工兵卡布恩（Asds, CAbilitySelfDestruct）与工兵死亡伤害（Adda）：以施法者为中心的
-/// 两圈范围伤害 + 自毁。
-///
-/// ★ 原版取值（Game.dll 0x6f4ee100 = CAbilitySelfDestruct 的 +0x418 释放函数）：
-///   两圈 (半径, 伤害) 由 4 个 level-data 字段按顺序组装：
-///     0x6f3f7410 读 +0x20 = DataA → 内圈半径
-///     0x6f3f7470 读 +0x24 = DataB → 内圈伤害
-///     0x6f3f74d0 读 +0x28 = DataC → 外圈半径
-///     0x6f3f7530 读 +0x2c = DataD → 外圈伤害
-///   随后按 +0x4c 的目标掩码派发两趟：
-///     · 普通趟  掩码 = mask &amp; ~0x1008                      （0x6f4ee2b7 上下）
-///     · 建筑趟  掩码 = (mask &amp; 0x1f000) | 8（structure）
-///       且两圈伤害各 **乘以 DataE**（0x6f3f7590 读 +0x30，随后两处 0x6f0527e0 软件浮点乘法，
-///       0x6f4ee238 / 0x6f4ee25a）。
-///   实物编 Asds：DataA=100 / DataB=250 / DataC=250 / DataD=100 / DataE=3，
-///   即"100 内 250 伤害、250 内 100 伤害，建筑物 ×3"。
-///   这正好解释物编 Ubertip "对一定区域造成&lt;Asds,DataB1&gt;点伤害。对付建筑物和数目特别地有效"
-///   —— DataB 是主伤害，DataE 是建筑倍率。
-///
-/// ★ 旧实现把四个字段错位读成 FullDamage=DataA(100)、FullRadius=DataB(250)、
-///   PartialDamage=DataC(250)、PartialRadius=DataD(100)，并且完全没有建筑倍率：
-///   结果是半径内所有目标只吃 100 点、建筑物也一样 —— 即玩家报告的"地精爆破伤害对建筑低了"。
-/// </summary>
 
 
 public sealed class RuntimeKaboomAbility : Ability
@@ -40,7 +16,6 @@ public sealed class RuntimeKaboomAbility : Ability
     public float PartialDamage { get; private set; }
     /// <summary>外圈半径（DataC）。</summary>
     public float PartialDamageRadius { get; private set; }
-    /// <summary>建筑伤害倍率（DataE；原版 Asds=3）。</summary>
     public float StructureDamageMultiplier { get; private set; }=1f;
 
     public void RefreshKaboomData()

@@ -3,11 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
 
-// 粗路径 A* (对标 NIpse::CLrPathingSys):
-//   主循环 FUN_6f0f6c20 (预算 700), 松弛 FUN_6f0f6cc0, 启发 FUN_6f0f5030,
-//   8 邻域 FUN_6f0f7ec0 (直 15 / 斜 21), F 快照懒删除, 允许重开 closed,
-//   footprint 4 档禁止穿角, closestNode 部分路径回退。
-// 障碍三层查询委托 CProximityMap (静态地形 + 建筑 overlay + 动态 Presence 链)。
 
 [EnableClass]
 public sealed class CLrPathingSys
@@ -30,7 +25,6 @@ public sealed class CLrPathingSys
     List<Vec2> _resultBuffer;
     internal List<Vec2> ResultBuffer => _resultBuffer ??= new List<Vec2>(64);
 
-    // 方向 (对标 ranges.c:4072-4094): 0上左 1上 2上右 3左 4右 5下左 6下 7下右
     [StaticField]
     static readonly int[] DX = { -1, 0, 1, -1, 1, -1, 0, 1 };
     [StaticField]
@@ -42,8 +36,6 @@ public sealed class CLrPathingSys
         { "NW", "N", "NE", "W", "E", "SW", "S", "SE" };
     const int Straight = 15, Diagonal = 21;
 
-    // EP-Y10 出处：CLrPath ctor 6f11204a `MOV [esi+0x84],0x19002bc` 小端 ⇒ [+0x84]=0x2bc=700
-    // （粗搜预算，经 6f1135e0 → 6f0f74b0 param_4 → 粗引擎 [+0x68]）；邻字 [+0x86]=0x190=400 = 细搜。
     public const int DefaultBudget = 700;   // 0x2bc
 
     struct PathNode
@@ -145,9 +137,6 @@ public sealed class CLrPathingSys
         _budgetHitsByUnit.Clear();
     }
 
-    // contactTarget: 环扫触及该单位的 Presence 即视为抵达 (对标 FUN_6f0f6c20:2891 的
-    // 第二个成功出口 + FUN_6f0f5100:1638 的标志写入点)。攻击追击必须传, 否则 A* 只认
-    // 目标圆心那一格, 圆心被目标自己和先到的攻击者占住时后到者永远判"不可达"。
     public PathResult FindPath(Vec2 start, Vec2 goal, MovementType mt,
         float collisionSize, UnitLegacy self, int budget = DefaultBudget, IReadOnlySet<UnitLegacy> ignore = null,
         UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
@@ -188,9 +177,6 @@ public sealed class CLrPathingSys
         _goalY = Math.Clamp(_map.CellY(goal.Y), 0, _height - 1);
         _startNode = GetOrCreateNode(_startX, _startY);
         _goalNode = GetOrCreateNode(_goalX, _goalY);
-        // 原版 0f74b0 在搜索前就判起终点同格并直接成功返回 (0f4500/0f4d50 把命令目标写进容器)，
-        // 0f4860 的 0f74b0==1 → 0f4500 分支只是在容器层重复一次同样的检查。
-        // 同格也是一次成功搜索; 下面统一登记结果, 不重复登记调用。
         if (_startNode == _goalNode)
         {
             // 0f4860 -> 0f4500/0f4d50/0f7300 copies the goal into the
@@ -237,8 +223,6 @@ public sealed class CLrPathingSys
             {
                 return RecordCoarseResult(Reconstruct(nodeIdx, true, budget,resultBuffer:resultBuffer));
             }
-            // 腿① (WP12 P9 / FUN_6f0f7ec0): 邻域展开 + 8 边松弛。
-            // 原生在此之后才挂 closed —— 顺序不可换 (先松弛后挂 closed)。
             Expand8(nodeIdx, mt, collisionSize, self, ignore);
             // 触及目标: 以当前节点成功返回, 且不把末点吸附到 goal (终点就是接触环上这一格)
             if (_contactHit)
@@ -246,12 +230,6 @@ public sealed class CLrPathingSys
                 return RecordCoarseResult(Reconstruct(_contactNode>=0?_contactNode:nodeIdx,
                     true,budget,snapToGoal:false,resultBuffer:resultBuffer));
             }
-            // 连接器边 (typed edge) 只属细搜: 格记录的连接点下标字节
-            // (CLrCellNode+0x20) 在全 dump 集里的唯一读者是细搜展开分派
-            // 0x6f110725, 粗搜核无读者 (WP10 P6)。原实现在粗搜也挂了这条边,
-            // 属自创, 已按 RE 移除 (对照矩阵 §8)。
-            // 腿② (WP12 P9 / FUN_6f0f4350): 松弛之后才把本节点挂进 closed list
-            // (挂链 + version++); 命中返回的分支不挂 closed。
             n.State = -3;
         }
         bool exhausted = _iter >= budget;
@@ -276,25 +254,12 @@ public sealed class CLrPathingSys
             _budgetHitsByUnit[id]=_budgetHitsByUnit.GetValueOrDefault(id)+1;
     }
 
-    // 粗搜邻域生成器档 = FpLevel(collisionSize): 档输入是 CLrPath+0xb4
-    // (以格为单位的占用尺寸标量), 三阈值阶梯 0.5/1.0/1.5 写 Sys+0xa0
-    // (FUN_6f0f74b0 @0x6f0f759c..75e0), 由 FUN_6f0f7ec0 的跳表分派四个生成器。
-    // EP58 否证了旧注释「唯二写者都写 0.0f ⇒ 档恒 0」: 运行时写者还有
-    // FUN_6f115330 (体 = `*dst = *src`), 其三调用点 0x6f11c421 / 0x6f116470 /
-    // 0x6f1195dd 分别写 [mover+0x90] 与「成员集合 [member+0x90] 的 max」
-    // (FUN_6f119090), 无一为常量零。该宿主几何字段全以格为单位
-    // (+0xb0 到达半径 = 0.8f 格), 故 +0x90 = collisionSize/32, 档 = FpLevel。
-    // 注意: 这与细搜的 2bit 位移/步长档 (CLrPath+0x88 位 30-31) 是**两回事**。
 
     void Expand8(int idx, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore)
     {
         ref var n = ref _nodes[idx];
         int tier=_searchFootprintTier;
         int ring=_searchRing,span=_searchSpan;
-        // FUN_6f0f5460 produces one obstruction ring for the current node;
-        // all eight directional helpers consume different masks from that same
-        // ring. Rebuilding the identical ring once per direction multiplied the
-        // hottest coarse-search query by eight on large team maps.
         uint blockMask=_map.BlockMaskRing(n.X,n.Y,ring,span,mt,self,ignore,
             _forceOccupancy,_ringMemo,_ringMemoStamp,(int)_searchStamp);
         if(n.X==_startX&&n.Y==_startY)_liveStartMask=blockMask;
@@ -303,7 +268,7 @@ public sealed class CLrPathingSys
                 self,ignore,_forceOccupancy))
         {
             _contactHit = true;
-            _contactNode = idx; // 0f6c20 returns the current node on Sys+0xcc.
+            _contactNode = idx;
             return;
         }
         if (_pathingTarget != null
@@ -326,15 +291,6 @@ public sealed class CLrPathingSys
         }
     }
 
-    // 邻域合法性 (严格对标 FUN_6f0f7ff0..FUN_6f0f8370 分档弧段判定):
-    // FUN_6f0f5460 以当前格为中心顺时针走一圈间隙方环, 每档 footprint 取
-    // 移动方向的前沿弧段; 弧段全清才放行, 站位格本身不做整块 footprint 校验。
-    // 四档 (offset,side) 由 wrapper 立即数读出 (WP5 P2 / WP12 P5), 单位 = 查询栅格的格:
-    //   tier0 ring1 span3 (FUN_6f0f7ff0)   tier1 ring2 span4 (FUN_6f0f8110)
-    //   tier2 ring2 span5 (FUN_6f0f8240)   tier3 ring3 span6 (FUN_6f0f8370)
-    // 弧段位序 bit0..7 = NW,N,NE,E,SE,S,SW,W (WP4 P3/P4 实测 8 掩码)。
-    // 四行均可达 (EP58): 档 = FpLevel(collisionSize), 16 世界单位(0.5 格)的步兵落 tier1。
-    // 方向序: 0NW 1N 2NE 3W 4E 5SW 6S 7SE。
     [StaticField]
     static readonly uint[] TierArcMasks = {
         0x83,   0x02,   0x0e,   0x80,   0x08,   0xe0,   0x20,   0x38,     // tier0
@@ -447,7 +403,6 @@ public sealed class CLrPathingSys
 
     static bool IsDiagonal(int dir) => dir == 0 || dir == 2 || dir == 5 || dir == 7;
 
-    // 松弛 (对标 FUN_6f0f6cc0): 含 closestNode 维护 + 允许重开 closed
     void Relax(int nbIdx, int parentIdx, int stepCost,
         byte incomingConnectorId=0)
     {
@@ -476,10 +431,6 @@ public sealed class CLrPathingSys
         _open.Enqueue(idx, (uint)(n.G + n.H));
     }
 
-    // 整数分段低估启发 (对标 FUN_6f0f5030): h ≈ max*0.953 + min*0.387, admissible
-    // FUN_6f111970 gives a connector destination parent.g+1, then computes
-    // exactly the same goal-distance heuristic as an ordinary node.  It does
-    // not pre-scan active connectors or lower h through connector chains.
     static int Heuristic(int nx,int ny,int gx,int gy)=>
         BaseHeuristic(nx,ny,gx,gy);
 
@@ -554,11 +505,6 @@ public sealed class CLrPathingSys
         }
         // 粗搜无连接器边 (WP10 P6: 连接点是细搜专属), 故不产生 PathSpecialEdge。
         List<PathSpecialEdge> specialEdges=null;
-        // 原生 FUN_6f0f4520 尾段 (WP11 P3 / B51, 0x6f0f4592..0x4617):
-        // 起点端**无条件**整拷调用方原始起点; goal 端在"截断后与原始目标同格"
-        // 时整拷原始目标点 (保留亚格精度)。
-        // 注: 原生把 raw 起点 ×2 后写入, 是因为原生路点用"半格"为单位
-        // (WP12 P2); 本作请求点与路点同用世界单位, 故 1:1 不需要该系数。
         if (points.Count > 0) points[0] = _startPoint;
         if (points.Count > 0 && reached && snapToGoal
             && SameGoalCell(points[^1]))

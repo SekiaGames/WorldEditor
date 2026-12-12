@@ -262,12 +262,6 @@ public sealed class War3ResourceManager : IDisposable
             sourceName = _mapArchive.Name;
             return true;
         }
-        // ★ 地图导入的自定义模型/纹理/音效在 WC3 里统一落在 war3mapImported\ 下,
-        // 而地图的物体数据(w3u/w3t/w3a)可能**只存裸文件名**(实测 铁匠防御.w3x 的
-        // h00Q/h02G/h00C 三个单位分别写 "oyle.mdl"/"Ward.mdl"/"pogryph.mdl")。
-        // 原版就是按 war3mapImported 解析裸名; 我们此前只用裸名去各归档根目录找,
-        // 于是地图导入的模型一律判 "MDX 未找到", 连带单位头像也加载不出来。
-        // 只对**不含目录分隔符**的裸名生效 —— 带路径的请求不做这层猜测, 避免误命中。
         if (_mapArchive != null && normalized.Length > 0 && normalized.IndexOf('\\') < 0
             && TryRead(_mapArchive.Archive, @"war3mapImported\" + normalized, out data))
         {

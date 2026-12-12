@@ -18,9 +18,6 @@ public sealed class ThunderClap : Ability
     {
         var w = Owner.World;
         {}
-        // 对标 doEffect: 以施法者为中心, 对非盟友敌人造成 Universal 伤害 + SlowBuff
-        // 池化版(报告 B11) + 去掉多余的 .ToArray(): EnemiesInRange 返回的已是
-        // 独立快照, 再 ToArray() 等于既分配 List 又分配数组, 纯浪费。
         var targets = w.RentEnemiesInRange(Owner, Owner.Pos, AreaOfEffect);
         try
         {

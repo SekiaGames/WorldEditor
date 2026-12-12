@@ -11,14 +11,12 @@ namespace ET.OpenWC3.Pathing;
 [ET.EnableClass]
 internal sealed class MovementRequest
     {
-    // Game.dll 115f90 -> 114040 -> 1153b0 writes Route+0x86 = 5000.
     const int RequestFineBudget = 5000;
     internal MovementRequest(int groupId = 0, int requestId = 0, int tick = 0)
         => ResetForReuse(groupId, requestId, tick);
 
     bool _hasRouteCapableMember;
     int _tier = 3;
-    // Request Route +80, shared by FUN_6f115060 and fine-search feedback.
     uint _fineStamp;
     bool _hasObjectAnchor;
     internal bool HasObjectAnchor => _hasObjectAnchor;
@@ -100,10 +98,6 @@ internal sealed class MovementRequest
 
     internal bool RouteCapable => _hasRouteCapableMember;
     internal int Tier => _tier;
-    // FUN_6f119560 passes the selected object record to 115320, which writes
-    // request Route+0xa4 independently of the numeric command point. This
-    // source-side PathTex proxy retains the selected overlay identity; other
-    // object-record kinds are not represented by CPathingFootprint.
     internal CPathingFootprint TargetRecord { get; private set; }
     // 03d3e0 -> 11a240: object-specific request payload, separate from
     // the independently selected 117710 record supplied to fine search.
@@ -119,12 +113,7 @@ internal sealed class MovementRequest
     internal bool LastBudgetExhausted { get; private set; }
     internal float LastCoarseCollisionSize { get; private set; }
     internal bool LastRefreshFailed { get; private set; }
-    // A live route can be consumed without publishing a new point this tick.
-    // FUN_6f119560 returns 1 from 6f1195ab..6f119651 in this case.
     internal bool LastUpdateReusedRoute { get; private set; }
-    // FUN_6f114590's output gate: same level-0 target cell, or the target
-    // refresh cooldown has elapsed. Native checks two search stamps; the
-    // source request currently has one command-target update stamp.
     internal bool LastRefreshEligible { get; private set; }
     // 119560's second output is set only when 114590 allows the refresh and
     // the consumed request fine cursor is zero. Connector routes still use
@@ -161,9 +150,6 @@ internal sealed class MovementRequest
         }
     }
 
-    // FUN_6f11ab80 scans request entries in order, ignores CLrPaths without
-    // +0x88 bit 0x200000, and selects the minimum bits 30..31 tier. Its initial
-    // value is 3, so the result remains 3 when no capable member exists.
     internal void Register(bool routeCapable, int tier)
     {
         if (!routeCapable) return;
@@ -174,9 +160,6 @@ internal sealed class MovementRequest
 
     internal void SetTargetRecord(CPathingFootprint record) => TargetRecord = record;
 
-    // FUN_6f1188a0 increments request +0x5c once at the start of each valid
-    // request batch. Project units execute sequentially, so the tick guard is
-    // the request-level equivalent of that single native INC.
     internal void BeginBatch(int tick)
     {
         if (_lastBatchTick == tick) return;
@@ -184,9 +167,6 @@ internal sealed class MovementRequest
         Age = unchecked(Age + 1u);
     }
 
-    // FUN_6f119560 calls FUN_6f115ef0(0,1) only after FUN_6f113870 succeeds,
-    // then sets request bit 0x20000. The caller separately clears request
-    // +0x60 because it belongs to MovementGroup's completion lifecycle.
     internal void InstallSuccessfulRefresh()
     {
         Age = 0;
@@ -194,12 +174,6 @@ internal sealed class MovementRequest
         Generation++;
     }
 
-    // FUN_6f119560 selects the current nearest request member, gives its
-    // continuous position to the request-owned Movement, and calls
-    // FUN_6f113870. The request Movement uses the maximum member collision
-    // radius (FUN_6f119090), using its group cache when grouped. A successful
-    // route is then consumed through the same 10-cell arc lookahead used by
-    // FUN_6f112580 -> FUN_6f114230 before FUN_6f11a0e0 publishes the target.
     internal bool Update(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members, bool advanceTarget, int tick,
         float groupCollisionSize = 0f, UnitLegacy targetObject = null)
@@ -227,9 +201,6 @@ internal sealed class MovementRequest
         War3MovementReservation identity = EnsureIdentity(world);
         identity.NeedsRoute = needsRoute;
         identity.LastDriveTick = tick;
-        // 119560@1195ab returns success from a live fine buffer even when
-        // 114590 has throttled a changed target. It does not publish another
-        // point or replace Route+0x1c on that branch.
         if (!LastRefreshEligible && !needsRoute)
         {
             LastUpdateReusedRoute = HasTarget;
@@ -237,10 +208,6 @@ internal sealed class MovementRequest
         }
         if (!needsRoute && advanceTarget)
         {
-            // Once the shared cursor has published the command endpoint there
-            // is no later point for FUN_6f112580 to consume. Re-publishing it
-            // every batch would repeatedly rebuild formation offsets as
-            // members leave, which the native cursor does not do.
             if (IsFinalTarget) return false;
             if (TryAdvancePublishedTarget(world, anchor, commandTarget, members))
                 return true;
@@ -278,11 +245,6 @@ internal sealed class MovementRequest
         return InstallRouteAndPublish(world, anchor, commandTarget, members, route);
     }
 
-    // FUN_6f119560 calls FUN_6f114590 before consuming the request route.
-    // A changed object coordinate is installed only after both native
-    // coordinate update ages exceed nine ticks; FUN_6f1152d0 then clears
-    // the old Movement path before writing the new +0x1c/+0x20 target.
-    // 本帧失败仍需让成员终态/零速广播读到; 下一帧请求 pass 再清除。
     bool PrepareCommandTarget(World world, Vec2 commandTarget, int tick)
     {
         bool commandChanged = _activeMapForPublish != null
@@ -366,11 +328,6 @@ internal sealed class MovementRequest
         if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _fineStamp,
                 unchecked((uint)tick)))
             return null;
-        // FUN_6f113870 route-capable branch (0x6f1139c3) calls FUN_6f113380 -
-        // the Acc/hierarchical entry, not the Sys local search (0x6f1135e0).
-        // Its entry (0x6f113404) runs the Acc quota gate (0x6f114a60); a
-        // refusal returns 2 -> 0x6f119560 returns 0 -> the cluster pass holds
-        // this frame with the published point untouched. Returns null there.
         if (!world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
                 hasObjectAnchor: _hasObjectAnchor)
@@ -452,12 +409,6 @@ internal sealed class MovementRequest
         _fineCursor = -1;
         if (TryRefineAndPublish(world, anchor, commandTarget, members,
                 protect: true)) return true;
-        // FUN_6f113870 did not produce a point for FUN_6f115ef0/
-        // FUN_6f11a0e0 to install. This is a failed request refresh, not a
-        // successful route that may retain the previously published target.
-        // Keeping HasTarget here leaves the entry completion bit matched to
-        // the same generation forever and bypasses the bounded 7/8 + 0x14
-        // terminal lifecycle.
         ResetFailedRefresh(world, anchor, commandTarget,
             "route-no-publishable-frontier", result,
             preservePublishedTarget: true);
@@ -484,11 +435,6 @@ internal sealed class MovementRequest
             return Publish(commandTarget, finalTarget: true, protect);
         }
 
-        // FUN_6f10f180 emits a typed sentinel immediately before the remote
-        // connector coordinate.  FUN_6f112780/FUN_6f112460 consume that pair
-        // without refining the discontinuity as an ordinary world segment.
-        // The request-owned Movement publishes the remote coordinate; each
-        // member CLrPath then consumes its own typed connector edge.
         PathSpecialEdge? connector = ConnectorEndingAt(_waypointCursor);
         if (connector is PathSpecialEdge special)
         {
@@ -507,32 +453,16 @@ internal sealed class MovementRequest
                 protect: protect, connectorTarget: true);
         }
 
-        // FUN_6f112580 -> FUN_6f114230 selects the request Movement's
-        // 10-cell arc frontier before that segment is refined. Refining only
-        // the immediately adjacent coarse cell makes every 32-world cell a
-        // new formation target and is observably unlike the native request.
         int segmentCursor = CLrPathSystem.SelectArcLengthWaypoint(
             _waypoints, _waypointCursor, anchor.Pos);
 
-        // An arc frontier may span farther than the local half of a typed
-        // connector.  FUN_6f112580 stops on the sentinel; it never asks
-        // FUN_6f114230 to refine a straight segment across the discontinuity.
-        // Publish/refine up to the source first.  The next refresh advances to
-        // DestinationPointIndex and takes the connector branch above.
         segmentCursor = ClampBeforeConnector(_waypointCursor, segmentCursor);
         Vec2 segmentGoal = _waypoints[segmentCursor];
-        // FUN_6f115ef0 -> 0x6f112580 -> 0x6f1144c0(0) -> 0x6f11a0e0: the request
-        // publishes the coarse route cursor point directly. There is no
-        // per-segment fine refinement here. The search that installed this
-        // route went through both slot1 and Acc quota in 0x6f113380.
         var fine = new PathResult(new List<Vec2> { segmentGoal }, true, 0, false);
 
         LastBudgetExhausted |= fine.BudgetExhausted;
         if (fine.Points == null || fine.Points.Count == 0)
         {
-            // This batch has no publishable frontier. Runtime refresh failure
-            // does not execute FUN_6f11a5a0 and therefore cannot permanently
-            // remove the request Movement's route-capable category.
             ResetFailedRefresh(world, anchor, commandTarget,
                 "segment-fine-no-progress", fine);
             return false;
@@ -544,8 +474,6 @@ internal sealed class MovementRequest
                 || SamePathingCell(world.PathingMap, anchor.Pos,
                     fine.Points[^1])))
         {
-            // With the fine cursor cleared, FUN_6f1144c0(0) falls back to the
-            // fixed Movement +0x1c command point.
             _fineWaypoints = null;
             _fineCursor = -1;
             return Publish(commandTarget, finalTarget: true, protect);
@@ -560,10 +488,6 @@ internal sealed class MovementRequest
                     _fineWaypoints[_fineCursor])))
             _fineCursor++;
 
-        // FUN_6f113380 only consumes the coarse segment when its 400-node
-        // fine search reaches that segment endpoint. A closest partial remains
-        // attached to the same coarse segment and is refined again from the
-        // new request anchor after it is consumed.
         if (fine.ReachedGoal) _waypointCursor = segmentCursor + 1;
         return TryPublishFine(anchor.Pos, commandTarget, protect);
     }
@@ -681,10 +605,6 @@ internal sealed class MovementRequest
         map != null && map.CellX(a.X) == map.CellX(b.X)
             && map.CellY(a.Y) == map.CellY(b.Y);
 
-    // FUN_6f114590 floors the native pathing-cell coordinate before SAR 1.
-    // Source orders carry world coordinates; convert through the terrain's
-    // 32-world-unit grid first, including its nonzero map origin. This is a
-    // 64-world-unit target comparison, not a two-world-unit comparison.
     internal static bool SameNativeTargetCoordinate(CProximityMap map,
         Vec2 a, Vec2 b) => map != null
         && (map.CellX(a.X) >> 1) == (map.CellX(b.X) >> 1)

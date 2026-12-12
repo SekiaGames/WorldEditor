@@ -37,7 +37,7 @@ public sealed class RuntimeRepairAbility : Ability
             world.ComputerSpellAi(Owner.PlayerId),
             Owner.CanMove&&!Owner.Snared&&!Owner.Stunned);
         using var query=RuntimeSpatialUnitQuery.RentAround(world,Owner.Pos,
-            range+Owner.CollisionSize+world.MaximumCollisionRadiusForQuery);
+            range+Owner.CollisionSize+world.MaximumCollisionRadiusForQuery());
         Vec2 center=world.MovementBatch.PredictedObjectPoint(Owner);
         float bestDistance=0;
         foreach(UnitLegacy candidate in query.Units)

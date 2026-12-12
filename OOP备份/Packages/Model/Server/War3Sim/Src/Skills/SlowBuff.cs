@@ -1,6 +1,5 @@
 namespace ET.OpenWC3;
 
-// ========== 通用减速 Buff (对标 Java CBuffSlow): 时限 + 攻速/移速减速 ==========
 
 
 public sealed class SlowBuff : Buff

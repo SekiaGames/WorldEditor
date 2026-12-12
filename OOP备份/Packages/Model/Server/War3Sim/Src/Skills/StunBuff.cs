@@ -1,6 +1,5 @@
 namespace ET.OpenWC3;
 
-// 眩晕 Buff (对标 Java CBuffStun): 时限 + 施加/撤销眩晕状态(计数式)
 
 
 public sealed class StunBuff : Buff

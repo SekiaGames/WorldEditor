@@ -2,27 +2,18 @@ using System;
 using System.Collections.Generic;
 namespace ET.StandalonePathing.Core;
 
-// 基础查询栅格（4B/格：高字节静态标志 | 低24位记录链首）与四层金字塔（8B/目）分离 —— spec §5.1。
-// 金字塔层记录 = {dword0=惰性初始化戳, dword1(低16=id16 | byte6=connector | 高字节=4×2bit 通道态)}；
-// 通道 c 的 2bit 在 dword1 的 bits (31-2c, 30-2c)（烘焙写者 6f109830 shift=0/2/4/6；
-// 读侧统一 (word<<[Acc+0xd4]) & 0xC0000000，[Acc+0xd4]=(arg>>30&3)*2=2×通道档）。
 
 [ET.EnableClass]
 public sealed class PyramidLevel
     {
     public int Width, Height;
     public ulong[] Entries;           // 8B/目（6f10ed40: base + (y*宽+x)*8）
-    public readonly CellRecordTable Records = new();   // [lvl+0x78] 槽表
-    public int VisitStamp;            // [lvl+0xb4] 访问戳计数器
+    public readonly CellRecordTable Records = new();
+    public int VisitStamp;
 
-    // 通道态位读取：shift = 2×通道档（0/2/4/6 = [Acc+0xd4] 原值）。
-    // native 原式 = (dword1 << [Acc+0xd4]) & 0xC0000000（dword1 = entry 中 32 位），
-    // ulong 右移等价式 = (entry >> (62 - shift)) & 3。
     public static int StateOf(ulong entry, int shift) => (int)((entry >> (62 - shift)) & 3);
 }
 
-// 惰性初始化上下文（native = Acc 自有 +0x2c 戳 / +0x6c id 游标 / 6f110640 建档 —— 版本域每引擎
-// 一份，共享金字塔条目靠版本比对自愈）。引擎持私有 ctx；测试直驱时用 Pyramid 默认 Ctx。
 
 
 [ET.EnableClass]
@@ -47,10 +38,10 @@ public sealed class Pyramid
     public int BaseWidth, BaseHeight;
     public uint[] BaseCells;
     public readonly CellRecordTable BaseRecords = new();   // 基础格记录链槽表
-    public uint[] BaseDirtyWords = Array.Empty<uint>();    // [grid+0x98]，kind 0 插入置位
-    public int BaseRecordCount;                             // [grid+0xb0]
-    public uint BaseFreeHead = 0xFFFFFFu;                   // [grid+0xac]，低 24 位空闲槽链
-    public int VisitStamp;                                 // 基础栅格访问戳 [lvl+0xb4 对]
+    public uint[] BaseDirtyWords = Array.Empty<uint>();
+    public int BaseRecordCount;
+    public uint BaseFreeHead = 0xFFFFFFu;
+    public int VisitStamp;
 
     public PyramidCtx Ctx = new();     // 默认上下文（测试直驱；引擎传自有 ctx）
     public bool BakePending;           // 重烘脏标记（占位变更后延迟到泵首统一冲刷）
@@ -59,8 +50,6 @@ public sealed class Pyramid
     public bool InBase(int x, int y) => (uint)x < (uint)BaseWidth && (uint)y < (uint)BaseHeight;
     public uint GetBaseCell(int x, int y) => BaseCells[y * BaseWidth + x];
 
-    // FUN_6f0fa140：低 24 位头插记录，静态高字节原样保留。
-    // PathTex 的 kind 0 标记待烘格；kind 1 只入链（调用方可另行触发重烘）。
     public int InsertBaseRecord(int x, int y, CellRecordTable.Record record, byte kind)
     {
         if (!InBase(x, y)) throw new ArgumentOutOfRangeException(nameof(x));
@@ -90,10 +79,8 @@ public sealed class Pyramid
         return id;
     }
 
-    // FUN_6f0fa240 的记录失效标记。外部对象池释放与区域差分由属主处理。
     public void InvalidateBaseRecord(CellRecordTable.Record record) => record.Stamp38 = -1;
 
-    // FUN_6f0fa720：全基础格扫描；先处理访问戳溢出，再逐格清退失效记录。
     public void SweepAllBaseCells()
     {
         if ((uint)VisitStamp > 0x7FFFFFFFu) VisitStamp = 0;
@@ -101,8 +88,6 @@ public sealed class Pyramid
             SweepBaseCell(index % BaseWidth, index / BaseWidth);
     }
 
-    // FUN_6f0fa8e0：预算不足时各抽样相同次数的脏字和基础格。
-    // 两组随机浮点由调用方提供，便于与原版相同的抽样序列逐字段复核。
     public void SweepBaseBudget(uint requested, ReadOnlySpan<float> dirtyDraws,
         ReadOnlySpan<float> cellDraws)
     {
@@ -134,8 +119,6 @@ public sealed class Pyramid
         return Math.Min((int)(draw * length), length - 1);
     }
 
-    // FUN_6f0fa7b0：单基础格链扫描。type 0 清退；type 1 仅在本轮访问戳
-    // 尚未标记且记录有效时保留。回收槽头插空闲链，不在此消费脏位。
     public void SweepBaseCell(int x, int y)
     {
         if (!InBase(x, y)) throw new ArgumentOutOfRangeException(nameof(x));
@@ -183,7 +166,6 @@ public sealed class Pyramid
         }
     }
 
-    // FUN_6f0fa760：按一个脏字的置位格逐个扫描，完成后清该脏字。
     public void FlushBaseDirtyWord(int wordIndex)
     {
         if ((uint)wordIndex >= (uint)BaseDirtyWords.Length)
@@ -200,7 +182,6 @@ public sealed class Pyramid
         BaseDirtyWords[wordIndex] = 0;
     }
 
-    // FUN_6f0fa680：顺序遍历全部脏字，只冲刷非零字。
     public void FlushAllBaseDirtyWords()
     {
         if ((uint)VisitStamp > 0x7FFFFFFFu) VisitStamp = 0;
@@ -209,8 +190,6 @@ public sealed class Pyramid
                 FlushBaseDirtyWord(wordIndex);
     }
 
-    // FUN_6f046c80 的格内路由：像素低字节与各对象 +0x34 掩码相交后逐个写入。
-    // 世界点夹取和 world→cell 换算由调用方提供，返回命中对象的原始顺序索引。
     public List<int> InsertPathTexPixel(int x, int y, byte pixel,
         IReadOnlyList<CellRecordTable.Record> receivers, byte kind = 0)
     {
@@ -251,16 +230,11 @@ public sealed class Pyramid
         Bake();
     }
 
-    // 6f041c60 floors world rectangle edges and adds one to the two upper
-    // edges. 6f041860 multiplies by level+0x68, then 6f1081d0 repeats the
-    // floor / upper+1 conversion before 6f108780 stamps L0 entries.
     public void StampConnectionWorldRect(float minX, float minY, float maxX, float maxY,
         float inverseLevelScale, byte index)
         => StampConnectionWorldRect(minX, minY, maxX, maxY, inverseLevelScale, index,
             int.MinValue, int.MinValue, int.MaxValue, int.MaxValue);
 
-    // 6f1086b0 clamps the first integer rectangle to geometry descriptor
-    // +0x54..+0x60 before the level-scale conversion. Bounds are half-open.
     public void StampConnectionWorldRect(float minX, float minY, float maxX, float maxY,
         float inverseLevelScale, byte index,
         int clipLeft, int clipTop, int clipRight, int clipBottom)
@@ -278,12 +252,10 @@ public sealed class Pyramid
         StampConnectionEntries(left, top, right, bottom, index);
     }
 
-    // 工厂：基础栅格 + 四层（ceil 减半链，L0=2×）+ 全量烘焙（FUN_6f030ed0(NULL) 对位）
     public static Pyramid Create(int width, int height, uint[]? cells = null)
     {
         var py = new Pyramid { BaseWidth = width, BaseHeight = height,
             BaseCells = Normalize(cells, width * height),
-            // FUN_6f0f9930: dirty vector length = (cellCount >> 5) + 1.
             BaseDirtyWords = new uint[((width * height) >> 5) + 1] };
         int w = width, h = height;
         for (int k = 0; k < LevelCount; k++)
@@ -336,11 +308,6 @@ public sealed class Pyramid
         return ctx.BlockBase + (int)(cur >> 32 & 0xFFFF);
     }
 
-    // FUN_6f10ed40 多层级格解析（EP-X3 逐支 + 块级扩展 EP 修正）：
-    // ① 索引 (y*宽+x)、L_k 坐标 = 基础格 >> (k+1)；② 态 0b01(全挡)→-1；
-    // ③ 0b10(部分挡)→-2（实现层号恒 = native tier≥1；native tier0 无对应层，格支由引擎直查）；
-    // ④ 向上穿层只经过零态目，首非零祖先断（native 爬层封顶 tier3 = 实现 L2）；
-    // ⑤ 惰性初始化 entry[0]=戳、entry+4 低16=id16（字赋值）+ 建档钩子；⑥ 返回 id16。
     public int ResolveCell(int level, int x, int y, out int outLevel, PyramidCtx? ctx = null, int shift = 0)
     {
         ctx ??= Ctx;
@@ -368,7 +335,6 @@ public sealed class Pyramid
         outLevel = cl;
         if ((int)(cur & 0xFFFFFFFFu) != ctx.Stamp2c)
         {
-            // FUN_6f110640：entry[0]=戳（赋值）；entry+4 低16=id16（字赋值，保留 connector+态位）
             int id16 = (int)((uint)ctx.IdSource6c & 0xFFFFu);
             ctx.IdSource6c++;
             cur = (cur & 0xFFFF000000000000UL)
@@ -382,9 +348,6 @@ public sealed class Pyramid
         return ctx.BlockBase + (int)(cur >> 32 & 0xFFFF);
     }
 
-    // FUN_6f10ed40 in its native coordinate domain: tier 0 indexes L0
-    // directly; each higher tier shifts the same coordinates by its tier.
-    // The existing ResolveCell accepts base-query-grid coordinates instead.
     public int ResolveNativeTier(int tier, int x, int y, out int outTier,
         PyramidCtx? ctx = null, int shift = 0)
     {
@@ -429,18 +392,11 @@ public sealed class Pyramid
     [StaticField]
     public static readonly uint[] TierDesc = { 0x06000006u, 0x80000080u, 0x40000040u, 0x04000004u };
 
-    // FUN_6f109ab0 驱动：k=0 逐格探测（6f1096d0→6f109830）+ k≥1 2×2 聚合（6f109910）。
-    // 重烘入口 = FUN_6f030ed0（全量 rect=NULL）；位图变化后统一重烘（§5.5）。
-    // 重烘冲刷（幂等）：占位变更置脏 → 搜索入口（6f113380 对位）或泵首统一 Bake
     public void BakePendingFlush()
     {
         if (BakePending) { Bake(); BakePending = false; }
     }
 
-    // FUN_6f109ab0(rect, mode): the entity's inline rectangle is row-first
-    // (minY,minX,maxY,maxX) in world units relative to this pyramid's origin.
-    // mode 1 clears only L0 channel byte +7; upper levels aggregate those
-    // changed entries. mode 0 rebakes the same rectangle from BaseCells.
     public void UpdateWorldRectangle(int minY, int minX, int maxY, int maxX,
         bool clear, int baseCellWorldSize = 32)
     {
@@ -580,9 +536,6 @@ public sealed class Pyramid
     }
 }
 
-// CellRecordTable.Record +0x1c..+0x28: row-first integer world rectangle.
-// FUN_6f0f9680 initializes all four fields to -1; FUN_6f0faed0 updates
-// moving Presence records when their covered area changes.
 public readonly struct NativeWorldRectangle
 {
     public readonly int MinY;
@@ -625,16 +578,15 @@ public sealed class CellRecordTable
     public class Record                 // 派生：OccupancyRecord（占位登记）
     {
         public NativeWorldRectangle Bounds1c = NativeWorldRectangle.Empty;
-        public uint Mask34;      // rec+0x34 阻挡掩码
-        // +0x37 is the high byte of +0x34, not independent storage.
+        public uint Mask34;
         public byte Visited37
         {
             get => (byte)(Mask34 >> 24);
             set => Mask34 = (Mask34 & 0x00FFFFFFu) | ((uint)value << 24);
         }
-        public int Stamp38;      // rec+0x38 访问戳（-1=失效）
-        public int RefCount3c;   // rec+0x3c 被基础格槽引用次数
-        public uint State40;     // rec+0x40
+        public int Stamp38;
+        public int RefCount3c;
+        public uint State40;
         public int OwnerStamp = -1; // 占位登记属主簇戳（同簇豁免键；非占位记录 = -1）
         public object Owner;     // 占位登记属主（诊断/身份）（0x8fffffff / 0x60000000 两视图）
     }

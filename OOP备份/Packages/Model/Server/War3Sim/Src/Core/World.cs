@@ -5,7 +5,6 @@ using ET.OpenWC3.Game;
 
 namespace ET.OpenWC3;
 
-// 世界 + 确定性主循环 (对标 §8.2: 固定步长同步模拟)
 
 
 [EnableClass]
@@ -24,23 +23,13 @@ public sealed partial class World
     internal WorldEntity WorldEntityState => WorldEntityRef.Entity;
 
     internal War3WorldClockState ClockState =>
-        WorldEntityState?.GetComponent<War3WorldClockState>() ?? SceneRef.Entity?.GetComponent<War3WorldClockState>();
-    War3MapCompatibility _compatibility = War3MapCompatibility.Default;
+        WorldEntityState?.GetComponent<War3WorldClockState>();
     public War3MapCompatibility Compatibility
     {
-        get => ClockState?.Compatibility ?? _compatibility;
-        set { if (ClockState is { } state) state.Compatibility = value; else _compatibility = value; }
+        get => ClockState?.Compatibility ?? War3MapCompatibility.Default;
+        set { if (ClockState is { } state) state.Compatibility = value; }
     }
 
-    internal ET.StandalonePathing.Execution.NativeRelationClock MemberRelationClock
-    {
-        get => WorldEntityState?.GetComponent<War3RelationClock>()?.Clock;
-        set
-        {
-            if (WorldEntityState?.GetComponent<War3RelationClock>() is { } clockState)
-                clockState.Clock = value;
-        }
-    }
     internal bool NativeMemberRelationClockEnabled =>
         Transform.NativeMemberExecutionEnabled
         && ReleaseRelationClockEnabled;
@@ -64,10 +53,9 @@ public sealed partial class World
             ? TickSeconds : 0.1f;
     public int Tick
     {
-        get => ClockState?.Tick ?? _tick;
-        internal set { if (ClockState is { } state) state.Tick = value; else _tick = value; }
+        get => ClockState?.Tick ?? 0;
+        internal set { if (ClockState is { } state) state.Tick = value; }
     }
-    int _tick;
     public EntityRef<Scene> SceneRef { get; internal set; }
     public void Publish<T>(T callback) where T : struct
     {
@@ -110,17 +98,15 @@ public sealed partial class World
             ?? WorldEntityState.AddComponent<War3RelationClock>();
         relationClock.Clock ??= new();
         _ = WorldEntityState?.GetComponent<War3WorldVersions>() ?? WorldEntityState.AddComponent<War3WorldVersions>();
-        if (worldEntity.GetComponent<War3WorldClockState>() is not { } clockState)
-        {
-            clockState = worldEntity.AddComponent<War3WorldClockState>();
-            clockState.Tick = _tick;
-            clockState.Compatibility = _compatibility;
-            clockState.TimeOfDay = _timeOfDay;
-        }
+        _ = worldEntity.GetComponent<War3WorldClockState>() ?? worldEntity.AddComponent<War3WorldClockState>();
         _ = worldEntity.GetComponent<War3WorldScratchState>() ?? worldEntity.AddComponent<War3WorldScratchState>();
+        _ = worldEntity.GetComponent<War3WorldConfigState>() ?? worldEntity.AddComponent<War3WorldConfigState>();
         _ = WorldEntityState?.GetComponent<War3DeathRules>() ?? WorldEntityState.AddComponent<War3DeathRules>();
         War3SimRandomState randomState = WorldEntityState?.GetComponent<War3SimRandomState>() ?? WorldEntityState.AddComponent<War3SimRandomState>();
         SeedRandomState(randomState);
+        _ = scene.GetComponent<War3StepState>() ?? scene.AddComponent<War3StepState>();
+        _ = scene.GetComponent<War3GameplayConfigState>() ?? scene.AddComponent<War3GameplayConfigState>();
+        _ = scene.GetComponent<War3HeroCreationCountsState>() ?? scene.AddComponent<War3HeroCreationCountsState>();
         War3FogState state = scene.GetComponent<War3FogState>() ?? scene.AddComponent<War3FogState>();
         state.Terrain ??= terrainState.Terrain;
         if (state.Fog != null || state.Terrain == null) return;
@@ -142,15 +128,6 @@ public sealed partial class World
     }
     public JassGameNatives SceneJass => SceneRef.Entity?.GetComponent<War3ServerSimComponent>()?.Host?.Jass;
     public float Now => Tick * TickSeconds;
-    public ET.StandalonePathing.Execution.NativeRelationClock GuardTimerClock
-    {
-        get => WorldEntityState?.GetComponent<War3GuardTimerState>()?.Clock;
-        set
-        {
-            if (WorldEntityState?.GetComponent<War3GuardTimerState>() is { } state)
-                state.Clock = value;
-        }
-    }
     internal bool InMovementEvent
     {
         get => StepState?.InMovementEvent ?? false;
@@ -174,15 +151,14 @@ public sealed partial class World
     [StaticField]
     static readonly bool ReleaseMovementEventsEnabled =
         Environment.GetEnvironmentVariable("OPENWC3_NATIVE_MEMBER_EVENTS") != "0";
-    double _timeOfDay = 12;
     // AIct 临时改变可见时刻，但底层昼夜钟仍继续推进；效果结束后自然回到当前时刻。
     public double TimeOfDay
     {
-        get => TimeOfDayOverride ?? ClockState?.TimeOfDay ?? _timeOfDay;
+        get => TimeOfDayOverride ?? ClockState?.TimeOfDay ?? 12;
         set
         {
             double normalized = ((value % 24) + 24) % 24;
-            if (ClockState is { } state) state.TimeOfDay = normalized; else _timeOfDay = normalized;
+            if (ClockState is { } state) state.TimeOfDay = normalized;
         }
     }
     public double? TimeOfDayOverride
@@ -229,8 +205,7 @@ public sealed partial class World
     // CAbilityStoneSkin draws from native stream 29.
     // BUdd initial damage phase uses native stream 22 (5ca360 -> 675f70).
     // Aloc patrol draws use native stream 27; engine seed distribution remains under audit.
-    (Vec2 Min,Vec2 Max)? _playableBounds;
-    public (Vec2 Min,Vec2 Max) PlayableBounds=>_playableBounds??(
+    public (Vec2 Min,Vec2 Max) PlayableBounds=>ClockState?.PlayableBounds??(
         new Vec2(Terrain.OriginX,Terrain.OriginY),
         new Vec2(Terrain.OriginX+Terrain.Width*Terrain.CellSize,Terrain.OriginY+Terrain.Height*Terrain.CellSize));
     // YDWE wraps the whole native damage entry, including nested non-damage events.
@@ -252,13 +227,6 @@ public sealed partial class World
         get => WorldConfigState?.PresentationEnabled ?? true;
         set { if (WorldConfigState is { } wc) wc.PresentationEnabled = value; }
     }
-    /// <summary>
-    /// 「伤害数字显示」(2026-10-24 玩家全局设置, 默认关闭)。
-    /// 开启后, 非暴击、非魔法的普通伤害也会补一条朴素数字(见
-    /// <see cref="FloatingText.ShowOrdinaryDamage"/> 与 Health.TakeDamageCore 的触发点)。
-    /// ★ 状态放在 World 上是因为 Core 层看不到玩家设置(OpenWC3.Game 的 GameUserSettings
-    ///   是 internal); Game 层在换图与改开关时写入, 这里只读。
-    /// </summary>
     public bool ShowOrdinaryDamageNumbers
     {
         get => WorldConfigState?.ShowOrdinaryDamageNumbers ?? false;
@@ -266,57 +234,19 @@ public sealed partial class World
     }
     // 0=关闭；诊断/压力测试可按固定 tick 周期检查空间注册表一致性。
     // 地图级 Gameplay Constants。正式地图启动时覆盖为 map-first 加载结果。
-    War3GameplayConfig? _gameplayConfig;
-
-    public War3GameplayConfig? GameplayConfigOrNull => GameplayConfigState?.Config ?? _gameplayConfig;
+    public War3GameplayConfig? GameplayConfigOrNull => GameplayConfigState?.Config;
 
     public War3GameplayConfig GameplayConfig
     {
-        get=>GameplayConfigState?.Config??_gameplayConfig??War3GameplayConfig.ForEdition(Compatibility.Edition);
-        set
-        {
-            _gameplayConfig = value;
-            War3GameplayConfigState configState = GameplayConfigState;
-            if (configState != null) configState.Config = value;
-        }
+        get=>GameplayConfigState?.Config??War3GameplayConfig.ForEdition(Compatibility.Edition);
+        set { if (GameplayConfigState is { } state) state.Config = value; }
     }
 
-    EntityRef<War3GameplayConfigState> _gameplayConfigState;
-    EntityRef<War3WorldConfigState> _worldConfigState;
-    EntityRef<War3StepState> _stepState;
+    internal War3StepState StepState => SceneRef.Entity?.GetComponent<War3StepState>();
 
-    internal War3StepState StepState
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                return null;
-            if (_stepState.Entity == null)
-            {
-                War3StepState created = scene.GetComponent<War3StepState>();
-                if (created == null)
-                    created = scene.AddComponent<War3StepState>();
-                _stepState = created;
-            }
-            return _stepState.Entity;
-        }
-    }
-    EntityRef<War3WorldScratchState> _worldScratchState;
-
-    internal War3WorldScratchState Scratch
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                throw new InvalidOperationException("World.Scratch accessed before AttachScene");
-            if (_worldScratchState.Entity == null)
-                _worldScratchState = WorldEntityRef.Entity?.GetComponent<War3WorldScratchState>()
-                    ?? throw new InvalidOperationException("World.Scratch accessed before WorldEntity attached");
-            return _worldScratchState.Entity;
-        }
-    }
+    internal War3WorldScratchState Scratch =>
+        WorldEntityState?.GetComponent<War3WorldScratchState>()
+        ?? throw new InvalidOperationException("World.Scratch accessed before WorldEntity attached");
 
     internal War3ScriptEnvironmentState ScriptEnvironmentState =>
         WorldEntityState?.GetComponent<War3ScriptEnvironmentState>()
@@ -344,51 +274,11 @@ public sealed partial class World
         }
     }
 
-    EntityRef<War3FogState> _fogStateRef;
+    War3FogState FogState => SceneRef.Entity?.GetComponent<War3FogState>();
 
-    War3FogState FogState
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                return null;
-            if (_fogStateRef.Entity == null)
-                _fogStateRef = scene.GetComponent<War3FogState>();
-            return _fogStateRef.Entity;
-        }
-    }
+    War3WorldConfigState WorldConfigState => WorldEntityState?.GetComponent<War3WorldConfigState>();
 
-    War3WorldConfigState WorldConfigState
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                return null;
-            if (_worldConfigState.Entity == null)
-            {
-                War3WorldConfigState created = WorldEntityState?.GetComponent<War3WorldConfigState>();
-                if (created == null)
-                    created = WorldEntityState.AddComponent<War3WorldConfigState>();
-                _worldConfigState = created;
-            }
-            return _worldConfigState.Entity;
-        }
-    }
-
-    War3GameplayConfigState GameplayConfigState
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                return null;
-            if (_gameplayConfigState.Entity == null)
-                _gameplayConfigState = scene.GetComponent<War3GameplayConfigState>();
-            return _gameplayConfigState.Entity;
-        }
-    }
+    War3GameplayConfigState GameplayConfigState => SceneRef.Entity?.GetComponent<War3GameplayConfigState>();
     // MiscData.txt [Misc] 全局尸体腐化时长; 单位入世时套用, 否则训练/脚本单位
     // 留在组件默认值上, 尸体几秒就消失, 复活类技能 (AHre) 拿不到尸体。
     public float DefaultDecayTime
@@ -415,8 +305,6 @@ public sealed partial class World
                 rules.Config = value;
         }
     }
-    // 原版按击杀者玩家的 SHARED_XP 联盟关系筛选接收英雄。无 JASS 玩家表的
-    // 纯模拟场景退化为同一战斗阵营；JASS runtime 会覆盖为玩家联盟查询。
 
     // Team 是地图槽位的静态分组；JASS 的 SetPlayerAlliance 则是可在运行期改变、
     // 且具有方向性的玩家关系。纯模拟仍以 Team 为默认，地图 runtime 会覆盖此查询。
@@ -594,7 +482,6 @@ public sealed partial class World
     }
 
     readonly int _seed;
-    EntityRef<War3SimRandomState> _randomState;
 
     void SeedRandomState(War3SimRandomState state)
     {
@@ -608,38 +495,11 @@ public sealed partial class World
         state.LocustSwarmRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
     }
 
-    War3SimRandomState RandomState
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                return null;
-            if (_randomState.Entity == null)
-            {
-                War3SimRandomState created = WorldEntityState?.GetComponent<War3SimRandomState>() ?? WorldEntityState.AddComponent<War3SimRandomState>();
-                SeedRandomState(created);
-                _randomState = created;
-            }
-            return _randomState.Entity;
-        }
-    }
+    War3SimRandomState RandomState => WorldEntityState?.GetComponent<War3SimRandomState>();
 
-    EntityRef<War3HeroCreationCountsState> _heroCreationCountsState;
-
-    internal Dictionary<string, int> HeroTypeCreationCounts
-    {
-        get
-        {
-            Scene scene = SceneRef.Entity;
-            if (scene == null)
-                throw new InvalidOperationException("World.HeroTypeCreationCounts accessed before AttachScene");
-            if (_heroCreationCountsState.Entity == null)
-                _heroCreationCountsState = scene.GetComponent<War3HeroCreationCountsState>()
-                    ?? scene.AddComponent<War3HeroCreationCountsState>();
-            return _heroCreationCountsState.Entity.Counts;
-        }
-    }
+    internal Dictionary<string, int> HeroTypeCreationCounts =>
+        SceneRef.Entity?.GetComponent<War3HeroCreationCountsState>()?.Counts
+        ?? throw new InvalidOperationException("World.HeroTypeCreationCounts accessed before AttachScene");
 
     public World(int seed)
     {
@@ -721,10 +581,6 @@ public sealed partial class World
 
 
 
-    // SetUnitPosition / explicit teleport path. Game.dll CUnit vtable +0x180
-    // temporarily removes spatial registration, runs the legal-position query,
-    // then reattaches. Ordinary movement must
-    // not call this; its contact decisions belong to MovementRequest.
 
 
     // 运行中修改 CollisionSize/MovementType/IsBuilding 等空间分类前后，必须用旧分类摘链、

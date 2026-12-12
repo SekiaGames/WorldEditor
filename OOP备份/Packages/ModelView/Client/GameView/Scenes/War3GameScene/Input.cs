@@ -96,7 +96,6 @@ public sealed partial class War3GameScene
         return PlayerAlliance(unit.Player, State.Sim.ViewPlayer, advanced ? 7 : 6);
     }
 
-    /// <summary>Tab: 在当前选择内部轮换主位到下一个子组（原版 "Switch between subgroups"）。</summary>
     public void CycleSubgroup() => SendSelection(ET.War3SelectionKind.CycleSubgroup, Array.Empty<Unit>());
 
     private void CloseLearnMenu()

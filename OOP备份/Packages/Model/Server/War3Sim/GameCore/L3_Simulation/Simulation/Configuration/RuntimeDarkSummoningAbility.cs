@@ -3,16 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// 黑暗召唤（AUds）：把指定点周围最多 DataA(12) 个单位拉到施法者身边。
-/// Area=700(选取半径), Rng=99999(全图选点), Cool=30, Cost=100。
-///
-/// 原版视觉是"单位先变成光球飞向召唤者，光球抵达后单位在召唤者附近出现"，
-/// 不是回城卷轴那种原地消失+原地出现。因此这里：
-///   * 光球飞行复用投射物 AbilityMissileEffect + 物编 MissileArt
-///     (原版 Abilities\Spells\Undead\DarkSummoning\DarkSummonMissile.mdx)；
-///   * 落点与瞬移复用群体传送 RuntimeMassTeleportAbility 的既有实现，不另造一份。
-/// </summary>
 
 
 public sealed class RuntimeDarkSummoningAbility : Ability
@@ -21,7 +11,6 @@ public sealed class RuntimeDarkSummoningAbility : Ability
     public int MaxUnits { get; private set; } = 12;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
 
-    // 原版 MissileArt 未填时回落到标准黑暗召唤光球。
     public string MissileArtPath=>string.IsNullOrWhiteSpace(MissileArt)
         ?@"Abilities\Spells\Undead\DarkSummoning\DarkSummonMissile.mdx":MissileArt;
 

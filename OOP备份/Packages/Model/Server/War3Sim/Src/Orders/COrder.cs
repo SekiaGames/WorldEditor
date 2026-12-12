@@ -1,10 +1,5 @@
 ﻿namespace ET.OpenWC3;
 
-// Game.dll COrder 形状层级 (gh_vtables.txt: COrder/COrderPoint/COrderPoint2/
-// COrderTarget/COrderTarget2 多态订单链 +0x19c)。原版订单是薄数据多态对象,
-// 行为由能力承载 (CAbilityAttack/CAbilityMove), 订单 tick 驱动能力
-// (6f680830 按能力 +a0 标识匹配并汇总 +260 受理错误，不是订单构造函数)。
-// 迁移期: 各订单类先挂到对应形状基类建立类型学, FSM 逐步迁入能力组件。
 
 [EnableClass]
 public partial class COrderPoint

@@ -1,10 +1,6 @@
 ﻿﻿using System;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// Passive Defense（AIdd）：原版 5a88d0 按攻击类型取 DataA（穿刺）
-/// 或 DataE（魔法/法术），不使用 DataB，也不检查普通攻击/伤害类型标志。
-/// </summary>
 
 
 public sealed class RuntimePassiveDefenseAbility : Ability

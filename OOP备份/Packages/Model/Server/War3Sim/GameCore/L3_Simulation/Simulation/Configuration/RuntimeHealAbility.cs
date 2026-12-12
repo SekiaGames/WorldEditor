@@ -2,10 +2,6 @@ using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// 牧师治疗（Ahea）：单位目标即时治疗；healon/healoff 自动施法使用
-/// 原版范围内按生命比例选目标，范围外按距离选择接近目标。
-/// </summary>
 
 
 public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability

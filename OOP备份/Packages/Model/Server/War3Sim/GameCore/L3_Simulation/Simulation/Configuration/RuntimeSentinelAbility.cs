@@ -52,11 +52,6 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
         if(!string.IsNullOrWhiteSpace(EffectArt))
             LastSentinelEffect=Owner.World.AddSpecialEffect(
                 EffectArt,position,lifeSpan:Duration,height:Height);
-        // ★ D-10: 旧实现只播视觉模型, SightRadius(DataB)/DetectionType(DataD)
-        //   读进来却从不被消费 —— 猫头鹰看得见但没有视野、也不侦测隐形。
-        //   现挂上共用视野锚点: 生成一个不可见单位提供 DataB 视野(由
-        //   War3FogOfWar.Update 从 Stats.SightRadius 消费), 并对范围内敌对隐形
-        //   单位挂 Detect。Duration<=0 按原版语义视为永久。
         Unit ownerUnit=Owner?.EcsUnit;
         if(ownerUnit!=null)
         {

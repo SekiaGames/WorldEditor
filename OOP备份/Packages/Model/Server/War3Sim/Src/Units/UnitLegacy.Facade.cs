@@ -52,7 +52,6 @@ public sealed partial class UnitLegacy
     public bool IsCorpse => Death.IsCorpse&&CorpseCarrier==null;
     public bool IsBone => Death.IsBone;
     public bool DeathPresentationGone => Death.PresentationGone;
-    // 状态修饰查询 (对标 computeUnitState)
     public bool Stunned => State.Stunned;
     public bool Disarmed => State.Disarmed;
     public bool Silenced => State.Silenced;

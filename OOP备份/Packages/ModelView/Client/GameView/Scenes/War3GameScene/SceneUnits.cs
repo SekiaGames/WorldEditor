@@ -128,7 +128,6 @@ public sealed partial class War3GameScene
         PlayUiSound("ItemGet");
     }
 
-    /// <summary>Powerup 子能力的 Effectsound 标签（原版：符文/守卫等为 PowerupSound，金袋/木堆为 ReceiveGold/ReceiveLumber）。</summary>
     private void PlayPowerupSound(Item item)
     {
         if (item?.Type == null || !item.Type.Value.PowerUp) return;
