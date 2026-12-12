@@ -165,6 +165,11 @@ public abstract class Ability
         _manaCostFallback = member.ManaCost;
     }
 
+    internal void ClearLevelNumbers()
+    {
+        if (Member.Entity is { } aspect) aspect.LevelNumbers.Clear();
+    }
+
     int _levelFallback = 1;
     public int Level
     {
