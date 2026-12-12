@@ -13,28 +13,17 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float BonusDamage { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public int StackingType { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float BonusDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public int StackingType => GetLevelInt("DataD", 0, 0);
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string SlowBuffRawcode { get; private set; }="";
 
     public void RefreshColdArrowsData()
     {
         int level=Math.Max(1,Level);
-        BonusDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        StackingType=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
             .SplitConfig(',',StringSplitOptions.TrimEntries
                 |StringSplitOptions.RemoveEmptyEntries);

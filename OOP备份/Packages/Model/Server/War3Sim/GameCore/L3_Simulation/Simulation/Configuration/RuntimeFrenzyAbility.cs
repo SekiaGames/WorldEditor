@@ -10,36 +10,31 @@ public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Afzy",StringComparison.OrdinalIgnoreCase);
-    public float MoveSpeedFactor { get; private set; }
-    public float AttackSpeedFactor { get; private set; }
-    public float DamageTakenFactor { get; private set; }
-    public float ScaleFactor { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    bool IsBerserk => (ObjectData?.GetString("code",Rawcode)??Rawcode)
+        .Equals("Absk",StringComparison.OrdinalIgnoreCase);
+    public float MoveSpeedFactor => GetLevelFloat(IsBerserk?"DataA":"DataB", 0, 0f);
+    public float AttackSpeedFactor => GetLevelFloat(IsBerserk?"DataB":"DataA", 0, 0f);
+    public float DamageTakenFactor
+    {
+        get
+        {
+            float damage = GetLevelFloat("DataC", 0, 0f);
+            return IsBerserk ? (damage >= 0 ? damage + 1 : damage - 1) : 1;
+        }
+    }
+    public float ScaleFactor => IsBerserk ? 0 : GetLevelFloat("DataC", 0, 0f);
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public float TechDurationBonus { get; set; }
     public string FrenzyBuffRawcode { get; private set; }="";
 
     public void RefreshFrenzyData()
     {
         int level=Math.Max(1,Level);
-        bool berserk=ObjectData.GetString("code",Rawcode).Equals("Absk",StringComparison.OrdinalIgnoreCase);
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,berserk?"DataA":"DataB",level,0);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,berserk?"DataB":"DataA",level,0);
-        float damage=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        // 49b1b0 uses the signed branch before multiplying both damage fields.
-        DamageTakenFactor=berserk?(damage>=0?damage+1:damage-1):1;
-        ScaleFactor=berserk?0:damage;
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         FrenzyBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(FrenzyBuffRawcode.Length>4)FrenzyBuffRawcode=FrenzyBuffRawcode[..4];
     }
-
     public override void OnLevelUp()=>RefreshFrenzyData();
     public override void OnLevelDown()=>RefreshFrenzyData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;

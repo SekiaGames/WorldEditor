@@ -8,23 +8,15 @@ public sealed class RuntimeBanishAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string BanishBuffRawcode { get; private set; }="";
 
     public void RefreshBanishData()
     {
         int level=Math.Max(1,Level);
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         BanishBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(BanishBuffRawcode.Length>4)BanishBuffRawcode=BanishBuffRawcode[..4];
@@ -32,11 +24,8 @@ public sealed class RuntimeBanishAbility(War3ObjectData objects) : Ability
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Shapes)==0)
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        // Stock AHbn has no relation filter: allied/self rescue casts are
-        // legal. Preserve any explicit filter in custom object data.
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
-
     public override void OnLevelUp()=>RefreshBanishData();
     public override void OnLevelDown()=>RefreshBanishData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
