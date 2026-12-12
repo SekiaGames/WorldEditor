@@ -18,7 +18,7 @@
 - `World.cs`：620 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为已迁到 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 102 个组件里；`*Fallback` 双轨字段已清零；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
 - 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`，以及光环的 `AuraRadius`/`AuraTargets`。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，并用 `Aspect.Id → Ability` 的运行时注册表解析，`Items` 返回按版本缓存的 `Ability[]` 投影；`AbilityAspect` 不再回指 `Ability`。模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态进 `Unit*State` 组件、行为进系统；攻击/防御/攻速三个光环的加成值走 `GetLevelFloat` 快照，半径/目标掩码进 `AbilityAspect`，生命周期钩子由 `AbilityDispatchSystem` 分派；`RuntimePassiveDefenseAbility` 改为按快照取数。生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
-- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。仍有 927 处直接调用 `RuntimeAbilityNumbers.ReadFloat/ReadInt/ReadString`，按技能族逐个改。
+- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。仍有 923 处直接调用 `RuntimeAbilityNumbers.Read*`，按技能族逐个改。
 - 事件/容器：`EventContext` 只有字段 + `EventContextSystem`；`War3EventSubscriptions` 是 `WorldEntity` 组件；组件内只放 `List<EntityRef<T>>`，`World` 只存标量缓存。
 - Jass 门面：服务端 3 个 partial / 260 行，行为在 68 个 `*System.cs`（9,388 行）。`JassGameNatives.cs`（55）只剩 4 个转发成员和资源扣减方法；`Harvest.cs`（141）只剩嵌套 `PlayerHarvestOrder`；`OrdersAndItems.cs`（64）只剩静态表。Share 侧 `JassGameNatives.Models.cs`（612）仍是外层普通 class 的 partial，计入残余。
 
@@ -71,7 +71,7 @@
 - 周期/引导/光环类 Tick 已按族分派：`PeriodicDamageBuffSystem`（Shadow Strike、Venom Spear）、`BuffExpirySystem`（Purge、Blizzard Marker）、`ChannelAbilitySystem`（Magic Leash、通用 Channel）、`PlagueAuraSystem`、`ImmolationSystem`、`WhirlWindCasterBuffSystem`、`AutonomousAbilitySystem`（吞噬、挖尸、凤凰火、混乱、游荡）、`LocustSwarmAgentSystem`、`AlternateFormSystem`、`ShadowMeldSystem`。
 - 容器与回指：`AbilityContainer` 内部已是 `List<EntityRef<AbilityAspect>>`，`AbilityAspect` 不再回指 `Ability`，容器用 `Aspect.Id → Ability` 注册表解析，`Items` 用版本缓存投影维持现有 API。下一步按技能族继续模板化：状态进 `Unit*State` 组件、行为进系统，类只剩类型标识；注册表随模板化逐族收缩。
 - 模板化样例：`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeInvulnerableAbility` 的状态分别进 `UnitMaxLifeBonusState`/`UnitMaxManaBonusState`/`UnitInvulnerableState`，`Refresh`/`Clear` 进 `MaxLifeBonusSystem`/`MaxManaBonusSystem`/`InvulnerableSystem`；`RuntimeAttackBonusAbility`/`RuntimeDefenseBonusAbility`/`RuntimeAttackSpeedBonusAbility` 的加成值走 `GetLevelFloat`，`AuraRadius`/`AuraTargets` 进 `AbilityAspect`；`RuntimePassiveDefenseAbility` 去掉字段，按 `GetLevelFloat` 快照取数。
-- 927 处 `RuntimeAbilityNumbers` 直读按技能族改为快照读取。
+- 923 处 `RuntimeAbilityNumbers.Read*` 直读按技能族改为快照读取。
 
 **P5 视图**
 
