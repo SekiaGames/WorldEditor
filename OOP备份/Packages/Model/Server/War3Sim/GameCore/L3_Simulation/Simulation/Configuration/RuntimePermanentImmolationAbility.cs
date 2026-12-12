@@ -11,6 +11,7 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     const float FirstScanDelay=.01f;
     float _remaining=FirstScanDelay;
+    internal float Remaining { get => _remaining; set => _remaining = value; }
     RuntimePermanentImmolationCasterBuff _casterBuff;
     public override bool IsPassive=>true;
     public override bool TickRunsWhilePaused=>true;
@@ -40,7 +41,7 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd(){_remaining=FirstScanDelay;EnsureCasterBuff();}
     public override void OnSpawn()=>EnsureCasterBuff();
-    void EnsureCasterBuff()
+    internal void EnsureCasterBuff()
     {
         if(Owner?.World==null||!Owner.Alive||Owner.Removed||IsDisabled||Level<=0)return;
         if(_casterBuff!=null&&Owner.Abilities.Items.Contains(_casterBuff))return;
@@ -50,7 +51,7 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
         else _casterBuff.BindBuffObjectData(CasterBuffRawcode,ObjectData,Math.Max(1,Level),Owner,this);
         Owner.AddAbility(_casterBuff);
     }
-    void RemoveCasterBuff()
+    internal void RemoveCasterBuff()
     {
         if(_casterBuff!=null)Owner?.RemoveAbility(_casterBuff);
         _casterBuff=null;
@@ -58,27 +59,13 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
     public override void OnDeath(){RemoveCasterBuff();base.OnDeath();}
     // Native removal cancels the caster timer, leaving independent victim expiry.
     public override void OnRemove()=>RemoveCasterBuff();
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Owner?.World==null||!Owner.Alive||Owner.Removed||Level<=0||IsDisabled)
-        {RemoveCasterBuff();return;}
-        EnsureCasterBuff();
-        _remaining-=Math.Max(0,dt);
-        while(_remaining<=.000001f)
-        {
-            // 60e9c0 explicitly blocks hidden casters and Bcyc, not control pause.
-            if(!Owner.Hidden&&Owner.GetAbility<RuntimeCycloneBuff>()==null)Scan();
-            _remaining+=Math.Max(World.TickSeconds,Interval);
-        }
-    }
     bool IsLegalTarget(UnitLegacy target)
     {
         if(!target.Alive||target.Removed||target.Hidden||target.State.Sleeping
             ||Vec2.Dist(Owner.Pos,target.Pos)>ConfiguredAreaOfEffect)return false;
         return target.CanBeTargetedBy(Owner,AllowedTargets,ignoreVisibility:true,useHeroSpellRules:true);
     }
-    void Scan()
+    internal void Scan()
     {
         World world=Owner.World;
         var candidates=world.RentUnitListForAura();

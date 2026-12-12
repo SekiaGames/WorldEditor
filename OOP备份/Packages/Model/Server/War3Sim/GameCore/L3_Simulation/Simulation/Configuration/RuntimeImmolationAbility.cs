@@ -16,10 +16,11 @@ public sealed class RuntimeImmolationAbility : Ability
     ObjectDataBuff _casterBuff;
     TargetFlags _allowedTargets;
     float _intervalRemaining;
+    internal float IntervalRemaining { get => _intervalRemaining; set => _intervalRemaining = value; }
 
     public RuntimeImmolationAbility(War3ObjectData objects)=>_objects=objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public bool Active { get; private set; }
+    public bool Active { get; internal set; }
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852178:852177;
     public override bool CheckCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
     public float DamagePerInterval { get; private set; }
@@ -78,29 +79,6 @@ public sealed class RuntimeImmolationAbility : Ability
         return false;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!Active)return;
-        if(Level<=0||Owner?.Alive!=true)
-        {
-            Deactivate();
-            return;
-        }
-        _intervalRemaining-=Math.Max(0,dt);
-        int guard=0;
-        while(_intervalRemaining<=World.TickSeconds*.5f&&Active&&guard++<8)
-        {
-            if(Owner.Mana<ManaDrainedPerInterval)
-            {
-                Deactivate();
-                break;
-            }
-            Owner.Mana-=ManaDrainedPerInterval;
-            ApplyInterval();
-            _intervalRemaining+=Interval;
-        }
-    }
 
     public override void OnDeath()
     {
@@ -122,7 +100,7 @@ public sealed class RuntimeImmolationAbility : Ability
         _casterBuff=null;
     }
 
-    void ApplyInterval()
+    internal void ApplyInterval()
     {
         World world=Owner?.World;
         if(world==null)return;
