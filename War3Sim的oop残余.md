@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,590 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,591 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
