@@ -11,7 +11,6 @@ public sealed class RuntimeBrillianceAuraAbility
     public RuntimeBrillianceAuraAbility(War3ObjectData objects) { Objects = objects; }
     public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);
     public bool PercentBonus => GetLevelInt("DataB", 0, 0) != 0;
-    public string AuraBuffRawcode { get; internal set; }="";
 
 
 

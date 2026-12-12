@@ -12,7 +12,6 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
     public float LifeRegeneration => GetLevelFloat("DataA", 0, 0f);
     public bool PercentOfMaximumLife => GetLevelInt("DataB", 0, 0) != 0;
-    public string AuraBuffRawcode { get; internal set; }="";
 
 
 
