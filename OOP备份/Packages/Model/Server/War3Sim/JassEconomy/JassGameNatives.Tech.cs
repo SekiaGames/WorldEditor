@@ -20,7 +20,7 @@ public sealed partial class JassGameNatives
         level = Math.Max(0, level);
         player.Tech[techId] = level;
         if (previous <= 0 && level > 0)
-            ApplyUnitAvailabilityTransforms(player, Rawcode(techId));
+            ApplyUnitAvailabilityTransforms(player, this.Rawcode(techId));
         foreach (UnitLegacy unit in World.Units.Where(unit => !unit.Removed && unit.PlayerId == player.Id))
         {
             RefreshUnitTechAbilities(unit, player);

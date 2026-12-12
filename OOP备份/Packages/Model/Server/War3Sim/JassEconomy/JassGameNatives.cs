@@ -4,22 +4,49 @@ using System.Linq;
 namespace ET.OpenWC3.Game;
 
 
+[EnableClass]
 public sealed partial class JassGameNatives
 {
     const int DefaultInventorySlots = 6;
 
+    internal float ClockScale = 1f;
+    internal EntityRef<TimerRef> ExpiredTimer;
+    bool _forceCinematicSubtitles;
+    internal bool ForceCinematicSubtitlesValue
+    {
+        get => _forceCinematicSubtitles;
+        set => _forceCinematicSubtitles = value;
+    }
+
+    internal readonly HashSet<int> InfiniteManaCheatPlayers = new();
+    internal readonly Dictionary<int, float> CheatConstructionSpeedMultipliers = new();
+    internal readonly Dictionary<(int Player, int Resource), int> PillageResourceTenths = new();
+
     readonly Dictionary<UnitLegacy, IReadOnlyList<MapItemDropSet>> _unitDropSets = new();
+    internal readonly Dictionary<int, int> GoldLostToUpkeep = new();
+    internal readonly Dictionary<string, string> LocalizedStrings = new(StringComparer.Ordinal);
+    internal readonly Dictionary<int, string> RawcodeCache = new();
+    internal string[] HeroDeathFormats;
+    internal readonly Dictionary<(int Player, int State), int> ObservedPlayerFoodEvents = new();
+    internal readonly Dictionary<int, int> ObservedFoodSupplyByPlayer = new();
+    internal readonly Dictionary<int, int> ScriptFoodUsedOffsets = new();
+    internal TerrainGrid TreeBlightTerrain;
+    internal TerrainGrid TreeBlightEventTerrain;
+    internal int TreeBlightVersion = -1;
+    internal readonly List<int> BlightTreeCandidates = new();
+    internal double TimeOfDayScale = 1.0;
+    internal bool TimeOfDaySuspended;
 
     public ItemRef ItemRefById(int id) =>
         id >= 0 ? War3ItemOps.Find(World, id) : null;
 
     public ItemTypeData GetItemRuntimeData(ItemRef item) => item?.RuntimeData ?? (item == null
-        ? null : Objects?.GetItem(Rawcode(item.TypeId)));
+        ? null : Objects?.GetItem(this.Rawcode(item.TypeId)));
 
     public AbilityTypeData ItemAbilityDefinition(ItemRef item, string id) =>
         Objects?.GetAbility(id);
 
-    Ability CreateInventoryItemAbility(string rawcode, AbilityTypeData data)
+    internal Ability CreateInventoryItemAbility(string rawcode, AbilityTypeData data)
     {
         if (data == null) return null;
         var generic = new ObjectDataAbility();
@@ -54,7 +81,7 @@ public sealed partial class JassGameNatives
         return War3ItemOps.Inventory(World, unit);
     }
 
-    void BeginItemCooldown(ItemRef item, Ability ability)
+    internal void BeginItemCooldown(ItemRef item, Ability ability)
     {
         if (item == null || ability == null || ability.Cooldown <= 0) return;
         item.CooldownTotal = ability.Cooldown;
@@ -72,7 +99,7 @@ public sealed partial class JassGameNatives
         return total <= 0f ? 0f : Math.Clamp(ItemCooldownRemaining(item) / total, 0f, 1f);
     }
 
-    void CompleteItemUse(ItemRef item, EventContext context, Action beforeConsume = null) =>
+    internal void CompleteItemUse(ItemRef item, EventContext context, Action beforeConsume = null) =>
         ConsumeItemCharge(item, beforeConsume, context);
 
     void ConsumeItemCharge(ItemRef item, Action beforeConsume = null,
@@ -122,12 +149,12 @@ public sealed partial class JassGameNatives
         finally { War3ItemOps.UnmarkConsuming(World, item); }
     }
 
-    static bool ItemAbilityTargetsItems(AbilityTypeData data) => data != null
+    internal static bool ItemAbilityTargetsItems(AbilityTypeData data) => data != null
         && RuntimeAbilityNumbers.ReadTargetRules(data, 1)
             .Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries)
             .Any(value => value.Equals("item", StringComparison.OrdinalIgnoreCase));
 
-    bool TryResolveItemBuildRawcode(UnitLegacy owner, AbilityTypeData ability, out string rawcode)
+    internal bool TryResolveItemBuildRawcode(UnitLegacy owner, AbilityTypeData ability, out string rawcode)
     {
         rawcode = null;
         string baseCode = RuntimeAbilityNumbers.ResolveBaseCode(ability);
@@ -155,7 +182,7 @@ public sealed partial class JassGameNatives
         if (unit == null) return false;
         List<ItemRef> items = Inventory(unit);
         return slot >= 0 && slot < items.Count && items[slot] != null
-            && UseItem(unit, items[slot]);
+            && this.UseItem(unit, items[slot]);
     }
 
     public float InventoryItemCooldownRemaining(UnitLegacy unit, int slot)
@@ -224,7 +251,7 @@ public sealed partial class JassGameNatives
         if (unit == null) return false;
         List<ItemRef> items = Inventory(unit);
         return slot >= 0 && slot < items.Count && items[slot] != null
-            && UseItem(unit, items[slot], target?.Pos ?? default, targetUnit: target);
+            && this.UseItem(unit, items[slot], target?.Pos ?? default, targetUnit: target);
     }
 
     public bool UseInventorySlotPoint(UnitLegacy unit, int slot, Vec2 point)
@@ -232,7 +259,7 @@ public sealed partial class JassGameNatives
         if (unit == null) return false;
         List<ItemRef> items = Inventory(unit);
         return slot >= 0 && slot < items.Count && items[slot] != null
-            && UseItem(unit, items[slot], point);
+            && this.UseItem(unit, items[slot], point);
     }
 
     public bool UseInventorySlotItemTarget(UnitLegacy unit, int slot, ItemRef target)
@@ -240,7 +267,7 @@ public sealed partial class JassGameNatives
         if (unit == null || target == null) return false;
         var items = Inventory(unit);
         return slot >= 0 && slot < items.Count && items[slot] != null
-            && UseItem(unit, items[slot], targetItem: target);
+            && this.UseItem(unit, items[slot], targetItem: target);
     }
 
     public bool UseInventorySlotHome(UnitLegacy hero, int slot)
@@ -276,7 +303,7 @@ public sealed partial class JassGameNatives
         return false;
     }
 
-    static string[] SplitObjectList(string value) => string.IsNullOrEmpty(value)
+    internal static string[] SplitObjectList(string value) => string.IsNullOrEmpty(value)
         ? Array.Empty<string>()
         : value.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries
             | StringSplitOptions.TrimEntries);
@@ -284,7 +311,7 @@ public sealed partial class JassGameNatives
     public bool TrySpendResources(int playerId, int gold, int lumber)
     {
         if (!CanSpendResources(playerId, gold, lumber, out _)) return false;
-        AddResources(playerId, -gold, -lumber);
+        this.AddResources(playerId, -gold, -lumber);
         return true;
     }
 
@@ -307,7 +334,7 @@ public sealed partial class JassGameNatives
 
     public void RefundResources(int playerId, int gold, int lumber)
     {
-        AddResources(playerId, gold, lumber);
+        this.AddResources(playerId, gold, lumber);
     }
 
     int _localPlayerId;
@@ -321,7 +348,7 @@ public sealed partial class JassGameNatives
     public int GetPlayerController(int playerId) => Player(playerId).Controller;
     public int GetPlayerSlotState(int playerId) => Player(playerId).SlotState;
     public int GetPlayerRacePreference(int playerId) => Player(playerId).RacePreference;
-    public string GetPlayerName(int playerId) => ReadPlayerName(Player(playerId));
+    public string GetPlayerName(int playerId) => this.ReadPlayerName(Player(playerId));
 
     public void SetPlayerTeam(int playerId, int team) => Player(playerId).Team = team;
     public void SetPlayerColor(int playerId, int color) => Player(playerId).Color = color;
@@ -330,7 +357,7 @@ public sealed partial class JassGameNatives
     public void SetPlayerSlotState(int playerId, int state) => Player(playerId).SlotState = state;
     public void SetPlayerRacePreference(int playerId, int race) =>
         Player(playerId).RacePreference = race;
-    public void SetPlayerName(int playerId, string name) => AssignPlayerName(Player(playerId), name);
+    public void SetPlayerName(int playerId, string name) => this.AssignPlayerName(Player(playerId), name);
 
     public Vec2? GetPlayerStartLocationPosition(int playerId)
     {
@@ -425,7 +452,7 @@ public sealed partial class JassGameNatives
                 player.Color = info.Id;
                 player.SlotState = info.Controller is 1 or 2 ? 2 : 0;
                 player.Team = info.Id;
-                if (resolveName?.Invoke(info.Id) is string name) AssignPlayerName(player, name);
+                if (resolveName?.Invoke(info.Id) is string name) this.AssignPlayerName(player, name);
                 StartLocations[info.Id] = new Vec2(info.StartX, info.StartY);
                 player.StartLocation = info.Id;
             }
@@ -441,7 +468,7 @@ public sealed partial class JassGameNatives
         ResolveLocalPlayerIfUnset();
         BindNeutralPassiveAlliance();
         InitializePlayerAlliances(map, lobbyTeamsOverridden);
-        foreach (UnitLegacy unit in World.Units) RefreshAllianceVision(unit);
+        foreach (UnitLegacy unit in World.Units) this.RefreshAllianceVision(unit);
     }
 
     static int MapController(int controller) => controller switch
@@ -480,7 +507,7 @@ public sealed partial class JassGameNatives
         if (placed.HeroInt > 0) SetHeroStat(unit, 2, placed.HeroInt, true);
         if (placed.DroppedItemSets.Count > 0)
             _unitDropSets[unit] = placed.DroppedItemSets;
-        if (IsGoldMineUnit(unit))
+        if (JassIdleWorkerSystem.IsGoldMineUnit(this, unit))
         {
             unit.ResourceAmount = Math.Max(0, placed.GoldAmount);
         }

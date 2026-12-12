@@ -51,10 +51,10 @@ public sealed partial class JassGameNatives
                 order = transportOrder;
             else
             {
-                if (!PlayerAllied(unit.PlayerId, target.PlayerId) && unit.CanAttack
+                if (!this.PlayerAllied(unit.PlayerId, target.PlayerId) && unit.CanAttack
                     && !unit.Weapons.Weapons.Any(w => w.IsEnabledFor(unit)
                         && w.CanDamageTargetState(unit, target))) return false;
-                order = PlayerAllied(unit.PlayerId, target.PlayerId)
+                order = this.PlayerAllied(unit.PlayerId, target.PlayerId)
                     ? CAbilityMove.CreateSmartTarget(target)
                     : unit.CanAttack
                         ? new COrderTarget(target.Pos, 851971) { Target = target }
@@ -79,8 +79,8 @@ public sealed partial class JassGameNatives
         COrder order;
         if (orderId != 0)
         {
-            string buildRawcode = Rawcode(orderId);
-            if (UnitIsBuilding(buildRawcode) && WorkerCanBuild(unit, buildRawcode))
+            string buildRawcode = this.Rawcode(orderId);
+            if (this.UnitIsBuilding(buildRawcode) && WorkerCanBuild(unit, buildRawcode))
                 return IssuePlayerBuild(unit, buildRawcode, point.Value, null, out _, out _);
         }
         if (orderId == 851980 || request.NameIs("setrally"))
@@ -102,7 +102,7 @@ public sealed partial class JassGameNatives
         return SubmitJassOrder(ref request, order);
     }
 
-    bool SubmitJassOrder(ref JassOrderRequest request, COrder order)
+    internal bool SubmitJassOrder(ref JassOrderRequest request, COrder order)
     {
         var unit = request.UnitLegacy;
         var orderId = request.OrderId;
@@ -117,7 +117,7 @@ public sealed partial class JassGameNatives
         return true;
     }
 
-    Ability FindAbility(UnitLegacy unit, int orderId, string orderName, EventTargetKind targetKind)
+    internal Ability FindAbility(UnitLegacy unit, int orderId, string orderName, EventTargetKind targetKind)
     {
         int directionId = orderId != 0 ? orderId : OrderId(orderName);
         if (directionId == 852173 && targetKind == EventTargetKind.UnitLegacy)
@@ -147,7 +147,7 @@ public sealed partial class JassGameNatives
         return null;
     }
 
-    bool UnresolvedOrder(UnitLegacy unit, int orderId, string orderName)
+    internal bool UnresolvedOrder(UnitLegacy unit, int orderId, string orderName)
     {
         ET.Log.Warning($"[jass-order] unresolved unit={unit?.TypeId} "
             + $"order={(orderId != 0 ? $"0x{orderId:X}" : orderName)} abilities="

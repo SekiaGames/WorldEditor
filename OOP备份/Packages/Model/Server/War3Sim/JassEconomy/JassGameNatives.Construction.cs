@@ -25,9 +25,9 @@ public sealed partial class JassGameNatives
             || worker.Current is ResumeConstructionOrder resume && ReferenceEquals(resume.Structure, structure))
             return true;
         worker.ForceIssue(new ResumeConstructionOrder(worker, structure,
-            contactReached: (unit, footprint) => ObjectInteractionRangeReached(unit, structure,
-                    RepairInteractionRange(unit, structure, unit.GetAbility<RuntimeRepairAbility>()))
-                || InteractionTargetRecordReached(unit, footprint, structure)));
+            contactReached: (unit, footprint) => JassInteractionContactSystem.ObjectInteractionRangeReached(unit, structure,
+                    JassInteractionContactSystem.RepairInteractionRange(unit, structure, unit.GetAbility<RuntimeRepairAbility>()))
+                || JassInteractionContactSystem.InteractionTargetRecordReached(unit, footprint, structure)));
         return true;
     }
 
@@ -69,10 +69,10 @@ public sealed partial class JassGameNatives
             repair.ObjectData, "DataA", Math.Max(1, repair.Level), 0f));
         float timeRatio = Math.Max(World.TickSeconds, RuntimeAbilityNumbers.ReadFloat(
             repair.ObjectData, "DataB", Math.Max(1, repair.Level), 0f));
-        repairTime = Math.Max(World.TickSeconds, UnitRepairSeconds(structure.TypeId))
+        repairTime = Math.Max(World.TickSeconds, this.UnitRepairSeconds(structure.TypeId))
             * timeRatio;
-        gold = Math.Max(0, UnitRepairGoldCost(structure.TypeId)) * costRatio;
-        lumber = Math.Max(0, UnitRepairLumberCost(structure.TypeId)) * costRatio;
+        gold = Math.Max(0, this.UnitRepairGoldCost(structure.TypeId)) * costRatio;
+        lumber = Math.Max(0, this.UnitRepairLumberCost(structure.TypeId)) * costRatio;
         PlayerState player = Player(worker.PlayerId);
         if (gold > 0 && player.States.GetValueOrDefault(1) <= 0
             || lumber > 0 && player.States.GetValueOrDefault(2) <= 0) return false;
@@ -117,7 +117,7 @@ public sealed partial class JassGameNatives
         mask ??= ResolveConstructionMask(rawcode);
         snapped = SnapBuildPoint(requested, mask);
         error = null;
-        if (worker == null || !worker.Alive || worker.Removed || !UnitIsBuilding(rawcode))
+        if (worker == null || !worker.Alive || worker.Removed || !this.UnitIsBuilding(rawcode))
         {
             error = "该单位不能建造这个建筑。";
             return false;
@@ -138,7 +138,7 @@ public sealed partial class JassGameNatives
             snapped = mine.Pos;
             return true;
         }
-        if (!CanPlaceBuilding(worker, snapped, mask, UnitFootprintRadius(rawcode), rawcode))
+        if (!CanPlaceBuilding(worker, snapped, mask, this.UnitFootprintRadius(rawcode), rawcode))
         {
             error = "无法在这里建造。";
             return false;
@@ -162,8 +162,8 @@ public sealed partial class JassGameNatives
                 out error, useOccupancySnapshot, includeOwnPending: true))
             return false;
         if (!TryGetPlayerBuildPrerequisites(worker, rawcode, out error)) return false;
-        int gold = UnitGoldCost(rawcode);
-        int lumber = UnitLumberCost(rawcode);
+        int gold = this.UnitGoldCost(rawcode);
+        int lumber = this.UnitLumberCost(rawcode);
         ConstructionStyle style = worker.RaceId switch
         {
             1 => ConstructionStyle.Human,
@@ -172,7 +172,7 @@ public sealed partial class JassGameNatives
             4 => ConstructionStyle.NightElf,
             _ => ConstructionStyle.Neutral,
         };
-        float duration = Math.Max(World.TickSeconds, UnitBuildTime(rawcode));
+        float duration = Math.Max(World.TickSeconds, this.UnitBuildTime(rawcode));
         void CompletedOrCancelled(UnitLegacy built, bool completed)
         {
             if (completed)
@@ -226,7 +226,7 @@ public sealed partial class JassGameNatives
             ? CollisionSystem.PhysicalRadius(worker.CollisionSize) : 0f;
         var order = new BuildOrder(buildPoint, (builder, point) =>
         {
-            if (!CanPlaceBuilding(builder, point, mask, UnitFootprintRadius(rawcode), rawcode))
+            if (!CanPlaceBuilding(builder, point, mask, this.UnitFootprintRadius(rawcode), rawcode))
             {
                 failure = "无法在这里建造。";
                 {}
@@ -279,7 +279,7 @@ public sealed partial class JassGameNatives
         mask ??= ResolveConstructionMask(rawcode);
         snapped = SnapBuildPoint(requested, mask);
         error = null;
-        if (owner == null || !owner.Alive || owner.Removed || !UnitIsBuilding(rawcode))
+        if (owner == null || !owner.Alive || owner.Removed || !this.UnitIsBuilding(rawcode))
         {
             error = "该物品无法建造这个建筑。";
             return false;
@@ -289,7 +289,7 @@ public sealed partial class JassGameNatives
             error = "该物品不能用于覆盖金矿。";
             return false;
         }
-        if (!CanPlaceBuilding(owner, snapped, mask, UnitFootprintRadius(rawcode), rawcode))
+        if (!CanPlaceBuilding(owner, snapped, mask, this.UnitFootprintRadius(rawcode), rawcode))
         {
             error = "无法在这里建造。";
             return false;
@@ -319,8 +319,8 @@ public sealed partial class JassGameNatives
         var progress = new ConstructionProgress(Math.Max(0.5f, abilityDuration),
             null, ConstructionStyle.Neutral, null, 0.1f)
         {
-            BaseGoldCost = UnitGoldCost(rawcode),
-            BaseLumberCost = UnitLumberCost(rawcode),
+            BaseGoldCost = this.UnitGoldCost(rawcode),
+            BaseLumberCost = this.UnitLumberCost(rawcode),
             TrySpendResources = TrySpendResources,
         };
         structure.AddAbilityAndInitialize(progress);
@@ -331,7 +331,7 @@ public sealed partial class JassGameNatives
     {
         error = null;
         if (worker == null || !worker.Alive || worker.Removed
-            || !UnitIsBuilding(rawcode) || !WorkerCanBuild(worker, rawcode))
+            || !this.UnitIsBuilding(rawcode) || !WorkerCanBuild(worker, rawcode))
         {
             error = "该单位不能建造这个建筑。";
             return false;
@@ -341,14 +341,14 @@ public sealed partial class JassGameNatives
             error = "尚未满足建造条件。";
             return false;
         }
-        int food = UnitFoodUsed(rawcode);
-        if (food > 0 && CurrentFoodUsed(worker.PlayerId) + food > CurrentFoodCap(worker.PlayerId))
+        int food = this.UnitFoodUsed(rawcode);
+        if (food > 0 && this.CurrentFoodUsed(worker.PlayerId) + food > this.CurrentFoodCap(worker.PlayerId))
         {
             error = "食物不足。";
             return false;
         }
         return CanSpendResources(worker.PlayerId,
-            UnitGoldCost(rawcode), UnitLumberCost(rawcode), out error);
+            this.UnitGoldCost(rawcode), this.UnitLumberCost(rawcode), out error);
     }
 
     public bool CancelPlayerConstruction(UnitLegacy structure) =>
@@ -362,9 +362,9 @@ public sealed partial class JassGameNatives
     }
 
     bool WorkerCanBuild(UnitLegacy worker, string rawcode) =>
-        UnitBuilds(worker.TypeId, rawcode);
+        this.UnitBuilds(worker.TypeId, rawcode);
 
-    bool IsMineOverlayBuilding(string rawcode) => UnitConsumesMine(rawcode);
+    bool IsMineOverlayBuilding(string rawcode) => this.UnitConsumesMine(rawcode);
 
     internal UnitLegacy ReplaceNeutralGoldMineInstant(UnitLegacy source, string rawcode, PlayerState player)
     {
@@ -440,7 +440,7 @@ public sealed partial class JassGameNatives
 
     public PathingTextureMask ResolveConstructionMask(string rawcode)
     {
-        string pathTex = (UnitObjectData(rawcode)?.GetString("pathTex", "") ?? "").Trim();
+        string pathTex = (this.UnitObjectData(rawcode)?.GetString("pathTex", "") ?? "").Trim();
         if (pathTex.Length == 0 || pathTex == "_") return null;
         if (_constructionMasks.TryGetValue(pathTex, out PathingTextureMask cached)) return cached;
         PathingTextureMask mask = ET.OpenWC3.Pathing.PathingTextureCatalog.Get(pathTex);
@@ -456,7 +456,7 @@ public sealed partial class JassGameNatives
     {
         TerrainGrid terrain = World?.Terrain;
         if (terrain == null || !terrain.Contains(point.X, point.Y)) return false;
-        UnitTypeData data = UnitObjectData(rawcode);
+        UnitTypeData data = this.UnitObjectData(rawcode);
         IReadOnlyList<string> required = PlacementTokens(data?.GetString("requirePlace", ""));
         IReadOnlyList<string> prevented = PlacementTokens(
             data?.GetString("preventPlace", "unbuildable") ?? "unbuildable");

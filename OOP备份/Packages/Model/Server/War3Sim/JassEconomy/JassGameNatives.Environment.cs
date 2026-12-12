@@ -44,7 +44,7 @@ public sealed partial class JassGameNatives
     public void SetTextTagText(TextTagRef tag, string text, float size)
     {
         if (tag == null) return;
-        tag.Text = ResolveUiText(text);
+        tag.Text = this.ResolveUiText(text);
         tag.Size = size;
         NotifyEnvironment("texttag", tag);
     }
@@ -185,8 +185,8 @@ public sealed partial class JassGameNatives
     }
 
     public void DestroyQuest(QuestRef quest) => War3QuestOps.Destroy(quest);
-    public void QuestSetTitle(QuestRef quest, string title) { if (quest != null) { quest.Title = ResolveUiText(title); NotifyEnvironment("quest", quest); } }
-    public void QuestSetDescription(QuestRef quest, string description) { if (quest != null) { quest.Description = ResolveUiText(description); NotifyEnvironment("quest", quest); } }
+    public void QuestSetTitle(QuestRef quest, string title) { if (quest != null) { quest.Title = this.ResolveUiText(title); NotifyEnvironment("quest", quest); } }
+    public void QuestSetDescription(QuestRef quest, string description) { if (quest != null) { quest.Description = this.ResolveUiText(description); NotifyEnvironment("quest", quest); } }
     public void QuestSetIconPath(QuestRef quest, string path) { if (quest != null) quest.IconPath = path ?? ""; }
     public void QuestSetRequired(QuestRef quest, bool required) { if (quest != null) quest.Required = required; }
     public void QuestSetCompleted(QuestRef quest, bool completed) { if (quest != null) { quest.Completed = completed; NotifyEnvironment("quest", quest); } }
@@ -208,7 +208,7 @@ public sealed partial class JassGameNatives
 
     public void QuestItemSetDescription(QuestItemRef item, string description)
     {
-        if (item != null) item.Description = ResolveUiText(description);
+        if (item != null) item.Description = this.ResolveUiText(description);
     }
 
     public void QuestItemSetCompleted(QuestItemRef item, bool completed)
@@ -230,11 +230,11 @@ public sealed partial class JassGameNatives
 
     public void DefeatConditionSetDescription(DefeatConditionRef condition, string text)
     {
-        if (condition != null) condition.Description = ResolveUiText(text);
+        if (condition != null) condition.Description = this.ResolveUiText(text);
     }
 
     public void QuestMessage(int playerId, string title, string text) =>
-        NotifyEnvironment("quest-message", (playerId, ResolveUiText(title), ResolveUiText(text)));
+        NotifyEnvironment("quest-message", (playerId, this.ResolveUiText(title), this.ResolveUiText(text)));
 
     QuestView[] _questViews = Array.Empty<QuestView>();
 
@@ -259,11 +259,11 @@ public sealed partial class JassGameNatives
     QuestView GetQuestView(QuestRef quest)
     {
         QuestView? cachedView = quest.CachedView;
-        string title = ResolveUiText(quest.Title), description = ResolveUiText(quest.Description);
+        string title = this.ResolveUiText(quest.Title), description = this.ResolveUiText(quest.Description);
         List<QuestItemRef> questItems = quest.Children.Values.OfType<QuestItemRef>().OrderBy(item => item.Id).ToList();
         QuestItemView[] items = new QuestItemView[questItems.Count];
         for (int index = 0; index < questItems.Count; index++)
-            items[index] = new QuestItemView(ResolveUiText(questItems[index].Description), questItems[index].Completed);
+            items[index] = new QuestItemView(this.ResolveUiText(questItems[index].Description), questItems[index].Completed);
         if (cachedView is { } cached && cached.Title == title && cached.Description == description
             && cached.IconPath == quest.IconPath && cached.Required == quest.Required
             && cached.Completed == quest.Completed && cached.Discovered == quest.Discovered
@@ -282,11 +282,11 @@ public sealed partial class JassGameNatives
         List<DefeatConditionRef> conditions = War3QuestOps.All<DefeatConditionRef>(World);
         var views = new List<DefeatConditionView>(conditions.Count);
         foreach (DefeatConditionRef condition in conditions)
-            views.Add(new DefeatConditionView(ResolveUiText(condition.Description)));
+            views.Add(new DefeatConditionView(this.ResolveUiText(condition.Description)));
         return views;
     }
 
-    public DialogView? GetVisibleDialog(int playerId) => GetVisibleDialogView(playerId);
+    public DialogView? GetVisibleDialog(int playerId) => this.GetVisibleDialogView(playerId);
 
     CinematicSceneView? _cinematicScene;
     float _cinematicSceneRemaining;
@@ -559,12 +559,12 @@ public sealed partial class JassGameNatives
     public void SetCinematicScene(string portraitModel, int red, int green, int blue,
         string title, string text, float duration)
     {
-        _cinematicScene = new CinematicSceneView(0, 0, ResolveUiText(title),
-            ResolveUiText(text), duration, duration, portraitModel ?? "");
+        _cinematicScene = new CinematicSceneView(0, 0, this.ResolveUiText(title),
+            this.ResolveUiText(text), duration, duration, portraitModel ?? "");
         _cinematicSceneRemaining = duration;
         NotifyEnvironment("cinematic-scene",
-            (portraitModel, Rgba(red, green, blue, 255), ResolveUiText(title),
-                ResolveUiText(text), duration));
+            (portraitModel, Rgba(red, green, blue, 255), this.ResolveUiText(title),
+                this.ResolveUiText(text), duration));
     }
 
     public void EndCinematicScene()
@@ -617,7 +617,7 @@ public sealed partial class JassGameNatives
     public void DisplayTimedTextToPlayer(int playerId, float x, float y, float duration,
         string message)
     {
-        string text = ResolveUiText(message);
+        string text = this.ResolveUiText(message);
         Scene scene = World?.Scene;
         if (scene == null) return;
         War3TimedText timedText = scene.AddChild<War3TimedText>();
@@ -705,13 +705,13 @@ public sealed partial class JassGameNatives
 
     public void SetMapName(string name)
     {
-        ScriptMapName = ResolveUiText(name);
+        ScriptMapName = this.ResolveUiText(name);
         NotifyEnvironment("map-name", ScriptMapName);
     }
 
     public void SetMapDescription(string description)
     {
-        ScriptMapDescription = ResolveUiText(description);
+        ScriptMapDescription = this.ResolveUiText(description);
         NotifyEnvironment("map-description", ScriptMapDescription);
     }
 

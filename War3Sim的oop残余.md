@@ -13,7 +13,7 @@
 
 **仿真层**
 
-- `WorldEntity`：每张地图一个，24 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜色、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、CLrPathingSys/Acc、PathingMap、Terrain、`War3GameplayConfig` 相关等）。
+- `WorldEntity`：每张地图一个，27 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜色、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、CLrPathingSys/Acc、PathingMap、Terrain、`War3GameplayConfig` 相关等）。
 - `UnitLegacy`：已长成「组件容器 + 门面属性」，状态在 `Src/Units/Components/` 102 个组件里；`*Fallback` 双轨字段已清零；创建即绑定（`UnitFactory.Create` 的 bind 钩子 + `World.BindCreatedUnit`）保证实体先于类型初始化存在。
 - 配置：配置表仍是 class（`War3ObjectData`/`War3TypeData` 家族），P0 只完成了武器数据化与枚举化，配置实体化尚未动。
 - 事件：`EventContext` 只剩字段 + `EventContextSystem` 扩展；`War3EventSubscriptions` 是 WorldEntity 组件。
@@ -34,7 +34,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**430 个文件 / 68,478 行 / 3.8 MB**，分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**374 个文件 / 64,734 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -52,14 +52,14 @@
 | `ModelView/.../War3GameScene/Presentation.cs` | 970 |
 | `ModelView/.../War3GameScene/Ui.cs` | 964 |
 
-按区域：运行时技能装配 187 个 / 23,273 行；Jass 引擎门面 60 个 / 约 9,000 行；路径镜像 20 个 / 约 7,500 行；`UnitLegacy` 分片 12 个 / 约 3,000 行；`World` 分片 10 个 / 约 2,500 行；订单族 8 个 / 约 2,000 行；技能/Buff 27 个 / 约 4,000 行；视图层 40 个 / 约 9,000 行。
+按区域：运行时技能装配 187 个 / 23,273 行；视图层 54 个 / 14,356 行；路径镜像 42 个 / 13,821 行；`World` 1 个 / 764 行；Jass 引擎门面 18 个 / 6,919 行；技能/Buff 28 个 / 1,787 行；`Src/Abilities` 17 个 / 1,598 行；`UnitLegacy` 分片 11 个 / 731 行；资源 2 个 / 665 行；订单族 9 个 / 609 行。
 
 ## 4. 剩余路线（按已冻结的 P0→P5）
 
 **P3 门面收缩（进行中）**
 
-- `World`：780 行、69 属性 + 9 方法、2451 处引用。三档推进：纯转发（`HarvestClaims`/`ItemPlacement`/`EventSubscriptions`/`EffectPool` 已迁到 `WorldEntityAccessSystem` 的扩展方法，其余 `GuardTimerClock`/`MemberRelationClock` 待迁）→ 带 set 逻辑的转发（`Tick`、`TimeOfDay`、`PathingMap`、`CLrPathingSys`/`Acc`、`PathingWork`、各 `*Version`，先把兜底改成绑定期初始化）→ 真逻辑（`AttachScene`、`CreateUnitById`、`Publish`、`GameplayConfig`、`PlayableBounds`、`Scratch`/`StepState`，按方法簇搬进系统）。
-- `JassGameNatives`：60 个 partial 文件、450 处引用，按方法族搬成 `WorldEntity` 系统。
+- `World`：已完成门面收缩。13 个分片里的行为全部迁成静态系统扩展方法（`WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`，加上此前的 `WorldEntityAccessSystem`），调用点语法不变。`World.cs` 620 行只剩状态门面（组件转发属性）与 6 个真逻辑入口：`AttachScene`、`Publish`、`BindCreatedUnit`、`CreateUnitById`（委托）、`PrimaryWorkersOf`、`ApplyExternalUnitStates`。状态字段全部下沉到 `WorldEntity`/`Scene` 组件（`War3ClockState` 家族、`War3HeroSelectionOrderState`、`War3RepulseCandidateState`、`War3SpatialPendingState` 等），`GuardTimerClock`/`MemberRelationClock` 已是扩展方法。游标结构体（`RelationMemberCursor`/`RescueUnitCursor`/`PlayerUnitCursor`/`SpatialUnitRecord`）提到顶层，类型名不变。
+- `JassGameNatives`：17 个 partial 文件 / 6,296 行仍是 `public sealed partial class`。已迁 35 个分片的行为到静态扩展系统（`JassPlayerResourceSystem`、`JassUnitRaceSystem`、`JassUnitMorphSystem`、`JassPermanentItemStatSystem`、`JassUnsummonSystem`、`JassPlayerScoreSystem`、`JassSoundPlaybackSystem`、`JassIllusionInventorySystem`、`JassPlayerNameSystem`、`JassRuntimeUtilsSystem`、`JassPermanentItemProgressSystem`、`JassAllianceControlSystem`、`JassHeroDeathFeedbackSystem`、`JassChatSystem`、`JassFoodEventSystem`、`JassInteractionContactSystem`、`JassHeroAwakeningSystem`、`JassOrderRequestSystem`、`JassPermanentItemWorldSystem`、`JassUnitEnumerationSystem`、`JassOrderFormSystem`、`JassOrderImmediateSystem`、`JassPermanentItemEffectSystem`、`JassEnvironmentQuerySystem`、`JassFoodSystem`、`JassHarvestMineTimingSystem`、`JassDestructableBlightSystem`）；嵌套 `HarvestTiming`/`HarvestMineTiming` 已提到顶层为 `JassHarvestTiming`/`HarvestMineTiming`；嵌套 `ItemUseRequest` 已提顶层；`JassUnitQuerySystem`、`JassItemUseRequestSystem`、`JassInventoryViewSystem`、`JassPermanentItemAttributeSystem`、`JassHeroExperienceSystem`、`JassObjectRuleSystem`、`JassPillageSystem`、`JassIdleWorkerSystem`、`JassMeleeSystem`、`JassTreeMemberSystem`、`JassTimerEventSystem` 为近期新增；树的成员索引已挪到 World 侧组件 `War3TreeMemberState` + `WorldTreeMemberSystem`；`ClockScale`/`PillageResourceTenths` 作为跨分片状态改 internal 字段留在类内；`JassPermanentItemEffectSystem`/`JassInventoryViewSystem` 已接管物品效果与背包视图；嵌套 `ref struct JassOrderRequest` 已提到顶层，类内剩余调用点改 `this.Xxx(...)`，Hotfix/Model 外部调用点补 `using ET.OpenWC3.Game;`。迁移时踩到的两类硬阻塞已定位：① 实例事件：`ScriptChatMessage`/`PlayerFoodObserved` 已确认全工程零订阅者，直接删除事件并迁方法（剩余带事件的类需同样先查订阅者）；② 私有嵌套类型（`PermanentItemEffectResult`/`PermanentItemEffectContext`）已提为顶层 internal 类型，`SoundRef`/`PlayerHarvestOrder` 这类公共嵌套类型要按 `JassGameNatives.Xxx` 限定引用。③ private 成员从扩展方法不可达，用到就提 internal（`CreateItem`/`RemoveItem`/`SetScriptHeroLevel`/`FireHeroLevel`/`ChatPlayerColors` 已提）；④ 纯静态工具方法（`FourCC`/`Rgba`/`OrderId`）留在类的 `JassGameNatives.Codec.cs`，等整类实体化时再搬。下一步按分片从小到大推，事件类分片留到最后。
 - 路径镜像：需要先做「脱镜像基类」设计决策（`COrder` 家族继承 `CAgentWar3`，`CLrPath`/`CPrCluster`/`MovementGroup`/`CPathingFootprint` 是原生布局镜像），否则实体化会破坏与原生的字段对齐。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 

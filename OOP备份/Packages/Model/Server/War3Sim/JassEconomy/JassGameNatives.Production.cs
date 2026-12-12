@@ -38,7 +38,7 @@ public sealed partial class JassGameNatives
             || !World.CanControl(producer, requestingPlayerId)
             || !producer.IsBuilding
             || producer.GetAbility<ConstructionProgress>() != null
-            || !UnitTrains(producer.TypeId, rawcode))
+            || !this.UnitTrains(producer.TypeId, rawcode))
         {
             error = "该建筑不能训练这个单位。";
             return false;
@@ -67,15 +67,15 @@ public sealed partial class JassGameNatives
             return false;
         }
         if (!CanTrainUnitWithinLimit(playerId, rawcode, out error)) return false;
-        int food = UnitFoodUsed(rawcode);
-        if (food > 0 && CurrentFoodUsed(playerId) + food > CurrentFoodCap(playerId))
+        int food = this.UnitFoodUsed(rawcode);
+        if (food > 0 && this.CurrentFoodUsed(playerId) + food > this.CurrentFoodCap(playerId))
         {
             error = "食物不足。";
             return false;
         }
 
-        int gold = UnitGoldCost(rawcode);
-        int lumber = UnitLumberCost(rawcode);
+        int gold = this.UnitGoldCost(rawcode);
+        int lumber = this.UnitLumberCost(rawcode);
         PlayerState available = Player(playerId);
         if (gold > available.Gold)
         {
@@ -88,9 +88,9 @@ public sealed partial class JassGameNatives
             return false;
         }
 
-        AddResources(playerId, -gold, -lumber);
+        this.AddResources(playerId, -gold, -lumber);
         var job = new RuntimeProductionQueueAbility.Job(rawcode,
-            Math.Max(0.1f, UnitBuildTime(rawcode)),
+            Math.Max(0.1f, this.UnitBuildTime(rawcode)),
             playerId: playerId, refundGold: gold, refundLumber: lumber,
             workUnit: producer, reservedFood: food);
         if (!queue.Enqueue(job))
@@ -109,7 +109,7 @@ public sealed partial class JassGameNatives
         {
             case RuntimeProductionQueueAbility.JobKind.Training:
                 if (completed) return;
-                AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
+                this.AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
                 FireTrainingEvent(GameEvent.UnitTrainCancel, job.WorkUnit, null);
                 return;
             case RuntimeProductionQueueAbility.JobKind.Research:
@@ -123,7 +123,7 @@ public sealed partial class JassGameNatives
                         });
                     return;
                 }
-                AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
+                this.AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
                 return;
             case RuntimeProductionQueueAbility.JobKind.BuildingUpgrade:
                 if (completed && job.WorkUnit?.Alive == true)
@@ -136,7 +136,7 @@ public sealed partial class JassGameNatives
                         });
                     return;
                 }
-                AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
+                this.AddResources(job.PlayerId, job.RefundGold, job.RefundLumber);
                 return;
             case RuntimeProductionQueueAbility.JobKind.Revival:
                 if (completed && job.Altar?.Alive == true && !job.Altar.Removed
@@ -268,7 +268,7 @@ public sealed partial class JassGameNatives
         float mineDistance = 256f;
         foreach (UnitLegacy unit in World.Units)
         {
-            if (!IsAvailableGoldMine(unit) || !IsGoldMineUnit(unit)) continue;
+            if (!JassIdleWorkerSystem.IsAvailableGoldMine(this, unit) || !JassIdleWorkerSystem.IsGoldMineUnit(this, unit)) continue;
             float distance = Vec2.Dist(unit.Pos, rally);
             if (distance >= mineDistance) continue;
             mine = unit;
@@ -327,14 +327,14 @@ public sealed partial class JassGameNatives
             || !World.CanControl(building, playerId)
             || !building.IsBuilding
             || building.GetAbility<ConstructionProgress>() != null
-            || !UnitResearches(building.TypeId, rawcode))
+            || !this.UnitResearches(building.TypeId, rawcode))
         {
             error = "该建筑不能研究这项科技。";
             return false;
         }
         playerId = building.PlayerId;
         int level = GetPlayerTechLevel(playerId, rawcode);
-        if (level >= Math.Max(1, UpgradeMaxLevel(rawcode)))
+        if (level >= Math.Max(1, this.UpgradeMaxLevel(rawcode)))
         {
             error = "该科技已研究完成。";
             return false;
@@ -369,8 +369,8 @@ public sealed partial class JassGameNatives
         if (!CanPlayerResearch(playerId, building, rawcode, out error)) return false;
         playerId = building.PlayerId;
         int next = GetPlayerTechLevel(playerId, rawcode) + 1;
-        int gold = Math.Max(0, UpgradeGoldCost(rawcode, next));
-        int lumber = Math.Max(0, UpgradeLumberCost(rawcode, next));
+        int gold = Math.Max(0, this.UpgradeGoldCost(rawcode, next));
+        int lumber = Math.Max(0, this.UpgradeLumberCost(rawcode, next));
         PlayerState available = Player(playerId);
         if (gold > available.Gold)
         {
@@ -383,20 +383,20 @@ public sealed partial class JassGameNatives
             return false;
         }
 
-        AddResources(playerId, -gold, -lumber);
+        this.AddResources(playerId, -gold, -lumber);
         RuntimeProductionQueueAbility queue = building.GetAbility<RuntimeProductionQueueAbility>();
         if (queue == null)
         {
             queue = new RuntimeProductionQueueAbility();
             if (!building.AddAbilityAndInitialize(queue))
             {
-                AddResources(playerId, gold, lumber);
+                this.AddResources(playerId, gold, lumber);
                 error = "该建筑没有生产队列。";
                 return false;
             }
         }
         var job = new RuntimeProductionQueueAbility.Job(rawcode,
-            Math.Max(0.1f, UpgradeSeconds(rawcode, next)),
+            Math.Max(0.1f, this.UpgradeSeconds(rawcode, next)),
             playerId: playerId, refundGold: gold, refundLumber: lumber,
             workUnit: building,
             isResearch: true,
@@ -418,8 +418,8 @@ public sealed partial class JassGameNatives
             || !World.CanControl(building, playerId)
             || !building.IsBuilding
             || building.GetAbility<ConstructionProgress>() != null
-            || !UnitIsBuilding(targetRawcode)
-            || !UnitUpgradeTargets(building.TypeId, targetRawcode))
+            || !this.UnitIsBuilding(targetRawcode)
+            || !this.UnitUpgradeTargets(building.TypeId, targetRawcode))
         {
             error = "该建筑不能进行这项升级。";
             return false;
@@ -436,8 +436,8 @@ public sealed partial class JassGameNatives
             error = "尚未满足升级条件。";
             return false;
         }
-        int gold = Math.Max(0, UnitGoldCost(targetRawcode) - UnitGoldCost(building.TypeId));
-        int lumber = Math.Max(0, UnitLumberCost(targetRawcode) - UnitLumberCost(building.TypeId));
+        int gold = Math.Max(0, this.UnitGoldCost(targetRawcode) - this.UnitGoldCost(building.TypeId));
+        int lumber = Math.Max(0, this.UnitLumberCost(targetRawcode) - this.UnitLumberCost(building.TypeId));
         PlayerState available = Player(playerId);
         if (gold > available.Gold)
         {
@@ -450,19 +450,19 @@ public sealed partial class JassGameNatives
             return false;
         }
 
-        AddResources(playerId, -gold, -lumber);
+        this.AddResources(playerId, -gold, -lumber);
         if (queue == null)
         {
             queue = new RuntimeProductionQueueAbility();
             if (!building.AddAbilityAndInitialize(queue))
             {
-                AddResources(playerId, gold, lumber);
+                this.AddResources(playerId, gold, lumber);
                 error = "该建筑没有生产队列。";
                 return false;
             }
         }
         var job = new RuntimeProductionQueueAbility.Job(targetRawcode,
-            Math.Max(0.1f, UnitBuildTime(targetRawcode)),
+            Math.Max(0.1f, this.UnitBuildTime(targetRawcode)),
             playerId: playerId, refundGold: gold, refundLumber: lumber,
             workUnit: building,
             kind: RuntimeProductionQueueAbility.JobKind.BuildingUpgrade);
@@ -491,6 +491,7 @@ public sealed partial class JassGameNatives
         replacement.ResourceAmount = building.ResourceAmount;
         Vec2? rally = building.RallyPoint;
         object rallyWidget = building.RallyWidget;
+        Log.Info($"[UPGRADE] 替换建筑 {building.TypeId}->{targetRawcode} 旧={building.SimulationId} 新={replacement.SimulationId}");
         World.RemoveUnitSilent(building);
         World.Spawn(replacement);
         if (rally.HasValue) replacement.SetRallyPoint(rally.Value, rallyWidget);
@@ -526,7 +527,7 @@ public sealed partial class JassGameNatives
         {
             int amount = index < counts.Length && int.TryParse(counts[index], out int parsed)
                 ? Math.Max(1, parsed) : 1;
-            if (!MeetsRequirement(Player(playerId), ids[index], amount)) return false;
+            if (!this.MeetsRequirement(Player(playerId), ids[index], amount)) return false;
         }
         return true;
     }
@@ -621,7 +622,7 @@ public sealed partial class JassGameNatives
 
     public int GetPlayerTechCount(int playerId, int techId, bool specificOnly)
     {
-        string rawcode = Rawcode(techId);
+        string rawcode = this.Rawcode(techId);
         if (rawcode == "HERO") return CountCompletedUnits(playerId, unit => unit.IsHero);
         if (Objects?.GetUpgrade(rawcode) != null || Objects?.Get(rawcode) == null)
             return GetPlayerTechLevel(playerId, techId);
@@ -660,9 +661,9 @@ public sealed partial class JassGameNatives
     public bool CanPlayerTrainCommand(int playerId, UnitLegacy producer, string rawcode)
     {
         if (producer?.Alive != true || producer.Removed
-            || !CanPlayerControl(playerId, producer, true)
+            || !this.CanPlayerControl(playerId, producer, true)
             || producer.GetAbility<ConstructionProgress>() != null
-            || !UnitTrains(producer.TypeId, rawcode))
+            || !this.UnitTrains(producer.TypeId, rawcode))
             return false;
         if (!IsUnitAvailableForPlayer(producer.PlayerId, rawcode)) return false;
         return CanTrainUnitWithinLimit(producer.PlayerId, rawcode, out _);
@@ -697,10 +698,10 @@ public sealed partial class JassGameNatives
     public bool IssuePlayerReviveHero(int playerId, UnitLegacy altar, int heroSimulationId,
         out string error)
     {
-        if (CanAwakenHeroes(altar, playerId))
-            return IssuePlayerAwakenHero(playerId, altar, heroSimulationId, out error);
+        if (JassHeroAwakeningSystem.CanAwakenHeroes(altar, playerId))
+            return this.IssuePlayerAwakenHero(playerId, altar, heroSimulationId, out error);
         error = null;
-        if (altar?.Alive != true || altar.Removed || !CanPlayerControl(playerId, altar, true)
+        if (altar?.Alive != true || altar.Removed || !this.CanPlayerControl(playerId, altar, true)
             || altar.GetAbility<ConstructionProgress>() != null
             || !CanReviveHeroes(altar, Objects))
         {
@@ -759,7 +760,7 @@ public sealed partial class JassGameNatives
         producer?.GetAbility<RuntimeProductionQueueAbility>()?.CancelAt(index) == true;
 
     public bool MeetsPlayerRequirement(int playerId, string rawcode, int amount = 1) =>
-        MeetsRequirement(Player(playerId), rawcode, amount);
+        this.MeetsRequirement(Player(playerId), rawcode, amount);
 
     public bool MeetsPlayerRequirementList(int playerId, string[] requires)
     {
@@ -768,20 +769,20 @@ public sealed partial class JassGameNatives
         {
             string required = requires[index];
             if (string.IsNullOrWhiteSpace(required) || required == "_") continue;
-            if (!MeetsRequirement(Player(playerId), required, 1)) return false;
+            if (!this.MeetsRequirement(Player(playerId), required, 1)) return false;
         }
         return true;
     }
 
     public bool MeetsPlayerRequirements(int playerId, string rawcode)
     {
-        string[] requires = UnitRequirements(rawcode);
+        string[] requires = this.UnitRequirements(rawcode);
         if (requires == null || requires.Length == 0) return true;
         for (int index = 0; index < requires.Length; index++)
         {
             string required = requires[index];
             if (string.IsNullOrWhiteSpace(required) || required == "_") continue;
-            if (MeetsRequirement(Player(playerId), required, 1)) continue;
+            if (this.MeetsRequirement(Player(playerId), required, 1)) continue;
             return false;
         }
         return true;

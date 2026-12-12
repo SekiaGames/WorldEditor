@@ -227,7 +227,7 @@ public sealed partial class JassGameNatives
         if (amount <= 0) return 0;
         DestructableRef target = FindDestructable(treeId);
         if (target == null || target.Removed || target.Life <= 0f) return 0;
-        if (worker != null && LookupUnitTypeRace(worker) == 3) target.Blighted = true;
+        if (worker != null && this.LookupUnitTypeRace(worker) == 3) target.Blighted = true;
         float before = target.Life;
         if (!DamageDestructable(treeId, amount)) return 0;
         SetDestructableAnimationState(treeId, "hit", false);
@@ -283,7 +283,7 @@ public sealed partial class JassGameNatives
         return queued || ReferenceEquals(unit.Current, order);
     }
 
-    bool IsTree(DestructableRef destructable)
+    internal bool IsTree(DestructableRef destructable)
     {
         if (destructable == null) return false;
         DestructableTypeData data = Objects?.GetDestructable(destructable.TypeCode);

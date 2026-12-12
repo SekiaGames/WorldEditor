@@ -59,12 +59,23 @@ public sealed partial class JassGameNatives
         War3ItemOps.Deregister(World, item);
     }
 
+    void RepairInventorySlots(UnitLegacy unit, List<ItemRef> slots)
+    {
+        foreach (ItemRef candidate in War3ItemOps.ItemEntities(World))
+        {
+            if (candidate?.Owner != unit || candidate.Slot < 0 || candidate.Slot >= slots.Count) continue;
+            if (ReferenceEquals(slots[candidate.Slot], candidate)) continue;
+            slots[candidate.Slot] = candidate;
+        }
+    }
+
     public bool TryAddInventoryItem(UnitLegacy unit, ItemRef item, int requestedSlot,
         bool allowFullStackMerge)
     {
         if (unit?.Alive != true || item == null || item.Removed) return false;
         List<ItemRef> slots = Inventory(unit);
         if (slots.Count == 0) return false;
+        RepairInventorySlots(unit, slots);
         if (requestedSlot < 0)
         {
             requestedSlot = -1;

@@ -7,7 +7,7 @@ public sealed partial class JassGameNatives
 {
     readonly List<Ability> _activeItemCasts = new();
 
-    bool? TryUseRuntimeItemAbility(in ItemUseRequest request)
+    internal bool? TryUseRuntimeItemAbility(in ItemUseRequest request)
     {
         var unit = request.unit;
         ItemRef item = request.item;
@@ -61,7 +61,7 @@ public sealed partial class JassGameNatives
         return null;
     }
 
-    bool UseScriptItemCarrier(in ItemUseRequest request)
+    internal bool UseScriptItemCarrier(in ItemUseRequest request)
     {
         var unit = request.unit;
         ItemRef item = request.item;

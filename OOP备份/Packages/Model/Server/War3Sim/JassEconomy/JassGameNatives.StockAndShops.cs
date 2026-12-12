@@ -81,17 +81,17 @@ public sealed partial class JassGameNatives
             if (entry.Entity.Configured || dynamicIndex++ < dynamicSlots) yield return entry;
     }
 
-    bool CanTradeWith(UnitLegacy shop, int buyerPlayerId)
+    internal bool CanTradeWith(UnitLegacy shop, int buyerPlayerId)
     {
         if (shop == null) return false;
         if (shop.PlayerId == buyerPlayerId || shop.PlayerId is >= 12 and <= 15) return true;
-        return PlayerAllied(buyerPlayerId, shop.PlayerId)
-            && PlayerAllied(shop.PlayerId, buyerPlayerId);
+        return this.PlayerAllied(buyerPlayerId, shop.PlayerId)
+            && this.PlayerAllied(shop.PlayerId, buyerPlayerId);
     }
 
     War3TypeData StockData(int typeId, bool isUnit)
     {
-        string rawcode = Rawcode(typeId);
+        string rawcode = this.Rawcode(typeId);
         return isUnit ? Objects?.Get(rawcode) : Objects?.GetItem(rawcode);
     }
 
@@ -214,12 +214,12 @@ public sealed partial class JassGameNatives
     }
 
     bool IsItemIdPowerup(int typeId) =>
-        (Objects?.GetItem(Rawcode(typeId))?.GetInt("powerup", 0, 0, 0) ?? 0) != 0;
+        (Objects?.GetItem(this.Rawcode(typeId))?.GetInt("powerup", 0, 0, 0) ?? 0) != 0;
 
     bool CanReceiveStock(int buyerId, UnitLegacy unit) => unit != null
         && (unit.PlayerId == buyerId
-            || (PlayerAllied(buyerId, unit.PlayerId) && PlayerAllied(unit.PlayerId, buyerId)
-                && PlayerAlliance(unit.PlayerId, buyerId, 6)));
+            || (this.PlayerAllied(buyerId, unit.PlayerId) && this.PlayerAllied(unit.PlayerId, buyerId)
+                && this.PlayerAlliance(unit.PlayerId, buyerId, 6)));
 
     bool HasStockItemRoom(UnitLegacy unit, int typeId)
     {
@@ -348,8 +348,8 @@ public sealed partial class JassGameNatives
                 return false;
             }
         }
-        int food = UnitFoodUsed(rawcode);
-        if (food > 0 && CurrentFoodUsed(buyerPlayerId) + food > CurrentFoodCap(buyerPlayerId))
+        int food = this.UnitFoodUsed(rawcode);
+        if (food > 0 && this.CurrentFoodUsed(buyerPlayerId) + food > this.CurrentFoodCap(buyerPlayerId))
         {
             failureReason = "food";
             return false;
@@ -406,7 +406,7 @@ public sealed partial class JassGameNatives
                 ? "inventory-full" : "no-receiver";
             return false;
         }
-        ItemTypeData data = Objects?.GetItem(Rawcode(typeId));
+        ItemTypeData data = Objects?.GetItem(this.Rawcode(typeId));
         if (data == null) return false;
         if (!MeetsStockRequirements(Player(buyerPlayerId), data))
         {
@@ -496,7 +496,7 @@ public sealed partial class JassGameNatives
         {
             int amount = i < amounts.Length && int.TryParse(amounts[i], out int parsed)
                 ? Math.Max(1, parsed) : 1;
-            if (MeetsRequirement(buyer, requirements[i], amount)) continue;
+            if (this.MeetsRequirement(buyer, requirements[i], amount)) continue;
             int maximum = buyer.TechMaxAllowed.GetValueOrDefault(FourCC(requirements[i]), -1);
             if (maximum >= 0 && maximum < amount) return false;
         }
@@ -521,7 +521,7 @@ public sealed partial class JassGameNatives
         {
             int amount = index < amounts.Length && int.TryParse(amounts[index], out int parsed)
                 ? Math.Max(1, parsed) : 1;
-            if (!MeetsRequirement(buyer, requirements[index], amount)) return false;
+            if (!this.MeetsRequirement(buyer, requirements[index], amount)) return false;
         }
         return true;
     }

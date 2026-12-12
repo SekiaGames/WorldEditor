@@ -120,9 +120,9 @@ public sealed partial class JassGameNatives
 
     
 
-    public int GetUnitPointValue(UnitLegacy unit) => UnitPointValue(unit?.TypeId ?? "");
+    public int GetUnitPointValue(UnitLegacy unit) => this.UnitPointValue(unit?.TypeId ?? "");
 
-    public int GetUnitPointValueByType(int typeId) => UnitPointValue(Rawcode(typeId));
+    public int GetUnitPointValueByType(int typeId) => this.UnitPointValue(this.Rawcode(typeId));
 
     static bool ScriptHeroType(UnitLegacy unit) => unit != null && !unit.Removed && !unit.IsIllusion
         && unit.TypeId is { Length: > 0 } && unit.TypeId[0] is >= 'A' and <= 'Z';
@@ -209,7 +209,7 @@ public sealed partial class JassGameNatives
                 delta > int.MaxValue ? int.MaxValue : (int)delta, !showEyeCandy);
     }
 
-    public void SelectHeroSkill(UnitLegacy unit, int rawcode) => SelectHeroSkill(unit, Rawcode(rawcode));
+    public void SelectHeroSkill(UnitLegacy unit, int rawcode) => SelectHeroSkill(unit, this.Rawcode(rawcode));
 
     public void SelectHeroSkill(UnitLegacy unit, string rawcode)
     {
@@ -295,7 +295,7 @@ public sealed partial class JassGameNatives
         SetScriptHeroLevel(hero, level);
     }
 
-    static void FireHeroLevel(Hero hero, int previousLevel, bool suppressVisual = false)
+    internal static void FireHeroLevel(Hero hero, int previousLevel, bool suppressVisual = false)
     {
         if (hero.HeroLevel == previousLevel || hero.Owner?.World == null) return;
         EventBus.Fire(hero.Owner.World, new EventContext
@@ -308,7 +308,7 @@ public sealed partial class JassGameNatives
         });
     }
 
-    static void SetScriptHeroLevel(Hero hero, int level)
+    internal static void SetScriptHeroLevel(Hero hero, int level)
     {
         hero.SkillPoints = Math.Max(0, hero.SkillPoints + level - hero.HeroLevel);
         hero.HeroLevel = level;
