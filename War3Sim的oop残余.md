@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,597 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**360 个文件 / 58,590 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -85,7 +85,7 @@
 迁移顺序（每步可编译可冒烟）：
 
 1. **已完成**：`AbilityDispatchSystem` 接管攻击侧 `PrepareAttack`，`AttackLaunchContext` 两处虚调用改成按类型分派；`CriticalStrike`(89→18) 的 `PrepareAttack`/`ApplyOutgoing`/`TryRoll`/`ApplyCrit`/`ForcePunch` 与 `NativeProcThreshold` 静态表迁 `CriticalStrikeSystem`，伤害事件处理器与 `RuntimeDemolishAbility`/`RuntimeDrunkenBrawlerAbility` 改调系统方法。
-2. 下一步 `Evasion`(29)：`_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；`OnAdd`/`OnLevelUp`/`OnLevelDown`/`OnDisabledStateChanged`/`OnRemove` 五个钩子暂时保留为一行转发，等容器事件化后删除。
+2. **已完成**：`Evasion`(29→22) 的 `_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；五个生命周期钩子保留为一行转发，等容器事件化后删除。
 3. 光环族：`AuraKind` + `AuraBuffSystem.CreateBuff` 的 switch，删 14 个子类的虚重写（`DevotionAura`/`EnduranceAura` 的 BuffID 单实例合并语义按原样保留）；`AuraBuff.SourceAura` 类型随 `AbilityAspect` 一起换。
 4. 生命周期事件化：`AbilityContainer.Lifecycle`(41/72/139) 与 `AbilityDataSystem`(218/512/518/537/538) 的 9 处 `OnAdd`/`OnRemove`/`OnLevelUp`/`OnLevelDown`/`OnDisabledStateChanged` 改成 `EventBus` 派发，之后才能删掉 `Ability` 上的虚钩子。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
