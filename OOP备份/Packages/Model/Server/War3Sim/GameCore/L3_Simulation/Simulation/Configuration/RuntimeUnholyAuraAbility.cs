@@ -4,42 +4,19 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Unholy Aura（AUau）：范围内提高移动速度与生命回复。</summary>
 
-public sealed class RuntimeUnholyAuraAbility(War3ObjectData objects)
+public sealed class RuntimeUnholyAuraAbility
     : AuraAbility
 {
-    TargetFlags _allowedTargets;
-    public float MoveSpeedFactor { get; private set; }
-    public float LifeRegeneration { get; private set; }
-    public bool PercentLifeRegeneration { get; private set; }
-    public string AuraBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    internal War3ObjectData Objects;
+    public RuntimeUnholyAuraAbility(War3ObjectData objects) { Objects = objects; }
+    internal TargetFlags AllowedTargets;
+    public float MoveSpeedFactor { get; internal set; }
+    public float LifeRegeneration { get; internal set; }
+    public bool PercentLifeRegeneration { get; internal set; }
+    public string AuraBuffRawcode { get; internal set; }="";
 
-    public void RefreshUnholyAuraData()
-    {
-        int level=Math.Max(1,Level);
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        LifeRegeneration=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0);
-        PercentLifeRegeneration=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,0)!=0;
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        string targetRules=RuntimeAbilityNumbers.ReadTargetRules(
-            ObjectData,level);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(targetRules);
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-        AuraBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
-        if(AuraBuffRawcode.Length>4)
-            AuraBuffRawcode=AuraBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshUnholyAuraData();
-    public override void OnLevelDown()=>RefreshUnholyAuraData();
+    public override void OnLevelUp()=>this.RefreshUnholyAuraData();
+    public override void OnLevelDown()=>this.RefreshUnholyAuraData();
     public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
     protected override AuraBuff FindExistingBuff(UnitLegacy target)
     {
@@ -60,23 +37,9 @@ public sealed class RuntimeUnholyAuraAbility(War3ObjectData objects)
     protected override bool CanAffect(UnitLegacy target)
     {
         if(IsDisabled)return false;
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeUnholyAuraBuff(MoveSpeedFactor,
-            LifeRegeneration,PercentLifeRegeneration)
-        {
-            Source=source,
-            Duration=4,
-        };
-        BuffTypeData data=objects?.GetBuff(AuraBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(AuraBuffRawcode,data,
-            level,source,this);
-        else buff.BindObjectData(AuraBuffRawcode,ObjectData,level);
-        return buff;
-    }
 }
 
 

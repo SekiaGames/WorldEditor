@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
-// 光环能力 (对标 CAbilityAuraBase): 每 2s 扫描范围内目标, 授予/刷新光环 Buff (高等级覆盖)
-// 子类决定: 范围/目标阵营筛选/具体 Buff 类型
 
 
 public abstract class AuraAbility : Ability
@@ -12,7 +11,7 @@ public abstract class AuraAbility : Ability
     // 41c9b0/3d99a0 aura timer dispatch is independent of owner +54.
     public override bool TickRunsWhilePaused=>true;
     public float Radius = 300f;
-    public float CheckInterval = 2f;     // 周期检查间隔 (对标 AURA_PERIODIC_CHECK_TIME)
+    public float CheckInterval = 2f;
     public bool AffectsAllies = true;    // 光环作用于盟友(虔诚/专注) 还是敌人(减速)
     float _timer;
     int _auraLevel = 1;
@@ -21,7 +20,6 @@ public abstract class AuraAbility : Ability
     //   每单位每光环常驻一个 List 本身就是浪费(光环数量 = 单位数 × 技能数)。
 
     public override string Name => "光环";
-    protected abstract AuraBuff CreateBuff(UnitLegacy source, UnitLegacy target, int level);
     public virtual bool CanRetainBuff(AuraBuff buff)=>true;
     protected virtual AuraBuff FindExistingBuff(UnitLegacy target)
     {
@@ -62,10 +60,6 @@ public abstract class AuraAbility : Ability
         return CanAffectExotic(target, world);
     }
 
-    // 特殊单位是否施加光环。键名取自反编译的运行时常量(DotA war3mapMisc.txt),
-    // 由 War3GameplayConfig 解析; 缺省一律不施加, 与原版一致。
-    // Polymorph admission is shared by OnTick so derived target filters cannot
-    // bypass it. Other exotic-source rules below retain their existing scope.
     protected virtual bool CanAffectExotic(UnitLegacy target, World world)
     {
         War3GameplayConfig? config = world.GameplayConfig;
@@ -85,9 +79,6 @@ public abstract class AuraAbility : Ability
     public override void OnTick(float dt)
     {
         base.OnTick(dt);
-        // 只有"可学技能"才需要未学习即不生效。天赋光环、物品附带光环
-        // (物品附带的光环等)不是 Learnable, Level 可能为 0,
-        // 原版按 1 级生效 —— 若沿用 Level<1 直接 return, 这类光环永远不触发。
         if (IsRuntimeLocked || Learnable && Level < 1) return;
         _auraLevel = Math.Max(1, Level);
         _timer -= dt;
@@ -127,7 +118,8 @@ public abstract class AuraAbility : Ability
                 AuraBuff existing=FindExistingBuff(u);
                 if (existing != null && RefreshExistingBuff(existing,_auraLevel))continue;
                 if (existing != null) u.RemoveAbility(existing); // 等级改变时按新数值重挂，避免旧增量残留
-                var buff = CreateBuff(Owner, u, _auraLevel);
+                var buff = AuraBuffSystem.CreateBuff(this, Owner, u, _auraLevel);
+                if (buff == null) continue;
                 buff.SourceAura = this;
                 buff.AuraLevel = _auraLevel;
                 u.AddAbility(buff);

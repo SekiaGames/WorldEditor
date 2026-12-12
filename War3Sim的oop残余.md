@@ -86,7 +86,8 @@
 
 1. **已完成**：`AbilityDispatchSystem` 接管攻击侧 `PrepareAttack`，`AttackLaunchContext` 两处虚调用改成按类型分派；`CriticalStrike`(89→18) 的 `PrepareAttack`/`ApplyOutgoing`/`TryRoll`/`ApplyCrit`/`ForcePunch` 与 `NativeProcThreshold` 静态表迁 `CriticalStrikeSystem`，伤害事件处理器与 `RuntimeDemolishAbility`/`RuntimeDrunkenBrawlerAbility` 改调系统方法。
 2. **已完成**：`Evasion`(29→15) 的 `_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；五个生命周期钩子已删，改由 `AbilityDispatchSystem.OnAdd/OnRemove/OnLevelUp/OnLevelDown/OnDisabledStateChanged` 分派（`AbilityContainer.Lifecycle` 3 处、`AbilityDataSystem` 5 处、`OnSpawn` 1 处共 9 处虚调用已收敛）。
-3. 光环族：`AuraKind` + `AuraBuffSystem.CreateBuff` 的 switch，删 14 个子类的虚重写（`DevotionAura`/`EnduranceAura` 的 BuffID 单实例合并语义按原样保留）；`AuraBuff.SourceAura` 类型随 `AbilityAspect` 一起换。
+3. **已完成**：14 个光环子类的 `CreateBuff` 全部进 `AuraBuffSystem`（按类型 switch，含 Devotion/Endurance 的 BuffID 合并语义），`Refresh*Data` 进 `AuraAbilityDataSystem`，`AuraAbility.CreateBuff` 虚方法删除；子类现在只剩 `CanAffect`/`FindExistingBuff`/`RefreshExistingBuff` 三个虚重写与数据字段。
+3a. 光环剩余：`CanAffect`/`FindExistingBuff`/`RefreshExistingBuff` 三个虚方法、`AuraAbility.OnTick` 的扫描循环、`AuraBuff.SourceAura` 的 `AuraAbility` 类型引用，等 `AbilityAspect` 落地后一起换。
 4. 生命周期事件化：9 处调用已收敛到 `AbilityDispatchSystem`（候选 seam），后续把 `AEvent` 处理器挂到 `WorldEntity`，再逐类删除 `Ability` 上的虚钩子。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
 

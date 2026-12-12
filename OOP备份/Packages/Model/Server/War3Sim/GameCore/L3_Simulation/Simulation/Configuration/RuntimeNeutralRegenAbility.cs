@@ -11,32 +11,18 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeNeutralRegenAbility : AuraAbility
 
 {
-    readonly War3ObjectData _objects;
-    public RuntimeNeutralRegenAbility(War3ObjectData objects) { _objects = objects; _isPassiveOverride = true; }
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects;
+    public RuntimeNeutralRegenAbility(War3ObjectData objects) { Objects = objects; _isPassiveOverride = true; }
+    internal TargetFlags AllowedTargets;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
-    public float LifeRegenerationFactor { get; private set; }
-    public float ManaRegenerationFactor { get; private set; }
+    public float LifeRegenerationFactor { get; internal set; }
+    public float ManaRegenerationFactor { get; internal set; }
 
-    public void RefreshNeutralRegenData()
-    {
-        int level=Math.Max(1,Level);
-        LifeRegenerationFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        ManaRegenerationFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Organic
-                |TargetFlags.Vulnerable|TargetFlags.Invulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshNeutralRegenData();
-    public override void OnLevelDown()=>RefreshNeutralRegenData();
+    public override void OnLevelUp()=>this.RefreshNeutralRegenData();
+    public override void OnLevelDown()=>this.RefreshNeutralRegenData();
 
     protected override bool CanAffect(UnitLegacy target)=>!IsDisabled
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     protected override AuraBuff FindExistingBuff(UnitLegacy target)=>
         target.Abilities.Items.OfType<RuntimeNeutralRegenBuff>().FirstOrDefault();
@@ -47,26 +33,6 @@ public sealed class RuntimeNeutralRegenAbility : AuraAbility
         return true;
     }
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeNeutralRegenBuff(
-            LifeRegenerationFactor,ManaRegenerationFactor) { Source=source };
-        // ★ 生命之泉(nfoh)/魔法之泉(nmoo) 的回复特效来自 **buff 物编的 Targetart**:
-        //     [ANrl] Targetart=Abilities\Spells\Other\ANrm\ANrmTarget.mdx
-        //     [ANrm] Targetart=Abilities\Spells\Other\ANrl\ANrlTarget.mdx
-        //   两者都带 Effectsoundlooped=FountainOfLifeLoop(Units\NeutralAbilityFunc.txt),
-        //   模型文件在 war3.mpq 中确实存在。Game.dll 侧 CAbilityNeutralRegenLife /
-        //   CAbilityNeutralRegenMana 的 +0x1c 类型码 getter(0x6f3fcfa0/0x6f3fcfb0)
-        //   直接返回 'ANrl'/'ANrm', 说明这两个 buff 就是回复光环的挂载表现载体。
-        //   旧实现把 buff 绑到 **ANre 技能**数据上 —— 技能表里既没有 Targetart 也没有
-        //   Targetattach, BuffVisualDataCache 取到空模型, 所以回复"能回血但不显示特效"。
-        string rawcode=LifeRegenerationFactor>0?"ANrl":"ANrm";
-        BuffTypeData data=_objects?.GetBuff(rawcode);
-        buff.BuffRawcode=rawcode;
-        if(data!=null)buff.BindBuffObjectData(rawcode,data,level,source,this);
-        else buff.BindObjectData(rawcode,ObjectData,level);
-        return buff;
-    }
 }
 
 /// <summary>ANrl 与 ANrm 的成对实现；离开来源后由 AuraBuff 负责移除。</summary>

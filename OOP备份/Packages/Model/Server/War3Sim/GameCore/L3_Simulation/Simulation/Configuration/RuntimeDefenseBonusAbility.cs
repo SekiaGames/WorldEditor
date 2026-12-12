@@ -9,35 +9,18 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDefenseBonusAbility : AuraAbility
 {
-    TargetFlags _allowedTargets;
-    public float ArmorBonus { get; private set; }
+    internal TargetFlags AllowedTargets;
+    public float ArmorBonus { get; internal set; }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    // 与另两个英雄光环保持一致的公开刷新入口(RuntimeAbilityFactory 调用)。
-    public void RefreshDefenseBonus()
-    {
-        int level=Math.Max(1,Level);
-        ArmorBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Player|TargetFlags.Self
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
     protected override bool CanAffect(UnitLegacy target)
-        =>!IsDisabled&&target!=null&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+        =>!IsDisabled&&target!=null&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
             &&CanAffectExotic(target,Owner.World);
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)=>
-        new RuntimeDefenseBonusAuraBuff(ArmorBonus){Source=source};
-
-    public override void OnAdd()=>RefreshDefenseBonus();
-    public override void OnSpawn()=>RefreshDefenseBonus();
-    public override void OnLevelUp()=>RefreshDefenseBonus();
-    public override void OnLevelDown()=>RefreshDefenseBonus();
+    public override void OnAdd()=>this.RefreshDefenseBonus();
+    public override void OnSpawn()=>this.RefreshDefenseBonus();
+    public override void OnLevelUp()=>this.RefreshDefenseBonus();
+    public override void OnLevelDown()=>this.RefreshDefenseBonus();
 }
 
 /// <summary>AIde 的光环 Buff：按等级增量加护甲。</summary>

@@ -7,52 +7,22 @@ namespace ET.OpenWC3.Game;
 /// </summary>
 
 
-public sealed class RuntimeSlowAuraAbility(War3ObjectData objects) : AuraAbility
+public sealed class RuntimeSlowAuraAbility : AuraAbility
 {
-    TargetFlags _allowedTargets;
-    public float MoveSpeedFactor { get; private set; }
-    public float AttackSpeedFactor { get; private set; }
-    public string AuraBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    internal War3ObjectData Objects;
+    public float MoveSpeedFactor { get; internal set; }
+    public float AttackSpeedFactor { get; internal set; }
+    public string AuraBuffRawcode { get; internal set; }="";
+    public TargetFlags AllowedTargets { get; internal set; }
 
-    public void RefreshSlowAuraData()
-    {
-        int level=Math.Max(1,Level);
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Self;
-        AuraBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
-        if(AuraBuffRawcode.Length>4)AuraBuffRawcode=AuraBuffRawcode[..4];
-    }
+    public RuntimeSlowAuraAbility(War3ObjectData objects) { Objects = objects; }
 
-    public override void OnLevelUp()=>RefreshSlowAuraData();
-    public override void OnLevelDown()=>RefreshSlowAuraData();
+    public override void OnLevelUp()=>this.RefreshSlowAuraData();
+    public override void OnLevelDown()=>this.RefreshSlowAuraData();
 
     protected override bool CanAffect(UnitLegacy target)
     {
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-    }
-
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeSlowAuraBuff(MoveSpeedFactor,AttackSpeedFactor)
-        {
-            Source=source,
-            Duration=CheckInterval+0.1f,
-        };
-        BuffTypeData data=objects?.GetBuff(AuraBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(AuraBuffRawcode,data,
-            level,source,this);
-        else buff.BindObjectData(AuraBuffRawcode,ObjectData,level);
-        return buff;
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 }
 

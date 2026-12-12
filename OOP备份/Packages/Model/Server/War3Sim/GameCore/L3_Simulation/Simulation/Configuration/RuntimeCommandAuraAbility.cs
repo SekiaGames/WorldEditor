@@ -8,44 +8,25 @@ namespace ET.OpenWC3.Game;
 /// </summary>
 
 
-public class RuntimeCommandAuraAbility(War3ObjectData objects) : AuraAbility
+public class RuntimeCommandAuraAbility : AuraAbility
 {
-    TargetFlags _allowedTargets;
-    public float DamageFactor { get; private set; }
-    public float TechDamageFactorBonus { get; private set; }
-    public bool AffectsMelee { get; private set; }
-    public bool AffectsRanged { get; private set; }
-    public bool FlatBonus { get; private set; }
-    public string AuraBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshCommandAuraData()
-    {
-        int level=Math.Max(1,Level);
-        DamageFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        AffectsMelee=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,1)!=0;
-        AffectsRanged=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,1)!=0;
-        FlatBonus=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0)!=0;
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-        AuraBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
-        if(AuraBuffRawcode.Length>4)AuraBuffRawcode=AuraBuffRawcode[..4];
-    }
+    internal War3ObjectData Objects;
+    public RuntimeCommandAuraAbility(War3ObjectData objects) { Objects = objects; }
+    internal TargetFlags AllowedTargets;
+    public float DamageFactor { get; internal set; }
+    public float TechDamageFactorBonus { get; internal set; }
+    public bool AffectsMelee { get; internal set; }
+    public bool AffectsRanged { get; internal set; }
+    public bool FlatBonus { get; internal set; }
+    public string AuraBuffRawcode { get; internal set; }="";
 
     public void SetTechDamageFactorBonus(float bonus)
     {
         TechDamageFactorBonus=bonus;
     }
 
-    public override void OnLevelUp()=>RefreshCommandAuraData();
-    public override void OnLevelDown()=>RefreshCommandAuraData();
+    public override void OnLevelUp()=>this.RefreshCommandAuraData();
+    public override void OnLevelDown()=>this.RefreshCommandAuraData();
     public bool BuffMatches(AuraBuff buff)=>buff is RuntimeCommandAuraBuff command
         &&command.Matches(DamageFactor+TechDamageFactorBonus,AffectsMelee,AffectsRanged,FlatBonus);
     public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
@@ -53,24 +34,9 @@ public class RuntimeCommandAuraAbility(War3ObjectData objects) : AuraAbility
     protected override bool CanAffect(UnitLegacy target)
     {
         if(IsDisabled)return false;
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeCommandAuraBuff(DamageFactor+TechDamageFactorBonus,AffectsMelee,
-            AffectsRanged,FlatBonus)
-        {
-            Source=source,
-            Duration=CheckInterval+.1f,
-        };
-        BuffTypeData data=objects?.GetBuff(AuraBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(AuraBuffRawcode,data,
-            level,source,this);
-        else buff.BindObjectData(AuraBuffRawcode,ObjectData,level);
-        buff.Duration=CheckInterval+.1f;
-        return buff;
-    }
 }
 
 
@@ -130,5 +96,7 @@ public sealed class RuntimeCommandAuraBuff : AuraBuff
 /// 固定值开关合同；保留独立运行时类型以对应原生 RTTI。
 /// </summary>
 
-public sealed class RuntimeTrueshotAuraAbility(War3ObjectData objects)
-    : RuntimeCommandAuraAbility(objects);
+public sealed class RuntimeTrueshotAuraAbility : RuntimeCommandAuraAbility
+{
+    public RuntimeTrueshotAuraAbility(War3ObjectData objects) : base(objects) { }
+}

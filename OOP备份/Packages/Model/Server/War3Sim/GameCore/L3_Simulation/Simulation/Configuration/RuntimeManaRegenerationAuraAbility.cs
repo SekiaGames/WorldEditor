@@ -5,43 +5,26 @@ namespace ET.OpenWC3.Game;
 /// <summary>CAbilityAuraRegenMana (Aarm), distinct from AHab and ANre.</summary>
 
 
-public sealed class RuntimeManaRegenerationAuraAbility(War3ObjectData objects) : AuraAbility
+public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
 {
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects;
+    public RuntimeManaRegenerationAuraAbility(War3ObjectData objects) { Objects = objects; }
+    internal TargetFlags AllowedTargets;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
-    public float ManaRegeneration { get; private set; }
-    public bool PercentOfMaximumMana { get; private set; }
-    public string AuraBuffRawcode { get; private set; }="Barm";
+    public float ManaRegeneration { get; internal set; }
+    public bool PercentOfMaximumMana { get; internal set; }
+    public string AuraBuffRawcode { get; internal set; }="Barm";
 
-    public void RefreshManaRegenerationAuraData()
-    {
-        int level=Math.Max(1,Level);
-        ManaRegeneration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        // 3d97b0 reads DataB as a REAL and passes (DataB == 0) to 3fef70.
-        // That sets Barm's FIXED-value bit, not its percentage bit.
-        PercentOfMaximumMana=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0)!=0;
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player
-                |TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable;
-        string buff=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
-        AuraBuffRawcode=string.IsNullOrWhiteSpace(buff)||buff=="-"?"Barm"
-            :buff.Length>4?buff[..4]:buff;
-    }
-
-    public override void OnLevelUp()=>RefreshManaRegenerationAuraData();
-    public override void OnLevelDown()=>RefreshManaRegenerationAuraData();
+    public override void OnLevelUp()=>this.RefreshManaRegenerationAuraData();
+    public override void OnLevelDown()=>this.RefreshManaRegenerationAuraData();
 
     protected override bool CanAffect(UnitLegacy target)
     {
         // 3e17a0: general mask, current < maximum, intrinsic mana regen >= 0.
         // The last query uses the unit type, not the sum of existing modifiers.
         if(IsDisabled||target==null||!target.Alive||target.Mana>=target.MaxMana)return false;
-        if(objects?.Get(target.TypeId)?.GetFloat("regenMana",0)<0)return false;
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+        if(Objects?.Get(target.TypeId)?.GetFloat("regenMana",0)<0)return false;
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
             &&CanAffectExotic(target,Owner.World);
     }
 
@@ -56,16 +39,6 @@ public sealed class RuntimeManaRegenerationAuraAbility(War3ObjectData objects) :
         return true;
     }
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeManaRegenerationAuraBuff(ManaRegeneration,PercentOfMaximumMana)
-        { Source=source,Duration=4 };
-        BuffTypeData data=objects?.GetBuff(AuraBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(AuraBuffRawcode,data,level,source,this);
-        else buff.BindObjectData(AuraBuffRawcode,ObjectData,level);
-        buff.Duration=4;
-        return buff;
-    }
 }
 
 /// <summary>CBuffAuraRegenMana (Barm): fixed or maximum-mana regeneration.</summary>

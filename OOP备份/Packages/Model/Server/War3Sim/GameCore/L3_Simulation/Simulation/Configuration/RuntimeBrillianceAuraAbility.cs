@@ -4,38 +4,18 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Brilliance Aura（AHab）：范围内提高法力回复。</summary>
 
-public sealed class RuntimeBrillianceAuraAbility(War3ObjectData objects)
+public sealed class RuntimeBrillianceAuraAbility
     : AuraAbility
 {
-    TargetFlags _allowedTargets;
-    public float ManaRegeneration { get; private set; }
-    public bool PercentBonus { get; private set; }
-    public string AuraBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    internal War3ObjectData Objects;
+    public RuntimeBrillianceAuraAbility(War3ObjectData objects) { Objects = objects; }
+    internal TargetFlags AllowedTargets;
+    public float ManaRegeneration { get; internal set; }
+    public bool PercentBonus { get; internal set; }
+    public string AuraBuffRawcode { get; internal set; }="";
 
-    public void RefreshBrillianceAuraData()
-    {
-        int level=Math.Max(1,Level);
-        ManaRegeneration=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        PercentBonus=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataB",level,0)!=0;
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-        AuraBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
-        if(AuraBuffRawcode.Length>4)
-            AuraBuffRawcode=AuraBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshBrillianceAuraData();
-    public override void OnLevelDown()=>RefreshBrillianceAuraData();
+    public override void OnLevelUp()=>this.RefreshBrillianceAuraData();
+    public override void OnLevelDown()=>this.RefreshBrillianceAuraData();
 
     protected override bool CanAffect(UnitLegacy target)
     {
@@ -48,40 +28,9 @@ public sealed class RuntimeBrillianceAuraAbility(War3ObjectData objects)
             if(Owner.IsIllusion&&!config.IllusionsBestowAuras)return false;
             if(Owner.Invisible&&!config.InvisibleUnitsBestowAuras)return false;
         }
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 
-    protected override AuraBuff CreateBuff(UnitLegacy source,UnitLegacy target,int level)
-    {
-        var buff=new RuntimeBrillianceAuraBuff(
-            ManaRegeneration,PercentBonus)
-        {
-            Source=source,
-            Duration=4,
-        };
-        BuffTypeData data=objects?.GetBuff(AuraBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(AuraBuffRawcode,data,
-            level,source,this);
-        else buff.BindObjectData(AuraBuffRawcode,ObjectData,level);
-        buff.Duration=4;
-        return buff;
-    }
-
-    protected override bool RefreshExistingBuff(AuraBuff buff,int level)
-    {
-        ((RuntimeBrillianceAuraBuff)buff).RefreshFrom(this,level);
-        // Rejected weaker input must leave the stronger timed buff intact.
-        return true;
-    }
-
-    protected override AuraBuff FindExistingBuff(UnitLegacy target)
-    {
-        IReadOnlyList<Ability> abilities=target.Abilities.Items;
-        for(int i=0;i<abilities.Count;i++)
-            if(abilities[i] is RuntimeBrillianceAuraBuff buff&&buff.Rawcode==AuraBuffRawcode)
-                return buff;
-        return null;
-    }
 }
 
 
