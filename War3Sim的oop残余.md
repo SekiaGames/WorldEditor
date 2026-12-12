@@ -27,7 +27,7 @@
 - 场景：`War3GameScene` 的 36 个 partial 共 8,230 行；核心 `Lifecycle` 只保留 `ClientScene`、`_stateView` 与 `_back` 等生命周期胶水，游戏状态都在 `War3SceneStateView`（`Entity`）及其系统里；`[ComponentOf(typeof(Scene))]` 组件 130 个。
 - 单位：`Unit`（视图）与 `EcsUnit`（镜像实体）都是 `Entity`；`UnitVisualComponent`/`UnitAnimationComponent`/`UnitShadowComponent` 按职责拆组件。
 - 相机/HUD/输入/地面物品/浮动文字/特效/建筑放置/拖拽预览：均已实体化为 `Entity` + 组件 + 系统。
-- UI：`GameHudScreen`、`*Frame` 等仍是 `Control` 子类，按 Godot 节点生命周期保留；HUD 菜单、脚本面板、帧状态、相机状态已进 Scene 组件，`TopBarFrame` 的 FPS/时钟计数器进 `War3HudFrameState`，`MinimapFrame` 的视口/单位/雾/标记/滤镜/拖拽状态进 `War3MinimapState`。
+- UI：`GameHudScreen`、`*Frame` 等仍是 `Control` 子类，按 Godot 节点生命周期保留；HUD 菜单、脚本面板、帧状态、相机状态已进 Scene 组件，`TopBarFrame` 的 FPS/时钟计数器进 `War3HudFrameState`，`MinimapFrame` 的视口/单位/雾/标记/滤镜/拖拽状态进 `War3MinimapState`，`UnitInfoPanelFrame` 的显示标志/面板位置/buff 缓存进 `War3UnitInfoPanelState`。
 - `War3GameScene.Smoke.cs`（1,062 行）是测试驱动胶水，不是游戏规则，等冒烟脚本独立后再收。
 
 **规约**
@@ -76,7 +76,7 @@
 **P5 视图**
 
 - 场景状态、HUD 菜单/脚本面板/帧状态、相机状态、地图选择已组件化。
-- `TopBarFrame` 已无 FPS/时钟实例计数器，`MinimapFrame` 已无视口/单位/雾/标记/滤镜/拖拽状态，分别进 `War3HudFrameState`/`War3MinimapState`。剩余 HUD 帧类（`AboutDialogFrame`/`UnitInfoPanelFrame` 等）随 FDF 插件整体搬出游戏程序集；`GameHudScreen` 的控件缓存属于渲染层，不组件化。
+- `TopBarFrame` 已无 FPS/时钟实例计数器，`MinimapFrame` 已无视口/单位/雾/标记/滤镜/拖拽状态，`UnitInfoPanelFrame` 已无显示标志/面板位置/buff 缓存，分别进 `War3HudFrameState`/`War3MinimapState`/`War3UnitInfoPanelState`。剩余 `AboutDialogFrame` 的设置为控件状态，随 FDF 插件整体搬出游戏程序集；`GameHudScreen` 的控件缓存属于渲染层，不组件化。
 - `War3GameScene` 的 `Lifecycle`/`Players` 分片属场景生命周期胶水，最后收。
 
 ## 5. 保留项

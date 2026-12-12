@@ -199,7 +199,7 @@ private AboutDialogFrame _aboutDialog;
         _topBar = new TopBarFrame(resolver, skin);
         _topBar.SetChromeVisible(true);
         _card = new CommandCardBuilder(resolver);
-        _infoPanel = new UnitInfoPanelFrame(resolver, skin);
+        _infoPanel = new UnitInfoPanelFrame(resolver, skin, Scene.Entity.UnitInfoPanelState());
         _itemDetail = new ItemDetailFrame(resolver.Resolve);
         _minimap = new MinimapFrame(resolver, skin, misc, Scene.Entity.MinimapState());
         _heroBar = new HeroBarFrame(resolver);
