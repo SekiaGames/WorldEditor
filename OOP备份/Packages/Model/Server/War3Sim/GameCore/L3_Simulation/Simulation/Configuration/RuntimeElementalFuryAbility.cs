@@ -16,6 +16,9 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     bool _savedPathing;
     int _expireTick;
     bool _active;
+    internal int ExpireTick => _expireTick;
+    internal bool FuryActive => _active;
+    internal bool Survivor => HasSurvivor;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public IReadOnlyList<string> ElementUnitRawcodes { get; private set; }=[];
     public float TransformationDuration { get; private set; }
@@ -76,14 +79,6 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
         if(Elements.Count==0)FinishTransformation(true);
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!_active)return;
-        bool survivor=HasSurvivor;
-        if(!survivor)FinishTransformation(false);
-        else if(Owner.World.Tick>=_expireTick)FinishTransformation(true);
-    }
     bool HasSurvivor=>Elements.Any(unit=>unit?.Alive==true&&!unit.Removed);
 
     public override void OnDeath()
@@ -99,7 +94,7 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
         base.OnRemove();
     }
 
-    void FinishTransformation(bool reviveOwner,bool killOwner=true)
+    internal void FinishTransformation(bool reviveOwner,bool killOwner=true)
     {
         if(!_active)return;
         _active=false;

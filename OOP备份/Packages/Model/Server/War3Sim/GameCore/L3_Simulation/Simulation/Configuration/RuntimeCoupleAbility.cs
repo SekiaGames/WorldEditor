@@ -8,6 +8,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
 {
     UnitLegacy _partner;
+    internal UnitLegacy Partner => _partner;
+    internal bool OrderSeen => _orderSeen;
     RuntimeCoupleAbility _mate;
     bool _releasing;
     bool _orderSeen;
@@ -24,7 +26,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public override bool CheckCastOrder(int order)=>order is 0xd021b or 0xd021c;
     RuntimeCoupleAbility Mate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
         .FirstOrDefault(a=>a.PartnerType==Owner.TypeId&&a.ResultType==ResultType);
-    bool Legal(UnitLegacy unit)
+    internal bool Legal(UnitLegacy unit)
     {
         if(Owner?.Alive!=true||Owner.Removed||IsDisabled||Level<1||objects.Get(ResultType)==null
             ||unit==null||unit==Owner||!unit.Alive||unit.Removed||unit.Hidden
@@ -87,20 +89,12 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         var mate=_mate;_partner=null;_mate=null;_orderSeen=false;
         if(mate?._mate==this){mate._mate=null;mate._partner=null;mate._orderSeen=false;}
     }
-    void Release()
+    internal void Release()
     {
         if(_releasing)return;_releasing=true;
         var partner=_partner;var mate=_mate;ClearPair();
         if(partner?.Current is CastOrder order&&order.Ability==mate)partner.CancelOrders();
         _releasing=false;
-    }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(_partner==null)return;
-        bool ownOrder=Owner.Current is CastOrder cast&&cast.Ability==this;
-        if(!Legal(_partner)||!ownOrder&&(_orderSeen||Owner.Current!=null))
-            Release();
     }
     public override void OnDeath()=>Release();
     public override void OnRemove()=>Release();

@@ -64,8 +64,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     {
         if(Owner?.World==null||EffectDuration<=0)return;
         ClearActiveEffect();
-        // DotA 的 A10M 把持续区域模型放在 MissileArt，原版 ANcs 模板会消费该字段；
-        // 通用施法美术只处理 Target/Effect/AreaArt，因此这里显式补出真实物编模型。
         if(!string.IsNullOrWhiteSpace(MissileArt))
             _areaArt=Owner.World.AddSpecialEffect(MissileArt,point,
                 lifeSpan:EffectDuration);
@@ -73,12 +71,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
         if(IsCasting)Owner.Flags|=UnitFlags.Channeling;
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(IsChanneling&&(!Owner.Alive||Owner.Stunned||Owner.Silenced))
-            FinishChannel(interrupted:true);
-    }
     internal void EffectCompleted(War3ClusterRockets effect)
     {
         if(_activeEffect.Entity!=effect)return;

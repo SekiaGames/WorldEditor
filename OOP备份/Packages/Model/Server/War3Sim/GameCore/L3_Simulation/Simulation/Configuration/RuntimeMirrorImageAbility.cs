@@ -14,6 +14,8 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
     int _pendingImages;
     float _delayRemaining;
     bool _creationPending;
+    internal float DelayRemaining { get => _delayRemaining; set => _delayRemaining = value; }
+    internal bool CreationPending => _creationPending;
     bool _phased;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int ImageCount { get; private set; }
@@ -71,13 +73,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
         if(_delayRemaining<=0)CreatePendingImages();
     }
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(!_creationPending)return;
-        _delayRemaining-=dt;
-        if(_delayRemaining<=0)CreatePendingImages();
-    }
 
     void RestoreCaster()
     {
@@ -96,7 +91,7 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
             x*MathF.Sin(facing)+y*MathF.Cos(facing));
     }
 
-    void CreatePendingImages()
+    internal void CreatePendingImages()
     {
         _creationPending=false;
         UnitLegacy owner=Owner;

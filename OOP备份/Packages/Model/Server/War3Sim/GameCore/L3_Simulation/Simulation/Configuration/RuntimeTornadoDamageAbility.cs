@@ -2,16 +2,13 @@
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-/// <summary>
-/// CAbilityTornadoDamage（Atdg）：每秒结算最多三圈，选择包含目标且半径
-/// 最小的一圈；伤害不累加。原版取证 Tool/Re/tornado_damage_oracle.py。
-/// </summary>
 
 
 public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
     float _damageTimer=1;
+    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
     public float DamagePerSecond { get; private set; }
     /// <summary>第二圈半径DataB；不强制小于Area。</summary>
     public float InnerRadius { get; private set; }
@@ -65,19 +62,8 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
     public override void OnDisabledStateChanged()=>_damageTimer=1;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);
-        if(Owner?.World==null||!Owner.Alive||Level<=0||IsDisabled)return;
-        _damageTimer-=dt;
-        while(_damageTimer<=0)
-        {
-            _damageTimer+=1;
-            ApplyDamagePulse();
-        }
-    }
 
-    void ApplyDamagePulse()
+    internal void ApplyDamagePulse()
     {
         var world=Owner.World;
         float queryRadius=DamagePerSecond>0?Radius:0;

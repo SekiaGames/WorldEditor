@@ -12,6 +12,10 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
     int _remainingUnits;
     float _releaseTimer,_swarmRemaining;
     bool _active;
+    internal bool SwarmActive => _active;
+    internal float SwarmRemaining { get => _swarmRemaining; set => _swarmRemaining = value; }
+    internal float ReleaseTimer { get => _releaseTimer; set => _releaseTimer = value; }
+    internal int RemainingUnits => _remainingUnits;
     readonly HashSet<RuntimeLocustSwarmAgent> _agents=[];
     UnitLocustSwarm State()=>Owner?.EcsUnit?.GetComponent<UnitLocustSwarm>();
     UnitLocustSwarm Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitLocustSwarm>()??u.AddComponent<UnitLocustSwarm>();}return s;}
@@ -47,14 +51,7 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
         _swarmRemaining=ET.StandalonePathing.Core.NativeSoftFloat.Add(SwarmDuration,TechDurationBonus);
         ReleaseOne();
     }
-    public override void OnTick(float dt)
-    {
-        base.OnTick(dt);if(!_active)return;
-        _swarmRemaining-=dt;
-        if(_swarmRemaining<=0){Recall();return;}
-        if(_remainingUnits>0){_releaseTimer-=dt;if(_releaseTimer<=0)ReleaseOne();}
-    }
-    void ReleaseOne()
+    internal void ReleaseOne()
     {
         if(Owner?.Alive!=true||Owner.World==null||SwarmUnitRawcode.Length!=4
             ||objects?.Get(SwarmUnitRawcode)==null){_remainingUnits=0;return;}
@@ -71,7 +68,7 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
         EventBus.Fire(Owner.World, new EventContext{Event=GameEvent.UnitSummoned,Source=Owner,
             Target=unit,TriggerUnit=Owner,TriggerPlayerId=Owner.PlayerId,SummoningUnit=Owner,SummonedUnit=unit});
     }
-    void Recall()
+    internal void Recall()
     {
         _active=false;_remainingUnits=0;
         foreach(var agent in _agents.ToArray())agent.Recall();
@@ -190,7 +187,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
             float weaponRange=0;
             foreach(var weapon in Owner.WeaponList)
                 if(weapon.IsEnabledFor(Owner))weaponRange=Math.Max(weaponRange,weapon.EffectiveRange);
-            radius=area+weaponRange+Owner.World.MaximumCollisionRadiusForQuery
+            radius=area+weaponRange+Owner.World.MaximumCollisionRadiusForQuery()
                 +32f*MathF.Sqrt(.001f);
         }
         return RuntimeSpatialUnitQuery.Around(Owner.World,caster.Pos,radius);
