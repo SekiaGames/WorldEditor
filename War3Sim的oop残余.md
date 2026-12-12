@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,196 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 58,183 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -77,6 +77,8 @@
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 继承链要按「订单 = 实体 + 枚举 + 字段」重写，才能动 `MovementExecution`。
 
 **P4 Ability/Buff（进行中）**
+
+**能力状态已进组件**：`AbilityAspect`（`[ChildOf(typeof(Unit))]`，原名 `UnitAbilityMember`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`FrameTickOverridden`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`。`Ability.Level` 与 `Ability.SourceItem` 已从字段改为经 `AbilityAspect` 读写的属性，未挂载时走 `_levelFallback`/`_sourceItemFallback`；挂载时把 fallback 带进组件，卸载时 `StashMemberState` 回写 fallback，重挂不丢等级。
 
 现状：`Ability` 是抽象类，虚钩子 `OnAdd`/`OnLevelUp`/`OnDisabledStateChanged`/`OnRemove`/`OnTick`/`PrepareAttack`/`ApplyOutgoing`，实例存在 `AbilityContainer.Items`（`List<Ability>`）；`Runtime*Ability` 187 个、`AuraAbility` 子类 14 个；伤害侧已有一半走 `War3OutgoingDamage_Abilities` 的类型 switch，攻击侧仍是 `AttackLaunchContext` 里的虚调用。
 

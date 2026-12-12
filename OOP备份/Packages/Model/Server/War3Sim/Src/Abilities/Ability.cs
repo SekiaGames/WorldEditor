@@ -5,7 +5,6 @@ namespace ET.OpenWC3;
 
 using static AbilityDataSystem;
 
-// 技能基类 (对标 CAbility/AbstractCAbility)
 
 [EnableClass]
 public abstract class Ability
@@ -29,7 +28,7 @@ public abstract class Ability
     public virtual bool IsPolymorphEffect => false;
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
-    internal EntityRef<UnitAbilityMember> Member;
+    internal EntityRef<AbilityAspect> Member;
     int _commandInstanceIdFallback;
     long _attachmentVersionFallback, _initializedAttachmentVersionFallback, _lastTickStepFallback;
 
@@ -64,17 +63,6 @@ public abstract class Ability
         set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _scriptHideCountFallback = value; }
     }
     public bool HiddenFromCommandCard => ScriptHideCount > 0;
-    /// <summary>
-    /// 该技能类在原版 **没有命令按钮** —— 对标 `CAbility::+0x1c0` 的命令提供者是
-    /// 语义空函数(`ret N`)。这是**类级事实**, 不随物编 `code`/`Art`/`Buttonpos` 变化:
-    /// 原版构造 `+0x1c0` UI 记录时不填图标与坐标, 命令卡因此不会出现该格。
-    ///
-    /// ★ 为什么必须在类上声明而不是查物编 code 表: 项目的空提供者表按
-    ///   <c>ResolveBaseCode(ObjectData)</c> 查 FourCC, 一旦某个技能实例的
-    ///   `ObjectData` 被错绑成单位数据(该数据没有 `code` 字段, 回落成单位 rawcode),
-    ///   查表就静默落空, 于是单位自带的 `Art`/`Buttonpos` 被当成技能 UI 画出来 ——
-    ///   凤凰(Aphx)正是这样在命令卡上多出一个 BTNMarkOfFire 图标的。
-    /// </summary>
     public virtual bool NativeCommandProviderEmpty { get; protected set; }
 
     public string ContainerRawcode { get; set; } = "";
@@ -93,7 +81,12 @@ public abstract class Ability
     ///   命令卡/学习页/AI 一律只问"有没有来源物", 与"是主动还是被动"彻底解耦,
     ///   结构上不可能再出现两边判定不一致。
     /// </summary>
-    public object SourceItem { get; set; }
+    object _sourceItemFallback;
+    public object SourceItem
+    {
+        get => Member.Entity is { } item ? item.SourceItem : _sourceItemFallback;
+        set { if (Member.Entity is { } item) item.SourceItem = value; else _sourceItemFallback = value; }
+    }
     public bool GrantedByItem => SourceItem != null;
     public IRuntimeObjectData ObjectData { get; internal set; }
     public string DisplayName => ObjectData?.GetString("Name",
@@ -142,13 +135,6 @@ public abstract class Ability
     public IReadOnlyList<string> EffectArts { get; internal set; } = Array.Empty<string>();
     public IReadOnlyList<string> AreaEffectArts { get; internal set; } = Array.Empty<string>();
     public virtual IReadOnlyList<string> RuntimePreloadArts => Array.Empty<string>();
-    /// <summary>
-    /// 佩戴特效: 被动的**物品**技能(物编 item=1)配了 Specialart 和 Specialattach
-    /// 时, 该模型在装备期间常驻挂在持有者的 Specialattach 上(原版法球球体),
-    /// 卸下/丢弃后随技能移除而消失。主动技能即使配了 Specialart 也只在施放时
-    /// 由 SpawnSpecialArts 生成一次, 因此这里用「物品 + 被动 + 显式挂点」判定,
-    /// 不写死任何法球 rawcode: 商店球、战役球和地图自制球走同一条配置。
-    /// </summary>
     public bool HasPersistentSpecialArts { get; internal set; }
     public string MissileArt { get; internal set; } = "";
     public float MissileSpeed { get; internal set; }
@@ -170,8 +156,21 @@ public abstract class Ability
     public string EffectAttachment { get; internal set; } = "origin";
     public string SpecialAttachment { get; internal set; } = "origin";
 
-    // 技能等级/学习 (对标 CLevelingAbility + CAbilityHero 技能点)
-    public int Level = 1;          // 0 = 未学(仅 Learnable 技能起始为 0)
+    internal void StashMemberState(AbilityAspect member)
+    {
+        _levelFallback = member.Level;
+        _sourceItemFallback = member.SourceItem;
+        _cooldownFallback = member.Cooldown;
+        _cdRemainingFallback = member.CooldownRemaining;
+        _manaCostFallback = member.ManaCost;
+    }
+
+    int _levelFallback = 1;
+    public int Level
+    {
+        get => Member.Entity is { } lv ? lv.Level : _levelFallback;
+        set { if (Member.Entity is { } lv) lv.Level = value; else _levelFallback = value; }
+    }
     public int ReactionNextTick;
     public int MaxLevel = 1;
     public bool Learnable = false; // 需消耗技能点学习
@@ -189,8 +188,6 @@ public abstract class Ability
             if(value)NextAutoCastScan=0f;
         }
     }
-    // Game.dll FUN_6f412170 自续定时器: 扫描无果/不可施放重臂 3s(槽+0x468),
-    // 成功施法重臂 max(前后摇+技能冷却,1s)(槽+0x3e0/+0x46c)。
     internal float NextAutoCastScan;
     internal const float AutoCastIdleRetrySeconds=3f;
     internal const float AutoCastPostCastMinSeconds=1f;
@@ -224,7 +221,6 @@ public abstract class Ability
     // level index through War3FieldNames, matching the previous interpolation.
 
 
-    // 禁用: 按原因的位掩码, 全部清除才可用 (对标 AbstractCAbility.disabled)
     internal int _disabled;
     public bool IsDisabled => _disabled != 0;
     public bool HasDispelSourceLevel => AbilityDataSystem.HasDispelSourceLevel(this);
@@ -249,14 +245,11 @@ public abstract class Ability
     public virtual void OnDisabledStateChanged() { }
 
 
-    // ---- 生命周期钩子 (对标 CAbility) ----
     public virtual void OnAdd() { }
     public virtual void OnRemove() { }
     public virtual void OnSpawn() { }   // 单位加入世界时(Owner.World 就绪), 适合需要 World 的初始化
-    // 等级变化逐级触发 (对标 vtable +0x2e4 升级/+0x2e8 降级, SetUnitAbilityLevel 逐级调用)
     public virtual void OnLevelUp() { }
     public virtual void OnLevelDown() { }
-    // 设置等级(逐级走 OnLevelUp/OnLevelDown, 对标 SetUnitAbilityLevel 循环调虚函数)
 
     // Independent native timers can remain active while unit control is paused.
     public virtual bool TickRunsWhilePaused=>false;
@@ -285,7 +278,6 @@ public abstract class Ability
     public int IncomingSpellBlockPriority { get; protected set; } = 0x32;
     public bool ChecksSpellBlockOnImpact { get; protected set; }
 
-    // 激活校验 + 施放 (对标 checkCanUse + begin)
     public virtual bool CheckCanUse(UnitLegacy target, Vec2 point)
         => AbilityDispatch.CheckCanUse(this,target,point);
 
@@ -372,7 +364,6 @@ public abstract class Ability
 
     public bool CompleteCast(bool deferFinish = false) => AbilitySystem.CompleteCast(this, deferFinish);
 
-    // 施法阶段钩子 (对标 fireSpellEvents 各阶段): Channel=吟唱, Effect=效果生效
     protected virtual bool EffectEventBeforePayment => false;
     internal bool EffectBeforePaymentAccess => EffectEventBeforePayment;
     protected virtual bool SpawnSpecialArtsOnCast => true;
@@ -407,8 +398,6 @@ public abstract class Ability
 
 
 
-    // Blizzard 的 BlinkCaster 资源明确表示施法者位置。若按通用 unit-target
-    // 规则挂到目标身上，Blink Strike / Phantom Strike / Reality Rift 会反向闪烁。
 
 
 
@@ -420,13 +409,11 @@ public abstract class Ability
 
     protected virtual void OnCastFinished(bool interrupted, bool successful) { }
     internal void InvokeOnCastFinished(bool interrupted, bool successful) => OnCastFinished(interrupted, successful);
-    // 对标 Java CAbility 钩子
     public void OnCancelFromQueue() { }   // 从订单队列取消(引导中断退蓝等)
     public virtual void OnSetUnitType() { }        // 单位变形后技能重挂(德鲁伊变身)
     public virtual bool CheckBeforeQueue(UnitLegacy target, Vec2 point, int orderId)
         => CheckBeforeQueue(target, point);
     public virtual bool CheckBeforeQueue(UnitLegacy target, Vec2 point) => true;  // 入队前响应(autocast 切换不真正入队返回 false)
-    // 扣蓝(对标 chargeMana): 默认在 Begin 扣; 重写可做不足检查/减免
 
     // 67dc40: immediate observers (1), then fixed priority buckets (2..8).
     // Custom host observers retain the immediate callback by default.
