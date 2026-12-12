@@ -8,51 +8,20 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
-    IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
-
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public bool AlwaysAutoCast { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SlowBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public override IReadOnlyList<string> RuntimePreloadArts=>SlowAbilitySystem.PreloadArts(this,objects);
+    public float MoveSpeedReduction=>SlowAbilitySystem.MoveSpeedReduction(this);
+    public float AttackSpeedReduction=>SlowAbilitySystem.AttackSpeedReduction(this);
+    public bool AlwaysAutoCast=>SlowAbilitySystem.AlwaysAutoCast(this);
+    public float NormalDuration=>SlowAbilitySystem.NormalDuration(this);
+    public float HeroDuration=>SlowAbilitySystem.HeroDuration(this);
+    public string SlowBuffRawcode=>SlowAbilitySystem.BuffRawcode(this);
+    public TargetFlags AllowedTargets=>SlowAbilitySystem.AllowedTargets(this);
 
-    public void RefreshSlowData()
-    {
-        int level=Math.Max(1,Level);
-        MoveSpeedReduction=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        AttackSpeedReduction=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        AlwaysAutoCast=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0)!=0;
-        NormalDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,
-                NormalDuration));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        SlowBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
-        if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];
-        string art=objects?.GetBuff(SlowBuffRawcode)?.GetString("TargetArt","");
-        _runtimePreloadArts=string.IsNullOrWhiteSpace(art)
-            ?Array.Empty<string>():new[]{art.SplitConfig(',', StringSplitOptions.TrimEntries)[0]};
-    }
-
-    public override void OnLevelUp()=>RefreshSlowData();
-    public override void OnLevelDown()=>RefreshSlowData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&NativeSpellTargetRules.Matches(this,target)&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&NativeSpellTargetRules.Matches(this,target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
