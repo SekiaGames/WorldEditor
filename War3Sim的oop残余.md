@@ -61,7 +61,7 @@
 **P3 门面收缩**
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
-- 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 已完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。后续按同样方式处理 `CAbility`/`CUnit`/`CPrCluster` 等仍继承 `CAgentWar3` 的类。
+- 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask` 完成首个脱镜像试点，内联 `FieldC`/`Field10`/`ReferenceCount4`/`RefCount`/`Field20` 并移除 `CAgentWar3` 基类，`TaskLinkage.CurrentTask54` 收窄为 `CTask`。`CAbility` 也已完成脱基类，内联同一组代理字段，`NativeAgentContext.Agent54`/`AbilityLookupServices.Resolve044150` 收为 `object`。后续按同样方式处理 `CUnit`/`CPrCluster` 等仍继承 `CAgentWar3` 的类。
 - 订单族：`COrderPoint → COrderPoint2 → COrderTarget` 按“订单 = 实体 + 枚举 + 字段”重写，才能动 `MovementExecution`。
 - 这两项是 `Src/Core/Pathing` 12,619 行和 `MovementExecution` 的前置条件。
 
