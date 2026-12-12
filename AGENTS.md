@@ -75,3 +75,5 @@
 - AOT相关：泛型方法AOT丢失元数据，只给反射建对象的位置补上裁剪标注。
 
 - Mac-CentosArm64虚拟机
+
+- LauncherTuning 设置游戏中的倍率

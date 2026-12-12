@@ -11,9 +11,6 @@ public sealed class RuntimeAttackSpeedBonusAbility : AuraAbility
     public float AttackSpeedFactor { get; internal set; }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    protected override bool CanAffect(UnitLegacy target)
-        =>!IsDisabled&&target!=null&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-            &&CanAffectExotic(target,Owner.World);
 
     public override void OnAdd()=>this.RefreshAttackSpeedBonus();
     public override void OnSpawn()=>this.RefreshAttackSpeedBonus();

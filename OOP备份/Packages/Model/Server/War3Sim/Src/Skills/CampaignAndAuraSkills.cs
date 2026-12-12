@@ -8,9 +8,6 @@ namespace ET.OpenWC3;
 
 public sealed class VampiricAura : AuraAbility
 {
-    protected override bool CanAffect(UnitLegacy target)
-        =>!IsDisabled&&base.CanAffect(target)
-            &&target.WeaponList.Any(w=>w.WeaponType==WeaponType.Melee&&w.IsEnabledFor(target));
     public override string Name => "吸血光环";
     public VampiricAura()
     {

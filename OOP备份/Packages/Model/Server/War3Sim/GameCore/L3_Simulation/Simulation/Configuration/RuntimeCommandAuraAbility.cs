@@ -29,13 +29,8 @@ public class RuntimeCommandAuraAbility : AuraAbility
     public override void OnLevelDown()=>this.RefreshCommandAuraData();
     public bool BuffMatches(AuraBuff buff)=>buff is RuntimeCommandAuraBuff command
         &&command.Matches(DamageFactor+TechDamageFactorBonus,AffectsMelee,AffectsRanged,FlatBonus);
-    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
+    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&this.CanAffect(buff.Owner);
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        if(IsDisabled)return false;
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 
 }
 

@@ -16,10 +16,6 @@ public sealed class RuntimeThornsAuraAbility : AuraAbility
     public override void OnLevelUp()=>this.RefreshThornsAuraData();
     public override void OnLevelDown()=>this.RefreshThornsAuraData();
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 }
 
 

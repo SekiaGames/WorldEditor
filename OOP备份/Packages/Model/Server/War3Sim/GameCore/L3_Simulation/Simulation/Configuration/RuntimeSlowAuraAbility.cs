@@ -20,10 +20,6 @@ public sealed class RuntimeSlowAuraAbility : AuraAbility
     public override void OnLevelUp()=>this.RefreshSlowAuraData();
     public override void OnLevelDown()=>this.RefreshSlowAuraData();
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 }
 
 

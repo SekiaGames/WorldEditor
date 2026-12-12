@@ -21,8 +21,6 @@ public sealed class RuntimeNeutralRegenAbility : AuraAbility
     public override void OnLevelUp()=>this.RefreshNeutralRegenData();
     public override void OnLevelDown()=>this.RefreshNeutralRegenData();
 
-    protected override bool CanAffect(UnitLegacy target)=>!IsDisabled
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
 

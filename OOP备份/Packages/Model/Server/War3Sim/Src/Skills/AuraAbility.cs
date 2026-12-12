@@ -36,35 +36,6 @@ public abstract class AuraAbility : Ability
         }
     }
 
-    // Authored target masks use the same directional alliance classifier as
-    // spells. AffectsAllies supplies the fallback for an unconfigured aura.
-    protected virtual bool CanAffect(UnitLegacy target)
-    {
-        if (target == null || !target.Alive) return false;
-        World? world = Owner?.World;
-        if (world == null) return false;
-        TargetFlags rules=HasConfiguredTargets?ConfiguredTargets:
-            AffectsAllies?TargetFlags.Self|TargetFlags.Player|TargetFlags.Ally:TargetFlags.Enemy;
-        if(!target.CanBeTargetedBy(Owner,rules,useHeroSpellRules:true))return false;
-        return CanAffectExotic(target, world);
-    }
-
-    protected virtual bool CanAffectExotic(UnitLegacy target, World world)
-    {
-        War3GameplayConfig? config = world.GameplayConfig;
-        if (config == null) return true;
-        if (Owner.IsHero && Owner.MovementType == MovementType.Fly
-            && !config.Value.FlyingHeroesBestowAuras) return false;
-        // 3D99A0: illusion/invisible source gates are skipped for self recipients.
-        if (!ReferenceEquals(target, Owner))
-        {
-            if (Owner.IsIllusion && !config.Value.IllusionsBestowAuras) return false;
-            if (Owner.Invisible && !config.Value.InvisibleUnitsBestowAuras) return false;
-        }
-        // Animated/Burrowed 门需要变形/潜伏单位状态, 引擎尚无对应机制, 暂缺。
-        return true;
-    }
-
     public override void OnTick(float dt)
     {
         base.OnTick(dt);
@@ -100,7 +71,7 @@ public abstract class AuraAbility : Ability
                 // 全世界单位数) 的无谓开销。距离是纯数值比较, 放前面等价且更便宜。
                 // (CollectNearbyUnits 不做距离过滤, 所以这里仍需判距离。)
                 if (Vec2.Dist(u.Pos, Owner.Pos) > Radius) continue;
-                if (!CanAffect(u)) continue;
+                if (!this.CanAffect(u)) continue;
                 // ★ 报告 S3: 此前 `foreach(Ability ability in u.Abilities)` 会因
                 //   IEnumerable 而**装箱**; 改用索引器 + Count。
                 //   注意容器没有 this[] 索引器, 要走 .Items[i]。

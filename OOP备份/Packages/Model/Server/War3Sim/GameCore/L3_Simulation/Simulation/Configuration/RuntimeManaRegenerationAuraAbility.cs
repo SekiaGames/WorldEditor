@@ -18,15 +18,6 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
     public override void OnLevelUp()=>this.RefreshManaRegenerationAuraData();
     public override void OnLevelDown()=>this.RefreshManaRegenerationAuraData();
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        // 3e17a0: general mask, current < maximum, intrinsic mana regen >= 0.
-        // The last query uses the unit type, not the sum of existing modifiers.
-        if(IsDisabled||target==null||!target.Alive||target.Mana>=target.MaxMana)return false;
-        if(Objects?.Get(target.TypeId)?.GetFloat("regenMana",0)<0)return false;
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-            &&CanAffectExotic(target,Owner.World);
-    }
 
 
 

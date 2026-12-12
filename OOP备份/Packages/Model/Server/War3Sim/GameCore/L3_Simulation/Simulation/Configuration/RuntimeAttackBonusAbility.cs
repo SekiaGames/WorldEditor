@@ -17,9 +17,6 @@ public sealed class RuntimeAttackBonusAbility : AuraAbility
         War3UnitBridge.ReadAbilityNumber(Owner, Rawcode, Level, "DataA") ?? DamageBonusValue;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    protected override bool CanAffect(UnitLegacy target)
-        =>!IsDisabled&&target!=null&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-            &&CanAffectExotic(target,Owner.World);
 
     public override void OnAdd()=>this.RefreshAttackBonus();
     public override void OnSpawn()=>this.RefreshAttackBonus();

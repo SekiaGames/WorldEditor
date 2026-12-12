@@ -17,13 +17,8 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
 
     public override void OnLevelUp()=>this.RefreshLifeRegenerationAuraData();
     public override void OnLevelDown()=>this.RefreshLifeRegenerationAuraData();
-    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
+    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&this.CanAffect(buff.Owner);
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        if(IsDisabled)return false;
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 
 }
 

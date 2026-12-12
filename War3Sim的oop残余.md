@@ -48,7 +48,7 @@
 
 ## 3. 剩余 OOP 规模（`/Volumes/Data/Work/WorldEditor/OOP备份/`）
 
-备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 59,097 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
+备份目录保存「尚未实体化」的 War3 逻辑快照，每轮同步一次，用于评估工作量：**361 个文件 / 59,004 行**（只收普通 class，enum 与 static class 不收），分组与逐文件行数见其 `README.md`。
 
 最大的 12 个文件：
 
@@ -86,8 +86,9 @@
 
 1. **已完成**：`AbilityDispatchSystem` 接管攻击侧 `PrepareAttack`，`AttackLaunchContext` 两处虚调用改成按类型分派；`CriticalStrike`(89→18) 的 `PrepareAttack`/`ApplyOutgoing`/`TryRoll`/`ApplyCrit`/`ForcePunch` 与 `NativeProcThreshold` 静态表迁 `CriticalStrikeSystem`，伤害事件处理器与 `RuntimeDemolishAbility`/`RuntimeDrunkenBrawlerAbility` 改调系统方法。
 2. **已完成**：`Evasion`(29→15) 的 `_appliedEvasion` 进 `UnitEvasionState`，`RefreshEvasion`/`ClearEvasion` 迁 `EvasionSystem`；五个生命周期钩子已删，改由 `AbilityDispatchSystem.OnAdd/OnRemove/OnLevelUp/OnLevelDown/OnDisabledStateChanged` 分派（`AbilityContainer.Lifecycle` 3 处、`AbilityDataSystem` 5 处、`OnSpawn` 1 处共 9 处虚调用已收敛）。
-3. **已完成**：14 个光环子类的 `CreateBuff` 全部进 `AuraBuffSystem`（按类型 switch，含 Devotion/Endurance 的 BuffID 合并语义），`Refresh*Data` 进 `AuraAbilityDataSystem`，`AuraAbility.CreateBuff` 虚方法删除；子类现在只剩 `CanAffect`/`FindExistingBuff`/`RefreshExistingBuff` 三个虚重写与数据字段。
-3a. 光环剩余：`CanAffect`/`FindExistingBuff`/`RefreshExistingBuff` 三个虚方法、`AuraAbility.OnTick` 的扫描循环、`AuraBuff.SourceAura` 的 `AuraAbility` 类型引用，等 `AbilityAspect` 落地后一起换。
+3. **已完成**：14 个光环子类的 `CreateBuff` 全部进 `AuraBuffSystem`（按类型 switch，含 Devotion/Endurance 的 BuffID 合并语义），`Refresh*Data` 进 `AuraAbilityDataSystem`，`AuraAbility.CreateBuff` 虚方法删除。
+3a. **已完成**：`FindExistingBuff`/`RefreshExistingBuff` 的 10 处虚重写与基类两个虚方法删除，改走 `AuraAbilitySystem` 的类型分派；`CanAffect`/`CanAffectExotic` 的 13 处虚重写与基类两个虚方法同样迁进 `AuraAbilitySystem`（按光环类型保留原判据：虚弱/魅魔的最大法力门、法力回复的满蓝与 `regenMana` 门、辉煌的变形门、吸血的近战武器门、耐力的 `ConfiguredTargets|Alive`）。光环子类现在只剩数据字段与 `CanRetainBuff` 重写。
+3b. 光环剩余：`CanRetainBuff` 3 处重写、`AuraAbility.OnTick` 的扫描循环、`AuraBuff.SourceAura` 的 `AuraAbility` 类型引用，等 `AbilityAspect` 落地后一起换。
 4. 生命周期事件化：9 处调用已收敛到 `AbilityDispatchSystem`（候选 seam），后续把 `AEvent` 处理器挂到 `WorldEntity`，再逐类删除 `Ability` 上的虚钩子。
 5. 批量：`Runtime*Ability` 按 rawcode 前缀分批，每批一提交。
 

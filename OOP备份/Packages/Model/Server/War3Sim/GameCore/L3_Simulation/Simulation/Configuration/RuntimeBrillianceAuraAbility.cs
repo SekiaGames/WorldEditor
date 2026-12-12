@@ -17,19 +17,6 @@ public sealed class RuntimeBrillianceAuraAbility
     public override void OnLevelUp()=>this.RefreshBrillianceAuraData();
     public override void OnLevelDown()=>this.RefreshBrillianceAuraData();
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        // Native +340=4A19B0 rejects a zero mana-property maximum.
-        if(target==null||target.MaxMana<=0)return false;
-        // 3D99A0 skips illusion/invisible source gates for self recipients.
-        if(!ReferenceEquals(target,Owner))
-        {
-            var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
-            if(Owner.IsIllusion&&!config.IllusionsBestowAuras)return false;
-            if(Owner.Invisible&&!config.InvisibleUnitsBestowAuras)return false;
-        }
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 
 }
 

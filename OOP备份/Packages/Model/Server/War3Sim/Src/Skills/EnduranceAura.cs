@@ -22,9 +22,4 @@ public sealed class EnduranceAura : AuraAbility
         base.OnTick(dt);
     }
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        if(target==null||target.Removed||!CanAffectExotic(target,Owner.World))return false;
-        return target.CanBeTargetedBy(Owner,ConfiguredTargets|TargetFlags.Alive,useHeroSpellRules:true);
-    }
 }

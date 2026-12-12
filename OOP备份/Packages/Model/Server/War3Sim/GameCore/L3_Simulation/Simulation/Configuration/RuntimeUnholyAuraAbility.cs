@@ -17,13 +17,8 @@ public sealed class RuntimeUnholyAuraAbility
 
     public override void OnLevelUp()=>this.RefreshUnholyAuraData();
     public override void OnLevelDown()=>this.RefreshUnholyAuraData();
-    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&CanAffect(buff.Owner);
+    public override bool CanRetainBuff(AuraBuff buff)=>buff?.Owner!=null&&this.CanAffect(buff.Owner);
 
-    protected override bool CanAffect(UnitLegacy target)
-    {
-        if(IsDisabled)return false;
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 
 }
 

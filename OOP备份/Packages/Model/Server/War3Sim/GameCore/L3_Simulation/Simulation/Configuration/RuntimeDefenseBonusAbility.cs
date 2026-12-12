@@ -13,9 +13,6 @@ public sealed class RuntimeDefenseBonusAbility : AuraAbility
     public float ArmorBonus { get; internal set; }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    protected override bool CanAffect(UnitLegacy target)
-        =>!IsDisabled&&target!=null&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-            &&CanAffectExotic(target,Owner.World);
 
     public override void OnAdd()=>this.RefreshDefenseBonus();
     public override void OnSpawn()=>this.RefreshDefenseBonus();
