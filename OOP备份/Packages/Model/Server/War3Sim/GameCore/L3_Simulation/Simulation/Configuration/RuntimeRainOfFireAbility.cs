@@ -13,14 +13,14 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     internal War3RainOfFire Rain=>_rain.Entity;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
-    public int WaveCount { get; private set; }
-    public float DamagePerWave { get; private set; }
-    public int ShardCount { get; private set; }
-    public float WaveInterval { get; private set; }
-    public float BuildingDamageFactor { get; private set; }
-    public float BurnDamagePerSecond { get; private set; }
-    public float MaximumDamagePerWave { get; private set; }
-    public float BurnDuration { get; private set; }
+    public int WaveCount => Math.Max(1, GetLevelInt("DataA", 0, 0));
+    public float DamagePerWave => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public int ShardCount => Math.Clamp(GetLevelInt("DataC", 0, 0), 1, 32);
+    public float WaveInterval => Math.Max(World.TickSeconds, GetLevelFloat("Cast", 0, 0f));
+    public float BuildingDamageFactor => GetLevelFloat("DataD", 0, 0f);
+    public float BurnDamagePerSecond => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
+    public float MaximumDamagePerWave => Math.Max(0, GetLevelFloat("DataF", 0, float.PositiveInfinity));
+    public float BurnDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public string BurnBuffRawcode { get; private set; }="";
     public string EffectRawcode { get; private set; }="";
     public int CompletedWaves=>Rain?.Completed??0;
@@ -28,21 +28,6 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     public void RefreshRainOfFireData()
     {
         int level=Math.Max(1,Level);
-        WaveCount=Math.Max(1,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0));
-        DamagePerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        ShardCount=Math.Clamp(RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,0),1,32);
-        WaveInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Cast",level,0));
-        BuildingDamageFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        BurnDamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        MaximumDamagePerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,float.PositiveInfinity));
-        BurnDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
         var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries);
@@ -55,7 +40,6 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;
         if((_allowedTargets&TargetRules.Shapes)==0)
-            // Stock ANrf omits a target shape; its area damage also hits buildings.
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

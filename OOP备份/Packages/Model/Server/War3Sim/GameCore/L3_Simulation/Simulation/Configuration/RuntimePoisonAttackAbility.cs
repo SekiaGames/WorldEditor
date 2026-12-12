@@ -14,26 +14,16 @@ public sealed class RuntimePoisonAttackAbility(War3ObjectData objects) : Ability
     TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public float DamagePerSecond { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
+    public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
+    public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
+    public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
+    public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
+    public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string PoisonBuffRawcode { get; private set; }="";
 
     public void RefreshPoisonAttackData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
         PoisonBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level).SplitConfig(',',
             StringSplitOptions.RemoveEmptyEntries
