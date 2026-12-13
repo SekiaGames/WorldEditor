@@ -332,119 +332,16 @@ public sealed class RuntimeSpellStealAbility : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public void RefreshSpellStealData()
-    {
-        CastTargets=GetLevelTargets();
-        CastTargets|=TargetFlags.Alive;
-    }
+    public void RefreshSpellStealData() => SpellStealAbilitySystem.RefreshSpellStealData(this);
     public override void OnLevelUp()=>RefreshSpellStealData();
     public override void OnLevelDown()=>RefreshSpellStealData();
-    // Auto-cast admission runs this for every candidate in range on every AI scan,
-    // so it walks the attachment list directly instead of building an OfType/Where
-    // iterator pair per candidate. Predicate and attachment order are unchanged.
-    bool TrySelectStealableBuff(UnitLegacy target,out Buff selected)
-    {
-        selected=null;
-        if(target?.Alive!=true||Owner==null)return false;
-        bool ally=Owner.World.AreAllied(Owner,target);
-        int level=0,priority=0;float fraction=0;
-        foreach(Ability candidate in target.Abilities)
-        {
-            if(candidate is not Buff buff||!buff.Magic||!buff.AutoDispel
-                ||!buff.SpellStealable)continue;
-            // Native 470570/46fc90 allow negative Hex under either directional
-            // PASSIVE or SHARED_SPELLS; the reverse relation does not qualify it.
-            if(buff is RuntimeHexBuff
-                ?!ally&&!Owner.World.SharedSpellsQuery(Owner,target)
-                :ally==buff.Positive)continue;
-            float remaining=buff.SpellStealRemainingFraction;
-            if(!ET.StandalonePathing.Combat.NativeSpellStealBuffSelection.ShouldReplace(
-                buff.SpellStealLevelIndex,buff.SpellStealSourcePriority,remaining,level,priority,fraction))continue;
-            selected=buff;level=buff.SpellStealLevelIndex;priority=buff.SpellStealSourcePriority;fraction=remaining;
-        }
-        return selected!=null;
-    }
-    Buff Stealable(UnitLegacy target)=>TrySelectStealableBuff(target,out Buff buff)?buff:null;
-    public Buff SelectStealableBuff(UnitLegacy target)
-    {
-        TrySelectStealableBuff(target,out Buff selected);
-        return selected;
-    }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true)==true&&Stealable(target)!=null;
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
-    {
-        target=null;point=default;
-        if(Owner?.World==null)return false;
-        bool ai=Owner.World.ComputerSpellAi(Owner.PlayerId);
-        float radius=ET.StandalonePathing.Combat.NativeAutoCastScanRadius.Read(Owner.DefaultAcquisitionRange,
-            CastRange,ai,Owner.CanMove&&!Owner.Snared&&!Owner.Stunned);
-        float castRadius=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(CastRange,Owner.CollisionSize);
-        float threshold=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(castRadius,castRadius);
-        Vec2 center=Owner.World.MovementBatch.PredictedObjectPoint(Owner);
-        float best=0;Buff selectedBuff=null;
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.InCastRange(Owner,radius))
-        {
-            if(Owner.DistanceTo(candidate)>radius||!CheckCanUse(candidate,candidate.Pos))continue;
-            Buff buff=SelectStealableBuff(candidate);
-            if(buff==null)continue;
-            // 4fbbd0 -> 4fbc50 tests eligible source Buffs only. Recipient
-            // discovery belongs to effect execution, not candidate admission.
-            Vec2 pos=Owner.World.MovementBatch.PredictedObjectPoint(candidate);
-            float distance=ET.StandalonePathing.Combat.NativeAutoCastPosition.SquaredDistance(
-                new(center.X,center.Y),new(pos.X,pos.Y));
-            if(target!=null&&!ET.StandalonePathing.Combat.NativeSpellStealRanking.ShouldReplace(ai,
-                distance,best,threshold,Owner.World.AreEnemies(Owner,candidate),Owner.World.AreEnemies(Owner,target),
-                Owner.World.SharedSpellsQuery(Owner,candidate),Owner.World.SharedSpellsQuery(Owner,target),
-                buff.ObjectData?.GetInt("priority",0,0,0)??0,selectedBuff.ObjectData?.GetInt("priority",0,0,0)??0,
-                buff.Permanent?0:buff.RemainingSeconds,selectedBuff.Permanent?0:selectedBuff.RemainingSeconds))continue;
-            target=candidate;best=distance;selectedBuff=buff;
-        }
-        point=target?.Pos??default;
-        return target!=null;
-    }
-    internal UnitLegacy FindRecipient(UnitLegacy target)
-    {
-        bool sourceAllied=Owner.World.AreAllied(Owner,target);
-        var hexBuff=SelectStealableBuff(target) as RuntimeHexBuff;
-        bool hex=hexBuff!=null;
-        // 4eee40 passes the stealing caster's position to range enumeration.
-        Vec2 center=hex?Owner.Pos:target.Pos;
-        return RuntimeSpatialUnitQuery.Around(Owner.World,center,ConfiguredAreaOfEffect).Where(unit=>unit.Alive&&!unit.Removed
-                // 4eee40 chooses the recipient side from Buff polarity.
-                // Hex is negative even when type 4 allows stealing it from
-                // an enemy, so its recipient must still be an enemy.
-                &&(hex?Owner.World.AreEnemies(Owner,unit)
-                    :Owner.World.AreAllied(Owner,unit)!=sourceAllied)
-                // Ordinary Asps is magical: original 654740 rejects magic
-                // immunity, while its ethereal gate permits this spell.
-                &&(!hex||!unit.MagicImmune)
-                &&(!hex||HexRecipientVisible(unit))
-                // 661060's outer 0x10006 mask runs before 4f0930.
-                // Its defaults require a living, vulnerable ground/air unit,
-                // independently of the saved Hex source mask.
-                &&(!hex||RuntimeHexAbility.CanTargetUsingRules(unit,Owner,
-                    TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy
-                    |TargetFlags.Alive|TargetFlags.Vulnerable,ignoreVisibility:true))
-                // 4f0930 evaluates the saved source mask relative to Asps owner.
-                // Visibility has a separate native gate, not part of this mask.
-                &&(!hex||RuntimeHexAbility.CanTargetUsingRules(unit,Owner,
-                    hexBuff.SourceTargetRules,ignoreVisibility:true))
-                &&Vec2.Dist(unit.Pos,center)<=ConfiguredAreaOfEffect
-                &&(sourceAllied?Owner.World.AreEnemies(Owner,unit):true))
-            // 4f0930 minimizes existing Hex remaining time before distance.
-            .OrderBy(unit=>hex?HexRemaining(unit):0)
-            .ThenBy(unit=>Vec2.Dist(unit.Pos,center)).ThenBy(unit=>unit.SimulationId)
-            .FirstOrDefault();
-    }
-    static float HexRemaining(UnitLegacy unit)
-    {
-        var buff=unit.GetAbility<RuntimeHexBuff>();
-        return buff==null||buff.Permanent?0:buff.RemainingSeconds;
-    }
-    // Use the same observer mask, fog gate and independent 67c3f0 fallback
-    // as other native target queries, including invisible vision donors.
-    bool HexRecipientVisible(UnitLegacy unit)=>NativeOrderTargetVisibility.CanSee(Owner,unit);
+    public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
+    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
+        SpellStealAbilitySystem.CheckCanTarget(this, target, point);
+    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
+        SpellStealAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
+    internal UnitLegacy FindRecipient(UnitLegacy target) => SpellStealAbilitySystem.FindRecipient(this, target);
+
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SpellStealAbilitySystem.OnEffect(this,target,point);
 
 }
