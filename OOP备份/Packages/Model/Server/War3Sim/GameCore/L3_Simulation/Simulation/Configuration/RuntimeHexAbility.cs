@@ -150,27 +150,23 @@ public sealed class RuntimeHexBuff
     public override bool IsPolymorphEffect=>true;
     public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
     public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
-    float _sourceNormalDuration;
-    float _sourceHeroDuration;
     public TargetFlags SourceTargetRules { get; private set; }=
         TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
     public override string Name=>ObjectData?.GetString("Bufftip","Hex")??"Hex";
     // Native 3fa750 -> context[1] -> 515320 stores the current level's mask.
     // Recasts replace it; later source-object edits do not affect this Buff.
     public void SetSourceTargetRules(TargetFlags rules)=>SourceTargetRules=rules;
-    public void SetSourceDurations(float normal,float hero)
-    {
-        _sourceNormalDuration=normal;
-        _sourceHeroDuration=hero;
-    }
+    public void SetSourceDurations(float normal,float hero)=>
+        HexBuffSystem.SetSourceDurations(this,normal,hero);
     public void TransferHexTo(UnitLegacy recipient)
     {
         // 5dba90 rebuilds source context and applies Hex to the recipient.
         // 3cdc00 retains configured normal/hero durations; a zero normal
         // context instead uses the timer's elapsed + remaining duration.
         float fallback=Permanent?0:Duration;
-        float normal=_sourceNormalDuration==0?fallback:_sourceNormalDuration;
-        float hero=_sourceNormalDuration==0?fallback:_sourceHeroDuration;
+        (float sourceNormal,float sourceHero)=HexBuffSystem.SourceDurations(this);
+        float normal=sourceNormal==0?fallback:sourceNormal;
+        float hero=sourceNormal==0?fallback:sourceHero;
         float duration=recipient.UsesHeroSpellRules?hero:normal;
         var existing=recipient.GetAbility<RuntimeHexBuff>();
         if(existing!=null)

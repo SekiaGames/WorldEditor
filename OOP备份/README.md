@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 132）；文件 361 个、总行数 53,397 行（按 wc -l）。
+同步时间：2026-12-13（Round 142）；文件 361 个、总行数 53,499 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -21,7 +21,7 @@
 
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（187 个，18,517 行）
+### 运行时技能装配（Simulation/Configuration）（187 个，18,535 行）
 
 - `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 955 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 761 行
@@ -33,7 +33,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDestroyerAbilities.cs` — 282 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrainAbility.cs` — 262 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAlternateFormAbility.cs` — 236 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHexAbility.cs` — 218 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHexAbility.cs` — 214 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 211 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMeteorRainAbility.cs` — 108 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRestorationAbilities.cs` — 206 行
@@ -73,7 +73,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDoomAbility.cs` — 119 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTownPortalAbility.cs` — 108 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrunkenHazeAbility.cs` — 117 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineOverlayRestoration.cs` — 117 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeGoldMineOverlayRestoration.cs` — 125 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStampedeAbility.cs` — 73 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTranquilityAbility.cs` — 106 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBreathOfFireAbility.cs` — 114 行
@@ -92,7 +92,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMetamorphosisAbility.cs` — 107 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeColdArrowsAbility.cs` — 106 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStarfallAbility.cs` — 106 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCoupleAbility.cs` — 103 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCoupleAbility.cs` — 117 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFeedbackAbility.cs` — 102 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNightElfHeroAbilities.cs` — 102 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCommandAuraAbility.cs` — 99 行
@@ -323,23 +323,23 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
 
-### 技能与 Buff（Src/Skills）（29 个，1,649 行）
+### 技能与 Buff（Src/Skills）（29 个，1,735 行）
 
-- `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 385 行
-- `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 338 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 427 行
+- `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 350 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs` — 71 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Blink.cs` — 60 行
 - `Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs` — 60 行
-- `Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs` — 57 行
-- `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs` — 49 行
+- `Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs` — 65 行
+- `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs` — 61 行
 - `Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs` — 49 行
-- `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 47 行
+- `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 55 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs` — 45 行
 - `Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs` — 44 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AvatarBuff.cs` — 42 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs` — 42 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 41 行
-- `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 41 行
+- `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 45 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs` — 34 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Charm.cs` — 30 行
@@ -355,14 +355,14 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/VampiricOrb.cs` — 11 行
 
-### 能力（Src/Abilities）（18 个，1,922 行）
+### 能力（Src/Abilities）（18 个，1,920 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 461 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 384 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 378 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 147 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 99 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 102 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 68 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 40 行

@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using ET.OpenWC3.War3Formats;
 
 namespace ET.OpenWC3.Game;
@@ -24,10 +24,18 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
     readonly int _snapshotResources;
     readonly string _neutralType;
     UnitLegacy _source;
-    bool _linked;
     World _world;
     UnitLegacy _overlay;
-    bool _restored;
+    bool Linked
+    {
+        get => GoldMineOverlaySystem.Linked(this);
+        set => GoldMineOverlaySystem.SetLinked(this, value);
+    }
+    bool Restored
+    {
+        get => GoldMineOverlaySystem.Restored(this);
+        set => GoldMineOverlaySystem.SetRestored(this, value);
+    }
 
     public RuntimeGoldMineOverlayRestoration(
         War3ObjectData objects,int neutralPlayerId,int neutralTeam,
@@ -65,10 +73,10 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
     public override void OnSpawn(){_world=Owner?.World??_world;Link();}
     void Link()
     {
-        if(_linked||_source==null||Owner?.World==null)return;
+        if(Linked||_source==null||Owner?.World==null)return;
         _world=Owner.World;
         if(_source.World==null){_source.Hidden=true;_world.Spawn(_source);}
-        _linked=Owner.GetAbility<CAbilityPossessedGoldMine>()?.BindUnderlying(_source)==true;
+        Linked=Owner.GetAbility<CAbilityPossessedGoldMine>()?.BindUnderlying(_source)==true;
     }
     public override void OnDeath()=>RestoreNeutralMine();
     public override void OnRemove()
@@ -76,7 +84,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
 
     void RestoreNeutralMine()
     {
-        if(_restored||_objects==null)return;
+        if(Restored||_objects==null)return;
         UnitLegacy overlay=Owner??_overlay;
         World? world=overlay?.World??_world;
         if(world==null)return;
@@ -85,12 +93,12 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
         int resources=Math.Max(0,overlay?.ResourceAmount??_snapshotResources);
         if(_source!=null)
         {
-            if(GoldMineIdentity.ResourceAbility(_source) is not CAbilityGoldMine ordinary){_restored=true;return;}
+            if(GoldMineIdentity.ResourceAbility(_source) is not CAbilityGoldMine ordinary){Restored=true;return;}
             ordinary.OverlayCc=null; // 4ab0b0 clears forward identity before the resource-zero branch.
         }
         if(resources==0)
         {
-            _restored=true;
+            Restored=true;
             // 4ab0b0 ->67b310 writes zero life; the death observer schedules its own 019f.
             if(_source!=null&&!_source.Retired)_source.Death.QueueZeroLife019F();
             return;
@@ -98,7 +106,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
         if(_objects.Get(_neutralType)==null)return;
         if(_source!=null)
         {
-            _restored=true;
+            Restored=true;
             if(_source.Retired)return;
             _source.ResourceAmount=resources;
             _source.Hidden=false;
@@ -107,7 +115,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
         }
         UnitLegacy neutral=ET.OpenWC3.Game.UnitFactory.Create(_objects,_neutralType,_neutralTeam,_position,_facing,bind:_world.BindCreatedUnit);
         if(neutral==null)return;
-        _restored=true;
+        Restored=true;
         neutral.PlayerId=_neutralPlayerId;
         // 优先保留死亡时剩余黄金，快照只用于缺失拥有者时的回退。
         neutral.ResourceAmount=resources;

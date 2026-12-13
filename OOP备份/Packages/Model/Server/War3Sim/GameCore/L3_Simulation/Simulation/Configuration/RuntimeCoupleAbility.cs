@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,12 +7,26 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
 {
-    UnitLegacy _partner;
-    internal UnitLegacy Partner => _partner;
-    internal bool OrderSeen => _orderSeen;
-    RuntimeCoupleAbility _mate;
-    bool _releasing;
-    bool _orderSeen;
+    internal UnitLegacy Partner
+    {
+        get => CoupleSystem.Partner(this);
+        private set => CoupleSystem.SetPartner(this, value);
+    }
+    internal bool OrderSeen
+    {
+        get => CoupleSystem.OrderSeen(this);
+        private set => CoupleSystem.SetOrderSeen(this, value);
+    }
+    private RuntimeCoupleAbility MateAbility
+    {
+        get => CoupleSystem.Mate(this);
+        set => CoupleSystem.SetMate(this, value);
+    }
+    private bool Releasing
+    {
+        get => CoupleSystem.Releasing(this);
+        set => CoupleSystem.SetReleasing(this, value);
+    }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public void RefreshCoupleData()=>OrderId="coupleinstant";
     public override void OnLevelUp()=>RefreshCoupleData();
@@ -20,11 +34,11 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public string PartnerType=>RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",Math.Max(1,Level)).Trim();
     public string ResultType=>RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",Math.Max(1,Level)).Trim();
     public bool MovingMember=>RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)!=0;
-    public bool WaitForOrderCompletion=>!MovingMember&&_partner!=null;
-    public void OnCastOrderEnded(bool interrupted){if(_partner!=null)Release();}
+    public bool WaitForOrderCompletion=>!MovingMember&&Partner!=null;
+    public void OnCastOrderEnded(bool interrupted){if(Partner!=null)Release();}
     public override int ResolveCastOrderId(int requested)=>requested==0?0xd021c:requested;
     public override bool CheckCastOrder(int order)=>order is 0xd021b or 0xd021c;
-    RuntimeCoupleAbility Mate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
+    RuntimeCoupleAbility FindMate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
         .FirstOrDefault(a=>a.PartnerType==Owner.TypeId&&a.ResultType==ResultType);
     internal bool Legal(UnitLegacy unit)
     {
@@ -32,13 +46,13 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
             ||unit==null||unit==Owner||!unit.Alive||unit.Removed||unit.Hidden
             ||unit.PlayerId!=Owner.PlayerId||unit.TypeId!=PartnerType||unit.IsIllusion
             ||unit.State.Paused||unit.State.Stunned||unit.State.Sleeping)return false;
-        var mate=Mate(unit);
+        var mate=FindMate(unit);
         return mate!=null&&!mate.IsDisabled&&mate.Level>0
-            &&(mate._partner==null||mate._partner==Owner)
-            &&(_partner==null||_partner==unit)
-            &&(mate._partner==Owner||mate.CdRemaining<=0);
+            &&(mate.Partner==null||mate.Partner==Owner)
+            &&(Partner==null||Partner==unit)
+            &&(mate.Partner==Owner||mate.CdRemaining<=0);
     }
-    public UnitLegacy FindPartner()=>_partner!=null?(Legal(_partner)?_partner:null):RuntimeSpatialUnitQuery.Around(Owner?.World,Owner?.Pos??default,GetLevelFloat("Area",fallback:900))
+    public UnitLegacy FindPartner()=>Partner!=null?(Legal(Partner)?Partner:null):RuntimeSpatialUnitQuery.Around(Owner?.World,Owner?.Pos??default,GetLevelFloat("Area",fallback:900))
         .Where(Legal).Where(u=>Vec2.Dist(Owner.Pos,u.Pos)<=GetLevelFloat("Area",fallback:900))
         .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null?FindPartner()!=null:Legal(target);
@@ -49,11 +63,11 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     {
         UnitLegacy partner=target??FindPartner();
         if(!Legal(partner))return null;
-        _orderSeen=true;
-        if(_partner==null)
+        OrderSeen=true;
+        if(Partner==null)
         {
-            _partner=partner;_mate=Mate(partner);
-            _mate._partner=Owner;_mate._mate=this;
+            Partner=partner;MateAbility=FindMate(partner);
+            MateAbility.Partner=Owner;MateAbility.MateAbility=this;
         }
         // DataB=0 is the waiting member; its Rng is authored as 99999.
         // DataB=1 has Rng=0 and uses CastOrder's actual contact approach.
@@ -61,16 +75,16 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     }
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
-        var partner=target??_partner??FindPartner();
+        var partner=target??Partner??FindPartner();
         if(!Legal(partner)){Release();return;}
-        if(_partner==null)ResolveCastApproachTarget(partner,point);
+        if(Partner==null)ResolveCastApproachTarget(partner,point);
         if(!MovingMember)
         {
             // 4c6fa0 avoids notifying an already paired member. Replacing its
             // active approach would cancel both reservations and lose the pair.
-            if(partner.Current is CastOrder existing&&existing.Ability==_mate
+            if(partner.Current is CastOrder existing&&existing.Ability==MateAbility
                 &&(existing.Target==null||existing.Target==Owner))return;
-            partner.Issue(new CastOrder{Ability=_mate,Target=Owner,Point=Owner.Pos,JassOrderId=0xd021b});
+            partner.Issue(new CastOrder{Ability=MateAbility,Target=Owner,Point=Owner.Pos,JassOrderId=0xd021b});
             return;
         }
         if(Owner.DistanceTo(partner)>CastRange){Release();return;}
@@ -86,15 +100,15 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     }
     void ClearPair()
     {
-        var mate=_mate;_partner=null;_mate=null;_orderSeen=false;
-        if(mate?._mate==this){mate._mate=null;mate._partner=null;mate._orderSeen=false;}
+        var mate=MateAbility;Partner=null;MateAbility=null;OrderSeen=false;
+        if(mate?.MateAbility==this){mate.MateAbility=null;mate.Partner=null;mate.OrderSeen=false;}
     }
     internal void Release()
     {
-        if(_releasing)return;_releasing=true;
-        var partner=_partner;var mate=_mate;ClearPair();
+        if(Releasing)return;Releasing=true;
+        var partner=Partner;var mate=MateAbility;ClearPair();
         if(partner?.Current is CastOrder order&&order.Ability==mate)partner.CancelOrders();
-        _releasing=false;
+        Releasing=false;
     }
     public override void OnDeath()=>Release();
     public override void OnRemove()=>Release();

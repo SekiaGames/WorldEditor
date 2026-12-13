@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3;
 
@@ -19,9 +19,8 @@ public enum ConstructionStyle
 public sealed class ConstructionProgress : Ability
 {
     public override string Name=>"Construction";
-    float _seedDuration;
+    float SeedDuration { get; set; }
     readonly UnitLegacy _initialWorker;
-    UnitLegacy _activeWorker;
     readonly ConstructionStyle _style;
     readonly Action<UnitLegacy,bool> _completedOrCancelled;
     readonly float _startLifeFraction;
@@ -35,15 +34,15 @@ public sealed class ConstructionProgress : Ability
         if(state!=null)return state;
         state=Owner?.EcsUnit?.EnsureConstructionState();
         if(state==null)return null;
-        state.Duration=_seedDuration;
+        state.Duration=SeedDuration;
         if(_initialWorker!=null)state.ActiveWorkers.Add(_initialWorker);
         return state;
     }
 
     float _duration
     {
-        get =>State() is { } state ? state.Duration : _seedDuration;
-        set { if(State() is { } state)state.Duration=value; else _seedDuration=value; }
+        get =>State() is { } state ? state.Duration : SeedDuration;
+        set { if(State() is { } state)state.Duration=value; else SeedDuration=value; }
     }
     float _elapsed
     {
@@ -117,7 +116,7 @@ public sealed class ConstructionProgress : Ability
     }
     [StaticField]
     static readonly List<UnitLegacy> _emptyActiveWorkers=new();
-    List<UnitLegacy> _activeWorkers =>State()?.ActiveWorkers??_emptyActiveWorkers;
+    List<UnitLegacy> ActiveWorkerList =>State()?.ActiveWorkers??_emptyActiveWorkers;
     internal float Elapsed { get => _elapsed; set => _elapsed = value; }
     internal float Duration { get => _duration; set => _duration = value; }
     internal float BuildFractionLast { get => _buildFractionLast; set => _buildFractionLast = value; }
@@ -125,7 +124,7 @@ public sealed class ConstructionProgress : Ability
     internal int PendingExtraLumber { get => _pendingExtraLumber; set => _pendingExtraLumber = value; }
     internal float AccGoldFraction { get => _accGoldFrac; set => _accGoldFrac = value; }
     internal float AccLumberFraction { get => _accLumberFrac; set => _accLumberFrac = value; }
-    internal List<UnitLegacy> ActiveWorkers => _activeWorkers;
+    internal List<UnitLegacy> ActiveWorkers => ActiveWorkerList;
     internal bool Finished => _finished;
     internal bool Cancelled => _cancelled;
 
@@ -133,9 +132,8 @@ public sealed class ConstructionProgress : Ability
         ConstructionStyle style=ConstructionStyle.Neutral,
         Action<UnitLegacy,bool> completedOrCancelled=null,float startLifeFraction=.1f)
     {
-        _seedDuration=Math.Max(World.TickSeconds,duration);
+        SeedDuration=Math.Max(World.TickSeconds,duration);
         _initialWorker=worker;
-        _activeWorker=style==ConstructionStyle.Human?worker:null;
         _style=style;
         _completedOrCancelled=completedOrCancelled;
         _startLifeFraction=Math.Clamp(startLifeFraction,0.01f,1f);
@@ -143,8 +141,8 @@ public sealed class ConstructionProgress : Ability
 
     public int Percent=>Math.Clamp((int)MathF.Floor(_elapsed/_duration*100f),0,100);
     public bool IsPaused=>!CanAdvance();
-    public UnitLegacy Worker=>_activeWorkers.Count>0?_activeWorkers[0]:_initialWorker;
-    public int WorkerCount=>_activeWorkers.Count;
+    public UnitLegacy Worker=>ActiveWorkerList.Count>0?ActiveWorkerList[0]:_initialWorker;
+    public int WorkerCount=>ActiveWorkerList.Count;
     public ConstructionStyle Style=>_style;
     // 多农民加速建造的资源扣除回调: (playerId, gold, lumber) -> 是否扣除成功
     // 由游戏层注入; 未注入时不扣除资源 (兼容测试代码)
@@ -235,7 +233,7 @@ public sealed class ConstructionProgress : Ability
         for(int i=0;abilities!=null&&i<abilities.Count;i++)
             if(abilities[i].PausesConstruction)return false;
         if(_style!=ConstructionStyle.Human)return true;
-        foreach(var w in _activeWorkers)
+        foreach(var w in ActiveWorkerList)
         {
             if(w?.Alive==true&&!w.Removed
                 &&w.Current is ConstructionWorkOrder work
@@ -249,24 +247,20 @@ public sealed class ConstructionProgress : Ability
         if(_finished||_cancelled||_style!=ConstructionStyle.Human
             ||worker?.Alive!=true||worker.Removed||worker.PlayerId!=Owner.PlayerId)
             return false;
-        if(_activeWorkers.Contains(worker))return true;
+        if(ActiveWorkerList.Contains(worker))return true;
         // 额外农民加入: 记录待扣资源 (按建造进度慢慢扣, 不是加入时一次性扣)
-        if(_activeWorkers.Count>0)
+        if(ActiveWorkerList.Count>0)
         {
             _pendingExtraGold+=Math.Max(1,(int)MathF.Round(BaseGoldCost*0.15f));
             _pendingExtraLumber+=Math.Max(1,(int)MathF.Round(BaseLumberCost*0.15f));
         }
-        _activeWorkers.Add(worker);
-        // 保持 _activeWorker 指向第一个(用于兼容旧代码)
-        if(_activeWorker==null)_activeWorker=worker;
+        ActiveWorkerList.Add(worker);
         return true;
     }
 
     public void DetachWorker(UnitLegacy worker)
     {
-        _activeWorkers.Remove(worker);
-        if(_style==ConstructionStyle.Human&&ReferenceEquals(_activeWorker,worker))
-            _activeWorker=_activeWorkers.Count>0?_activeWorkers[0]:null;
+        ActiveWorkerList.Remove(worker);
     }
 
     void StoreWorkerInside()

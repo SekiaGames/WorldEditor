@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Pathing;
 
 // UnitLegacy-owned CAbilityMove state. The task/path execution adapter lives in
@@ -9,14 +9,18 @@ public sealed partial class CAbilityMove : Ability
 {
 
     public override string Name => "移动";
-    bool _movementDisabled;
+    bool MovementDisabled
+    {
+        get => MoveAbilityStateSystem.MovementDisabled(this);
+        set => MoveAbilityStateSystem.SetMovementDisabled(this, value);
+    }
     public override void OnDisabledStateChanged()
     {
         // 3e9fa0's zero-to-disabled crossing invokes vtable +e0 (5dea00),
         // whose 67d100 -> 03f870 stop chain clears the installed velocity.
         bool disabled = IsDisabled;
-        if (disabled && !_movementDisabled) Owner?.World?.MovementBatch.Cancel(Owner, null);
-        _movementDisabled = disabled;
+        if (disabled && !MovementDisabled) Owner?.World?.MovementBatch.Cancel(Owner, null);
+        MovementDisabled = disabled;
     }
     public override bool IsPassive => true; // Built-in command provider, not a castable spell.
     public uint Flags20;

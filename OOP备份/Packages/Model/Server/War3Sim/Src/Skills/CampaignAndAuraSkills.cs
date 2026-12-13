@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
 
@@ -26,8 +27,11 @@ public sealed class VampiricAura : AuraAbility
 
 public sealed class VampiricAuraBuff : AuraBuff
 {
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float Remaining
+    {
+        get => LegacyAuraBuffSystem.VampiricRemaining(this);
+        set => LegacyAuraBuffSystem.SetVampiricRemaining(this, value);
+    }
     public float LifeStealPct;   // 0.15 = 吸取造成伤害的 15%
     public override string Name => "吸血";
 
@@ -38,7 +42,7 @@ public sealed class VampiricAuraBuff : AuraBuff
         float difference=ET.StandalonePathing.Core.NativeSoftFloat.Add(value,-LifeStealPct);
         // Whole 514410 rejects meaningfully weaker values before refreshing.
         if(value<LifeStealPct&&Math.Abs(difference)>=.001f)return;
-        _remaining=4;Source=aura.Owner;SourceAura=aura;AuraLevel=level;
+        Remaining=4;Source=aura.Owner;SourceAura=aura;AuraLevel=level;
         Caster=aura.Owner;SourceAbility=aura;
         if(value>LifeStealPct&&Math.Abs(difference)>=.001f)LifeStealPct=value;
     }
@@ -81,9 +85,9 @@ public sealed class FarSight : Ability
 
 public sealed class FarSightRevealBuff : Buff
 {
-    Vec2 _center;
-    float _radius;
-    int _detectionMode;
+    readonly Vec2 _center;
+    readonly float _radius;
+    readonly int _detectionMode;
     public FarSightRevealBuff(Vec2 center, float radius, float duration,int detectionMode=0)
     {
         _center = center;
@@ -201,7 +205,11 @@ public sealed class SoulPreservation : Ability
 public sealed class SoulPreservationBuff : Buff
 {
 public SoulPreservationBuff() { _magic=false; }
-    bool _protected;
+    bool Protected
+    {
+        get => ET.OpenWC3.Game.SoulPreservationStateSystem.Protected(this);
+        set => ET.OpenWC3.Game.SoulPreservationStateSystem.SetProtected(this, value);
+    }
     public override string Name=>"灵魂保存";
     public Action<UnitLegacy> MagicImmunityCleanup { get; init; }
     public void RefreshPreservation(float duration)
@@ -211,7 +219,7 @@ public SoulPreservationBuff() { _magic=false; }
     }
     protected override void OnBuffAdd()
     {
-        _protected=true;
+        Protected=true;
         Owner.AddState(StateModType.Invulnerable);
         Owner.AddState(StateModType.MagicImmune);
         if(MagicImmunityCleanup!=null)MagicImmunityCleanup(Owner);
@@ -221,8 +229,8 @@ public SoulPreservationBuff() { _magic=false; }
     }
     protected override void OnBuffRemove()
     {
-        if(!_protected)return;
-        _protected=false;
+        if(!Protected)return;
+        Protected=false;
         Owner.RemoveState(StateModType.Invulnerable);
         Owner.RemoveState(StateModType.MagicImmune);
         if(!Owner.Alive||Owner.Removed)return;
@@ -315,7 +323,11 @@ sealed class DarkConversionBuff : Buff
     string resultId;
     internal string ResultId => resultId;
     public DarkConversionBuff(string resultId) {_magic=false; this.resultId = resultId; _positive = false; }
-    bool _controlApplied;
+    bool ControlApplied
+    {
+        get => ET.OpenWC3.Game.DarkConversionStateSystem.ControlApplied(this);
+        set => ET.OpenWC3.Game.DarkConversionStateSystem.SetControlApplied(this, value);
+    }
     public override string Name => "黑暗转换";
     public override bool TickRunsWhilePaused => true;
     protected override void OnBuffAdd()
@@ -326,13 +338,13 @@ sealed class DarkConversionBuff : Buff
         Owner.Orders.InterruptCurrentCast();
         Owner.Abilities.CancelChannel();
         Owner.AddState(StateModType.InternalPause);
-        _controlApplied=true;
+        ControlApplied=true;
     }
     protected override void OnBuffRemove()
     {
-        if(!_controlApplied)return;
+        if(!ControlApplied)return;
         Owner.RemoveState(StateModType.Sleep);
         Owner.RemoveState(StateModType.InternalPause);
-        _controlApplied=false;
+        ControlApplied=false;
     }
 }

@@ -1,13 +1,21 @@
-﻿using System;
+using System;
+using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
 
 
 public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
 {
-    float _applied;
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
+    float Applied
+    {
+        get => LegacyAuraBuffSystem.DevotionApplied(this);
+        set => LegacyAuraBuffSystem.SetDevotionApplied(this, value);
+    }
+    internal float Remaining
+    {
+        get => LegacyAuraBuffSystem.DevotionRemaining(this);
+        set => LegacyAuraBuffSystem.SetDevotionRemaining(this, value);
+    }
     public float ArmorBonus=>armorBonus;
     public override string Name => "虔诚";
 
@@ -23,21 +31,21 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
 
     protected override void OnBuffAdd()
     {
-        _applied=ComputeContribution();
-        Owner.Stats.AddNonStack("Devotion", _applied, 0, this);
+        Applied=ComputeContribution();
+        Owner.Stats.AddNonStack("Devotion", Applied, 0, this);
     }
     protected override void OnBuffRemove()
     {
         Owner.Stats.RemoveNonStack("Devotion", this);
-        _applied=0;
+        Applied=0;
     }
 
     public void RefreshParameters(float armor)
     {
         Owner.Stats.RemoveNonStack("Devotion", this);
         armorBonus=armor;
-        _applied=ComputeContribution();
-        Owner.Stats.AddNonStack("Devotion", _applied, 0, this);
+        Applied=ComputeContribution();
+        Owner.Stats.AddNonStack("Devotion", Applied, 0, this);
     }
 
     // 514410 merge: weaker input rejected without refreshing lifetime;
@@ -47,7 +55,7 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
         const float epsilon=.001f; // DAT_6FB59398, native 514410.
         float incoming=aura.ArmorBonus;
         if(incoming<armorBonus&&MathF.Abs(incoming-armorBonus)>=epsilon)return false;
-        _remaining=4;
+        Remaining=4;
         Source=aura.Owner;Caster=aura.Owner;SourceAura=aura;SourceAbility=aura;AuraLevel=level;
         if(incoming>armorBonus&&MathF.Abs(incoming-armorBonus)>=epsilon)
             RefreshParameters(incoming);

@@ -20,14 +20,56 @@ public sealed class Hero : Ability
     public bool XpSuspended;
     public bool AwaitingRevive;
     public bool Reviving;
-    bool _reviveStartNotified;
+    bool ReviveStartNotified
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.ReviveStartNotified(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetReviveStartNotified(this, value);
+    }
+    float CachedHp
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedHp(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedHp(this, value);
+    }
+    float CachedMp
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedMp(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedMp(this, value);
+    }
+    float CachedArmor
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedArmor(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedArmor(this, value);
+    }
+    float CachedDamage
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedDamage(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedDamage(this, value);
+    }
+    float CachedAttackSpeed
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedAttackSpeed(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedAttackSpeed(this, value);
+    }
+    float CachedLifeRegen
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedLifeRegen(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedLifeRegen(this, value);
+    }
+    float CachedManaRegen
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedManaRegen(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedManaRegen(this, value);
+    }
+    float CachedMoveSpeed
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedMoveSpeed(this);
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedMoveSpeed(this, value);
+    }
     public float ReviveLifeFactor => (Owner?.World?.GameplayConfig ?? War3GameplayConfig.Default).HeroReviveLifeFactor;
     public UnitLegacy Altar;            // 所属祭坛(复活点); 无则原地复活
 
-    float _hp, _mp, _armor, _dmg, _atkSpd, _lifeRegen, _manaRegen;
-    float _moveSpeed;
-    public float PrimaryAttackDamageBonus=>_dmg;
-    public float MovementSpeedBonus=>_moveSpeed;
+    public float PrimaryAttackDamageBonus=>CachedDamage;
+    public float MovementSpeedBonus=>CachedMoveSpeed;
 
     public Hero(PrimaryAttr primary, HeroStat str, HeroStat agi, HeroStat @int)
     { Primary = primary; Str = str; Agi = agi; Int = @int; }
@@ -36,8 +78,8 @@ public sealed class Hero : Ability
 
     public override void OnRemove()
     {
-        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,-_moveSpeed);
-        _moveSpeed=0;
+        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,-CachedMoveSpeed);
+        CachedMoveSpeed=0;
     }
 
     // 工厂装配时还没有 World，OnAdd 只能使用默认系数。入世后必须立即
@@ -66,15 +108,15 @@ public sealed class Hero : Ability
         if (Owner.IsIllusion || !AwaitingRevive || Reviving) return false;
         AwaitingRevive = false; Reviving = true;
         Altar=altar;
-        _reviveStartNotified=false;
+        ReviveStartNotified=false;
         if(notifyStarted)NotifyReviveStarted();
         return true;
     }
 
     public void NotifyReviveStarted()
     {
-        if(!Reviving||_reviveStartNotified)return;
-        _reviveStartNotified=true;
+        if(!Reviving||ReviveStartNotified)return;
+        ReviveStartNotified=true;
         EventBus.Fire(Owner.World, new EventContext { Event=GameEvent.HeroReviveStart,
             TriggerUnit=Owner,Target=Owner });
     }
@@ -85,8 +127,8 @@ public sealed class Hero : Ability
         Reviving=false;
         AwaitingRevive=!Owner.IsIllusion;
         Altar=null;
-        bool notify=_reviveStartNotified;
-        _reviveStartNotified=false;
+        bool notify=ReviveStartNotified;
+        ReviveStartNotified=false;
         if(notify)EventBus.Fire(Owner.World, new EventContext { Event=GameEvent.HeroReviveCancel,
             TriggerUnit=Owner,Target=Owner });
     }
@@ -196,17 +238,17 @@ public sealed class Hero : Ability
         // sends only the difference from the previously cached contribution.
         float moveSpeed=JassNativeReal.Multiply(JassNativeReal.FromInteger(agi),cfg.AgiMoveBonus);
 
-        ApplyMaxLifeDelta(hp - _hp); _hp = hp;
-        ApplyMaxManaDelta(mp - _mp); _mp = mp;
-        Owner.ArmorBonus += armor - _armor; _armor = armor;
-        Owner.DamageBonus += dmg - _dmg; _dmg = dmg;
-        Owner.AttackSpeedBonusPct += atkSpd - _atkSpd; _atkSpd = atkSpd;
+        ApplyMaxLifeDelta(hp - CachedHp); CachedHp = hp;
+        ApplyMaxManaDelta(mp - CachedMp); CachedMp = mp;
+        Owner.ArmorBonus += armor - CachedArmor; CachedArmor = armor;
+        Owner.DamageBonus += dmg - CachedDamage; CachedDamage = dmg;
+        Owner.AttackSpeedBonusPct += atkSpd - CachedAttackSpeed; CachedAttackSpeed = atkSpd;
         // 50b200 -> 50d0d0 -> 4007b0 installs strength regeneration as a
         // property modifier, independently of the authored regenType gate.
-        Owner.AlwaysLifeRegenBonus += lifeRegen - _lifeRegen; _lifeRegen = lifeRegen;
-        Owner.ManaRegen += manaRegen - _manaRegen; _manaRegen = manaRegen;
-        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,JassNativeReal.Add(moveSpeed,-_moveSpeed));
-        _moveSpeed=moveSpeed;
+        Owner.AlwaysLifeRegenBonus += lifeRegen - CachedLifeRegen; CachedLifeRegen = lifeRegen;
+        Owner.ManaRegen += manaRegen - CachedManaRegen; CachedManaRegen = manaRegen;
+        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,JassNativeReal.Add(moveSpeed,-CachedMoveSpeed));
+        CachedMoveSpeed=moveSpeed;
     }
 
     void ApplyMaxLifeDelta(float delta)

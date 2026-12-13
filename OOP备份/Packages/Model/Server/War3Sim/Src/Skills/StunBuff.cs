@@ -5,7 +5,11 @@ namespace ET.OpenWC3;
 public sealed class StunBuff : Buff
 {
     // Default false also preserves cleanup of previously saved active buffs.
-    bool _controlSuppressed;
+    bool ControlSuppressed
+    {
+        get => ET.OpenWC3.Game.StunControlStateSystem.Suppressed(this);
+        set => ET.OpenWC3.Game.StunControlStateSystem.SetSuppressed(this, value);
+    }
     // Native BPSE (CBuffPause) and BSTN (CBuffStun) are separate classes.
     // Custom BuffID metadata does not change the native class used for lookup.
     public string NativeClassId { get; init; }="BSTN";
@@ -29,13 +33,13 @@ public sealed class StunBuff : Buff
     {
         // BSTN 512E10 and BPSE 512B00/513D50 initialize their object
         // without acquiring real control for an illusion source.
-        _controlSuppressed=Caster?.IsIllusion==true;
-        if(!_controlSuppressed)Owner.AddState(StateModType.Stun);
+        ControlSuppressed=Caster?.IsIllusion==true;
+        if(!ControlSuppressed)Owner.AddState(StateModType.Stun);
     }
     protected override void OnBuffRemove()
     {
-        if(_controlSuppressed)return;
+        if(ControlSuppressed)return;
         Owner.RemoveState(StateModType.Stun);
-        _controlSuppressed=true;
+        ControlSuppressed=true;
     }
 }
