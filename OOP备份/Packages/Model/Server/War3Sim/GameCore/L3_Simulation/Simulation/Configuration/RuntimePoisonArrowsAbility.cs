@@ -108,38 +108,24 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
 }
 
 
-public sealed class RuntimePoisonArrowsBuff
-    : Buff
+public sealed class RuntimePoisonArrowsBuff : Buff
 {
-    float _damagePerSecond;
-    float _moveSpeedReduction;
-    float _attackSpeedReduction;
     public RuntimePoisonArrowsBuff(
-    float damagePerSecond,float moveSpeedReduction,float attackSpeedReduction) { _damagePerSecond=damagePerSecond; _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _positive=false; }
+    float damagePerSecond,float moveSpeedReduction,float attackSpeedReduction)
+    {
+        InitialDamagePerSecond=damagePerSecond;
+        InitialMoveSpeedReduction=moveSpeedReduction;
+        InitialAttackSpeedReduction=attackSpeedReduction;
+        _positive=false;
+    }
 
-    float _appliedMove;
-    float _appliedAttack;
-    float _damageTimer=1f;
-    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
-
+    public float InitialDamagePerSecond { get; }
+    public float InitialMoveSpeedReduction { get; }
+    public float InitialAttackSpeedReduction { get; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Poison")??"Poison";
-    public float DamagePerSecond=>_damagePerSecond;
+    public float DamagePerSecond=>PoisonArrowsBuffSystem.DamagePerSecond(this);
 
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*_moveSpeedReduction;
-        _appliedAttack=_attackSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
-
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
-
+    protected override void OnBuffAdd()=>PoisonArrowsBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>PoisonArrowsBuffSystem.OnBuffRemove(this);
 }
