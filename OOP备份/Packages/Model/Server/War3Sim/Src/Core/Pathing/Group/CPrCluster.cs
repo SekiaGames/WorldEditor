@@ -343,7 +343,7 @@ public sealed class CPrCluster
         }
         _state.MemberRecordCursor=0;
         _state.MemberRecordsDirty = false;
-        PromoteMovementForReuse();
+        this.PromoteMovementForReuse();
     }
 
 
@@ -420,15 +420,7 @@ public sealed class CPrCluster
 
 
 
-    internal void PromoteMovementForReuse()
-    {
-        if (_state.RequestChainDepth != 0 || _state.MemberRecordsDirty
-            || _state.MovementRetired is not { Count: > 0 }) return;
-        foreach (MovementExecution order in _state.MovementRetired)
-            if ((_movementFree ??= new()).Count < MovementPoolLimit)
-                _movementFree.Push(order);
-        _state.MovementRetired.Clear();
-    }
+
 
 
 
@@ -444,23 +436,9 @@ public sealed class CPrCluster
 
 
 
-    internal List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChain()
-    {
-        
-        _state.RequestChainDepth++;
-        try
-        {
-            return SnapshotRequestChainCore();
-        }
-        catch
-        {
-            this.EndRequestChainSnapshot();
-            throw;
-        }
-        finally {  }
-    }
 
-    List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChainCore()
+
+    internal List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChainCore()
     {
         var result = _requestChainSnapshots?.Count > 0
             ? _requestChainSnapshots.Pop() : new List<(CPrCluster,List<UnitLegacy>)>();
