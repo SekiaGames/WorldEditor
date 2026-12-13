@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,375 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,238 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,343 |
-| 路径镜像（Src/Core/Pathing） | 35 | 7,615 |
+| 路径镜像（Src/Core/Pathing） | 35 | 7,478 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -59,7 +59,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 503 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,228、`MovementExecution.cs` 1,173、`CProximityMap.cs` 1,142、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955。
+最大文件：`GameHudScreen.cs` 1,228、`CProximityMap.cs` 1,142、`War3GameScene.Smoke.cs` 1,062、`MovementExecution.cs` 1,036、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955。
 
 剩余是结构性 OOP，不再是字段级：`Ability` 基类及其 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
@@ -68,7 +68,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
-| 2 | `MovementExecution`（1,173 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `MovementExecution`（1,036 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
@@ -89,6 +89,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 共享请求簿记（最近发布点、是否有发布点、预算耗尽）在 `UnitPathState`，成员/宿主按单位状态判定。
 - 初始路线安装结果（是否到达、预算耗尽、终点、点数、续接计数、尝试/拒签次数）在 `UnitPathState`。
 - 最近航点、最近移动结果、地形阻塞次数/位置在 `UnitPathState`；`TerrainGiveUp` 仍按单条执行保留。
+- `CommitMovement` 的进度/阻塞/地形判定已外迁到 `MovementCommitSystem`，`MovementExecution` 只留转发。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 

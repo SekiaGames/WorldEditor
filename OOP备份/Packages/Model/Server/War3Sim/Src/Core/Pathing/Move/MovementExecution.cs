@@ -214,7 +214,7 @@ public sealed class MovementExecution
     }
     internal void ResumeBehavior() => _behaviorSuspended = false;
     public int LastExecuteTick { get; internal set; } = -1;
-    public int LastCommitTick { get; private set; } = -1;
+    public int LastCommitTick { get; internal set; } = -1;
     // EP-W2 诊断: 本拍求值是否落在成员抑制支 (0x42 冷却, 轻量消费对位)。
     public bool LastPlanSuppressed { get; internal set; }
     public int LastEnqueueTick { get; internal set; } = -1;
@@ -222,7 +222,7 @@ public sealed class MovementExecution
     public int LastEndTick { get; internal set; } = -1;
     public bool AbandonedByFriendlyBlock { get; private set; }
     public bool AbandonedByUnitBlock { get; private set; }
-    public UnitLegacy BlockingUnit { get; private set; }
+    public UnitLegacy BlockingUnit { get; internal set; }
     /// <summary>诊断: 转发给 CLrPath 的配额门 owner 身份。</summary>
     public object WorkOwner => _cursor == null ? null : _cursor.WorkOwner;
     public string DescribeOwner()=> $"move:u={_moveReqOwner?.SimulationId}/{_moveReqOwner?.TypeId} "
@@ -261,14 +261,14 @@ public sealed class MovementExecution
     internal UnitPathState PathState => _moveReqOwner?.BoundPathState;
     public Vec2 LastWaypoint => PathState?.LastWaypoint ?? default;
     public MovementResult LastMovementResult => PathState?.LastMovementResult ?? MovementResult.NoOp;
-    public CursorState LastCursorState { get; private set; }
+    public CursorState LastCursorState { get; internal set; }
     public bool InitialCoarseReachedGoal => PathState?.InitialCoarseReachedGoal == true;
     public bool InitialCoarseBudgetExhausted => PathState?.InitialCoarseBudgetExhausted == true;
     public Vec2 InitialCoarseEndpoint => PathState?.InitialCoarseEndpoint ?? default;
     public int InitialCoarsePointCount => PathState?.InitialCoarsePointCount ?? 0;
     public int TerrainBlockedCount => PathState?.TerrainBlockedCount ?? 0;
-    public bool HasSustainedNoProgress { get; private set; }
-    public bool TerrainGiveUp { get; private set; }
+    public bool HasSustainedNoProgress { get; internal set; }
+    public bool TerrainGiveUp { get; internal set; }
     public Vec2 LastTerrainBlockedPosition => PathState?.LastTerrainBlockedPosition ?? default;
     public Vec2 LastTerrainBlockedWaypoint => PathState?.LastTerrainBlockedWaypoint ?? default;
     public bool RetriedInitialStaticRoute { get; private set; }
@@ -811,145 +811,8 @@ public sealed class MovementExecution
     }
 
     internal void CommitMovement(UnitLegacy u, Vec2 moveTarget, MovementResult result, int tick,
-        UnitLegacy reportedBlockingUnit = null)
-    {
-        LastCommitTick = tick;
-        if (!IsActive || _cursor == null || u?.World == null) return;
-        World world = u.World;
-        UnitPathState path = u.BoundPathState;
-        path.LastMovementResult = result;
-        if (result is MovementResult.Suppressed or MovementResult.CursorWaiting
-            or MovementResult.CursorHeld)
-        {
-            BlockingUnit = null;
-            return;
-        }
-        float goalDistance = Vec2.Dist(u.Pos, _target);
-        bool goalImproved = goalDistance <= path.BestGoalDistance - ProgressDistance;
-        // Revisiting an old cell cannot refill retries. New terrain cells still
-        // count while a legitimate detour initially leads away from the goal.
-        bool plainPointMove = _group == null && _contactTarget == null
-            && _pathingTarget == null && _completionRadius <= 0f;
-        bool newProgressCell = !plainPointMove || MarkVisitedProgressCell(u, world,
-            world.PathingMap.CellX(u.Pos.X), world.PathingMap.CellY(u.Pos.Y));
-        bool madeProgress = _group != null
-            ? goalImproved
-            : newProgressCell && Vec2.Dist(u.Pos, path.LastProgressPos) >= ProgressDistance;
-        if (madeProgress)
-        {
-            path.LastProgressPos = u.Pos;
-            path.LastProgressTick = tick;
-            HasSustainedNoProgress = false;
-        }
-        // 兜圈子探测用: 只有朝目标净推进一格才计时重置, 原地打转/绕大圈
-        // 不算 (独立订单的 madeProgress 只看位移量, 会被打转喂饱)。
-        if (goalImproved || path.LastGoalImprovementTick == 0)
-        {
-            path.BestGoalDistance = goalDistance;
-            path.LastGoalImprovementTick = tick;
-        }
-        if (result == MovementResult.Moved)
-        {
-            if (madeProgress) _cursor.NotifyMovementProgress();
-            path.ConsecutiveNoOpFrames = 0;
-            path.BlockedFrames = 0;
-            path.LastBlockerId = -1;
-            path.SameBlockerCollisionTicks = 0;
-            path.SameBlockerRepaths = 0;
-            BlockingUnit = null;
-            return;
-        }
-        if (result == MovementResult.UnitBlocked)
-        {
-            // 使用方向评估/速度结算实际命中的实体 (从当前位置扫到远方
-            // waypoint 会越过近处友军, 把追击目标误报为 blocker 并把
-            // friendly contact 错分类为 enemy-block)。
-            UnitLegacy blocker = reportedBlockingUnit;
-            BlockingUnit = blocker;
-            bool blockerCanTranslate = blocker != null && !blocker.IsBuilding
-                && !blocker.Snared && blocker.MoveSpeed > 0f;
-            bool movingBlocker = blockerCanTranslate
-                && blocker.MovingPresenceFilteredForPlanning;
-            int blockerId = blocker?.SimulationId ?? -1;
-            if (blocker != null) _ignoredUnits?.Remove(blocker);
-            if (blockerId == path.LastBlockerId) path.SameBlockerCollisionTicks++;
-            else
-            {
-                path.LastBlockerId = blockerId;
-                path.SameBlockerCollisionTicks = 1;
-                path.SameBlockerRepaths = 0;
-            }
-            if (movingBlocker)
-            {
-                // 对方实际位移中: 每帧重试等待。LastMovedTick 判"真移动"——
-                // moving 位为真但 5 tick 无位移 = 假移动(攻击/施法/采集的位
-                // 残留或蠕动闪烁), 按静止 blocker 立即绕行, 不吃等待窗口。
-                int blockerLastMove = blocker?.Transform.LastMovedTick ?? -1;
-                bool blockerActuallyMoving = blockerLastMove >= 0
-                    && tick - blockerLastMove <= 5;
-                if (blockerActuallyMoving
-                    && ++path.BlockedFrames < ContactBlockWindowTicks) return;
-                path.BlockedFrames = 0;
-            }
-            if (blocker != null)
-            {
-                // 静止 blocker 是执行层对当前边的反例。每次接触都立即把
-                // 它并入 level-0 强制占用；昂贵的细路径失效最多每 9 tick
-                // 一次。这个节流是按 mover 的确定性时间门，不用 RNG，
-                // 也不会吞掉上次重算后新遇到的 blocker：它会累积到
-                // _contactBlocker，在下一次允许的细化中一并消费。
-                _cursor.NotifyFineEscape(blocker);
-                bool physicalRepathReady = path.LastPhysicalRepathTick < 0
-                    || tick - path.LastPhysicalRepathTick >= CLrPath.RecomputeIntervalTicks;
-                if (physicalRepathReady)
-                {
-                    path.LastPhysicalRepathTick = tick;
-                    path.SameBlockerRepaths++;
-                    _cursor.NotifyPhysicalBlocked(blocker);
-                }
-                // 挂起闸只作用于远目标的持续堵死 (决战风暴主力): 40+ 帧无净
-                // 位移才挂 (短暂排队 40 帧内必有进展); 近目标 (<6 格, 同点
-                // 挤入) 永不挂 —— 挂起会把每格挤入从 ~12 帧拖到 ~30 帧。
-                if (physicalRepathReady && path.SameBlockerRepaths > 1
-                    && tick - path.LastProgressTick > 40
-                    && Vec2.Dist(u.Pos, _target) > 6f * 32f)
-                    _cursor.RaiseSuspendNative();
-            }
-            else _cursor.NotifyBlocked();
-            // A completed member remains in MovementGroup's stable command
-            // array for formation bookkeeping, but OnEnd clears its active
-            // request identity. Native CMoveReq arbitration only applies while
-            // both entries still reference the same live request.
-            bool blockedByOwnGroup = blocker != null && u.MoveReqId >= 0
-                && blocker.MoveReqId == u.MoveReqId;
-            if (blockedByOwnGroup)
-            {
-                _group.Value.RefreshContactTargets(u,tick);
-                {}
-            }
-            return;
-        }
-        if (result == MovementResult.NoOp
-            && world.MovementBatch is CPrCluster speedHost && speedHost.InstalledMovementVelocity(u).LengthSquared > 0.0001f
-            && !u.Snared && u.CanMove)
-        {
-            path.ConsecutiveNoOpFrames++;
-            if (path.ConsecutiveNoOpFrames >= 2)
-            {
-                HasSustainedNoProgress = true;
-            }
-            return;
-        }
-        if (result != MovementResult.TerrainBlocked) return;
-        path.TerrainBlockedCount++;
-        path.LastTerrainBlockedPosition = u.Pos;
-        path.LastTerrainBlockedWaypoint = moveTarget;
-        int stationaryTicks = Math.Max(0, tick - u.Transform.LastMovedTick);
-        if (_cursor.NotifyTerrainBlocked(u.Pos) != CursorState.GivenUp) return;
-        TerrainGiveUp = true;
-        LastCursorState = CursorState.GivenUp;
-        _finishAfterCommit = true;
-    }
+        UnitLegacy reportedBlockingUnit = null) =>
+        MovementCommitSystem.CommitMovement(this, u, moveTarget, result, tick, reportedBlockingUnit);
 
     internal bool TryBuildInitialPath(World world, UnitLegacy unit)
     {
