@@ -294,86 +294,7 @@ public sealed class CLrPath
 
 
     internal CursorState AdvanceNormalContact(Vec2 curPos, out Vec2 next)
-    {
-        next = curPos;
-        // Native 114430 is entered again after 1139e0 returns terminal 4
-        // for a one-slot route at the current position. EP568's five-frame
-        // Game.dll run repeats the coarse search on every such frame while
-        // bit20 stays clear; the managed cursor previously kept returning 4
-        // from the stale slot even after its blocker moved away.
-        bool retryTerminalSlot = RetryCount == 1
-            && CoarseWaypoints.Count == 1 && !CoarseReachedGoal
-            && SamePathingCell(curPos, CoarseWaypoints[0]);
-        if (CoarseCursor < 0 || CoarseCursor >= CoarseWaypoints.Count
-            || retryTerminalSlot)
-        {
-            if (!TryAcquireCoarseBudget(out int budget)) return CursorState.Refining;
-            // Ledger site 0: AdvanceNormalContact (empty/terminal slot rebuild).
-            PathResult coarse=RunCoarseSearch(curPos,budget);
-            if (coarse.Points == null || coarse.Points.Count == 0) return CursorState.Refining;
-            CoarseWaypoints = coarse.Points;
-            CoarseSpecialEdges = coarse.SpecialEdges;
-            CoarseReachedGoal = coarse.ReachedGoal;
-            CoarseResultPartial = !coarse.ReachedGoal;
-            CoarseCursor = this.NativeInitialCoarseIndex(CoarseWaypoints.Count);
-            // 114fc0 skips the exact start slot once. Let 1137c0's distance gate
-            // below select 1125b0/114340; it has no same-cell skip and no
-            // Foot/Hover distinction. Preselecting here bypassed that gate.
-        }
-        next = CoarseWaypoints[CoarseCursor];
-        bool nearWaypoint = Vec2.Dist(curPos, next) <= NativeArrivalThreshold;
-        // An interaction approach point is useful only once the unit enters
-        // the live completion circle; do not consume it at point tolerance.
-        if (SearchGoalRadius > 0f && Vec2.Dist(curPos, GoalPoint) > CompletionRadius
-            && Vec2.Dist(next, GoalPoint) <= CompletionRadius) nearWaypoint = false;
-        var action = this.ClassifyNativeCoarseProgress(nearWaypoint,
-            CoarseCursor, CoarseWaypoints.Count, FineCursor, FineWaypoints?.Count ?? 0);
-        if (action == NativeCoarseAction.Terminal)
-        {
-            // 1137c0's internal 4 is consumed by 1123b0 -> 1139e0.
-            // It is not the dispatcher's final 4 until finite retries expire.
-            return ConsumeFiniteRetry(curPos, out next);
-        }
-        if (action == NativeCoarseAction.FineHandoff)
-        {
-            // 1137c0 -> 112460: advance fine, invalidate only coarse cursor,
-            // retain both buffers, and emit native 2 (no translation).
-    FineCursor= ArcLengthScanFine(curPos);
-            CoarseCursor = CoarseWaypoints.Count;
-            return CursorState.Refining;
-        }
-        // 1137c0 resets through 114f30 when far, or near a native coarse
-        // index > 0. Native arrays are goal->start: index 0 is the final
-        // point, corresponding to managed Count-1, not managed index 0.
-        if (this.ShouldResetNativeRetry(nearWaypoint,CoarseCursor,CoarseWaypoints.Count))
-        {
-        UnitBlockedReroute = false;
-    RetryCount= 0;
-        }
-    SuspendCount = 0;
-        if (action == NativeCoarseAction.Reselect)
-        {
-            // 114340 starts one native index nearer the goal, then tests
-            // subsequent candidates. Do not remain on the consumed point.
-            CoarseCursor++;
-            PullCoarseRope(curPos);
-            next = CoarseWaypoints[CoarseCursor];
-        }
-        if (!MapRef.LocalCollisionEnabled || Self == null)
-        {
-            return CursorState.Stepping;
-        }
-        
-        CursorState result = CheckLocalCollision(curPos, ref next);
-        // 1123b0@1123fa..11240b returns native 0 directly when 112890 is
-        // clean, retaining 114430/1137c0's coarse waypoint. Only the retry
-        // branch at 11242b restores the entry operand, then returns nonzero.
-        // Replacing a clean coarse waypoint with the attack target bypassed
-        // the planned detour and drove rear units through the front rank.
-        // Evidence: Tool/Scripts/NativeCoarseOperandProbe.py.
-        
-        return result;
-    }
+        => CLrPathBehaviorSystem.AdvanceNormalContact(this, curPos, out next);
 
 
 
@@ -383,7 +304,7 @@ public sealed class CLrPath
 
     // EP79: 112890 collects near the next step; 114ab0 coordinates waiting.
     // The searcher's own footprint is excluded, not the entire request/group.
-    CursorState CheckLocalCollision(Vec2 curPos, ref Vec2 nextWaypoint)
+    internal CursorState CheckLocalCollision(Vec2 curPos, ref Vec2 nextWaypoint)
     {
         LocalCollisionCheckSerial++;
         LocalCollisionBlocker = null;
@@ -672,18 +593,7 @@ public sealed class CLrPath
         => CLrPathBehaviorSystem.RefineSegmentCore(this, curPos, site);
 
     internal void PullCoarseRope(Vec2 curPos)
-    {
-        if (CoarseWaypoints == null || CoarseCursor >= CoarseWaypoints.Count) return;
-        for (int candidate = CoarseCursor + 1;
-             candidate < CoarseWaypoints.Count; candidate++)
-        {
-            Vec2 point = CoarseWaypoints[candidate];
-            if (MapRef.IsNativeRopeBlockedAlong(curPos, point,
-                    MoveType, CollisionSize, Self, Ignore))
-                break;
-            CoarseCursor = candidate;
-        }
-    }
+        => CLrPathBehaviorSystem.PullCoarseRope(this, curPos);
 
 
 
