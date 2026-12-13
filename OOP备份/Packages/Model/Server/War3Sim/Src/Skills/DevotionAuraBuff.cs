@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
@@ -6,7 +6,7 @@ namespace ET.OpenWC3;
 
 public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
 {
-    float Applied
+    internal float Applied
     {
         get => LegacyAuraBuffSystem.DevotionApplied(this);
         set => LegacyAuraBuffSystem.SetDevotionApplied(this, value);
@@ -17,11 +17,13 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
         set => LegacyAuraBuffSystem.SetDevotionRemaining(this, value);
     }
     public float ArmorBonus=>armorBonus;
+    protected override void OnBuffAdd()=>DevotionAuraBuffLifecycleSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>DevotionAuraBuffLifecycleSystem.OnBuffRemove(this);
     public override string Name => "虔诚";
 
     // 6f4bc290: buff still attaches to illusions, but the armor contribution
     // is zero when IllusionsGetDefenseBonus is disabled.
-    float ComputeContribution()
+    internal float ComputeContribution()
     {
         var config=Owner?.World?.GameplayConfig;
         if(Owner!=null&&Owner.IsIllusion&&config!=null
@@ -29,16 +31,8 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
         return armorBonus;
     }
 
-    protected override void OnBuffAdd()
-    {
-        Applied=ComputeContribution();
-        Owner.Stats.AddNonStack("Devotion", Applied, 0, this);
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.Stats.RemoveNonStack("Devotion", this);
-        Applied=0;
-    }
+
+
 
     public void RefreshParameters(float armor)
     {

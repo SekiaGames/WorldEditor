@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
@@ -8,12 +8,12 @@ public sealed class EnduranceAuraBuff : AuraBuff
 {
     public float MoveSpeedPct;      // 移动速度加成(比例, 0.1 = +10%)
     public float AttackSpeedPct;    // 攻击速度加成(比例, 0.05 = +5%)
-    float AppliedSpeed
+    internal float AppliedSpeed
     {
         get => LegacyAuraBuffSystem.EnduranceAppliedSpeed(this);
         set => LegacyAuraBuffSystem.SetEnduranceAppliedSpeed(this, value);
     }
-    float AppliedAttack
+    internal float AppliedAttack
     {
         get => LegacyAuraBuffSystem.EnduranceAppliedAttack(this);
         set => LegacyAuraBuffSystem.SetEnduranceAppliedAttack(this, value);
@@ -24,12 +24,11 @@ public sealed class EnduranceAuraBuff : AuraBuff
         set => LegacyAuraBuffSystem.SetEnduranceRemaining(this, value);
     }
 
+    protected override void OnBuffAdd()=>EnduranceAuraBuffLifecycleSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>EnduranceAuraBuffLifecycleSystem.OnBuffRemove(this);
     public override string Name => "耐久";
 
-    protected override void OnBuffAdd()
-    {
-        RefreshModifiers();
-    }
+
 
     internal void RefreshModifiers()
     {
@@ -52,10 +51,5 @@ public sealed class EnduranceAuraBuff : AuraBuff
     }
 
 
-    protected override void OnBuffRemove()
-    {
-        Owner.Stats.SpeedBonus -= AppliedSpeed;
-        Owner.Stats.AttackSpeedBonusPct -= AppliedAttack;
-        AppliedSpeed = AppliedAttack = 0f;
-    }
+
 }

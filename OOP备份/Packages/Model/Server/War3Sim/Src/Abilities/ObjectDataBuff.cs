@@ -13,58 +13,25 @@ namespace ET.OpenWC3;
 public sealed class ObjectDataBuff : Buff
 {
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
+    protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);
     public override string Name => ObjectData?.GetString("Name",
         Rawcode.Length > 0 ? Rawcode : "物编Buff")
         ?? (Rawcode.Length > 0 ? Rawcode : "物编Buff");
 
     // 记录本次施加的增量, 移除时精确反向。
-    float _armor, _damage, _maxLife, _maxMana, _manaMul, _lifeRegen, _manaRegen;
-    float _moveSpeed, _attackSpeed;
+    internal float _armor, _damage, _maxLife, _maxMana, _manaMul, _lifeRegen, _manaRegen;
+    internal float _moveSpeed, _attackSpeed;
 
-    protected override void OnBuffAdd()
-    {
-        var s = Owner.Stats;
-        var h = Owner.Health;
-        _damage = ReadAny("bdmg");
-        _maxLife = ReadAny("bhpo", "bhp");
-        _maxMana = ReadAny("bman");
-        _manaMul = ReadAny("bmap");
-        _armor = ReadAny("barm");
-        _lifeRegen = ReadAny("blif");
-        _manaRegen = ReadAny("bmnr");
-        _moveSpeed = ReadAny("bspd", "bmvs");
-        _attackSpeed = ReadAny("bats");
 
-        if (_armor != 0) s.ArmorBonus += _armor;
-        if (_damage != 0) s.DamageBonus += _damage;
-        ApplyLife(_maxLife);
-        ApplyMana(_maxMana, _manaMul);
-        if (_lifeRegen != 0) h.LifeRegen += _lifeRegen;
-        if (_manaRegen != 0) h.TechManaRegenBonus += _manaRegen;
-        if (_moveSpeed != 0) s.SpeedBonus += _moveSpeed;
-        if (_attackSpeed != 0) s.AttackSpeedBonusPct += _attackSpeed;
-    }
 
-    protected override void OnBuffRemove()
-    {
-        var s = Owner.Stats;
-        var h = Owner.Health;
-        if (_armor != 0) s.ArmorBonus -= _armor;
-        if (_damage != 0) s.DamageBonus -= _damage;
-        if (_maxLife != 0) { s.MaxLifeBonus -= _maxLife; Owner.Life = Math.Min(Owner.Life, Owner.MaxLife); }
-        if (_maxMana != 0) { h.MaxManaBonus -= _maxMana; Owner.Mana = Math.Min(Owner.Mana, Owner.MaxMana); }
-        if (_manaMul != 0) { h.TechMaxManaMul -= _manaMul; Owner.Mana = Math.Min(Owner.Mana, Owner.MaxMana); }
-        if (_lifeRegen != 0) h.LifeRegen -= _lifeRegen;
-        if (_manaRegen != 0) h.TechManaRegenBonus -= _manaRegen;
-        if (_moveSpeed != 0) s.SpeedBonus -= _moveSpeed;
-        if (_attackSpeed != 0) s.AttackSpeedBonusPct -= _attackSpeed;
-    }
+
 
     /// <summary>
     /// 按顺序读第一个**真正存在于物编**的列。
     /// getter 用 null 区分缺列；显式空白与数值 0 都会终止别名查找。
     /// </summary>
-    float ReadAny(params string[] fields)
+    internal float ReadAny(params string[] fields)
     {
         var d = ObjectData;
         if (d == null) return 0f;
@@ -76,7 +43,7 @@ public sealed class ObjectDataBuff : Buff
         return 0f;
     }
 
-    void ApplyLife(float bonus)
+    internal void ApplyLife(float bonus)
     {
         if (bonus == 0) return;
         float oldMax = Owner.MaxLife;
@@ -85,7 +52,7 @@ public sealed class ObjectDataBuff : Buff
         if (oldMax > 0) Owner.Life = Math.Min(Owner.MaxLife, Owner.Life * newMax / oldMax);
     }
 
-    void ApplyMana(float flat, float mul)
+    internal void ApplyMana(float flat, float mul)
     {
         if (flat != 0)
         {

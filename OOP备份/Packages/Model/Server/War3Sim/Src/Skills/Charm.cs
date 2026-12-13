@@ -19,12 +19,6 @@ public sealed class Charm : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        if (target == null || !target.Alive) return;
-        var w = Owner.World;
-        {}
-        target.Team = Owner.Team;
-        target.ForceIssue(new COrder(851972));  // 走统一行为结束/队列取消生命周期
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>CharmAbilitySystem.OnEffect(this,target,point);
+
 }

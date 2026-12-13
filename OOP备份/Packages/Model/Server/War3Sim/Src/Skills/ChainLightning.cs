@@ -58,14 +58,6 @@ public sealed class ChainLightning : Ability
     public TargetFlags ChainTargets => HasConfiguredTargets
         ? ConfiguredTargets
         : AllowedTargets;
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        RefreshChainLightningData();
-        if(!CheckTarget(target,point)||Damage<=0||TargetCount<=0)return;
-        {}
-        War3ChainLightningOps.Begin(Owner.World,Owner,target,Damage,
-            Decay,JumpRange,TargetCount,LightningMissileArt,
-            MissileSpeed>0?MissileSpeed:1500,ChainTargets,ToSpellTargetSnapshot(),
-            LightningEffects,TargetArts,TargetAttachments);
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>ChainLightningAbilitySystem.OnEffect(this,target,point);
+
 }
