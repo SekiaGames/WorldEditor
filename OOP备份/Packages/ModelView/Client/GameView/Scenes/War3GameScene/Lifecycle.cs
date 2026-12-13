@@ -1,4 +1,4 @@
-﻿using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
+using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
 using ET.WorldEditor.Game.Legacy;
 using PathingData = ET.OpenWC3.War3Formats.PathingData;
 using TerrainData = ET.OpenWC3.MapBrowser.TerrainData;
@@ -1119,7 +1119,7 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void OnProcessFrame()
     {
-        if (_exiting) return;
+        if (_exiting || ClientScene.Entity == null) return;
         double delta = Node.GetProcessDeltaTime();
         float frame = (float)delta;
         State.Settings.KeepAliveClock += frame;
@@ -1204,6 +1204,12 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
 
     private void OnExitSceneTree()
     {
+        if (ClientScene.Entity == null && _stateView.Entity == null)
+        {
+            if (ReferenceEquals(ET.Client.LoadingHost.Current, this)) ET.Client.LoadingHost.Current = null;
+            if (ReferenceEquals(ET.Client.GameHudHost.Current, this)) ET.Client.GameHudHost.Current = null;
+            return;
+        }
         ET.Scene clientScene = ClientScene.Entity;
         if (clientScene != null)
         {
