@@ -43,7 +43,7 @@ public sealed class MovementExecution
     internal CPathingFootprint _requestPathingRecord;
     internal CLrPath _cursor;
     internal bool _initialized;
-    static War3PathVisitStamps VisitStamps(World world)
+    internal static War3PathVisitStamps VisitStamps(World world)
     {
         Scene scene = world?.Scene;
         if (scene == null) return null;
@@ -540,139 +540,21 @@ public sealed class MovementExecution
 
 
 
-    internal bool TryFinishPathTexContact(UnitLegacy u, World world)
-    {
-        if (_pathingTarget?.CanReach(u.Pos) != true
-            && !(_pathingTarget?.CanReach(u.Pos, CLrPath.GoalTolerance) == true
-                && PathTexContactPressed(u)))
-            return false;
-        {}
-        return true;
-    }
+    internal bool TryFinishPathTexContact(UnitLegacy u, World world) =>
+        MovementArrivalSystem.TryFinishPathTexContact(this, u, world);
 
-    // 返回 true=首次进入该格。越界坐标走备用 HashSet, 语义与原 (x,y) 集合一致
-    internal bool MarkVisitedProgressCell(UnitLegacy u, World world, int cellX, int cellY)
-    {
-        UnitPathState path = u.BoundPathState;
-        var map = world.PathingMap;
-        War3PathVisitStamps stamps = VisitStamps(world);
-        if (stamps == null) return (path.OffMapVisitedCells ??= new()).Add((cellX, cellY));
-        if (stamps.Cells == null || stamps.Width < map.Width
-            || stamps.Height < map.Height)
-        {
-            stamps.Width = map.Width; stamps.Height = map.Height;
-            stamps.Cells = new int[stamps.Width * stamps.Height];
-        }
-        if ((uint)cellX >= (uint)stamps.Width
-            || (uint)cellY >= (uint)stamps.Height)
-            return (path.OffMapVisitedCells ??= new()).Add((cellX, cellY));
-        int index = cellY * stamps.Width + cellX;
-        if (stamps.Cells[index] == path.VisitedId) return false;
-        stamps.Cells[index] = path.VisitedId;
-        return true;
-    }
+    internal bool MarkVisitedProgressCell(UnitLegacy u, World world, int cellX, int cellY) =>
+        MovementArrivalSystem.MarkVisitedProgressCell(this, u, world, cellX, cellY);
 
-    internal void EnsureInitialized(UnitLegacy u, World world)
-    {
-        if (_initialized) return;
-        _initialized = true;
-        UnitPathState path = u.BoundPathState;
-        path.InitialBaseSearched = false;
-        path.InitialFineStamp = 0;
-        path.InitialCoarseStamp = 0;
-        path.LastProgressPos = u.Pos;
-        path.VisitedId = ++VisitStamps(world).NextId;
-        path.OffMapVisitedCells?.Clear();
-        MarkVisitedProgressCell(u, world, world.PathingMap.CellX(u.Pos.X),
-            world.PathingMap.CellY(u.Pos.Y));
-        path.BestGoalDistance = Vec2.Dist(u.Pos, _target);
-        path.LastProgressTick = world.Tick;
-        path.LastGoalImprovementTick = world.Tick;
-        u.Transform.EnsureMovementBaseline(world.Tick);
-        path.BlockedFrames = 0;
-        path.LastBlockerId = -1;
-        path.SameBlockerCollisionTicks = 0;
-        path.SameBlockerRepaths = 0;
-        path.LastStallDiagnosticTick = world.Tick;
-        path.ConsecutiveNoOpFrames = 0;
-        HasSustainedNoProgress = false;
-    }
+    internal void EnsureInitialized(UnitLegacy u, World world) =>
+        MovementArrivalSystem.EnsureInitialized(this, u, world);
 
-    internal bool TryFinishArrival(UnitLegacy u, World world, float dt, out COrder result)
-    {
-        result = this;
-        if (_contactTarget != null || _pathingTarget != null || _completionRadius > 0f)
-            return false;
-        // 116ee0 passes the request-published member point into 11b060.
-        // Its direction is read at 03ebf0's predicted position and its
-        // heading comes from the prior installed velocity (or +8c at zero).
-        Vec2 memberTarget=_group?.MemberTarget(u,_target) ?? _target;
-        if (_group==null
-            &&this.SoloRequestHosts(world) is CPrCluster sharedHost && sharedHost.TryGetSharedPoint(u, out Vec2 sharedPoint))
-            memberTarget=sharedPoint;
-        Vec2 oldVelocity=world.MovementBatch.InstalledMovementVelocity(u);
-        Vec2 predicted=NativeMemberVelocityCommit.Settle(u.Pos,oldVelocity,
-            u.Transform.NativeMemberReadout(u.Transform.NativeMemberPredictionInterval(MathF.Min(dt,World.TickSeconds))));
-        Vec2 delta=NativeMemberWaypointDelta.FromWorldPoints(memberTarget,predicted);
-        var completion=ET.StandalonePathing.Execution.NativeMemberCompletion.Evaluate(
-            oldVelocity.X/32f,oldVelocity.Y/32f,
-            u.Transform.NativeFacing8c,delta.X,delta.Y,
-            this.MemberArrivalRadius(u,world)/32f,_nativeMoverDa);
-        if (!completion.InRange) return false;
-        if (!completion.Complete)
-        {
-            world.MovementBatch.Enqueue(u,this,memberTarget,dt,
-                stopTranslation:true);
-            result = this;
-            return true;
-        }
-        bool forcedByMoverDa = _nativeMoverDa;
-        _nativeMoverDa = false; // 11c320 -> 11bcb0
-        if (!this.IsSharedPointFinal(u, world))
-        {
-            this.AcknowledgeSharedPointTerminal(u, world, nativeCompletion: true);
-            if (this.SharedPointRefreshFailed(u, world)
-                && this.SharedPointPostProcessCount(u, world) >= 0x14)
-            {
-                LastCursorState = CursorState.GivenUp;
-                {}
-                result = null;
-                return true;
-            }
-            // EP74: test the incoming heading, then turn once with zero speed.
-            world.MovementBatch.Enqueue(u,this,memberTarget,dt,
-                stopTranslation:true);
-            result = this;
-            return true;
-        }
-        if (_group != null || forcedByMoverDa)
-            this.AcknowledgeSharedPointTerminal(u, world, nativeCompletion: true);
-        LastCursorState = CursorState.Arrived;
-        {}
-        // 116ee0 completes at the predicted member position, but 117d10
-        // still submits 11c570 -> 10bf30 to settle the previously installed
-        // velocity. Ending the order here cancels that outstanding interval.
-        world.MovementBatch.Enqueue(u, this, memberTarget, dt, stopTranslation: true);
-        _finishAfterCommit = true;
-        result = this;
-        return true;
-    }
+    internal bool TryFinishArrival(UnitLegacy u, World world, float dt, out COrder result) =>
+        MovementArrivalSystem.TryFinishArrival(this, u, world, dt, out result);
 
-    // 诊断必须覆盖 Suspended/Refining：只在 Stepping 输出的旧日志会让
-    // “游标仍活着但单位完全不动”的群组卡住在日志里成为空白。
-    internal void LogStallDiagnostic(UnitLegacy u, World world, CursorState st, int stationaryTicks)
-    {
-        UnitPathState path = u.BoundPathState;
-        if (st == CursorState.Arrived || st == CursorState.GivenUp
-            || stationaryTicks < ContactBlockWindowTicks
-            || world.Tick - path.LastStallDiagnosticTick < ContactBlockWindowTicks) return;
-        path.LastStallDiagnosticTick = world.Tick;
-        {}
-    }
+    internal void LogStallDiagnostic(UnitLegacy u, World world, CursorState st, int stationaryTicks) =>
+        MovementArrivalSystem.LogStallDiagnostic(this, u, world, st, stationaryTicks);
 
-    // EP71: native 11c320 passes (cursorResult != 0) to 11cfd0.
-    // That gate zeros translation while retaining heading evaluation.
-    // C# Stepping is an adapter state, corresponding to native result 0.
     internal COrder HandleCursorState(UnitLegacy u, World world, float dt, CursorState st,
         Vec2 next, int stationaryTicks, bool specialTerminal) =>
         MovementCursorStateSystem.HandleCursorState(this, u, world, dt, st, next, stationaryTicks, specialTerminal);
