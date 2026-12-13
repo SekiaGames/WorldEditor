@@ -79,29 +79,17 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeAcidBombBuff(float moveReduction,float attackReduction,
     float armorReduction,float damage,float interval) : Buff
 {
-    float _speedReduction;
+    internal float InitialMoveReduction=>moveReduction;
+    internal float InitialAttackReduction=>attackReduction;
+    internal float InitialArmorReduction=>armorReduction;
     internal float DamageAmount=>damage;
     internal float DamageInterval=>interval;
-    internal double _nextDamageAt,_damageEndsAt;
     public override string Name=>"酸性炸弹";
-    protected override void OnBuffAdd()
-    {
-        _speedReduction=Owner.MoveSpeed*moveReduction;
-        Owner.SpeedBonus-=_speedReduction;Owner.AttackSpeedBonusPct-=attackReduction;
-        Owner.ArmorBonus-=armorReduction;
-        double start=Owner.World.Tick*(double)World.TickSeconds;
-        // 5128d0 registers .01s d01e2, then 513a00 uses the saved DataF.
-        _nextDamageAt=start+.01;
-        _damageEndsAt=Permanent?double.PositiveInfinity:start+Math.Max(0,Duration);
-    }
+    protected override void OnBuffAdd()=>AcidBombBuffSystem.OnBuffAdd(this);
     public override void OnAdd()
     {
         base.OnAdd();
         RefreshExpiration(roundUp:true);
     }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_speedReduction;Owner.AttackSpeedBonusPct+=attackReduction;
-        Owner.ArmorBonus+=armorReduction;
-    }
+    protected override void OnBuffRemove()=>AcidBombBuffSystem.OnBuffRemove(this);
 }
