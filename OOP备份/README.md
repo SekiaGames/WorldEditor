@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 216）；文件 358 个、总行数 51,086 行（按 wc -l）。
+同步时间：2026-12-13（Round 218）；文件 358 个、总行数 51,061 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -21,7 +21,7 @@
 
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（187 个，18,544 行）
+### 运行时技能装配（Simulation/Configuration）（187 个，18,519 行）
 
 - `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 955 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 762 行
@@ -124,7 +124,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeKaboomAbility.cs` — 78 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePolymorphAbility.cs` — 78 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeReincarnationAbility.cs` — 77 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefendAbility.cs` — 57 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefendAbility.cs` — 41 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFlamingArrowsAbility.cs` — 75 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCleavingAttackAbility.cs` — 74 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeCharmAbility.cs` — 73 行
@@ -157,7 +157,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTransmuteAbility.cs` — 54 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeFrenzyAbility.cs` — 53 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWardAbility.cs` — 53 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpikedCarapaceAbility.cs` — 40 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpikedCarapaceAbility.cs` — 31 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTornadoAbility.cs` — 51 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeNeutralRegenAbility.cs` — 50 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldRuneAbility.cs` — 49 行

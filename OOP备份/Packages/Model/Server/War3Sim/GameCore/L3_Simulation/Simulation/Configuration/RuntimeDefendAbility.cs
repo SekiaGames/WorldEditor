@@ -7,35 +7,19 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDefendAbility : Ability
 {
     public RuntimeDefendAbility() { _incomingDamagePriority = 6; }
-    string ActivateOrder{get;set;}="defend";
-    string DeactivateOrder{get;set;}="undefend";
+    internal string ActivateOrder{get;set;}="defend";
+    internal string DeactivateOrder{get;set;}="undefend";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>DefendSystem.Active(this);
-    public float RangedDamageFactor { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float DeflectChance { get; private set; }
-    public float MagicDamageFactor { get; private set; }
-    public float DeflectedPierceFactor { get; private set; }
-    public float DeflectedMagicFactor { get; private set; }
+    public float RangedDamageFactor { get; internal set; }
+    public float MoveSpeedReduction { get; internal set; }
+    public float DeflectChance { get; internal set; }
+    public float MagicDamageFactor { get; internal set; }
+    public float DeflectedPierceFactor { get; internal set; }
+    public float DeflectedMagicFactor { get; internal set; }
 
-    public void RefreshDefendData()
-    {
-        int level=Math.Max(1,Level);
-        RangedDamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,1));
-        MoveSpeedReduction=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0),0,1);
-        DeflectChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,0)/100f,0,1);
-        MagicDamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,1));
-        DeflectedPierceFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataG",level,0));
-        DeflectedMagicFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataH",level,1));
-        ActivateOrder=RuntimeAbilityNumbers.ReadString(ObjectData,"Order",level);
-        DeactivateOrder=RuntimeAbilityNumbers.ReadString(ObjectData,"Unorder",level);
-        if(string.IsNullOrWhiteSpace(ActivateOrder))ActivateOrder="defend";
-        if(string.IsNullOrWhiteSpace(DeactivateOrder))DeactivateOrder="undefend";
-        OrderId=Active?DeactivateOrder:ActivateOrder;
-    }
+    public void RefreshDefendData()=>DefendSystem.RefreshData(this);
+
 
     public override void OnLevelUp()=>RefreshDefendData();
     public override void OnLevelDown()=>RefreshDefendData();

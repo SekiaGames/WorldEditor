@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -10,21 +10,12 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSpikedCarapaceAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float ReturnedDamageFactor { get; private set; }
-    public float ReceivedDamageFactor { get; private set; }
-    public float DefenseBonus { get; private set; }
+    public float ReturnedDamageFactor { get; internal set; }
+    public float ReceivedDamageFactor { get; internal set; }
+    public float DefenseBonus { get; internal set; }
 
-    public void RefreshSpikedCarapaceData()
-    {
-        int level=Math.Max(1,Level);
-        ReturnedDamageFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        ReceivedDamageFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,1);
-        DefenseBonus=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        ApplyArmor();
-    }
+    public void RefreshSpikedCarapaceData()=>SpikedCarapaceSystem.RefreshData(this);
+
 
     public override void OnAdd()
     {
