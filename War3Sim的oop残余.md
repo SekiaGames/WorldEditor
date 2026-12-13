@@ -84,6 +84,7 @@ PY
 - 其余 9 轮只要求 `dotnet build Launcher.csproj` 为 0 error，不跑冒烟、不刷新 `OOP备份`。
 - 构建验证看汇总行的 `0 Error(s)`，不能只用 `grep "error CS"`：`ET0111` 等分析器错误不带该前缀，会漏判。
 - 冒烟检查点必须覆盖自上次成功冒烟以来的全部改动。
+- 首轮起步要执行冒烟。
 
 
 ## 2. Launcher 现状（2026-12-12）
