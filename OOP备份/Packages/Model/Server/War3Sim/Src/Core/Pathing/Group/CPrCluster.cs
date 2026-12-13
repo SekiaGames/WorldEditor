@@ -121,7 +121,7 @@ public sealed class CPrCluster
     internal readonly World _world;
     // Settlement buckets are adapters, not the persistent 1071d0 request hosts.
     // Reuse them only after unlinking and clearing their member references.
-    Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
+    internal Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
     Stack<List<UnitLegacy>> _installedSnapshots => _storage.InstalledSnapshots ??= new();
     internal Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     internal Stack<List<UnitLegacy>> _requestMemberSnapshots;
@@ -604,11 +604,7 @@ public sealed class CPrCluster
     internal List<EntityRef<War3CClMember>> RentCommitMembers() => _commitMemberLists.Count != 0
         ? _commitMemberLists.Pop() : new();
 
-    internal void ReturnCommitMembers(List<EntityRef<War3CClMember>> members)
-    {
-        members.Clear();
-        _commitMemberLists.Push(members);
-    }
+
 
     internal void CommitUndrivenInstalledForHost(CPrCluster host)
     {
@@ -881,30 +877,13 @@ public sealed class CPrCluster
         order.CommitMovement(unit, target, settle, _state.Tick, blocker);
     }
 
-    internal void Unfilter(List<UnitLegacy> units)
-    {
-        foreach (UnitLegacy unit in units)
-      UnfilterMember(unit);
-    }
 
-    internal void UnfilterMember(UnitLegacy unit)
-    {
-        if (unit != null && _presenceFiltered.Remove(unit))
-            unit.RequestPresenceFilteredForPlanning = false;
-    }
+
+
 
     // 独立点订单桶的过滤范围 = 该 (目标格, 移动类型) 下全部 12 上限子请求的成员
     // (含持单静止者 —— 它们正是堵住通道的那批)。
-    internal List<UnitLegacy> IndependentFilterScope(
-        (int CellX, int CellY, MovementType Mt) key)
-    {
-        if (!_independentRequests.TryGetValue(key, out List<List<UnitLegacy>> requests))
-            return null;
-        List<UnitLegacy> units = new();
-        for (int index = 0; index < requests.Count; index++)
-            units.AddRange(requests[index]);
-        return units;
-    }
+
 
     // EP71: 11cfd0 zeros translation on a nonzero cursor result, but still
     // updates heading. Waiting is not a collision or an exhausted retry.
