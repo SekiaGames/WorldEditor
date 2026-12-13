@@ -8,6 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
@@ -70,31 +71,8 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
         point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        float duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        var existing=target.Abilities.OfType<RuntimeFaerieFireBuff>()
-            .FirstOrDefault(buff=>buff.Rawcode.Equals(FaerieFireBuffRawcode,
-                StringComparison.OrdinalIgnoreCase));
-        if(existing!=null)
-        {
-            // 5a9960 dispatches +360 on the same Buff; 5d5420 replaces armor
-            // after generic source/player and only-extending duration refresh.
-            existing.Refresh(ArmorReduction,duration,Owner,this);return;
-        }
-        var buff=new RuntimeFaerieFireBuff(ArmorReduction);
-        BuffTypeData data=objects?.GetBuff(FaerieFireBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(FaerieFireBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(FaerieFireBuffRawcode,ObjectData,
-            Math.Max(1,Level));
-        // 5b95e0 uses 5e38f0 (heroes and resistant skin), retaining signed values.
-        buff.Caster=Owner;buff.SourceAbility=this;
-        buff.Duration=duration;
-        buff.Permanent=buff.Duration<=0;
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>FaerieFireAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;

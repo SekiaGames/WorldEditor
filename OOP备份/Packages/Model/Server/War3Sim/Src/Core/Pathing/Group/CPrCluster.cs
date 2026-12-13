@@ -3,12 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
 
-
-
 [EnableClass]
 public sealed class CPrCluster
 {
-
 
     // ---- 链节点基类 (EP14 §3 P2) ----
     public CPrCluster Prev { get; set; }
@@ -23,14 +20,8 @@ public sealed class CPrCluster
         _presenceFiltered.Add(unit);
     }
 
-
-
-
     // ---- 组回指 + 引用计数 (EP14 §3 P5) ----
     internal EntityRef<War3CPrClusterGroup> _group;
-
-
-
 
     // ---- 逐帧计数 (EP14 §3 P9) ----
     public int FrameCount { get; set; }
@@ -120,10 +111,9 @@ public sealed class CPrCluster
     // Settlement buckets are adapters, not the persistent 1071d0 request hosts.
     // Reuse them only after unlinking and clearing their member references.
     internal Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
-    Stack<List<UnitLegacy>> _installedSnapshots => _storage.InstalledSnapshots ??= new();
+    internal Stack<List<UnitLegacy>> _installedSnapshots => _storage.InstalledSnapshots ??= new();
     internal Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     internal Stack<List<UnitLegacy>> _requestMemberSnapshots;
-
 
     public CPrCluster(World world = null) => _world = world;
 
@@ -183,22 +173,13 @@ public sealed class CPrCluster
     public bool Collecting { get; set; }
     internal int InstalledVelocityCount => Installed.Count;
 
-
-
-
     // 118440→1186c0 reads the target object's 10d790/03ebf0 projection
     // before adding generator+e8. The source can reproduce that read only
     // while its selected relation clock and old-velocity writer are enabled.
 
-
-
-
     // 11c9f0 resolves the candidate's existing request before 5dd3d0
     // compares its command point and +38 capacity. Final member offsets
     // and world-wide same-destination counts are different quantities.
-
-
-
 
     [StaticField]
     public static bool DefaultConsumeGatedVelocity { get; } =
@@ -269,7 +250,6 @@ public sealed class CPrCluster
     public bool NativeRequestPumpEnabled { get; set; } =
         DefaultNativeRequestPumpEnabled;
 
-
     internal Dictionary<(int CellX, int CellY, MovementType Mt),
         List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _storage.IndependentHosts ??= new();
     internal List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
@@ -283,84 +263,14 @@ public sealed class CPrCluster
     internal const int MovementPoolLimit = 256;
     internal Stack<MovementExecution> _movementFree;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // EP149: 独立请求由移动能力的订单事件建立，不随 BeginTick 重新枚举成员。
 
-
-
-
-
-
-
-
     // 旧目标格归并兼容路径：从逐帧扫描结果同步宿主；默认单成员路径走订单事件。
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // 1071d0 visits each registered request cluster, including a grouped
     // cluster whose members produced no movement intent this frame.
 
-
-
-
-
-
-
-
     // 宿主存在性的只读读数 (诊断用): 该单位此刻是否挂在独立点订单的请求宿主上。
-
-
-
-
-
-
 
     // ---- 成员侧消费面 (stage 2) ----
     // 原生成员 CLrPath 的共享目标由请求发布 (0x6f11a0e0), 成员入口完成位 0x10000 由
@@ -369,39 +279,13 @@ public sealed class CPrCluster
     // SharedMovementRefreshFailed / PostProcessCount) 在独立点订单上的对位物,
     // 只在独立请求宿主存在 (即 NativeNormalContactDispatch) 时可到达。
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     public int War3IndependentRequestHostCount => _independentHostOrder.Count;
     public long IndependentRequestPassCount { get; set; }
     public long IndependentRequestRefreshCount { get; set; }
 
-
-
-
-
     // 118500 creates a request cluster and attaches its group once; 116110
     // detaches it only when its final member order is gone. Keep that host
     // across frames rather than rebuilding a group reference in every Commit.
-
-
-
-
-
-
 
     public string DescribeGroupedHost(MovementGroup group, int requestId)
         => GroupRequestHosts.TryGetValue((group, requestId), out var host)
@@ -424,31 +308,15 @@ public sealed class CPrCluster
         GroupRequestHosts.Remove(key);
     }
 
-
-
-
-
-
     // A request registered by the later unit phase cannot enter the already
     // completed 1071d0 chain traversal. Its order will evaluate on the next
     // request pass; do not settle its freshly collected intent this frame.
 
-
-
-
-
-
     internal List<EntityRef<War3CClMember>> RentCommitMembers() => _commitMemberLists.Count != 0
         ? _commitMemberLists.Pop() : new();
 
-
-
-
-
-
-
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    void SettleUndrivenInstalledCandidate(CPrCluster host, UnitLegacy unit)
+    internal void SettleUndrivenInstalledCandidate(CPrCluster host, UnitLegacy unit)
     {
         InstalledVelocity installed=default;
         if(TryGetUndrivenInstalledCandidate(host,unit,ref installed))
@@ -456,7 +324,7 @@ public sealed class CPrCluster
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    bool TryGetUndrivenInstalledCandidate(CPrCluster host,UnitLegacy unit,ref InstalledVelocity installed)
+    internal bool TryGetUndrivenInstalledCandidate(CPrCluster host,UnitLegacy unit,ref InstalledVelocity installed)
     {
         if (_intentUnits.Contains(unit) || _fallbackSettled.Contains(unit)
             || !Installed.TryGetValue(unit, out installed)
@@ -470,17 +338,8 @@ public sealed class CPrCluster
         return belongs;
     }
 
-
-
-
-
     // Include the unit event's control gate and disabled movement ownership.
     // A restriction after collection must not let a stale intent restore motion.
-
-
-
-
-
 
     
     // Per-member experiment switch; read once like the other pathing toggles.
@@ -488,68 +347,20 @@ public sealed class CPrCluster
     // 116ee0 -> 10d790 -> 03ebf0 evaluates the cursor direction at the
     // position predicted by the velocity installed before this request.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // 独立点订单桶的过滤范围 = 该 (目标格, 移动类型) 下全部 12 上限子请求的成员
     // (含持单静止者 —— 它们正是堵住通道的那批)。
 
-
     // EP71: 11cfd0 zeros translation on a nonzero cursor result, but still
     // updates heading. Waiting is not a collision or an exhausted retry.
-
-
-
-
-
 
     // 65c480 -> 655ee0/6568b0 emits d0144; CAbilityMove's
     // 5e02f0 -> 5e2c20 -> 67d100 stops the mover even with no active task.
     // An installed execution may no longer belong to the public order head.
     // End that execution too, so its registered request cannot restart on revive.
 
-
-
-
-
-
-
-
-
-
-
-
     [StaticField]
     internal static readonly bool SoloNoMerge =
         Environment.GetEnvironmentVariable("OPENWC3_SOLO_NO_MERGE") != "0";
-
-
-
-
-
-
-
-
-
-
 
     public static void SelectSuppressedInto(
         IReadOnlyList<SuppressionCandidate> candidates, Vec2 direction,
@@ -613,46 +424,4 @@ public sealed class CPrCluster
         System.Buffers.ArrayPool<ProjectionEntry>.Shared.Return(entries);
     }
 
-    internal void CommitUndrivenInstalledForHostCore(CPrCluster host)
-    {
-        object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
-            ? groupKey.Item1
-            : this.TryHostOfNode(host, out War3IndependentRequestHost request)
-                ? request.Order : null;
-        // 118cc0 loops only over this request's records. Empty requests need
-        // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
-        // its callback may cancel/reinstall entries but cannot change that ref.
-        if (owner == null || _storage.InstalledByOwner == null
-            || !_storage.InstalledByOwner.TryGetValue(owner, out var candidates)
-            || candidates.Count == 0) return;
-        int firstIndex=0;
-        InstalledVelocity firstInstalled=default;
-        for(;firstIndex<candidates.Count;firstIndex++)
-            if(TryGetUndrivenInstalledCandidate(host,candidates[firstIndex],ref firstInstalled))break;
-        if(firstIndex==candidates.Count)return;
-        UnitLegacy first=candidates[firstIndex];
-        if (firstIndex == candidates.Count-1)
-        {
-         this.SettleUndrivenInstalled(first,firstInstalled);
-            return;
-        }
-        // Multi-member callbacks can mutate the ordered owner list. Freeze
-        // the candidate order, then retain the live eligibility checks below.
-        List<UnitLegacy> snapshot = _installedSnapshots.Count != 0
-            ? _installedSnapshots.Pop() : new();
-        // Nothing before the first eligible entry invokes a callback. Freeze
-        // only the remaining tail before the first settlement can mutate it.
-        for(int index=firstIndex+1;index<candidates.Count;index++)snapshot.Add(candidates[index]);
-        try
-        {
-         this.SettleUndrivenInstalled(first,firstInstalled);
-            foreach (UnitLegacy unit in snapshot)
-                SettleUndrivenInstalledCandidate(host, unit);
-        }
-        finally
-        {
-            snapshot.Clear();
-            _installedSnapshots.Push(snapshot);
-        }
-    }
 }

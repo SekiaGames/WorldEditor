@@ -3,9 +3,9 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Sleep（AUsl）：单位睡眠；DataA 秒内无敌，之后受伤会唤醒。</summary>
 
-
 public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -43,58 +43,11 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
         Owner?.World!=null&&target?.Alive==true&&!target.Removed
         &&target.World==Owner.World&&NativeSpellTargetRules.Matches(this,target)
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||target?.Alive!=true||target.Removed
-            ||target.World!=Owner.World)return;
-        float duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        var existing=target.GetAbility<RuntimeSleepBuff>();
-        if(existing!=null)
-        {
-            BindSleepBuff(existing,SleepBuffRawcode);
-            existing.RefreshFrom(this,duration);
-        }
-        else
-        {
-            var buff=new RuntimeSleepBuff();
-            BindSleepBuff(buff,SleepBuffRawcode);
-            buff.Duration=duration;
-            buff.Permanent=duration<=0;
-            target.AddAbility(buff);
-        }
-        var protection=target.GetAbility<RuntimeSleepProtectionBuff>();
-        if(protection!=null)
-        {
-            BindSleepBuff(protection,ProtectionBuffRawcode);
-            protection.RefreshFrom(this,InvulnerabilityDuration);
-        }
-        else
-        {
-            protection=new RuntimeSleepProtectionBuff();
-            BindSleepBuff(protection,ProtectionBuffRawcode);
-            protection.Duration=InvulnerabilityDuration;
-            protection.Permanent=InvulnerabilityDuration<=0;
-            target.AddAbility(protection);
-        }
-    }
-
-    void BindSleepBuff(Buff buff,string rawcode)
-    {
-        BuffTypeData data=objects?.GetBuff(rawcode);
-        if(data!=null)buff.BindBuffObjectData(rawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(rawcode,ObjectData,
-            Math.Max(1,Level));
-        buff.Caster=Owner;
-        buff.SourceAbility=this;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SleepAbilitySystem.OnEffect(this,target,point);
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;
 }
-
-
 
 public sealed class RuntimeSleepBuff : Buff
 {
@@ -136,11 +89,9 @@ public sealed class RuntimeSleepBuff : Buff
 
 /// <summary>CBuffSleepPause: independent BUsp timer, invulnerability and pause.</summary>
 
-
 public sealed class RuntimeSleepProtectionBuff : Buff
 {
     public RuntimeSleepProtectionBuff() { ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; }
-
 
     public override string Name=>ObjectData?.GetString("Bufftip","Sleep protection")??"Sleep protection";
     public void RefreshFrom(RuntimeSleepAbility source,float duration)

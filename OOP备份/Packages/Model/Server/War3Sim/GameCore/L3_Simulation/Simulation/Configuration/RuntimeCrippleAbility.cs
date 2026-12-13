@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -9,6 +9,7 @@ public sealed class RuntimeCrippleAbility : Ability
 {
     readonly War3ObjectData objects;
     public RuntimeCrippleAbility(War3ObjectData objects) { this.objects = objects;  }
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MoveSpeedReduction { get; private set; }
@@ -47,21 +48,6 @@ public sealed class RuntimeCrippleAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        float duration=target.IsHero?HeroDuration:NormalDuration;
-        War3UnitBridge.ApplyStatBuff(target,CrippleBuffRawcode,
-            -target.MoveSpeedBase*MoveSpeedReduction,-AttackSpeedReduction,1f,
-            1f-DamageReduction,1f,duration,true);
-        var display=new AbilityDisplayBuff(false);
-        BuffTypeData data=objects?.GetBuff(CrippleBuffRawcode);
-        if(data!=null)display.BindBuffObjectData(CrippleBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else display.BindObjectData(CrippleBuffRawcode,ObjectData,
-            Math.Max(1,Level));
-        display.Duration=duration;
-        display.Permanent=duration<=0;
-        target.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>CrippleAbilitySystem.OnEffect(this,target,point);
+
 }

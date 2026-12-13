@@ -8,6 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
@@ -87,21 +88,8 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         // 620870: >10%; between 10% and 30% only while caster mana is full.
         return ratio>.1f&&(ratio>=.3f||Owner.Mana==Owner.MaxMana);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        foreach(RuntimeInnerFireBuff old in target.Abilities
-                    .OfType<RuntimeInnerFireBuff>().ToArray())
-            target.RemoveAbility(old);
-        var buff=new RuntimeInnerFireBuff(DamageIncreaseFactor,ArmorBonus,LifeRegeneration)
-            {Caster=Owner,SourceAbility=this};
-        BuffTypeData data=objects?.GetBuff(InnerFireBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(InnerFireBuffRawcode,data,Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(InnerFireBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=target.IsHero?HeroDuration:NormalDuration;
-        buff.Permanent=buff.Duration<=0;
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>InnerFireAbilitySystem.OnEffect(this,target,point);
+
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;
 }

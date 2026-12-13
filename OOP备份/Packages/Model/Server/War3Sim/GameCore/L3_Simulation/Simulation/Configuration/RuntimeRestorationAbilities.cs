@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,6 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float TotalLifeRestored { get; private set; }
     public float TotalManaRestored { get; private set; }
@@ -42,27 +43,8 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
             ||(mana&&((FullRestorationFlags&2)!=0||target.Mana<target.MaxMana));
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        float duration=target.UsesHeroSpellRules?HeroRestorationDuration:RestorationDuration;
-        float lifeRate=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(TotalLifeRestored,duration);
-        float manaRate=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(TotalManaRestored,duration);
-        string buffRawcode=BuffRawcodes.FirstOrDefault()??"Brej";
-        if(War3UnitBridge.FindRejuvenation(target)!=null)
-        {
-            War3UnitBridge.RefreshRejuvenation(target,buffRawcode,lifeRate,manaRate,duration,Owner);
-            return;
-        }
-        War3UnitBridge.ApplyRejuvenation(target,buffRawcode,lifeRate,manaRate,duration,Owner);
-        var display=new AbilityDisplayBuff(true);
-        BuffTypeData data=objects?.GetBuff(buffRawcode);
-        if(data!=null)display.BindBuffObjectData(buffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else display.BindObjectData(buffRawcode,ObjectData,Math.Max(1,Level));
-        display.Permanent=duration<=0;
-        target.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>RejuvenationAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

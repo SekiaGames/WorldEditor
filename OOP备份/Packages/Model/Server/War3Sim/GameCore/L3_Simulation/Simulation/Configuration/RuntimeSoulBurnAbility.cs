@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -47,23 +48,8 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshSoulBurnData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        foreach(RuntimeSoulBurnBuff old in target.Abilities
-                    .OfType<RuntimeSoulBurnBuff>().ToArray())
-            target.RemoveAbility(old);
-        var buff=new RuntimeSoulBurnBuff(DamageAmount,DamagePeriod,DamagePenalty,
-            MoveReduction,AttackSpeedReduction);
-        BuffTypeData data=objects?.GetBuff(SoulBurnBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(SoulBurnBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData("ANso",ObjectData,Math.Max(1,Level));
-        buff.Caster=Owner;
-        buff.SourceAbility=this;
-        buff.Duration=target.IsHero?HeroDuration:NormalDuration;
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SoulBurnAbilitySystem.OnEffect(this,target,point);
+
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;
 }
