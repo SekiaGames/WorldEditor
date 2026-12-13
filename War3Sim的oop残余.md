@@ -82,7 +82,7 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,756 行**（Round 376）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,727 行**（Round 376）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
