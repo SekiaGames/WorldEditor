@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -131,7 +131,6 @@ public sealed class CPrCluster
     }
 
     public bool Collecting { get; set; }
-    internal int InstalledVelocityCount => Installed.Count;
 
     // 118440→1186c0 reads the target object's 10d790/03ebf0 projection
     // before adding generator+e8. The source can reproduce that read only
