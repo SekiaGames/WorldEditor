@@ -94,181 +94,27 @@ public sealed class PathCursor
         Status = present ? Status | NativeConstants.CurBit26 : Status & ~NativeConstants.CurBit26;
     }
 
-    private int FineBranch()
-    {
-            if (!FinePending)
-            {
-                if ((Status & NativeConstants.CurBit21Fine) == 0)
-                {
-                    FineWaypoints = new List<WorldPt> { AdaptiveTarget };
-                    FineCount = 2; _fineIndex = 0;
-                    FineSlotCount = 1; FineSlotCursor = 0;
-                    InstallRequestFineSlots(new List<WorldPt> { AdaptiveTarget });
-                    return 0; // 随后的 112660 见 cursor=0，直接走粗分支
-                }
-            bool ok = FineEngine != null && RunFineSearch(PosNow, AdaptiveTarget);
-            if (!ok)
-            {
-                return 2;
-            }
-            // 1122b0@112364..11236c：新结果安装后先 112460(allowConnector=0)，
-            // 再由 112660 判断当前活动槽是否贴近。
-            _requestFineSlots?.Consume(false, 1f, _ => false, _ => false, out _);
-            SyncNativeFineCursor();
-        }
-        return StepOnce();
-    }
+    private int FineBranch() => PathCursorBranchSystem.FineBranch(this);
+    private int CoarseBranch() => PathCursorBranchSystem.CoarseBranch(this);
 
-    private int StepOnce()
-    {
-        if (LocalRecords != null && _requestFineSlots != null)
-        {
-            int result = _requestFineSlots.Step(PosNow, false, 1f, ConnectorEnabled,
-                TryConnectorLanding, ref WaitCounter, ref CoarseCursor);
-            SyncNativeFineCursor();
-            return result;
-        }
-        if (FinePending)
-        {
-            var pos = PosNow;
-            var wp = FineTarget();
-            // 112660: threshold² < d² 时直接返回 0；贴近活动槽才推进。
-            if (!Near(pos, wp)) return 0;
-            if (!ConsumeFine())
-            {
-                WaitCounter = Math.Max(WaitCounter, NativeConstants.BackoffTicks);
-                return 2;
-            }
-            CoarseCursor = -1;
-            return 1;
-        }
-        return 0;
-    }
+    public bool TestRunFineSearch() => PathCursorBranchSystem.TestRunFineSearch(this);
 
-    private int CoarseBranch()
-    {
-        if (!FetchCoarse()) return 2;
-        DispatchWaypoint = CoarseWaypoints[CoarseCursor];
-        int r = NearReset();
-        if (r == 2) return 2;
-        if (r == 0)
-        {
-            // 1137c0 -> 1125b0 can advance and overwrite the same operand.
-            DispatchWaypoint = CoarseWaypoints[CoarseCursor];
-            if (ExecuteCoarseStep())
-            {
-                // 114430 已发射当前粗槽；消费层须朝该槽授速。
-                StepTarget = CoarseWaypoints[CoarseCursor];
-                StepValid = true;
-                return 0;
-            }
-            // 1123b0@11240e..112439：收集非空后验证阻挡身份；无有效身份且
-            // 等待计数为零时，进入 1139e0 阶梯，而不是无条件返 1。
-            if (LocalRecords != null)
-            {
-                if (LocalAgent?.Blocker != null || WaitCounter > 0) return 1;
-                DispatchWaypoint = null;
-                return Ladder();
-            }
-            return 1;
-        }
-        DispatchWaypoint = null;
-        return Ladder();
-    }
+    public int Ladder() => PathCursorBranchSystem.Ladder(this);
 
-    private bool FetchCoarse()
-    {
-        if (CoarseCursor < 0 || CoarseCapacity <= CoarseCursor) return RunCoarseSearch();
-        return CoarseCursor < CoarseWaypoints.Length;
-    }
+    public void Reset() => PathCursorBranchSystem.Reset(this);
 
-    private int NearReset()
-    {
-        var wp = CoarseWaypoints[CoarseCursor];
-        // 1137c0: COMISS threshold², distance²; JAE only on ordered ≤.
-        // 1137c0 compares mover/base coordinates; only 1122b0 converts
-        // positions to the half-resolution fine domain before 112660.
-        if (!(DistanceSq(PosNow, wp) * CoarseCellsPerWorldUnit * CoarseCellsPerWorldUnit
-            <= NativeConstants.NearThresholdSq))
-        {
-            Reset();
-            return 0;
-        }
-        if (CoarseCursor != 0) { Reset(); RelocateNearWaypoint(); return 0; }
-        if (LocalRecords != null && _requestFineSlots != null && _requestFineSlots.Cursor != 0)
-        {
-            bool ok = _requestFineSlots.Consume(true, 1f, ConnectorEnabled, TryConnectorLanding, out _);
-            SyncNativeFineCursor();
-            if (!ok && WaitCounter < NativeConstants.BackoffTicks) WaitCounter = NativeConstants.BackoffTicks;
-            CoarseCursor = -1;
-            return 2;
-        }
-        if (FineSlotCursor > 0 && FinePending)
-        {
-            bool ok = ConsumeFine();
-            if (!ok && WaitCounter < NativeConstants.BackoffTicks) WaitCounter = NativeConstants.BackoffTicks;
-            CoarseCursor = -1;
-            return 2;
-        }
-        return 4;
-    }
-
-    public bool TestRunFineSearch()
-    {
-        return RunFineSearch(PosNow, AdaptiveTarget);
-    }
-
-    public int Ladder()
-    {
-        if (StepProbe()) return 3;
-        if (LadderDepth == 0) RearmLadder();
-        if (LadderDepth == 1)
-        {
-            return 4;
-        }
-        ClearRoute();
-        LadderDepth--;
-        return 1;
-    }
-
-    public void Reset()
-    {
-        Status &= ~NativeConstants.CurBit20Closed;
-        LadderDepth = 0;
-        WaitCounter = 0;
-    }
-
-    private void RearmLadder()
-    {
-        // 115120 receives base-cell coordinates. Native Rig uses two base
-        // cells per simulated world unit; legacy component rigs use one.
-        float dx = (PosNow.X - AdaptiveTarget.X) * CoarseCellsPerWorldUnit;
-        float dy = (PosNow.Y - AdaptiveTarget.Y) * CoarseCellsPerWorldUnit;
-        float distanceSq = dx * dx + dy * dy;
-        bool shortTier = !(distanceSq > NativeConstants.LadderNearSq);
-        LadderDepth = shortTier ? 2 : 7 + (Rng?.Next(2) ?? (int)(Tick % 2));
-    }
-
-    private bool StepProbe()
-    {
-        if (LocalRecords == null || LocalScan == null) return false;
-        return Execution.PresenceRingProbe.Contains(LocalRecords.Value.Pyramid,
-            new WorldPt(PosNow.X * CoarseCellsPerWorldUnit,
-                PosNow.Y * CoarseCellsPerWorldUnit).FloorCell(), Record, LocalScan.SizeClass);
-    }
-
-    private bool RunFineSearch(WorldPt origin, WorldPt goal, bool allowConnectors = true) =>
+    internal bool RunFineSearch(WorldPt origin, WorldPt goal, bool allowConnectors = true) =>
         PathCursorFineSearchSystem.RunFineSearch(this, origin, goal, allowConnectors);
 
-    private void SyncNativeFineCursor() => PathCursorFineSearchSystem.SyncNativeFineCursor(this);
-    private void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots) =>
+    internal void SyncNativeFineCursor() => PathCursorFineSearchSystem.SyncNativeFineCursor(this);
+    internal void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots) =>
         PathCursorFineSearchSystem.InstallRequestFineSlots(this, slots);
 
-    private bool ConnectorEnabled(byte id)
+    internal bool ConnectorEnabled(byte id)
         => FineEngine != null && id < FineEngine.Connections.Count
             && (FineEngine.Connections[id].flag & 1) != 0;
 
-    private bool TryConnectorLanding(WorldPt landing)
+    internal bool TryConnectorLanding(WorldPt landing)
     {
         if (Host == null) return false;
         Host.PosX = landing.X;
@@ -361,7 +207,7 @@ public sealed class PathCursor
         _requestFineSlots?.ResetFrontier();
         SyncNativeFineCursor();
     }
-    private bool RunCoarseSearch() => PathCursorCoarseSearchSystem.RunCoarseSearch(this);
+    internal bool RunCoarseSearch() => PathCursorCoarseSearchSystem.RunCoarseSearch(this);
 
     private bool SearchThrottleTryStart(ref long stamp, uint interval) =>
         PathCursorCoarseSearchSystem.SearchThrottleTryStart(this, ref stamp, interval);
@@ -377,7 +223,7 @@ public sealed class PathCursor
         _requestFineSlots = null;
         StepValid = false;
     }
-    private bool ConsumeFine() => PathCursorFineSearchSystem.ConsumeFine(this);
+    internal bool ConsumeFine() => PathCursorFineSearchSystem.ConsumeFine(this);
 
 
     // 朝航点的下一格（主轴优先；同行/列 = 直进）。速度/角度由 ConsumeMember 对 CurrentTarget 取，
@@ -389,13 +235,13 @@ public sealed class PathCursor
             ? new WorldPt(pos.X + MathF.Sign(dx), pos.Y)
             : new WorldPt(pos.X, pos.Y + MathF.Sign(dy));
     }
-    private WorldPt FineTarget() =>
+    internal WorldPt FineTarget() =>
         FineWaypoints.Count > 0 && _fineIndex < FineWaypoints.Count
             ? FineWaypoints[_fineIndex]
             : CoarseWaypoints.Length > 0 ? CoarseWaypoints[0] : default;
     // 1125b0→114340：从当前粗槽前一项开始，测试再前一项的走廊；
     // 首个不可通的候选使游标停在它后一项，全部可通则归零。
-    private void RelocateNearWaypoint()
+    internal void RelocateNearWaypoint()
     {
         int next = CoarseCursor - 1;
         var pos = PosNow;
@@ -419,7 +265,7 @@ public sealed class PathCursor
     {
         return true;
     }
-    private bool ExecuteCoarseStep()
+    internal bool ExecuteCoarseStep()
     {
         var wp = CoarseWaypoints[CoarseCursor];
         // 115480 scans complete corridors only during 114340 coarse-slot
@@ -439,18 +285,18 @@ public sealed class PathCursor
             (PosNow.Y + dy) * CoarseCellsPerWorldUnit).FloorCell();
         return Placement.Footprint.ProbeClass(ArcQuery, target, 0);
     }
-    private void ClearRoute()
+    internal void ClearRoute()
     {
         CoarseWaypoints = Array.Empty<WorldPt>();
         CoarseCursor = -1;
         Status &= ~NativeConstants.CurBit20Closed; // 114e90@114eb0
     }
 
-    private static float DistanceSq(WorldPt a, WorldPt b)
+    internal static float DistanceSq(WorldPt a, WorldPt b)
     {
         float dx = a.X - b.X, dy = a.Y - b.Y;
         return dx * dx + dy * dy;
     }
-    private static bool Near(WorldPt a, WorldPt b)
+    internal static bool Near(WorldPt a, WorldPt b)
         => DistanceSq(a, b) <= NativeConstants.NearThresholdSq;
 }
