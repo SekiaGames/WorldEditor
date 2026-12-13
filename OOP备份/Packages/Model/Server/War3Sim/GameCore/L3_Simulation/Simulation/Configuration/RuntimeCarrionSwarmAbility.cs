@@ -7,7 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCarrionSwarmAbility : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     protected override bool SpawnSpecialArtsOnCast=>false;
     public float DamagePerTarget { get; private set; }
@@ -47,103 +47,8 @@ public class RuntimeCarrionSwarmAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target==null||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||(!AppliesOnZeroDamage&&DamagePerTarget<=0)
-            ||MathF.Abs(WaveDistance)<=.001f)
-            return;
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>CarrionSwarmAbilitySystem.OnEffect(this,target,point);
 
-        Vec2 targetPoint=target?.Pos??point;
-        Vec2 direction=targetPoint-Owner.Pos;
-        if(direction.Length<=.001f)
-            direction=new Vec2(MathF.Cos(Owner.Facing),MathF.Sin(Owner.Facing));
-        else direction=direction.Normalized;
-        if(WaveDistance<0)direction=direction*-1f;
-
-        UnitLegacy source=Owner;
-        TargetFlags allowedTargets=_allowedTargets;
-        var damageFor=War3UnitBridge.CaptureWaveDamage(this);
-        bool sharedBudget=SharedLifeBudget;
-        bool appliesOnZero=AppliesOnZeroDamage;
-        DamageType damageType=WaveDamageType;
-        Vec2 origin=source.Pos;
-        float distance=MathF.Abs(WaveDistance);
-        float initialArea=Math.Max(0,ConfiguredAreaOfEffect);
-        float finalArea=FinalArea;
-        float remainingDamage=MaximumTotalDamage>0
-            ?MaximumTotalDamage:float.PositiveInfinity;
-        var hitUnits=new HashSet<UnitLegacy>();
-        float speed=MissileSpeed>0?MissileSpeed:1100f;
-
-        // Native 508540: each 0.02s missile tick searches one circle at the
-        // missile's current position (max 64 units collected per batch, see
-        // 4f0b60) while the remaining distance exceeds 0.01. Production frames
-        // are coarser, so search both sweep endpoints to approximate the
-        // native sample grid; shared endpoints are searched only once.
-        float searchedTo=-1f;
-        War3LineMissileOps.Create(world, source, direction, distance,
-            MissileArt,speed,(sweepWorld,fromDistance,toDistance)=>
-            {
-                // ★ 地面变形钩子: 冲击波(AOsh) 沿推进路径压出一道沟槽,
-                //   尸虫群(AImt) 没有这个表现, 所以默认空实现, 由子类覆写。
-                //   放在扫掠回调里(而不是 OnEffect 一次性)才能跟着波前一起推进。
-                if (sweepWorld.SceneRef.Entity is { } groundScene)
-                    ET.EventSystem.Instance.Publish(groundScene, new War3WaveGroundSweep
-                    {
-                        World = sweepWorld, Ability = this, Origin = origin, Direction = direction,
-                        FromDistance = fromDistance, ToDistance = toDistance, TotalDistance = distance,
-                    });
-                if(remainingDamage<=0)return;
-                SearchCircle(sweepWorld,fromDistance);
-                SearchCircle(sweepWorld,toDistance);
-            });
-        void SearchCircle(World sweepWorld,float front)
-        {
-            if(front<=searchedTo+.001f)return;
-            searchedTo=front;
-            float radius=AreaAt(front,distance,initialArea,finalArea);
-            Vec2 center=origin+direction*front;
-            UnitLegacy[] candidates=RuntimeSpatialUnitQuery.Around(sweepWorld,center,radius)
-                .Where(candidate=>candidate.Alive&&!candidate.Removed
-                    &&!hitUnits.Contains(candidate)
-                    &&candidate.CanBeTargetedBy(source,allowedTargets,useHeroSpellRules:true)
-                    &&Vec2.Dist(candidate.Pos,center)<=radius)
-                .OrderBy(candidate=>Projection(origin,direction,candidate.Pos))
-                .ThenBy(candidate=>candidate.SimulationId)
-                .Take(64)
-                .ToArray();
-
-            float perTargetBudget=sharedBudget&&candidates.Length>0
-                ?remainingDamage/candidates.Length:remainingDamage;
-            foreach(UnitLegacy candidate in candidates)
-            {
-                if(!hitUnits.Add(candidate))continue;
-                float damage=Math.Min(damageFor(candidate),
-                    sharedBudget?perTargetBudget:remainingDamage);
-                if(damage<=0&&!appliesOnZero)break;
-                if(!sharedBudget)remainingDamage-=damage;
-                foreach(string art in SpecialArts)
-                    SpawnAttachedArt(art,candidate,SpecialAttachments,
-                        ObjectDataArtLifeSpan);
-                float lifeBefore=candidate.Life;
-                float dealt=damage<=0?0:candidate.TakeDamage(new DamageData
-                {
-                    Source=source,Amount=damage,
-                    AttackType=AttackType.Spells,DamageType=damageType,
-                });
-                if(sharedBudget)
-                    remainingDamage-=lifeBefore-candidate.Life;
-                if (sweepWorld.SceneRef.Entity is { } hitScene)
-                    ET.EventSystem.Instance.Publish(hitScene, new War3WaveUnitHit
-                    {
-                        World = sweepWorld, Ability = this, Target = candidate,
-                        ConfiguredDamage = damage, Dealt = dealt,
-                    });
-                if(!sharedBudget&&remainingDamage<=0)break;
-            }
-        }
-    }
 
     public string LogTagName { get; init; } = "carrion-swarm";
     public bool AppliesOnZeroDamage { get; protected set; }
@@ -177,6 +82,7 @@ public class RuntimeCarrionSwarmAbility : Ability
     /// <param name="fromDistance">本帧波前推进到的起始距离（沿方向轴）。</param>
     /// <param name="toDistance">本帧波前推进到的结束距离。</param>
     /// <param name="totalDistance">整道波的总长度。</param>
+    internal void SpawnCarrionSwarmSpecialArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
     public void CarveGround(World world,Vec2 origin,Vec2 direction,
         float fromDistance,float toDistance)
     {
@@ -187,13 +93,13 @@ public class RuntimeCarrionSwarmAbility : Ability
         TerrainDeformationTrigger.Crater(world,origin+direction*travelled,radius);
     }
 
-    static float Projection(Vec2 origin,Vec2 direction,Vec2 point)
+    internal static float Projection(Vec2 origin,Vec2 direction,Vec2 point)
     {
         Vec2 offset=point-origin;
         return offset.X*direction.X+offset.Y*direction.Y;
     }
 
-    static float AreaAt(float projection,float distance,
+    internal static float AreaAt(float projection,float distance,
         float initialArea,float finalArea)
     {
         float progress=distance<=.001f?1f:

@@ -5,16 +5,21 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>AEtq: fixed region granting one shared AEtr life-regeneration modifier per recipient.</summary>
 
-
 public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Ability
 {
-    TargetFlags _allowedTargets,_castTargets;
-    internal float _remaining;float _area,_rate;
-    Vec2 _point;
-    EntityRef<War3SpecialEffect> _areaArt;
-    private string RegenRawcode{get;set;}="";
-    readonly Dictionary<UnitLegacy,RuntimeTranquilityRegenAbility> _recipients=new();
-    readonly HashSet<UnitLegacy> _seen=new();
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
+    UnitTranquilityChannel State()=>Owner?.EcsUnit?.GetComponent<UnitTranquilityChannel>();
+    UnitTranquilityChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitTranquilityChannel>()??u.AddComponent<UnitTranquilityChannel>();}return s;}
+    internal float _remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
+    internal float _area{get=>State()?.Area??0;set{var s=Ensure();if(s!=null)s.Area=value;}}
+    internal float _rate{get=>State()?.Rate??0;set{var s=Ensure();if(s!=null)s.Rate=value;}}
+    internal Vec2 _point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
+    internal EntityRef<War3SpecialEffect> _areaArt{get=>State()?.AreaArt??default;set{var s=Ensure();if(s!=null)s.AreaArt=value;}}
+    internal TargetFlags _castTargets{get=>State()?.CastTargets??TargetFlags.None;set{var s=Ensure();if(s!=null)s.CastTargets=value;}}
+    internal string RegenRawcode{get=>State()?.RegenRawcode??"";set{var s=Ensure();if(s!=null)s.RegenRawcode=value;}}
+    internal Dictionary<UnitLegacy,RuntimeTranquilityRegenAbility> _recipients=>Ensure()?.Recipients;
+    internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
     public float HealingPerInterval { get; private set; }
@@ -37,49 +42,10 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        ClearRecipients();_remaining=Duration;_point=Owner.Pos;_area=ConfiguredAreaOfEffect;_castTargets=_allowedTargets;
-        _rate=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(HealingPerInterval,Interval);
-        RegenRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",Math.Max(1,Level)).Split(',')[0].Trim();
-        if(RegenRawcode.Length!=4)RegenRawcode="AEtr";
-        Owner.Flags|=UnitFlags.Channeling;
-        string art=AreaEffectArts.FirstOrDefault()??@"Abilities\Spells\NightElf\Tranquility\Tranquility.mdx";
-        _areaArt=Owner.World?.AddSpecialEffect(art,_point,lifeSpan:Math.Max(1,Duration));
-        UpdateRecipients();
-    }
-    internal void UpdateRecipients()
-    {
-        _seen.Clear();
-        using var query=RuntimeSpatialUnitQuery.RentAround(Owner.World,_point,_area);
-        foreach(UnitLegacy unit in query.Units)
-        {
-            if(!unit.Alive||unit.Removed||Vec2.Dist(unit.Pos,_point)>_area
-                ||!unit.CanBeTargetedBy(Owner,_castTargets,useHeroSpellRules:true))continue;
-            _seen.Add(unit);
-            if(_recipients.TryGetValue(unit,out var old)&&unit.Abilities.Contains(old))continue;
-            RuntimeTranquilityRegenAbility regen=null;
-            IReadOnlyList<Ability> abilities=unit.Abilities.Items;
-            for(int index=0;index<abilities.Count;index++)
-                if(abilities[index] is RuntimeTranquilityRegenAbility candidate
-                    &&candidate.Rawcode==RegenRawcode)
-                {regen=candidate;break;}
-            if(regen==null)
-            {
-                regen=new RuntimeTranquilityRegenAbility(_rate);
-                regen.BindObjectData(RegenRawcode,objects?.GetAbility(RegenRawcode),Math.Max(1,Level));
-                unit.AddAbility(regen);
-            }
-            regen.AddSource(this);_recipients[unit]=regen;
-        }
-        foreach(var pair in _recipients.ToArray())if(!_seen.Contains(pair.Key))
-        {pair.Value.RemoveSource(this);_recipients.Remove(pair.Key);}
-    }
-    void ClearRecipients()
-    {
-        foreach(var regen in _recipients.Values)regen.RemoveSource(this);
-        _recipients.Clear();_seen.Clear();if (_areaArt.Entity is { } areaArt) War3SpecialEffectSystem.Destroy(areaArt);_areaArt=default;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TranquilityAbilitySystem.Begin(this,target,point);
+    internal void UpdateRecipients()=>TranquilityAbilitySystem.UpdateRecipients(this);
+    internal void ClearRecipients()=>TranquilityAbilitySystem.ClearRecipients(this);
+
     protected override void OnCastFinished(bool interrupted,bool successful)
     {_remaining=0;ClearRecipients();}
     public override void OnRemove()
@@ -87,7 +53,6 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
 }
 
 /// <summary>CAbilityTranquilityRegen: native 525470 installs a life-regeneration property modifier.</summary>
-
 
 public sealed class RuntimeTranquilityRegenAbility : Ability
 

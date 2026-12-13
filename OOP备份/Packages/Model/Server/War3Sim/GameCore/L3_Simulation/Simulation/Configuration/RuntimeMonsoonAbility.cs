@@ -91,7 +91,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     {_remaining=0;ClearRain();}
     public override void OnRemove()
     {if(IsCasting)CancelCast();_remaining=0;ClearRain();base.OnRemove();}
-    internal readonly struct Payload
+    public readonly struct Payload
     {
         internal readonly UnitLegacy Source;
         internal readonly Ability Ability;
