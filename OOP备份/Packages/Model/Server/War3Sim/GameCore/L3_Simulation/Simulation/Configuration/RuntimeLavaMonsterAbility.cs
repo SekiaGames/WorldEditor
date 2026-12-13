@@ -10,9 +10,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     UnitLavaMonster State()=>Owner?.EcsUnit?.GetComponent<UnitLavaMonster>();
     UnitLavaMonster Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitLavaMonster>()??u.AddComponent<UnitLavaMonster>();}return s;}
-    List<UnitLegacy> CreatedUnits=>Ensure()?.LastCreated;
+    internal List<UnitLegacy> CreatedUnits=>Ensure()?.LastCreated;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount { get; private set; }
     public float SplitDelay { get; private set; }
@@ -47,25 +48,6 @@ public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshLavaMonsterData();
     public override void OnLevelDown()=>RefreshLavaMonsterData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        CreatedUnits.Clear();
-        if(Owner?.World==null)return;
-        for(int index=0;index<SummonCount;index++)
-        {
-            float angle=Owner.Facing+MathF.PI*2*index/Math.Max(1,SummonCount);
-            Vec2 position=Owner.Pos+new Vec2(MathF.Cos(angle),MathF.Sin(angle))*48;
-            UnitLegacy summoned=RuntimeAbilityFactory.SpawnSummoned(objects,Owner,
-                SummonedUnitRawcode,position,SummonedUnitDuration);
-            if(summoned!=null)
-            {
-                summoned.AddAbility(new RuntimeLavaSpawnSplit(objects,SplitDelay,SplitAttackCount,
-                    SplitMaxHpFactor,SplitDurationBonus,SplitGenerationLimit-1,
-                    RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",Math.Max(1,Level),0),
-                    RuntimeLavaMissileSettings.Read(objects),
-                    RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,Math.Max(1,Level))),null));
-                CreatedUnits.Add(summoned);
-            }
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>LavaMonsterAbilitySystem.OnEffect(this,target,point);
+
 }

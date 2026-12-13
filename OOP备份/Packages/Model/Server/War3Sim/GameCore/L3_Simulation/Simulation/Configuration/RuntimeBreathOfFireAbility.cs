@@ -97,12 +97,8 @@ public sealed class RuntimeBreathOfFireBurnBuff : Buff
     }
 
     // CBuffBreathOfFire starts d01e2 after .01s, then d01c1 every 1s.
-    protected override void OnBuffAdd()
-    {
-        double start=Owner.World.Tick*(double)World.TickSeconds;
-        _nextDamageAt=start+.01;
-        _burnEndsAt=Permanent?double.PositiveInfinity:start+Math.Max(0,Duration);
-    }
+    protected override void OnBuffAdd()=>BreathOfFireBurnBuffSystem.OnBuffAdd(this);
+
     public override void OnAdd()
     {
         base.OnAdd();

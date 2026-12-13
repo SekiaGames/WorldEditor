@@ -43,20 +43,8 @@ public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Abil
         {world.ReturnUnitListForAura(neighbors);world.ReturnUnitListForAura(carriers);}
         point=target?.Pos??default;return target!=null;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        float duration=target.UsesHeroSpellRules
-            ?GetLevelFloat("HeroDur",fallback:GetLevelFloat("Dur"))
-            :GetLevelFloat("Dur");
-        bool positive=Owner==null||target.World?.AreAllied(Owner,target)!=false;
-        War3UnitBridge.ApplyLightningShield(target,GetLevelFloat("DataA"),
-            ConfiguredAreaOfEffect,duration,Owner?.SimulationId??0,positive);
-        var display=new AbilityDisplayBuff(positive);
-        display.BindObjectData("Blsh",ObjectData,System.Math.Max(1,Level));
-        display.Duration=duration;display.Permanent=duration<=0;
-        target.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>LightningShieldAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>Blsa: native .49-second marker prevents overlapping shield pulses.</summary>

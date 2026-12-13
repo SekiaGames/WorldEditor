@@ -21,11 +21,6 @@ public sealed class RuntimeItemChangeTimeOfDayAbility : Ability
     public override void OnLevelUp()=>RefreshChangeTimeData();
     public override void OnLevelDown()=>RefreshChangeTimeData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||Duration<=0)return;
-        Scene scene = Owner.World.SceneRef;
-        if (scene != null)
-            War3TimeOfDayOverrideOps.Begin(Owner.World, scene, ChangedTimeOfDay, Duration);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemChangeTimeOfDayAbilitySystem.OnEffect(this,target,point);
+
 }

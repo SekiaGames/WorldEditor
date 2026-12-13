@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -48,18 +48,10 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         return CanBenefit(Owner);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(area)
-        {
-            foreach(UnitLegacy recipient in EligibleTargets().ToArray())
-                Restore(recipient);
-            return;
-        }
-        Restore(Owner);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemRestoreAbilitySystem.OnEffect(this,target,point);
 
-    IEnumerable<UnitLegacy> EligibleTargets()
+
+    internal IEnumerable<UnitLegacy> EligibleTargets()
     {
         if(Owner?.World==null)return Array.Empty<UnitLegacy>();
         float radius=Math.Max(0,ConfiguredAreaOfEffect);
@@ -73,7 +65,7 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         &&(LifeRestored>0&&unit.Life<unit.MaxLife
             ||ManaRestored>0&&unit.Mana<unit.MaxMana);
 
-    void Restore(UnitLegacy unit)
+    internal void Restore(UnitLegacy unit)
     {
         if(unit?.Alive!=true)return;
         if(LifeRestored>0)unit.Heal(LifeRestored);

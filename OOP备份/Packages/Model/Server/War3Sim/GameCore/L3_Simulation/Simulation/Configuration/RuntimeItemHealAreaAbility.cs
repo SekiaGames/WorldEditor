@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,7 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemHealAreaAbility : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     protected override bool SpawnTargetArtsOnCast=>false;
     public float HitPointsGained { get; private set; }
@@ -27,18 +27,7 @@ public sealed class RuntimeItemHealAreaAbility : Ability
     public override void OnLevelUp()=>RefreshHealAreaData();
     public override void OnLevelDown()=>RefreshHealAreaData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||HitPointsGained<=0)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        foreach(UnitLegacy unit in RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius).Where(unit=>unit.Alive&&!unit.Removed
-                    &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius
-                    &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))
-                .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            foreach(string art in TargetArts)
-                SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-            unit.Heal(HitPointsGained);
-        }
-    }
+    internal void SpawnItemHealAreaArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemHealAreaAbilitySystem.OnEffect(this,target,point);
+
 }

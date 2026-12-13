@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -51,21 +51,15 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
         UnitLegacy recipient=NoTargetRequired?Owner:target;
         return recipient?.Alive==true&&CheckConfiguredTarget(recipient)&&CanBenefit(recipient);
     }
-    bool CanBenefit(UnitLegacy unit)=>unit?.Alive==true
+    internal bool CanBenefit(UnitLegacy unit)=>unit?.Alive==true
         &&(LifeRegenerationPerSecond>0&&(unit.Life<unit.MaxLife||(FullFlags&1)!=0)
             ||ManaRegenerationPerSecond>0&&(unit.Mana<unit.MaxMana||(FullFlags&2)!=0));
-    IEnumerable<UnitLegacy> Recipients()=>RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,ConfiguredAreaOfEffect).Where(u=>u.Alive&&!u.Removed
+    internal IEnumerable<UnitLegacy> Recipients()=>RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,ConfiguredAreaOfEffect).Where(u=>u.Alive&&!u.Removed
         &&Vec2.Dist(Owner.Pos,u.Pos)<=ConfiguredAreaOfEffect&&CheckConfiguredTarget(u))
         .OrderBy(u=>u.SimulationId);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(NoTargetRequired&&ConfiguredAreaOfEffect>0)
-        {
-            foreach(UnitLegacy recipient in Recipients().Where(CanBenefit).ToArray())Apply(recipient);
-        }
-        else Apply(NoTargetRequired?Owner:target);
-    }
-    void Apply(UnitLegacy recipient)
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemRegenerationAbilitySystem.OnEffect(this,target,point);
+
+    internal void Apply(UnitLegacy recipient)
     {
         if(recipient?.Alive!=true)return;
         foreach(RuntimeItemRegenerationBuff old in recipient.Abilities

@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityItemPlaceMine（AIpm）：在目标点放置 UnitID 地雷。</summary>
@@ -9,7 +9,8 @@ public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Abilit
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public string MineUnitRawcode { get; private set; }="";
     public float PlacementRadius { get; private set; }
-    public UnitLegacy LastPlacedMine { get; private set; }
+    public UnitLegacy LastPlacedMine { get; internal set; }
+    internal War3ObjectData Objects=>objects;
 
     public void RefreshPlaceMineData()
     {
@@ -24,9 +25,6 @@ public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Abilit
     public override void OnLevelUp()=>RefreshPlaceMineData();
     public override void OnLevelDown()=>RefreshPlaceMineData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        LastPlacedMine=RuntimeAbilityFactory.SpawnSummoned(
-            objects,Owner,MineUnitRawcode,point,0);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemPlaceMineAbilitySystem.OnEffect(this,target,point);
+
 }
