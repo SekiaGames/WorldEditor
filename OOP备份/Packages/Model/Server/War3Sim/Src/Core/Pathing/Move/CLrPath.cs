@@ -25,7 +25,7 @@ enum RefineResult { Ok, Throttled, Deferred, Failed }
 public sealed class CLrPath
 {
     internal CLrPathingSys Coarse { get => Cursor.Coarse; set => Cursor.Coarse = value; }
-    CLrPathingAcc Fine { get => Cursor.Fine; set => Cursor.Fine = value; }
+    internal CLrPathingAcc Fine { get => Cursor.Fine; set => Cursor.Fine = value; }
     internal CProximityMap MapRef { get => Cursor.Map; set => Cursor.Map = value; }
     internal object PathingWorkOwner { get => Cursor.PathingWorkOwner; set => Cursor.PathingWorkOwner = value; }
 
@@ -154,7 +154,7 @@ public sealed class CLrPath
     // Keep the existing test window unchanged; expiry alone cannot prove deadlock.
     internal const int NativeRetryWaitUpperBound = 8 * SuspendFrames
         + 2 * RecomputeInterval;
-    const int FineBudget = CLrPathingAcc.DefaultBudget;
+    internal const int FineBudget = CLrPathingAcc.DefaultBudget;
     internal const int CoarseBudget = CLrPathingSys.DefaultBudget;
     // EP104/EP363: the native fine table uses 64-world-unit cells. 114230's
     // DAT_6fbc66fc=10.0 therefore means 640 world units, not base-WPM 320.
@@ -669,114 +669,9 @@ public sealed class CLrPath
     }
 
     RefineResult RefineSegmentCore(Vec2 curPos, int site = 0)
-    {
-        PullCoarseRope(curPos);
-        bool hasCoarse = CoarseCursor < CoarseWaypoints.Count;
-        // 1122b0 -> 1144c0(selector=1) -> 113380 uses adapted +24,
-        // independently of the coarse cursor. The legacy adapter refines segments.
-        Vec2 segGoal = NativeNormalContactDispatch ? AdaptiveGoal
-            : hasCoarse ? CoarseWaypoints[CoarseCursor] : GoalPoint;
+        => CLrPathBehaviorSystem.RefineSegmentCore(this, curPos, site);
 
-
-        if (!War3PathingWorkSystem.TryEnterSearchSlot(ref FineStamp,
-                unchecked((uint)FrameCounter)))
-        {
-            return RefineResult.Throttled;
-        }
-
-        if (NativeNormalContactDispatch) this.ReleaseCoarseSeat();
-
-        if (Self?.World?.PathingWork.TryAcquire(PathingWorkOwner, FineBudget,
-                PathingWorkKind.Fine, Self.PlayerId & 0xf) == false)
-        {
-    FineStamp= 0;
-            
-            return RefineResult.Deferred;
-        }
-        int fineBudget = Self?.World?.PathingWork.CurrentSearchBudget ?? FineBudget;
-        bool physicalContactRefine = PhysicalContactRefine;
-        var r = Fine.FindMovementPath(curPos, segGoal, MoveType, CollisionSize, Self, PathingTarget,
-            fineBudget, HierarchicalIgnore,
-            physicalContactRefine || PhysicalContactEdge,
-            forceLevelZero: physicalContactRefine,
-            forceOccupancy: ContactBlocker,
-            // EP377: Game.dll 109830/109910 does not bake ordinary Presence.
-            // Keep the former path only to replay pre-EP377 diagnostics.
-            ordinaryPresenceUnbaked: CLrPathingAcc.DefaultOrdinaryPresenceUnbaked,
-            includeNativeFineSlots: NativeNormalContactDispatch,
-            nativeWorldPointsOnly: NativeNormalContactDispatch);
-        FinePathHasConnectors = r.SpecialEdges is { Count: > 0 };
-        if (NativeNormalContactDispatch)
-            r = new PathResult(CLrPathSystem.NativeFineWorldPointsInPlace(r, MapRef), r.ReachedGoal,
-                r.ExpandedNodes, r.BudgetExhausted, r.SpecialEdges, r.NativeFineSlots);
-        if (ContactBlocker != null && Self?.World != null)
-            {}
-    PhysicalContactRefine= false;
-    ContactBlocker= null;
-        Self?.World?.PathingWork.CompleteSearch(r.ExpandedNodes);
-        if (r.ExpandedNodes < 0x20) FineStamp = 0;
-        
-        if (r.Points == null || r.Points.Count == 0)
-        {
-            return RefineResult.Failed;
-        }
-        // 部分细路径可在同一粗段内增量推进, 但未连通当前粗航点 ——
-        // 绝不能递增 CoarseCursor。走到部分终点后从新位置继续细化同一段:
-        // 保留固定预算的前进能力, 且不会在逻辑上吞段向目标反方向漂移。
-        if (!r.ReachedGoal)
-        {
-            // Native 113380 accepts a one-slot partial at the start. Only
-            // preserve the legacy no-progress failure when coarse has no
-            // point to hand off to, or the partial had multiple slots.
-            if (!NativeNormalContactDispatch
-                && (CoarseCursor >= CoarseWaypoints.Count || r.Points.Count > 1)
-                && Vec2.Dist(curPos, r.Points[^1]) <= ArrivalThreshold)
-            {
-                return RefineResult.Failed;
-            }
-    FineWaypoints= r.Points;
-            FineSpecialEdgePoints = FineWaypoints;
-            FineSpecialEdges = r.SpecialEdges;
-    FineCursor= 0;
-            this.RecordFineEndpoint(segGoal, r.Points[^1]);
-            ReanchorInstalledFine(curPos);
-            return RefineResult.Ok;
-        }
-        // 已在细化最终目标段却细出一条终点就在脚下的路径 = 目标不可达且已到最近点。
-        // 不判失败就永远等不到重寻升级, 单位会贴着障碍原地打转且订单永不结束。
-        // 只在 !hasCoarse 时判: 粗路径首点通常是起点自身, 否则第一段会被误判为无进展。
-        if (!NativeNormalContactDispatch && !hasCoarse
-            && Vec2.Dist(curPos, r.Points[^1]) <= ArrivalThreshold)
-        {
-            return RefineResult.Failed;
-        }
-    FineWaypoints= r.Points;
-        FineSpecialEdgePoints = FineWaypoints;
-        FineSpecialEdges = r.SpecialEdges;
-    FineCursor= 0;
-        this.RecordFineEndpoint(segGoal, r.Points[^1]);
-        ReanchorInstalledFine(curPos);
-        // 只在细化成功后推进粗游标: 放在前面会让节流命中或细化失败的那一帧
-        // 静默吞掉一个从未细化的粗航点, 连续发生会整条粗路径丢失。
-        // Native 1137c0 keeps a distant point until the 0.49-cell arrival
-        // gate. Retain a static corner, or a forward point on a short partial
-        // frontier. Long partial routes are consumed by the legacy adapter;
-        // holding all their one-slot points shifts large-wave contact timing.
-        bool retainCoarsePoint = hasCoarse && !NativeNormalContactDispatch
-            && r.Points.Count == 1
-            && Vec2.Dist(curPos, segGoal) > NativeArrivalThreshold
-            && ((!CoarseReachedGoal && CoarseWaypoints.Count <= 10
-                    && (segGoal.X - curPos.X) * (GoalPoint.X - curPos.X)
-                        + (segGoal.Y - curPos.Y) * (GoalPoint.Y - curPos.Y) >= 0f)
-                || (CoarseCursor + 1 < CoarseWaypoints.Count
-                    && MapRef.IsNativeStaticRopeBlockedAlong(curPos,
-                        CoarseWaypoints[CoarseCursor + 1], MoveType, CollisionSize)));
-        if (hasCoarse && !NativeNormalContactDispatch && !retainCoarsePoint)
-            CoarseCursor++;
-        return RefineResult.Ok;
-    }
-
-    void PullCoarseRope(Vec2 curPos)
+    internal void PullCoarseRope(Vec2 curPos)
     {
         if (CoarseWaypoints == null || CoarseCursor >= CoarseWaypoints.Count) return;
         for (int candidate = CoarseCursor + 1;
