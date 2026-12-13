@@ -44,20 +44,15 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
 
 public sealed class RuntimeCarrionBeetleBuff : Buff
 {
-    float _duration;
-    public RuntimeCarrionBeetleBuff(float duration) {_magic=false;  _duration=duration; _spellStealable=false; TimedLife=true; }
+    readonly float initialDuration;
+    public RuntimeCarrionBeetleBuff(float duration) {_magic=false;initialDuration=duration;_spellStealable=false;TimedLife=true;}
 
+    internal float InitialDuration=>initialDuration;
     public override string Name=>"Carrion Scarab";
     public override bool AutoDispel=>false;
-    protected override void OnBuffAdd()
-    {Owner.TimedLifeBuffRawcode="BUcb";Owner.TimedLifeRemaining=_duration>0?_duration:-1;
-        War3UnitBridge.ApplyTimedLife(Owner,"BUcb",_duration>0?_duration:-1,0);}
-    public override void OnAdd(){OnBuffAdd();RefreshExpiration();}
-    public override void OnSpawn()=>RefreshExpiration();
-    protected override void OnBuffRemove()
-    {
-        if(Owner.TimedLifeBuffRawcode!="BUcb")return;
-        War3UnitBridge.RemoveTimedLife(Owner);
-        Owner.TimedLifeBuffRawcode="";Owner.TimedLifeRemaining=-1;
-    }
+    protected override void OnBuffAdd()=>CarrionBeetleBuffSystem.OnBuffAdd(this);
+    public override void OnAdd()=>CarrionBeetleBuffSystem.OnAdd(this);
+    public override void OnSpawn()=>CarrionBeetleBuffSystem.OnSpawn(this);
+    protected override void OnBuffRemove()=>CarrionBeetleBuffSystem.OnBuffRemove(this);
+    internal void RefreshCarrionBeetleExpiration()=>RefreshExpiration();
 }

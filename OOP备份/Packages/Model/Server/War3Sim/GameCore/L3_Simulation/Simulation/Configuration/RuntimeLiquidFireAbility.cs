@@ -56,45 +56,18 @@ public sealed class RuntimeLiquidFireAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeLiquidFireBuff : Buff
 {
-    float _damage;
-    float _moveSlow;
-    float _attackSlow;
-    bool _repairAllowed;
-    public RuntimeLiquidFireBuff(float damage,float moveSlow,float attackSlow,bool repairAllowed) {_physical=true;_magic=false; DamagePerSecond=_damage; RepairAllowed=_repairAllowed; _damage=damage; _moveSlow=moveSlow; _attackSlow=attackSlow; _repairAllowed=repairAllowed; _positive=false; }
+    readonly float initialMoveSlow;
+    readonly float initialAttackSlow;
+    public RuntimeLiquidFireBuff(float damage,float moveSlow,float attackSlow,bool repairAllowed) {_physical=true;_magic=false;initialMoveSlow=moveSlow;initialAttackSlow=attackSlow;_positive=false;}
 
-    float _nextDamage=.01f;
-    internal float NextDamage { get => _nextDamage; set => _nextDamage = value; }
-    float _moveApplied,_attackApplied;
-    bool _blocksRepair;
-    public float DamagePerSecond { get; private set; }
-    public bool RepairAllowed { get; private set; }
+    internal float InitialMoveSlow=>initialMoveSlow;
+    internal float InitialAttackSlow=>initialAttackSlow;
+    public float DamagePerSecond=>LiquidFireBuffSystem.DamagePerSecond(this);
     public override string Name=>ObjectData?.GetString("Bufftip","Liquid Fire")??"Liquid Fire";
     public override bool AutoDispel=>false;
-    protected override void OnBuffAdd()=>ApplyModifiers(_moveSlow,_attackSlow);
-    void ApplyModifiers(float movement,float attack)
-    {
-        Owner.SpeedBonus+=_moveApplied;Owner.AttackSpeedBonusPct+=_attackApplied;
-        _moveApplied=Owner.MoveSpeedBase*movement;_attackApplied=attack;
-        Owner.SpeedBonus-=_moveApplied;Owner.AttackSpeedBonusPct-=_attackApplied;
-        if(!RepairAllowed&&!_blocksRepair)
-        {Owner.State.Add(StateModType.RepairDisabled);_blocksRepair=true;}
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_moveApplied;Owner.AttackSpeedBonusPct+=_attackApplied;
-        _moveApplied=0;_attackApplied=0;
-        if(_blocksRepair){Owner.State.Remove(StateModType.RepairDisabled);_blocksRepair=false;}
-    }
-    public void Reapply(float _damage,float movement,float attack,bool allowRepair,float duration,UnitLegacy source,Ability ability)
-    {
-        // 580160 sets the allow-repair bit at creation; 58bae0 only clears it
-        // on refresh. A later allow-repair hit cannot release an existing block.
-        RepairAllowed&=allowRepair;
-        ApplyModifiers(movement,attack);
-        if(duration>0&&(Permanent||DamagePerSecond*RemainingSeconds>_damage*duration))return;
-        DamagePerSecond=_damage;Caster=source;SourceAbility=ability;
-        Duration=duration<=0?0:Math.Max(duration,RemainingSeconds);Permanent=duration<=0;
-        RefreshExpiration();
-        // Reapplication extends the life timer; it does not reset the DoT timer.
-    }
+    protected override void OnBuffAdd()=>LiquidFireBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>LiquidFireBuffSystem.OnBuffRemove(this);
+    public void Reapply(float damage,float movement,float attack,bool allowRepair,float duration,UnitLegacy source,Ability ability)=>
+        LiquidFireBuffSystem.Reapply(this,damage,movement,attack,allowRepair,duration,source,ability);
+    internal void RefreshLiquidFireExpiration()=>RefreshExpiration();
 }

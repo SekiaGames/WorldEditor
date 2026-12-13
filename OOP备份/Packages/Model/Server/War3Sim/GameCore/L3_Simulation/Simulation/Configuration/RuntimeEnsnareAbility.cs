@@ -126,7 +126,6 @@ public sealed class RuntimeEnsnareAbility : Ability
 
 
 public sealed class RuntimeEnsnareBuff : Buff
-
 {
     readonly float _airUnitHeight;
     readonly float _lowerDuration;
@@ -135,57 +134,13 @@ public sealed class RuntimeEnsnareBuff : Buff
     public RuntimeEnsnareBuff(
     float airUnitHeight,float lowerDuration=0f,bool magical=false,float meleeRange=0f) { _airUnitHeight=airUnitHeight; _lowerDuration=lowerDuration; _magical=magical; _meleeRange=meleeRange; _magic=magical; _physical=!magical; _spellStealable=false; }
 
-    readonly List<(int Index,float Amount)> _rangeAdjustments=new();
-    float _oldHeight;
-    bool _lowered;
-    float _lowerRemaining;
-    float _lowerFrom;
-    internal bool Lowered { get => _lowered; set => _lowered = value; }
-    internal float LowerRemaining { get => _lowerRemaining; set => _lowerRemaining = value; }
     internal float LowerDuration => _lowerDuration;
-    internal float LowerFrom => _lowerFrom;
     internal float AirUnitHeight => _airUnitHeight;
+    internal float MeleeRange => _meleeRange;
     public override bool BlocksWebAutoCast=>true;
     public override bool AutoDispel=>Magic; // +330 calls the configured +1d8.
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Ensnare")??"Ensnare";
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Snare);
-        // Game.dll 5d2950: each eligible weapon gets only the missing range;
-        // 5bbab0 removes that increment, preserving unrelated range changes.
-        for(int index=0;index<Owner.WeaponList.Count;index++)
-        {
-            ref Weapon weapon=ref Owner.WeaponAt(index);
-            if(weapon.WeaponType!=WeaponType.Melee||weapon.EnsnareRangeExcluded)continue;
-            float amount=_meleeRange-weapon.EffectiveRange;
-            if(amount<=0)continue;
-            weapon.Range+=amount;
-            _rangeAdjustments.Add((index,amount));
-        }
-        if(_airUnitHeight>=0&&Owner.MovementType==MovementType.Fly)
-        {
-            _oldHeight=Owner.FlyHeight;
-            _lowered=true;
-            if(_lowerDuration>0)
-            {
-                // 渐降: 保持原高度, 在 lowerDuration 内插值到 airUnitHeight。
-                _lowerRemaining=_lowerDuration;
-                _lowerFrom=_oldHeight;
-            }
-            else
-            {
-                Owner.FlyHeight=_airUnitHeight;
-            }
-        }
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.RemoveState(StateModType.Snare);
-        foreach(var adjustment in _rangeAdjustments)
-            Owner.WeaponAt(adjustment.Index).Range-=adjustment.Amount;
-        _rangeAdjustments.Clear();
-        if(_lowered)Owner.FlyHeight=_oldHeight;
-        _lowered=false;
-    }
+    protected override void OnBuffAdd()=>EnsnareBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>EnsnareBuffSystem.OnBuffRemove(this);
 }

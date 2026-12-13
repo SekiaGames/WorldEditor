@@ -88,21 +88,12 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
 public sealed class RuntimeUnholyFrenzyBuff(
     float attackSpeedFactor,float damagePerSecond) : Buff
 {
-    float _damageTimer;
-    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
+    internal float AttackSpeedFactor => attackSpeedFactor;
     internal float DamagePerSecondValue => damagePerSecond;
     public override string Name=>ObjectData?.GetString("Bufftip","Unholy Frenzy")
         ??"Unholy Frenzy";
-    protected override void OnBuffAdd()
-    {
-        Owner.AttackSpeedBonusPct+=attackSpeedFactor;
-        _damageTimer=1f;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.AttackSpeedBonusPct-=attackSpeedFactor;
-        _damageTimer=0;
-    }
+    protected override void OnBuffAdd()=>UnholyFrenzyBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>UnholyFrenzyBuffSystem.OnBuffRemove(this);
 }
 
 /// <summary>Auco turns the caster into a tracking collision payload.</summary>

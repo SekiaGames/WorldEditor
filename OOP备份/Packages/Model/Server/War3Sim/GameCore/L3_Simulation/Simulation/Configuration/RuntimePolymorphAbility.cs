@@ -60,35 +60,19 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
 public sealed class RuntimePolymorphBuff
     :Buff,IMovementSpeedLimits
 {
-    string _transformation;
-    int? _cargoCost;
-    UnitTypeData _movementForm;
-    public RuntimePolymorphBuff(string transformation,int? cargoCost=null,UnitTypeData movementForm=null) { _transformation=transformation; _cargoCost=cargoCost; _movementForm=movementForm; _positive=false; }
+    readonly string initialTransformation;
+    readonly int? cargoCost;
+    readonly UnitTypeData movementForm;
+    public RuntimePolymorphBuff(string transformation,int? cargoCost=null,UnitTypeData movementForm=null) { initialTransformation=transformation; this.cargoCost=cargoCost; this.movementForm=movementForm; _positive=false; }
 
     public override bool ShowsDurationBar=>true;
     public override bool IsPolymorphEffect=>true;
-    public float MinimumMovementSpeed=>_movementForm?.GetFloat("minSpd",0)??0;
-    public float MaximumMovementSpeed=>_movementForm?.GetFloat("maxSpd",0)??0;
-    public bool CargoCostActive=>_cargoCost.HasValue;
-    public int CargoCost=>_cargoCost.GetValueOrDefault();
-    string _previousSkin="";
-    DefenseType _previousDefense;
+    public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
+    public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
+    public bool CargoCostActive=>cargoCost.HasValue;
+    public int CargoCost=>cargoCost.GetValueOrDefault();
+    internal string Transformation=>initialTransformation;
     public override string Name=>"Polymorph";
-    protected override void OnBuffAdd()
-    {
-        Owner.Stats.AddMovementSpeedLimits(this);
-        if(Owner.Cargo.Entity!=null)UnitCargoHoldOps.RefreshCost(Owner.Cargo.Entity,Owner);
-        Owner.AddState(StateModType.Silence);Owner.AddState(StateModType.Disarm);
-        _previousSkin=Owner.SkinTypeId;_previousDefense=Owner.DefenseType;
-        if(_transformation.Length>0)Owner.SkinTypeId=_transformation;
-        Owner.DefenseType=DefenseType.Medium;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.Stats.RemoveMovementSpeedLimits(this);
-        if(Owner.Cargo.Entity!=null)UnitCargoHoldOps.RefreshCost(Owner.Cargo.Entity,Owner);
-        Owner.RemoveState(StateModType.Silence);Owner.RemoveState(StateModType.Disarm);
-        if(_transformation.Length>0&&Owner.SkinTypeId==_transformation)Owner.SkinTypeId=_previousSkin;
-        if(Owner.DefenseType==DefenseType.Medium)Owner.DefenseType=_previousDefense;
-    }
+    protected override void OnBuffAdd()=>PolymorphBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>PolymorphBuffSystem.OnBuffRemove(this);
 }

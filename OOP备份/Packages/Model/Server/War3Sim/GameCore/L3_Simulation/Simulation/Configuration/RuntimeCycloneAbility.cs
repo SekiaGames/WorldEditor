@@ -69,32 +69,11 @@ public sealed class RuntimeCycloneBuff : Buff
 {
     readonly bool alternateMode;
     public RuntimeCycloneBuff(bool alternateMode=true) { ExpirationRunsWhilePaused=true; _positive = false; this.alternateMode = alternateMode;  }
-    float _oldHeight;
-    bool _applied;
     // CBuffCyclone +1d8 returns 0; CBuffCycloneTwo +1d8 returns 1.
     public override bool Magic=>alternateMode;
     public override string Name=>ObjectData?.GetString("Bufftip","Cyclone")??"Cyclone";
 
-    protected override void OnBuffAdd()
-    {
-        if(_applied)return;
-        _oldHeight=Owner.FlyHeight;
-        Owner.FlyHeight=Math.Max(_oldHeight,150f);
-        Owner.AddState(StateModType.Stun);
-        Owner.AddState(StateModType.Invulnerable);
-        Owner.AddState(StateModType.DisableUnitCollision);
-        Owner.AddState(StateModType.InternalPause);
-        _applied=true;
-    }
+    protected override void OnBuffAdd()=>CycloneBuffSystem.OnBuffAdd(this);
 
-    protected override void OnBuffRemove()
-    {
-        if(!_applied)return;
-        Owner.RemoveState(StateModType.InternalPause);
-        Owner.RemoveState(StateModType.DisableUnitCollision);
-        Owner.RemoveState(StateModType.Invulnerable);
-        Owner.RemoveState(StateModType.Stun);
-        Owner.FlyHeight=_oldHeight;
-        _applied=false;
-    }
+    protected override void OnBuffRemove()=>CycloneBuffSystem.OnBuffRemove(this);
 }

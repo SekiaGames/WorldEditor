@@ -132,13 +132,11 @@ sealed class RuntimeDeathDecayBuff : Buff
     readonly float fraction;
     readonly float initialDelay;
     public RuntimeDeathDecayBuff(float fraction, float initialDelay) { this.fraction = fraction; this.initialDelay = initialDelay; _positive = false; }
-    int _nextPulse;int _regions=1;
-    internal int NextPulse { get => _nextPulse; set => _nextPulse = value; }
     internal float Fraction => fraction;
     public override string Name=>ObjectData?.GetString("Bufftip","Death and Decay")??"Death and Decay";
     public float InitialDelay=>initialDelay;
-    public void AddRegion()=>_regions++;
-    public void RemoveRegion(){if(--_regions<=0)Owner.RemoveAbility(this);}
-    protected override void OnBuffAdd()=>_nextPulse=Owner.World.Tick+Math.Max(1,(int)MathF.Ceiling(initialDelay/World.TickSeconds));
-    protected override void OnBuffRemove(){_regions=0;_nextPulse=int.MaxValue;}
+    public void AddRegion()=>DeathDecayBuffSystem.AddRegion(this);
+    public void RemoveRegion()=>DeathDecayBuffSystem.RemoveRegion(this);
+    protected override void OnBuffAdd()=>DeathDecayBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>DeathDecayBuffSystem.OnBuffRemove(this);
 }

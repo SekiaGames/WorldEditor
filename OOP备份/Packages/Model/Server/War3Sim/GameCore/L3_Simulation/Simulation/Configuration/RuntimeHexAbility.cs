@@ -139,18 +139,17 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeHexBuff
     :Buff,IMovementSpeedLimits
 {
-    float _moveSpeed;
-    string _transformationTypeId;
-    UnitTypeData _movementForm;
-    public RuntimeHexBuff(float moveSpeed,string transformationTypeId="",UnitTypeData movementForm=null) { _moveSpeed=moveSpeed; _transformationTypeId=transformationTypeId; _movementForm=movementForm; _positive=false; }
+    readonly float initialMoveSpeed;
+    readonly string initialTransformationTypeId;
+    readonly UnitTypeData movementForm;
+    public RuntimeHexBuff(float moveSpeed,string transformationTypeId="",UnitTypeData movementForm=null) { initialMoveSpeed=moveSpeed; initialTransformationTypeId=transformationTypeId; this.movementForm=movementForm; _positive=false; }
+    internal float InitialMoveSpeed=>initialMoveSpeed;
+    internal string InitialTransformationTypeId=>initialTransformationTypeId;
 
     public override bool ShowsDurationBar=>true;
     public override bool IsPolymorphEffect=>true;
-    public float MinimumMovementSpeed=>_movementForm?.GetFloat("minSpd",0)??0;
-    public float MaximumMovementSpeed=>_movementForm?.GetFloat("maxSpd",0)??0;
-    float _appliedSpeed;
-    string _previousSkinTypeId="";
-    string _appliedSkinTypeId="";
+    public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
+    public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
     float _sourceNormalDuration;
     float _sourceHeroDuration;
     public TargetFlags SourceTargetRules { get; private set; }=
@@ -187,7 +186,7 @@ public sealed class RuntimeHexBuff
         }
         else
         {
-            var transferred=new RuntimeHexBuff(_moveSpeed,_transformationTypeId,_movementForm);
+            var transferred=new RuntimeHexBuff(initialMoveSpeed,initialTransformationTypeId,movementForm);
             transferred.BindBuffObjectData(Rawcode,ObjectData,Level,Caster,SourceAbility);
             transferred.CopyInstalledSourceContext(this);
             transferred.SetLevel(Level,Math.Max(Level,MaxLevel));
@@ -214,31 +213,6 @@ public sealed class RuntimeHexBuff
             RefreshExpiration();
         }
     }
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Silence);
-        Owner.AddState(StateModType.Disarm);
-        _appliedSpeed=Owner.MoveSpeed-_moveSpeed;
-        Owner.SpeedBonus-=_appliedSpeed;
-        Owner.Stats.AddMovementSpeedLimits(this);
-        if(!string.IsNullOrWhiteSpace(_transformationTypeId))
-        {
-            _previousSkinTypeId=Owner.SkinTypeId;
-            _appliedSkinTypeId=_transformationTypeId;
-            Owner.SkinTypeId=_appliedSkinTypeId;
-        }
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.Stats.RemoveMovementSpeedLimits(this);
-        Owner.RemoveState(StateModType.Silence);
-        Owner.RemoveState(StateModType.Disarm);
-        Owner.SpeedBonus+=_appliedSpeed;
-        _appliedSpeed=0;
-        // Do not undo a newer skin effect that replaced Hex while it was active.
-        if(_appliedSkinTypeId.Length>0
-            &&Owner.SkinTypeId.Equals(_appliedSkinTypeId,StringComparison.OrdinalIgnoreCase))
-            Owner.SkinTypeId=_previousSkinTypeId;
-        _appliedSkinTypeId="";
-    }
+    protected override void OnBuffAdd()=>HexBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>HexBuffSystem.OnBuffRemove(this);
 }

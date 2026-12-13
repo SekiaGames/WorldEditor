@@ -88,26 +88,25 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeBlackArrowMarkBuff : Buff
 {
-    War3ObjectData _objects;
-    UnitLegacy _source;
-    string _unitId;
-    int _count;
-    float _summonDuration;
+    readonly War3ObjectData _objects;
+    readonly UnitLegacy _source;
+    readonly string _unitId;
+    readonly int _count;
+    readonly float _summonDuration;
     public RuntimeBlackArrowMarkBuff(War3ObjectData objects,UnitLegacy source,
     string unitId,int count,float summonDuration) { _objects=objects; _source=source; _unitId=unitId; _count=count; _summonDuration=summonDuration; _positive=false; }
 
-    bool _consumed;
+    internal War3ObjectData Objects=>_objects;
+    internal UnitLegacy Source=>_source;
+    internal string SummonedUnitId=>_unitId;
+    internal int SummonCount=>_count;
+    internal float SummonDuration=>_summonDuration;
     public override string Name=>"黑暗之箭";
-    protected override void OnBuffAdd() { }
-    protected override void OnBuffRemove() { }
+    protected override void OnBuffAdd()=>BlackArrowMarkBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>BlackArrowMarkBuffSystem.OnBuffRemove(this);
     public override void OnDeath()
     {
-        if(!_consumed&&(Permanent||RemainingSeconds>0)&&_source?.World==Owner.World)
-        {
-            _consumed=true;
-            for(int i=0;i<_count;i++)
-                RuntimeAbilityFactory.SpawnSummoned(_objects,_source,_unitId,Owner.Pos,_summonDuration);
-        }
+        BlackArrowMarkBuffSystem.OnDeath(this);
         base.OnDeath();
     }
 }

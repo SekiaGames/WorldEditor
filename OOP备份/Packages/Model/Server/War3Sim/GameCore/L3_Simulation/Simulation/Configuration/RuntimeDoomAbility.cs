@@ -81,7 +81,6 @@ public sealed class RuntimeDoomAbility : Ability
 
 
 public sealed class RuntimeDoomBuff : Buff
-
 {
     readonly War3ObjectData _objects;
     internal readonly float _damagePerSecond;
@@ -94,44 +93,27 @@ public sealed class RuntimeDoomBuff : Buff
     int summonCount,string summonedUnitRawcode,float summonedUnitDuration,
     int? summonPlayer=null,int? summonTeam=null) { _objects=objects; _damagePerSecond=damagePerSecond; _summonCount=summonCount; _summonedUnitRawcode=summonedUnitRawcode; _summonedUnitDuration=summonedUnitDuration; _summonPlayerOverride=summonPlayer; _summonTeamOverride=summonTeam; _magic=false; }
 
-    internal double _nextDamageAt,_damageEndsAt;
-    internal bool InitialPulse;
-    int _summonPlayer,_summonTeam;
+    internal War3ObjectData Objects=>_objects;
+    internal float DamagePerSecond=>_damagePerSecond;
+    internal int SummonCount=>_summonCount;
+    internal string SummonedUnitRawcode=>_summonedUnitRawcode;
+    internal float SummonedUnitDuration=>_summonedUnitDuration;
+    internal int? SummonPlayerOverride=>_summonPlayerOverride;
+    internal int? SummonTeamOverride=>_summonTeamOverride;
     public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Doom")??"Doom";
-    protected override void OnBuffAdd()
-    {
-        double start=Owner.World.Tick*(double)World.TickSeconds;
-        // 5CA570 -> 512980 registers d01e2 after .01s. 513A00 submits a
-        // full packet there and then schedules d01c1 every second.
-        _nextDamageAt=start+.01;
-        _damageEndsAt=Permanent?double.PositiveInfinity:start+Math.Max(0,Duration);
-        InitialPulse=true;
-        // 5b7da0 caches the source player in CBuffDoom+108. The death
-        // callback uses that player even after owner changes/source loss.
-        _summonPlayer=_summonPlayerOverride??Caster?.PlayerId??Owner.PlayerId;
-        _summonTeam=_summonTeamOverride??Caster?.Team??Owner.Team;
-        Owner.AddState(StateModType.Silence);
-    }
+    protected override void OnBuffAdd()=>DoomBuffSystem.OnBuffAdd(this);
     public override void OnAdd()
     {
         base.OnAdd();
-        RefreshExpiration(roundUp:true);
+        DoomBuffSystem.OnAdd(this);
     }
-    protected override void OnBuffRemove()=>Owner.RemoveState(StateModType.Silence);
+    protected override void OnBuffRemove()=>DoomBuffSystem.OnBuffRemove(this);
     public override void OnDeath()
     {
-        UnitLegacy source=Caster?.World==Owner.World?Caster:Owner;
-        if(source?.World!=null&&_summonCount>0)
-            for(int index=0;index<_summonCount;index++)
-                RuntimeAbilityFactory.SpawnSummoned(_objects,source,
-                    _summonedUnitRawcode,Owner.Pos,_summonedUnitDuration,
-                    ownerPlayerId:_summonPlayer,ownerTeam:_summonTeam);
-        // CBuffDoom +284=5cd150 sets unit+5c bits1000|2000 even when
-        // DataB is zero or creation fails: no revival and exploded death.
-        Owner.Death.RevivalForbidden=true;
-        Owner.Death.Explodes=true;
+        DoomBuffSystem.OnDeath(this);
         base.OnDeath();
     }
+    internal void RefreshDoomExpiration()=>RefreshExpiration(roundUp:true);
 }

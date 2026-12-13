@@ -321,23 +321,18 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
 public sealed class RuntimePlagueBuff : Buff
 {
     readonly float damagePerSecond;
-    public RuntimePlagueBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _damagePerSecond = damagePerSecond; _positive = false; }
-    float _damagePerSecond;
-    int _nextDamageTick;
-    internal int NextDamageTick { get => _nextDamageTick; set => _nextDamageTick = value; }
-    internal float DamagePerSecondValue => _damagePerSecond;
+    public RuntimePlagueBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
+    internal float InitialDamagePerSecond => damagePerSecond;
+    internal float DamagePerSecondValue => PlagueBuffSystem.DamagePerSecond(this);
     [StaticField]
     internal static int DamageIntervalTicks=>Math.Max(1,(int)MathF.Round(1f/World.TickSeconds));
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Plague")??"Plague";
-    protected override void OnBuffAdd()=>_nextDamageTick=Owner.World.Tick+DamageIntervalTicks;
+    protected override void OnBuffAdd()=>PlagueBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove() { }
-    public void Refresh(float duration,float damage,UnitLegacy caster,Ability source)
-    {
-        if(damage>=_damagePerSecond){_damagePerSecond=damage;Caster=caster;SourceAbility=source;}
-        ApplyDuration(Math.Max(duration,RemainingSeconds),Math.Max(duration,RemainingSeconds));
-        RefreshExpiration();
-    }
+    public void Refresh(float duration,float damage,UnitLegacy caster,Ability source)=>
+        PlagueBuffSystem.Refresh(this,duration,damage,caster,source);
+    internal void RefreshPlagueExpiration()=>RefreshExpiration();
 }
 #endregion
 
