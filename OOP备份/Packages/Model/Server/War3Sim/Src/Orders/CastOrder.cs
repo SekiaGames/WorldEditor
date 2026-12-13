@@ -69,40 +69,9 @@ public sealed class CastOrder : COrder
 
 
 
-    internal COrder BeginTimedCast()
-    {
-        if(!Ability.CheckCanUse(Target,Point,JassOrderId))
-        {
-            Ability.CancelCast();
-            return null;
-        }
-        var provider=Ability;
-        if(!provider.IsCastReady(Target))return this;
-        var timing=provider.PrepareCastTiming(Target);
-        _waitingForCastReady=false;
-        _castPointDuration=_castPointRemaining=MathF.Max(0f,timing.Point);
-        _backswingRemaining=MathF.Max(0f,timing.Recovery);
-        RequestAnimation(Ability.Owner);
-        if(!Ability.BeginCastPhase()){AnimationPlaybackRequested=false;return null;}
-        if(_castPointRemaining>0)return this;
-        _effectCommitted=true;
-        if(!CompleteCast())return null;
-        return _backswingRemaining>0?this:null;
-    }
-    internal bool CompleteCast()
-    {
-        if(Ability.UsesCastOrderTiming&&!Ability.CheckCanUse(Target,Point,JassOrderId))
-        {
-            Ability.CancelCast();
-            return false;
-        }
-        return Ability.CompleteCast(deferFinish:Ability.UsesCastOrderTiming&&_backswingRemaining>0);
-    }
-    internal void RequestAnimation(UnitLegacy unit)
-    {
-        AnimationPlaybackRequested = true;
-        unit.BeginCastAnimation(this);
-    }
+
+
+
 
 
 
