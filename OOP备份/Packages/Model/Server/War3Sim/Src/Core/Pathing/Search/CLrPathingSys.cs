@@ -17,7 +17,7 @@ public sealed class CLrPathingSys
     internal int[] _ringMemoStamp;
     internal readonly PathNode[] _nodes;      // 节点表 (容量 = 格数)
     internal CPriorityQSlim _open;
-    readonly List<int> _reconstructNodes = new(64);
+    internal readonly List<int> _reconstructNodes = new(64);
     // Route points for searches that pass no caller buffer (see PrepareResultBuffer).
     // Also lent to the fine accelerator of the same mover: both searches run
     // sequentially, and the fine route is consumed before the next search starts.
@@ -273,11 +273,7 @@ public sealed class CLrPathingSys
         byte incomingConnectorId=0) =>
         CLrPathingSysNodeSystem.Relax(this, nbIdx, parentIdx, stepCost, incomingConnectorId);
 
-    internal void PushOpen(int idx)
-    {
-        ref var n = ref _nodes[idx];
-        _open.Enqueue(idx, (uint)(n.G + n.H));
-    }
+    internal void PushOpen(int idx) => CLrPathingSysNodeSystem.PushOpen(this, idx);
 
     internal static int Heuristic(int nx,int ny,int gx,int gy)=>
         BaseHeuristic(nx,ny,gx,gy);
@@ -301,65 +297,12 @@ public sealed class CLrPathingSys
         return (uint)(dx * dx + dy * dy);
     }
 
-    internal int GetOrCreateNode(int cx, int cy)
-    {
-        if (cx < 0 || cx >= _width || cy < 0 || cy >= _height) return -1;
-        int cell = cy * _width + cx;
-        if (_nodeIndexStamp[cell] == _searchStamp) return _nodeIndex[cell];
-        int idx = _search.NodeCount++;
-        _nodeIndex[cell] = idx;
-        _nodeIndexStamp[cell] = _searchStamp;
-        _nodes[idx] = new PathNode { X = cx, Y = cy, State = -1,
-            Parent = -1, IncomingConnectorId = 0 };
-        return idx;
-    }
-
-    // 原生 goal 端整拷的判据 = trunc(末点) == trunc(原始目标) (WP11 P3)。
-    bool SameGoalCell(Vec2 point) =>
-        _map.CellX(point.X) == _map.CellX(_goalPoint.X)
-        && _map.CellY(point.Y) == _map.CellY(_goalPoint.Y);
-
-    // An explicitly supplied buffer belongs to the caller, never to this shared
-    // search engine. Omitted buffers reuse the engine-private list, which keeps
-    // repeated searches from allocating a fresh List plus array per call; the
-    // returned PathResult receives its own copy so no caller can observe a later
-    // search overwriting its route.
-    List<Vec2> PrepareResultBuffer(List<Vec2> buffer,int capacity)
-    {
-        var target=buffer??ResultBuffer;
-        target.Clear();
-        target.EnsureCapacity(capacity);
-        return target;
-    }
+    internal int GetOrCreateNode(int cx, int cy) =>
+        CLrPathingSysNodeSystem.GetOrCreateNode(this, cx, cy);
 
     internal PathResult Reconstruct(int endIdx, bool reached, int budget, bool exhausted = false,
-        bool snapToGoal = true,List<Vec2> resultBuffer = null)
-    {
-        List<int> pathNodes = _reconstructNodes;
-        pathNodes.Clear();
-        int cur = endIdx;
-        int guard = 0;
-        while (cur != -1 && guard++ < _search.NodeCount + 1)
-        {
-            pathNodes.Add(cur);
-            cur = _nodes[cur].Parent;
-        }
-        pathNodes.Reverse();
-        var points=PrepareResultBuffer(resultBuffer,pathNodes.Count);
-        foreach(int node in pathNodes)
-        {
-            ref PathNode n=ref _nodes[node];
-            points.Add(new Vec2(_map.WorldX(n.X),_map.WorldY(n.Y)));
-        }
-        // 粗搜无连接器边 (WP10 P6: 连接点是细搜专属), 故不产生 PathSpecialEdge。
-        List<PathSpecialEdge> specialEdges=null;
-        if (points.Count > 0) points[0] = _startPoint;
-        if (points.Count > 0 && reached && snapToGoal
-            && SameGoalCell(points[^1]))
-            points[^1] = _goalPoint;
-        // Callers that supplied their own buffer own it; the request-private buffer
-        // belongs to this search object and is only handed out with a fresh copy.
-        return new PathResult(resultBuffer != null ? points : new List<Vec2>(points),
-            reached, _search.Iter, exhausted,specialEdges);
-    }
+        bool snapToGoal = true,List<Vec2> resultBuffer = null) =>
+        CLrPathingSysNodeSystem.Reconstruct(this, endIdx, reached, budget, exhausted, snapToGoal, resultBuffer);
+
+
 }
