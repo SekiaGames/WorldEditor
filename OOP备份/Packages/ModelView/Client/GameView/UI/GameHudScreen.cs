@@ -218,7 +218,7 @@ private AboutDialogFrame _aboutDialog;
         _commandError = new CommandErrorFrame();
         _timedText = new TimedTextFrame();
         _strings = new FdfUiFactory(resolver, FdfSource.Read);
-        _questDialog = new QuestDialogFrame(resolver, skin, _strings);
+        _questDialog = new QuestDialogFrame(resolver, skin, _strings, Scene.Entity.QuestDialogState());
         _scriptDialog = new DialogFrame(resolver, skin);
         _scriptDialog.ButtonSelected = (dialogId, buttonId) => ButtonSelected?.Invoke(dialogId, buttonId);
 

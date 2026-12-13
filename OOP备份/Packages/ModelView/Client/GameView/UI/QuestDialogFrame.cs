@@ -24,18 +24,14 @@ public sealed class QuestDialogFrame : UiContainer
     readonly ITexture _undiscoveredIcon;
     readonly List<QuestRow> _mainRows = new(), _optionalRows = new();
     readonly List<ObjectiveRow> _itemRows = new();
-    readonly List<JassGameNatives.QuestView> _main = new(), _optional = new();
-    readonly List<JassGameNatives.QuestItemView> _objectives = new();
-    IReadOnlyList<JassGameNatives.DefeatConditionView> _defeats =
-        Array.Empty<JassGameNatives.DefeatConditionView>();
-    JassGameNatives.QuestView? _selected;
-    bool _open;
-    // 行高/原生字高都随「UI字体大小」变; 记住已应用的倍率, 变化时重算文字帧高度。
-    float _fontScale = UiFontScale.Factor;
+    readonly EntityRef<War3QuestDialogState> _stateRef;
+    War3QuestDialogState State => _stateRef.Entity;
 
-    public QuestDialogFrame(IUiTextureResolver textures, War3UiSkin? skin, FdfUiFactory fdf)
+    public QuestDialogFrame(IUiTextureResolver textures, War3UiSkin? skin, FdfUiFactory fdf,
+        War3QuestDialogState state)
         : base("QuestDialogHost")
     {
+        _stateRef = state;
         _textures = textures;
         _fdf = fdf;
         _fdf?.LoadStrings(@"UI\FrameDef\GlobalStrings.fdf");
@@ -98,32 +94,32 @@ public sealed class QuestDialogFrame : UiContainer
     }
 
     string Strings(string key, string fallback) => _fdf?.Localized(key, fallback) ?? fallback;
-    public void Show() { _open = true; Visible = _dialog != null; InvalidateLayout(); }
-    public void Hide() { _open = false; Visible = false; }
+    public void Show() { State.Open = true; Visible = _dialog != null; InvalidateLayout(); }
+    public void Hide() { State.Open = false; Visible = false; }
     public void Update(IReadOnlyList<JassGameNatives.QuestView> quests,
         IReadOnlyList<JassGameNatives.DefeatConditionView> defeatConditions,
         float viewportWidth, float viewportHeight)
     {
-        Visible = _open && _dialog != null;
+        Visible = State.Open && _dialog != null;
         if (!Visible) return;
         RenderBounds = new UiRect(0, 0, viewportWidth, viewportHeight);
-        _defeats = defeatConditions ?? Array.Empty<JassGameNatives.DefeatConditionView>();
-        _main.Clear();
-        _optional.Clear();
+        State.Defeats = defeatConditions ?? Array.Empty<JassGameNatives.DefeatConditionView>();
+        State.Main.Clear();
+        State.Optional.Clear();
         // Native CQuestList::Refresh (6f3ba240): active, failed, then completed.
         // Undiscovered quests remain in the list; only disabled quests are excluded.
         for (int phase = 0; phase < 3; phase++)
             foreach (var q in quests ?? Array.Empty<JassGameNatives.QuestView>())
                 if (q.Enabled && (q.Failed ? 1 : q.Completed ? 2 : 0) == phase)
-                    (q.Required ? _main : _optional).Add(q);
+                    (q.Required ? State.Main : State.Optional).Add(q);
         bool kept = false;
-        foreach (JassGameNatives.QuestView quest in _main.Concat(_optional))
-            if (SameQuest(quest, _selected)) { _selected = quest; kept = true; break; }
+        foreach (JassGameNatives.QuestView quest in State.Main.Concat(State.Optional))
+            if (SameQuest(quest, State.Selected)) { State.Selected = quest; kept = true; break; }
         if (!kept)
         {
-            if (_main.Count > 0) Select(_main[0]);
-            else if (_optional.Count > 0) Select(_optional[0]);
-            else _selected = null;
+            if (State.Main.Count > 0) Select(State.Main[0]);
+            else if (State.Optional.Count > 0) Select(State.Optional[0]);
+            else State.Selected = null;
         }
         _dialog.SetPoints.Clear();
         _dialog.RenderBounds = new UiRect(
@@ -140,7 +136,7 @@ public sealed class QuestDialogFrame : UiContainer
 
     void SyncDetails()
     {
-        if (_selected is not { } selected)
+        if (State.Selected is not { } selected)
         {
             // Native null-selection branch clears QuestDisplay (6f3a8215).
             _display?.SetText("");
@@ -150,14 +146,14 @@ public sealed class QuestDialogFrame : UiContainer
         if (_detailsTitle != null)
             _detailsTitle.Text = discovered ? UiFrameTextStyle.SingleLine(selected.Title)
                 : Strings("UNDISCOVERED_QUEST", "隐藏任务");
-        _objectives.Clear();
+        State.Objectives.Clear();
         if (discovered)
         {
-            _objectives.AddRange(selected.Items);
+            State.Objectives.AddRange(selected.Items);
             // CQuestItemList::Refresh (6f3b9e00) appends global defeat conditions
             // to the selected quest's objectives, without a synthetic extra panel.
-            foreach (var condition in _defeats)
-                _objectives.Add(new(condition.Description, false));
+            foreach (var condition in State.Defeats)
+                State.Objectives.Add(new(condition.Description, false));
         }
         _display?.SetText(discovered ? selected.Description
             : Strings("QUESTNOTDISCOVERED", "还没发现的任务"));
@@ -165,15 +161,15 @@ public sealed class QuestDialogFrame : UiContainer
 
     public override void Position()
     {
-        if (Visible && _dialog != null && _fontScale != UiFontScale.Factor)
+        if (Visible && _dialog != null && State.FontScale != UiFontScale.Factor)
         {
-            _fontScale = UiFontScale.Factor;
+            State.FontScale = UiFontScale.Factor;
             UiFrameTextStyle.UseNativeFontHeight(_dialog);
         }
         base.Position();
         if (!Visible || _dialog == null) return;
-        SyncList(_mainContainer, _mainScroll, _mainRows, _main, "Main");
-        SyncList(_optionalContainer, _optionalScroll, _optionalRows, _optional, "Optional");
+        SyncList(_mainContainer, _mainScroll, _mainRows, State.Main, "Main");
+        SyncList(_optionalContainer, _optionalScroll, _optionalRows, State.Optional, "Optional");
         SyncObjectives();
         foreach (var container in new[] { _mainContainer, _optionalContainer, _itemListContainer, _display })
             if (container != null)
@@ -213,7 +209,7 @@ public sealed class QuestDialogFrame : UiContainer
             row.Root.Visible = i < needed;
             if (i >= needed) continue;
             var q = quests[first + i];
-            row.Bind(q, SameQuest(q, _selected));
+            row.Bind(q, SameQuest(q, State.Selected));
             Place(row.Root, new UiRect(b.X + inset,
                 b.Y + inset + i * height, b.Width - 2 * inset, height));
             row.LayoutText();
@@ -226,9 +222,9 @@ public sealed class QuestDialogFrame : UiContainer
         float height = UiFontScale.Apply(FdfScale.S(ObjectiveHeight)), inset = FdfScale.S(ListInset);
         var b = _itemListContainer.RenderBounds;
         int capacity = Math.Max(1, (int)MathF.Floor((b.Height - 2 * inset) / height));
-        float scroll = ConfigureScroll(_itemScroll, capacity * height, _objectives.Count * height);
-        int first = Math.Min(Math.Max(0, _objectives.Count - capacity), (int)MathF.Round(scroll / height));
-        int needed = Math.Min(_objectives.Count - first, capacity);
+        float scroll = ConfigureScroll(_itemScroll, capacity * height, State.Objectives.Count * height);
+        int first = Math.Min(Math.Max(0, State.Objectives.Count - capacity), (int)MathF.Round(scroll / height));
+        int needed = Math.Min(State.Objectives.Count - first, capacity);
         while (_itemRows.Count < needed)
             _itemRows.Add(new ObjectiveRow(_fdf, _itemListContainer, $"#Objective#{_itemRows.Count}"));
         for (int i = 0; i < _itemRows.Count; i++)
@@ -236,7 +232,7 @@ public sealed class QuestDialogFrame : UiContainer
             var row = _itemRows[i];
             row.Root.Visible = i < needed;
             if (i >= needed) continue;
-            var item = _objectives[first + i];
+            var item = State.Objectives[first + i];
             row.Title.Text = " - " + UiFrameTextStyle.SingleLine(item.Description)
                 + (item.Completed ? " ( " + Strings("QUESTCOMPLETED", "完成") + " )" : "");
             row.Title.Disabled = item.Completed;
@@ -258,8 +254,8 @@ public sealed class QuestDialogFrame : UiContainer
 
     public void Select(JassGameNatives.QuestView quest)
     {
-        if (SameQuest(quest, _selected)) { _selected = quest; return; }
-        _selected = quest;
+        if (SameQuest(quest, State.Selected)) { State.Selected = quest; return; }
+        State.Selected = quest;
         if (_itemScroll != null) _itemScroll.Value = 0;
         if (_displayScroll != null) _displayScroll.Value = 0;
         SyncDetails();
