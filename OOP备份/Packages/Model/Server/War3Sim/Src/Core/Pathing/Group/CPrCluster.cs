@@ -349,9 +349,7 @@ public sealed class CPrCluster
 
 
 
-    internal MovementExecution RegisteredMover(CPrCluster host, UnitLegacy unit)
-        => this.TryHostOfNode(host, out War3IndependentRequestHost solo)
-            ? solo.Order : MoveReqPolicy.MoverOf(unit);
+
 
 
 
@@ -359,83 +357,9 @@ public sealed class CPrCluster
     // cluster whose members produced no movement intent this frame.
 
 
-    internal void DriveHost(War3IndependentRequestHost host, int tick)
-    {
-        if (host.LastDrivenTick == tick) return;
-        host.LastDrivenTick = tick;
-        // 1188c5 increments the cluster age before 119560 may reset it via
-        // 115ef0. Keep the solo host's exposed counter on the same request
-        // clock as grouped MovementRequests.
-        host.Route.BeginBatch(tick);
-        host.FrameCount = unchecked((int)host.Route.Age);
-        IndependentRequestPassCount++;
-        host.Route.RearmFailedRefresh();
-        UnitLegacy anchor = SelectHostAnchor(host);
-        if (anchor == null)
-        {
-            host.RefreshSucceeded = false;
-            host.AnchorUnitId = -1;
-            _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
-            return;
-        }
-        host.AnchorUnitId = anchor.SimulationId;
-        LastDrivenSoloHostUnitIds.Add(anchor.SimulationId);
-        bool advanceTarget = IndependentAdvanceDue(host, tick);
-        bool published = host.Route.Update(_world, anchor,
-            host.CommandTarget, host.Members, advanceTarget, tick,
-            targetObject: (host.Order ?? MoveReqPolicy.MoverOf(anchor))?.RequestTargetObject);
-        host.RefreshSucceeded = published || host.Route.LastUpdateReusedRoute;
-        // 1188a0 dispatches the successful same-cell request to 118c40
-        // when 119560's cursor-zero notification is false. The rearm path
-        // still requires a member-completion bit under 117870/118c40.
-        // Capture the notification before re-publishing: 119560's outputs
-        // are fixed for this batch even if 115ef0 rewinds to cursor zero.
-        bool notifyEndpoint = host.Route.LastNotifyEndpoint;
-        // 118c40 -> 117870 returns the member count when nobody has set
-        // record bit 0x10000. Its 118c90 branch then exits without rearming
-        // the request fine cursor. Publishing successive frontiers while a
-        // member is still waiting for its first search discards that route.
-        bool anyCompleted = false;
-        for (int memberIndex = 0; memberIndex < host.Members.Count; memberIndex++)
-            if (host.PointCompletionGenerations.TryGetValue(
-                    host.Members[memberIndex], out int generation)
-                && generation == host.Route.Generation)
-            {
-                anyCompleted = true;
-                break;
-            }
-        if (host.RefreshSucceeded && host.Route.LastRefreshEligible
-            && !notifyEndpoint && anyCompleted
-            && host.Route.HasInteriorNativeFineCursor)
-        {
-            for (int memberIndex = 0; memberIndex < host.Members.Count; memberIndex++)
-            {
-                UnitLegacy member = host.Members[memberIndex];
-                if (member == null || !member.Alive || member.Removed) continue;
-                CLrPath cursor = (host.Order ?? MoveReqPolicy.MoverOf(member))?.DebugCursor;
-                cursor?.ResetForClusterRearm();
-            }
-            if (host.Route.RearmPendingFrontier(_world))
-            {
-                host.PostProcessCount = 0;
-                host.AdvanceWaitCount = 0;
-                published = true;
-            }
-        }
-        host.FrameCount = unchecked((int)host.Route.Age);
-        // 1188a0's failed 119560 branch runs 118d20 and bypasses 118ae0.
-        // 1188a0 enters 118ae0 only when both 114590's output gate and
-        // 119560's cursor-zero notification are set.
-        if (host.RefreshSucceeded && notifyEndpoint)
-            host.PostProcessCount++;
-        
-        if (host.RefreshSucceeded)
-        {
-            IndependentRequestRefreshCount++;
-        }
-    }
 
-    bool IndependentAdvanceDue(War3IndependentRequestHost host, int tick)
+
+    internal bool IndependentAdvanceDue(War3IndependentRequestHost host, int tick)
     {
         if (!host.Route.HasTarget || host.Route.IsFinalTarget) return false;
         Vec2 published = host.Route.CurrentTarget;
@@ -464,7 +388,7 @@ public sealed class CPrCluster
         return advance;
     }
 
-    UnitLegacy SelectHostAnchor(War3IndependentRequestHost host)
+    internal UnitLegacy SelectHostAnchor(War3IndependentRequestHost host)
     {
         UnitLegacy capable = null;
         UnitLegacy fallback = null;
@@ -536,32 +460,19 @@ public sealed class CPrCluster
     // 118500 creates a request cluster and attaches its group once; 116110
     // detaches it only when its final member order is gone. Keep that host
     // across frames rather than rebuilding a group reference in every Commit.
+
+
+
+
+
+
+
     public string DescribeGroupedHost(MovementGroup group, int requestId)
         => GroupRequestHosts.TryGetValue((group, requestId), out var host)
             ? $"host=registered linked={host.Prev != null} refs={host.GroupCluster()?.RefCount} "
                 + $"orders={_groupRequestOrders.GetValueOrDefault((group, requestId))?.Count}"
             : "host=missing";
 
-
-
-
-
-    internal void RegisterGroupedOrder(MovementGroup group, int requestId,
-        MovementExecution order)
-    {
-        if (group == null || requestId < 0 || order == null) return;
-        var key = (group, requestId);
-        if (!_groupRequestOrders.TryGetValue(key, out var orders))
-        {
-            orders = new HashSet<MovementExecution>();
-            _groupRequestOrders.Add(key, orders);
-            var host = new CPrCluster(_world) { BucketKey = key };
-            host.LinkInto(this);
-            host.SetGroup(this.GroupOf(group));
-            GroupRequestHosts.Add(key, host);
-        }
-        orders.Add(order);
-    }
     public void UnregisterGroupedOrder(MovementGroup group, int requestId,
         MovementExecution order)
     {
