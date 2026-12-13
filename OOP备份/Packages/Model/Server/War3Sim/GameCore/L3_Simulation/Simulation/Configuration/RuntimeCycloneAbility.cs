@@ -17,7 +17,6 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
 
     public void RefreshCycloneData()
     {
-        int level=Math.Max(1,Level);
         NormalDuration=GetLevelFloat("Dur",0,0);
         HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
         AlternateModeAllowed=GetLevelFloat("DataA",0,0)!=0;
@@ -25,8 +24,7 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
                 StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .FirstOrDefault()??"";
         if(CycloneBuffRawcode.Length>4)CycloneBuffRawcode=CycloneBuffRawcode[..4];
-        _targets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if(_targets==TargetFlags.None)
             _targets=TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Organic
                 |TargetFlags.Alive|TargetFlags.Vulnerable;

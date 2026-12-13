@@ -19,7 +19,6 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
 
     public void RefreshSleepData()
     {
-        int level=Math.Max(1,Level);
         InvulnerabilityDuration=GetLevelFloat("DataA",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
@@ -27,8 +26,7 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
             .SplitConfig(',',StringSplitOptions.TrimEntries);
         SleepBuffRawcode=Normalize(buffs.ElementAtOrDefault(0));
         ProtectionBuffRawcode=Normalize(buffs.ElementAtOrDefault(1));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Shapes)==0)
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;

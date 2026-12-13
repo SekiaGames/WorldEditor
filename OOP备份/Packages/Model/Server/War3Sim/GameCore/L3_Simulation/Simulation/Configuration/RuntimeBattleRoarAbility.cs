@@ -22,7 +22,6 @@ public sealed class RuntimeBattleRoarAbility : Ability
 
     public void RefreshBattleRoarData()
     {
-        int level=Math.Max(1,Level);
         // DataA=10/20/30/40 是固定攻击点数, **不除 100**(D-02)。
         AttackDamageBonus=GetLevelFloat(
             "DataA",0,0);
@@ -36,8 +35,7 @@ public sealed class RuntimeBattleRoarAbility : Ability
         BattleRoarBuffRawcode=GetLevelString("BuffID",0);
         if(BattleRoarBuffRawcode.Length>4)
             BattleRoarBuffRawcode=BattleRoarBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;

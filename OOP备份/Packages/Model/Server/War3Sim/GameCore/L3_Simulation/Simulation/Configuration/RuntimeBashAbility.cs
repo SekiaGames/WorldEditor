@@ -31,7 +31,6 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
 
     public void RefreshBashData()
     {
-        int level=Math.Max(1,Level);
         BashChance=Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
         DamageMultiplier=Math.Max(0,GetLevelFloat("DataB",0,0));
         BonusDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -40,8 +39,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         BashBuffRawcode=GetLevelString("BuffID",0);
         if(BashBuffRawcode.Length>4)BashBuffRawcode=BashBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         _allowedTargets|=TargetFlags.Enemy|TargetFlags.Alive
             |TargetFlags.Vulnerable;
     }

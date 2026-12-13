@@ -21,10 +21,9 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
 
     public void RefreshPermanentImmolationData()
     {
-        int level=Math.Max(1,Level);
         DamagePerInterval=GetLevelFloat("DataA",0,10);
         Interval=GetLevelFloat("Dur",0,1);
-        AllowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        AllowedTargets=GetLevelTargets();
         if((AllowedTargets&TargetRules.Shapes)==0)
             AllowedTargets|=TargetFlags.Ground;
         if((AllowedTargets&TargetRules.Relations)==0)

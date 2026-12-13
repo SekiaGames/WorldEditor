@@ -18,14 +18,12 @@ public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
 
     public void RefreshWarStompData()
     {
-        int level=Math.Max(1,Level);
         Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         StunBuffRawcode=GetLevelString("BuffID",0);
         if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
                 |TargetFlags.Alive|TargetFlags.Vulnerable;

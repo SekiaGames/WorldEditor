@@ -30,9 +30,7 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
 
     public void RefreshFlameStrikeData()
     {
-        int level=Math.Max(1,Level);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         string effectId=GetLevelString("EfctID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??"";

@@ -20,7 +20,6 @@ public sealed class RuntimeFrostNovaAbility : Ability
 
     public void RefreshFrostNovaData()
     {
-        int level=Math.Max(1,Level);
         AreaDamage=Math.Max(0,GetLevelFloat(
             "DataA",0,0));
         TargetDamage=Math.Max(0,GetLevelFloat(
@@ -29,8 +28,7 @@ public sealed class RuntimeFrostNovaAbility : Ability
             "Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat(
             "HeroDur",0,NormalDuration));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Organic

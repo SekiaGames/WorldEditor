@@ -23,7 +23,6 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
 
     public void RefreshInfernoData()
     {
-        int level=Math.Max(1,Level);
         ImpactDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
         SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataB",0,0));
         ImpactDelay=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -36,8 +35,7 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
         StunBuffRawcode="BPSE";
         SummonBuffRawcode=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries).FirstOrDefault()??"";
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
                 |TargetFlags.Alive|TargetFlags.Vulnerable;

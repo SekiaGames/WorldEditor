@@ -23,14 +23,12 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
 
     public void RefreshColdArrowsData()
     {
-        int level=Math.Max(1,Level);
         var buffs=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries
                 |StringSplitOptions.RemoveEmptyEntries);
         SlowBuffRawcode=buffs.Length>1?buffs[1]:buffs.FirstOrDefault()??"";
         if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
 

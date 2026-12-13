@@ -175,7 +175,9 @@ public abstract class Ability
 
     internal void ClearLevelNumbers()
     {
-        if (Member.Entity is { } aspect) aspect.LevelNumbers.Clear();
+        if (Member.Entity is not { } aspect) return;
+        aspect.LevelNumbers.Clear();
+        aspect.LevelTargets.Clear();
     }
 
     public int Level
@@ -467,6 +469,7 @@ public abstract class Ability
         => AbilityDataSystem.GetLevelString(this, field, dataPointer, fallback);
     public float GetLevelFloat(string field, int dataPointer = 0, float fallback = 0f)
         => AbilityDataSystem.GetLevelFloat(this, field, dataPointer, fallback);
+    public TargetFlags GetLevelTargets() => AbilityDataSystem.GetLevelTargets(this);
     protected float GetLevelFloatAt(string field, int level, int dataPointer = 0, float fallback = 0f)
         => AbilityDataSystem.GetLevelFloatAt(this, field, level, dataPointer, fallback);
     public int GetLevelInt(string field, int dataPointer = 0, int fallback = 0)

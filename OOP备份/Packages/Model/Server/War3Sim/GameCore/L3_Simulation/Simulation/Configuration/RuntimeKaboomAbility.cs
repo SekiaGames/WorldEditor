@@ -20,7 +20,6 @@ public sealed class RuntimeKaboomAbility : Ability
 
     public void RefreshKaboomData()
     {
-        int level=Math.Max(1,Level);
         FullDamageRadius=Math.Max(0,GetLevelFloat("DataA",0,0));
         FullDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
         PartialDamageRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -31,8 +30,7 @@ public sealed class RuntimeKaboomAbility : Ability
         // 半径必须递增：内圈半径 > 外圈时按外圈半径当内圈，避免出现"永远取不到外圈伤害"。
         if(PartialDamageRadius<FullDamageRadius)
             (FullDamageRadius,PartialDamageRadius)=(PartialDamageRadius,FullDamageRadius);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Ground
                 |TargetFlags.Structure|TargetFlags.Air|TargetFlags.Vulnerable;

@@ -22,14 +22,13 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 
     public void RefreshHealingSprayData()
     {
-        int level=Math.Max(1,Level);
         HealingPerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
         WaveInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
         MissileCount=Math.Max(0,GetLevelInt("DataC",0,0));
         MaximumHealingPerWave=Math.Max(0,GetLevelFloat("DataD",0,0));
         BuildingHealingFactor=Math.Max(0,GetLevelFloat("DataE",0,1));
         WaveCount=Math.Max(0,GetLevelInt("DataF",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     public override void OnLevelUp()=>RefreshHealingSprayData();

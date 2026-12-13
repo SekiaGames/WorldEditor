@@ -22,7 +22,6 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
     public void RefreshSoulBurnData()
     {
-        int level=Math.Max(1,Level);
         DamageAmount=Math.Max(0,GetLevelFloat("DataA",0,0));
         DamagePeriod=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
         DamagePenalty=GetLevelFloat("DataC",0,0);
@@ -31,8 +30,7 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         SoulBurnBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;
         if((_allowedTargets&TargetRules.Shapes)==0)

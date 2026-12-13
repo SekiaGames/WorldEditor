@@ -18,12 +18,10 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
 
     public void RefreshFreezingBreathData()
     {
-        int level=Math.Max(1,Level);
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
         Radius=Math.Max(0,GetLevelFloat("Area",0,0));
         BuffRawcode=Normalize(GetLevelString("BuffID",0));
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         CastTargets|=TargetFlags.Structure|TargetFlags.Enemy|TargetFlags.Alive
             |TargetFlags.Vulnerable;
     }
@@ -127,15 +125,13 @@ public sealed class RuntimePulverizeAbility : Ability
 
     public void RefreshPulverizeData()
     {
-        int level=Math.Max(1,Level);
         float percent=GetLevelFloat("DataA",0,0);
         Chance=Math.Clamp(percent/100f,0,1);
         ProcBaseChance=ProcCoefficients[Math.Clamp((int)(percent*.2f+.5f),0,20)];
         Damage=Math.Max(0,GetLevelFloat("DataB",0,0));
         FullRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
         HalfRadius=Math.Max(FullRadius,GetLevelFloat("DataD",0,FullRadius));
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         CastTargets|=TargetFlags.Alive;
     }
     public override void OnLevelUp()=>RefreshPulverizeData();
@@ -156,7 +152,6 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public float Duration { get; private set; }
     public void RefreshCorrosiveBreathData()
     {
-        int level=Math.Max(1,Level);
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
@@ -197,15 +192,13 @@ public sealed class RuntimeDispelMagicAbility : Ability
     public float Radius { get; private set; }
     public void RefreshDispelData()
     {
-        int level=Math.Max(1,Level);
         RemoveBothPolarities=string.Equals(ObjectData?.GetString("code",ObjectData.BaseId),
             "Adis",StringComparison.OrdinalIgnoreCase);
         if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
             OrderId="disenchant";
         SummonedDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
         Radius=Math.Max(0,GetLevelFloat("Area",0,0));
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         // Relationship defaults and authored sets belong to the shared mask
         // classifier. Buff polarity is a separate dispel-specific predicate.
     }
@@ -348,14 +341,12 @@ public sealed class RuntimePossessionAbility : Ability
     public override float ExpectedChannelDuration=>CastRemaining>0?CastRemaining:ChannelDuration;
     public void RefreshPossessionData()
     {
-        int level=Math.Max(1,Level);
         MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         DamageAmplification=Math.Max(0,GetLevelFloat("DataB",0,1));
         ChannelDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         TargetInvulnerable=GetLevelInt("DataC",0,0)!=0;
         TargetMagicImmune=GetLevelInt("DataD",0,0)!=0;
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         CastTargets|=TargetFlags.Enemy|TargetFlags.NonHero|TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     public override void OnLevelUp()=>RefreshPossessionData();
@@ -431,12 +422,10 @@ public sealed class RuntimeControlMagicAbility : Ability
     public bool UsesCurrentLife { get; private set; }
     public void RefreshControlMagicData()
     {
-        int level=Math.Max(1,Level);
         MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         ManaPerHitPoint=Math.Max(0,GetLevelFloat("DataB",0,0));
         UsesCurrentLife=GetLevelInt("DataC",0,1)!=0;
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         CastTargets|=TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     float DynamicCost(UnitLegacy target)=>Math.Max(0,target==null?0:
@@ -474,9 +463,7 @@ public sealed class RuntimeSpellStealAbility : Ability
     public override bool SupportsAutoCast=>true;
     public void RefreshSpellStealData()
     {
-        int level=Math.Max(1,Level);
-        CastTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        CastTargets=GetLevelTargets();
         CastTargets|=TargetFlags.Alive;
     }
     public override void OnLevelUp()=>RefreshSpellStealData();

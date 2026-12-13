@@ -26,8 +26,7 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         ManaRestored=restoresMana?(restoresLife
             ?Math.Max(0,ReadRestoreField("DataB",level))
             :dataA):0;
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((_allowedTargets&TargetRules.Shapes)==0)

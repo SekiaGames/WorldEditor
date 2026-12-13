@@ -16,13 +16,11 @@ public sealed class RuntimeManaBurnAbility : Ability
 
     public void RefreshManaBurnData()
     {
-        int level=Math.Max(1,Level);
         MaximumManaDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
         // WE 字段名: DataB=射箭延迟(0.25s), DataC=箭矢生命周期(1s) — 不是伤害比率。
         LaunchDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
         ArrowLifetime=Math.Max(0,GetLevelFloat("DataC",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Shapes)==0)
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
         if((_allowedTargets&TargetRules.Relations)==0)
@@ -52,7 +50,6 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
 
     public void RefreshForceOfNatureData()
     {
-        int level=Math.Max(1,Level);
         MaximumTrees=Math.Max(0,GetLevelInt("DataA",0,0));
         SummonedDuration=Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
         string rawcode=GetLevelString("UnitID",0);

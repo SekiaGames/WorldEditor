@@ -28,7 +28,6 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 
     public void RefreshRoarData()
     {
-        int level=Math.Max(1,Level);
         DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
         // 4e6db0 checks the attack ability pointer, not enabled weapons or
         // DataA. Armor/regeneration can make attackless recipients eligible.
@@ -43,8 +42,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
         HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
         RoarBuffRawcode=GetLevelString("BuffID",0);
         if(RoarBuffRawcode.Length>4)RoarBuffRawcode=RoarBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive

@@ -28,7 +28,6 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 
     public void RefreshPurgeData()
     {
-        int level=Math.Max(1,Level);
         UnitPauseDuration=Math.Max(0,GetLevelFloat("DataD",0,0));
         HeroPauseDuration=Math.Max(0,GetLevelFloat("DataE",0,0));
         SummonedUnitDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -39,8 +38,7 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         PurgeBuffRawcode=GetLevelString("BuffID",0);
         if(PurgeBuffRawcode.Length>4)PurgeBuffRawcode=PurgeBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetRules.Relations

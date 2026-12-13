@@ -46,8 +46,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
             GetLevelFloat("DataF",0,0));
         WaveDelay=Math.Max(0,
             GetLevelFloat("Cast",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

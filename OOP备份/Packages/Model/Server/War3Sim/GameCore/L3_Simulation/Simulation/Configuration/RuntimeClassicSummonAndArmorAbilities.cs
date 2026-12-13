@@ -14,7 +14,6 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public float SummonDelay { get; private set; }
     public void RefreshDarkPortalData()
     {
-        int level=Math.Max(1,Level);
         _unitIds=GetLevelString("DataA",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
@@ -134,7 +133,6 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 
     public void RefreshVengeanceData()
     {
-        int level=Math.Max(1,Level);
         SummonCount=Math.Max(0,
             GetLevelInt("DataA",0,1));
         SummonedUnitDuration=Math.Max(0,
@@ -241,14 +239,13 @@ public sealed class RuntimeFrostArmorAbility : Ability
         .Equals("AUfu",StringComparison.OrdinalIgnoreCase);
     public void RefreshFrostArmorData()
     {
-        int level=Math.Max(1,Level);
         ArmorDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
         ArmorBonus=GetLevelFloat("DataB",0,0);
         NormalSlowDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroSlowDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
         BuffRawcode=GetLevelString("BuffID",0);
         if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
-        _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
             |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive;
     }

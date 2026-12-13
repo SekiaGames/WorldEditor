@@ -21,7 +21,6 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
 
     public void RefreshAntiMagicShellData()
     {
-        int level=Math.Max(1,Level);
         SummonedUnitDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
         MagicDamageReduction=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
         ShieldLife=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -32,8 +31,7 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
         // Original 6112f0 selects buff index 1 when DataC supplies an absorb pool.
         ShellBuffRawcode=Normalize(buffs.ElementAtOrDefault(ShieldLife>0&&buffs.Length>1?1:0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetRules.Relations;
         if((_allowedTargets&TargetRules.Shapes)==0)

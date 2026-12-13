@@ -19,7 +19,6 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 
     public void RefreshDrunkenHazeData()
     {
-        int level=Math.Max(1,Level);
         FireDamageIncrease=GetLevelFloat("DataA",0,0);
         MissChance=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
         MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -27,8 +26,7 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         HazeBuffRawcode=GetLevelString("BuffID",0);
         if(HazeBuffRawcode.Length>4)HazeBuffRawcode=HazeBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

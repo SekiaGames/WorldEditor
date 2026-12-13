@@ -20,7 +20,6 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
 
     public void RefreshUnholyFrenzyData()
     {
-        int level=Math.Max(1,Level);
         AttackSpeedFactor=GetLevelFloat("DataA",0,0);
         DamagePerSecond=Math.Max(0,
             GetLevelFloat("DataB",0,0));
@@ -29,8 +28,7 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
         HeroDuration=Math.Max(0,
             GetLevelFloat("HeroDur",0,NormalDuration));
         FrenzyBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally
                 |TargetFlags.Self|TargetFlags.Organic|TargetFlags.Alive
@@ -98,14 +96,13 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
     public float MovementSpeedBonus { get; private set; }
     public void RefreshUnstableConcoctionData()
     {
-        int level=Math.Max(1,Level);
         FullDamageRadius=GetLevelFloat("DataA",0,0);
         TargetDamage=GetLevelFloat("DataB",0,0);
         PartialDamageRadius=GetLevelFloat("DataC",0,0);
         PartialDamage=GetLevelFloat("DataD",0,0);
         MaximumSplashDamage=GetLevelFloat("DataE",0,0);
         MovementSpeedBonus=GetLevelFloat("DataF",0,0);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Air|TargetFlags.Enemy;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

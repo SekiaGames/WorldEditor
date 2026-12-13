@@ -18,13 +18,11 @@ public sealed class RuntimeForkedLightningAbility : Ability
 
     public void RefreshForkedLightningData()
     {
-        int level=Math.Max(1,Level);
         Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
         TargetCount=(int)GetLevelFloat("DataB",0,1);
         MaximumDistance=Math.Max(0,GetLevelFloat("DataC",0,CastRange));
         FinalArea=Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

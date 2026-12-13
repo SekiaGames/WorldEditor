@@ -23,7 +23,6 @@ public sealed class RuntimeDoomAbility : Ability
 
     public void RefreshDoomData()
     {
-        int level=Math.Max(1,Level);
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         int configuredSummonCount=Math.Max(0,(int)GetLevelFloat("DataB",0,0));
         SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -35,8 +34,7 @@ public sealed class RuntimeDoomAbility : Ability
         // The ANdo rawcode has no separate zero-count fallback.
         SummonCount=string.IsNullOrWhiteSpace(SummonedUnitRawcode)?0:configuredSummonCount;
         DoomBuffRawcode=TrimRawcode(GetLevelString("BuffID",0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

@@ -13,10 +13,8 @@ public sealed class RuntimeCharmAbility : Ability
 
     public void RefreshCharmData()
     {
-        int level=Math.Max(1,Level);
         MaximumCreepLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.NonHero

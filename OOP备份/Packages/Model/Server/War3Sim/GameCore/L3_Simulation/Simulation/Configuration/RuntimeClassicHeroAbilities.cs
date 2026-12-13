@@ -15,11 +15,10 @@ public sealed class RuntimeHealingWaveAbility : Ability
     public float LossFactor { get; private set; }
     public void RefreshHealingWaveData()
     {
-        int level=Math.Max(1,Level);
         InitialHealing=Math.Max(0,GetLevelFloat("DataA",0,0));
         TargetCount=Math.Max(1,GetLevelInt("DataB",0,1));
         LossFactor=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
-        _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
             |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive;
     }
@@ -59,13 +58,12 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     public float Duration { get; private set; }
     public void RefreshDeathAndDecayData()
     {
-        int level=Math.Max(1,Level);
         LifeFractionPerSecond=GetLevelFloat("DataA",0,0);
         // 5d2170 rearms BUdd with the constant 1.0; AUdd's effect setup
         // 5b71c0 also passes that constant, without reading DataB.
         DamageInterval=1f;
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if((_targets&TargetRules.Shapes)==0)
             _targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
         _targets|=TargetFlags.Alive|TargetFlags.Vulnerable;

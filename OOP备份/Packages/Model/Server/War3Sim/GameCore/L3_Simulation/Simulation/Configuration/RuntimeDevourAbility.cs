@@ -20,7 +20,6 @@ public sealed class RuntimeDevourAbility : Ability
 
     public void RefreshDevourData()
     {
-        int level=Math.Max(1,Level);
         // 物编 Adev 实测 DataA=5(可吞噬单位等级上限, 非零) -> 计数中性值行为不变。
         MaximumUnitLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         // Adev's damage is supplied by the caster's Advc cargo ability (DataC),
@@ -30,8 +29,7 @@ public sealed class RuntimeDevourAbility : Ability
             ?.GetString("code",ability.ObjectData.BaseId)
             .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true);
         if(cargo!=null)DamagePerSecond=Math.Max(0,cargo.GetLevelFloat("DataC"));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
                 |TargetFlags.NonHero|TargetFlags.Organic|TargetFlags.Alive

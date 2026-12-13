@@ -17,8 +17,7 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public void RefreshAcidBombData()
     {
-        int level=Math.Max(1,Level);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     public override void OnLevelUp()=>RefreshAcidBombData();

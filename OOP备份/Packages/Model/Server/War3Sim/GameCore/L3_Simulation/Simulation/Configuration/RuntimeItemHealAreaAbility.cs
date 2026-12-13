@@ -14,10 +14,8 @@ public sealed class RuntimeItemHealAreaAbility : Ability
     public TargetFlags AllowedTargets=>_allowedTargets;
     public void RefreshHealAreaData()
     {
-        int level=Math.Max(1,Level);
         HitPointsGained=Math.Max(0,GetLevelFloat("DataA",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((_allowedTargets&TargetRules.Shapes)==0)

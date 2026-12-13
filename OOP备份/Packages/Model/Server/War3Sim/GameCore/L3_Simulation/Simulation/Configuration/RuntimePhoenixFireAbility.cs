@@ -23,7 +23,6 @@ public sealed class RuntimePhoenixFireAbility : Ability
 
     public void RefreshPhoenixFireData()
     {
-        int level=Math.Max(1,Level);
         InitialDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -32,8 +31,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
         PhoenixFireBuffRawcode=GetLevelString("BuffID",0);
         if(PhoenixFireBuffRawcode.Length>4)
             PhoenixFireBuffRawcode=PhoenixFireBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

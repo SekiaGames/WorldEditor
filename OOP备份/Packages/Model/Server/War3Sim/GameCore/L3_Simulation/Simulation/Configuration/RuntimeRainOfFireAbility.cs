@@ -28,7 +28,6 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
 
     public void RefreshRainOfFireData()
     {
-        int level=Math.Max(1,Level);
         var buffs=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries);
@@ -36,8 +35,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
         if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];
         EffectRawcode=GetLevelString("EfctID",0);
         if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;
         if((_allowedTargets&TargetRules.Shapes)==0)

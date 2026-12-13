@@ -43,7 +43,6 @@ public sealed class RuntimeDrainAbility : Ability
 
     public void RefreshDrainData()
     {
-        int level=Math.Max(1,Level);
         HitPointsDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
         ManaPointsDrained=Math.Max(0,GetLevelFloat("DataB",0,0));
         DrainInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,1));
@@ -56,8 +55,7 @@ public sealed class RuntimeDrainAbility : Ability
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         MaximumRange=Math.Max(CastRange,ConfiguredAreaOfEffect);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Organic

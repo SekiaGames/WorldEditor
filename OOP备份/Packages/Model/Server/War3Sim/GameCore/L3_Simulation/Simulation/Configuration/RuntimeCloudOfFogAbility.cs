@@ -31,7 +31,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
 
     public void RefreshCloudOfFogData()
     {
-        int level=Math.Max(1,Level);
         AttacksPrevented=GetLevelInt(
             "DataA",0,0);
         MissChance=Math.Clamp(GetLevelFloat(
@@ -45,8 +44,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
         CloudBuffRawcode=Normalize(GetLevelString("BuffID",0));
         string effectId=Normalize(GetLevelString("EfctID",0));
         CloudEffectArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Shapes)==0)
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
         _allowedTargets|=TargetFlags.Alive;

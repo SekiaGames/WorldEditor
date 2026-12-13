@@ -18,12 +18,11 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
     public float MarkDuration { get; private set; }
     public void RefreshBlackArrowData()
     {
-        int level=Math.Max(1,Level);
         BonusDamage=GetLevelFloat("DataA",0,0);
         SummonedUnitCount=Math.Max(0,GetLevelInt("DataB",0,1));
         SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
         MarkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     public override void OnLevelUp()=>RefreshBlackArrowData();

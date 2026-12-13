@@ -21,7 +21,6 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
     public string InnerFireBuffRawcode { get; private set; }="";
     public void RefreshInnerFireData()
     {
-        int level=Math.Max(1,Level);
         DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
         ArmorBonus=GetLevelFloat("DataB",0,0);
         AutocastRange=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -29,8 +28,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         InnerFireBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((_allowedTargets&TargetRules.Shapes)==0)

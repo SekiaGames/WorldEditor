@@ -27,7 +27,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
 
     public void RefreshClusterRocketsData()
     {
-        int level=Math.Max(1,Level);
         DamagePerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
         // 物编 ANcs/AUfn 实测 DataB=0.25(簇状火箭间隔, 恒定非零),
         // Anc2/Anc3 的 DataB 同为 0.25 -> 中性化行为不变。
@@ -42,8 +41,7 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
         EffectDuration=Math.Max(0,GetLevelFloat("DataE",0,NormalStunDuration));
         if(EffectDuration<=0)EffectDuration=NormalStunDuration;
         BuildingDamageFactor=Math.Max(0,GetLevelFloat("DataF",0,1));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

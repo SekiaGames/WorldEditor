@@ -26,7 +26,6 @@ public sealed class RuntimeEnsnareAbility : Ability
 
     public void RefreshEnsnareData()
     {
-        int level=Math.Max(1,Level);
         AirUnitLowerDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
         AirUnitHeight=Math.Max(0,GetLevelFloat("DataB",0,0));
         MeleeRange=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -38,8 +37,7 @@ public sealed class RuntimeEnsnareAbility : Ability
         AirBuffRawcode=Normalize(buffs.ElementAtOrDefault(0));
         GroundBuffRawcode=Normalize(buffs.ElementAtOrDefault(1)
             ??AirBuffRawcode);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;
         if((_allowedTargets&TargetRules.Shapes)==0)

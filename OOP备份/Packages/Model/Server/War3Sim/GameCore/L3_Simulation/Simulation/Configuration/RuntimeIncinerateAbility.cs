@@ -40,11 +40,10 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     public string IncinerateBuffRawcode { get; private set; }="";
     public void RefreshIncinerateData()
     {
-        int level=Math.Max(1,Level);
         IncinerateBuffRawcode=GetLevelString("BuffID",0);
         if(IncinerateBuffRawcode.Length>4)IncinerateBuffRawcode=IncinerateBuffRawcode[..4];
         if(IncinerateBuffRawcode.Length==0)IncinerateBuffRawcode="BNic";
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
     }
     public override void OnLevelUp()=>RefreshIncinerateData();

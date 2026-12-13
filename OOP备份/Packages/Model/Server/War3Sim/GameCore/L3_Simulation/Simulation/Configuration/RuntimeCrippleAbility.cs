@@ -21,7 +21,6 @@ public sealed class RuntimeCrippleAbility : Ability
 
     public void RefreshCrippleData()
     {
-        int level=Math.Max(1,Level);
         MoveSpeedReduction=Math.Max(0,GetLevelFloat(
             "DataA",0,0));
         AttackSpeedReduction=Math.Max(0,GetLevelFloat(
@@ -34,8 +33,7 @@ public sealed class RuntimeCrippleAbility : Ability
             "HeroDur",0,NormalDuration));
         CrippleBuffRawcode=GetLevelString("BuffID",0);
         if(CrippleBuffRawcode.Length>4)CrippleBuffRawcode=CrippleBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Organic

@@ -21,7 +21,6 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
 
     public void RefreshHowlData()
     {
-        int level=Math.Max(1,Level);
         DamageReductionFactor=Math.Max(0,GetLevelFloat(
             "DataA",0,0));
         ArmorReduction=Math.Max(0,GetLevelFloat(
@@ -32,8 +31,7 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
             "HeroDur",0,NormalDuration));
         HowlBuffRawcode=GetLevelString("BuffID",0);
         if(HowlBuffRawcode.Length>4)HowlBuffRawcode=HowlBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

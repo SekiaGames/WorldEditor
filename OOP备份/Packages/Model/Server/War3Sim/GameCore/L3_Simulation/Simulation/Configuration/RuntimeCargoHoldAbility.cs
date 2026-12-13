@@ -60,12 +60,11 @@ public class RuntimeCargoHoldAbility : Ability
     public override void OnEffect(UnitLegacy target,Vec2 point)=>UnitCargoHoldOps.QueueUnload(Transport,target,Owner.Pos);
     public virtual void RefreshCargoHoldData()
     {
-        int level=Math.Max(1,Level);
         CapacityValue=Math.Max(0,GetLevelInt("DataA",0,0));
         LoadRadiusValue=Math.Max(0,GetLevelFloat("Area",0,250));
         LoadRangeValue=Math.Max(0,GetLevelFloat("Rng",0,160));
         UnloadIntervalValue=Math.Max(0,GetLevelFloat("Dur",0,.5f));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Ally
             |TargetFlags.Player|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Invulnerable|TargetFlags.NonSapper;
         Unit unit=Owner?.EcsUnit;

@@ -22,7 +22,6 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
 
     public void RefreshSilenceData()
     {
-        int level=Math.Max(1,Level);
         AttacksPrevented=GetLevelInt("DataA",0,0);
         MissChance=GetLevelFloat("DataB",0,0);
         // 4e36d0 -> 4fab00/512d90 forwards DataC/DataD unchanged.
@@ -34,8 +33,7 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
         SilenceBuffRawcode=GetLevelString("BuffID",0);
         if(SilenceBuffRawcode.Length>4)
             SilenceBuffRawcode=SilenceBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;

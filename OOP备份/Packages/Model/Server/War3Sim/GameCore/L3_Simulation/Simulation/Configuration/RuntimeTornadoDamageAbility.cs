@@ -20,7 +20,6 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
 
     public void RefreshTornadoDamageData()
     {
-        int level=Math.Max(1,Level);
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
 
         InnerRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
@@ -32,8 +31,7 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
         DamageBuffRawcode=GetLevelString("BuffID",0);
         if(DamageBuffRawcode.Length>4)
             DamageBuffRawcode=DamageBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

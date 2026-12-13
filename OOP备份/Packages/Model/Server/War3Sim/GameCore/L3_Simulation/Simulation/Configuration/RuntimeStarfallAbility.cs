@@ -28,12 +28,11 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
     public string RainArt { get; private set; } = "";
     public void RefreshStarfallData()
     {
-        int level=Math.Max(1,Level);
         Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
         Interval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
         BuildingDamageFactor=Math.Max(0,GetLevelFloat("DataC",0,1));
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
             |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
         string effectId=GetLevelString("EfctID",0).Split(',')[0].Trim();

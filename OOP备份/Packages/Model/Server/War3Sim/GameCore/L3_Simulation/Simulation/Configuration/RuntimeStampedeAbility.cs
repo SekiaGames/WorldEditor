@@ -24,7 +24,6 @@ public sealed class RuntimeStampedeAbility : Ability
 
     public void RefreshStampedeData()
     {
-        int level=Math.Max(1,Level);
         BeastsPerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         MissileCount=(int)BeastsPerSecond;
         MissileCollisionRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
@@ -32,8 +31,7 @@ public sealed class RuntimeStampedeAbility : Ability
         CollisionRadius=Math.Max(0,GetLevelFloat("DataD",0,0));
         DamageInterval=Math.Max(0,GetLevelFloat("DataE",0,0));
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
                 |TargetFlags.Alive|TargetFlags.Vulnerable;

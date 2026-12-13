@@ -18,15 +18,13 @@ public class RuntimeCarrionSwarmAbility : Ability
 
     public void RefreshCarrionSwarmData()
     {
-        int level=Math.Max(1,Level);
         DamagePerTarget=Math.Max(0,
             GetLevelFloat("DataA",0,0));
         MaximumTotalDamage=Math.Max(0,
             GetLevelFloat("DataB",0,0));
         WaveDistance=GetLevelFloat("DataC",0,0);
         FinalArea=Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
 
         if((_allowedTargets&TargetRules.Relations)==0)
             _allowedTargets|=TargetFlags.Enemy;

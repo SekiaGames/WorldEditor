@@ -33,7 +33,6 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
 
     public void RefreshVenomSpearData()
     {
-        int level=Math.Max(1,Level);
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataB",0,0));
         AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -45,8 +44,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
                 |StringSplitOptions.TrimEntries)
             .Where(value=>value.Length>=4).Select(value=>value[..4])
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

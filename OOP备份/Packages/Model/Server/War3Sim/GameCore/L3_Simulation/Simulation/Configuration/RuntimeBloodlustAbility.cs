@@ -24,7 +24,6 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 
     public void RefreshBloodlustData()
     {
-        int level=Math.Max(1,Level);
         AttackSpeedFactor=GetLevelFloat(
             "DataA",0,0);
         MoveSpeedFactor=GetLevelFloat(
@@ -38,8 +37,7 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
         BloodlustBuffRawcode=GetLevelString("BuffID",0);
         if(BloodlustBuffRawcode.Length>4)
             BloodlustBuffRawcode=BloodlustBuffRawcode[..4];
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive

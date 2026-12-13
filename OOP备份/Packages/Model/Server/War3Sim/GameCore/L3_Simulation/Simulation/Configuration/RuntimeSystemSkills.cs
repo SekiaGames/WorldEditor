@@ -114,7 +114,6 @@ public sealed class RuntimeReturnResourceAbility : Ability
 
     public void RefreshReturnResourceData()
     {
-        int level=Math.Max(1,Level);
         GoldAmount=Math.Max(0,GetLevelInt("DataA",0,0));
         LumberAmount=Math.Max(0,GetLevelInt("DataB",0,0));
     }
@@ -165,7 +164,6 @@ public sealed class RuntimeDetectAbility : Ability
     public float Radius { get; private set; }
     public void RefreshDetectData()
     {
-        int level=Math.Max(1,Level);
         DetectionLevel=GetLevelInt("DataA",0,0);
         Radius=Math.Max(0,GetLevelFloat("Rng",0,0));
         RefreshDetection();
@@ -218,11 +216,9 @@ public sealed class RuntimeTauntAbility : Ability
 
     public void RefreshTauntData()
     {
-        int level=Math.Max(1,Level);
         MaximumTargets=Math.Max(0,GetLevelInt("DataA",0,0));
         OrderId="taunt";
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
@@ -264,7 +260,6 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
 
     public void RefreshPlagueAuraData()
     {
-        int level=Math.Max(1,Level);
         InfectionDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
         CloudDuration=GetLevelFloat("DataC",0,0);
@@ -272,8 +267,7 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
         string unit=GetLevelString("UnitID",0);
         PlagueUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
             ?"":unit.Length>4?unit[..4]:unit;
-        _targets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _targets=GetLevelTargets();
         if(_targets==TargetFlags.None)
             _targets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
@@ -331,11 +325,9 @@ public sealed class RuntimeDetonateAbility : Ability
 
     public void RefreshDetonateData()
     {
-        int level=Math.Max(1,Level);
         Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
         DispelAmount=Math.Max(0,GetLevelFloat("DataB",0,0));
-        _allowedTargets=RuntimeConfigCache.ReadTargets(
-            RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
+        _allowedTargets=GetLevelTargets();
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
