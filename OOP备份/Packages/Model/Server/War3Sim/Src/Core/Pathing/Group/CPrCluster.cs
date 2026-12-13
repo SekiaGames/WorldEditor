@@ -108,8 +108,8 @@ public sealed class CPrCluster
     Dictionary<UnitLegacy,long> InstalledOrdinals => _storage.InstalledOrdinals??=new();
     Stack<List<UnitLegacy>> _installedOwnerLists => _storage.InstalledOwnerLists??=new();
     long _nextInstalledOrdinal;
-    Dictionary<int, float> SharedSpeedCaps => _storage.SharedSpeedCaps ??= new();
-    HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
+    internal Dictionary<int, float> SharedSpeedCaps => _storage.SharedSpeedCaps ??= new();
+    internal HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
     internal HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
     internal Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
     internal HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
@@ -606,17 +606,9 @@ public sealed class CPrCluster
 
 
 
-    internal void CommitUndrivenInstalledForHost(CPrCluster host)
-    {
-        
-        try
-        {
-        CommitUndrivenInstalledForHostCore(host);
-        }
-        finally {  }
-    }
 
-    void CommitUndrivenInstalledForHostCore(CPrCluster host)
+
+    internal void CommitUndrivenInstalledForHostCore(CPrCluster host)
     {
         object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
             ? groupKey.Item1
@@ -636,7 +628,7 @@ public sealed class CPrCluster
         UnitLegacy first=candidates[firstIndex];
         if (firstIndex == candidates.Count-1)
         {
-         SettleUndrivenInstalled(first,firstInstalled);
+         this.SettleUndrivenInstalled(first,firstInstalled);
             return;
         }
         // Multi-member callbacks can mutate the ordered owner list. Freeze
@@ -648,7 +640,7 @@ public sealed class CPrCluster
         for(int index=firstIndex+1;index<candidates.Count;index++)snapshot.Add(candidates[index]);
         try
         {
-         SettleUndrivenInstalled(first,firstInstalled);
+         this.SettleUndrivenInstalled(first,firstInstalled);
             foreach (UnitLegacy unit in snapshot)
                 SettleUndrivenInstalledCandidate(host, unit);
         }
@@ -664,7 +656,7 @@ public sealed class CPrCluster
     {
         InstalledVelocity installed=default;
         if(TryGetUndrivenInstalledCandidate(host,unit,ref installed))
-         SettleUndrivenInstalled(unit,installed);
+         this.SettleUndrivenInstalled(unit,installed);
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -682,53 +674,9 @@ public sealed class CPrCluster
         return belongs;
     }
 
-    internal void BuildSharedSpeedCaps()
-    {
-        SharedSpeedCaps.Clear();
-        _requestsWithoutSharedSpeed.Clear();
-        foreach (War3CClMember member in _members)
-            if (member.UnitLegacy.MoveReqId >= 0
-                && (_suppressed.Contains(member.Mover)
-                    || member.Mover.Group?.IsSharedPointComplete(member.UnitLegacy) == true))
-                _requestsWithoutSharedSpeed.Add(member.UnitLegacy.MoveReqId);
-        foreach (War3CClMember member in _members)
-        {
-            UnitLegacy unit = member.UnitLegacy;
-            if (!unit.Alive || unit.Removed || !member.Mover.IsActive
-                || member.Mover.Group?.FormationEnabled != false
-                || unit.MoveReqId < 0
-                || _requestsWithoutSharedSpeed.Contains(unit.MoveReqId)) continue;
-            float speed = MathF.Max(0f, unit.MoveSpeed);
-            if (!SharedSpeedCaps.TryGetValue(unit.MoveReqId, out float current)
-                || speed < current)
-                SharedSpeedCaps[unit.MoveReqId] = speed;
-        }
-    }
 
-    internal void PlanMemberVelocity(War3CClMember member)
-    {
-        UnitLegacy unit = member.UnitLegacy;
-     if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) return;
-        // A restriction may arrive after this tick's intent was collected. Native
-        // move deactivation removes the live movement entry; an already
-        // collected host intent must not reinstall its velocity at commit.
-        if(MovementControlDisabled(unit) || member.Mover.BehaviorSuspended)
-        {
-            this.Cancel(unit, member.Mover);
-            member.Result=default;
-            member.PlanResult=MovementResult.NoOp;
-            return;
-        }
-        Vec2 planTarget = member.Operand;
-        float speedCap = SharedSpeedCaps.GetValueOrDefault(
-            unit.MoveReqId, float.PositiveInfinity);
-        bool zeroBroadcast = RequestZeroBroadcast(unit, member.Mover);
-        Vec2 gateTarget = planTarget;
-        EvaluateMember(member, ComputeMemberPlan(member, zeroBroadcast,
-            gateTarget, speedCap));
-        
-        ApplyConsumeGate(member);
-    }
+
+
 
     // Include the unit event's control gate and disabled movement ownership.
     // A restriction after collection must not let a stale intent restore motion.
@@ -740,7 +688,7 @@ public sealed class CPrCluster
         member.UnitIntentVersion == member.UnitLegacy.Transform.MovementIntentVersion
         && member.MoverIntentVersion == member.Mover.IntentVersion;
 
-    MovementVelocityPlan ComputeMemberPlan(War3CClMember member, bool zeroBroadcast,
+    internal MovementVelocityPlan ComputeMemberPlan(War3CClMember member, bool zeroBroadcast,
         Vec2 gateTarget, float speedCap)
     {
         UnitLegacy unit = member.UnitLegacy;
@@ -794,7 +742,7 @@ public sealed class CPrCluster
             unit.Transform.NativeMemberReadout(interval));
     }
 
-    static void EvaluateMember(War3CClMember member, MovementVelocityPlan plan)
+    internal static void EvaluateMember(War3CClMember member, MovementVelocityPlan plan)
     {
         member.Result = plan.Velocity;
         member.PlanResult = plan.Result;
@@ -811,10 +759,10 @@ public sealed class CPrCluster
         && this.TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && host != null && !host.RefreshSucceeded;
 
-    bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
+    internal bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
         || (ConsumeGatedVelocity && mover.Group?.SharedMovementRefreshFailed(unit) == true);
 
-    void ApplyConsumeGate(War3CClMember member)
+    internal void ApplyConsumeGate(War3CClMember member)
     {
         UnitLegacy unit = member.UnitLegacy;
         if (!RequestZeroBroadcast(unit, member.Mover)) return;
@@ -826,56 +774,11 @@ public sealed class CPrCluster
 
 
 
-    internal void SettleUndrivenInstalled(UnitLegacy unit, InstalledVelocity installed)
-    {
-        if (MovementControlDisabled(unit) || installed.Order.BehaviorSuspended)
-        {
-            this.Cancel(unit, installed.Order);
-            return;
-        }
-        bool failedRequest = RequestZeroBroadcast(unit, installed.Order);
-        if (failedRequest)
-        {
-            installed.Order.DebugCursor?.ReleaseSearchQuota();
-            ConsumeGateZeroBroadcasts++;
-        }
-        Vec2 movementStart = unit.Pos;
-        MovementResult settle = unit.Transform.SettlePathingVelocity(
-            installed.Velocity, _world?.InMovementEvent == true ? _world.MovementEventDelta : installed.Dt);
-     SettleAndCommit(unit, installed.Order, installed.Target,
-            _world?.InMovementEvent == true ? _world.MovementEventDelta : installed.Dt,
-            installed.Velocity, failedRequest ? default : installed.Velocity,
-            settle, movementStart);
-        _fallbackSettled.Add(unit);
-    }
 
-    internal void SettleAndCommit(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
-        Vec2 settleVelocity, Vec2 installVelocity,
-        MovementResult settle, Vec2 movementStart)
-    {
-     ReportSettlement(unit, order, target, dt, settleVelocity, settle, movementStart);
-        // 10bf30 calls 10ce30 even when integrating zero old velocity (EP69).
-        if (settle is MovementResult.Moved or MovementResult.NoOp)
-        {
-            Install(unit, order, target, installVelocity, dt);
-            _renewed.Add(unit);
-        }
-        else
-        {
-            this.Cancel(unit, order);
-        }
-    }
 
-    internal void ReportSettlement(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
-        Vec2 settleVelocity, MovementResult settle, Vec2 movementStart)
-    {
-        unit.MovingPresenceFilteredForPlanning = settle == MovementResult.Moved;
-        UnitLegacy blocker = settle == MovementResult.UnitBlocked
-            ? unit.World?.CollisionState()?.BlockingUnitAlong(unit, movementStart,
-                movementStart + settleVelocity * dt,
-                unit.CollisionSize) : null;
-        order.CommitMovement(unit, target, settle, _state.Tick, blocker);
-    }
+
+
+
 
 
 
@@ -901,7 +804,7 @@ public sealed class CPrCluster
         return new(default,MovementResult.Suppressed);
     }
 
-    void Install(UnitLegacy unit, MovementExecution order, Vec2 target, Vec2 velocity, float dt)
+    internal void Install(UnitLegacy unit, MovementExecution order, Vec2 target, Vec2 velocity, float dt)
     {
         object owner=(object)order.Group??order;
         if (!Installed.TryGetValue(unit,out var previous))
