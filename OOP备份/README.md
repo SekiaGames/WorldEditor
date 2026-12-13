@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 302）；文件 358 个、总行数 47,727 行（按 wc -l）。
+同步时间：2026-12-13（Round 304）；文件 358 个、总行数 47,641 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -268,13 +268,13 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（42 个，9,865 行）
+### 路径镜像（Src/Core/Pathing）（42 个，9,863 行）
 
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 387 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1044 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1214 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 249 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 247 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 686 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 681 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs` — 480 行
@@ -323,19 +323,19 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
 
-### 技能与 Buff（Src/Skills）（26 个，1,452 行）
+### 技能与 Buff（Src/Skills）（26 个，1,368 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 427 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 228 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs` — 63 行
-- `Packages/Model/Server/War3Sim/Src/Skills/Blink.cs` — 60 行
-- `Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs` — 60 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Blink.cs` — 28 行
+- `Packages/Model/Server/War3Sim/Src/Skills/HolyLight.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAuraBuff.cs` — 59 行
 - `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAuraBuff.cs` — 55 行
-- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs` — 49 行
+- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWindCasterBuff.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 55 行
-- `Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs` — 45 行
-- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs` — 44 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs` — 37 行
+- `Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs` — 41 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AvatarBuff.cs` — 21 行
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs` — 42 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 41 行
@@ -344,7 +344,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs` — 34 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Charm.cs` — 24 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Silence.cs` — 15 行
-- `Packages/Model/Server/War3Sim/Src/Skills/Bloodlust.cs` — 19 行
+- `Packages/Model/Server/War3Sim/Src/Skills/Bloodlust.cs` — 13 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CriticalStrike.cs` — 19 行
 - `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAura.cs` — 19 行
 - `Packages/Model/Server/War3Sim/Src/Skills/SlowBuff.cs` — 19 行

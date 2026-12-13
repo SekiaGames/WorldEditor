@@ -90,7 +90,7 @@ PY
 | 视图层（ModelView/Client/GameView） | 54 | 14,928 |
 | 路径镜像（Src/Core/Pathing） | 42 | 9,865 |
 | Jass 门面（JassEconomy） | 3 | 809 |
-| 技能与 Buff（Src/Skills） | 26 | 1,452 |
+| 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,937 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |

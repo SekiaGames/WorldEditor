@@ -64,8 +64,6 @@ public sealed class MovementGroup
     internal List<UnitLegacy> _contactMembersScratch => _storage._contactMembersScratch;
     internal Stack<List<UnitLegacy>> _formationOrderLists => _storage._formationOrderLists;
     internal List<CPrCluster.SuppressionCandidate> _suppressionCandidatesScratch => _storage._suppressionCandidatesScratch;
-    internal MovementGroupStorage.GroupSequences _sequences => _storage.Sequences;
-    internal MovementGroupStorage.GroupExtentCache _extentCache => _storage.ExtentCache;
 
     public int Id { get; }
     public Vec2 GroupTarget { get; internal set; }

@@ -31,30 +31,7 @@ public sealed class HolyLight : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        if (!CheckCanTarget(Owner,target)) return;
-        var w = Owner.World;
-        if (DualEffectTargetRules.Effect(Owner,target)==-1)
-        {
-            // 5b9fc0 constructs a stack damage packet with 685690 and calls
-            // target +120 immediately. This is not an allocated missile.
-            target.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(HealAmount,2f),
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Divine,
-                WeaponSound=WeaponSound.Whoknows,
-                NotifyInvulnerableSpellHit=true,
-            });
-        }
-        else
-        {
-            {}
-            target.Heal(ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(HealAmount,
-                target.Ethereal?w.GameplayConfigOrNull?.EtherealHealBonus??1f:1f));
-        }
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>HolyLightAbilitySystem.OnEffect(this,target,point);
+
 
 }

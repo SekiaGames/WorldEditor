@@ -32,14 +32,6 @@ public sealed class Avatar : Ability
     public override bool CheckCanUse(UnitLegacy target, Vec2 point)
         => base.CheckCanUse(target, point) && Level >= 1;   // 终极需学习
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        {}
-        var buff=new AvatarBuff(BuffDuration,HitPointBonus,(int)DamageBonus,ArmorBonus)
-        { MagicImmunityCleanup=MagicImmunityCleanup };
-        // CBuffAvatar always identifies as BHav, even with an empty AHav BuffID.
-        buff.BindBuffObjectData("BHav",BuffObjectData,Level,Owner,this);
-        buff.Duration=BuffDuration;
-        Owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>AvatarAbilitySystem.OnEffect(this,target,point);
+
 }

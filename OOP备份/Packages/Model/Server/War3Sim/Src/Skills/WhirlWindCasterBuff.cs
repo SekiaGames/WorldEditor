@@ -5,6 +5,8 @@ namespace ET.OpenWC3;
 
 public sealed class WhirlWindCasterBuff : Buff
 {
+    protected override void OnBuffAdd()=>WhirlWindCasterBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>WhirlWindCasterBuffSystem.OnBuffRemove(this);
     public override string Name => "剑刃风暴";
     internal readonly WhirlWind _ability;
     internal readonly float _pulseDamage;
@@ -21,20 +23,6 @@ public sealed class WhirlWindCasterBuff : Buff
         Duration=_pulsesRemaining*WhirlWind.DamageInterval;
     }
 
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.MagicImmune);
-        Owner.AddState(StateModType.Disarm);
-        // 56f570 -> 46e150(1) adds the casting-disable counters; 570f20
-        // -> 471600(1) removes only this source's contribution.
-        Owner.AddState(StateModType.Silence);
-        // 剑刃风暴旋转动画: 注入 spin 标签, 让渲染层切到旋转动作。
-        if(!Owner.AnimationProperties.Contains("spin"))
-            Owner.AnimationProperties.Add("spin");
-        Owner.AnimationRequestVersion++;
-    }
-    protected override void OnBuffRemove() => RunCleanup();
-    // Native 5891a0 runs 570f20 cleanup before the final 6b19e0 dispatch.
     internal void RunCleanup()
     {
         if(_cleanupDone)return;
