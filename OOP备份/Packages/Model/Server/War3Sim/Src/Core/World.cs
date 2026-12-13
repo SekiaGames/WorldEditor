@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.War3Formats.Jass;
 using ET.OpenWC3.Game;
@@ -82,7 +82,7 @@ public sealed partial class World
         collisionState.Terrain ??= terrainState.Terrain;
         CollisionSystem.EnsureCells(collisionState);
         War3PathingState pathing = scene.GetComponent<War3PathingState>() ?? scene.AddComponent<War3PathingState>();
-        pathing.MovementBatch ??= new ET.OpenWC3.Pathing.CPrCluster(this);
+        if (pathing.MovementBatch == null) pathing.MovementBatch = new ET.OpenWC3.Pathing.CPrCluster(this);
         if (pathing.Work.Entity == null) pathing.Work = scene.AddComponent<ET.OpenWC3.Pathing.War3PathingWork>();
         _ = WorldEntityState.GetComponent<War3UnitLookupState>() ?? WorldEntityState.AddComponent<War3UnitLookupState>();
         _ = WorldEntityState.GetComponent<War3UiMemberIndexState>() ?? WorldEntityState.AddComponent<War3UiMemberIndexState>();
@@ -398,7 +398,7 @@ public sealed partial class World
     }
     public IExternalUnitStateSource ExternalUnitStateSource { get; set; }
 
-    public ET.OpenWC3.Pathing.CPrCluster MovementBatch { get => PathingState?.MovementBatch; set { if (PathingState is { } s) s.MovementBatch = value; } }
+    public ET.OpenWC3.Pathing.CPrCluster MovementBatch { get => PathingState is { } s ? s.MovementBatch : default; set { if (PathingState is { } state) state.MovementBatch = value; } }
     public War3FogOfWar FogOfWar
     {
         get => SceneRef.Entity?.GetComponent<War3FogState>()?.Fog;

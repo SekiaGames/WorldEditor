@@ -514,9 +514,9 @@ public sealed class MovementExecution
         {
             if (_contactTarget != null || _pathingTarget != null
                 || _completionRadius > 0f) return;
-            CPrCluster hosts = this.SoloRequestHosts(world);
+            CPrCluster? hosts = this.SoloRequestHosts(world);
             hosts?.DriveHost(u, world.MovementTick);
-            if (hosts == null || !hosts.TryGetSharedPoint(u, out Vec2 soloTarget))
+            if (hosts is not { } soloHosts || !soloHosts.TryGetSharedPoint(u, out Vec2 soloTarget))
                 return;
             // The member cursor is installed after this request pass. Its
             // first search consumes this published point through 112230.
