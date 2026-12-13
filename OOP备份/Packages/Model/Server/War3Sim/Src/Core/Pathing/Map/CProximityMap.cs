@@ -11,7 +11,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
 
     internal readonly bool _exactCellGeometry;
-    readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
+    internal readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
         new(64,ReferenceEqualityComparer.Instance);
     internal ET.EntityRef<War3PathingQueryState> QueryStateRef;
     War3PathingQueryState QueryState
@@ -542,259 +542,26 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
 
     public bool IsBlockedAlong(float startX, float startY, float endX, float endY,
-        MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null)
-    {
-        if (ChannelOf(mt) == MovementChannel.None) return false;
-        if (IsGridTraversalBlocked(startX, startY, endX, endY, mt,
-                collisionSize, self, ignore, staticOnly: false))
-            return true;
-        return IsDynamicBlockedAlongExact(new Vec2(startX, startY),
-            new Vec2(endX, endY), mt, collisionSize, self, ignore);
-    }
+        MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null) =>
+        CProximityTraversalSystem.IsBlockedAlong(this, startX, startY, endX, endY, mt, collisionSize, self, ignore);
 
     internal bool IsDynamicBlockedAlongExact(Vec2 start, Vec2 end, MovementType mt,
         float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore,
-        bool stationaryOnly = false)
-    {
-        uint searcher = QueryMaskOf(mt, self);
-        if (searcher == 0
-            || self?.State.Is(StateModType.DisableUnitCollision) == true)
-            return false;
+        bool stationaryOnly = false) =>
+        CProximityTraversalSystem.IsDynamicBlockedAlongExact(this, start, end, mt, collisionSize, self, ignore, stationaryOnly);
 
-        // 离散 footprint cell 足够服务 A* 节点，但 LOS 拉绳必须和执行层的
-        // swept AABB 完全一致，否则会把绕行路径重新拉直穿过两个采样点之间
-        // 的单位。沿线从 Presence 链收集候选，再做同一个连续几何判定。
-        HashSet<UnitLegacy> candidates=_dynamicAlongCandidates;
-        candidates.Clear();
-        Vec2 delta = end - start;
-        float distance = delta.Length;
-        int samples = Math.Max(1, (int)MathF.Ceiling(distance / CellSize));
-        int radius = Footprint.CellRadius(collisionSize)
-            + Footprint.CellRadius(48f);
-        for (int sample = 0; sample <= samples; sample++)
-        {
-            float t = sample / (float)samples;
-            int centerX = CellX(start.X + delta.X * t);
-            int centerY = CellY(start.Y + delta.Y * t);
-            for (int dy = -radius; dy <= radius; dy++)
-            for (int dx = -radius; dx <= radius; dx++)
-            {
-                int cx = centerX + dx, cy = centerY + dy;
-                if (!InBounds(cx, cy)) continue;
-                int node = Cells[cy * Width + cx].ChainHead;
-                while (node != -1)
-                {
-                    UnitLegacy candidate = _nodes[node].UnitLegacy;
-                    if (candidate != self && candidate != null
-                        && (ignore == null || !ignore.Contains(candidate))
-                        && candidates.Add(candidate)
-                        && (candidate.PathingPresenceMask & searcher) != 0
-                        && UnitBlocksPathing(candidate, self)
-                        && Footprint.SweptOverlaps(start, end, collisionSize,
-                            candidate.Pos, candidate.CollisionSize))
-                        return true;
-                    node = _nodes[node].Next;
-                }
-            }
-        }
-        return false;
-    }
-
-    // 只检查地形 + 已烘焙的建筑/PathTex，故意忽略动态 Presence。
-    // 用于判断预算耗尽的部分粗路径是否正把单位带向悬崖/静态墙。
     public bool IsStaticBlockedAlong(Vec2 start, Vec2 end, MovementType mt,
-        float collisionSize)
-    {
-        if (ChannelOf(mt) == MovementChannel.None) return false;
-        return IsGridTraversalBlocked(start.X, start.Y, end.X, end.Y, mt,
-            collisionSize, null, null, staticOnly: true);
-    }
+        float collisionSize) =>
+        CProximityTraversalSystem.IsStaticBlockedAlong(this, start, end, mt, collisionSize);
 
-    // 115480 samples one coarse pathing cell at a time, only while step <
-    // segment length. A diagonal sample tests its native tier side cells even
-    // when a continuous DDA crossed the two axes at different times.
     internal bool IsNativeStaticRopeBlockedAlong(Vec2 start, Vec2 end,
-        MovementType mt, float collisionSize)
-        => IsNativeRopeBlockedAlong(start, end, mt, collisionSize, null, null,
-            staticOnly: true);
+        MovementType mt, float collisionSize) =>
+        CProximityTraversalSystem.IsNativeStaticRopeBlockedAlong(this, start, end, mt, collisionSize);
 
-    // 115480 uses the same directional cell probes with the current
-    // 114090 Presence query installed by 114340. Keep the native sample
-    // sequence for dynamic records as well as the static pyramid.
     internal bool IsNativeRopeBlockedAlong(Vec2 start, Vec2 end,
         MovementType mt, float collisionSize, UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore, bool staticOnly = false)
-    {
-        if (ChannelOf(mt) == MovementChannel.None) return false;
-        Vec2 delta = end - start;
-        float length = delta.Length;
-        if (length <= CellSize) return false;
-        Vec2 direction = delta * (1f / length);
-        int previousX = CellX(start.X), previousY = CellY(start.Y);
-        int tier = Footprint.FpLevel(collisionSize);
-        for (float step = CellSize; step < length; step += CellSize)
-        {
-            int x = CellX(start.X + direction.X * step);
-            int y = CellY(start.Y + direction.Y * step);
-            if (x == previousX && y == previousY) continue;
-            int movement = (x > previousX ? 2 : x < previousX ? 8 : 0)
-                | (y > previousY ? 4 : y < previousY ? 1 : 0);
-            if (!ExecutionEdgeOpen(x, y, movement, tier, mt, self, ignore,
-                    staticOnly)) return true;
-            previousX = x;
-            previousY = y;
-        }
-        return false;
-    }
-
-    bool IsGridTraversalBlocked(float startX, float startY, float endX, float endY,
-        MovementType mt, float collisionSize, UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore, bool staticOnly)
-    {
-        int cellX = CellX(startX), cellY = CellY(startY);
-        int endCellX = CellX(endX), endCellY = CellY(endY);
-        if (!TraversalCellOpen(cellX,cellY,mt,self,ignore,staticOnly)) return true;
-        if (cellX == endCellX && cellY == endCellY) return false;
-
-        float dx = endX - startX, dy = endY - startY;
-        int stepX = Math.Sign(dx), stepY = Math.Sign(dy);
-        float tDeltaX = stepX == 0 ? float.PositiveInfinity
-            : CellSize / MathF.Abs(dx);
-        float tDeltaY = stepY == 0 ? float.PositiveInfinity
-            : CellSize / MathF.Abs(dy);
-        float boundaryX = _terrain.OriginX
-            + (cellX + (stepX > 0 ? 1 : 0)) * CellSize;
-        float boundaryY = _terrain.OriginY
-            + (cellY + (stepY > 0 ? 1 : 0)) * CellSize;
-        float tMaxX = stepX == 0 ? float.PositiveInfinity
-            : (boundaryX - startX) / dx;
-        float tMaxY = stepY == 0 ? float.PositiveInfinity
-            : (boundaryY - startY) / dy;
-
-        while (cellX != endCellX || cellY != endCellY)
-        {
-            if (tMaxX + 0.000001f < tMaxY)
-            {
-                cellX += stepX;
-                tMaxX += tDeltaX;
-                if (!ExecutionEdgeOpen(cellX,cellY,(stepX > 0 ? 2 : 8),
-                        Footprint.FpLevel(collisionSize),mt,self,ignore,staticOnly))
-                    return true;
-                continue;
-            }
-            if (tMaxY + 0.000001f < tMaxX)
-            {
-                cellY += stepY;
-                tMaxY += tDeltaY;
-                if (!ExecutionEdgeOpen(cellX,cellY,(stepY > 0 ? 4 : 1),
-                        Footprint.FpLevel(collisionSize),mt,self,ignore,staticOnly))
-                    return true;
-                continue;
-            }
-
-            int nextX = cellX + stepX;
-            int nextY = cellY + stepY;
-            int direction = (stepX > 0 ? 2 : 8) | (stepY > 0 ? 4 : 1);
-            if (!ExecutionEdgeOpen(nextX,nextY,direction,
-                    Footprint.FpLevel(collisionSize),mt,self,ignore,staticOnly))
-                return true;
-            cellX = nextX;
-            cellY = nextY;
-            tMaxX += tDeltaX;
-            tMaxY += tDeltaY;
-        }
-        return false;
-    }
-
-    bool TraversalCellOpen(int x,int y,MovementType mt,UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore,bool staticOnly)=>staticOnly
-            ?IsStaticPathable(x,y,mt,self):!IsBlocked(x,y,mt,self,ignore);
-
-    bool HorizontalOpen(int x,int y,int count,MovementType mt,UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore,bool staticOnly)
-    {
-        for(int i=0;i<count;i++)
-            if(!TraversalCellOpen(x+i,y,mt,self,ignore,staticOnly))return false;
-        return true;
-    }
-
-    bool VerticalOpen(int x,int y,int count,MovementType mt,UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore,bool staticOnly)
-    {
-        for(int i=0;i<count;i++)
-            if(!TraversalCellOpen(x,y+i,mt,self,ignore,staticOnly))return false;
-        return true;
-    }
-
-    bool RectangleOpen(int x,int y,int width,int height,MovementType mt,UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore,bool staticOnly)
-    {
-        for(int row=0;row<height;row++)
-            if(!HorizontalOpen(x,y+row,width,mt,self,ignore,staticOnly))return false;
-        return true;
-    }
-
-    bool ExecutionEdgeOpen(int x,int y,int direction,int tier,MovementType mt,
-        UnitLegacy self,IReadOnlySet<UnitLegacy> ignore,bool staticOnly)
-    {
-        bool O(int ox,int oy)=>TraversalCellOpen(ox,oy,mt,self,ignore,staticOnly);
-        bool H(int hx,int hy,int n)=>HorizontalOpen(hx,hy,n,mt,self,ignore,staticOnly);
-        bool V(int vx,int vy,int n)=>VerticalOpen(vx,vy,n,mt,self,ignore,staticOnly);
-        bool All(int bx,int by,int w,int h)=>RectangleOpen(
-            bx,by,w,h,mt,self,ignore,staticOnly);
-        switch (tier)
-        {
-            case 0:
-                if (!O(x,y)) return false;
-                return direction switch
-                {
-                    3 => O(x-1,y)&&O(x,y+1),
-                    6 => O(x-1,y)&&O(x,y-1),
-                    9 => O(x+1,y)&&O(x,y+1),
-                    12 => O(x+1,y)&&O(x,y-1),
-                    _ => true,
-                };
-            case 1:
-                switch (direction)
-                {
-                    case 1: return H(x - 1, y - 1, 2);
-                    case 2: return V(x, y - 1, 2);
-                    case 3: return H(x - 2, y - 1, 3) && V(x, y, 2);
-                    case 4: return H(x - 1, y, 2);
-                    case 6: return H(x - 2, y, 3) && V(x, y - 2, 2);
-                    case 8: return V(x - 1, y - 1, 2);
-                    case 9: return H(x - 1, y - 1, 3) && V(x, y, 2);
-                    case 12: return H(x - 1, y, 3) && V(x, y - 2, 2);
-                    default: return All(x - 1, y - 1, 2, 2);
-                }
-            case 2:
-                switch (direction)
-                {
-                    case 1: return H(x - 1, y - 1, 3);
-                    case 2: return V(x + 1, y - 1, 3);
-                    case 3: return H(x - 2, y - 1, 4) && V(x + 1, y, 3);
-                    case 4: return H(x - 1, y + 1, 3);
-                    case 6: return H(x - 2, y + 1, 4) && V(x + 1, y - 2, 3);
-                    case 8: return V(x - 1, y - 1, 3);
-                    case 9: return H(x - 1, y - 1, 4) && V(x - 1, y, 3);
-                    case 12: return H(x - 1, y + 1, 4) && V(x - 1, y - 2, 3);
-                    default: return All(x - 1, y - 1, 3, 3);
-                }
-            default:
-                switch (direction)
-                {
-                    case 1: return H(x - 2, y - 2, 4);
-                    case 2: return V(x + 1, y - 2, 4);
-                    case 3: return H(x - 3, y - 2, 5) && V(x + 1, y - 1, 4);
-                    case 4: return H(x - 2, y + 1, 4);
-                    case 6: return H(x - 3, y + 1, 5) && V(x + 1, y - 3, 4);
-                    case 8: return V(x - 2, y - 2, 4);
-                    case 9: return H(x - 2, y - 2, 5) && V(x - 2, y - 1, 4);
-                    case 12: return H(x - 2, y + 1, 5) && V(x - 2, y - 3, 4);
-                    default: return All(x - 2, y - 2, 4, 4);
-                }
-        }
-    }
+        IReadOnlySet<UnitLegacy> ignore, bool staticOnly = false) =>
+        CProximityTraversalSystem.IsNativeRopeBlockedAlong(this, start, end, mt, collisionSize, self, ignore, staticOnly);
 
     internal bool IsStaticFootprintBlocked(int cx, int cy, MovementType mt, float collisionSize,UnitLegacy self=null) =>
         CProximityFootprintSystem.IsStaticFootprintBlocked(this, cx, cy, mt, collisionSize, self);
