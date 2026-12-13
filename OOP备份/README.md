@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 160）；文件 361 个、总行数 53,578 行（按 wc -l）。
+同步时间：2026-12-13（Round 162）；文件 358 个、总行数 53,483 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
@@ -323,7 +323,7 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
 
-### 技能与 Buff（Src/Skills）（29 个，1,735 行）
+### 技能与 Buff（Src/Skills）（26 个，1,640 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 427 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 350 行

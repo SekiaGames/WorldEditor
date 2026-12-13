@@ -82,7 +82,7 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 53,578 行**（Round 160）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**358 个文件 / 53,483 行**（Round 162）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -90,7 +90,7 @@ PY
 | 视图层（ModelView/Client/GameView） | 54 | 15,020 |
 | 路径镜像（Src/Core/Pathing） | 42 | 12,699 |
 | Jass 门面（JassEconomy） | 3 | 809 |
-| 技能与 Buff（Src/Skills） | 29 | 1,735 |
+| 技能与 Buff（Src/Skills） | 26 | 1,640 |
 | 能力（Src/Abilities） | 18 | 1,937 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
@@ -102,6 +102,7 @@ PY
 
 ### 下一步候补
 
+- 已删除无外部引用的死代码 `ThunderBolt`/`ThunderClap`/`SlowBuff`（`OOP备份` 文件数 361→358）。
 - 字段级扫描已基本清零：`Src` 只剩 2 个命中，1 个是 `War3ResourceManager._disposed`（IDisposable 边界，保留），1 个是 `RuntimeConfigCache` 内嵌 `Tokens.Enumerator` 的游标（struct 误报）。`ModelView` 只剩控件设置与 Godot 节点引用（见第 5 节）。
 - P3 值域层面的第一步已完成：`CPriorityQSlim` 已是 struct；`PointAttackExecution` 的运行时状态进 `UnitPointAttackState`；`MovementGroup`/`MovementRequest`/`CPathingFootprint`/`CProximityMap`/`CLrPath`/`CLrPathingSys`/`CLrPathingAcc`/`CPrCluster` 的散落簿记已收拢为内部数据载体结构；`COrder`/`CastOrder` 的订单载荷、`Ability` 的挂载前状态也收拢为结构。
 - 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`CPrCluster`、`CLrPath`、`MovementGroup`、`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
