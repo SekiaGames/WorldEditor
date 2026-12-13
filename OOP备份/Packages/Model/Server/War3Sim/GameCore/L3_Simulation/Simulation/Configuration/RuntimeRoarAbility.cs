@@ -131,107 +131,35 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 
 
 
-public sealed class RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=0,float lifeRegeneration=0,float manaRegeneration=0) : Buff
+public sealed class RuntimeRoarBuff : Buff
 {
-    readonly Dictionary<int,int> _weaponContributions=new();
-    float _appliedArmor;
-    float _appliedLife,_appliedMana;
+    public RuntimeRoarBuff(float damageIncreaseFactor,float armorBonus=0,
+        float lifeRegeneration=0,float manaRegeneration=0)
+    {
+        InitialDamageFactor=damageIncreaseFactor;
+        InitialArmorBonus=armorBonus;
+        InitialLifeRegeneration=lifeRegeneration;
+        InitialManaRegeneration=manaRegeneration;
+    }
+
+    internal float InitialDamageFactor { get; }
+    internal float InitialArmorBonus { get; }
+    internal float InitialLifeRegeneration { get; }
+    internal float InitialManaRegeneration { get; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Roar")??"Roar";
-    public float DamageIncreaseFactor { get; private set; }=damageIncreaseFactor;
-    public float ArmorBonus { get; private set; }=armorBonus;
-    public float LifeRegeneration { get; private set; }=lifeRegeneration;
-    public float ManaRegeneration { get; private set; }=manaRegeneration;
+    public float DamageIncreaseFactor=>RoarBuffSystem.DamageFactor(this);
+    public float ArmorBonus=>RoarBuffSystem.ArmorBonus(this);
+    public float LifeRegeneration=>RoarBuffSystem.LifeRegeneration(this);
+    public float ManaRegeneration=>RoarBuffSystem.ManaRegeneration(this);
 
-    public void RefreshRoar(float factor,float duration,UnitLegacy caster,Ability source,float armor=0,float life=0,float mana=0)
-    {
-        // 6288b0 -> 514320: replace fields/source, extend only; unlike Arej,
-        // Roar refresh passes the raw duration with no .01 padding.
-        RemoveRegeneration();RemoveArmorBonus();
-        DamageIncreaseFactor=factor;ArmorBonus=armor;LifeRegeneration=life;ManaRegeneration=mana;Caster=caster;SourceAbility=source;
-        ApplyArmorBonus();
-        ReapplyDamageBonuses();
-        ApplyRegeneration();
-        if(duration<=0)
-        {
-            Duration=duration;Permanent=true;RefreshExpiration();return;
-        }
-        float remaining=Permanent?0:RemainingSeconds;
-        Permanent=false;
-        if(duration>remaining){Duration=duration;RefreshExpiration();}
-    }
+    public void RefreshRoar(float factor,float duration,UnitLegacy caster,Ability source,
+        float armor=0,float life=0,float mana=0)=>
+        RoarBuffSystem.RefreshRoar(this,factor,duration,caster,source,armor,life,mana);
 
-    protected override void OnBuffAdd(){ReapplyDamageBonuses();ApplyArmorBonus();ApplyRegeneration();}
-    protected override void OnBuffRemove(){RemoveRegeneration();RemoveArmorBonus();RemoveDamageBonuses();}
-    void ApplyRegeneration()
-    {
-        if(Owner==null)return;
-        var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
-        // 606a50/606b60 register independent signed stat rates at abs(rate)>=.001.
-        // These modifiers are independent of the unit's authored regeneration gate.
-        if(Math.Abs(LifeRegeneration)>=.001f&&(!Owner.IsIllusion||config.IllusionsCanRestoreLife))
-        {
-            _appliedLife=LifeRegeneration;
-            Owner.AlwaysLifeRegenBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.AlwaysLifeRegenBonus,_appliedLife);
-        }
-        if(Math.Abs(ManaRegeneration)>=.001f&&(!Owner.IsIllusion||config.IllusionsCanRestoreMana))
-        {
-            _appliedMana=ManaRegeneration;
-            Owner.ManaRegen=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ManaRegen,_appliedMana);
-        }
-    }
-    void RemoveRegeneration()
-    {
-        if(Owner!=null)
-        {
-            Owner.AlwaysLifeRegenBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.AlwaysLifeRegenBonus,-_appliedLife);
-            Owner.ManaRegen=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ManaRegen,-_appliedMana);
-        }
-        _appliedLife=_appliedMana=0;
-    }
-    void ApplyArmorBonus()
-    {
-        // 6068c0/61e4e0: signed additive defense, with the illusion permission.
-        if(Owner==null||Owner.IsIllusion
-            &&!(Owner.World?.GameplayConfig??War3GameplayConfig.Default).IllusionsGetDefenseBonus)return;
-        _appliedArmor=ArmorBonus;
-        Owner.ArmorBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ArmorBonus,_appliedArmor);
-    }
-    void RemoveArmorBonus()
-    {
-        if(Owner!=null)Owner.ArmorBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ArmorBonus,-_appliedArmor);
-        _appliedArmor=0;
-    }
-    void RemoveDamageBonuses()
-    {
-        foreach(var pair in _weaponContributions)Owner.WeaponAt(pair.Key).AbilityDamageBonus-=pair.Value;
-        _weaponContributions.Clear();
-    }
-    public void ReapplyDamageBonuses()
-    {
-        RemoveDamageBonuses();
-        if(Owner==null)return;
-        int baseBonus=(int)Owner.Stats.TechDamageBonus
-            +(int)(Owner.GetAbility<Hero>()?.PrimaryAttackDamageBonus??0);
-        int weaponCount=Owner.WeaponList.Count;
-        for(int index=0;index<weaponCount&&index<2;index++)
-        {
-            ref Weapon weapon=ref Owner.WeaponAt(index);
-            if(weapon.DamageDice==0||weapon.PercentDamageBonusExcluded)continue;
-            int basis=weapon.DamageBase+baseBonus;
-            float mean=ET.StandalonePathing.Core.NativeSoftFloat.Add(basis,
-                ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(weapon.DamageDice,
-                    ET.StandalonePathing.Core.NativeSoftFloat.Add(
-                        ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(weapon.DamageSides,.5f),.5f)));
-            int bonus=(int)ET.StandalonePathing.Core.NativeSoftFloat.Add(
-                ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(mean,DamageIncreaseFactor),.5f);
-            if(bonus==0&&DamageIncreaseFactor!=0)bonus=DamageIncreaseFactor>0?1:-1;
-            if(bonus<0)bonus=Math.Max(bonus,-(basis+weapon.DamageDice));
-            weapon.AbilityDamageBonus+=bonus;_weaponContributions[index]=bonus;
-        }
-    }
-    public void PrepareAttack(UnitLegacy target)
-    {
-        ReapplyDamageBonuses();return;
-    }
+    protected override void OnBuffAdd()=>RoarBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>RoarBuffSystem.OnBuffRemove(this);
+    public void ReapplyDamageBonuses()=>RoarBuffSystem.ReapplyDamageBonuses(this);
+    public void PrepareAttack(UnitLegacy target)=>RoarBuffSystem.ReapplyDamageBonuses(this);
+    internal void RefreshRoarExpiration()=>RefreshExpiration();
 }
