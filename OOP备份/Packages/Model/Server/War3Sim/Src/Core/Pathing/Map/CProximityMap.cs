@@ -281,249 +281,35 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     }
 
     internal uint BlockMaskRing(int cx, int cy, int ring, int span, MovementType mt,
-        UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, IReadOnlySet<UnitLegacy> forceOccupancy = null)
-        => BlockMaskRing(cx, cy, ring, span, mt, self, ignore, forceOccupancy,
-            null, null, 0);
+        UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, IReadOnlySet<UnitLegacy> forceOccupancy = null) =>
+        CProximityRingQuerySystem.BlockMaskRing(this, cx, cy, ring, span, mt, self, ignore, forceOccupancy);
 
-    // 带 memo 变体: 单次搜索内 (x,y) 的阻挡判定输入恒定 (presence 只在
-    // commit 阶段变化), 相邻节点的环大量重叠, 按调用方提供的搜索戳记复用。
     internal uint BlockMaskRing(int cx, int cy, int ring, int span, MovementType mt,
         UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, IReadOnlySet<UnitLegacy> forceOccupancy,
-        byte[] memo, int[] memoStamps, int stamp)
-    {
-        uint mask = 0, bit = 1;
-        int left = cx - ring, top = cy - ring;
-        int right = left + span - 1, bottom = top + span - 1;
-        // 循环不变量提到循环外: 通道与自身碰撞豁免每次环查询只判一次。
-        uint channel = QueryMaskOf(mt, self);
-        bool selfIgnoresUnits =
-            self?.State.Is(StateModType.DisableUnitCollision) == true;
-        bool Blocked(int x,int y)
-        {
-            if (memo != null && (uint)x < (uint)Width && (uint)y < (uint)Height)
-            {
-                int idx = y * Width + x;
-                if (memoStamps[idx] == stamp) return memo[idx] != 0;
-                bool blocked = IsBlockedForCurrentJob(x,y,mt,channel,
-                    self,ignore,selfIgnoresUnits,forceOccupancy);
-                memoStamps[idx] = stamp;
-                memo[idx] = blocked ? (byte)1 : (byte)0;
-                return blocked;
-            }
-            return IsBlockedForCurrentJob(x,y,mt,channel,
-                self,ignore,selfIgnoresUnits,forceOccupancy);
-        }
-        for (int x = left; x <= right; x++) { if (Blocked(x, top)) mask |= bit; bit <<= 1; }
-        for (int y = top + 1; y <= bottom; y++) { if (Blocked(right, y)) mask |= bit; bit <<= 1; }
-        for (int x = right - 1; x >= left; x--) { if (Blocked(x, bottom)) mask |= bit; bit <<= 1; }
-        for (int y = bottom - 1; y >= top + 1; y--) { if (Blocked(left, y)) mask |= bit; bit <<= 1; }
-        return mask;
-    }
+        byte[] memo, int[] memoStamps, int stamp) =>
+        CProximityRingQuerySystem.BlockMaskRing(this, cx, cy, ring, span, mt, self, ignore, forceOccupancy, memo, memoStamps, stamp);
 
     internal bool ContactRecordInRing(int cx, int cy, int ring, int span,
         MovementType mt, UnitLegacy target, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore,
-        IReadOnlySet<UnitLegacy> forceOccupancy)
-    {
-        if (target == null || !target.Alive || !target.PathingEnabled)
-            return false;
-        if (!_unitNodes.TryGetValue(target, out PresenceRegistration registration))
-            return false;
-        int left = cx - ring, top = cy - ring;
-        int right = left + span - 1, bottom = top + span - 1;
-        uint searcher = QueryMaskOf(mt, self);
-        bool selfIgnoresUnits =
-            self?.State.Is(StateModType.DisableUnitCollision) == true;
-        for (int i = 0; i < registration.Count; i++)
-        {
-            PresenceNode node = _nodes[registration.Nodes[i]];
-            int x = node.CellIdx % Width, y = node.CellIdx / Width;
-            if (x < left || x > right || y < top || y > bottom
-                || (x != left && x != right && y != top && y != bottom)
-                || !IsBasePathable(x,y,mt,self))
-                continue;
-            if (ignore == null && forceOccupancy == null && !selfIgnoresUnits
-                && TryProbeNativePathTexCell(x,y,mt,self,0,target,
-                    out var native))
-            {
-                if (native.HitFocus) return true;
-                continue;
-            }
-            if (ignore == null && forceOccupancy == null && !selfIgnoresUnits
-                && TryProbeNativePresenceCell(x,y,mt,self,target,false,
-                    out native))
-            {
-                if (native.HitFocus) return true;
-                continue;
-            }
-            if (!IsStaticPathable(x,y,mt,self)) continue;
-            for (int entryId = Cells[node.CellIdx].ChainHead; entryId != -1;
-                 entryId = _nodes[entryId].Next)
-            {
-                PresenceNode entry = _nodes[entryId];
-                if (ReferenceEquals(entry.UnitLegacy, target)) return true;
-                if (searcher != 0 && !selfIgnoresUnits
-                    && entry.UnitLegacy != self
-                    && (ignore == null || !ignore.Contains(entry.UnitLegacy))
-                    && (entry.PresenceMask & searcher) != 0
-                    && (forceOccupancy?.Contains(entry.UnitLegacy) == true
-                        || UnitBlocksPathing(entry.UnitLegacy, self)))
-                    break;
-            }
-        }
-        return false;
-    }
+        IReadOnlySet<UnitLegacy> forceOccupancy) =>
+        CProximityRingQuerySystem.ContactRecordInRing(this, cx, cy, ring, span, mt, target, self, ignore, forceOccupancy);
 
-    // EP490: a PathTex kind-1 pixel is a chain record in the original base
-    // grid. Its own obstruction does not prevent the identity early-stop;
-    // only the static high byte is tested before the record chain. Managed
-    // overlays supply ordinary obstruction, so inspect the underlying terrain
-    // here and use the target's actual unwalkable pixels as record positions.
     internal bool PathTexRecordInRing(int cx,int cy,int ring,int span,
-        MovementType mt,CPathingFootprint target,UnitLegacy self)
-    {
-        if(target==null)return false;
-        int left=cx-ring,top=cy-ring;
-        int right=left+span-1,bottom=top+span-1;
-        bool Match(int x,int y)
-        {
-            if(!InBounds(x,y)||!target.HasUnwalkableRecord(this,x,y))return false;
-            if(target.OverlayHandle!=0
-                &&TryProbeNativePathTexCell(x,y,mt,self,target.OverlayHandle,null,
-                    out var native,targetIdentityOnly:true))
-                return native.HitFocus;
-            return IsBasePathable(x,y,mt,self)
-                &&!IsStaticPathable(x,y,mt,self)
-                &&_terrain.PathTexTargetRecordVisible(x,y,target.OverlayHandle);
-        }
-        for(int x=left;x<=right;x++)if(Match(x,top))return true;
-        for(int y=top+1;y<=bottom;y++)if(Match(right,y))return true;
-        for(int x=right-1;x>=left;x--)if(Match(x,bottom))return true;
-        for(int y=bottom-1;y>=top+1;y--)if(Match(left,y))return true;
-        return false;
-    }
+        MovementType mt,CPathingFootprint target,UnitLegacy self) =>
+        CProximityRingQuerySystem.PathTexRecordInRing(this, cx, cy, ring, span, mt, target, self);
 
-    // Diagnostic companion to BlockMaskRing; use only behind NavigationTrace.
-    // Pure data read: it does not write the per-cell query cache, so it cannot
-    // change what a later search sees.
     internal bool TryDescribeCell(int cx, int cy, MovementType mt, UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore, out bool coreBlocked, out string occupants)
-    {
-        coreBlocked = false;
-        occupants = "";
-        if (!InBounds(cx, cy)) return false;
-        coreBlocked = IsBlockedCore(cx, cy, mt,
-            QueryMaskOf(mt, self), self, ignore,
-            self?.State.Is(StateModType.DisableUnitCollision) == true);
-        var names = new List<string>();
-        for (int node = Cells[IndexOf(cx, cy)].ChainHead; node != -1; node = _nodes[node].Next)
-        {
-            PresenceNode entry = _nodes[node];
-            names.Add(entry.UnitLegacy == null
-                ? $"null:0x{entry.PresenceMask:x}"
-                : $"{entry.UnitLegacy.SimulationId}@{entry.UnitLegacy.Pos}:"
-                    + $"p{entry.UnitLegacy.PlayerId}:m{entry.PresenceMask:x}");
-        }
-        occupants = string.Join(',', names);
-        return true;
-    }
+        IReadOnlySet<UnitLegacy> ignore, out bool coreBlocked, out string occupants) =>
+        CProximityRingQuerySystem.TryDescribeCell(this, cx, cy, mt, self, ignore, out coreBlocked, out occupants);
 
-    // Diagnostic companion to BlockMaskRing; use only behind NavigationTrace.
-    // Reports which units' Presence blocks this cell for the given searcher, plus
-    // the terrain verdict. Pure read: it does not write the job cache.
     internal void DescribeCellBlockers(int cx, int cy, MovementType mt, UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore, List<UnitLegacy> owners, out bool staticBlocked)
-    {
-        owners.Clear();
-        staticBlocked = !IsStaticPathable(cx, cy, mt,self);
-        if (!InBounds(cx, cy)) return;
-        uint searcher = QueryMaskOf(mt, self);
-        bool selfIgnoresUnits =
-            self?.State.Is(StateModType.DisableUnitCollision) == true;
-        if (searcher == 0 || selfIgnoresUnits) return;
-        for (int node = Cells[IndexOf(cx, cy)].ChainHead; node != -1;
-            node = _nodes[node].Next)
-        {
-            PresenceNode entry = _nodes[node];
-            if (entry.UnitLegacy != self && (ignore == null || !ignore.Contains(entry.UnitLegacy))
-                && (entry.PresenceMask & searcher) != 0
-                && UnitBlocksPathing(entry.UnitLegacy, self)) owners.Add(entry.UnitLegacy);
-        }
-    }
+        IReadOnlySet<UnitLegacy> ignore, List<UnitLegacy> owners, out bool staticBlocked) =>
+        CProximityRingQuerySystem.DescribeCellBlockers(this, cx, cy, mt, self, ignore, owners, out staticBlocked);
+
     internal IReadOnlyList<UnitLegacy> BlockingUnitsInRing(int cx, int cy, int ring, int span,
         MovementType mt, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore,
-        IReadOnlySet<UnitLegacy> forceOccupancy)
-    {
-        var result = new List<UnitLegacy>();
-        var seen = new HashSet<UnitLegacy>(ReferenceEqualityComparer.Instance);
-        uint searcher = QueryMaskOf(mt, self);
-        int left = cx - ring, top = cy - ring;
-        int right = left + span - 1, bottom = top + span - 1;
-        void Collect(int x, int y)
-        {
-            if (!InBounds(x, y)) return;
-            for (int node = Cells[IndexOf(x, y)].ChainHead; node != -1; node = _nodes[node].Next)
-            {
-                var entry = _nodes[node];
-                UnitLegacy unit = entry.UnitLegacy;
-                if (unit == self || ignore?.Contains(unit) == true
-                    || (entry.PresenceMask & searcher) == 0
-                    || !(forceOccupancy?.Contains(unit) == true || UnitBlocksPathing(unit, self))
-                    || !seen.Add(unit)) continue;
-                result.Add(unit);
-            }
-        }
-        for (int x = left; x <= right; x++) Collect(x, top);
-        for (int y = top + 1; y <= bottom; y++) Collect(right, y);
-        for (int x = right - 1; x >= left; x--) Collect(x, bottom);
-        for (int y = bottom - 1; y >= top + 1; y--) Collect(left, y);
-        return result;
-    }
-
-    bool IsBlockedForCurrentJob(int cx,int cy,MovementType mt,
-        uint searcher,UnitLegacy self,IReadOnlySet<UnitLegacy> ignore,
-        bool selfIgnoresUnits,IReadOnlySet<UnitLegacy> forceOccupancy=null)
-    {
-        if(!InBounds(cx,cy))return true;
-        int index=IndexOf(cx,cy);
-        if(Cells[index].QueryJob==QueryState.QueryJobId)return Cells[index].QueryBlocked;
-        bool blocked=IsBlockedCore(cx,cy,mt,searcher,self,ignore,selfIgnoresUnits,
-            forceOccupancy);
-        Cells[index].QueryJob=QueryState.QueryJobId;
-        Cells[index].QueryBlocked=blocked;
-        return blocked;
-    }
-
-    bool IsBlockedCore(int cx, int cy, MovementType mt, uint searcher,
-        UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, bool selfIgnoresUnits,
-        IReadOnlySet<UnitLegacy> forceOccupancy = null)
-    {
-        // Callers already select the canonical request mask before visiting cells.
-        if (mt == MovementType.Foot && ignore == null && forceOccupancy == null
-            && !selfIgnoresUnits
-            && TryProbeNativePathTexCell(cx,cy,mt,self,0,out var native))
-            return native.Blocked;
-        if (mt == MovementType.Foot && ignore == null && forceOccupancy == null
-            && !selfIgnoresUnits
-            && TryProbeNativePresenceCell(cx,cy,mt,self,null,false,
-                out native))
-            return native.Blocked;
-        if (!IsStaticPathable(cx, cy, mt,self)) return true;
-        if (searcher == 0 || selfIgnoresUnits) return false;
-        int node = Cells[IndexOf(cx, cy)].ChainHead;
-        while (node != -1)
-        {
-            var n = _nodes[node];
-            // forceOccupancy: 物理 AABB 挡过自己的单位无视 moving 过滤直接占用
-            // (量化/连续缝隙下普通重寻会反复装回"格不占、物理挡"的路线)。
-            if (n.UnitLegacy != self && (ignore == null || !ignore.Contains(n.UnitLegacy))
-                && (n.PresenceMask & searcher) != 0
-                && (forceOccupancy != null && forceOccupancy.Contains(n.UnitLegacy)
-                    || UnitBlocksPathing(n.UnitLegacy, self)))
-                return true;
-            node = n.Next;
-        }
-        return false;
-    }
+        IReadOnlySet<UnitLegacy> forceOccupancy) =>
+        CProximityRingQuerySystem.BlockingUnitsInRing(this, cx, cy, ring, span, mt, self, ignore, forceOccupancy);
 
     // 只检查动态 Presence，供已由静态分层金字塔判定可走性的边界节点使用。
     // 静态阻挡格不能通过 IsBlocked 的合并结果反推 Presence，因此先跳过它们。
