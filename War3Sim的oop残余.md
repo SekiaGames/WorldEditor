@@ -82,13 +82,13 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**355 个文件 / 45,831 行**（Round 346）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**354 个文件 / 45,614 行**（Round 348）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 16,070 |
 | 视图层（ModelView/Client/GameView） | 54 | 14,003 |
-| 路径镜像（Src/Core/Pathing） | 42 | 9,283 |
+| 路径镜像（Src/Core/Pathing） | 38 | 8,871 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,937 |
@@ -104,8 +104,8 @@ PY
 
 - 已删除无外部引用的死代码 `ThunderBolt`/`ThunderClap`/`SlowBuff`（`OOP备份` 文件数 361→358）。
 - 字段级扫描已基本清零：`Src` 只剩 2 个命中，1 个是 `War3ResourceManager._disposed`（IDisposable 边界，保留），1 个是 `RuntimeConfigCache` 内嵌 `Tokens.Enumerator` 的游标（struct 误报）。`ModelView` 只剩控件设置与 Godot 节点引用（见第 5 节）。
-- P3 值域层面的第一步已完成：`CPriorityQSlim` 已是 struct；`PointAttackExecution` 的运行时状态进 `UnitPointAttackState`；`MovementGroup`/`MovementRequest`/`CPathingFootprint`/`CProximityMap`/`CLrPath`/`CLrPathingSys`/`CLrPathingAcc`/`CPrCluster` 的散落簿记已收拢为内部数据载体结构；`COrder`/`CastOrder` 的订单载荷、`Ability` 的挂载前状态也收拢为结构。
-- 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`CPrCluster`、`CLrPath`、`MovementGroup`、`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
+- P3 值域层面的第一步已完成：`CPriorityQSlim` 已是 struct；`PointAttackExecution` 的运行时状态进 `UnitPointAttackState`；`MovementRequest`/`CPathingFootprint`/`CProximityMap`/`CLrPath`/`CLrPathingSys`/`CLrPathingAcc`/`CPrCluster` 的散落簿记已收拢为内部数据载体结构；`COrder`/`CastOrder` 的订单载荷、`Ability` 的挂载前状态也收拢为结构。
+- 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`CPrCluster`、`CLrPath`、`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
 - P4 剩余同样是结构性的：`Ability` 基类约 460 行、`Runtime*Ability`/`Buff` 的 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链，按族收进系统；`RuntimeAbilityFactory`/`RuntimeAbilityConstructorTable` 随模板化收缩。
 - 注意：类内状态搬进组件/结构后，类本身会多出转发属性与结构声明，`OOP备份` 行数可能上升；判断进度看「类内散落可变字段」、组件/系统数量与冒烟结果，不只看行数。
 
@@ -113,7 +113,7 @@ PY
 
 **P3 门面收缩**
 
-- 路径引擎的形状改造从纯算法容器开始：`CPriorityQSlim` 已是 struct；下一步把 `PointAttackExecution` 的运行时状态与 `MovementRequest`/`MovementGroup` 的请求/分组状态划归 Entity/组件，再处理 `CPrCluster`/`CLrPath` 的脱镜像。
+- 路径引擎的形状改造从纯算法容器开始：`CPriorityQSlim` 已是 struct；`MovementGroup` 已改为“组 Id + `EntityRef<MovementGroupStorage>`”的无状态句柄 struct，组数据全部落在 `MovementGroupStorage`；下一步把 `PointAttackExecution` 的运行时状态与 `MovementRequest` 的请求状态划归 Entity/组件，再处理 `CPrCluster`/`CLrPath` 的脱镜像。
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
 - 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask`、`CAbility`、`CUnit`、`COrder` 已依次脱基类并内联代理字段，`CAgentWar3` 空壳已删除，当前工程没有 `CAgentWar3` 类型。

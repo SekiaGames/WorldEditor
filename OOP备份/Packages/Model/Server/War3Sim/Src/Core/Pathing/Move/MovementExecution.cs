@@ -35,7 +35,7 @@ public sealed class MovementExecution
     public Vec2 Point { get => Order.Point; set => Order.Point = value; }
     public static implicit operator COrderPoint(MovementExecution self) => self?.Order;
     internal Vec2 _target;
-    internal MovementGroup _group;
+    internal MovementGroup? _group;
     internal HashSet<UnitLegacy> _ignoredUnits;
     internal float _completionRadius;
     internal UnitLegacy _contactTarget;   // 环扫触及即算抵达 (攻击目标)
@@ -95,7 +95,7 @@ public sealed class MovementExecution
     public const float NativeMovementArrivalAngle = 0.2f;
     internal const int ContactBlockWindowTicks = 20;
 
-    public MovementExecution(Vec2 target, MovementGroup group = null, IReadOnlySet<UnitLegacy> ignoredUnits = null,
+    public MovementExecution(Vec2 target, MovementGroup? group = null, IReadOnlySet<UnitLegacy> ignoredUnits = null,
         float completionRadius = 0f,
         UnitLegacy contactTarget = null,CPathingFootprint pathingTarget=null, UnitLegacy requestTargetObject=null,
         float searchGoalRadius = 0f,CPathingFootprint requestPathingRecord=null)
@@ -122,7 +122,7 @@ public sealed class MovementExecution
     // Reinitialize a retired harvest executor to the same state as a fresh
     // constructor. The caller must have detached all live requests and member
     // records before invoking this method; SetRecycledCursor is applied later.
-    internal void ResetForReuse(Vec2 target, MovementGroup group = null,
+    internal void ResetForReuse(Vec2 target, MovementGroup? group = null,
         IReadOnlySet<UnitLegacy> ignoredUnits = null, float completionRadius = 0f,
         UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
         UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
@@ -217,7 +217,7 @@ public sealed class MovementExecution
     public Vec2 FinalTarget => Point;
     internal float _searchGoalRadius;
     public Vec2 MovementTarget => _target;
-    public MovementGroup Group => _group;
+    public MovementGroup? Group => _group;
     // 11a240 writes request+f4; 117710 selects member+a4 independently
     // from request+78 or target-mover+98. These roles must not be aliased.
     internal CPathingFootprint PathingTargetRecord => _pathingTarget;
@@ -231,7 +231,7 @@ public sealed class MovementExecution
     internal Vec2 ResolveMovementTarget(UnitLegacy unit, Vec2 sharedTarget) =>
         _group != null && _contactTarget == null && _pathingTarget == null
             && _completionRadius <= 0f
-                ? _group.MemberTarget(unit, sharedTarget) : sharedTarget;
+                ? _group.Value.MemberTarget(unit, sharedTarget) : sharedTarget;
 
     // PathTex 容差完成的"压实"门: 只有单位朝目标再迈一步就会被静态地形
     // 挡住(已压在障碍边缘)时, 才允许用 0.49 格容差提前判定接触完成;
@@ -285,7 +285,7 @@ public sealed class MovementExecution
         ? this.SoloRequestHosts(world)?.SharedPointDebug(_moveReqOwner) ?? "<none>"
         : "<none>";
     public string SharedMovementDebug =>
-        (_group != null ? _group.SharedMovementDebug(_moveReqOwner) : null) ?? "<none>";
+        (_group != null ? _group.Value.SharedMovementDebug(_moveReqOwner) : null) ?? "<none>";
     
     public string RecoveryDebug =>
         $"initial={InitialCoarseReachedGoal}/{InitialCoarseBudgetExhausted} "
@@ -299,7 +299,7 @@ public sealed class MovementExecution
     internal CLrPath DebugCursor => _cursor;
     internal object CursorIdentity => _cursor;
     internal object SharedMovementIdentity =>
-        _group != null ? _group.SharedMovementIdentity(_moveReqOwner) : null;
+        _group != null ? _group.Value.SharedMovementIdentity(_moveReqOwner) : null;
     internal int SharedMovementTier =>
         _group?.SharedMovementTier(_moveReqOwner) ?? 3;
     internal uint SharedMovementAge =>
@@ -434,11 +434,11 @@ public sealed class MovementExecution
         if (_contactTarget != null || _pathingTarget != null
             || _completionRadius > 0f)
         {
-            if (_group.SharedMovementRefreshFailed(u)) return false;
+            if (_group.Value.SharedMovementRefreshFailed(u)) return false;
             return false;
         }
-        if (_group.IsSharedMovementFinal(u)) return false;
-        if (!_group.SharedMovementRefreshFailed(u)) return false;
+        if (_group.Value.IsSharedMovementFinal(u)) return false;
+        if (!_group.Value.SharedMovementRefreshFailed(u)) return false;
         return true;
     }
 
@@ -524,17 +524,17 @@ public sealed class MovementExecution
             ApplySharedRequestTarget(u, world, soloTarget);
             return;
         }
-        _group.UpdateSharedMovement(u, world.MovementTick);
-        if (!_group.SharedMovementRefreshFailed(u)
-            && _group.SharedMovementNotifyEndpoint(u))
-            _group.AdvancePostProcess(u, world.MovementTick);
+        _group.Value.UpdateSharedMovement(u, world.MovementTick);
+        if (!_group.Value.SharedMovementRefreshFailed(u)
+            && _group.Value.SharedMovementNotifyEndpoint(u))
+            _group.Value.AdvancePostProcess(u, world.MovementTick);
         _cursor?.SetRequestTerminalFailure(
-            _group.SharedMovementRefreshFailed(u));
+            _group.Value.SharedMovementRefreshFailed(u));
         _sharedMovementBudgetExhausted |=
-            _group.SharedMovementBudgetExhausted(u);
+            _group.Value.SharedMovementBudgetExhausted(u);
         if (_contactTarget != null || _pathingTarget != null
             || _completionRadius > 0f) return;
-        ApplySharedRequestTarget(u, world, _group.MemberTarget(u, Point));
+        ApplySharedRequestTarget(u, world, _group.Value.MemberTarget(u, Point));
     }
 
     // 共享请求点的消费体 (成员 CLrPath 目标 + 求值基准): 两条分支共用同一条。
@@ -809,7 +809,7 @@ public sealed class MovementExecution
         // 118ae0 skips every request entry without bit 0x10000 before it
         // inspects the special terminal bit or calls 119c30. Cursor code 4
         // at a distant final point cannot tear down that member either.
-        if (_group != null && !_group.IsSharedPointComplete(u)) return this;
+        if (_group != null && !_group.Value.IsSharedPointComplete(u)) return this;
         if (_group == null && _contactTarget == null
             && this.SoloRequestHosts(world) is CPrCluster liveHost && liveHost.TryGetSharedPoint(u, out Vec2 livePoint)
             && Vec2.Dist(u.Pos,livePoint) > this.MemberArrivalRadius(u,world))
@@ -963,7 +963,7 @@ public sealed class MovementExecution
                 && blocker.MoveReqId == u.MoveReqId;
             if (blockedByOwnGroup)
             {
-                _group.RefreshContactTargets(u,tick);
+                _group.Value.RefreshContactTargets(u,tick);
                 {}
             }
             return;

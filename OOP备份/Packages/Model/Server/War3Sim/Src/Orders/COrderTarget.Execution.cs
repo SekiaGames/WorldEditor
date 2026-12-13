@@ -9,17 +9,17 @@ public partial class COrderTarget
 {
     // Host convenience constructor. The native data shape stays COrderTarget;
     // automatic/hold request provenance lives outside it in the attack adapter.
-    public COrderTarget(UnitLegacy t,MovementGroup movementGroup=null,bool autoRetarget=false,bool allowChase=true)
+    public COrderTarget(UnitLegacy t,MovementGroup? movementGroup=null,bool autoRetarget=false,bool allowChase=true)
         :this(t?.Pos??default,851983)
     {
         Target=t;
-        CommandIdentity=movementGroup?.Id??0;
+        CommandIdentity=movementGroup?.GroupId??0;
         this.ConfigureTargetRequest(autoRetarget,allowChase);
     }
     internal bool IsFollowOrder;
     public bool PointRequestConfigured;
     public Vec2 PointMoveTarget;
-    public MovementGroup PointGroup;
+    public MovementGroup? PointGroup;
     public UnitLegacy PointStrategicTarget;
     internal WeakReference<CAbilityMove> PointBinding;
     public MovementExecution PointTerminal;

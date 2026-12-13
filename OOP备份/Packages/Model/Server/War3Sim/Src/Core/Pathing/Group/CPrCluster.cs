@@ -50,7 +50,7 @@ public sealed class CPrCluster
     internal Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
     internal HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
     internal HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
-    internal Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
+    internal Dictionary<(MovementGroup? Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
         => _storage.PreparedSuppression ??= new();
     internal Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
     internal List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
@@ -145,14 +145,14 @@ public sealed class CPrCluster
     // separate without boxing a tuple for every movement member on every tick.
     public readonly struct SettlementKey : System.IEquatable<SettlementKey>
     {
-        readonly MovementGroup _group;
+        readonly MovementGroup? _group;
         readonly int _requestId;
         readonly UnitLegacy _solo;
         readonly int _cellX;
         readonly int _cellY;
         readonly MovementType _movementType;
 
-        public SettlementKey(MovementGroup Group, int RequestId, UnitLegacy Solo,
+        public SettlementKey(MovementGroup? Group, int RequestId, UnitLegacy Solo,
             int CellX, int CellY, MovementType MovementType)
         {
             _group = Group;
@@ -163,7 +163,7 @@ public sealed class CPrCluster
             _movementType = MovementType;
         }
 
-        public bool Equals(SettlementKey other) => ReferenceEquals(_group, other._group)
+        public bool Equals(SettlementKey other) => _group == other._group
             && _requestId == other._requestId && ReferenceEquals(_solo, other._solo)
             && _cellX == other._cellX && _cellY == other._cellY
             && _movementType == other._movementType;
@@ -171,7 +171,7 @@ public sealed class CPrCluster
         public override bool Equals(object obj) => obj is SettlementKey other && Equals(other);
 
         public override int GetHashCode() => System.HashCode.Combine(
-            _group == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_group),
+            _group?.GroupId ?? 0,
             _requestId,
             _solo == null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_solo),
             _cellX, _cellY, (int)_movementType);
@@ -182,19 +182,19 @@ public sealed class CPrCluster
     internal HashSet<CPrCluster> _activeRequestBuckets => _storage.ActiveRequestBuckets ??= new();
     internal List<int> LastCommittedRequestUnitIds => _state.LastCommittedRequestUnitIds ??= new();
     internal List<int> LastDrivenSoloHostUnitIds => _state.LastDrivenSoloHostUnitIds ??= new();
-    internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
-    internal Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
+    internal Dictionary<(MovementGroup? Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
+    internal Dictionary<(MovementGroup? Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
     internal Dictionary<int, (MovementGroup Group, EntityRef<War3CPrClusterGroup> Host)> _groups => _storage.Groups ??= new();
-    internal List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
-    internal Dictionary<int, MovementGroup> GroupRegistry => _storage.GroupRegistry ??= new();
+    internal List<MovementGroup?> GroupScratch => _storage.GroupScratch ??= new();
+    internal Dictionary<int, MovementGroup?> GroupRegistry => _storage.GroupRegistry ??= new();
     internal void RegisterGroup(MovementGroup group)
     {
         if (group == null) return;
-        GroupRegistry[group.Id] = group;
+        GroupRegistry[group.GroupId] = group;
     }
-    internal MovementGroup GroupById(int id) =>
-        id != 0 && GroupRegistry.TryGetValue(id, out MovementGroup group) ? group : null;
+    internal MovementGroup? GroupById(int id) =>
+        id != 0 && GroupRegistry.TryGetValue(id, out MovementGroup? group) ? group : null;
 
     [StaticField]
     public static bool DefaultIndependentRequestHosts { get; } = CLrPath.NativeContactEnabled;
@@ -274,7 +274,7 @@ public sealed class CPrCluster
         if (_intentUnits.Contains(unit) || _fallbackSettled.Contains(unit)
             || !Installed.TryGetValue(unit, out installed)
             || !unit.Alive || unit.Removed || !installed.Order.IsActive) return false;
-        bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
+        bool belongs = host.BucketKey is ValueTuple<MovementGroup?, int> key
             ? MovementGroupSystem.SameGroup(installed.Order.Group, key.Item1)
                 && unit.MoveReqId == key.Item2
             : this.TryHostOfNode(host, out War3IndependentRequestHost solo)
