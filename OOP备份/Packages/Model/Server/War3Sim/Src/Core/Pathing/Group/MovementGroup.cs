@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -15,49 +15,57 @@ public sealed class MovementGroup
 
     [StaticField]
     static int NextGroupId;
-    internal struct GroupSequences
-    {
-        public int NextRequestId;
-    }
-    internal GroupSequences _sequences;
-    internal readonly HashSet<UnitLegacy> _completed = new();
-    internal readonly Dictionary<UnitLegacy, bool> _routeCapable = new();
-    internal readonly Dictionary<UnitLegacy, int> _requestIds = new();
-    internal readonly Dictionary<UnitLegacy, MovementExecution> _activeOrders = new();
-    internal readonly Dictionary<int, Vec2> _requestDirections = new();
-    internal readonly Dictionary<int, MovementRequest> _requestRoutes = new();
-    internal readonly Dictionary<UnitLegacy, Vec2> _memberOffsets = new();
-    internal readonly HashSet<int> _adjustedTargetRequests = new();
-    internal readonly Dictionary<int, int> _suppressionCooldowns = new();
-    internal readonly Dictionary<int, int> _sharedRouteWaitCounts = new();
-    internal readonly Dictionary<int, int> _sharedRouteWaitTicks = new();
-    internal readonly Dictionary<int, bool> _sharedRouteAdvance = new();
-    internal readonly Dictionary<int, int> _postProcessCounts = new();
-    internal readonly Dictionary<int, int> _postProcessTicks = new();
-    internal readonly Dictionary<int, int> _completionResetTicks = new();
-    internal readonly Dictionary<UnitLegacy, int> _completionTicks = new();
-    internal readonly Dictionary<UnitLegacy, int> _pointCompletionGenerations = new();
-    internal readonly Dictionary<int, int> _targetObjectTicks = new();
-    internal readonly HashSet<int> _targetFallbackLatched = new();
-    internal readonly Dictionary<int, int> _preparedTargetTicks = new();
-    internal readonly Dictionary<UnitLegacy, bool> _entryPlanningComplete = new();
-    internal readonly Dictionary<int, int> _preparedPlanningTicks = new();
-    internal readonly Dictionary<int, HashSet<UnitLegacy>> _preparedSuppressed = new();
-    internal readonly Dictionary<int, int> _contactRefreshTicks = new();
     // 请求 -> (成员 -> 该成员的同请求忽略集合)。成员关系在 BuildSpatialRequests 内固定。
-    internal readonly Dictionary<int, Dictionary<UnitLegacy, HashSet<UnitLegacy>>> _requestIgnoreCache = new();
-    internal readonly List<UnitLegacy> _movementMembersScratch = new();
-    internal readonly List<UnitLegacy> _presenceMembersScratch = new();
-    internal readonly List<UnitLegacy> _contactMembersScratch = new();
-    internal readonly List<CPrCluster.SuppressionCandidate>
-        _suppressionCandidatesScratch = new();
-    internal readonly Stack<List<UnitLegacy>> _formationOrderLists = new();
-    internal struct GroupExtentCache
+
+    internal EntityRef<MovementGroupStorage> _storageRef;
+    internal World World { get; private set; }
+    internal MovementGroupStorage _storage
     {
-        public int Tick;
-        public float Value;
+        get
+        {
+            if (_storageRef.Entity is { } bound) return bound;
+            World ??= Members.Count > 0 ? Members[0]?.World : null;
+            World ??= TargetObject?.World;
+            if (World?.Scene is { } scene)
+            {
+                _storageRef = scene.AddChild<MovementGroupStorage>();
+                return _storageRef.Entity;
+            }
+            return null;
+        }
     }
-    internal GroupExtentCache _extentCache = new() { Tick = int.MinValue };
+    internal HashSet<UnitLegacy> _completed => _storage._completed;
+    internal Dictionary<UnitLegacy, bool> _routeCapable => _storage._routeCapable;
+    internal Dictionary<UnitLegacy, int> _requestIds => _storage._requestIds;
+    internal Dictionary<UnitLegacy, MovementExecution> _activeOrders => _storage._activeOrders;
+    internal Dictionary<int, Vec2> _requestDirections => _storage._requestDirections;
+    internal Dictionary<int, MovementRequest> _requestRoutes => _storage._requestRoutes;
+    internal Dictionary<UnitLegacy, Vec2> _memberOffsets => _storage._memberOffsets;
+    internal HashSet<int> _adjustedTargetRequests => _storage._adjustedTargetRequests;
+    internal Dictionary<int, int> _suppressionCooldowns => _storage._suppressionCooldowns;
+    internal Dictionary<int, int> _sharedRouteWaitCounts => _storage._sharedRouteWaitCounts;
+    internal Dictionary<int, int> _sharedRouteWaitTicks => _storage._sharedRouteWaitTicks;
+    internal Dictionary<int, bool> _sharedRouteAdvance => _storage._sharedRouteAdvance;
+    internal Dictionary<int, int> _postProcessCounts => _storage._postProcessCounts;
+    internal Dictionary<int, int> _postProcessTicks => _storage._postProcessTicks;
+    internal Dictionary<int, int> _completionResetTicks => _storage._completionResetTicks;
+    internal Dictionary<UnitLegacy, int> _completionTicks => _storage._completionTicks;
+    internal Dictionary<UnitLegacy, int> _pointCompletionGenerations => _storage._pointCompletionGenerations;
+    internal Dictionary<int, int> _targetObjectTicks => _storage._targetObjectTicks;
+    internal HashSet<int> _targetFallbackLatched => _storage._targetFallbackLatched;
+    internal Dictionary<int, int> _preparedTargetTicks => _storage._preparedTargetTicks;
+    internal Dictionary<UnitLegacy, bool> _entryPlanningComplete => _storage._entryPlanningComplete;
+    internal Dictionary<int, int> _preparedPlanningTicks => _storage._preparedPlanningTicks;
+    internal Dictionary<int, HashSet<UnitLegacy>> _preparedSuppressed => _storage._preparedSuppressed;
+    internal Dictionary<int, int> _contactRefreshTicks => _storage._contactRefreshTicks;
+    internal Dictionary<int, Dictionary<UnitLegacy, HashSet<UnitLegacy>>> _requestIgnoreCache => _storage._requestIgnoreCache;
+    internal List<UnitLegacy> _movementMembersScratch => _storage._movementMembersScratch;
+    internal List<UnitLegacy> _presenceMembersScratch => _storage._presenceMembersScratch;
+    internal List<UnitLegacy> _contactMembersScratch => _storage._contactMembersScratch;
+    internal Stack<List<UnitLegacy>> _formationOrderLists => _storage._formationOrderLists;
+    internal List<CPrCluster.SuppressionCandidate> _suppressionCandidatesScratch => _storage._suppressionCandidatesScratch;
+    internal MovementGroupStorage.GroupSequences _sequences => _storage.Sequences;
+    internal MovementGroupStorage.GroupExtentCache _extentCache => _storage.ExtentCache;
 
     public int Id { get; }
     public Vec2 GroupTarget { get; internal set; }
