@@ -79,52 +79,32 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSilenceBuff : Buff
 {
-    int _attacksPrevented;
-    float _missChance;
-    float _moveSpeedFactor;
-    float _attackSpeedFactor;
+    readonly int _attacksPrevented;
+    readonly float _missChance;
+    readonly float _moveSpeedFactor;
+    readonly float _attackSpeedFactor;
     public RuntimeSilenceBuff(int attacksPrevented,float missChance=0,
-    float moveSpeedFactor=0,float attackSpeedFactor=0) { _attacksPrevented=attacksPrevented; _missChance=missChance; _moveSpeedFactor=moveSpeedFactor; _attackSpeedFactor=attackSpeedFactor; _positive=false; }
+    float moveSpeedFactor=0,float attackSpeedFactor=0)
+    {
+        _attacksPrevented=attacksPrevented;
+        _missChance=missChance;
+        _moveSpeedFactor=moveSpeedFactor;
+        _attackSpeedFactor=attackSpeedFactor;
+        _positive=false;
+    }
 
-    bool _silenced;
-    bool _disarmed;
-    float _appliedMove,_appliedAttack;
+    internal int AttacksPrevented=>_attacksPrevented;
     public float MissChance=>_missChance;
     public float MoveSpeedFactor=>_moveSpeedFactor;
     public float AttackSpeedFactor=>_attackSpeedFactor;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Silence")??"Silence";
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*_moveSpeedFactor;
-        _appliedAttack=_attackSpeedFactor;
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        if((_attacksPrevented&8)!=0)
-        {
-            Owner.AddState(StateModType.Silence);
-            _silenced=true;
-        }
-        if((_attacksPrevented&3)!=0)
-        {
-            Owner.AddState(StateModType.Disarm);
-            _disarmed=true;
-        }
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus-=_appliedMove;Owner.AttackSpeedBonusPct-=_appliedAttack;
-        _appliedMove=_appliedAttack=0;
-        if(_silenced)Owner.RemoveState(StateModType.Silence);
-        if(_disarmed)Owner.RemoveState(StateModType.Disarm);
-        _silenced=false;
-        _disarmed=false;
-    }
+    protected override void OnBuffAdd()=>SilenceBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>SilenceBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
         // Same attack-miss bridge used by Curse/Drunken Haze/Cloud of Fog.
         if(damage.IsAttack&&!damage.CannotMiss&&_missChance>0&&Owner.World.Rng.NextSingle()<_missChance)
             damage.DamageMultiplier=0;
     }
-
 }
