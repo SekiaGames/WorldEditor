@@ -113,47 +113,25 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeThunderClapBuff : Buff
 {
-    float _moveSpeedReduction;
-    float _attackSpeedReduction;
     public RuntimeThunderClapBuff(
-    float moveSpeedReduction,float attackSpeedReduction) { _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _positive=false; _spellStealable=false; }
+    float moveSpeedReduction,float attackSpeedReduction)
+    {
+        InitialMoveSpeedReduction=moveSpeedReduction;
+        InitialAttackSpeedReduction=attackSpeedReduction;
+        _positive=false;
+        _spellStealable=false;
+    }
 
-    float _appliedMove;
-    float _appliedAttack;
-    // CBuffThunderClap +334 returns zero; +328 is a no-op transfer.
+    public float InitialMoveSpeedReduction { get; }
+    public float InitialAttackSpeedReduction { get; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Thunder Clap")??"Thunder Clap";
 
-    public void Refresh(float duration,float moveReduction,float attackReduction)
-    {
-        // CBuffThunderClap +358 = 514840 -> 514320 retains the Buff,
-        // extends its timer and replaces both attribute modifiers.
-        if(duration>RemainingSeconds)
-        {
-            Duration=duration;
-            RefreshExpiration();
-        }
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _moveSpeedReduction=moveReduction;_attackSpeedReduction=attackReduction;
-        _appliedMove=Owner.MoveSpeedBase*moveReduction;
-        _appliedAttack=attackReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
+    public void Refresh(float duration,float moveReduction,float attackReduction)=>
+        ThunderClapBuffSystem.Refresh(this,duration,moveReduction,attackReduction);
 
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*_moveSpeedReduction;
-        _appliedAttack=_attackSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
+    protected override void OnBuffAdd()=>ThunderClapBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ThunderClapBuffSystem.OnBuffRemove(this);
+
+    internal void RefreshThunderClapExpiration()=>RefreshExpiration();
 }
