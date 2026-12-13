@@ -67,16 +67,15 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
-| 1 | P4 收尾：技能自身运行时装配已全部走快照，剩余直读均为外部数据对象 | 32 处（数值 20、字符串 8、目标规则 3、helper 1） | `GameCore/L3_Simulation/Simulation/Configuration/*.cs` |
-| 2 | P5 状态组件化（方案 A） | 视图层 54 / 13,348 行 | `ModelView/Client/GameView/**` |
-| 3 | `MovementExecution`（1,210 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
-| 4 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
+| 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
+| 2 | `MovementExecution`（1,210 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
 
+- 技能自身运行时装配已无 `RuntimeAbilityNumbers.Read*` 直读；剩余 32 处只在外部数据对象（物品/商店/JASS）按固定等级读表。
 - 状态进 `Unit*State`、行为进系统、类只剩类型标识与只读快照。
 - `RuntimeAbilityConstructorTable` 随模板化逐族收缩。
-- 剩余 `Read*` 按技能族改为快照读取，字符串/目标规则走 `GetLevelString`/目标缓存。
 
 **P5 视图**
 
@@ -99,6 +98,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | Godot `Control`/`Node` 子类（`GameHudScreen`、`*Frame`） | 节点生命周期由引擎驱动 | 视图层，随 FDF 插件迁出 |
 | `War3GameScene.Smoke.cs` | 冒烟测试驱动，不是游戏规则 | 测试胶水 |
 | `Ability` 的 `_rawcode`/`_levelFallback` 等 | 能力挂到 `AbilityAspect` 之前必须可读的身份/等级回退值 | 能力装配边界 |
+| 外部数据对象的等级读表（物品/商店/JASS 等 32 处） | 读取对象不是技能自身实例，无快照可挂 | 随对应系统改造 |
 | `CPriorityQSlim`、`CProximityMap`、`CPathingFootprint` 的 freelist/jobId/reach cache | 路径引擎内部算法容器与惰性缓存，不承载单位/世界规则 | P3 引擎重写时整体替换 |
 | `*Frame` 的字体缩放/标题文本/打开标志 | 纯控件设置，随 FDF 插件迁出 | 视图层 |
 
