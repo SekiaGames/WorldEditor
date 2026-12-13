@@ -2,13 +2,13 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 407）；文件 349 个、总行数 42,251 行（按 wc -l）。
-其中普通类 541 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+同步时间：2026-12-13（Round 408）；文件 348 个、总行数 42,159 行（按 wc -l）。
+其中普通类 540 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,228 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1,188 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1,207 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,062 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 968 行
@@ -269,10 +269,10 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（33 个，6,481 行）
+### 路径镜像（Src/Core/Pathing）（32 个，6,389 行）
 
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 339 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1188 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1207 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 686 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 681 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 611 行
@@ -284,7 +284,6 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/IpseTypes.cs` — 201 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs` — 204 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/NativeFineSlotCursor.cs` — 123 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.LocalCollision.cs` — 111 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeRng.cs` — 87 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbility.Availability.cs` — 75 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskPoint.cs` — 75 行

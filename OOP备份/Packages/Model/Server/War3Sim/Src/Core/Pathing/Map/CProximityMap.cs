@@ -1185,4 +1185,23 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         CProximityPresenceProbeSystem.TryProbeNativePathTexCell(this, cx, cy, movement, self,
             focusOverlayHandle, focusUnit, out result, inclusive, targetIdentityOnly);
 
+    public bool LocalCollisionEnabled { get; set; } =
+        Environment.GetEnvironmentVariable("OPENWC3_LOCAL_COLLISION") != "0";
+    public long LocalCollisionBlockedCount { get; internal set; }
+    internal readonly Stack<List<UnitLegacy>> _localCollisionLists = new();
+
+    internal List<UnitLegacy> RentLocalCollisionList() =>
+        CProximityLocalCollisionSystem.RentLocalCollisionList(this);
+
+    internal void ReturnLocalCollisionList(List<UnitLegacy> result) =>
+        CProximityLocalCollisionSystem.ReturnLocalCollisionList(this, result);
+
+    internal void CollectLocalCollision(UnitLegacy self, Vec2 from, Vec2 toward,
+        List<UnitLegacy> result) =>
+        CProximityLocalCollisionSystem.CollectLocalCollision(this, self, from, toward, result);
+
+    internal void CollectLocalCollisionCells(UnitLegacy self, int x, int y,
+        int direction, List<UnitLegacy> result) =>
+        CProximityLocalCollisionSystem.CollectLocalCollisionCells(this, self, x, y, direction, result);
+
 }
