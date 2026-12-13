@@ -87,7 +87,7 @@ PY
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 16,070 |
-| 视图层（ModelView/Client/GameView） | 54 | 14,197 |
+| 视图层（ModelView/Client/GameView） | 54 | 14,003 |
 | 路径镜像（Src/Core/Pathing） | 42 | 9,780 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
@@ -172,3 +172,13 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 - 不改 FDF 引擎与新增插件（第三方打包管理）。
 - 不改 JASS 镜像运行时与 `War3UnitMessages` 的 message 结构。
 - `COrder` 家族与路径镜像按原布局保留，直到 P3 的脱镜像/订单重写落地。
+
+## 8. CLrPath 收口方案（可执行三步）
+
+CLrPath 的状态已经在 `UnitPathState`/`PathCursorState` 组件里，剩下的是算法本体。它不适合继续按方法批量外迁，按下面三步做，每步都保持现有 API 与行为：
+
+1. **抽纯函数系统**：新建 `CLrPathRoutingSystem`（静态、无字段），把 `RunCoarseSearch`、`RefineSegment`、`TryAheadCoarse`、`ArcLengthScanFine`、`SamePathingCell` 这些不依赖创建句柄的算法搬过去，参数显式传 `ref PathCursorState cursor` + 输入值，返回值保持现有枚举/结构。`CLrPath` 只留转发。
+2. **收句柄**：把 `Coarse`/`Fine`/`MapRef`/`PathingWorkOwner` 等构造期句柄从 `CLrPath` 字段收敛成 `PathCursorState` 内的一个 `PathEngineHandles` 结构，`CLrPath` 只剩 `ref Cursor` 访问器与外部步进入口。
+3. **替换入口**：`UpdateCore`/`AdvanceNormalContact` 逐步改为调用 1 中的系统；当 `CLrPath` 只剩 `Cursor` 属性与 `Step` 转发时，把 `[EnableClass]` 去掉，退化为对 `UnitPathState` 的静态扩展（`UnitPathStateSystem.Step`），类消失。
+
+验收：每步 `dotnet build` 0 Error + BootyBay 冒烟（`EXIT=0`、`冒烟结束`×2、异常 0）；第 3 步完成后 `OOP备份` 中 `CLrPath.cs` 条目删除。
