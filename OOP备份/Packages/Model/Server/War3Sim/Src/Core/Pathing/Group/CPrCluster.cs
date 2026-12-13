@@ -114,7 +114,7 @@ public sealed class CPrCluster
     internal Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
     internal HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
     internal HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
+    internal Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
         => _storage.PreparedSuppression ??= new();
     internal Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
     internal List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
@@ -299,17 +299,7 @@ public sealed class CPrCluster
 
 
 
-    internal void ResetMemberRecords()
-    {
-        for(int i=0;i<_state.MemberRecordCursor;i++)
-        {
-            War3CClMember member=_memberRecords[i];
-            member.UnitLegacy=null;member.Mover=null;member.BlockingUnit=null;
-        }
-        _state.MemberRecordCursor=0;
-        _state.MemberRecordsDirty = false;
-        this.PromoteMovementForReuse();
-    }
+
 
 
 
@@ -862,101 +852,11 @@ public sealed class CPrCluster
     internal static readonly bool SoloNoMerge =
         Environment.GetEnvironmentVariable("OPENWC3_SOLO_NO_MERGE") != "0";
 
-    internal void ConsiderIndependentRequest(UnitLegacy unit)
-    {
-        if (unit == null || !unit.Alive || unit.Removed) return;
-        if (unit.MoveReqId >= 0 || unit.RequestPresenceFilteredForPlanning) return;
-        if (unit.MoveReqCellX < 0 || unit.MoveReqCellY < 0) return;
-        MovementExecution mover = MoveReqPolicy.MoverOf(unit);
-        if (mover == null || !mover.IsActive || _suppressed.Contains(mover)) return;
-        var key = (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
-        if (!_independentRequests.TryGetValue(key, out List<List<UnitLegacy>> requests))
-        {
-            requests = new List<List<UnitLegacy>>();
-            _independentRequests[key] = requests;
-        }
-        // 独立点订单没有相同的请求句柄对，默认各建一个单成员簇。旧目标格归并
-        // 仅供显式兼容开关回退；满 12 时旧分支另起请求而非丢弃成员。
-        List<UnitLegacy> members = !SoloNoMerge && requests.Count > 0 ? requests[^1] : null;
-        if (members == null || members.Count >= NativeRequestMemberCap)
-        {
-            members = new List<UnitLegacy>();
-            requests.Add(members);
-            _independentRequestLists.Add(members);
-        }
-        members.Add(unit);
-    }
 
-    internal void SelectSuppressedMembers(IReadOnlyList<EntityRef<War3CClMember>> members,
-        HashSet<MovementExecution> result)
-    {
-        result.Clear();
-        if (members.Count == 0) return;
-        var preparedByRequest = _preparedSuppression;
-        preparedByRequest.Clear();
-        bool allPrepared = true;
-        for (int index = 0; index < members.Count; index++)
-        {
-            War3CClMember member = members[index].Entity;
-            MovementGroup group = member.Mover.Group;
-            int requestId = member.UnitLegacy.MoveReqId;
-            if (requestId < 0 || group == null
-                || !preparedByRequest.TryAdd((group, requestId), null)) continue;
-            if (group.TryGetPreparedSuppressed(requestId,
-                    member.UnitLegacy.World?.MovementTick ?? 0, out IReadOnlySet<UnitLegacy> prepared))
-                preparedByRequest[(group, requestId)] = prepared;
-            else
-                allPrepared = false;
-        }
-        if (allPrepared)
-        {
-            if (preparedByRequest.Count == 0) return;
-            // 1189a0 applies each request's prepared flags to its own members.
-            // Scan the batch once, not once per request. This set is consumed
-            // only through Contains; its insertion order does not drive commits.
-            for (int index = 0; index < members.Count; index++)
-            {
-                War3CClMember member = members[index].Entity;
-                MovementGroup group = member.Mover.Group;
-                int requestId = member.UnitLegacy.MoveReqId;
-                if (requestId >= 0 && group != null
-                    && preparedByRequest.TryGetValue((group, requestId), out var prepared)
-                    && prepared.Count != 0 && member.Mover.IsActive
-                    && prepared.Contains(member.UnitLegacy))
-                    result.Add(member.Mover);
-            }
-            // Scratch lookups never retain a previous tick's prepared sets.
-            preparedByRequest.Clear();
-            return;
-        }
-        preparedByRequest.Clear();
-        foreach (IGrouping<(MovementGroup Group, int RequestId), EntityRef<War3CClMember>> request
-            in members
-                .Where(entry => entry.Entity.UnitLegacy.MoveReqId >= 0 && entry.Entity.Mover.Group != null)
-                .GroupBy(entry => (entry.Entity.Mover.Group, entry.Entity.UnitLegacy.MoveReqId)))
-        {
-            War3CClMember[] requestMembers = request.Select(entry => entry.Entity).ToArray();
-            if (request.Key.Group.TryGetPreparedSuppressed(request.Key.RequestId,
-                    requestMembers[0].UnitLegacy.World?.MovementTick ?? 0,
-                    out IReadOnlySet<UnitLegacy> prepared))
-            {
-                AddPreparedSuppression(requestMembers, request.Key.Group,
-                    request.Key.RequestId, prepared, result);
-                continue;
-            }
-            if (requestMembers.Length <= 1
-                || !request.Key.Group.CanSelectSuppressed(request.Key.RequestId)
-                || !request.Key.Group.TryGetRequestDirection(
-                    requestMembers[0].UnitLegacy, out Vec2 direction)) continue;
-            var candidates = requestMembers.Select(member => new SuppressionCandidate(
-                member.UnitLegacy, member.UnitLegacy.Pos, member.UnitLegacy.CollisionSize,
-                member.UnitLegacy.FormationRank)).ToArray();
-            AddPreparedSuppression(requestMembers, request.Key.Group,
-                request.Key.RequestId, SelectSuppressed(candidates, direction), result);
-        }
-    }
 
-    static void AddPreparedSuppression(IReadOnlyList<War3CClMember> members,
+
+
+    internal static void AddPreparedSuppression(IReadOnlyList<War3CClMember> members,
         MovementGroup group,int requestId,IReadOnlySet<UnitLegacy> prepared,
         HashSet<MovementExecution> result)
     {
