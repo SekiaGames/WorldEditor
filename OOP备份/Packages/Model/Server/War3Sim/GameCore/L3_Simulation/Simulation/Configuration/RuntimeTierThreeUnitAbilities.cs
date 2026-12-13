@@ -218,15 +218,13 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
 
 public sealed class RuntimeCorrosiveBreathBuff : Buff
 {
-    float _damagePerSecond;
-    public RuntimeCorrosiveBreathBuff(float damagePerSecond) { _damagePerSecond=damagePerSecond; _positive=false; }
+    readonly float damagePerSecond;
+    public RuntimeCorrosiveBreathBuff(float damagePerSecond) { this.damagePerSecond=damagePerSecond; _positive=false; }
 
-    float _accumulator;
-    internal float Accumulator { get => _accumulator; set => _accumulator = value; }
-    internal float DamagePerSecondValue => _damagePerSecond;
+    internal float DamagePerSecondValue => damagePerSecond;
     public override string Name=>"Corrosive Breath";
-    protected override void OnBuffAdd()=>_accumulator=0;
-    protected override void OnBuffRemove()=>_accumulator=0;
+    protected override void OnBuffAdd()=>CorrosiveBreathBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>CorrosiveBreathBuffSystem.OnBuffRemove(this);
 }
 
 

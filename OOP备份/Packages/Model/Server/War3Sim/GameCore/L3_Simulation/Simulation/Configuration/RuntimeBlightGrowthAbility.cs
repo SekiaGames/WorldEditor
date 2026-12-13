@@ -10,11 +10,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBlightGrowthAbility : Ability
 {
-    float _currentRadius;
-    float _timer;
-    internal float CurrentRadius { get => _currentRadius; set => _currentRadius = value; }
-    internal float GrowthTimer { get => _timer; set => _timer = value; }
-
     public float GrowthStep { get; private set; }
     public float GrowthInterval { get; private set; }
     public float MaximumRadius { get; private set; }
@@ -52,17 +47,11 @@ public sealed class RuntimeBlightGrowthAbility : Ability
 
     const float TerrainGridCellSize=32f;
 
-    public override void OnSpawn()
-    {
-        _currentRadius=Math.Min(MaximumRadius,GrowthStep);
-        _timer=GrowthInterval;
-        ApplyBlight();
-    }
+    public override void OnSpawn()=>BlightGrowthSystem.Spawn(this);
 
 
     public override void OnLevelUp()=>RefreshBlightGrowthData();
     public override void OnLevelDown()=>RefreshBlightGrowthData();
 
-    internal void ApplyBlight()=>Owner?.World?.Terrain?.SetBlightArea(
-        Owner.Pos.X,Owner.Pos.Y,_currentRadius,CreatesBlight,Owner.PlayerId);
+    internal void ApplyBlight()=>BlightGrowthSystem.ApplyBlight(this);
 }

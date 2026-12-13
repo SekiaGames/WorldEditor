@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -122,11 +122,9 @@ public class RuntimeMonsoonDrainAbility : Ability
     public RuntimeMonsoonDrainAbility() { _isPassiveOverride = true; }
     readonly RuntimeMonsoonAbility _monsoon;
     readonly UnitLegacy _source;
-    readonly HashSet<Ability> _sources=new();
     readonly float _damage,_initial;
-    int _phase;
-    double _due;
-    internal double Due { get => _due; set => _due = value; }
+    internal float InitialDelay => _initial;
+    internal float DamageValue => _damage;
     internal UnitLegacy DrainSource => _source;
     internal RuntimeMonsoonAbility Monsoon => _monsoon;
     internal bool StillOwned => Owner.Abilities.Items.Contains(this);
@@ -140,32 +138,9 @@ public class RuntimeMonsoonDrainAbility : Ability
         _damage=building?ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(damage,buildingFactor):damage;
     }
     public override string Name=>ObjectData?.GetString("Name","Monsoon Drain")??"Monsoon Drain";
-    internal void AddSource(Ability source)=>_sources.Add(source);
-    internal void RemoveSource(Ability source)
-    {
-        _sources.Remove(source);
-        if(_sources.Count==0)Owner?.RemoveAbility(this);
-    }
-    public override void OnAdd()=>_due=Owner.World.Tick*(double)World.TickSeconds+_initial;
-    public override void OnRemove()=>_sources.Clear();
+    internal void AddSource(Ability source)=>MonsoonDrainSystem.AddSource(this,source);
+    internal void RemoveSource(Ability source)=>MonsoonDrainSystem.RemoveSource(this,source);
+    public override void OnAdd()=>MonsoonDrainSystem.OnAdd(this);
+    public override void OnRemove()=>MonsoonDrainSystem.Clear(this);
     public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
-    internal float ProcessPhase(bool permitted)
-    {
-        float random=Owner.World.ScriptRandom.Stream(18).NextUnit();
-        float next=ET.StandalonePathing.Core.NativeSoftFloat.Add(_monsoon.WaveInterval,-random);
-        if(_phase==0){_phase=1;return next;}
-        if(_phase==1)
-        {
-            if(!permitted)return next;
-            foreach(string art in _monsoon.BoltArts2)
-                Owner.World.AddSpecialEffectTarget(art,Owner,"origin",lifeSpan:1);
-            SpellLightningVisuals.CreateBeam(Owner.World,_source,Owner,_monsoon.LightningEffects2);
-            _phase=2;
-            return ET.StandalonePathing.Core.NativeSoftFloat.Add(.1f,random);
-        }
-        _phase=1;
-        if(permitted)Owner.TakeDamage(new DamageData{Source=_source,Amount=_damage,
-            AttackType=AttackType.Spells,DamageType=DamageType.Universal});
-        return next;
-    }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -94,22 +94,13 @@ public sealed class RuntimeTranquilityRegenAbility : Ability
 {
     readonly float _rate;
     public RuntimeTranquilityRegenAbility(float rate=0) { _rate = rate; _isPassiveOverride = true; }
-    readonly HashSet<Ability> _sources=new();
-    float _applied;
+    internal float RateValue => _rate;
     public override string Name=>ObjectData?.GetString("Name","Tranquility Regen")??"Tranquility Regen";
-    internal void AddSource(Ability source)=>_sources.Add(source);
-    internal void RemoveSource(Ability source)
-    {if(_sources.Remove(source)&&_sources.Count==0)Owner?.RemoveAbility(this);}
+    internal void AddSource(Ability source)=>TranquilityRegenSystem.AddSource(this,source);
+    internal void RemoveSource(Ability source)=>TranquilityRegenSystem.RemoveSource(this,source);
     public override void OnAdd()=>RefreshRegeneration();
-    internal void RefreshRegeneration()
-    {
-        var config=Owner.World.GameplayConfig;
-        float amount=Owner.IsIllusion&&!config.IllusionsCanRestoreLife?0:_rate;
-        if(Owner.Ethereal)amount=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(amount,config.EtherealHealBonus);
-        if(amount==_applied)return;
-        Owner.AlwaysLifeRegenBonus+=amount-_applied;_applied=amount;
-    }
+    internal void RefreshRegeneration()=>TranquilityRegenSystem.Refresh(this);
     public override void OnRemove()
-    {Owner.AlwaysLifeRegenBonus-=_applied;_applied=0;_sources.Clear();base.OnRemove();}
+    {TranquilityRegenSystem.Clear(this);base.OnRemove();}
     public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
 }

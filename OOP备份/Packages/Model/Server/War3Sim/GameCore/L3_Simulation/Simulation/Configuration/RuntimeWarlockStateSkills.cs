@@ -198,25 +198,21 @@ public sealed class RuntimeSpiritLinkBuff : Buff
 {
     public RuntimeSpiritLinkBuff(RuntimeSpiritLinkAbility ownerAbility,float transferredFraction)
     {
-        _transferredFraction=transferredFraction;
+        initialTransferredFraction=transferredFraction;
         MembershipFamily=typeof(RuntimeSpiritLinkBuff);
     }
+    readonly float initialTransferredFraction;
+    internal float InitialTransferredFraction=>initialTransferredFraction;
     public override int IncomingDamagePriority=>2; // Bspl +f8 5080b0.
-    float _transferredFraction;
-    public float TransferredFraction=>_transferredFraction;
-    public void Refresh(RuntimeSpiritLinkAbility source,float fraction,float duration)
-    {
-        _transferredFraction=fraction;
-        Caster=source.Owner;SourceAbility=source;
-        float remaining=Permanent?0:RemainingSeconds;
-        Permanent=duration<=0;Duration=Permanent?0:Math.Max(remaining,duration);
-        RefreshExpiration();
-    }
+    public float TransferredFraction=>SpiritLinkBuffSystem.TransferredFraction(this);
+    public void Refresh(RuntimeSpiritLinkAbility source,float fraction,float duration)=>
+        SpiritLinkBuffSystem.Refresh(this,source,fraction,duration);
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Spirit Link")??"Spirit Link";
 
-    protected override void OnBuffAdd() { }
-    protected override void OnBuffRemove() { }
+    protected override void OnBuffAdd()=>SpiritLinkBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>SpiritLinkBuffSystem.OnBuffRemove(this);
+    internal void RefreshSpiritLinkExpiration()=>RefreshExpiration();
 
     internal static bool IsMember(UnitLegacy unit,string rawcode)
     {
@@ -239,9 +235,9 @@ public sealed class RuntimeSpiritLinkBuff : Buff
             world.SortUnitsBySimulationId(recipients);
             if(recipients.Count==0)return;
             float transferred=Math.Max(0,(damage.Amount+damage.BonusAmount)
-                *damage.DamageMultiplier)*_transferredFraction;
+                *damage.DamageMultiplier)*TransferredFraction;
             if(transferred<=0)return;
-            damage.DamageMultiplier*=1-_transferredFraction;
+            damage.DamageMultiplier*=1-TransferredFraction;
             foreach(UnitLegacy recipient in recipients)
                 recipient.TakeDamage(new DamageData {Source=damage.Source,
                     Amount=transferred/recipients.Count,AttackType=AttackType.Spells,

@@ -115,11 +115,9 @@ public sealed class RuntimePhoenixFireBuff : Buff
 {
     readonly float damagePerSecond;
     public RuntimePhoenixFireBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
-    float _damageTimer=1;
-    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
     internal float DamagePerSecondValue => damagePerSecond;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Phoenix Fire")??"Phoenix Fire";
-    protected override void OnBuffAdd() { }
-    protected override void OnBuffRemove() { }
+    protected override void OnBuffAdd()=>PhoenixFireBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>PhoenixFireBuffSystem.OnBuffRemove(this);
 }

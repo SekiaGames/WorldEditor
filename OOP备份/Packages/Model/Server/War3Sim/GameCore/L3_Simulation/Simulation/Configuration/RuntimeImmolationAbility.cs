@@ -1,6 +1,4 @@
-﻿﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -12,15 +10,12 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeImmolationAbility : Ability
 {
     readonly War3ObjectData _objects;
-    readonly HashSet<ObjectDataBuff> _appliedBuffs=new();
-    ObjectDataBuff _casterBuff;
     TargetFlags _allowedTargets;
-    float _intervalRemaining;
-    internal float IntervalRemaining { get => _intervalRemaining; set => _intervalRemaining = value; }
+    internal War3ObjectData Objects=>_objects;
 
     public RuntimeImmolationAbility(War3ObjectData objects)=>_objects=objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public bool Active { get; internal set; }
+    public bool Active=>ImmolationSystem.Active(this);
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852178:852177;
     public override bool CheckCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
     public float DamagePerInterval { get; private set; }
@@ -73,9 +68,7 @@ public sealed class RuntimeImmolationAbility : Ability
         if(Level<=0||IsDisabled||Owner?.Alive!=true||Owner.Silenced
             ||Owner.Mana<ManaCost)return false;
         Owner.Mana-=ManaCost;
-        Active=true;
-        _intervalRemaining=Interval;
-        ApplyConfiguredBuff(Owner,0);
+        ImmolationSystem.Activate(this);
         return false;
     }
 
@@ -88,94 +81,5 @@ public sealed class RuntimeImmolationAbility : Ability
 
     public override void OnRemove()=>Deactivate();
 
-    public void Deactivate()
-    {
-        if(!Active&&_appliedBuffs.Count==0)return;
-        Active=false;
-        _intervalRemaining=0;
-        foreach(ObjectDataBuff buff in new List<ObjectDataBuff>(_appliedBuffs))
-            if(buff.Owner?.Abilities.Items.Contains(buff)==true)
-                buff.Owner.Abilities.Remove(buff);
-        _appliedBuffs.Clear();
-        _casterBuff=null;
-    }
-
-    internal void ApplyInterval()
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        ApplyConfiguredBuff(Owner,0);
-        var targets=world.RentUnitListForAura();
-        try
-        {
-            world.CollectNearbyUnitsInWorldOrder(Owner.Pos,ConfiguredAreaOfEffect,targets);
-            int count=0;
-            for(int i=0;i<targets.Count;i++)
-                if(IsLegalTarget(targets[i]))targets[count++]=targets[i];
-            targets.RemoveRange(count,targets.Count-count);
-            world.SortUnitsBySimulationId(targets);
-            foreach(UnitLegacy target in targets)
-            {
-                if(DamagePerInterval>0)
-                    target.TakeDamage(new DamageData
-                    {
-                        Source=Owner,
-                        Amount=DamagePerInterval,
-                        AttackType=AttackType.Spells,
-                        // CBuffImmolation 60e9c0 -> +354=60e7d0 passes Fire.
-                        DamageType=DamageType.Fire,
-                    });
-                ApplyConfiguredBuff(target,1);
-                // 60e360 -> 417f20 uses the caster buff's SpecialArt on the
-                // victim. BEia itself has no art; BEim.TargetArt stays on caster.
-                if(_casterBuff!=null)
-                    foreach(string art in _casterBuff.SpecialArts)
-                        world.AddSpecialEffectTarget(art,target,
-                            _casterBuff.SpecialAttachment,lifeSpan:Interval);
-            }
-        }
-        finally{world.ReturnUnitListForAura(targets);}
-    }
-
-    bool IsLegalTarget(UnitLegacy target)
-    {
-        if(target?.Alive!=true||target.Removed
-            ||Vec2.Dist(Owner.Pos,target.Pos)>ConfiguredAreaOfEffect)return false;
-        if(ReferenceEquals(target,Owner))
-            return (_allowedTargets&TargetFlags.Self)!=0;
-        // 献祭是持续 AoE, 不能继承 CanBeTargetedBy 里的 ForceAttackIgnoreFaction:
-        // 那个标志只服务于显式 A 指令的武器/目标选择。英雄一边攻击一边开着献祭时,
-        // 该标志为真会让范围内友军也被判成合法目标并持续掉血。这里按技能自身的
-        // 目标规则独立判一次阵营, 友军只有在物编显式允许 Ally 时才会被烧。
-        bool ally=Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team;
-        if(ally)
-        {
-            if((_allowedTargets&TargetFlags.Ally)==0)return false;
-        }
-        else if((_allowedTargets&TargetFlags.Enemy)==0)return false;
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-    }
-
-    void ApplyConfiguredBuff(UnitLegacy target,int index)
-    {
-        if(_objects==null||target?.World==null||BuffRawcodes.Count==0)return;
-        string rawcode=BuffRawcodes[Math.Clamp(index,0,BuffRawcodes.Count-1)];
-        if(string.IsNullOrWhiteSpace(rawcode))return;
-        foreach(var item in target.Abilities.Snapshot())
-        {
-            if(item is not ObjectDataBuff existing
-                ||!existing.Rawcode.Equals(rawcode,StringComparison.OrdinalIgnoreCase)
-                ||!ReferenceEquals(existing.SourceAbility,this))continue;
-            // Keep the caster's attached model and animation alive across ticks.
-            if(index==0){_casterBuff=existing;return;}
-            target.Abilities.Remove(existing);
-            _appliedBuffs.Remove(existing);
-        }
-        ObjectDataBuff buff=_objects.CreateBuff(rawcode,Math.Max(1,Level),
-            Owner,this,Math.Max(Interval+World.TickSeconds,World.TickSeconds));
-        if(buff==null)return;
-        if(index==0){buff.Permanent=true;_casterBuff=buff;}
-        target.Abilities.Add(buff);
-        _appliedBuffs.Add(buff);
-    }
+    public void Deactivate()=>ImmolationSystem.Deactivate(this);
 }

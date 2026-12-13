@@ -98,13 +98,12 @@ public sealed class RuntimeItemIllusionAbility : Ability
 
 public class RuntimeIllusionModifierBuff : Buff
 {
-    float _damageDealtFactor;
-    float _damageReceivedFactor;
-    string _buffTipFallback;
+    readonly float damageDealtFactor;
+    readonly float damageReceivedFactor;
+    readonly string buffTipFallback;
     public RuntimeIllusionModifierBuff(
-    float damageDealtFactor,float damageReceivedFactor,string buffTipFallback="Illusion") {_magic=false; _damageDealtFactor=damageDealtFactor; _damageReceivedFactor=damageReceivedFactor; _buffTipFallback=buffTipFallback; _spellStealable=false; TimedLife=true; }
+    float damageDealtFactor,float damageReceivedFactor,string buffTipFallback="Illusion") {_magic=false; this.damageDealtFactor=damageDealtFactor; this.damageReceivedFactor=damageReceivedFactor; this.buffTipFallback=buffTipFallback; _spellStealable=false; TimedLife=true; }
 
-    bool _disappearancePlayed;
     internal static string ReadBuffRawcode(IRuntimeObjectData data,int level)
     {
         // Extended custom abilities can have more levels than the inherited
@@ -121,9 +120,10 @@ public class RuntimeIllusionModifierBuff : Buff
         return "";
     }
     public override string Name=>ObjectData?.GetString(
-        "Bufftip",_buffTipFallback)??_buffTipFallback;
-    public float DamageDealtFactor=>_damageDealtFactor;
-    public float DamageReceivedFactor=>_damageReceivedFactor;
+        "Bufftip",buffTipFallback)??buffTipFallback;
+    public float DamageDealtFactor=>damageDealtFactor;
+    public float DamageReceivedFactor=>damageReceivedFactor;
+    internal float ArtLifeSpan=>ObjectDataArtLifeSpan;
 
     public override void ModifyIncomingDamage(ref DamageData damage)
         => damage.DamageMultiplier*=DamageReceivedFactor;
@@ -137,20 +137,9 @@ public class RuntimeIllusionModifierBuff : Buff
     // this modifier one tick before the image actually dies.
     public override void OnDeath()
     {
-        if(!_disappearancePlayed&&Owner?.IsIllusion==true&&!Owner.Removed)
-        {
-            _disappearancePlayed=true;
-            // Game.dll 514df0 -> 417e80 selects only the first Specialart
-            // from the illusion Buff and creates it at the departing unit.
-            // It must remain a world effect after the unit has been retired.
-            string raw=ObjectData is BuffTypeData buffData
-                ?buffData.GetString("Specialart",Math.Max(1,Level),0,""):"";
-            string art=RuntimeConfigCache.ReadArts(raw).FirstOrDefault();
-            if(!string.IsNullOrWhiteSpace(art))
-                Owner.World?.AddSpecialEffect(art,Owner.Pos,lifeSpan:ObjectDataArtLifeSpan,height:Owner.FlyHeight);
-        }
+        IllusionModifierBuffSystem.OnDeath(this);
         base.OnDeath();
     }
     public void ApplyOutgoingDamage(ref DamageData d)=>
-        d.DamageMultiplier*=_damageDealtFactor;
+        d.DamageMultiplier*=damageDealtFactor;
 }

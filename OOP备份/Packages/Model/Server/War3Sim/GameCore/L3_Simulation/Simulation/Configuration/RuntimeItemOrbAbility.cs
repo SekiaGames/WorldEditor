@@ -8,30 +8,13 @@ namespace ET.OpenWC3.Game;
 
 public abstract class RuntimeItemOrbAbility : Ability
 {
-    float _appliedDamage;
-    public float BonusDamage { get; protected set; }
+    public float BonusDamage { get; private set; }
+    internal void SetBonusDamage(float value)=>BonusDamage=value;
     internal Func<int> InventorySlot { get; set; }
     public int AttackEffectPriority=>0x12+Math.Clamp(InventorySlot?.Invoke()??6,0,6); // 543650.
-    protected void RefreshDamageBonus(float value)
-    {
-        value=MathF.Truncate(value); // 052f30 -> integer weapon accumulator.
-        BonusDamage=value;
-        if(Owner?.Abilities.Contains(this)==true)
-        {
-            Owner.DamageBonus+=value-_appliedDamage;
-            _appliedDamage=value;
-        }
-    }
-    public override void OnAdd()
-    {
-        _appliedDamage=BonusDamage;
-        Owner.DamageBonus+=_appliedDamage;
-    }
-    public override void OnRemove()
-    {
-        Owner.DamageBonus-=_appliedDamage;
-        _appliedDamage=0;
-    }
+    protected void RefreshDamageBonus(float value)=>ItemOrbSystem.RefreshDamageBonus(this,value);
+    public override void OnAdd()=>ItemOrbSystem.Bind(this);
+    public override void OnRemove()=>ItemOrbSystem.Unbind(this);
     bool Eligible(UnitLegacy target)=>!IsRuntimeLocked&&target?.Alive==true
         &&CheckConfiguredTarget(target);
     public static RuntimeItemOrbAbility Select(UnitLegacy owner,UnitLegacy target)

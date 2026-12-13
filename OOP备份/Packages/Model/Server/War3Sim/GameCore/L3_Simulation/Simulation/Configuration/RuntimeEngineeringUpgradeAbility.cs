@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -10,8 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     : Ability
 {
-    float _appliedMove;
-    float _appliedDamage;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float MoveSpeedFactor { get; private set; }
     public float DamageBonus { get; private set; }
@@ -47,25 +45,10 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     public override void OnRemove()
     {
         for(int level=Level;level>=1;level--)ApplyPairs(level,true);
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.DamageBonus-=_appliedDamage;
-        _appliedMove=0;
-        _appliedDamage=0;
+        EngineeringUpgradeSystem.Clear(this);
     }
 
-    void RefreshAppliedStats()
-    {
-        if(Owner==null)return;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.DamageBonus-=_appliedDamage;
-        var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
-        _appliedMove=Level>0&&(!Owner.IsIllusion||config.IllusionsGetMoveSpeedBonus)
-            ?Owner.MoveSpeedBase*MoveSpeedFactor:0;
-        _appliedDamage=Level>0&&(!Owner.IsIllusion||config.IllusionsGetAttackBonus)
-            ?DamageBonus:0;
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.DamageBonus+=_appliedDamage;
-    }
+    void RefreshAppliedStats()=>EngineeringUpgradeSystem.RefreshAppliedStats(this);
 
     IReadOnlyList<(string OldId,string NewId)> ReadPairs(int level)
     {

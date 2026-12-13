@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 
 namespace ET.OpenWC3.Game;
 
@@ -12,16 +12,11 @@ public sealed class RuntimeGoldMineDepletion : Ability
     readonly float _refundRatio;
     readonly int _goldCost,_lumberCost;
     readonly Action<int,int> _refund;
-    float _removedLife;
-    int _goldRefunded,_lumberRefunded;
     internal float LifePerSecond => _lifePerSecond;
     internal float RefundRatio => _refundRatio;
     internal int GoldCost => _goldCost;
     internal int LumberCost => _lumberCost;
     internal Action<int,int> Refund => _refund;
-    internal float RemovedLife { get => _removedLife; set => _removedLife = value; }
-    internal int GoldRefunded { get => _goldRefunded; set => _goldRefunded = value; }
-    internal int LumberRefunded { get => _lumberRefunded; set => _lumberRefunded = value; }
 
     public RuntimeGoldMineDepletion(War3ObjectData objects,UnitLegacy mine,Action<int,int> refund)
     {

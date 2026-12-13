@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -14,14 +13,10 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }
     TargetFlags _allowedTargets;
-    Vec2 _center;
-    float _remaining;
-    float _scanTimer;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
-    internal float ScanTimer { get => _scanTimer; set => _scanTimer = value; }
-    EntityRef<War3SpecialEffect> _cloudEffect;
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>ZoneActive?_remaining:ZoneDuration;
+    public override float ExpectedChannelDuration=>ZoneActive
+        ?CloudOfFogSystem.Remaining(this):ZoneDuration;
     public int AttacksPrevented { get; private set; }
     public float MissChance { get; private set; }
     public float AttackSpeedFactor { get; private set; }
@@ -32,7 +27,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(CloudEffectArt)
         ?Array.Empty<string>():new[]{CloudEffectArt};
     public TargetFlags AllowedTargets=>_allowedTargets;
-    public bool ZoneActive=>_remaining>0;
+    public bool ZoneActive=>CloudOfFogSystem.ZoneActive(this);
 
     public void RefreshCloudOfFogData()
     {
@@ -62,96 +57,17 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public override void OnLevelDown()=>RefreshCloudOfFogData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        ClearCloudEffect();
-        RemoveZoneBuffs();
-        _center=target?.Pos??point;
-        _remaining=ZoneDuration;
-        _scanTimer=0;
-        if(ZoneActive)
-        {
-            Owner.Flags|=UnitFlags.Channeling;
-            if(!string.IsNullOrWhiteSpace(CloudEffectArt))
-            {
-                // Xclf is a persistent point effect, independent of Bclf on buildings.
-                // The channel owns it so every interruption can play its Death sequence.
-                _cloudEffect=Owner.World.AddSpecialEffect(CloudEffectArt,_center,
-                    lifeSpan:float.MaxValue);
-                if (_cloudEffect.Entity is { } cloudEffect)
-                {
-                    cloudEffect.PlayStandAfterBirth = true;
-                    cloudEffect.TeamColorIndex = Owner.TeamColorIndex;
-                }
-            }
-        }
-        Scan();
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>
+        CloudOfFogSystem.Begin(this,target,point);
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _remaining=0;
-        RemoveZoneBuffs();
-        ClearCloudEffect();
-    }
+    protected override void OnCastFinished(bool interrupted,bool successful)=>
+        CloudOfFogSystem.Finish(this);
 
     public override void OnRemove()
     {
         if(IsCasting)CancelCast();
-        _remaining=0;
-        RemoveZoneBuffs();
-        ClearCloudEffect();
+        CloudOfFogSystem.Finish(this);
         base.OnRemove();
-    }
-
-    internal void ClearCloudEffect(){if (_cloudEffect.Entity is { } cloudEffect) War3SpecialEffectSystem.Destroy(cloudEffect);_cloudEffect=default;}
-
-    internal bool CanAffectTarget(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
-        &&(!unit.MagicImmune||unit.Invulnerable)
-        &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-
-    internal bool Contains(UnitLegacy unit)=>ZoneActive&&CanAffectTarget(unit)
-        &&Vec2.Dist(_center,unit.Pos)<=Radius;
-
-    internal void Scan()
-    {
-        if(Owner?.World==null||!ZoneActive)return;
-        List<UnitLegacy> candidates=Owner.World.RentUnitList();
-        Owner.World.CollectNearbyUnits(_center,Radius,candidates);
-        foreach(UnitLegacy candidate in candidates
-                    .Where(Contains).OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            RuntimeCloudOfFogBuff existing=candidate.Abilities
-                .OfType<RuntimeCloudOfFogBuff>()
-                .FirstOrDefault(buff=>ReferenceEquals(buff.Zone,this));
-            if(existing!=null)continue;
-            var buff=new RuntimeCloudOfFogBuff(this,Contains,AttacksPrevented,
-                MissChance,AttackSpeedFactor)
-            {
-                Duration=_remaining+World.TickSeconds,
-            };
-            BuffTypeData data=objects?.GetBuff(CloudBuffRawcode);
-            if(data!=null)buff.BindBuffObjectData(CloudBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else buff.BindObjectData(CloudBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            buff.Duration=_remaining+World.TickSeconds;
-            candidate.AddAbility(buff);
-        }
-        Owner.World.ReturnUnitList(candidates);
-    }
-
-    internal void RemoveZoneBuffs()
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        foreach(UnitLegacy unit in world.Units.ToArray())
-            foreach(RuntimeCloudOfFogBuff buff in unit.Abilities
-                        .OfType<RuntimeCloudOfFogBuff>()
-                        .Where(buff=>ReferenceEquals(buff.Zone,this)).ToArray())
-                unit.RemoveAbility(buff);
     }
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)

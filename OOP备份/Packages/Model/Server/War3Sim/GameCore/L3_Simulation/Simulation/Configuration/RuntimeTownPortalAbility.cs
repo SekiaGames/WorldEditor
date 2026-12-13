@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,9 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTownPortalAbility(
     Func<UnitLegacy,Vec2,Vec2?> landingResolver,Action<bool> completed) : Ability
 {
-    internal UnitLegacy _destination;
-    internal float _remaining;
-    bool _casterInvulnerable;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
     public int NumberOfUnitsTeleported { get; private set; }
@@ -37,19 +34,15 @@ public sealed class RuntimeTownPortalAbility(
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
         if(!CheckTarget(target,point))return;
-        _destination=target;
-        _remaining=CastingDelay;
-        Owner.AddState(StateModType.Invulnerable);
-        _casterInvulnerable=true;
-        Owner.Flags|=UnitFlags.Channeling;
-        if(_remaining<=0)CompleteTeleport();
+        TownPortalSystem.Begin(this,target);
     }
 
 
     internal void CompleteTeleport()
     {
         World world=Owner?.World;
-        if(world==null||_destination?.Alive!=true)
+        UnitLegacy destination=TownPortalSystem.Destination(this);
+        if(world==null||destination?.Alive!=true)
         {
             FinishChannel(true);
             return;
@@ -62,12 +55,12 @@ public sealed class RuntimeTownPortalAbility(
                 &&unit.PlayerId==Owner.PlayerId&&!unit.IsBuilding
                 &&Vec2.Dist(unit.Pos,source)<=ConfiguredAreaOfEffect)
             .OrderBy(unit=>unit.SimulationId).Take(count).ToArray();
-        Vec2 destination=_destination.Pos;
+        Vec2 landing=destination.Pos;
         float cluster=Math.Max(0,
             Owner.World?.GameplayConfigOrNull?.TownPortalCluster??0f);
-        bool successful=TeleportNear(Owner,destination,0,cluster,cancelOrders:false);
+        bool successful=TeleportNear(Owner,landing,0,cluster,cancelOrders:false);
         for(int index=0;index<passengers.Length;index++)
-            successful=TeleportNear(passengers[index],destination,index+1,cluster,
+            successful=TeleportNear(passengers[index],landing,index+1,cluster,
                 cancelOrders:true)&&successful;
         // 3eb250 accumulates failed 3ed730/41bd50 submissions before setting
         // its success bit. Failed units keep their position; completed moves
@@ -108,10 +101,7 @@ public sealed class RuntimeTownPortalAbility(
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
-        if(_casterInvulnerable)Owner?.RemoveState(StateModType.Invulnerable);
-        _casterInvulnerable=false;
-        _destination=null;
-        _remaining=0;
+        TownPortalSystem.Finish(this);
         completed?.Invoke(successful&&!interrupted);
         Owner?.RemoveAbility(this);
     }

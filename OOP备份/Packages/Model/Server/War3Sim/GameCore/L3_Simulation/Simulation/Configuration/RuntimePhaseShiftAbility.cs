@@ -48,14 +48,6 @@ public sealed class RuntimePhaseShiftBuff : Buff
 public RuntimePhaseShiftBuff() { _magic=false; }
     public override string Name=>"Phase Shift";
     public override bool AutoDispel=>false;
-    bool _applied;
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Phased);_applied=true;
-    }
-    protected override void OnBuffRemove()
-    {
-        if(!_applied)return;
-        Owner.RemoveState(StateModType.Phased);_applied=false;
-    }
+    protected override void OnBuffAdd()=>PhaseShiftBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>PhaseShiftBuffSystem.OnBuffRemove(this);
 }

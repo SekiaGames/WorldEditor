@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSpikedCarapaceAbility : Ability
 {
-        float _appliedArmor;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float ReturnedDamageFactor { get; private set; }
     public float ReceivedDamageFactor { get; private set; }
@@ -32,21 +31,10 @@ public sealed class RuntimeSpikedCarapaceAbility : Ability
         RefreshSpikedCarapaceData();
         ApplyArmor();
     }
-    public override void OnRemove()
-    {
-        Owner.ArmorBonus-=_appliedArmor;
-        _appliedArmor=0;
-    }
+    public override void OnRemove()=>SpikedCarapaceSystem.Clear(this);
     public override void OnLevelUp()=>RefreshSpikedCarapaceData();
     public override void OnLevelDown()=>RefreshSpikedCarapaceData();
 
-    void ApplyArmor()
-    {
-        if(Owner==null)return;
-        Owner.ArmorBonus-= _appliedArmor;
-        bool permitted=!Owner.IsIllusion||(Owner.World?.GameplayConfig??War3GameplayConfig.Default).IllusionsGetDefenseBonus;
-        _appliedArmor=Level>0&&permitted?DefenseBonus:0;
-        Owner.ArmorBonus+=_appliedArmor;
-    }
+    void ApplyArmor()=>SpikedCarapaceSystem.ApplyArmor(this);
 
 }

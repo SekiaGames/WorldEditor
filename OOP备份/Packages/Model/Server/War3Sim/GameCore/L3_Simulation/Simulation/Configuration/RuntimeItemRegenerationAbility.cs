@@ -95,12 +95,10 @@ public sealed class RuntimeItemRegenerationBuff(float lifePerSecond,
 {
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Item Regeneration")??"Item Regeneration";
-    float _remaining;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
     internal float LifePerSecond => lifePerSecond;
     internal float ManaPerSecond => manaPerSecond;
-    protected override void OnBuffAdd()=>_remaining=Duration;
-    protected override void OnBuffRemove(){}
+    protected override void OnBuffAdd()=>ItemRegenerationBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ItemRegenerationBuffSystem.OnBuffRemove(this);
     public override void OnDamaged(ref DamageData damage,float dealt)
     {
         // Healing Salve / Clarity Potion use the shared Game.dll regeneration

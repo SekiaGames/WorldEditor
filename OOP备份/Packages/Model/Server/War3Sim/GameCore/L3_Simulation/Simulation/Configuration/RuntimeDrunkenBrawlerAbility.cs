@@ -8,9 +8,7 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 {
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
-    float _appliedEvasion;
-    float _criticalPercent;
-    int _procAttempts=1;
+    internal float CriticalPercent { get; private set; }
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float CriticalChance { get; private set; }
     public float CriticalMultiplier { get; private set; }
@@ -21,8 +19,8 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
     public void RefreshDrunkenBrawlerData()
     {
         int level=Math.Max(1,Level);
-        _criticalPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        CriticalChance=Math.Clamp(_criticalPercent/100f,0,1);
+        CriticalPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        CriticalChance=Math.Clamp(CriticalPercent/100f,0,1);
         CriticalMultiplier=Math.Max(1,RuntimeAbilityNumbers.ReadFloat(
             ObjectData,"DataB",level,1));
         DataC=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
@@ -38,12 +36,7 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
     public override void OnLevelUp()=>RefreshDrunkenBrawlerData();
     public override void OnLevelDown()=>RefreshDrunkenBrawlerData();
     public override void OnDisabledStateChanged()=>RefreshAppliedEvasion();
-    public override void OnRemove()
-    {
-        if(Owner==null)return;
-        Owner.Health.RemoveEvasionSource(_appliedEvasion);
-        _appliedEvasion=0;
-    }
+    public override void OnRemove()=>DrunkenBrawlerSystem.Clear(this);
 
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
@@ -69,18 +62,7 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
         execution.CritCannotMiss=DataE!=0;
         return;
     }
-    bool TryRoll()
-    {
-        // 4C50B0 consumes stream 3 even at zero probability.
-        if(Level<=0||IsDisabled||IsRuntimeLocked||Owner?.World==null)return false;
-        // 4c50b0 -> 4b8680 shares the native critical coefficient table.
-        // Misses increase +84; a proc resets it to one. Availability changes
-        // do not reset this attempt state.
-        float threshold=CriticalStrikeSystem.NativeProcThreshold(_criticalPercent,_procAttempts);
-        if(Owner.World.ScriptRandom.Stream(3).NextUnit()>threshold){_procAttempts++;return false;}
-        _procAttempts=1;
-        return true;
-    }
+    bool TryRoll()=>DrunkenBrawlerSystem.TryRoll(this);
     void ApplyCritical(ref DamageData damage)
     {
         // 4c54e0 multiplies the ordinary attack first.
@@ -98,11 +80,5 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
             AttackType=AttackType.Spells,DamageType=DamageType.Force});
     }
 
-    void RefreshAppliedEvasion()
-    {
-        if(Owner==null)return;
-        Owner.Health.RemoveEvasionSource(_appliedEvasion);
-        _appliedEvasion=Level>0&&!IsDisabled&&!IsRuntimeLocked?EvasionChance:0;
-        if(_appliedEvasion>0)Owner.Health.AddEvasionSource(_appliedEvasion);
-    }
+    void RefreshAppliedEvasion()=>DrunkenBrawlerSystem.RefreshEvasion(this);
 }

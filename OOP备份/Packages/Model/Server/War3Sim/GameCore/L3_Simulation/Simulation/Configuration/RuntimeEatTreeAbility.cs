@@ -51,17 +51,8 @@ public sealed class RuntimeEatTreeAbility : Ability
 
 public sealed class RuntimeEatTreeBuff : Buff
 {
-    float _remaining;
-    float _perSecond;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
-    internal float PerSecond { get => _perSecond; set => _perSecond = value; }
-    public void Refresh(float amount,float duration)
-    {
-        Duration=_remaining=Math.Max(World.TickSeconds,duration);
-        _perSecond=Math.Max(0,amount)/Duration;
-        Permanent=false;
-        RefreshExpiration();
-    }
-    protected override void OnBuffAdd(){}
-    protected override void OnBuffRemove(){}
+    public void Refresh(float amount,float duration)=>EatTreeBuffSystem.Refresh(this,amount,duration);
+    protected override void OnBuffAdd()=>EatTreeBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>EatTreeBuffSystem.OnBuffRemove(this);
+    internal void RefreshEatTreeExpiration()=>RefreshExpiration();
 }

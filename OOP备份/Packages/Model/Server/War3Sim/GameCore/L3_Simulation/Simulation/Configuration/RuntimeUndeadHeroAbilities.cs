@@ -298,38 +298,15 @@ sealed class RuntimeImpaleBuff : Buff
     readonly float damage;
     readonly float airTime;
     readonly float groundDuration;
-    public RuntimeImpaleBuff(float damage, float airTime, float groundDuration) {_magic=false; ExpirationRunsWhilePaused=true; this.damage = damage; this.airTime = airTime; this.groundDuration = groundDuration; _airRemaining = Math.Max(0, airTime); _positive = false; _spellStealable=false; }
-    float _airRemaining;
-    internal float AirRemaining { get => _airRemaining; set => _airRemaining = value; }
+    public RuntimeImpaleBuff(float damage, float airTime, float groundDuration) {_magic=false; ExpirationRunsWhilePaused=true; this.damage = damage; this.airTime = airTime; this.groundDuration = groundDuration; _positive = false; _spellStealable=false; }
+    internal float InitialAirTime => Math.Max(0, airTime);
     internal float ImpactDamageValue => damage;
-    float _oldHeight;
-    bool _applied,_airActive;
-    public bool Airborne=>_airActive;
+    public bool Airborne=>ImpaleBuffSystem.Airborne(this);
     public float ImpactDamage=>damage;
     public override bool AutoDispel=>false;
     public override bool TickRunsWhilePaused=>true;
     public override string Name=>ObjectData?.GetString("Bufftip","Impale")??"Impale";
-    protected override void OnBuffAdd()
-    {
-        var other=Owner.Abilities.OfType<RuntimeImpaleBuff>().FirstOrDefault(b=>b!=this&&b.Airborne);
-        _oldHeight=other?._oldHeight??Owner.FlyHeight;
-        Owner.FlyHeight=Math.Max(_oldHeight,180f);
-        Owner.AddState(StateModType.Stun);Owner.AddState(StateModType.InternalPause);
-        Owner.AddState(StateModType.Invulnerable);
-        _applied=true;_airActive=true;
-    }
-    internal void EndAir()
-    {
-        if(!_airActive)return;
-        _airActive=false;
-        Owner.RemoveState(StateModType.Invulnerable);
-        Owner.FlyHeight=Owner.Abilities.OfType<RuntimeImpaleBuff>().Any(b=>b!=this&&b.Airborne)
-            ?Math.Max(_oldHeight,180f):_oldHeight;
-    }
-    protected override void OnBuffRemove()
-    {
-        if(!_applied)return;
-        EndAir();Owner.RemoveState(StateModType.Stun);Owner.RemoveState(StateModType.InternalPause);
-        _applied=false;
-    }
+    protected override void OnBuffAdd()=>ImpaleBuffSystem.OnBuffAdd(this);
+    internal void EndAir()=>ImpaleBuffSystem.EndAir(this);
+    protected override void OnBuffRemove()=>ImpaleBuffSystem.OnBuffRemove(this);
 }

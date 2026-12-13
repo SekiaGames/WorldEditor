@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,8 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    float _damageTimer=1;
-    internal float DamageTimer { get => _damageTimer; set => _damageTimer = value; }
     public float DamagePerSecond { get; private set; }
     /// <summary>第二圈半径DataB；不强制小于Area。</summary>
     public float InnerRadius { get; private set; }
@@ -53,13 +51,13 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
         if((_allowedTargets&(TargetFlags.Hero|TargetFlags.NonHero))
             ==(TargetFlags.Hero|TargetFlags.NonHero))
             _allowedTargets&=~(TargetFlags.Hero|TargetFlags.NonHero);
-        _damageTimer=1;
+        TornadoDamageSystem.Reset(this);
     }
 
     public override void OnLevelUp()=>RefreshTornadoDamageData();
     public override void OnLevelDown()=>RefreshTornadoDamageData();
     // Native +e0 stops the pulse timer; +e4 starts a fresh one-second timer.
-    public override void OnDisabledStateChanged()=>_damageTimer=1;
+    public override void OnDisabledStateChanged()=>TornadoDamageSystem.Reset(this);
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
 

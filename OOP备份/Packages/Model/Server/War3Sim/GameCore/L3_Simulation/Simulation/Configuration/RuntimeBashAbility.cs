@@ -11,7 +11,6 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
     TargetFlags _allowedTargets;
     UnitBashPending State()=>Owner.EcsUnit?.GetComponent<UnitBashPending>();
-    int _procAttempts=1;
     // 4C50B0 -> 4B8680 -> 5E3210: rounded five-percent PRD buckets.
     [StaticField]
     static readonly float[] ProcCoefficients=new uint[]
@@ -81,9 +80,17 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     bool SelectProc()
     {
         if(Level<=0||IsDisabled||IsTechTreeLocked||Owner?.World==null)return false;
-        float threshold=ProcCoefficients[Math.Clamp((int)(BashChance*20+.5f),0,20)]*_procAttempts;
-        if(Owner.World.AttackProcRng.NextUnit()>threshold){_procAttempts++;return false;}
-        _procAttempts=1;return true;
+        UnitBashPending state=State();
+        if(state==null)return false;
+        int attempts=state.ProcAttempts.TryGetValue(this,out int stored)?stored:1;
+        float threshold=ProcCoefficients[Math.Clamp((int)(BashChance*20+.5f),0,20)]*attempts;
+        if(Owner.World.AttackProcRng.NextUnit()>threshold)
+        {
+            state.ProcAttempts[this]=attempts+1;
+            return false;
+        }
+        state.ProcAttempts[this]=1;
+        return true;
     }
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {

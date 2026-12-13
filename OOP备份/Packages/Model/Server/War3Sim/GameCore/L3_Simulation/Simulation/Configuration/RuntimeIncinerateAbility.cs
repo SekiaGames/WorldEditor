@@ -147,9 +147,9 @@ public readonly struct RuntimeIncinerateStats
 
 public sealed class RuntimeIncinerateBuff : Buff
 {
-    RuntimeIncinerateStats _stats;
-    TargetFlags _targets;
-    int _stacks;
+    readonly RuntimeIncinerateStats _stats;
+    readonly TargetFlags _targets;
+    readonly int _stacks;
     public RuntimeIncinerateBuff(RuntimeIncinerateStats stats,TargetFlags targets,int stacks) { _stats=stats; _targets=targets; _stacks=stacks; _positive=false; }
 
     public int Stacks=>_stacks;

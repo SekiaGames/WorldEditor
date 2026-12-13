@@ -11,16 +11,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTimedLifeAbility : Buff
 {
     readonly bool _durationConfigured;
-    bool _aiNotified;
-    bool _disappearancePlayed;
     string BaseCode => RuntimeAbilityNumbers.ResolveBaseCode(ObjectData);
     bool DisappearsOnDeath => BaseCode is "BOsf" or "BNsg" or "BNsq";
-    void NotifyAi()
-    {
-        if (_aiNotified || Owner.World == null) return;
-        _aiNotified = true;
-    }
-    public override void OnSpawn() => NotifyAi();
 
     public RuntimeTimedLifeAbility() {_magic=false; TimedLife=true; _spellStealable=false; }
     public RuntimeTimedLifeAbility(float duration,bool permanent=false)
@@ -61,7 +53,6 @@ public sealed class RuntimeTimedLifeAbility : Buff
     public override void OnAdd()
     {
         OnBuffAdd();
-        NotifyAi();
         {}
     }
 
@@ -71,9 +62,9 @@ public sealed class RuntimeTimedLifeAbility : Buff
     {
         // Real BOsf/BNsg/BNsq +358/+35c return one: 514df0 -> 3ede30,
         // first Effectart, then unit removal. BNin/BTLF return zero.
-        if(DisappearsOnDeath && !_disappearancePlayed && !Owner.ExplicitlyHidden && !Owner.Removed)
+        if(DisappearsOnDeath && !Owner.ExplicitlyHidden && !Owner.Removed
+            && TimedLifeSystem.TryMarkDisappearance(this))
         {
-            _disappearancePlayed=true;
             string art=RuntimeConfigCache.ReadArts(ObjectData?.GetString("Effectart","")??"")
                 .FirstOrDefault();
             if(!string.IsNullOrWhiteSpace(art))
@@ -81,5 +72,11 @@ public sealed class RuntimeTimedLifeAbility : Buff
             Owner.Death.DisappearAfterDeath();
         }
         base.OnDeath();
+    }
+
+    public override void OnRemove()
+    {
+        TimedLifeSystem.Clear(this);
+        base.OnRemove();
     }
 }

@@ -31,22 +31,16 @@ public abstract class RuntimeBlizzardTimedBuff : Buff
 
 sealed class RuntimeBlizzardDotBuff : RuntimeBlizzardTimedBuff
 {
-    readonly float rate;
-    public RuntimeBlizzardDotBuff(float rate) { this.rate = rate; Rate = rate; _positive = false; }
-    float _next;
-    internal float Next { get => _next; set => _next = value; }
+    readonly float initialRate;
+    public RuntimeBlizzardDotBuff(float rate) { initialRate = rate; _positive = false; }
+    internal float InitialRate => initialRate;
+    internal void ExtendBlizzardDuration(float duration)=>Extend(duration);
     internal float DeadlineValue { get => Deadline; set => Deadline = value; }
-    public float Rate {get;private set;}
     public override string Name=>ObjectData?.GetString("Bufftip","Blizzard")??"Blizzard";
-    protected override void OnBuffAdd(){base.OnBuffAdd();_next=Owner.World.Now+.01f;}
-    public void Refresh(float duration,float newRate,UnitLegacy caster,Ability ability)
-    {
-        // 514580: permanent old DOT wins; otherwise compare remaining energy.
-        if(duration>0&&(Permanent||PreciseRemaining*Rate>duration*newRate))return;
-        Rate=newRate;
-        if(caster!=null){Caster=caster;SourceAbility=ability;}
-        Extend(duration); // Do not reset the initial/periodic damage timer.
-    }
+    protected override void OnBuffAdd(){base.OnBuffAdd();BlizzardDotBuffSystem.OnBuffAdd(this);}
+    protected override void OnBuffRemove()=>BlizzardDotBuffSystem.OnBuffRemove(this);
+    public void Refresh(float duration,float newRate,UnitLegacy caster,Ability ability)=>
+        BlizzardDotBuffSystem.Refresh(this,duration,newRate,caster,ability);
 }
 
 

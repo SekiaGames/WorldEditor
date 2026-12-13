@@ -76,54 +76,18 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeGrabTreeBuff(int maximumAttacks,int enabledAttackIndex,
     float attackSpeedBonus,float damageBonus,float treeDamageBonus) : Buff
 {
-    bool _addedUpgradeAnimation;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Grab Tree")??"Grab Tree";
-    UnitGrabTree State()=>Owner.EcsUnit?.GetComponent<UnitGrabTree>();
-    public int AttacksRemaining
-    {
-        get{var s=State();return s==null||s.AttacksRemaining<0?maximumAttacks:s.AttacksRemaining;}
-        private set{var s=State();if(s!=null&&s.AttacksRemaining>=0)s.AttacksRemaining=value;}
-    }
     public int MaximumAttacks=>maximumAttacks;
     public int EnabledAttackIndex=>enabledAttackIndex;
     public float AttackSpeedBonus=>attackSpeedBonus;
     public float DamageBonus=>damageBonus;
     public float TreeDamageBonus=>treeDamageBonus;
 
-    protected override void OnBuffAdd()
-    {
-        ApplyWeaponOverride();
-        // The stock MountainGiant MDX uses Stand/Walk/Attack Upgrade for
-        // its held tree. Weapon flags alone leave the model fighting bare-handed.
-        _addedUpgradeAnimation=Owner.AnimationProperties.Add("upgrade");
-    }
+    protected override void OnBuffAdd()=>GrabTreeBuffSystem.OnBuffAdd(this);
 
     // Research recomputes weapon flags; reapply the still-active tree state.
-    public void ReapplyAfterTechRefresh()=>ApplyWeaponOverride();
+    public void ReapplyAfterTechRefresh()=>GrabTreeBuffSystem.ReapplyAfterTechRefresh(this);
 
-    void ApplyWeaponOverride()
-    {
-        // Original 5cae30 sets DataD, then clears DataC. When both identify
-        // the same weapon, the clear takes precedence. DataC=-1 skips it.
-        SetWeaponEnabled(enabledAttackIndex,true);
-        if((int)treeDamageBonus!=-1)SetWeaponEnabled((int)treeDamageBonus,false);
-    }
-    protected override void OnBuffRemove()
-    {
-        if(_addedUpgradeAnimation)Owner.AnimationProperties.Remove("upgrade");
-        // Original 5bbde0 performs the inverse operations, rather than
-        // restoring a snapshot of the flags from before the buff was added.
-        if((int)treeDamageBonus!=-1)SetWeaponEnabled((int)treeDamageBonus,true);
-        SetWeaponEnabled(enabledAttackIndex,false);
-    }
-    void SetWeaponEnabled(int index,bool enabled)
-    {
-        for(int weaponIndex=0;weaponIndex<Owner.WeaponList.Count;weaponIndex++)
-        {
-            ref Weapon weapon=ref Owner.WeaponAt(weaponIndex);
-            if(weapon.Slot==index+1)weapon.Enabled=enabled;
-        }
-    }
-
+    protected override void OnBuffRemove()=>GrabTreeBuffSystem.OnBuffRemove(this);
 }
