@@ -20,55 +20,23 @@ public sealed class RuntimeBrillianceAuraAbility
 public sealed class RuntimeBrillianceAuraBuff(
     float manaRegeneration,bool percentBonus) : AuraBuff
 {
-    float _appliedManaRegen;
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float InitialManaRegeneration=>manaRegeneration;
+    public bool PercentBonus=>percentBonus;
+    internal float Remaining
+    {
+        get => BrillianceAuraSystem.Remaining(this);
+        set => BrillianceAuraSystem.SetRemaining(this,value);
+    }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Brilliance Aura")??"Brilliance Aura";
-    public float ManaRegeneration=>manaRegeneration;
-    public bool PercentBonus=>percentBonus;
+    public float ManaRegeneration=>BrillianceAuraSystem.ManaRegeneration(this);
 
-    protected override void OnBuffAdd()
-    {
-        _appliedManaRegen=ComputeContribution();
-        Owner.ManaRegen+=_appliedManaRegen;
-    }
-    float ComputeContribution()
-    {
-        // 49DD90 -> 4BC210: the buff can exist on an illusion without
-        // applying a mana modifier when IllusionsCanRestoreMana is disabled.
-        var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
-        if(Owner.IsIllusion&&!config.IllusionsCanRestoreMana)return 0;
-        // 49DD90 -> 03AE60 samples the mana property's maximum.
-        return percentBonus?Owner.MaxMana*manaRegeneration:manaRegeneration;
-    }
+    protected override void OnBuffAdd()=>BrillianceAuraSystem.OnBuffAdd(this);
 
-    protected override void OnBuffRemove()
-    {
-        Owner.ManaRegen-=_appliedManaRegen;
-        _appliedManaRegen=0;
-    }
+    protected override void OnBuffRemove()=>BrillianceAuraSystem.OnBuffRemove(this);
 
-    public void RefreshParameters(float amount)
-    {
-        Owner.ManaRegen-=_appliedManaRegen;
-        manaRegeneration=amount;
-        _appliedManaRegen=ComputeContribution();
-        Owner.ManaRegen+=_appliedManaRegen;
-    }
+    public void RefreshParameters(float amount)=>BrillianceAuraSystem.RefreshParameters(this,amount);
 
-    public bool RefreshFrom(RuntimeBrillianceAuraAbility aura,int level)
-    {
-        const float epsilon=.001f; // DAT_6FB59398, native 514410.
-        float incoming=aura.ManaRegeneration;
-        if(incoming<manaRegeneration&&MathF.Abs(incoming-manaRegeneration)>=epsilon)return false;
-        _remaining=4;
-        Source=aura.Owner;Caster=aura.Owner;SourceAura=aura;SourceAbility=aura;AuraLevel=level;
-        // Equal and nearly equal values only refresh duration. The original
-        // fixed/percentage bit belongs to the buff and is not replaced here.
-        if(incoming>manaRegeneration&&MathF.Abs(incoming-manaRegeneration)>=epsilon)
-            RefreshParameters(incoming);
-        return true;
-    }
-
+    public bool RefreshFrom(RuntimeBrillianceAuraAbility aura,int level)=>
+        BrillianceAuraSystem.RefreshFrom(this,aura,level);
 }
