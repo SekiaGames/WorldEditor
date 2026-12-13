@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -38,21 +38,8 @@ public sealed class RuntimeManaBurnAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        UnitLegacy source=Owner;
-        World castWorld=source.World;
-        float maximum=MaximumManaDrained;
-        // 620340 creates the beam at setup and independently schedules
-        // d01d2 (DataB damage) and d01d3 (DataC retirement).
-        SpellLightningVisuals.CreateBeam(castWorld,source,target,LightningEffects,
-            lifeSpan:ArrowLifetime,fadeOut:false);
-        // CMissileManaBurn uses its event timer, not travel distance or an
-        // optional generic MissileArt model, to dispatch the mana debit.
-        War3ManaBurnImpact impact=War3ManaBurnImpactOps.Begin(castWorld,source,target,maximum,LaunchDelay);
-        if(LaunchDelay<=0){War3ManaBurnImpactOps.Apply(impact);impact.Dispose();}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaBurnAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>CAbilityForceOfNature（AEfn）：清除目标区域的树，在施法点召唤至多 DataA 个树人。</summary>

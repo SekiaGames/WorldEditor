@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 /// 死亡缠绕（AUdc）：DataA 是友军亡灵治疗量；对敌方活体造成其一半伤害。
 /// </summary>
 
-
 public sealed class RuntimeDeathCoilAbility : Ability
 {
     TargetFlags _allowedTargets;
@@ -15,6 +14,7 @@ public sealed class RuntimeDeathCoilAbility : Ability
     public RuntimeDeathCoilAbility() { ChecksSpellBlockOnImpact = true; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float HealAmount { get; private set; }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathCoilAbilitySystem.OnEffect(this,target,point);
 
     public void RefreshDeathCoilData()
     {
@@ -36,41 +36,9 @@ public sealed class RuntimeDeathCoilAbility : Ability
                     |TargetFlags.Vulnerable|TargetFlags.Invulnerable,deathCoil:true,ability:this);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point)||HealAmount<=0)return;
-        UnitLegacy source=Owner;
-        bool healing=DualEffectTargetRules.Effect(source,target,deathCoil:true)==1;
-        // 5b74b0 stores a signed amount before creating the missile. Arrival
-        // reads that value; skill levels and alliances are not consulted again.
-        float amount=healing?ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(HealAmount,
-                target.Ethereal?source.World.GameplayConfigOrNull?.EtherealHealBonus??1f:1f)
-            :ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(HealAmount,2f);
-        War3AbilityMissileOps.Create(source.World, source,target,MissileArt,
-            MissileSpeed>0?MissileSpeed:1100f,MissileArc,(world,victim)=>Impact(source,victim,healing,amount),
-            homing:MissileHoming);
-    }
-
-    void Impact(UnitLegacy source,UnitLegacy target,bool healing,float amount)
-    {
-        if(target?.Alive!=true||target.Removed)return;
-        // 5b3940 rechecks 46e2a0's spell-block list at arrival. Target masks,
-        // skill level and effect classification are not re-evaluated here.
-        if(Ability.TryBlockIncomingSpell(target,this,target.Abilities.Snapshot()))return;
-        if(healing)target.Heal(amount);
-        else target.TakeDamage(new DamageData
-        {
-            Source=source,
-            Amount=amount,
-            AttackType=AttackType.Spells,
-            DamageType=DamageType.Death, // Native missile +38 = 0x40000, not Divine.
-            NotifyInvulnerableSpellHit=true,
-        });
-    }
 }
 
 /// <summary>死亡契约（AUdp）：牺牲目标，DataA/B转换资源，DataC/D选择绝对值。</summary>
-
 
 public sealed class RuntimeDeathPactAbility : Ability
 {
@@ -115,12 +83,8 @@ public sealed class RuntimeDeathPactAbility : Ability
         &&Owner.World.AreAllied(Owner,target)
         &&(_allowedTargets==TargetFlags.None
             ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true));
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        ApplyConversion(Owner,target,ManaConversionFactor,LifeConversionFactor,
-            AbsoluteManaConversion,AbsoluteLifeConversion,KeepTarget);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathPactAbilitySystem.OnEffect(this,target,point);
+
     internal static void ApplyConversion(UnitLegacy owner,UnitLegacy target,float manaFactor,float lifeFactor,
         bool absoluteMana,bool absoluteLife,bool keepTarget)
     {
@@ -165,7 +129,6 @@ public sealed class RuntimeDeathPactAbility : Ability
 
 /// <summary>黑暗仪式（AUdr）：按目标字段选择牺牲单位，DataA–E控制资源转换。</summary>
 
-
 public sealed class RuntimeDarkRitualAbility : Ability
 {
     TargetFlags _allowedTargets;
@@ -199,12 +162,8 @@ public sealed class RuntimeDarkRitualAbility : Ability
         &&Owner.World.AreAllied(Owner,target)
         &&(_allowedTargets==TargetFlags.None
             ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true));
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        RuntimeDeathPactAbility.ApplyConversion(Owner,target,ManaConversionFactor,LifeConversionFactor,
-            AbsoluteManaConversion,AbsoluteLifeConversion,KeepTarget);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkRitualAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>
@@ -285,7 +244,6 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
         &&candidate.CanBeTargetedBy(Owner,_allowedTargets,ignoreVisibility:true,useHeroSpellRules:true);
 
 }
-
 
 // 611480 initializes positions/count; 613270 enumerates then advances and
 // schedules d01c1. Wave geometry is independent from the visual missile.

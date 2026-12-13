@@ -6,17 +6,18 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Ensnare（Aens）：单位目标弹道命中后定身，并把空中单位降低到指定高度。</summary>
 
-
 public sealed class RuntimeEnsnareAbility : Ability
 {
     readonly War3ObjectData objects;
     public RuntimeEnsnareAbility(War3ObjectData objects) { this.objects = objects;  }
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Aweb",StringComparison.OrdinalIgnoreCase);
     public float AirUnitLowerDuration { get; private set; }
     public float AirUnitHeight { get; private set; }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>EnsnareAbilitySystem.OnEffect(this,target,point);
     public float MeleeRange { get; private set; }
     public float NormalDuration { get; private set; }
     public float HeroDuration { get; private set; }
@@ -89,42 +90,9 @@ public sealed class RuntimeEnsnareAbility : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||target?.Alive!=true)return;
-        if(!string.IsNullOrWhiteSpace(MissileArt)&&MissileSpeed>0)
-            War3AbilityMissileOps.Create(Owner.World, Owner,target,
-                MissileArt,MissileSpeed,MissileArc,
-                (_,impact)=>ApplyEnsnare(impact),homing:MissileHoming);
-        else ApplyEnsnare(target);
-    }
-
-    void ApplyEnsnare(UnitLegacy target)
-    {
-        if(target?.Alive!=true)return;
-        bool airborne=target.MovementType==MovementType.Fly;
-        string rawcode=airborne?AirBuffRawcode:GroundBuffRawcode;
-        foreach(RuntimeEnsnareBuff existing in target.Abilities
-                    .OfType<RuntimeEnsnareBuff>().ToArray())
-            target.RemoveAbility(existing);
-        var buff=new RuntimeEnsnareBuff(airborne?AirUnitHeight:-1,
-            airborne?AirUnitLowerDuration:0f,
-            (ObjectData?.GetString("code",Rawcode)??Rawcode).Equals("Aweb",StringComparison.OrdinalIgnoreCase)
-                ?Owner.World.GameplayConfig.WebIsMagic:Owner.World.GameplayConfig.EnsnareIsMagic,
-            MeleeRange);
-        BuffTypeData data=objects?.GetBuff(rawcode);
-        if(data!=null)buff.BindBuffObjectData(rawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
-        buff.Owner=target;
-        buff.ApplyDuration(NormalDuration,HeroDuration);
-        target.AddAbility(buff);
-    }
-
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;
 }
-
 
 public sealed class RuntimeEnsnareBuff : Buff
 {

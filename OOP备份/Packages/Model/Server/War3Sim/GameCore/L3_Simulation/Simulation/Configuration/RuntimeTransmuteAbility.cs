@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>ANtm: kill an eligible unit and convert its gold and lumber costs separately.</summary>
@@ -38,17 +38,6 @@ public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
     public int ConversionLumber(UnitLegacy target)
         =>(int)Math.Clamp(Math.Floor(Math.Max(0,objects?.Get(target.TypeId)?.GetInt("lumbercost",0)??0)
             *LumberCostFactor+.5f),0,int.MaxValue);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        int gold=ConversionGold(target),lumber=ConversionLumber(target),player=Owner.PlayerId;
-        var world=Owner.World;
-        target.Death.Explodes=true;
-        // 4d2500 combines conversion and optional bounty before death,
-        // emits one resource feedback, then terminates the victim.
-        world.Publish(new War3TransmuteResourceAward { Source = Owner, Victim = target,
-            Gold = gold, Lumber = lumber, AllowBounty = AllowBounty });
-        target.Death.Die(Owner,allowBounty:false);
-        if(gold>0)world.Publish(new War3TransmuteGoldAward { PlayerId = player, Gross = gold });
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TransmuteAbilitySystem.OnEffect(this,target,point);
+
 }

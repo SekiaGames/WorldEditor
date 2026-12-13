@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float SummonedUnitDamage { get; private set; }
@@ -46,30 +47,8 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
         &&(target.Identity.Is(Classification.Summoned)
             ||War3UnitBridge.FindAntiMagicShell(target)==null);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        if(target.Identity.Is(Classification.Summoned))
-        {
-            target.Mana=Math.Max(0,target.Mana-ManaLoss);
-            if(SummonedUnitDamage>0)target.TakeDamage(new DamageData
-            {
-                Source=Owner,Amount=SummonedUnitDamage,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-            });
-            return;
-        }
-        float duration=target.IsHero?HeroDuration:NormalDuration;
-        War3UnitBridge.ApplyAntiMagicShell(target,MagicDamageReduction,ShieldLife,
-            duration,Owner?.SimulationId??0);
-        var display=new AbilityDisplayBuff(true);
-        BuffTypeData displayData=objects?.GetBuff(ShellBuffRawcode);
-        if(displayData!=null)display.BindBuffObjectData(ShellBuffRawcode,displayData,
-            Math.Max(1,Level),Owner,this);
-        else {display.BindObjectData(ShellBuffRawcode,ObjectData,Math.Max(1,Level));display.SourceAbility=this;}
-        display.Duration=duration;display.Permanent=duration<=0;
-        target.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>AntiMagicShellAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;
