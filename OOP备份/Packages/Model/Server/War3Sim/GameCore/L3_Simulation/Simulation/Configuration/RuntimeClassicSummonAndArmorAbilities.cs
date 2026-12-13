@@ -138,6 +138,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount { get; private set; }
     public float SummonedUnitDuration { get; private set; }
@@ -160,17 +161,8 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshVengeanceData();
     public override void OnLevelDown()=>RefreshVengeanceData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(SummonCount<=0||Owner?.World==null)return;
-        float radius=Math.Max(64,ConfiguredAreaOfEffect);
-        for(int index=0;index<SummonCount;index++)
-        {
-            float angle=Owner.Facing+(index-(SummonCount-1)*.5f)*.55f;
-            Vec2 spawn=Owner.Pos+new Vec2(MathF.Cos(angle),MathF.Sin(angle))*radius;
-            RuntimeAbilityFactory.SpawnSummoned(objects,Owner,SummonedUnitRawcode,spawn,SummonedUnitDuration,string.IsNullOrWhiteSpace(BuffRawcode)?"BTLF":BuffRawcode,null,null,true,false,null,null,null);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>VengeanceAbilitySystem.OnEffect(this,target,point);
+
 
     static string NormalizeRawcode(string value)=>string.IsNullOrWhiteSpace(value)
         ||value=="-"?"":value.Length>4?value[..4]:value;

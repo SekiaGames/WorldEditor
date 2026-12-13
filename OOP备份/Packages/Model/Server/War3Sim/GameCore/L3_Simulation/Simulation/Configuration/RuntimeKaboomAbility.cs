@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -6,7 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeKaboomAbility : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     /// <summary>内圈伤害（DataB）。</summary>
     public float FullDamage { get; private set; }
@@ -49,30 +49,6 @@ public sealed class RuntimeKaboomAbility : Ability
         return unit.IsBuilding?damage*StructureDamageMultiplier:damage;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||Owner?.Alive!=true)return;
-        Vec2 center=Owner.Pos;
-        foreach(UnitLegacy unit in RuntimeSpatialUnitQuery.Around(world,center,PartialDamageRadius).Where(unit=>unit!=Owner&&unit.Alive&&!unit.Removed
-            &&Vec2.Dist(unit.Pos,center)<=PartialDamageRadius
-            &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)).ToArray())
-        {
-            float damage=DamageFor(unit,Vec2.Dist(unit.Pos,center));
-            if(damage>0)unit.TakeDamage(new DamageData
-            {
-                Source=Owner,Amount=damage,AttackType=AttackType.Spells,
-                DamageType=DamageType.Universal,
-            });
-        }
-        // 可破坏物(树木/木箱)同样按两圈结算：外圈先给一份，内圈补差。
-        // 建筑倍率只作用于 structure，不做树木放大。
-        if(PartialDamage>0)
-            world.Publish(new War3DamageDestructablesInRange { Center = center, Radius = PartialDamageRadius, Damage = PartialDamage });
-        if(FullDamage>PartialDamage)
-            world.Publish(new War3DamageDestructablesInRange { Center = center, Radius = FullDamageRadius,
-                Damage = FullDamage - PartialDamage });
-        Owner.Death.Explodes=true;
-        Owner.Death.Die(Owner);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>KaboomAbilitySystem.OnEffect(this,target,point);
+
 }
