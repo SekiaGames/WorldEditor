@@ -5,7 +5,6 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Healing Wave（AOhw）：从首个友军开始，按距离确定性跳跃并逐跳衰减。</summary>
 
-
 public sealed class RuntimeHealingWaveAbility : Ability
 {
     protected override bool SpawnTargetArtsOnCast=>false;
@@ -38,14 +37,21 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 /// <summary>Death and Decay（AUdd）：引导期间每秒按最大生命百分比伤害区域目标。</summary>
 
-
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
-    internal TargetFlags _targets;internal Vec2 _point;internal float _remaining,_tickRemaining,_area,_fraction;
-    TargetFlags _castTargets;
-    EntityRef<War3SpecialEffect> _areaArt;
-    private string BuffRawcode{get;set;}="";
-    readonly Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=new();
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _targets;
+    UnitDeathAndDecayChannel State()=>Owner?.EcsUnit?.GetComponent<UnitDeathAndDecayChannel>();
+    UnitDeathAndDecayChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathAndDecayChannel>()??u.AddComponent<UnitDeathAndDecayChannel>();}return s;}
+    internal Vec2 _point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
+    internal float _remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
+    internal float _tickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
+    internal float _area{get=>State()?.Area??0;set{var s=Ensure();if(s!=null)s.Area=value;}}
+    internal float _fraction{get=>State()?.Fraction??0;set{var s=Ensure();if(s!=null)s.Fraction=value;}}
+    internal TargetFlags _castTargets{get=>State()?.CastTargets??TargetFlags.None;set{var s=Ensure();if(s!=null)s.CastTargets=value;}}
+    internal string BuffRawcode{get=>State()?.BuffRawcode??"";set{var s=Ensure();if(s!=null)s.BuffRawcode=value;}}
+    internal EntityRef<War3SpecialEffect> _areaArt{get=>State()?.AreaArt??default;set{var s=Ensure();if(s!=null)s.AreaArt=value;}}
+    internal Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=>Ensure()?.Members;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
     public float LifeFractionPerSecond { get; private set; }
@@ -68,51 +74,18 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     public override void OnLevelDown()=>RefreshDeathAndDecayData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathAndDecayAbilitySystem.OnEffect(this,target,point);
+    internal void UpdateMembership()=>DeathAndDecayAbilitySystem.UpdateMembership(this);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        _point=point;_remaining=Duration;_tickRemaining=DamageInterval;
-        _area=ConfiguredAreaOfEffect;_fraction=LifeFractionPerSecond;_castTargets=_targets;
-        BuffRawcode=BuffRawcodes.FirstOrDefault()??"BUdd";
-        Owner.Flags|=UnitFlags.Channeling;
-        string art=AreaEffectArts.FirstOrDefault(candidate=>!string.IsNullOrWhiteSpace(candidate));
-        if(string.IsNullOrWhiteSpace(art))
-            art=objects?.GetBuff("XUdd")?.GetString("Effectart","")??"";
-        if(string.IsNullOrWhiteSpace(art))
-            art=@"Abilities\Spells\Undead\DeathandDecay\DeathandDecayTarget.mdl";
-        _areaArt=Owner.World?.AddSpecialEffect(art,point,lifeSpan:Math.Max(1f,Duration));
-        UpdateMembership();
-    }
+
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
         _remaining=_tickRemaining=0;if (_areaArt.Entity is { } areaArt) War3SpecialEffectSystem.Destroy(areaArt);_areaArt=default;
         foreach(var entry in _members.ToArray())Leave(entry.Key,entry.Value);
         _members.Clear();
     }
-    internal void UpdateMembership()
-    {
-        UnitLegacy[] eligible=RuntimeSpatialUnitQuery.Around(Owner.World,_point,_area).Where(unit=>unit.Alive&&!unit.Removed
-            &&Vec2.Dist(unit.Pos,_point)<=_area&&unit.CanBeTargetedBy(Owner,_castTargets,useHeroSpellRules:true)).ToArray();
-        var current=new HashSet<UnitLegacy>(eligible);
-        foreach(var entry in _members.ToArray())if(!current.Contains(entry.Key))
-        {Leave(entry.Key,entry.Value);_members.Remove(entry.Key);}
-        foreach(UnitLegacy unit in eligible)
-        {
-            if(_members.ContainsKey(unit))continue;
-            var buff=unit.Abilities.OfType<RuntimeDeathDecayBuff>().FirstOrDefault(b=>b.Rawcode==BuffRawcode);
-            if(buff!=null)buff.AddRegion();
-            else
-            {
-                buff=new RuntimeDeathDecayBuff(_fraction,Owner.World.DeathDecayRng.NextUnit());
-                BuffTypeData data=objects?.GetBuff(BuffRawcode);
-                if(data!=null)buff.BindBuffObjectData(BuffRawcode,data,Math.Max(1,Level),Owner,this);
-                else{buff.BindObjectData(BuffRawcode,ObjectData,Math.Max(1,Level));buff.Caster=Owner;buff.SourceAbility=this;}
-                buff.Duration=0;buff.Permanent=true;unit.AddAbility(buff);
-            }
-            _members[unit]=buff;
-        }
-    }
-    static void Leave(UnitLegacy unit,RuntimeDeathDecayBuff buff)
+
+    internal static void Leave(UnitLegacy unit,RuntimeDeathDecayBuff buff)
     {if(unit.Abilities.Contains(buff))buff.RemoveRegion();}
     public override void OnRemove()
     { if(IsCasting)FinishChannel(true);base.OnRemove(); }
@@ -120,8 +93,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
 
 /// <summary>BUdd: shared per-target timer; overlapping regions retain the first source.</summary>
 
-
-sealed class RuntimeDeathDecayBuff : Buff
+public sealed class RuntimeDeathDecayBuff : Buff
 {
     readonly float fraction;
     readonly float initialDelay;

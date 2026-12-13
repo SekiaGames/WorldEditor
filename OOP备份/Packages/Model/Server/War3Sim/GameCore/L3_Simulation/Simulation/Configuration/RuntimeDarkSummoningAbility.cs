@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -7,7 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkSummoningAbility : Ability
 {
-    readonly List<EntityRef<War3DarkSummoningTransit>> _transfers=[];
+    internal readonly List<EntityRef<War3DarkSummoningTransit>> _transfers=[];
     public int MaxUnits { get; private set; } = 12;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
 
@@ -25,39 +25,10 @@ public sealed class RuntimeDarkSummoningAbility : Ability
     public override void OnLevelUp()=>RefreshDarkSummoningData();
     public override void OnLevelDown()=>RefreshDarkSummoningData();
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        CancelTransfers();
-        RefreshDarkSummoningData();
-        if(MaxUnits==0)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkSummoningAbilitySystem.OnEffect(this,target,point);
 
-        UnitLegacy[] pulled=RuntimeSpatialUnitQuery.Around(world,point,radius)
-            .Where(unit=>unit.Alive&&!unit.Removed
-                &&!ReferenceEquals(unit,Owner)&&!unit.IsBuilding
-                &&Vec2.Dist(unit.Pos,point)<=radius
-                &&IsPullable(unit))
-            .OrderBy(unit=>Vec2.Dist(unit.Pos,point))
-            .ThenBy(unit=>unit.SimulationId)
-            .Take(MaxUnits).ToArray();
-        if(pulled.Length==0)return;
-        float speed=MissileSpeed>0?MissileSpeed:900f;
-        Vec2 destination=Owner.Pos;
-        foreach(UnitLegacy unit in pulled)
-        {
-            var transfer=War3DarkSummoningTransitOps.Create(world,unit,Owner,MissileArtPath,
-                speed,MissileArc,destination,(impactWorld,completed)=>
-                {
-                    _transfers.RemoveAll(existing=>existing.Entity?.Id==completed.Id);
-                    LandNearCaster(impactWorld,completed.Passenger,destination);
-                });
-            _transfers.Add(transfer);
-        }
-    }
 
-    bool IsPullable(UnitLegacy unit)
+    internal bool IsPullable(UnitLegacy unit)
     {
         // 物编给了目标规则就严格按规则; 否则默认是"召唤者自己的部队"。
         if(HasConfiguredTargets)
@@ -65,7 +36,7 @@ public sealed class RuntimeDarkSummoningAbility : Ability
         return unit.PlayerId==Owner.PlayerId;
     }
 
-    void LandNearCaster(World world,UnitLegacy unit,Vec2 destination)
+    internal void LandNearCaster(World world,UnitLegacy unit,Vec2 destination)
     {
         if(world==null||unit==null||unit.Removed||unit.Alive!=true)return;
         if(Owner==null||Owner.Removed||Owner.Alive!=true)return;
@@ -73,7 +44,7 @@ public sealed class RuntimeDarkSummoningAbility : Ability
         Vec2 landing=RuntimeMassTeleportAbility.FindClearLanding(world,unit,destination);
         RuntimeMassTeleportAbility.Teleport(unit,landing);
     }
-    void CancelTransfers()
+    internal void CancelTransfers()
     {
         foreach(var transfer in _transfers.ToArray())
             War3DarkSummoningTransitOps.Cancel(Owner?.World,transfer.Entity);

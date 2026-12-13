@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Raven/Bear Form（Arav/Abrf）：在 DataA 普通形态和 UnitID 替代形态间切换。</summary>
@@ -6,6 +6,7 @@ namespace ET.OpenWC3.Game;
 public class RuntimeAlternateFormAbility(
     War3ObjectData objects, string baseCode) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public RuntimeAlternateFormAbility(War3ObjectData objects, string baseCode, bool morphAnimation) : this(objects, baseCode)
     {
         if(morphAnimation) OverrideCastAnimation("Morph", Array.Empty<string>());
@@ -141,7 +142,7 @@ public class RuntimeAlternateFormAbility(
     public override void OnLevelDown()=>RefreshAlternateFormData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public (int Gold,int Lumber,int Food) ConversionCost=>MorphCost(IsAlternate?NormalFormId:AlternateFormId);
-    (int Gold,int Lumber,int Food) MorphCost(string destination)
+    internal (int Gold,int Lumber,int Food) MorphCost(string destination)
     {
         var source=objects.Get(Owner.TypeId);var dest=objects.Get(destination);
         bool pay=(RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)&16)!=0;
@@ -162,70 +163,14 @@ public class RuntimeAlternateFormAbility(
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>
         !baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)||CheckCanUse(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        float oldLife=Owner?.Life??0,oldMaxLife=Owner?.MaxLife??0;
-        float oldMana=Owner?.Mana??0,oldMaxMana=Owner?.MaxMana??0;
-        string current=Owner?.TypeId??"";
-        bool becomingAlternate=ForwardOrderId == 0 ? !IsAlternate
-            : CastOrderId == ForwardOrderId;
-        string destination=becomingAlternate?AlternateFormId:NormalFormId;
-        if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))
-        {
-            if(objects.Get(destination)==null||Owner?.World==null)return;
-            var cost=MorphCost(destination);
-            if(Owner.World?.SceneJass?.TryPayUnitMorph(Owner,cost.Gold,cost.Lumber,cost.Food)!=true)return;
-        }
-        bool replaceMountedAbilities=baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)
-            ||baseCode.Equals("Abrf",StringComparison.OrdinalIgnoreCase)
-            ||baseCode.Equals("Arav",StringComparison.OrdinalIgnoreCase);
-        bool converted=destination.Length==4&&(replaceMountedAbilities
-            ?ET.OpenWC3.Game.UnitFactory.ReplaceType(objects,Owner,destination,
-                baseCode.Equals("Abrf",StringComparison.OrdinalIgnoreCase)
-                ||baseCode.Equals("Arav",StringComparison.OrdinalIgnoreCase))==true
-            :ET.OpenWC3.Game.UnitFactory.Transform(objects,Owner,destination)==true);
-        if(!converted)
-        { {} return; }
-        if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))
-        {
-            // 5276f0 -> 633000 mode 1: retain the life ratio using native
-            // reciprocal/multiply, round via floor(nativeAdd(x, .5)), min 1
-            // for living units. A zero maximum-life delta leaves life alone.
-            float life=oldLife;
-            if(Owner.MaxLife!=oldMaxLife)
-            {
-                float ratio=oldMaxLife>0
-                    ?ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(oldLife,oldMaxLife):0;
-                float scaled=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(ratio,Owner.MaxLife);
-                life=Math.Max(1,MathF.Floor(ET.StandalonePathing.Core.NativeSoftFloat.Add(scaled,.5f)));
-            }
-            Owner.Life=Math.Clamp(life,0,Owner.MaxLife);
-            Owner.Mana=Math.Clamp(Owner.Health.InitialMana,0,Owner.MaxMana);
-        }
-        if(baseCode.Equals("Abrf",StringComparison.OrdinalIgnoreCase)
-            ||baseCode.Equals("Arav",StringComparison.OrdinalIgnoreCase)
-            ||baseCode.Equals("Acpf",StringComparison.OrdinalIgnoreCase))
-        {
-            // Acpf completion 5454f0 also uses shared Morph 5276f0, which
-            // calls 633000/652fa0 mode 1 after conversion:
-            // changed maxima scale the old ratio and round via native add(.5),
-            // while an unchanged maximum preserves the current fractional value.
-            Owner.Life=Math.Clamp(MorphRatioValue(oldLife,oldMaxLife,Owner.MaxLife,1),0,Owner.MaxLife);
-            Owner.Mana=Math.Clamp(MorphRatioValue(oldMana,oldMaxMana,Owner.MaxMana,0),0,Owner.MaxMana);
-        }
-        // alternate 形态(熊/乌鸦)靠 "alternate" 动画属性驱动表现层选 Alternate 序列;
-        // Transform 内 ApplyUnitTypeTemplate 已重建 AnimationProperties, 这里再按目标形态增删
-        if(becomingAlternate) Owner?.AnimationProperties.Add("alternate");
-        else Owner?.AnimationProperties.Remove("alternate");
-        if(Owner!=null) Owner.AnimationRequestVersion++;
-        _reverseScanRemaining = 5f;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>AlternateFormAbilitySystem.OnEffect(this,target,point);
+
 
     static string NormalizeRawcode(string value)=>
         string.IsNullOrWhiteSpace(value)||value=="-"||value.Length<4
             ?"":value[..4];
 
-    static float MorphRatioValue(float value,float oldMaximum,float newMaximum,float minimum)
+    internal static float MorphRatioValue(float value,float oldMaximum,float newMaximum,float minimum)
     {
         if(oldMaximum==newMaximum)return value;
         float ratio=oldMaximum>0

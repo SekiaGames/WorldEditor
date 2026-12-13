@@ -182,6 +182,10 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
 
 public sealed class RuntimeDispelMagicAbility : Ability
 {
+    internal bool AreaMode=>Area;
+    internal bool RemoveBothPolaritiesValue=>RemoveBothPolarities;
+    internal bool AutoDispelPrototype=>IsAutoDispelPrototype;
+    internal void SpawnDispelArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
     internal TargetFlags CastTargets;
     readonly bool Area;
     private bool RemoveBothPolarities{get;set;}
@@ -315,35 +319,8 @@ public sealed class RuntimeDispelMagicAbility : Ability
         point=target?.Pos??default;
         return target!=null&&CheckCanUse(target,point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        IEnumerable<UnitLegacy> affected=Area
-            ?RuntimeSpatialUnitQuery.Around(Owner.World,point,Radius).Where(unit=>unit.Alive&&!unit.Removed
-                &&Vec2.Dist(unit.Pos,point)<=Radius
-                &&(!RemoveBothPolarities||unit.CanBeTargetedBy(Owner,CastTargets,ignoreVisibility:true,useHeroSpellRules:true))):new[]{target};
-        foreach(UnitLegacy unit in affected.Where(unit=>unit!=null).OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            if(Area)foreach(string art in TargetArts)
-                SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-            bool ally=Owner.World.AreAllied(Owner,unit);
-            // Aadm +424 -> 52feb0 reads DataC when this map constant is set.
-            // Candidate SHARED_SPELLS and effect PASSIVE are distinct queries.
-            bool both=RemoveBothPolarities;
-            if(IsAutoDispelPrototype)
-                both=(Owner.World.GameplayConfig).AbolishMagicDispelSmart
-                    ?RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",Math.Max(1,Level),0)==0
-                    :!IsAutomaticCastRequest;
-            foreach(Buff buff in unit.Abilities.OfType<Buff>().Where(buff=>buff.Magic
-                        &&(IsAutoDispelPrototype?(!IsAutomaticCastRequest||War3UnitBridge.CanAutoDispel(buff,Owner)):buff.AutoDispel)
-                        &&(!(RemoveBothPolarities||IsAutoDispelPrototype)||!buff.Aura&&!buff.TimedLife)
-                        &&(!IsAutoDispelPrototype||!IsAutomaticCastRequest||!buff.DispelSourceRequiresLevel||HasDispelSourceLevel)
-                        &&(both||(ally?!buff.Positive:buff.Positive))).ToArray())
-                unit.RemoveAbility(buff);
-            if(!ally&&(unit.IsIllusion||unit.Identity.Is(Classification.Summoned))&&SummonedDamage>0)
-                unit.TakeDamage(new DamageData { Source=Owner,Amount=SummonedDamage,
-                    AttackType=AttackType.Spells,DamageType=DamageType.Magic });
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DispelMagicAbilitySystem.OnEffect(this,target,point);
+
 
 }
 
@@ -351,14 +328,15 @@ public sealed class RuntimeDispelMagicAbility : Ability
 
 public sealed class RuntimePossessionAbility : Ability
 {
+    internal void AssignChannelTarget(UnitLegacy value)=>ChannelTarget=value;
     internal TargetFlags CastTargets;
     UnitPossession State()=>Owner?.EcsUnit?.GetComponent<UnitPossession>();
     UnitPossession Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitPossession>()??u.AddComponent<UnitPossession>();}return s;}
     internal UnitLegacy CastTarget{get=>State()?.Target;set{var s=Ensure();if(s!=null)s.Target=value;}}
     internal float CastRemaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
-    bool AppliedInvulnerable{get=>State()?.TargetInvulnerable??false;set{var s=Ensure();if(s!=null)s.TargetInvulnerable=value;}}
-    bool AppliedMagicImmune{get=>State()?.TargetMagicImmune??false;set{var s=Ensure();if(s!=null)s.TargetMagicImmune=value;}}
-    bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
+    internal bool AppliedInvulnerable{get=>State()?.TargetInvulnerable??false;set{var s=Ensure();if(s!=null)s.TargetInvulnerable=value;}}
+    internal bool AppliedMagicImmune{get=>State()?.TargetMagicImmune??false;set{var s=Ensure();if(s!=null)s.TargetMagicImmune=value;}}
+    internal bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumLevel { get; private set; }
@@ -386,21 +364,8 @@ public sealed class RuntimePossessionAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point)||Owner?.Alive!=true)return;
-        CastTarget=target;ChannelTarget=target;CastRemaining=ChannelDuration;
-        if(TargetInvulnerable)
-        {
-            target.AddState(StateModType.Invulnerable);AppliedInvulnerable=true;
-        }
-        if(TargetMagicImmune)
-        {
-            target.AddState(StateModType.MagicImmune);AppliedMagicImmune=true;
-        }
-        target.AddState(StateModType.Stun);AppliedStunned=true;
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PossessionAbilitySystem.OnEffect(this,target,point);
+
     internal bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&Owner?.World!=null&&Owner.World.AreEnemies(Owner,target);
@@ -581,7 +546,7 @@ public sealed class RuntimeSpellStealAbility : Ability
         point=target?.Pos??default;
         return target!=null;
     }
-    UnitLegacy FindRecipient(UnitLegacy target)
+    internal UnitLegacy FindRecipient(UnitLegacy target)
     {
         bool sourceAllied=Owner.World.AreAllied(Owner,target);
         var hexBuff=SelectStealableBuff(target) as RuntimeHexBuff;
@@ -623,26 +588,6 @@ public sealed class RuntimeSpellStealAbility : Ability
     // Use the same observer mask, fog gate and independent 67c3f0 fallback
     // as other native target queries, including invisible vision donors.
     bool HexRecipientVisible(UnitLegacy unit)=>NativeOrderTargetVisibility.CanSee(Owner,unit);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        Buff buff=SelectStealableBuff(target);
-        if(buff==null)return;
-        UnitLegacy recipient=FindRecipient(target);
-        if(recipient==null)
-        {
-            // Original 4eee40 removes the selected Hex when its recipient
-            // search returns none. Auto validation 4fbc50 allows this dispel.
-            if(buff is RuntimeHexBuff)target.RemoveAbility(buff);
-            return;
-        }
-        if(buff is RuntimeHexBuff hex)
-        {
-            hex.TransferHexTo(recipient);
-            return;
-        }
-        float remaining=buff.RemainingSeconds;
-        target.RemoveAbility(buff);
-        buff.Duration=Math.Max(World.TickSeconds,remaining);
-        recipient.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpellStealAbilitySystem.OnEffect(this,target,point);
+
 }
