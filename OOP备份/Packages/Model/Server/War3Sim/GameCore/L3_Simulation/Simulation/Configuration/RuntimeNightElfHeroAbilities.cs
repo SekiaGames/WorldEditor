@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -17,13 +17,10 @@ public sealed class RuntimeManaBurnAbility : Ability
     public void RefreshManaBurnData()
     {
         int level=Math.Max(1,Level);
-        MaximumManaDrained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        MaximumManaDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
         // WE 字段名: DataB=射箭延迟(0.25s), DataC=箭矢生命周期(1s) — 不是伤害比率。
-        LaunchDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        ArrowLifetime=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
+        LaunchDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
+        ArrowLifetime=Math.Max(0,GetLevelFloat("DataC",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Shapes)==0)
@@ -56,10 +53,9 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
     public void RefreshForceOfNatureData()
     {
         int level=Math.Max(1,Level);
-        MaximumTrees=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
+        MaximumTrees=Math.Max(0,GetLevelInt("DataA",0,0));
         SummonedDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,RuntimeAbilityNumbers.ReadFloat(
-                ObjectData,"HeroDur",level,0)));
+            ObjectData,"Dur",level,GetLevelFloat("HeroDur",0,0)));
         string rawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
         SummonedUnitRawcode=string.IsNullOrWhiteSpace(rawcode)||rawcode=="-"
             ?"":rawcode.Length>4?rawcode[..4]:rawcode;

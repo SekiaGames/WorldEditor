@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -22,12 +22,12 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
     public void RefreshAntiMagicShellData()
     {
         int level=Math.Max(1,Level);
-        SummonedUnitDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        MagicDamageReduction=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0),0,1);
-        ShieldLife=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        ManaLoss=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
+        SummonedUnitDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        MagicDamageReduction=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+        ShieldLife=Math.Max(0,GetLevelFloat("DataC",0,0));
+        ManaLoss=Math.Max(0,GetLevelFloat("DataD",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
         // Original 6112f0 selects buff index 1 when DataC supplies an absorb pool.

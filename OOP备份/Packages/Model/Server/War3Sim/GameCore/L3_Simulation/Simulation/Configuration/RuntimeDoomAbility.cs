@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -24,18 +24,12 @@ public sealed class RuntimeDoomAbility : Ability
     public void RefreshDoomData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        int configuredSummonCount=Math.Max(0,(int)RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        SummonedUnitDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        MaximumCreepLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataD",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
+        int configuredSummonCount=Math.Max(0,(int)GetLevelFloat("DataB",0,0));
+        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
+        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataD",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         SummonedUnitRawcode=TrimRawcode(RuntimeAbilityNumbers.ReadString(
             ObjectData,"UnitID",level));
         // 5b7da0 converts DataB to the death callback's count (+110).

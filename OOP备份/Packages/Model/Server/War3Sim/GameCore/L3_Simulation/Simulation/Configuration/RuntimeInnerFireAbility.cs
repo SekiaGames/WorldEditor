@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -22,12 +22,12 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
     public void RefreshInnerFireData()
     {
         int level=Math.Max(1,Level);
-        DamageIncreaseFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        ArmorBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        AutocastRange=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        LifeRegeneration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
+        DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
+        ArmorBonus=GetLevelFloat("DataB",0,0);
+        AutocastRange=Math.Max(0,GetLevelFloat("DataC",0,0));
+        LifeRegeneration=GetLevelFloat("DataD",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         InnerFireBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

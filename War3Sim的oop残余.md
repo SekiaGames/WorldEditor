@@ -62,7 +62,7 @@ PY
 - 已模板化的代表族：隐身/幽灵/无敌/虚无/蝗虫/魔法免疫、风步、放逐、嗜血、净化、沉默、灵魂燃烧、雷霆一击、霜冻新星、毒矛、冰箭/火箭、暗影突袭、燃灰、醉酒云雾、酸弹、诅咒、迷雾、咆哮、地震、精灵之火、法力耀斑、睡眠、汲取加成、物品范围、飓风、瘟疫、妖术、变形、液体火焰、诱捕、腐尸甲虫、末日、黑暗之箭、死亡腐朽、邪恶狂热、抓树、穿刺、腐蚀吐息、吃树、腐蚀之球、相位转移、凤凰火、物品回复、庇护、灵魂链、幻象、暴风雪 DoT、献祭、云雾、防御、尖刺外壳、法球伤害、枯萎生长、苦战、醉拳宗师、工程升级、永久献祭、怪物诱饵、宁静回复、龙卷风、定时生命、金矿采空、传送、季风汲取、暴风雪引导、通用引导、流星雨、野兽奔腾、镜像、法术书、口袋工厂、元素狂怒。
 - 光环数值统一走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派。
 - 生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
-- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。`RuntimeAbilityNumbers.Read*` 直读已按族开始改走 `GetLevelFloat/GetLevelInt` 快照（当前剩 641 处），按技能族逐个推进。
+- 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”；`AbilityDataSystem.GetLevelFloat` 的读取顺序是运行时改数 → 等级快照 → 配置表。`RuntimeAbilityNumbers.Read*` 直读已按族开始改走 `GetLevelFloat/GetLevelInt` 快照（当前剩 586 处），按技能族逐个推进。
 - 事件/容器：`EventContext` 只有字段 + `EventContextSystem`；`War3EventSubscriptions` 是 `WorldEntity` 组件；组件内只放 `List<EntityRef<T>>`，`World` 只存标量缓存。
 - Jass 门面：服务端 3 个 partial / 260 行，行为在 68 个 `*System.cs`（9,388 行）。`JassGameNatives.cs`（55）只剩 4 个转发成员和资源扣减方法；`Harvest.cs`（141）只剩嵌套 `PlayerHarvestOrder`；`OrdersAndItems.cs`（64）只剩静态表。Share 侧 `JassGameNatives.Models.cs`（612）仍是外层普通 class 的 partial，计入残余。
 
@@ -82,7 +82,7 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,756 行**（Round 374）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,756 行**（Round 376）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |

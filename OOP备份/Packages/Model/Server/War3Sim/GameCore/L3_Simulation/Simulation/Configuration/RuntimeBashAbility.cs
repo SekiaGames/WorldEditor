@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -32,18 +32,12 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     public void RefreshBashData()
     {
         int level=Math.Max(1,Level);
-        BashChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0)/100f,0,1);
-        DamageMultiplier=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        BonusDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        MissChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0)/100f,0,1);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        BashChance=Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
+        DamageMultiplier=Math.Max(0,GetLevelFloat("DataB",0,0));
+        BonusDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
+        MissChance=Math.Clamp(GetLevelFloat("DataD",0,0)/100f,0,1);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         BashBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(BashBuffRawcode.Length>4)BashBuffRawcode=BashBuffRawcode[..4];

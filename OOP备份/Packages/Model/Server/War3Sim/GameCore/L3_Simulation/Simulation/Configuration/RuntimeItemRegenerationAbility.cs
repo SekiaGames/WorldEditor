@@ -20,22 +20,19 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
     public void RefreshItemRegenerationData()
     {
         int level=Math.Max(1,Level);
-        float totalLife=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        float totalMana=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
+        float totalLife=Math.Max(0,GetLevelFloat("DataA",0,0));
+        float totalMana=Math.Max(0,GetLevelFloat("DataB",0,0));
         // AbilityMetaData irl3 is fullFlags, irl4 is no target required,
         // irl5 is dispel on attack. Duration is always the standard Dur field.
-        RegenerationDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        RegenerationDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         // Game.dll stores the amount restored over the whole buff in DataA/B.
         // Dividing here keeps the tick integration independent of simulation Hz.
         float divisor=RegenerationDuration>0?RegenerationDuration:1f;
         LifeRegenerationPerSecond=totalLife/divisor;
         ManaRegenerationPerSecond=totalMana/divisor;
-        FullFlags=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0);
-        NoTargetRequired=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0)!=0;
-        DispelOnAttack=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataE",level,0)!=0;
+        FullFlags=GetLevelInt("DataC",0,0);
+        NoTargetRequired=GetLevelInt("DataD",0,0)!=0;
+        DispelOnAttack=GetLevelInt("DataE",0,0)!=0;
         RegenerationBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)

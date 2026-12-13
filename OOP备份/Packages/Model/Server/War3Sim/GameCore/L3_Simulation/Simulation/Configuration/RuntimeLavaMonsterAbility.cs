@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -27,20 +27,13 @@ public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
     public void RefreshLavaMonsterData()
     {
         int level=Math.Max(1,Level);
-        SummonCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,1));
-        SplitDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        SplitAttackCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,0));
-        SplitMaxHpFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        SplitDurationBonus=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        SplitGenerationLimit=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataF",level,0));
-        SummonedUnitDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        SummonCount=Math.Max(0,GetLevelInt("DataA",0,1));
+        SplitDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
+        SplitAttackCount=Math.Max(0,GetLevelInt("DataC",0,0));
+        SplitMaxHpFactor=Math.Max(0,GetLevelFloat("DataD",0,0));
+        SplitDurationBonus=Math.Max(0,GetLevelFloat("DataE",0,0));
+        SplitGenerationLimit=Math.Max(0,GetLevelInt("DataF",0,0));
+        SummonedUnitDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"UnitID",level);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];

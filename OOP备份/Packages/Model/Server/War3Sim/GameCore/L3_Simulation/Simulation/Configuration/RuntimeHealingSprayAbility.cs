@@ -23,12 +23,12 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
     public void RefreshHealingSprayData()
     {
         int level=Math.Max(1,Level);
-        HealingPerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        WaveInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        MissileCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0));
-        MaximumHealingPerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        BuildingHealingFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,1));
-        WaveCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataF",level,0));
+        HealingPerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
+        WaveInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
+        MissileCount=Math.Max(0,GetLevelInt("DataC",0,0));
+        MaximumHealingPerWave=Math.Max(0,GetLevelFloat("DataD",0,0));
+        BuildingHealingFactor=Math.Max(0,GetLevelFloat("DataE",0,1));
+        WaveCount=Math.Max(0,GetLevelInt("DataF",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

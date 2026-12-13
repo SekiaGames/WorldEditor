@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -38,16 +38,13 @@ public sealed class RuntimeChemicalRageAbility : Ability
             ObjectData,"DataA",level));
         AlternateFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"UnitID",level));
-        MorphingFlags=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataB",level,0);
-        DataC=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        DataD=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        DataE=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
-        DataF=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        MorphingFlags=GetLevelInt("DataB",0,0);
+        DataC=GetLevelFloat("DataC",0,0);
+        DataD=GetLevelFloat("DataD",0,0);
+        DataE=GetLevelFloat("DataE",0,0);
+        DataF=GetLevelFloat("DataF",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         MorphBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level));
     }
