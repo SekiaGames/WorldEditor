@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityHealingWard（Ahwd）：在目标点创建 UnitID 治疗守卫。</summary>
@@ -10,7 +10,8 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
     public string WardUnitRawcode { get; private set; }="";
     public string TimedLifeBuffRawcode { get; private set; }="";
     public float WardDuration { get; private set; }
-    public UnitLegacy LastCreatedWard { get; private set; }
+    public UnitLegacy LastCreatedWard { get; internal set; }
+    internal War3ObjectData Objects=>objects;
 
     public void RefreshHealingWardData()
     {
@@ -62,10 +63,6 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
         }
         return false;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        LastCreatedWard=RuntimeAbilityFactory.SpawnSummoned(
-            objects,Owner,WardUnitRawcode,point,WardDuration,
-            TimedLifeBuffRawcode,facing:RuntimeAbilityFactory.WardCreationFacing(Owner?.World),resolveCreationPlacement:true);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealingWardAbilitySystem.OnEffect(this,target,point);
+
 }

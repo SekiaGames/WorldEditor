@@ -64,9 +64,6 @@ public sealed class RuntimeRepairAbility : Ability
         return true;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(CheckTarget(target,point))
-            Owner.World?.Publish(new War3RepairOrderRequest { Worker = Owner, Target = target });
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>RepairAbilitySystem.OnEffect(this,target,point);
+
 }

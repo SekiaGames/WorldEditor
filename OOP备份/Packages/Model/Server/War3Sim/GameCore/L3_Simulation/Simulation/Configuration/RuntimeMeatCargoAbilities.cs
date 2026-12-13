@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -76,7 +76,7 @@ public sealed class RuntimeMeatCargoAbility : Ability
 
 public sealed class RuntimeMeatLoadAbility : Ability
 {
-    RuntimeMeatCargoAbility Hold=>Owner?.Abilities.Get<RuntimeMeatCargoAbility>();
+    internal RuntimeMeatCargoAbility Hold=>Owner?.Abilities.Get<RuntimeMeatCargoAbility>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public RuntimeMeatLoadAbility(){ AutoCastPreemptsOrders = false; }
@@ -105,11 +105,8 @@ public sealed class RuntimeMeatLoadAbility : Ability
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {target=null;point=default;return !IsDisabled&&Owner?.Alive==true&&FindCorpse()!=null;}
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        UnitLegacy corpse=FindCorpse();
-        if(corpse!=null&&Owner.DistanceTo(corpse)<=CastRange+.01f)Hold.Store(corpse);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MeatCargoAbilitySystem.OnEffect(this,target,point);
+
 }
 
 
@@ -120,10 +117,6 @@ public sealed class RuntimeMeatDropAbility : Ability
     public void RefreshMeatDropData()=>OrderId="unloadallcorpses";
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.Abilities.OfType<RuntimeMeatCargoAbility>().FirstOrDefault()?.Corpses.Count>0;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        var loader=Owner?.Abilities.OfType<RuntimeMeatLoadAbility>().FirstOrDefault();
-        if(loader!=null)loader.AutoCastActive=false;
-        Owner?.Abilities.OfType<RuntimeMeatCargoAbility>().FirstOrDefault()?.DropAll();
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MeatCargoAbilitySystem.OnEffect(this,target,point);
+
 }

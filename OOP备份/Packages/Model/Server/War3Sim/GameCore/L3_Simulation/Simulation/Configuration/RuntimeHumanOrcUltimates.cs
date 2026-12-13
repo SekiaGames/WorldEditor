@@ -117,6 +117,7 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     UnitEarthquakeChannel State()=>Owner?.EcsUnit?.GetComponent<UnitEarthquakeChannel>();
     UnitEarthquakeChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitEarthquakeChannel>()??u.AddComponent<UnitEarthquakeChannel>();}return s;}
     Vec2 Point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
+    internal Vec2 ChannelPoint{get=>Point;set=>Point=value;}
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -152,13 +153,8 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        Point=point;
-        Remaining=Duration;
-        TickRemaining=ActivationDelay;
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>EarthquakeAbilitySystem.OnEffect(this,target,point);
+
 
     internal void StepEffect()
     {

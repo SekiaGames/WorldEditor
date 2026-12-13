@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHealingWaveAbility : Ability
 {
     protected override bool SpawnTargetArtsOnCast=>false;
-    TargetFlags _targets;
+    internal TargetFlags _targets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float InitialHealing { get; private set; }
     public int TargetCount { get; private set; }
@@ -32,14 +32,8 @@ public sealed class RuntimeHealingWaveAbility : Ability
         if(target?.Alive!=true||target.Removed||target.Life>=target.MaxLife)return false;
         return target.CanBeTargetedBy(caster,targets,useHeroSpellRules:true);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point)||InitialHealing<=0||TargetCount<=0)return;
-        War3HealingWaveOps.Begin(Owner.World,Owner,target,
-            InitialHealing,Math.Clamp(1-LossFactor,0,1),ConfiguredAreaOfEffect,
-            TargetCount,_targets,MissileArt,MissileSpeed>0?MissileSpeed:1500,
-            LightningEffects,TargetArts,TargetAttachments);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealingWaveAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>Death and Decay（AUdd）：引导期间每秒按最大生命百分比伤害区域目标。</summary>
@@ -47,7 +41,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
-    TargetFlags _targets;internal Vec2 _point;internal float _remaining,_tickRemaining,_area,_fraction;
+    internal TargetFlags _targets;internal Vec2 _point;internal float _remaining,_tickRemaining,_area,_fraction;
     TargetFlags _castTargets;
     EntityRef<War3SpecialEffect> _areaArt;
     private string BuffRawcode{get;set;}="";

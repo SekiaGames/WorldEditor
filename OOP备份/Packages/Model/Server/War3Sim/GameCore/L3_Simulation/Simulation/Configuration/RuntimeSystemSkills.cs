@@ -124,11 +124,8 @@ public sealed class RuntimeReturnResourceAbility : Ability
     public override void OnLevelDown()=>RefreshReturnResourceData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        // 返回动作由订单层(走到基地)驱动, 到达时由 World 调用 Deliver 结算。
-        Deliver();
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ReturnResourceAbilitySystem.OnEffect(this,target,point);
+
     /// <summary>
     /// 交付资源(可由订单层在到达基地时直接调用)。
     ///

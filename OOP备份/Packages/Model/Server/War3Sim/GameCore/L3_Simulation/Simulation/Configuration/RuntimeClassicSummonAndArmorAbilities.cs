@@ -9,6 +9,7 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
     string[] _unitIds=Array.Empty<string>();
     EntityRef<War3DarkPortalOpening> _opening;
+    internal EntityRef<War3DarkPortalOpening> Opening{get=>_opening;set=>_opening=value;}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int MinimumSummonCount { get; private set; }
     public int MaximumSummonCount { get; private set; }
@@ -29,14 +30,8 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshDarkPortalData();
     public override void OnLevelDown()=>RefreshDarkPortalData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        // 4ace90 saves XY and arms the ability-owned +164 timer. Recasting
-        // replaces that timer; ending the cast does not end the opening.
-        War3DarkPortalOpeningOps.Cancel(_opening.Entity);
-        _opening=War3DarkPortalOpeningOps.Begin(Owner.World,this,point,SummonDelay);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkPortalAbilitySystem.OnEffect(this,target,point);
+
     public override void OnRemove()
     {
         War3DarkPortalOpeningOps.Cancel(_opening.Entity);

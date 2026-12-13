@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -34,15 +34,10 @@ public sealed class RuntimeResurrectionAbility : Ability
 
     public int CountEligibleCorpses()=>EligibleCorpses().Take(MaximumCorpses).Count();
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        UnitLegacy owner=Owner;
-        if(owner?.World==null||MaximumCorpses<=0)return;
-        foreach(UnitLegacy corpse in EligibleCorpses().Take(MaximumCorpses).ToArray())
-            ReviveCorpse(owner,corpse);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ResurrectionAbilitySystem.OnEffect(this,target,point);
 
-    void ReviveCorpse(UnitLegacy owner,UnitLegacy corpse)
+
+    internal void ReviveCorpse(UnitLegacy owner,UnitLegacy corpse)
     {
         if(corpse.CorpseCarrier is UnitLegacy carrier
             &&carrier.GetAbility<RuntimeMeatCargoAbility>()
@@ -64,7 +59,7 @@ public sealed class RuntimeResurrectionAbility : Ability
         });
     }
 
-    IEnumerable<UnitLegacy> EligibleCorpses()
+    internal IEnumerable<UnitLegacy> EligibleCorpses()
     {
         UnitLegacy owner=Owner;
         if(owner?.World==null||MaximumCorpses<=0)return Enumerable.Empty<UnitLegacy>();
