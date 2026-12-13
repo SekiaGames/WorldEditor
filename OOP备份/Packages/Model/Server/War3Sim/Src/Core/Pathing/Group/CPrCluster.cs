@@ -298,9 +298,9 @@ public sealed class CPrCluster
 
     Dictionary<(int CellX, int CellY, MovementType Mt),
         List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _storage.IndependentHosts ??= new();
-    List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
+    internal List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
     Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
-    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
+    internal Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
     Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
     List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
     List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
@@ -456,12 +456,12 @@ public sealed class CPrCluster
                     && earlier.Members.Contains(unit)
                     && earlier.Order?.IsActive == true)
                 {
-                    _independentHostOfUnit[unit] = earlier;
+                 _independentHostOfUnit[unit] = earlier;
                     break;
                 }
             }
         }
-        _independentHostOrder.Remove(host);
+     _independentHostOrder.Remove(host);
         // Only this path has detached every by-order/by-unit/order index.
         // Compatibility and exceptional prune paths must not enter the pool.
         DestroyIndependentHost(host, reuse: true);
@@ -471,12 +471,12 @@ public sealed class CPrCluster
     {
         for (int i = _independentHostOrder.Count - 1; i >= 0; i--)
         {
-            War3IndependentRequestHost host = _independentHostOrder[i];
+         War3IndependentRequestHost host = _independentHostOrder[i];
             if (host.Order == null) continue; // 兼容模式创建的宿主由同步器管理
             UnitLegacy unit = host.Members.Count != 0 ? host.Members[0] : null;
             if (unit == null)
             {
-                _independentHostOrder.RemoveAt(i);
+             _independentHostOrder.RemoveAt(i);
                 DestroyIndependentHost(host);
             }
             else if (!unit.Alive || unit.Removed || !host.Order.IsActive)
@@ -506,8 +506,8 @@ public sealed class CPrCluster
             _independentHosts.Remove(HostStaleScratch[index]);
         }
 
-        _independentHostOrder.Clear();
-        _independentHostOfUnit.Clear();
+     _independentHostOrder.Clear();
+     _independentHostOfUnit.Clear();
         _independentHostByOrder.Clear();
         for (int keyIndex = 0; keyIndex < HostKeyScratch.Count; keyIndex++)
         {
@@ -528,7 +528,7 @@ public sealed class CPrCluster
                 {
                     UnitLegacy unit = host.Members[member];
                     if (unit == null) continue;
-                    _independentHostOfUnit[unit] = host;
+                 _independentHostOfUnit[unit] = host;
                     MovementExecution order = MoveReqPolicy.MoverOf(unit);
                     if (order != null)
                         host.Route.Register(order.NativeRouteCapable,
@@ -541,7 +541,7 @@ public sealed class CPrCluster
                         host.HasCommandTarget = true;
                     }
                 }
-                _independentHostOrder.Add(host);
+             _independentHostOrder.Add(host);
             }
             for (int index = hosts.Count - 1; index >= requests.Count; index--)
             {
@@ -647,7 +647,7 @@ public sealed class CPrCluster
     void DriveIndependentRequestHosts(int tick)
     {
         for (int index = 0; index < _independentHostOrder.Count; index++)
-            DriveHost(_independentHostOrder[index], tick);
+         DriveHost(_independentHostOrder[index], tick);
     }
 
     public void DriveHost(UnitLegacy unit, int tick)
@@ -917,19 +917,12 @@ public sealed class CPrCluster
     }
 
     // 宿主存在性的只读读数 (诊断用): 该单位此刻是否挂在独立点订单的请求宿主上。
-    public bool HasWar3IndependentRequestHost(UnitLegacy unit) =>
-        unit != null && _independentHostOfUnit.ContainsKey(unit);
 
-    internal CPathingFootprint IndependentRequestTargetRecord(UnitLegacy unit) =>
-        unit != null && TryHostOfUnit(unit, out War3IndependentRequestHost host) ? host.Route.TargetRecord : null;
-    internal CPathingFootprint IndependentObjectRequestRecord(UnitLegacy unit) =>
-        unit!=null&&TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            ?host.Route.ObjectRequestRecord:null;
 
-    public bool SoloRequestConsumeFailed(UnitLegacy unit) =>
-        unit != null
-        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
-        && !host.RefreshSucceeded;
+
+
+
+
 
     // ---- 成员侧消费面 (stage 2) ----
     // 原生成员 CLrPath 的共享目标由请求发布 (0x6f11a0e0), 成员入口完成位 0x10000 由
@@ -937,67 +930,22 @@ public sealed class CPrCluster
     // 同名入口 (MemberTarget / IsSharedMovementFinal / AcknowledgeSharedPointTerminal /
     // SharedMovementRefreshFailed / PostProcessCount) 在独立点订单上的对位物,
     // 只在独立请求宿主存在 (即 NativeNormalContactDispatch) 时可到达。
-    public bool TryGetSharedPoint(UnitLegacy unit, out Vec2 target)
-    {
-        target = default;
-        if (unit == null
-            || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            || !host.Route.HasTarget) return false;
-        target = host.Route.CurrentTarget;
-        return true;
-    }
 
-    public bool IsSharedPointFinal(UnitLegacy unit) => unit == null
-        || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
-        || !host.Route.HasTarget || host.Route.IsFinalTarget;
 
-    internal bool MemberAtSharedPoint(UnitLegacy unit)
-    {
-        return unit != null
-            && TryGetSharedPoint(unit, out Vec2 target)
-            && Vec2.Dist(unit.Pos, target) <= MovementExecution.NativeMovementArrivalRadius;
-    }
 
-    internal bool AcknowledgeSharedPointTerminal(UnitLegacy unit,
-        bool nativeCompletion = false)
-    {
-        if (unit == null
-            || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            || !host.Route.HasTarget || host.Route.IsFinalTarget
-            || (!nativeCompletion && !MemberAtSharedPoint(unit))) return false;
-        if (host.PointCompletionGenerations.TryGetValue(unit, out int generation)
-            && generation == host.Route.Generation)
-        {
-            return false;
-        }
-        host.PointCompletionGenerations[unit] = host.Route.Generation;
-        return true;
-    }
 
-    internal bool SharedRefreshFailed(UnitLegacy unit) => unit == null
-        || !TryHostOfUnit(unit, out War3IndependentRequestHost host)
-        || host.Route.LastRefreshFailed;
 
-    internal bool SharedPostProcessWindowOpen(UnitLegacy unit) => unit != null
-        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
-        && host.PostProcessCount < 0x14;
 
-    internal void ResetSharedPostProcessCount(UnitLegacy unit)
-    {
-        if (unit != null
-            && TryHostOfUnit(unit, out War3IndependentRequestHost host))
-            host.PostProcessCount = 0;
-    }
-    internal int SharedPostProcessCount(UnitLegacy unit) => unit != null
-        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            ? host.PostProcessCount : 0;
 
-    public string SharedPointDebug(UnitLegacy unit) => unit != null
-        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            ? $"host#{_independentHostOrder.IndexOf(host)} {host.Route.DebugState}"
-                + $" slots=[{host.Route.DebugNativeFineWindow}]"
-                + $" anchor={host.AnchorUnitId}"
-            : "<none>";
+
+
+
+
+
+
+
+
+
 
     public int War3IndependentRequestHostCount => _independentHostOrder.Count;
     public long IndependentRequestPassCount { get; private set; }
