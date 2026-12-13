@@ -236,68 +236,7 @@ public sealed class CLrPath
     // EP79: 112890 collects near the next step; 114ab0 coordinates waiting.
     // The searcher's own footprint is excluded, not the entire request/group.
     internal CursorState CheckLocalCollision(Vec2 curPos, ref Vec2 nextWaypoint)
-    {
-        LocalCollisionCheckSerial++;
-        LocalCollisionBlocker = null;
-        List<UnitLegacy> collisions = MapRef.RentLocalCollisionList();
-        try
-        {
-        MapRef.CollectLocalCollision(Self, curPos, nextWaypoint, collisions);
-        LastLocalCheckClean = collisions.Count == 0;
-        
-            
-        if (collisions.Count == 0)
-        {
-            
-            return CursorState.Stepping;
-        }
-        MapRef.LocalCollisionBlockedCount++;
-        
-        var batch = Self.World?.MovementBatch;
-        float ownSpeedSquared = this.LocalCollisionSpeedSquared(batch is CPrCluster velocitySource ? velocitySource.InstalledMovementVelocity(Self) : default);
-        // 114ab0 preserves list order: prior holdOther writes survive a later
-        // holdSelf early return. Do not sort contacts or defer these writes.
-        foreach (UnitLegacy other in collisions)
-        {
-            if (other == null || batch == null) {  continue; }
-            MovementExecution otherMove = batch is CPrCluster moverSource ? moverSource.InstalledMover(other) : null;
-            CLrPath otherPath = otherMove?.DebugCursor;
-            float otherSpeedSquared = this.LocalCollisionSpeedSquared(batch is CPrCluster otherVelocitySource ? otherVelocitySource.InstalledMovementVelocity(other) : default);
-            if (otherSpeedSquared <= 0f)
-            {
-                
-                continue;
-            }
-            if (otherMove == null)
-            {  continue; }
-            if (otherPath == null) {  continue; }
-            bool airMover = Self.MovementType == MovementType.Fly;
-            if (otherPath.LocalCollisionBlocker is { Alive: true, Removed: false })
-            {  continue; }
-            // +8a's low nibble is the route category, NOT footprint tier.
-            int ownTier = (PathingWorkOwner as MovementExecution)?.NativeRouteTier ?? 0;
-            bool sameRequestNoFormation = batch is CPrCluster motionSource ? motionSource.ShareMovementRequest(Self, other) : false
-                && otherMove.Group?.FormationEnabled != true;
-            if (!airMover && (sameRequestNoFormation || otherSpeedSquared >= ownSpeedSquared
-                || otherMove.NativeRouteTier != ownTier))
-            {
-                
-                
-                this.HoldForLocalCollision(other, 4);
-                return CursorState.Suspended;
-            }
-            
-            
-            otherPath.HoldForLocalCollision(Self, 20);
-        }
-        if (SuspendCount > 0) return CursorState.Suspended;
-        CursorState ladder = ConsumeFiniteRetry(curPos, out Vec2 retryWaypoint);
-        nextWaypoint = retryWaypoint;
-        
-        return ladder;
-        }
-        finally { MapRef.ReturnLocalCollisionList(collisions); }
-    }
+        => CLrPathBehaviorSystem.CheckLocalCollision(this, curPos, ref nextWaypoint);
 
     internal long LocalCollisionCheckSerial { get; set; }
     // 112890 本次前沿收集是否完全无碰撞；1123b0 返回 0 并保留粗航点。
@@ -344,62 +283,9 @@ public sealed class CLrPath
     internal enum WaygateConsumeResult { None,Consumed,Blocked }
 
     internal WaygateConsumeResult TryConsumeWaygate(Vec2 curPos)
-    {
-        // 112780 reads the sentinel from the fine (+60/+78) table. The
-        // managed buffer omits the sentinel slot and retains its typed edge.
-        bool fine=false;
-        PathSpecialEdge? match=null;
-        if(ReferenceEquals(FineWaypoints,FineSpecialEdgePoints)&&FineSpecialEdges!=null)
-            for(int i=0;i<FineSpecialEdges.Count;i++)
-            {
-                PathSpecialEdge edge=FineSpecialEdges[i];
-                if(edge.DestinationPointIndex-1==FineCursor
-                    &&Vec2.Dist(curPos,FineWaypoints[FineCursor])<=NativeFineArrivalThreshold)
-                {match=edge;fine=true;break;}
-            }
-        if(match==null&&CoarseSpecialEdges!=null&&CoarseCursor>=0)
-            for(int i=0;i<CoarseSpecialEdges.Count;i++)
-            {
-                PathSpecialEdge edge=CoarseSpecialEdges[i];
-                if(edge.DestinationPointIndex==CoarseCursor){match=edge;break;}
-            }
-        if(match is not PathSpecialEdge connector)return WaygateConsumeResult.None;
-        if(!fine&&MapRef.ConnectorIdAt(MapRef.CellX(curPos.X),MapRef.CellY(curPos.Y))
-            !=connector.ConnectorId)return WaygateConsumeResult.None;
-        if(!MapRef.TryGetActiveConnector(connector.ConnectorId,out UnitLegacy gate)
-            ||!ReferenceEquals(gate,connector.Gate))
-        {
-            // 112460 skips the pair when 111950 reports inactive. Only a
-            // failed landing preserves the sentinel for retry.
-            if(fine)AdvanceFineConnectorPair(connector,curPos);
-            return WaygateConsumeResult.None;
-        }
-        // Native 112460 reads the point adjacent to the sentinel, not the
-        // connector's potentially changed destination record.
-        Vec2 destination=fine?FineWaypoints[connector.DestinationPointIndex]:gate.WaygateDestination;
-        if(!MapRef.TryFindNearestLegalPointInclusive(Self,destination,5,
-                out Vec2 resolved))
-            return WaygateConsumeResult.Blocked;
-        Self.Pos=resolved;
-        Self.Transform.MarkWriter("waygate");
-        Self.TeleportVersion++;
-        if(fine)
-        {
-            // 112460 consumes the sentinel and its destination pair, then
-            // reanchors the remaining fine buffer. 112660 invalidates +74.
-            AdvanceFineConnectorPair(connector,resolved);
-        }
-        else
-        {
-            CoarseCursor++;
-    FineWaypoints=null;
-    FineCursor=-1;
-        }
-        RouteOrigin=Self.Pos;
-        return WaygateConsumeResult.Consumed;
-    }
+        => CLrPathBehaviorSystem.TryConsumeWaygate(this, curPos);
 
-    void AdvanceFineConnectorPair(PathSpecialEdge connector,Vec2 position)
+    internal void AdvanceFineConnectorPair(PathSpecialEdge connector,Vec2 position)
     {
     FineCursor=connector.DestinationPointIndex;
     FineCursor=ArcLengthScanFine(position);
@@ -446,15 +332,7 @@ public sealed class CLrPath
 
 
     internal CursorState RerouteAfterInstall(Vec2 curPos, bool unitBlockedCycle, out Vec2 nextWaypoint)
-    {
-        nextWaypoint = curPos;
-        bool repeatedPartial = RecordPartialEndpoint();
-        if (!unitBlockedCycle && !repeatedPartial && !RequestTerminalFailure)
-        {
-            return CursorState.Rerouted;
-        }
-        return ConsumeFiniteRetry(curPos, out nextWaypoint);
-    }
+        => CLrPathBehaviorSystem.RerouteAfterInstall(this, curPos, unitBlockedCycle, out nextWaypoint);
 
     // EP81 correction: 1139e0 -> 114e90(0,0,0,0) clears native slot 0
     // (the coarse/local route). The experimental dispatch preserves slot 1;
@@ -462,41 +340,9 @@ public sealed class CLrPath
     // decrements +98 and returns native 1. It does not write +94.
     // The 20-frame wait belongs to 112660, not this retry transition.
     internal CursorState ConsumeFiniteRetry(Vec2 curPos, out Vec2 next)
-    {
-        next = curPos;
-        if (PathingTarget != null)
-        {
-            int tier = Footprint.FpLevel(CollisionSize);
-            (int ring, int span) = tier switch
-            {
-                0 => (1, 3), 1 => (2, 4), 2 => (2, 5), _ => (3, 6),
-            };
-            if (MapRef.PathTexRecordInRing(MapRef.CellX(curPos.X),
-                    MapRef.CellY(curPos.Y), ring, span, MoveType, PathingTarget,Self))
-                return CursorState.Rerouted;
-        }
-        if (RetryCount == 0)
-    RetryCount= ArmRetryBudget(curPos);
-        if (RetryCount == 1)
-            return CursorState.GivenUp;
-        if (NativeNormalContactDispatch)
-        {
-            CoarseWaypoints = Array.Empty<Vec2>();
-            CoarseSpecialEdges = null;
-            CoarseCursor = 0;
-            if (FineWaypoints != null && FineCursor >= 0
-                && FineCursor < FineWaypoints.Count)
-                next = FineWaypoints[FineCursor];
-            RetryCount--;
-            return CursorState.Suspended;
-        }
-    FineWaypoints= null;
-    FineCursor= -1;
-        RetryCount--;
-        return CursorState.Suspended;
-    }
+        => CLrPathBehaviorSystem.ConsumeFiniteRetry(this, curPos, out next);
 
-    int ArmRetryBudget(Vec2 curPos)
+    internal int ArmRetryBudget(Vec2 curPos)
     {
         // 115120 reads +24 even after a partial fine result; +1c remains
         // the original destination. Keep the legacy adapter's operand until
@@ -552,7 +398,7 @@ public sealed class CLrPath
 
 
 
-    bool RecordPartialEndpoint()
+    internal bool RecordPartialEndpoint()
     {
         if (CoarseReachedGoal || CoarseWaypoints == null
             || CoarseWaypoints.Count == 0)
