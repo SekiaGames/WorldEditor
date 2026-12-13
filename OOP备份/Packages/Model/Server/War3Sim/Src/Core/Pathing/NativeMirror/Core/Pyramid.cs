@@ -352,87 +352,11 @@ public sealed class Pyramid
     }
 
     // 基础格探针（6f0f55f0）：静态高字节 + 软记录通道交集；非空链使用基础栅格访问戳去重。
-    private bool ProbeBlocked(int x, int y, uint mask)
-    {
-        if (!InBase(x, y)) return true;
-        uint cell = GetBaseCell(x, y);
-        if ((cell & mask & 0xFF000000u) != 0) return true;
-        uint id = cell & 0xFFFFFFu;
-        if (id == 0xFFFFFFu) return false;
-        int stamp = ++VisitStamp;
-        for (int visited = 1; visited < 50 && id != 0xFFFFFFu; visited++)
-        {
-            if (id >= (uint)BaseRecords.Count) break;   // 低24位=0 的纯标志格：无链可走
-            var slot = BaseRecords.Get((int)id);
-            uint next = slot.Dword0 & 0xFFFFFFu;
-            var rec = slot.Ptr;
-            if (rec != null && (slot.Dword0 & 0xFF000000u) != 0x02000000u
-                && rec.Stamp38 != -1 && (rec.Mask34 & 0x01000000u) != 0
-                && (rec.State40 & 0x10000000u) != 0 && rec.Stamp38 != stamp)
-            {
-                rec.Stamp38 = stamp;
-                if ((slot.Dword0 & 0xFF000000u) == 0x01000000u
-                    && (rec.State40 & 0x8FFFFFFFu) == 0
-                    && (rec.Mask34 & mask & 0x00FFFFFFu) != 0)
-                    return true;
-            }
-            id = next;
-        }
-        return false;
-    }
+    public bool ProbeBasePassable(int x, int y, uint mask) =>
+        PyramidBakeSystem.ProbeBasePassable(this, x, y, mask);
+    private void BakeL0(int x, int y) => PyramidBakeSystem.BakeL0(this, x, y);
+    private void BakeAggregate(int k, int x, int y) => PyramidBakeSystem.BakeAggregate(this, k, x, y);
 
-    public bool ProbeBasePassable(int x, int y, uint mask) => !ProbeBlocked(x, y, mask);
-
-    // k=0：每通道独立探基础栅格 2×2 块（6f109830 ×4：描述子=四通道掩码、shift=0/2/4/6），
-    // 被挡数 ==4 全挡 0b01 / 1-3 部分挡 0b10 / 0 不写
-    private void BakeL0(int x, int y)
-    {
-        var lvl = Levels[0];
-        int idx = y * lvl.Width + x;
-        ulong e = lvl.Entries[idx] & ~0xFF00000000000000UL;   // 位域清写（BA 00 00 00 C0 D3 EA：清全部通道态）
-        for (int c = 0; c < 4; c++)
-        {
-            int blocked = 0;
-            for (int j = 0; j < 4; j++)
-            {
-                int bx = x * 2 + (j & 1), by = y * 2 + (j >> 1);
-                if (ProbeBlocked(bx, by, TierDesc[c])) blocked++;
-            }
-            int sh = 62 - 2 * c;
-            if (blocked == 4) e |= 1UL << sh;
-            else if (blocked > 0) e |= 2UL << sh;
-        }
-        lvl.Entries[idx] = e;
-    }
-
-    // k≥1：每通道独立聚合 4 个子层目同通道 2bit —— 全挡/越界 → 计数+1；部分挡 → 立判部分挡；
-    // 0 但 byte[rec+6]!=0（connector）→ 立判部分挡；计数==4 全挡 / 1-3 部分挡 / 0 不写
-    private void BakeAggregate(int k, int x, int y)
-    {
-        var lk = Levels[k];
-        var src = Levels[k - 1];
-        int idx = y * lk.Width + x;
-        ulong ne = lk.Entries[idx] & ~0xFF00000000000000UL;
-        for (int c = 0; c < 4; c++)
-        {
-            int full = 0;
-            bool partial = false;
-            for (int j = 0; j < 4; j++)
-            {
-                int cx = x * 2 + (j & 1), cy = y * 2 + (j >> 1);
-                if (cx >= src.Width || cy >= src.Height) { full++; continue; }
-                ulong e = src.Entries[cy * src.Width + cx];
-                int st = PyramidLevel.StateOf(e, 2 * c);
-                if (st == 1) full++;
-                else if (st == 2) partial = true;
-                else if ((((uint)(e >> 48)) & 0xFF) != 0) partial = true;   // connector（byte+6）
-            }
-            int sh = 62 - 2 * c;
-            if (!partial && full == 4) ne |= 1UL << sh;
-            else if (partial || full > 0) ne |= 2UL << sh;
-        }
-        lk.Entries[idx] = ne;
-    }
 }
 
 public readonly struct NativeWorldRectangle
