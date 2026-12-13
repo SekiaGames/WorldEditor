@@ -207,12 +207,7 @@ public sealed class CPrCluster
     // and world-wide same-destination counts are different quantities.
 
 
-    internal bool ShareMovementRequest(UnitLegacy first, UnitLegacy second)
-    {
-        // 刀1 转正 (EP149): 独立点订单在 native 是各自单成员簇 —— 陌生人, 不共享
-        // 请求; 桶归并子句已删除。共享面 = 显式 MovementGroup 命令。
-        return first.MoveReqId >= 0 && first.MoveReqId == second.MoveReqId;
-    }
+
 
     [StaticField]
     public static bool DefaultConsumeGatedVelocity { get; } =
@@ -297,23 +292,11 @@ public sealed class CPrCluster
     internal const int MovementPoolLimit = 256;
     internal Stack<MovementExecution> _movementFree;
 
-    internal bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
-    {
-        host = _independentHostOfUnit.TryGetValue(unit, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
-        return host != null;
-    }
 
-    internal bool TryHostOfNode(CPrCluster node, out War3IndependentRequestHost host)
-    {
-        host = _independentHostByNode.TryGetValue(node, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
-        return host != null;
-    }
 
-    internal bool TryHostByOrder((UnitLegacy UnitLegacy, MovementExecution Order) key, out War3IndependentRequestHost host)
-    {
-        host = _independentHostByOrder.TryGetValue(key, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
-        return host != null;
-    }
+
+
+
 
 
     internal void ResetMemberRecords()
@@ -377,7 +360,7 @@ public sealed class CPrCluster
 
 
     internal MovementExecution RegisteredMover(CPrCluster host, UnitLegacy unit)
-        => TryHostOfNode(host, out War3IndependentRequestHost solo)
+        => this.TryHostOfNode(host, out War3IndependentRequestHost solo)
             ? solo.Order : MoveReqPolicy.MoverOf(unit);
 
 
@@ -641,7 +624,7 @@ public sealed class CPrCluster
     {
         object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
             ? groupKey.Item1
-            : TryHostOfNode(host, out War3IndependentRequestHost request)
+            : this.TryHostOfNode(host, out War3IndependentRequestHost request)
                 ? request.Order : null;
         // 118cc0 loops only over this request's records. Empty requests need
         // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
@@ -697,7 +680,7 @@ public sealed class CPrCluster
         bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
             ? ReferenceEquals(installed.Order.Group, key.Item1)
                 && unit.MoveReqId == key.Item2
-            : TryHostOfNode(host, out War3IndependentRequestHost solo)
+            : this.TryHostOfNode(host, out War3IndependentRequestHost solo)
                 && ReferenceEquals(solo.Order, installed.Order)
                 && solo.Members.Contains(unit);
         return belongs;
@@ -829,7 +812,7 @@ public sealed class CPrCluster
 
     bool SoloZeroBroadcast(UnitLegacy unit) => ConsumeGatedVelocity
         && unit != null
-        && TryHostOfUnit(unit, out War3IndependentRequestHost host)
+        && this.TryHostOfUnit(unit, out War3IndependentRequestHost host)
         && host != null && !host.RefreshSucceeded;
 
     bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
