@@ -206,7 +206,7 @@ private AboutDialogFrame _aboutDialog;
         _portrait = new PortraitFrame(Scene.Entity.PortraitState());
         _selectionGroup = new SelectionGroupFrame(resolver, Scene.Entity.SelectionGroupState());
         _idlePeon = new IdlePeonFrame(resolver, skin, Scene.Entity.IdlePeonState());
-        _inventory = new InventoryFrame(resolver);
+        _inventory = new InventoryFrame(resolver, Scene.Entity.InventoryState());
         _queue = new QueueIconRowFrame(resolver, skin, Scene.Entity.QueueIconState());
         _queue.SlotClicked = slot => QueueSlotClicked?.Invoke(slot);
         _queue.ConstructionClicked = () => QueueConstructionClicked?.Invoke();
