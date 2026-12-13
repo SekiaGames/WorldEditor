@@ -202,7 +202,7 @@ private AboutDialogFrame _aboutDialog;
         _infoPanel = new UnitInfoPanelFrame(resolver, skin, Scene.Entity.UnitInfoPanelState());
         _itemDetail = new ItemDetailFrame(resolver.Resolve);
         _minimap = new MinimapFrame(resolver, skin, misc, Scene.Entity.MinimapState());
-        _heroBar = new HeroBarFrame(resolver);
+        _heroBar = new HeroBarFrame(resolver, Scene.Entity.HeroBarState());
         _portrait = new PortraitFrame();
         _selectionGroup = new SelectionGroupFrame(resolver, Scene.Entity.SelectionGroupState());
         _idlePeon = new IdlePeonFrame(resolver, skin, Scene.Entity.IdlePeonState());
