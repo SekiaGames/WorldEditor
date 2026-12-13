@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.OpenWC3.Game;
@@ -27,7 +27,7 @@ public sealed class MovementExecution
     public ET.StandalonePathing.Unit.NativeListHead List38 { get => Order.List38; set => Order.List38 = value; }
     public EventTargetKind EventTargetKind { get => Order.EventTargetKind; set => Order.EventTargetKind = value; }
     public object OrderTargetItem { get => Order.OrderTargetItem; set => Order.OrderTargetItem = value; }
-    public object CommandIdentity { get => Order.CommandIdentity; set => Order.CommandIdentity = value; }
+    public int CommandIdentity { get => Order.CommandIdentity; set => Order.CommandIdentity = value; }
     public float X48 { get => Order.X48; set => Order.X48 = value; }
     public float Y50 { get => Order.Y50; set => Order.Y50 = value; }
     public ET.StandalonePathing.Orders.OrderPointData? Point54 { get => Order.Point54; set => Order.Point54 = value; }
@@ -136,7 +136,7 @@ public sealed class MovementExecution
         NextOrder2c = ET.StandalonePathing.Unit.NativeListHead.Empty;
         EventTargetKind = EventTargetKind.None;
         OrderTargetItem = null;
-        CommandIdentity = null;
+        CommandIdentity = 0;
         Field24 = 851986;
         Field28 = 0;
         X48 = target.X;

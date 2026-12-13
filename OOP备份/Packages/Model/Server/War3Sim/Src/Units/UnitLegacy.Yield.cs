@@ -1,11 +1,11 @@
-namespace ET.OpenWC3;
+﻿namespace ET.OpenWC3;
 
 public sealed partial class UnitLegacy
 {
     UnitMoveRequestState MoveRequestState =>
         EcsUnit.GetComponent<UnitMoveRequestState>() ?? EcsUnit.AddComponent<UnitMoveRequestState>();
 
-    public object OrderCommandIdentity
+    public int OrderCommandIdentity
     {
         get => MoveRequestState.OrderCommandIdentity;
         internal set => MoveRequestState.OrderCommandIdentity = value;

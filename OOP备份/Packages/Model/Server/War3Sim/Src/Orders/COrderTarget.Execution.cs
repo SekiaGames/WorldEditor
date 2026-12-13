@@ -13,7 +13,7 @@ public partial class COrderTarget
         :this(t?.Pos??default,851983)
     {
         Target=t;
-        CommandIdentity=movementGroup;
+        CommandIdentity=movementGroup?.Id??0;
         this.ConfigureTargetRequest(autoRetarget,allowChase);
     }
     internal bool IsFollowOrder;

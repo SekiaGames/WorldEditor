@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -29,7 +29,8 @@ public partial class COrder
     public object OrderTargetItem;
     // 69bc60/6a0740: identity of the command context, null = (-1,-1).
     // Shared by one dispatch, independently of spatial MovementRequest IDs.
-    public object CommandIdentity { get; set; }
+    public int CommandIdentity { get; set; }
+    internal UnitLegacy QueueOwner => _ownerLink.QueueUnit;
 
 
 

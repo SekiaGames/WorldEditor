@@ -187,6 +187,14 @@ public sealed class CPrCluster
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
     internal Dictionary<int, (MovementGroup Group, EntityRef<War3CPrClusterGroup> Host)> _groups => _storage.Groups ??= new();
     internal List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
+    internal Dictionary<int, MovementGroup> GroupRegistry => _storage.GroupRegistry ??= new();
+    internal void RegisterGroup(MovementGroup group)
+    {
+        if (group == null) return;
+        GroupRegistry[group.Id] = group;
+    }
+    internal MovementGroup GroupById(int id) =>
+        id != 0 && GroupRegistry.TryGetValue(id, out MovementGroup group) ? group : null;
 
     [StaticField]
     public static bool DefaultIndependentRequestHosts { get; } = CLrPath.NativeContactEnabled;

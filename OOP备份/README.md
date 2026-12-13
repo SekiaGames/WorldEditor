@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 344）；文件 355 个、总行数 45,822 行（按 wc -l）。
+同步时间：2026-12-13（Round 346）；文件 355 个、总行数 45,831 行（按 wc -l）。
 其中普通类 547 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
@@ -269,9 +269,9 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（39 个，9,080 行）
+### 路径镜像（Src/Core/Pathing）（39 个，9,088 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 304 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 312 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 423 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1214 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行
@@ -396,9 +396,9 @@
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（9 个，500 行）
+### 订单族（Src/Orders）（9 个，501 行）
 
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 69 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 70 行
 - `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 79 行
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 87 行
