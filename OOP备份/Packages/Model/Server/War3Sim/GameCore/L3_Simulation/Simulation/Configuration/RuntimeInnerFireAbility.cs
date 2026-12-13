@@ -109,20 +109,12 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeInnerFireBuff(
     float damageIncreaseFactor,float armorBonus,float lifeRegeneration) : Buff
 {
-    float _armor;
-    float _regeneration;
+    internal float InitialArmorBonus=>armorBonus;
+    internal float InitialLifeRegeneration=>lifeRegeneration;
     public float DamageIncreaseFactor=>damageIncreaseFactor;
     public override string Name=>ObjectData?.GetString("Bufftip","Inner Fire")??"Inner Fire";
-    protected override void OnBuffAdd()
-    {
-        _armor=armorBonus;_regeneration=lifeRegeneration;
-        Owner.ArmorBonus+=_armor;Owner.LifeRegen+=_regeneration;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.ArmorBonus-=_armor;Owner.LifeRegen-=_regeneration;
-        _armor=0;_regeneration=0;
-    }
+    protected override void OnBuffAdd()=>InnerFireBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>InnerFireBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
         if(damage.IsAttack)damage.DamageMultiplier*=Math.Max(0,1+damageIncreaseFactor);
