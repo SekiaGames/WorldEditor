@@ -13,12 +13,7 @@ public sealed class CPrCluster
     public int PoolIndex { get; set; } = -1;
     public int Serial { get; set; } = -1;
 
-    public void FilterPresenceForPlanning(UnitLegacy unit)
-    {
-        if (unit == null) return;
-        unit.RequestPresenceFilteredForPlanning = true;
-        _presenceFiltered.Add(unit);
-    }
+
 
     // ---- 组回指 + 引用计数 (EP14 §3 P5) ----
     internal EntityRef<War3CPrClusterGroup> _group;
@@ -246,26 +241,9 @@ public sealed class CPrCluster
     // detaches it only when its final member order is gone. Keep that host
     // across frames rather than rebuilding a group reference in every Commit.
 
-    public string DescribeGroupedHost(MovementGroup group, int requestId)
-        => GroupRequestHosts.TryGetValue((group, requestId), out var host)
-            ? $"host=registered linked={host.Prev != null} refs={host.GroupCluster()?.RefCount} "
-                + $"orders={_groupRequestOrders.GetValueOrDefault((group, requestId))?.Count}"
-            : "host=missing";
 
-    public void UnregisterGroupedOrder(MovementGroup group, int requestId,
-        MovementExecution order)
-    {
-        if (group == null || requestId < 0 || order == null) return;
-        var key = (group, requestId);
-        if (!_groupRequestOrders.TryGetValue(key, out var orders)
-            || !orders.Remove(order) || orders.Count != 0) return;
-        _groupRequestOrders.Remove(key);
-        group.CancelRequestPathingWork(_world, requestId);
-        CPrCluster host = GroupRequestHosts[key];
-        host.Unlink();
-        host.SetGroup(null);
-        GroupRequestHosts.Remove(key);
-    }
+
+
 
     // A request registered by the later unit phase cannot enter the already
     // completed 1071d0 chain traversal. Its order will evaluate on the next
@@ -321,66 +299,6 @@ public sealed class CPrCluster
     internal static readonly bool SoloNoMerge =
         Environment.GetEnvironmentVariable("OPENWC3_SOLO_NO_MERGE") != "0";
 
-    public static void SelectSuppressedInto(
-        IReadOnlyList<SuppressionCandidate> candidates, Vec2 direction,
-        HashSet<UnitLegacy> suppressed)
-    {
-        suppressed.Clear();
-        if (candidates == null || candidates.Count <= 1) return;
-        Vec2 axis = direction.Normalized;
-        if (axis.Length <= 0f) axis = new Vec2(1f, 0f);
-        ProjectionEntry[] entries = System.Buffers.ArrayPool<ProjectionEntry>.Shared.Rent(
-            candidates.Count);
-        for (int index = 0; index < candidates.Count; index++)
-        {
-            SuppressionCandidate candidate = candidates[index];
-            float projection = candidate.Position.X * axis.X
-                + candidate.Position.Y * axis.Y;
-            float extent = MathF.Max(0f, candidate.Radius) + 1f;
-            entries[index] = new ProjectionEntry(
-                candidate, projection - extent, projection + extent);
-        }
 
-        // Native selection sort repeatedly moves the strictly smallest first
-        // endpoint to the tail, producing descending first-endpoint order.
-        for (int tail = candidates.Count - 1; tail > 0; tail--)
-        {
-            int minimum = tail;
-            float value = entries[tail].First;
-            for (int index = tail - 1; index >= 0; index--)
-            {
-                if (!(entries[index].First < value)) continue;
-                value = entries[index].First;
-                minimum = index;
-            }
-            if (minimum == tail) continue;
-            (entries[minimum], entries[tail]) = (entries[tail], entries[minimum]);
-        }
-
-        int minimumRank = 0x10;
-        for (int current = candidates.Count - 1; current >= 0; current--)
-        {
-            ProjectionEntry entry = entries[current];
-            int rank = entry.Candidate.FormationRank & 0xf;
-            if (rank > minimumRank)
-            {
-                suppressed.Add(entry.Candidate.UnitLegacy);
-                continue;
-            }
-            minimumRank = rank;
-            for (int prior = current - 1;
-                 prior >= 0 && entry.Second > entries[prior].First;
-                 prior--)
-            {
-                int priorRank = entries[prior].Candidate.FormationRank & 0xf;
-                if (priorRank < rank)
-                {
-                    suppressed.Add(entry.Candidate.UnitLegacy);
-                    break;
-                }
-            }
-        }
-        System.Buffers.ArrayPool<ProjectionEntry>.Shared.Return(entries);
-    }
 
 }
