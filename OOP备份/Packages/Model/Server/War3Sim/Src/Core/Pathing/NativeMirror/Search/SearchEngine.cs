@@ -86,7 +86,7 @@ public sealed class SearchEngine
 
 
     public int Expanded;
-    public int ReconstructedConnectorCount { get; private set; }
+    public int ReconstructedConnectorCount { get; internal set; }
     public int Generation;
     public int BestD2 = int.MaxValue;
     public int BestCell = -1;
@@ -99,13 +99,13 @@ public sealed class SearchEngine
     public bool CoarseEarlyStop;
 
     public NodeHeap _open = new();
-    private int _lastExpanded = -3;
+    internal int _lastExpanded = -3;
     public int Pushes;
     public Action<string> DiagnosticAllocTrace;
-    private readonly Core.PyramidCtx _ctx = new();   // 惰性初始化域（每引擎一份，native Acc 自有）
+    internal readonly Core.PyramidCtx _ctx = new();   // 惰性初始化域（每引擎一份，native Acc 自有）
     [StaticField]
     private static int _engineSeq;
-    private readonly int _engineId = ++_engineSeq;   // 版本戳混入引擎序号（共享金字塔防跨引擎碰撞）
+    internal readonly int _engineId = ++_engineSeq;   // 版本戳混入引擎序号（共享金字塔防跨引擎碰撞）
 
     private readonly List<(int flag, int x, int y)> _connections = new();
     public List<(int flag, int x, int y)> Connections
@@ -155,88 +155,10 @@ public sealed class SearchEngine
 
     public uint QueryMask = 0x0F000001u;
 
-    public int Begin(CellPos from, CellPos to, int sizeClassMask, int timestamp)
-    {
-        _open = new NodeHeap();
-        Expanded = 0;
-        ReconstructedConnectorCount = 0;
-        BestD2 = int.MaxValue;
-        BestCell = -1;
-        _lastExpanded = -3;
-        ChainTail94 = ChainSentinel;
-        CoarseEarlyStop = false;
-        if (Coarse && ArcQuery != null) ArcQuery.HitSelf = false;
-        Generation++;
-        _ctx.Stamp2c = unchecked((int)(Generation * 0x9E3779B1L + _engineId));   // 唯一（引擎, 代数）对
-        _ctx.IdSource6c = 0;              // 块分配计数器（entry id16 = 低16位）
-        _ctx.BlockBase = CellRecordCount; // 块记录索引 = 格记录数 + id16
-        _ctx.BlockRecordAlloc = AllocBlockRecord;
-        if (NativeFineMode) Records = Array.Empty<SearchRecord>();
-        // 6f110980→6f0f4e50 的对应物：每次搜索前复位记录表（否则上一搜的 State/G 残留会挡路）
-        for (int resetIndex = 0; resetIndex < Records.Length; resetIndex++)
-        {
-            ref SearchRecord r0 = ref Records[resetIndex];
-            r0.State = -1; r0.G = 0; r0.Parent = -1; r0.H = 0; r0.Flag23 = 0;
-        }
-        int height = NativeFineMode ? Pyramid.Levels[0].Height : Pyramid.BaseHeight;
-        if ((uint)from.X >= (uint)Width || (uint)from.Y >= (uint)height) return 0;
-        if (Coarse)
-        {
-            CellStart = from.Y * Width + from.X;   // 粗搜：格 id（FA-G1 度量域）
-            CellGoal = to.Y * Width + to.X;
-        }
-        else
-        {
-            CellStart = Ed40(0, from.X, from.Y);
-            if (CellStart == -1) { CellGoal = -1; return 1; }  // 起格不可走：[+200]=-1 返 1（平凡）
-            CellGoal = Ed40(0, to.X, to.Y);
-        }
-        GoalX = to.X; GoalY = to.Y;
-        // 6f111380 装配序：partial 兜底初值 = 起点记录及其到目标 d²（一步未走仍交付起点）
-        int bdx = from.X - to.X, bdy = from.Y - to.Y;
-        BestCell = CellStart;
-        BestD2 = bdx * bdx + bdy * bdy;
-        if (CellStart == CellGoal) return 1;
+    public int Begin(CellPos from, CellPos to, int sizeClassMask, int timestamp) =>
+        SearchMainLoopSystem.Begin(this, from, to, sizeClassMask, timestamp);
 
-        ref SearchRecord rec = ref Records[CellStart];
-        rec.X = from.X; rec.Y = from.Y;
-        if (CellStart < CellRecordCount) rec.ConnIndex20 = ConnIndexOf(CellStart);
-        rec.VisitCount++;
-        rec.State = -2;
-        rec.Link10 = -1;
-        rec.H = timestamp;                        // 暂存（源无 h）
-        Pushes++; _open.Push(0, CellStart, rec.VisitCount);
-        return 2;
-    }
-
-    public int Pump()
-    {
-        while (_open.Count > 0)
-        {
-            Expanded++;
-            if (Expanded > ExpandBudget) return -1;       // 耗尽时计数 = 701/401（多一次增量，第 701 次未展开）
-            var (id, visit) = _open.Pop();
-            ref SearchRecord rec = ref Records[id];
-            if (rec.VisitCount != visit) continue;    // 惰性失效跳过
-            rec.State = -1; rec.Link10 = -1; rec.VisitCount++;   // native 瞬态（6f1106a0）
-            if (id == CellGoal) return id;
-            if (rec.Tier22 != 0) ExpandBlock(id, rec.Tier22, rec.X, rec.Y);
-            else Expand(id);
-            // 6f0f6c20@6f0f6c80：粗搜先展开，再读早停旗；命中时清旗，
-            // 返回当前节点并跳过已触链表尾插。
-            if (Coarse && CoarseEarlyStop)
-            {
-                CoarseEarlyStop = false;
-                if (ArcQuery != null) ArcQuery.HitSelf = false;
-                return id;
-            }
-            rec.State = ChainTail94;
-            rec.Link10 = -1;
-            if (ChainTail94 != ChainSentinel) Records[ChainTail94].Link10 = id;
-            ChainTail94 = id;
-        }
-        return -1;
-    }
+    public int Pump() => SearchMainLoopSystem.Pump(this);
 
     private void UnbindFromChain(int id) => SearchRelaxSystem.UnbindFromChain(this, id);
 
@@ -252,7 +174,7 @@ public sealed class SearchEngine
         return Pyramid.ResolveCell(tier - 1, x, y, out _, _ctx, ChannelShift);
     }
 
-    private int AllocBlockRecord(int id16, int tier, int x, int y, int connByte)
+    internal int AllocBlockRecord(int id16, int tier, int x, int y, int connByte)
     {
         int id = _ctx.BlockBase + id16;
         DiagnosticAllocTrace?.Invoke($"id={id} tier={tier} x={x} y={y}");
@@ -287,48 +209,7 @@ public sealed class SearchEngine
     internal void TryEnterRecord(int parentId, int childId, int? connectionCost = null) =>
         SearchRelaxSystem.TryEnterRecord(this, parentId, childId, connectionCost);
 
-    private void Expand(int id)
-    {
-        int w = Width;
-        int x = NativeFineMode ? Records[id].X : id % w;
-        int y = NativeFineMode ? Records[id].Y : id / w;
-        if (Coarse && ArcQuery != null)
-        {
-            var sides = Placement.Footprint.CoarseSides(ArcQuery, x, y, ArcClass);
-            if (ArcQuery.HitSelf) CoarseEarlyStop = true;
-            if (sides[0]) TryEnter(id, x - 1, y - 1);   // NW
-            if (sides[1]) TryEnter(id, x, y - 1);       // N
-            if (sides[2]) TryEnter(id, x + 1, y - 1);   // NE
-            if (sides[3]) TryEnter(id, x - 1, y);       // W
-            if (sides[4]) TryEnter(id, x + 1, y);       // E
-            if (sides[5]) TryEnter(id, x - 1, y + 1);   // SW
-            if (sides[6]) TryEnter(id, x, y + 1);       // S
-            if (sides[7]) TryEnter(id, x + 1, y + 1);   // SE
-            return;                                     // 粗搜全走弧段门控（含正交）
-        }
-        if (Coarse)
-        {
-            bool n0 = Passable(x, y - 1), e0 = Passable(x + 1, y), s0 = Passable(x, y + 1), w0 = Passable(x - 1, y);
-            if (n0) TryEnter(id, x, y - 1);
-            if (e0) TryEnter(id, x + 1, y);
-            if (s0) TryEnter(id, x, y + 1);
-            if (w0) TryEnter(id, x - 1, y);
-            if (n0 && e0) TryEnter(id, x + 1, y - 1);      // FA-F4：无角切（双正交判据）
-            if (e0 && s0) TryEnter(id, x + 1, y + 1);
-            if (s0 && w0) TryEnter(id, x - 1, y + 1);
-            if (w0 && n0) TryEnter(id, x - 1, y - 1);
-            return;
-        }
-        bool n = Probe0N(id, x, y - 1);
-        bool e = Probe0E(id, x + 1, y);
-        bool s = Probe0S(id, x, y + 1);
-        bool wm = Probe0W(id, x - 1, y);
-        if (n && e) Probe0Diag(id, x + 1, y - 1, (dx, dy) => CellFree(dx + 1, dy));      // 6f110010+6f110060
-        if (e && s) Probe0Diag(id, x + 1, y + 1, (dx, dy) => CellFree(dx + 1, dy + 1));  // 6f110a00+6f110a50
-        if (s && wm) Probe0Diag(id, x - 1, y + 1, (dx, dy) => CellFree(dx, dy + 1));     // 6f110dc0 内联
-        if (wm && n) Probe0Diag(id, x - 1, y - 1, null);                                  // 6f110190 无门
-        ConnTailHook(id, x, y);
-    }
+    private void Expand(int id) => SearchMainLoopSystem.Expand(this, id);
 
     // ── tier0 正交/对角探针（ed40(0) + mode-2 走廊门 + 770；-1 = 不可走）──────────────
     private bool Probe0N(int idx, int nx, int ny) => SearchRelaxSystem.Probe0N(this, idx, nx, ny);
@@ -354,18 +235,18 @@ public sealed class SearchEngine
         TryEnter(id, cn.x, cn.y, 1);           // 6f111970：跳连边 cost = 源.g + 1
     }
 
-    private int Step(int dx, int dy)
+    internal int Step(int dx, int dy)
     {
         if (!Coarse) return NativeConstants.StepCost(dx, dy);
         return (dx != 0 && dy != 0) ? 21 : 15;    // FA-G1：粗搜直 15 / 斜 21
     }
 
-    private bool Passable(int x, int y)
+    internal bool Passable(int x, int y)
     {
         return !BaseCellBlocked(x, y);
     }                                                                      // 由 tier 块级扩展消费
 
-    private bool BaseCellBlocked(int x, int y)
+    internal bool BaseCellBlocked(int x, int y)
     {
         if (Coarse) return NativeCellQuery.Probe(Pyramid, x, y, QueryMask).Blocked;
         // The 1:1 fixture uses this engine without the native fine-tier domain.
@@ -374,42 +255,8 @@ public sealed class SearchEngine
         return false;
     }
 
-    private void TryEnter(int parentId, int x, int y, int? stepCost = null)
-    {
-        int w = Width;
-        int hgt = Pyramid.BaseHeight;
-        if ((uint)x >= (uint)w || (uint)y >= (uint)hgt) return;   // EP-X3: y 界 = 高度
-        int id = y * w + x;                                     // EP-X3 转置修正
-        var parent = Records[parentId];
-        var child = Records[id];
-
-        int gx = x - (parentId % w), gy = y - (parentId / w);
-        int newG = parent.G + (stepCost ?? Step(gx, gy));
-        int dxg = x - GoalX, dyg = y - GoalY;
-        int h = Coarse ? NativeConstants.OctileHeuristic(dxg, dyg) : NativeConstants.Heuristic(dxg, dyg);
-
-        if (child.State != -1)                    // native：node[+0xc] != -1（-2 在堆 / ≥-3 扩展链）
-        {
-            if (newG >= child.G) return;          // 卫门：CMP newG,node.G; JNC 弃
-            if (child.State == -2) child.VisitCount++;   // 在堆 → 失效旧堆项（重推）
-            else UnbindFromChain(id);             // EP-X3：闭合/链上节点重开 → 6f110920 解绑
-        }
-        else
-        {
-            int d2 = dxg * dxg + dyg * dyg;
-            if (d2 < BestD2) { BestD2 = d2; BestCell = id; }
-        }
-        child.Parent = parentId;
-        child.X = x; child.Y = y;
-        child.G = newG;
-        child.H = h;
-        child.Flag23 = stepCost.HasValue ? parent.ConnIndex20 : (byte)0;
-        child.ConnIndex20 = ConnIndexOf(id);
-        child.VisitCount++;
-        child.State = -2;
-        child.Link10 = -1;
-        Pushes++; _open.Push(newG + h, id, child.VisitCount);
-    }
+    private void TryEnter(int parentId, int x, int y, int? stepCost = null) =>
+        SearchMainLoopSystem.TryEnter(this, parentId, x, y, stepCost);
 
     // 回溯路径（引擎无显式路数组；6f10f180 安装语义的对应物；块记录 = 代表格坐标）
     public List<CellPos> BuildPath(int goalId)
