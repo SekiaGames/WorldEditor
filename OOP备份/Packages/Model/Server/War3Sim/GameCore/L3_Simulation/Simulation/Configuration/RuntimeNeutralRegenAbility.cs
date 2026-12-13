@@ -28,43 +28,23 @@ public sealed class RuntimeNeutralRegenAbility : AuraAbility
 public sealed class RuntimeNeutralRegenBuff(
     float lifeRegenerationFactor,float manaRegenerationFactor) : AuraBuff
 {
-    float _lifeFactor=lifeRegenerationFactor;
-    float _manaFactor=manaRegenerationFactor;
-    float _appliedLife;
-    float _appliedMana;
+    internal float InitialLifeFactor=>lifeRegenerationFactor;
+    internal float InitialManaFactor=>manaRegenerationFactor;
 
     public override string Name=>ObjectData?.GetString("Name","Neutral Regeneration")
         ??"Neutral Regeneration";
-    /// <summary>实际挂载的 buff 物编(ANrl/ANrm); 表现层按它的 Targetart 生成回复特效。</summary>
-    public string BuffRawcode { get; set; } = "";
-
-    protected override void OnBuffAdd()=>RefreshRegeneration();
-
-    internal void RefreshRegeneration()
+    public string BuffRawcode
     {
-        // Game.dll 53fe90 sets the percentage flag for both attached abilities.
-        float life=Owner.MaxLife*_lifeFactor;
-        float mana=Owner.MaxMana*_manaFactor;
-        Owner.AlwaysLifeRegenBonus+=life-_appliedLife;
-        Owner.ManaRegen+=mana-_appliedMana;
-        _appliedLife=life;_appliedMana=mana;
+        get => NeutralRegenSystem.BuffRawcode(this);
+        set => NeutralRegenSystem.SetBuffRawcode(this,value);
     }
 
-    public void RefreshFrom(RuntimeNeutralRegenAbility aura,int level)
-    {
-        _lifeFactor=aura.LifeRegenerationFactor;
-        _manaFactor=aura.ManaRegenerationFactor;
-        Source=aura.Owner;Caster=aura.Owner;SourceAura=aura;SourceAbility=aura;
-        AuraLevel=level;
-        Refresh();
-        RefreshRegeneration();
-    }
+    protected override void OnBuffAdd()=>NeutralRegenSystem.OnBuffAdd(this);
 
+    internal void RefreshRegeneration()=>NeutralRegenSystem.RefreshRegeneration(this);
 
-    protected override void OnBuffRemove()
-    {
-        Owner.AlwaysLifeRegenBonus-=_appliedLife;
-        Owner.ManaRegen-=_appliedMana;
-        _appliedLife=0;_appliedMana=0;
-    }
+    public void RefreshFrom(RuntimeNeutralRegenAbility aura,int level)=>
+        NeutralRegenSystem.RefreshFrom(this,aura,level);
+
+    protected override void OnBuffRemove()=>NeutralRegenSystem.OnBuffRemove(this);
 }
