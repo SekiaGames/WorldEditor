@@ -10,6 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeChemicalRageAbility : Ability
 {
+    internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeChemicalRageAbility(War3ObjectData objects) { this.objects = objects;  }
     UnitChemicalRage State()=>Owner?.EcsUnit?.GetComponent<UnitChemicalRage>();
@@ -56,22 +57,8 @@ public sealed class RuntimeChemicalRageAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         Owner!=null&&!string.IsNullOrEmpty(AlternateFormUnitId);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner==null||!UnitFactory.Transform(objects,Owner,AlternateFormUnitId))
-            return;
-        foreach(RuntimeChemicalRageBuff existing in Owner.Abilities
-                    .OfType<RuntimeChemicalRageBuff>().ToArray())
-            Owner.RemoveAbility(existing);
-        var buff=new RuntimeChemicalRageBuff(objects,NormalFormUnitId)
-            {Caster=Owner,SourceAbility=this};
-        BuffTypeData data=objects?.GetBuff(MorphBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(MorphBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(MorphBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=Owner.IsHero?HeroDuration:NormalDuration;
-        Owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ChemicalRageAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string rawcode)
     {

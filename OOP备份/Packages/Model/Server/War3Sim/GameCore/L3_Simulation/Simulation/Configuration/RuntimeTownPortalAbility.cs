@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -31,11 +31,8 @@ public sealed class RuntimeTownPortalAbility(
             &&target.PlayerId==Owner.PlayerId
             &&target.Abilities.Get<ConstructionProgress>()==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        TownPortalSystem.Begin(this,target);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TownPortalAbilitySystem.OnEffect(this,target,point);
+
 
 
     internal void CompleteTeleport()

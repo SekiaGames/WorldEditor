@@ -456,7 +456,7 @@ public sealed class RuntimePossessionAbility : Ability
 
 public sealed class RuntimeControlMagicAbility : Ability
 {
-    War3ObjectData _objects;
+    internal War3ObjectData _objects;
     public RuntimeControlMagicAbility() { }
     public RuntimeControlMagicAbility(War3ObjectData objects) { _objects=objects; }
     internal TargetFlags CastTargets;
@@ -479,7 +479,7 @@ public sealed class RuntimeControlMagicAbility : Ability
         UsesCurrentLife?target.Life:target.MaxLife)*ManaPerHitPoint;
     public override void OnLevelUp()=>RefreshControlMagicData();
     public override void OnLevelDown()=>RefreshControlMagicData();
-    bool IsLegalTarget(UnitLegacy target)=>Owner!=null&&target?.Alive==true&&!target.Removed
+    internal bool IsLegalTarget(UnitLegacy target)=>Owner!=null&&target?.Alive==true&&!target.Removed
         &&!target.MagicImmune
         &&target.Identity.Is(Classification.Summoned)&&target.TypeLevel<=MaximumLevel
         &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
@@ -496,31 +496,8 @@ public sealed class RuntimeControlMagicAbility : Ability
         Owner.Mana-=cost;
         return true;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!IsLegalTarget(target))return;
-        // Native 4AC8E0 retains an existing running non-magic lifetime.
-        // A stopped lifetime is removed before ownership changes, then Bcmg
-        // is attached using Control Magic's duration (zero means permanent).
-        var previous=target.Abilities.OfType<RuntimeTimedLifeAbility>().FirstOrDefault();
-        // UnitApplyTimedLife can carry a raw buff ID absent from object data;
-        // that fallback still owns a running timer on the unit fields.
-        bool retain=previous!=null?!previous.Permanent:
-            !string.IsNullOrEmpty(target.TimedLifeBuffRawcode)&&target.TimedLifeRemaining>=0;
-        if(previous!=null&&!retain)target.Abilities.Remove(previous);
-        else if(!retain)
-        {
-            target.TimedLifeBuffRawcode="";target.TimedLifeRemaining=-1;
-        }
-        RuntimePossessionAbility.TransferOwnership(target,Owner);
-        if(retain)return;
-        int level=Math.Max(1,Level);
-        string buff=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level,"Bcmg");
-        if(string.IsNullOrWhiteSpace(buff)||buff=="-")buff="Bcmg";
-        float duration=RuntimeAbilityNumbers.ReadFloat(ObjectData,target.UsesHeroSpellRules?"HeroDur":"Dur",level,0);
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ControlMagicAbilitySystem.OnEffect(this,target,point);
 
-        RuntimeAbilityFactory.ApplyTimedLife(_objects,target,buff.Trim(),duration,permanent:duration<=0);
-    }
 }
 
 /// <summary>Spell Steal（Asps）：敌方正面 Buff 转给友军，友方负面 Buff 转给敌军。</summary>
