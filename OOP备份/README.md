@@ -2,11 +2,11 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 178）；文件 358 个、总行数 52,213 行（按 wc -l）。
+同步时间：2026-12-13（Round 180）；文件 358 个、总行数 52,172 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 1,764 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 1,723 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 1,345 行
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,228 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1,214 行
@@ -268,9 +268,9 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（42 个，11,429 行）
+### 路径镜像（Src/Core/Pathing）（42 个，11,388 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 1764 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 1723 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1050 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1214 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行

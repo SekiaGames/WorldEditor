@@ -18,6 +18,12 @@ public sealed class CPrCluster
     public int PoolIndex { get; set; } = -1;
     public int Serial { get; set; } = -1;
 
+    public void FilterPresenceForPlanning(UnitLegacy unit)
+    {
+        if (unit == null) return;
+        unit.RequestPresenceFilteredForPlanning = true;
+        _presenceFiltered.Add(unit);
+    }
     public void LinkInto(CPrCluster head)
     {
         Prev = head;
@@ -86,7 +92,7 @@ public sealed class CPrCluster
         public List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch;
         public List<CPrCluster> SettlementBucketPool;
     }
-    ClusterStorage _storage;
+    internal ClusterStorage _storage;
     internal struct ClusterState
     {
         public int MemberRecordCursor;
@@ -101,7 +107,7 @@ public sealed class CPrCluster
     }
     internal ClusterState _state;
 
-    List<EntityRef<War3CClMember>> _memberRecords => _storage.MemberRecords ??= new();
+    internal List<EntityRef<War3CClMember>> _memberRecords => _storage.MemberRecords ??= new();
     internal List<EntityRef<War3CClMember>> _members = new();
     internal List<EntityRef<War3CClMember>> Members => _members;
     internal const int NativeMemberCapacity = 12;
@@ -111,7 +117,7 @@ public sealed class CPrCluster
     internal object BucketKey;          // 请求桶键
     internal List<UnitLegacy> FilterScope;    // 独立点请求的 Presence 过滤范围
 
-    HashSet<UnitLegacy> _presenceFiltered => _storage.PresenceFiltered ??= new();
+    internal HashSet<UnitLegacy> _presenceFiltered => _storage.PresenceFiltered ??= new();
     internal Dictionary<UnitLegacy, InstalledVelocity> Installed => _storage.Installed ??= new();
     internal List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
     // 118cc0 traverses the current request, not every installed mover. Group
@@ -833,33 +839,9 @@ public sealed class CPrCluster
         host.SetGroup(null);
         GroupRequestHosts.Remove(key);
     }
-    public void Enqueue(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
-        bool stopTranslation = false)
-    {
-        if (!Collecting || unit == null || order == null || !order.IsActive || order.BehaviorSuspended) return;
-        _state.MemberRecordsDirty = true;
-        order.LastEnqueueTick = _state.Tick;
-        _intentUnits.Add(unit);
-        // Retain records through partial request passes; recycle after final commit.
-        War3CClMember member;
-        if(_state.MemberRecordCursor<_memberRecords.Count)member=_memberRecords[_state.MemberRecordCursor].Entity;
-        else { member=_world.Scene.AddChild<War3CClMember>();_memberRecords.Add(member); }
-        _state.MemberRecordCursor++;
-        member.UnitLegacy=unit;member.Mover=order;member.Operand=target;member.Dt=dt;
-        member.UnitIntentVersion=unit.Transform.MovementIntentVersion;
-        member.MoverIntentVersion=order.IntentVersion;
-        member.StopTranslation=stopTranslation;member.Result=default;
-        member.PlanResult=default;member.NativeFacingAfterCommit=null;member.BlockingUnit=null;
-        member.SettlementVelocity=null;member.SettlementPosition=null;
-        _members.Add(member);
-    }
 
-    public void FilterPresenceForPlanning(UnitLegacy unit)
-    {
-        if (unit == null) return;
-        unit.RequestPresenceFilteredForPlanning = true;
-        _presenceFiltered.Add(unit);
-    }
+
+
 
 
 
@@ -1480,30 +1462,7 @@ public sealed class CPrCluster
     // 5e02f0 -> 5e2c20 -> 67d100 stops the mover even with no active task.
     // An installed execution may no longer belong to the public order head.
     // End that execution too, so its registered request cannot restart on revive.
-    internal void RetireUnitOnDeath(UnitLegacy unit)
-    {
-        if (Installed.TryGetValue(unit, out InstalledVelocity installed))
-            COrderDispatch.OnEnd(installed.Order, unit, true);
-        // An executor killed before its first velocity commit is not reachable
-        // through Installed, but its solo request is still linked. If death and
-        // revival happen in one tick, the dead-frame prune (PruneEndedSoloOrders)
-        // never sees it, so the preserved request drives the revived unit at move
-        // speed toward the old destination. End every registered solo executor
-        // for this unit, not only the one with an installed velocity.
-        var soloOrders = _storage.IndependentHostByOrder;
-        if (soloOrders != null && soloOrders.Count != 0)
-        {
-            List<MovementExecution> stale = null;
-            foreach (var pair in soloOrders)
-                if (ReferenceEquals(pair.Key.UnitLegacy, unit) && pair.Key.Order.IsActive)
-                    (stale ??= new()).Add(pair.Key.Order);
-            if (stale != null)
-                foreach (MovementExecution order in stale)
-                    COrderDispatch.OnEnd(order, unit, true);
-        }
-        Cancel(unit, null);
-        unit.Transform.SyncNativeMemberClock();
-    }
+
 
     public void Cancel(UnitLegacy unit, MovementExecution order)
     {

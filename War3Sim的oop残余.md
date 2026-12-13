@@ -82,13 +82,13 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**358 个文件 / 52,213 行**（Round 178）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**358 个文件 / 52,172 行**（Round 180）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 18,535 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,020 |
-| 路径镜像（Src/Core/Pathing） | 42 | 11,429 |
+| 路径镜像（Src/Core/Pathing） | 42 | 11,388 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,640 |
 | 能力（Src/Abilities） | 18 | 1,937 |
