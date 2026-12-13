@@ -237,7 +237,7 @@ private AboutDialogFrame _aboutDialog;
         _selectionGroup.OnUnitClick = unit => SelectionClicked?.Invoke(unit);
         _idlePeon.OnIdlePeonClick = unit => IdlePeonClicked?.Invoke(unit);
         settings ??= GameUserSettings.Load();
-        _aboutDialog = new AboutDialogFrame(resolver, skin,
+        _aboutDialog = new AboutDialogFrame(resolver, skin, Scene.Entity.AboutDialogState(),
             cameraDistance: settings.CameraDistanceScale,
             panSensitivity: settings.PanSensitivity,
             fontScale: settings.UiFontScale,
