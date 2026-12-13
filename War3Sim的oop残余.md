@@ -82,7 +82,7 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 44,344 行**（Round 360）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 44,344 行**（Round 362）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -112,7 +112,7 @@ PY
 
 **P3 组存储回收（已完成）**
 
-`MovementGroupStorage` 已按 `Core/CoroutineLock` 的队列节点模式回收：`MovementGroupRegistry`（`Scene` 组件）按组 Id 懒建子实体，`COrder` 持有组 Id 时 `Retain`、离开当前/队列时 `Release`，计数归零即 `Dispose` 并由 `Destroy` 系统清空字段。`CPrCluster.GroupRegistry` 已删除，`GroupById` 直接查注册表。当前不再有"每条编队命令一个常驻实体"的增长。
+`MovementGroupStorage` 已按 `Core/CoroutineLock` 的队列节点模式回收：`MovementGroupRegistry`（`Scene` 组件）按组 Id 懒建子实体，`COrder` 持有组 Id 时 `Retain`、离开当前/队列时 `Release`，计数归零即 `Dispose` 并由 `Destroy` 系统清空字段。`CPrCluster.GroupRegistry` 已删除，`GroupById` 直接查注册表。当前不再有"每条编队命令一个常驻实体"的增长。请求存储同样改走 `MovementRequestRegistry`（懒建 + `Dispose` 回收），手写池已删除。剩余同类问题是 `War3IndependentRequestHost`：`CreateIndependentHost` 每次 `scene.AddChild` 新实体、无人 Dispose，属既有泄漏，下一轮按同一注册表/引用计数模式处理。
 
 ## 4. 长期路线
 
