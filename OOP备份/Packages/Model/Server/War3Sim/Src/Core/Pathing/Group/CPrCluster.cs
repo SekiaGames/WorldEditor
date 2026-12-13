@@ -306,8 +306,8 @@ public sealed class CPrCluster
     List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
     const int IndependentHostPoolLimit = 256;
     List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
-    const int MovementPoolLimit = 256;
-    Stack<MovementExecution> _movementFree;
+    internal const int MovementPoolLimit = 256;
+    internal Stack<MovementExecution> _movementFree;
 
     internal bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
     {
@@ -492,16 +492,7 @@ public sealed class CPrCluster
         else (_independentHostRetired ??= new()).Add(host);
     }
 
-    internal void RetireMovementForReuse(MovementExecution order)
-    {
-        if (order == null || order.IsActive) return;
-        if (_state.RequestChainDepth == 0 && !_state.MemberRecordsDirty)
-        {
-            if ((_movementFree ??= new()).Count < MovementPoolLimit)
-                _movementFree.Push(order);
-        }
-        else (_state.MovementRetired ??= new()).Add(order);
-    }
+
 
     void PromoteMovementForReuse()
     {
@@ -513,24 +504,7 @@ public sealed class CPrCluster
         _state.MovementRetired.Clear();
     }
 
-    internal MovementExecution RentMovementForReuse(Vec2 target,
-        MovementGroup group = null, IReadOnlySet<UnitLegacy> ignoredUnits = null,
-        float completionRadius = 0f, UnitLegacy contactTarget = null,
-        CPathingFootprint pathingTarget = null, UnitLegacy requestTargetObject = null,
-        float searchGoalRadius = 0f, CPathingFootprint requestPathingRecord = null)
-    {
-        if (_movementFree?.Count > 0)
-        {
-            MovementExecution order = _movementFree.Pop();
-            order.ResetForReuse(target, group, ignoredUnits, completionRadius,
-                contactTarget, pathingTarget, requestTargetObject,
-                searchGoalRadius, requestPathingRecord);
-            return order;
-        }
-        return new MovementExecution(target, group, ignoredUnits, completionRadius,
-            contactTarget, pathingTarget, requestTargetObject, searchGoalRadius,
-            requestPathingRecord);
-    }
+
 
     internal void DriveIndependentRequestHosts(int tick)
     {
