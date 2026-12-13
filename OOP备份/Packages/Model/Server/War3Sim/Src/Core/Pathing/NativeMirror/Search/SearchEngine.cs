@@ -251,7 +251,7 @@ public sealed class SearchEngine
         if (prev != ChainSentinel) Records[prev].Link10 = next;   // prev.next = next（头哨兵跳过）
     }
 
-    private int Ed40(int tier, int x, int y)
+    internal int Ed40(int tier, int x, int y)
     {
         if (NativeFineMode)
             return Pyramid.ResolveNativeTier(tier, x, y, out _, _ctx, ChannelShift);
@@ -277,100 +277,9 @@ public sealed class SearchEngine
         return 0;
     }
 
-    private void ExpandBlock(int idx, int tier, int x, int y)
-    {
-        int size = 1 << tier;
-        int x0 = (x >> tier) << tier, y0 = (y >> tier) << tier;
-        if (Scale90 == 2)
-        {
-            if (x0 + size - 2 < x) x = x0 + size - 2;
-            if (y0 + size - 2 < y) y = y0 + size - 2;
-        }
-        bool e1a = false, e1b = false, e2a = false, e2b = false;
-        bool e3a = false, e3b = false, e4a = false, e4b = false;
-        EdgeWalk(idx, tier, x, y0 - 1, walkX: true, top: true, ref e1a, ref e1b);        // 6f110310
-        EdgeWalk(idx, tier, x0 + size, y, walkX: false, top: true, ref e2a, ref e2b);    // 6f10f9b0
-        EdgeWalk(idx, tier, x, y0 + size, walkX: true, top: false, ref e3a, ref e3b);    // 6f111040
-        EdgeWalk(idx, tier, x0 - 1, y, walkX: false, top: false, ref e4a, ref e4b);      // 6f1117e0
-        if (e1b && e2a) Corner(idx, tier, x0 + size, y0 - 1, cornerGateTR);              // 6f1100c0
-        if (e2b && e3b) Corner(idx, tier, x0 + size, y0 + size, cornerGateBR);           // 6f110aa0
-        if (e3a && e4b) Corner(idx, tier, x0 - 1, y0 + size, cornerGateBL);              // 6f110e80
-        if (e4a && e1a) Corner(idx, tier, x0 - 1, y0 - 1, null);                          // 6f1101d0
-        // In the legacy base-cell domain, tier 1 represents native L0;
-        // the native tier domain handles this tail hook in Expand(tier 0).
-        if (!NativeFineMode && tier == 1) ConnTailHook(idx, x, y);
-    }
-
-    private bool _flagScratch;   // DAT_6fbc5fe0：递归层 out7 写入槽（native 全局单槽）
-
-    // 边下钻（6f110310/6f10f9b0/6f111040/6f1117e0 同构）：沿边坐标按降层块界推进，
-    // 部分挡(-2)→递归细分 + 前进到本层块界；具体态→[mode-2 门]→松弛发射。
-    // 标志语义照抄 native：fa=param_6（仅未递归即发射的层写入）、fb=param_7（仅顶层写入）。
-    private void EdgeWalk(int idx, int tier, int x, int y, bool walkX, bool top, ref bool fa, ref bool fb)
-    {
-        int st = Ed40(tier, x, y);
-        bool repointed = false;
-        while ((uint)st >= 0xFFFFFFFEu)
-        {
-            if (st != -2) return;                        // -1：放弃该边
-            int parentTier = tier;
-            tier--;
-            int w = walkX ? x : y;
-            // 6f110310/6f10f9b0：旧层块起点 + 新层半宽；
-            // 按新层对齐会越过父块边界，向不相邻的块发射跨墙边。
-            int c = (1 << tier) + ((w >> parentTier) << parentTier);
-            int nw = w;
-            if (c <= w) { nw = c - (tier == 0 ? 1 : Scale90); c = w; }
-            if (walkX)
-            {
-                if (repointed) EdgeWalk(idx, tier, nw, y, true, top, ref _flagScratch, ref _flagScratch);
-                else EdgeWalk(idx, tier, nw, y, true, top, ref fa, ref _flagScratch);
-            }
-            else
-            {
-                if (repointed) EdgeWalk(idx, tier, x, nw, false, top, ref _flagScratch, ref _flagScratch);
-                else EdgeWalk(idx, tier, x, nw, false, top, ref fa, ref _flagScratch);
-            }
-            repointed = true;
-            if (walkX) x = c; else y = c;
-            st = Ed40(tier, x, y);
-        }
-        if (Scale90 == 2)
-        {
-            int w = walkX ? x : y;
-            bool last = w >= ((w >> tier) << tier) + (1 << tier) - 1;
-            bool ok = walkX
-                ? (top ? (last ? Leaf520(x, y) : Leaf420(x, y))         // 6f110310：6f110520 / 6f110420
-                       : (last ? Leaf1115a0(x, y) : Leaf10fac0(x, y)))  // 6f111040：6f1115a0 / 6f10fac0
-                : (top ? (last ? Leaf10fd00(x, y) : Leaf10fac0(x, y))   // 6f10f9b0：6f10fd00 / 6f10fac0
-                       : (last ? Leaf111bc0(x, y) : Leaf1118f0(x, y))); // 6f1117e0：6f111bc0 / 6f1118f0
-            if (!ok) return;
-        }
-        TryEnterRecord(idx, st);
-        if (tier != 0)
-        {
-            fb = true;
-            if (repointed) _flagScratch = true; else fa = true;
-        }
-    }
-
-    // 角下钻（6f1100c0/6f110aa0/6f110e80/6f1101d0 同构）：仅降层至具体态单次发射；-1 放弃。
-    private void Corner(int idx, int tier, int x, int y, Func<int, int, bool>? gate)
-    {
-        int st = Ed40(tier, x, y);
-        while ((uint)st >= 0xFFFFFFFEu)
-        {
-            if (st != -2) return;                        // -1：放弃
-            tier--;
-            st = Ed40(tier, x, y);
-        }
-        if (Scale90 == 2 && gate != null && !gate(x, y)) return;
-        TryEnterRecord(idx, st);
-    }
-
-    private bool cornerGateTR(int x, int y) => CellFree(x + 1, y);          // 6f110130
-    private bool cornerGateBR(int x, int y) => Leaf10fac0(x, y);            // 6f10fac0
-    private bool cornerGateBL(int x, int y) => Leaf1118f0(x, y);            // 6f110e80 内联：目 (x,y+1) 通道态==0
+    internal bool cornerGateTR(int x, int y) => CellFree(x + 1, y);
+    internal bool cornerGateBR(int x, int y) => Leaf10fac0(x, y);
+    internal bool cornerGateBL(int x, int y) => Leaf1118f0(x, y);
 
     internal bool CellFree(int x, int y) => SearchCellGateSystem.CellFree(this, x, y);
     private bool Leaf420(int x, int y) => SearchCellGateSystem.Leaf420(this, x, y);
@@ -382,7 +291,11 @@ public sealed class SearchEngine
     private bool Leaf10fd00(int x, int y) => SearchCellGateSystem.Leaf10fd00(this, x, y);
     private bool Leaf1115a0(int x, int y) => SearchCellGateSystem.Leaf1115a0(this, x, y);
 
-    private void TryEnterRecord(int parentId, int childId, int? connectionCost = null)
+    private void ExpandBlock(int idx, int tier, int x, int y) =>
+        SearchExpandSystem.ExpandBlock(this, idx, tier, x, y);
+    internal bool _flagScratch;   // DAT_6fbc5fe0：递归层 out7 写入槽（native 全局单槽）
+
+    internal void TryEnterRecord(int parentId, int childId, int? connectionCost = null)
     {
         var parent = Records[parentId];
         var child = Records[childId];
@@ -511,7 +424,7 @@ public sealed class SearchEngine
     private bool Leaf110490(int x, int y) => CellFree(x + 1, y - 2) || CellFree(x - 1, y);   // 6f110490
     private bool Leaf111b30(int x, int y) => CellFree(x - 2, y + 1) || CellFree(x, y - 1);   // 6f111b30
 
-    private void ConnTailHook(int id, int x, int y)
+    internal void ConnTailHook(int id, int x, int y)
     {
         var node = Records[id];
         if (node.ConnIndex20 == 0 || node.ConnIndex20 >= Connections.Count) return;
