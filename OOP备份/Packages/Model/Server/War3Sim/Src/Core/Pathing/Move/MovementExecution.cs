@@ -392,47 +392,10 @@ public sealed class MovementExecution
         return true;
     }
 
-    internal COrder EvaluateCursor(UnitLegacy u, World world, float dt)
-    {
-        // EP76: 11c320 retains 114590 output across 112230. Search may
-        // change timestamps, so the terminal branch must consume this snapshot.
-        bool terminalEligible = false;
-        // Controlled timing experiment: 116ee0 -> 03ebf0 evaluates an
-        // extrapolated position without materializing it. Fixed-step dt here
-        // is provisional until native clock/Presence timing is fully traced.
-        Vec2 evaluationPosition = u.Pos;
-        if (ExtrapolateCursorPosition)
-            evaluationPosition = NativeMemberVelocityCommit.Settle(u.Pos,
-                world.MovementBatch.InstalledMovementVelocity(u),
-                u.Transform.NativeMemberReadout(u.Transform.NativeMemberPredictionInterval(dt)));
-        if (_cursor.NativeNormalContactDispatch
-            && _cursor.NativeMemberRouteSlotResetDue(_target, world.MovementTick))
-            _cursor.ResetRouteSlotsForMemberTick(_target);
-        CursorState st = _cursor.Update(evaluationPosition, world.MovementTick, out Vec2 next);
-        next = NativeMemberWaypointAfterCursor(_cursor, _target, st, next,
-            evaluationPosition);
-        // Predicted arrival must not end the order before the interval that
-        // reaches it is settled. Submit a zero new velocity, retain the order,
-        // then confirm arrival from its materialized position next update.
-        if (ExtrapolateCursorPosition && st == CursorState.Arrived
-            && Vec2.Dist(evaluationPosition,u.Pos) > 1e-6f)
-            st = CursorState.Suspended;
-        // E2: native record bit17 is latched once per evaluation ("cursor returned 4"
-        // AND "114590 out non-zero"), not re-derived by the consumer.
-        NativeSpecialTerminal = st == CursorState.GivenUp && terminalEligible;
-        if (terminalEligible && st is (CursorState.GivenUp or CursorState.Rerouted))
-            _nativeMoverDa = true;
-        LastCursorState = st;
-        // Registered movement events can run again before the owning behavior
-        // polls this order. Preserve a code-4 notification across those events;
-        // LastCursorState alone is only the latest cursor sample.
-        if (st == CursorState.GivenUp) CursorFailureObserved = true;
-        int stationaryTicks = Math.Max(0, world.Tick - u.Transform.LastMovedTick);
-        LogStallDiagnostic(u, world, st, stationaryTicks);
-        return HandleCursorState(u, world, dt, st, next, stationaryTicks, NativeSpecialTerminal);
-    }
+    internal COrder EvaluateCursor(UnitLegacy u, World world, float dt) =>
+        MovementDriveSystem.EvaluateCursor(this, u, world, dt);
 
-    internal bool CursorFailureObserved { get; private set; }
+    internal bool CursorFailureObserved { get; set; }
 
     internal static Vec2 NativeMemberWaypointAfterCursor(CLrPath cursor,
         Vec2 target, CursorState state, Vec2 next, Vec2 evaluationPosition)
@@ -458,68 +421,11 @@ public sealed class MovementExecution
     // Independent orders previously lost the request-entry 0x100000 latch
     // every frame. Zero desired speed does not clear it in 1189a0.
 
-    internal void RefreshSharedMovementState(UnitLegacy u, World world)
-    {
-        if (_group == null)
-        {
-            if (_contactTarget != null || _pathingTarget != null
-                || _completionRadius > 0f) return;
-            CPrCluster? hosts = this.SoloRequestHosts(world);
-            hosts?.DriveHost(u, world.MovementTick);
-            if (hosts is not { } soloHosts || !soloHosts.TryGetSharedPoint(u, out Vec2 soloTarget))
-                return;
-            // The member cursor is installed after this request pass. Its
-            // first search consumes this published point through 112230.
-            if (_cursor == null) return;
-            ApplySharedRequestTarget(u, world, soloTarget);
-            return;
-        }
-        _group.Value.UpdateSharedMovement(u, world.MovementTick);
-        if (!_group.Value.SharedMovementRefreshFailed(u)
-            && _group.Value.SharedMovementNotifyEndpoint(u))
-            _group.Value.AdvancePostProcess(u, world.MovementTick);
-        if (_cursor != null) _cursor.SetRequestTerminalFailure(
-            _group.Value.SharedMovementRefreshFailed(u));
-        u.BoundPathState.SharedMovementBudgetExhausted |=
-            _group.Value.SharedMovementBudgetExhausted(u);
-        if (_contactTarget != null || _pathingTarget != null
-            || _completionRadius > 0f) return;
-        ApplySharedRequestTarget(u, world, _group.Value.MemberTarget(u, Point));
-    }
+    internal void RefreshSharedMovementState(UnitLegacy u, World world) =>
+        MovementDriveSystem.RefreshSharedMovementState(this, u, world);
 
-    // 共享请求点的消费体 (成员 CLrPath 目标 + 求值基准): 两条分支共用同一条。
-    // 编队分支传 MemberTarget(成员槽位), 独立点订单分支传宿主发布点
-    // (0x6f11a0e0 把请求发布点写进成员 CLrPath 的端口对位物)。
-    internal void ApplySharedRequestTarget(UnitLegacy u, World world, Vec2 requestTarget)
-    {
-        // 0x6f114590 re-evaluates every member tick and 0x6f1152d0's write is
-        // self-disarming (same point -> sameBlock -> refuse, angr slice B-D).
-        // Re-evaluate the cursor gate even when the published point is unchanged;
-        // the memo below skips only order bookkeeping. Blocking that retry
-        // stranded a member on a consumed published point (S1 stall).
-        UnitPathState path = u.BoundPathState;
-        bool unchanged = path.HasSharedRequestTarget
-            && Vec2.Dist(requestTarget, path.LastSharedRequestTarget) <= 0.001f;
-        // EP522/523: after 115ef0(1,1), 114590 first returns (1, out=0),
-        // then (1, out=1) when both stamps exceed nine ticks. The same-block
-        // (0, out=1) branch does not reinstall. At expiry, 1152d0 writes the
-        // target and clears both route slots; the order records the published
-        // point independently below.
-        bool memberRefreshAccepted = _group != null && _cursor != null
-            && _cursor.NativeMemberRouteSlotResetDue(requestTarget, world.MovementTick);
-        if (_group == null)
-        {
-            if (_cursor != null) _cursor.UpdateTarget(requestTarget, 0.001f);
-        }
-        else if (memberRefreshAccepted)
-            _cursor.ResetRouteSlotsForMemberTick(requestTarget);
-        if (unchanged) return;
-        path.LastSharedRequestTarget = requestTarget;
-        path.HasSharedRequestTarget = true;
-        _target = requestTarget;
-        path.BestGoalDistance = Vec2.Dist(u.Pos, _target);
-        path.LastGoalImprovementTick = world.Tick;
-    }
+    internal void ApplySharedRequestTarget(UnitLegacy u, World world, Vec2 requestTarget) =>
+        MovementDriveSystem.ApplySharedRequestTarget(this, u, world, requestTarget);
 
     internal delegate bool SoloTryGetSharedPoint(CPrCluster host, UnitLegacy unit, out Vec2 point);
 

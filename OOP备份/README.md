@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 399）；文件 351 个、总行数 42,794 行（按 wc -l）。
+同步时间：2026-12-13（Round 400）；文件 351 个、总行数 42,700 行（按 wc -l）。
 其中普通类 543 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
@@ -18,7 +18,7 @@
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 620 行
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 611 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 592 行
+- `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 
 ## 按区域统计
 
@@ -269,9 +269,9 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（35 个，7,034 行）
+### 路径镜像（Src/Core/Pathing）（35 个，6,940 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 592 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 498 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 686 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 681 行
