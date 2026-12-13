@@ -112,7 +112,7 @@ public sealed class CPrCluster
     internal List<UnitLegacy> FilterScope;    // 独立点请求的 Presence 过滤范围
 
     HashSet<UnitLegacy> _presenceFiltered => _storage.PresenceFiltered ??= new();
-    Dictionary<UnitLegacy, InstalledVelocity> Installed => _storage.Installed ??= new();
+    internal Dictionary<UnitLegacy, InstalledVelocity> Installed => _storage.Installed ??= new();
     List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
     // 118cc0 traverses the current request, not every installed mover. Group
     // identity is immutable on CAbilityMove; MoveReqId remains a live filter.
@@ -138,6 +138,14 @@ public sealed class CPrCluster
     Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     Stack<List<UnitLegacy>> _requestMemberSnapshots;
 
+    internal Vec2 PredictedObjectPoint(UnitLegacy target)
+    {
+        if (target?.World?.NativeMemberRelationClockEnabled != true)
+            return target?.Pos ?? default;
+        return NativeMemberVelocityCommit.Settle(target.Pos,
+            this.InstalledMovementVelocity(target),
+            target.Transform.NativeMemberReadout(0f));
+    }
     public CPrCluster(World world = null) => _world = world;
 
     internal const int NativeRequestMemberCap = NativeMemberCapacity;
@@ -147,7 +155,7 @@ public sealed class CPrCluster
     public long IndependentRequestGroupCount { get; private set; }
     public long IndependentFilteredMemberCount { get; private set; }
 
-    readonly struct InstalledVelocity
+    internal readonly struct InstalledVelocity
     {
         public readonly MovementExecution Order;
         public readonly Vec2 Target;
@@ -195,46 +203,21 @@ public sealed class CPrCluster
 
     public bool Collecting { get; private set; }
     internal int InstalledVelocityCount => Installed.Count;
-    internal bool HasInstalledVelocity(UnitLegacy unit) =>
-        unit != null && Installed.ContainsKey(unit);
 
-    internal Vec2 InstalledMovementVelocity(UnitLegacy unit) =>
-        unit != null && Installed.TryGetValue(unit, out var installed)
-            ? installed.Velocity : default;
+
+
 
     // 118440→1186c0 reads the target object's 10d790/03ebf0 projection
     // before adding generator+e8. The source can reproduce that read only
     // while its selected relation clock and old-velocity writer are enabled.
-    internal Vec2 PredictedObjectPoint(UnitLegacy target)
-    {
-        if (target?.World?.NativeMemberRelationClockEnabled != true)
-            return target?.Pos ?? default;
-        return NativeMemberVelocityCommit.Settle(target.Pos,
-            InstalledMovementVelocity(target),
-            target.Transform.NativeMemberReadout(0f));
-    }
 
-    internal MovementExecution InstalledMover(UnitLegacy unit) =>
-        unit != null && Installed.TryGetValue(unit, out var installed)
-            && installed.Order.IsActive ? installed.Order : null;
+
+
 
     // 11c9f0 resolves the candidate's existing request before 5dd3d0
     // compares its command point and +38 capacity. Final member offsets
     // and world-wide same-destination counts are different quantities.
-    public bool TryGetNearbyRequest(UnitLegacy unit,out Vec2 point,out int count)
-    {
-        if(TryHostOfUnit(unit,out var solo)
-            &&solo.Order?.IsActive==true&&solo.HasCommandTarget)
-        {point=solo.CommandTarget;count=solo.Members.Count;return true;}
-        var mover=MoveReqPolicy.MoverOf(unit);
-        if(mover?.IsActive==true&&mover.Group is {} group&&unit.MoveReqId>=0)
-        {
-            point=group.CommandTarget;count=0;
-            foreach(UnitLegacy member in group.Members)if(member.MoveReqId==unit.MoveReqId)count++;
-            return count>0;
-        }
-        point=default;count=0;return false;
-    }
+
 
     internal bool ShareMovementRequest(UnitLegacy first, UnitLegacy second)
     {
@@ -326,7 +309,7 @@ public sealed class CPrCluster
     const int MovementPoolLimit = 256;
     Stack<MovementExecution> _movementFree;
 
-    bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
+    internal bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
     {
         host = _independentHostOfUnit.TryGetValue(unit, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
         return host != null;
@@ -884,7 +867,7 @@ public sealed class CPrCluster
         {
             UnitLegacy member = host.Members[index];
             if (member == null || !member.Alive || member.Removed) continue;
-            Vec2 delta = PredictedObjectPoint(member) - published;
+            Vec2 delta = this.PredictedObjectPoint(member) - published;
             float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
             bool pointCompleted = host.PointCompletionGenerations.TryGetValue(
                     member, out int completedGeneration)
@@ -1334,21 +1317,21 @@ public sealed class CPrCluster
             : _suppressed.Contains(member.Mover)
             ? NativeMemberTurnGateEnabled
                 ? WithSuppressedResult(unit.Transform.PlanNativeMemberInterval(
-                    gateTarget, member.Dt, speedCap, InstalledMovementVelocity(unit),
+                    gateTarget, member.Dt, speedCap, this.InstalledMovementVelocity(unit),
                     unit.Pos, cursorHeld: true))
                 : PlanSuppressedMovement(unit, gateTarget, member.Dt)
             : member.StopTranslation
                 ? NativeMemberTurnGateEnabled
                     ? unit.Transform.PlanNativeMemberInterval(
                         gateTarget, member.Dt, speedCap,
-                        InstalledMovementVelocity(unit),
+                        this.InstalledMovementVelocity(unit),
                         NativePredictedMemberOrigin(unit, member.Dt) ?? unit.Pos,
                         cursorHeld: true)
                     : PlanCursorWaitingMovement(unit, gateTarget, member.Dt)
             : NativeMemberTurnGateEnabled
             ? unit.Transform.PlanNativeMemberInterval(
                 gateTarget, member.Dt, speedCap,
-                InstalledMovementVelocity(unit),
+                this.InstalledMovementVelocity(unit),
                 NativePredictedMemberOrigin(unit, member.Dt) ?? unit.Pos)
             : unit.Transform.PlanPathingVelocity(
                 gateTarget, member.Dt, maxSpeed: speedCap,
@@ -1374,7 +1357,7 @@ public sealed class CPrCluster
         float interval = unit.World == null ? dt : MathF.Min(dt, World.TickSeconds);
         interval = unit.Transform.NativeMemberPredictionInterval(interval);
         return NativeMemberVelocityCommit.Settle(unit.Pos,
-            InstalledMovementVelocity(unit),
+            this.InstalledMovementVelocity(unit),
             unit.Transform.NativeMemberReadout(interval));
     }
 
