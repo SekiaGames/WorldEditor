@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -13,9 +13,9 @@ internal sealed class MovementRequest
     {
     const int RequestFineBudget = 5000;
     internal MovementRequest(int groupId = 0, int requestId = 0, int tick = 0)
-        => ResetForReuse(groupId, requestId, tick);
+        => this.ResetForReuse(groupId, requestId, tick);
 
-    struct RouteState
+    internal struct RouteState
     {
         public bool HasRouteCapableMember;
         public int Tier;
@@ -34,7 +34,7 @@ internal sealed class MovementRequest
         public int LastCommandTargetUpdateTick;
         public CProximityMap ActiveMapForPublish;
     }
-    RouteState _route = new()
+    internal RouteState _route = new()
     {
         Tier = 3,
         LastBatchTick = int.MinValue,
@@ -45,88 +45,35 @@ internal sealed class MovementRequest
     };
     internal bool HasObjectAnchor => _route.HasObjectAnchor;
 
-    internal void ReleaseRetainedReferences()
-    {
-        _route.Waypoints = null;
-        _route.SpecialEdges = null;
-        _route.FineWaypoints = null;
-        _route.NativeFineCursor = null;
-        _route.ActiveMapForPublish = null;
-        TargetRecord = null;
-        ObjectRequestRecord = null;
-    }
 
-    internal void ResetForReuse(int groupId = 0, int requestId = 0, int tick = 0)
-    {
-        ReleaseRetainedReferences();
-        _route.HasRouteCapableMember = false;
-        _route.Tier = 3;
-        _route.FineStamp = 0;
-        _route.HasObjectAnchor = false;
-        _route.LastBatchTick = int.MinValue;
-        _route.LastRouteTick = int.MinValue;
-        _route.WaypointCursor = -1;
-        _route.FineCursor = -1;
-        _route.ReachedCommandTarget = false;
-        _route.ActiveCommandTarget = default;
-        _route.LastCommandTargetUpdateTick = int.MinValue;
-        Age = 0;
-        Protected = false;
-        Generation = 0;
-        HasTarget = false;
-        CurrentTarget = default;
-        IsFinalTarget = false;
-        CurrentTargetIsConnector = false;
-        LastBudgetExhausted = false;
-        LastCoarseCollisionSize = 0;
-        LastRefreshFailed = false;
-        LastUpdateReusedRoute = false;
-        LastRefreshEligible = false;
-        (Identity as War3MovementReservation)?.Dispose();
-        Identity = null;
-        _groupId = groupId;
-        _requestId = requestId;
-        _createdTick = tick;
-    }
 
     // Native code propagates one Movement pointer. A stable reference models
     // that identity without conflating it with any member CLrPath.
-    internal object Identity { get; private set; }
-    int _groupId, _requestId, _createdTick;
+    internal object Identity { get; set; }
+    internal int _groupId, _requestId, _createdTick;
 
-    internal War3MovementReservation EnsureIdentity(World world)
-    {
-        if (Identity is War3MovementReservation existing) return existing;
-        if (world == null) return null;
-        War3MovementReservation created = world.Scene.AddChild<War3MovementReservation>();
-        created.GroupId = _groupId;
-        created.RequestId = _requestId;
-        created.CreatedTick = _createdTick;
-        Identity = created;
-        return created;
-    }
 
     // 诊断: 配额门 owner 身份的溯源标签, 不参与任何判定 (等价于匿名 object 键)。
 
     internal bool RouteCapable => _route.HasRouteCapableMember;
     internal int Tier => _route.Tier;
-    internal CPathingFootprint TargetRecord { get; private set; }
+    internal CPathingFootprint TargetRecord { get; set; }
     // 03d3e0 -> 11a240: object-specific request payload, separate from
     // the independently selected 117710 record supplied to fine search.
-    internal CPathingFootprint ObjectRequestRecord { get; private set; }
+    internal CPathingFootprint ObjectRequestRecord { get; set; }
     internal void SetObjectRequestRecord(CPathingFootprint record) => ObjectRequestRecord=record;
-    internal uint Age { get; private set; }
-    internal bool Protected { get; private set; }
-    internal int Generation { get; private set; }
-    internal bool HasTarget { get; private set; }
-    internal Vec2 CurrentTarget { get; private set; }
-    internal bool IsFinalTarget { get; private set; }
-    internal bool CurrentTargetIsConnector { get; private set; }
-    internal bool LastBudgetExhausted { get; private set; }
-    internal float LastCoarseCollisionSize { get; private set; }
-    internal bool LastRefreshFailed { get; private set; }
-    internal bool LastUpdateReusedRoute { get; private set; }
-    internal bool LastRefreshEligible { get; private set; }
+    internal uint Age { get; set; }
+    internal bool Protected { get; set; }
+    internal int Generation { get; set; }
+    internal bool HasTarget { get; set; }
+    internal Vec2 CurrentTarget { get; set; }
+    internal bool IsFinalTarget { get; set; }
+    internal bool CurrentTargetIsConnector { get; set; }
+    internal bool LastBudgetExhausted { get; set; }
+    internal float LastCoarseCollisionSize { get; set; }
+    internal bool LastRefreshFailed { get; set; }
+    internal bool LastUpdateReusedRoute { get; set; }
+    internal bool LastRefreshEligible { get; set; }
     // 119560's second output is set only when 114590 allows the refresh and
     // the consumed request fine cursor is zero. Connector routes still use
     // the managed typed-edge path until native landing is wired through.
@@ -162,102 +109,13 @@ internal sealed class MovementRequest
         }
     }
 
-    internal void Register(bool routeCapable, int tier)
-    {
-        if (!routeCapable) return;
-        _route.HasRouteCapableMember = true;
-        tier = Math.Clamp(tier, 0, 3);
-        if (tier < _route.Tier) _route.Tier = tier;
-    }
 
     internal void SetTargetRecord(CPathingFootprint record) => TargetRecord = record;
 
-    internal void BeginBatch(int tick)
-    {
-        if (_route.LastBatchTick == tick) return;
-        _route.LastBatchTick = tick;
-        Age = unchecked(Age + 1u);
-    }
 
-    internal void InstallSuccessfulRefresh()
-    {
-        Age = 0;
-        Protected = true;
-        Generation++;
-    }
 
-    internal bool Update(World world, UnitLegacy anchor, Vec2 commandTarget,
-        IReadOnlyList<UnitLegacy> members, bool advanceTarget, int tick,
-        float groupCollisionSize = 0f, UnitLegacy targetObject = null)
-    {
-        LastUpdateReusedRoute = false;
-        if (_route.LastRouteTick == tick || !_route.HasRouteCapableMember
-            || world == null || anchor == null) return false;
-        _route.LastRouteTick = tick;
-        // 119560 -> 1185b0 -> 115200 runs even when the fine buffer is reused.
-        // Managed references are not recycled handles; Removed invalidates the
-        // object. Death/IsBuilding and PathTex are separate from handle validity.
-        bool hasObjectAnchor = targetObject != null && !targetObject.Removed
-            && !targetObject.FullyRemoved;
-        if (_route.HasObjectAnchor != hasObjectAnchor)
-        {
-            if (Identity != null) world.PathingWork.Release(Identity);
-            _route.HasObjectAnchor = hasObjectAnchor;
-            // 115200 preserves Route+80; changing pools cannot bypass its slot.
-        }
-        if (!PrepareCommandTarget(world, commandTarget, tick)) return false;
-        commandTarget = _route.ActiveCommandTarget;
 
-        bool needsRoute = _route.WaypointCursor < 0
-            || (_route.Waypoints == null && _route.NativeFineCursor == null);
-        War3MovementReservation identity = EnsureIdentity(world);
-        identity.NeedsRoute = needsRoute;
-        identity.LastDriveTick = tick;
-        if (!LastRefreshEligible && !needsRoute)
-        {
-            LastUpdateReusedRoute = HasTarget;
-            return false;
-        }
-        if (!needsRoute && advanceTarget)
-        {
-            if (IsFinalTarget) return false;
-            if (TryAdvancePublishedTarget(world, anchor, commandTarget, members))
-                return true;
-            // The fine buffer could not advance this coarse frontier. Native
-            // CLrPath escalates back to coarse reroute; leaving the request
-            // attached to the failed segment would make it wait forever.
-            needsRoute = true;
-        }
-        if (!needsRoute)
-        {
-            LastUpdateReusedRoute = HasTarget;
-            return false;
-        }
-
-        float collisionSize = groupCollisionSize > 0f
-            ? groupCollisionSize : MaxCollisionSize(anchor, members);
-        LastCoarseCollisionSize = collisionSize;
-        PathResult? result = RunCoarseSearch(world, anchor, commandTarget,
-            collisionSize, tick);
-        if (result == null)
-        {
-            // 0x6f119560 returning 0: hold this frame, keep the publication.
-            // Latch for the member terminal window; RearmFailedRefresh re-arms.
-            LastRefreshFailed = true;
-            return false;
-        }
-        PathResult route = result.Value;
-        if (route.Points is not { Count: > 0 }
-            && route.NativeFineSlots is not { Count: > 0 })
-        {
-            ResetFailedRefresh(world, anchor, commandTarget,
-                "request-search-no-points", route);
-            return false;
-        }
-        return InstallRouteAndPublish(world, anchor, commandTarget, members, route);
-    }
-
-    bool PrepareCommandTarget(World world, Vec2 commandTarget, int tick)
+    internal bool PrepareCommandTarget(World world, Vec2 commandTarget, int tick)
     {
         bool commandChanged = _route.ActiveMapForPublish != null
             && !SameNativeTargetCoordinate(world.PathingMap,
@@ -291,28 +149,16 @@ internal sealed class MovementRequest
 
     // 原生请求搜索失败不保存跨帧失败位: 本帧成员可以停让, 下一帧
     // 6f119560 仍会重试。细槽的 10-tick 节拍由搜索入口自身维护。
-    internal void RearmFailedRefresh()
-    {
-        if (!LastRefreshFailed) return;
-        LastRefreshFailed = false;
-    }
 
     // 118c40 -> 115ef0(1,1): after the request's member slots have been
     // reset, rewind the live request fine cursor and publish its new point.
     // This is the pending-point tail, distinct from a fresh A* search.
-    internal bool RearmPendingFrontier(World world)
-    {
-        if (!HasInteriorNativeFineCursor || world == null) return false;
-        if (_route.NativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
-        return PublishNativeFineTarget(world, _route.ActiveCommandTarget,
-            protect: false);
-    }
 
     // The published point is the remote half of the typed sentinel. Request
     // entry completion consumes that point; the request's newly selected
     // physical anchor is already on the remote side and must not be required
     // to stand in the source connector cell a second time.
-    bool TryAdvancePublishedTarget(World world, UnitLegacy anchor, Vec2 commandTarget,
+    internal bool TryAdvancePublishedTarget(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members)
     {
         if (_route.NativeFineCursor != null)
@@ -334,16 +180,16 @@ internal sealed class MovementRequest
     }
 
     // A closest local partial can repeatedly lead back to the same cliff.
-    PathResult? RunCoarseSearch(World world, UnitLegacy anchor,
+    internal PathResult? RunCoarseSearch(World world, UnitLegacy anchor,
         Vec2 commandTarget, float collisionSize, int tick)
     {
         if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _route.FineStamp,
                 unchecked((uint)tick)))
             return null;
-        if (!world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
+        if (!world.PathingWork.TryAcquire(this.EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
                 hasObjectAnchor: _route.HasObjectAnchor)
-            && (!anchor.IsHero || !world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
+            && (!anchor.IsHero || !world.PathingWork.TryAcquire(this.EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
                 quotaGated: false, hasObjectAnchor: _route.HasObjectAnchor)))
         {
@@ -380,7 +226,7 @@ internal sealed class MovementRequest
         return result;
     }
 
-    bool InstallRouteAndPublish(World world, UnitLegacy anchor, Vec2 commandTarget,
+    internal bool InstallRouteAndPublish(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members, PathResult result)
     {
         _route.Waypoints = result.Points;
@@ -421,7 +267,7 @@ internal sealed class MovementRequest
         _route.FineCursor = -1;
         if (TryRefineAndPublish(world, anchor, commandTarget, members,
                 protect: true)) return true;
-        ResetFailedRefresh(world, anchor, commandTarget,
+            ResetFailedRefresh(world, anchor, commandTarget,
             "route-no-publishable-frontier", result,
             preservePublishedTarget: true);
         return false;
@@ -457,7 +303,7 @@ internal sealed class MovementRequest
                     world.PathingMap.CellX(anchor.Pos.X),
                     world.PathingMap.CellY(anchor.Pos.Y)) != special.ConnectorId)
             {
-                ResetFailedRefresh(world, anchor, commandTarget,
+            ResetFailedRefresh(world, anchor, commandTarget,
                     "connector-no-longer-active", PathResult.Empty);
                 return false;
             }
@@ -504,7 +350,7 @@ internal sealed class MovementRequest
         return TryPublishFine(anchor.Pos, commandTarget, protect);
     }
 
-    bool PublishNativeFineTarget(World world, Vec2 commandTarget, bool protect)
+    internal bool PublishNativeFineTarget(World world, Vec2 commandTarget, bool protect)
     {
         if (_route.NativeFineCursor is not { } nativeFineCursor) return false;
         Vec2 target = nativeFineCursor.SelectWorldTarget(commandTarget,
@@ -560,7 +406,7 @@ internal sealed class MovementRequest
         return true;
     }
 
-    static float MaxCollisionSize(UnitLegacy anchor, IReadOnlyList<UnitLegacy> members)
+    internal static float MaxCollisionSize(UnitLegacy anchor, IReadOnlyList<UnitLegacy> members)
     {
         float collisionSize = anchor.CollisionSize;
         if (members != null)
@@ -573,7 +419,7 @@ internal sealed class MovementRequest
         return collisionSize;
     }
 
-    void ResetFailedRefresh(World world, UnitLegacy anchor, Vec2 commandTarget,
+    internal void ResetFailedRefresh(World world, UnitLegacy anchor, Vec2 commandTarget,
         string reason, PathResult result, bool preservePublishedTarget = false)
     {
         LastRefreshFailed = true;
