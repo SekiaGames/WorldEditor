@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ET.OpenWC3.Game;
 namespace ET.OpenWC3.Pathing;
 
 
@@ -11,12 +12,17 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     readonly bool _exactCellGeometry;
     readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
         new(64,ReferenceEqualityComparer.Instance);
-    struct MapQueryState
+    internal ET.EntityRef<War3PathingQueryState> QueryStateRef;
+    War3PathingQueryState QueryState
     {
-        public int FreeList;                // 空闲节点链头 (回收)
-        public int JobId;                   // JobId 懒清理 (每次 A* 扫描 ++)
+        get
+        {
+            if (QueryStateRef.Entity == null && SceneRef.Entity is { } scene)
+                QueryStateRef = scene.GetComponent<War3PathingQueryState>()
+                    ?? scene.AddComponent<War3PathingQueryState>();
+            return QueryStateRef.Entity;
+        }
     }
-    MapQueryState _queryState = new() { FreeList = -1 };
 
     struct PresenceNode
     {
@@ -478,10 +484,10 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     {
         if(!InBounds(cx,cy))return true;
         int index=IndexOf(cx,cy);
-        if(Cells[index].QueryJob==_queryState.JobId)return Cells[index].QueryBlocked;
+        if(Cells[index].QueryJob==QueryState.QueryJobId)return Cells[index].QueryBlocked;
         bool blocked=IsBlockedCore(cx,cy,mt,searcher,self,ignore,selfIgnoresUnits,
             forceOccupancy);
-        Cells[index].QueryJob=_queryState.JobId;
+        Cells[index].QueryJob=QueryState.QueryJobId;
         Cells[index].QueryBlocked=blocked;
         return blocked;
     }
@@ -1089,10 +1095,10 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
     int AllocNode()
     {
-        if (_queryState.FreeList != -1)
+        if (QueryState.PresenceFreeList != -1)
         {
-            int idx = _queryState.FreeList;
-            _queryState.FreeList = _nodes[idx].Next;
+            int idx = QueryState.PresenceFreeList;
+            QueryState.PresenceFreeList = _nodes[idx].Next;
             return idx;
         }
         _nodes.Add(default);
@@ -1120,22 +1126,22 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
         // 入空闲链
         n.Prev = -1;
-        n.Next = _queryState.FreeList;
+        n.Next = QueryState.PresenceFreeList;
         n.CellIdx = -1;
         n.UnitLegacy = null;
         _nodes[idx] = n;
-        _queryState.FreeList = idx;
+        QueryState.PresenceFreeList = idx;
     }
 
-    public int JobId => _queryState.JobId;
+    public int JobId => QueryState.QueryJobId;
     public void NewJob()
     {
-        if(_queryState.JobId==int.MaxValue)
+        if(QueryState.QueryJobId==int.MaxValue)
         {
             for(int index=0;index<Cells.Length;index++)Cells[index].QueryJob=0;
-            _queryState.JobId=1;
+            QueryState.QueryJobId=1;
         }
-        else _queryState.JobId++;
+        else QueryState.QueryJobId++;
     }
     public int NodeCount => _nodes.Count;
     public int TrackedUnitCount => _unitNodes.Count;

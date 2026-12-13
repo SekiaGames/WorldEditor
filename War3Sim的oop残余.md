@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 42,541 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 42,547 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,343 |
-| 路径镜像（Src/Core/Pathing） | 35 | 6,781 |
+| 路径镜像（Src/Core/Pathing） | 35 | 6,787 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -59,7 +59,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 503 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,228、`CProximityMap.cs` 1,142、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955、`PathCursor.cs` 686。
+最大文件：`GameHudScreen.cs` 1,228、`CProximityMap.cs` 1,148、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955、`PathCursor.cs` 686。
 
 剩余是结构性 OOP，不再是字段级：`Ability` 基类及其 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
@@ -68,7 +68,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
-| 2 | `MovementExecution`（339 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `MovementExecution`（339 行）/ `CProximityMap`（1,148 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
@@ -97,6 +97,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 执行分派与请求路线保持判定（`ExecuteRegisteredMovementEvent`/`ExecuteCore`/`ShouldHoldForRequestRouteFailure`）已外迁到 `MovementExecuteSystem`。
 - 目标重置/重建/更新与 PathTex 压实判定（`ResetForReuse`/`ResetForRebuild`/`UpdateTarget`/`ResolveMovementTarget`/`PathTexContactPressed`）已外迁到 `MovementTargetSystem`。
 - 路径工作预留/座位释放/暂停恢复（`ReleasePathingWorkReservation`/`OnPathingWorkSeatReleased`/`SuspendBehavior`/`ResumeBehavior`/`RequestMoveReqReroute`/`InstallTaskCompletionRadius`）已外迁到 `MovementPathingWorkSystem`。
+- `CProximityMap` 的 per-query 空闲链头与 JobId 已迁入 `War3PathingQueryState`（`[ComponentOf(typeof(Scene))]`），地图只留 `EntityRef` 句柄；节点池/格占用仍属路径引擎内部算法容器。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
