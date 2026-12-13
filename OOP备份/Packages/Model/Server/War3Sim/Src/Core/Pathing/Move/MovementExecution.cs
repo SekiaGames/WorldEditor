@@ -332,65 +332,14 @@ public sealed class MovementExecution
 
 
 
-    internal void ExecuteRegisteredMovementEvent(UnitLegacy u)
-    {
-        // An attack-move retains its travel request during combat. Its
-        // registration is not permission to drive that suspended behavior:
-        // re-entering here can requeue a released path behind the chase,
-        // leaving a silent FIFO head when the chase owns later events.
-        if (IsActive && !_behaviorSuspended && MovementExecutionSystem.Execute(this, u, u.World.MovementEventDelta) == null)
-            _finishAfterCommit = true; // The outer order consumes completion on its next tick.
-    }
+    internal void ExecuteRegisteredMovementEvent(UnitLegacy u) =>
+        MovementExecuteSystem.ExecuteRegisteredMovementEvent(this, u);
 
-    internal COrder ExecuteCore(UnitLegacy u, float dt)
-    {
-        if (_behaviorSuspended || u.Abilities.Move?.IsDisabled == true) return this;
-        if (u.ExternalMovement) return this;
-        var world = u.World;
-        UnitPathState path = u.BoundPathState;
-        if (_finishAfterCommit) return null;
-        RefreshSharedMovementState(u, world);
-        _group?.PreparePresencePlanning(u, world.MovementTick, world.MovementBatch);
-        if (TryFinishPathTexContact(u, world)) return null;
-        if (_group == null && CLrPath.NativeContactEnabled
-            && world.MovementBatch is CPrCluster consumeHost && consumeHost.ConsumeGatedVelocity
-            && _contactTarget == null && _pathingTarget == null
-            && _completionRadius <= 0f
-            && this.SoloRequestHosts(world) is CPrCluster failedHost && failedHost.SoloRequestConsumeFailed(u))
-        {
-            path.LastWaypoint = _target;
-            world.MovementBatch.Enqueue(u, this, path.LastWaypoint, dt,
-                stopTranslation: true);
-            return this;
-        }
-        EnsureInitialized(u, world);
-        if (TryFinishArrival(u, world, dt, out COrder arrivalResult))
-            return arrivalResult;
-        if (_cursor == null && !TryBuildInitialPath(world, u)) return this;
-        if (ShouldHoldForRequestRouteFailure(u))
-        {
-            path.LastWaypoint = _group?.MemberTarget(u, _target) ?? _target;
-            _group?.CompletePresencePlanning(u, 0f);
-            world.MovementBatch.Enqueue(u, this, path.LastWaypoint, dt, stopTranslation: true);
-            return this;
-        }
+    internal COrder ExecuteCore(UnitLegacy u, float dt) =>
+        MovementExecuteSystem.ExecuteCore(this, u, dt);
 
-        return EvaluateCursor(u, world, dt);
-    }
-
-    internal bool ShouldHoldForRequestRouteFailure(UnitLegacy u)
-    {
-        if (_group == null || u == null) return false;
-        if (_contactTarget != null || _pathingTarget != null
-            || _completionRadius > 0f)
-        {
-            if (_group.Value.SharedMovementRefreshFailed(u)) return false;
-            return false;
-        }
-        if (_group.Value.IsSharedMovementFinal(u)) return false;
-        if (!_group.Value.SharedMovementRefreshFailed(u)) return false;
-        return true;
-    }
+    internal bool ShouldHoldForRequestRouteFailure(UnitLegacy u) =>
+        MovementExecuteSystem.ShouldHoldForRequestRouteFailure(this, u);
 
     internal COrder EvaluateCursor(UnitLegacy u, World world, float dt) =>
         MovementDriveSystem.EvaluateCursor(this, u, world, dt);
