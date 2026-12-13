@@ -274,7 +274,7 @@ public sealed class CPrCluster
     internal List<int> LastCommittedRequestUnitIds => _state.LastCommittedRequestUnitIds ??= new();
     internal List<int> LastDrivenSoloHostUnitIds => _state.LastDrivenSoloHostUnitIds ??= new();
     internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
+    internal Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
     Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
     List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
@@ -301,7 +301,7 @@ public sealed class CPrCluster
     internal List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
     Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
     internal Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
-    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
+    internal Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
     List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
     List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
     const int IndependentHostPoolLimit = 256;
@@ -321,7 +321,7 @@ public sealed class CPrCluster
         return host != null;
     }
 
-    bool TryHostByOrder((UnitLegacy UnitLegacy, MovementExecution Order) key, out War3IndependentRequestHost host)
+    internal bool TryHostByOrder((UnitLegacy UnitLegacy, MovementExecution Order) key, out War3IndependentRequestHost host)
     {
         host = _independentHostByOrder.TryGetValue(key, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
         return host != null;
@@ -349,70 +349,11 @@ public sealed class CPrCluster
 
 
     // EP149: 独立请求由移动能力的订单事件建立，不随 BeginTick 重新枚举成员。
-    public void RegisterSoloOrder(UnitLegacy unit, MovementExecution order, Vec2 commandTarget)
-    {
-        if (!IndependentRequestHosts || !SoloNoMerge || unit == null || order == null)
-            return;
-        if (TryHostByOrder((unit, order), out War3IndependentRequestHost previous))
-        {
-            previous.CommandTarget = commandTarget;
-            _independentHostOfUnit[unit] = previous;
-            return;
-        }
-        var key = (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
-        War3IndependentRequestHost host = CreateIndependentHost(key);
-        host.Order = order;
-        host.Members.Add(unit);
-        host.CommandTarget = commandTarget;
-        host.HasCommandTarget = true;
-        host.Route.Register(order.NativeRouteCapable, order.NativeRouteTier);
-        host.Route.SetTargetRecord(order.PathingTargetRecord);
-        host.Route.SetObjectRequestRecord(order.RequestPathingRecord);
-        _independentHostOfUnit[unit] = host;
-        _independentHostByOrder.Add((unit, order), host);
-        _independentHostOrder.Add(host);
-        IndependentRequestGroupCount++;
-    }
 
-    public void UpdateSoloOrderTarget(UnitLegacy unit, MovementExecution order, Vec2 commandTarget)
-    {
-        if (unit != null && TryHostOfUnit(unit, out War3IndependentRequestHost host)
-            && ReferenceEquals(host.Order, order))
-            host.CommandTarget = commandTarget;
-    }
 
-    public void UnregisterSoloOrder(UnitLegacy unit, MovementExecution order)
-    {
-        if (unit == null || order == null) return;
-        if (!_independentHostByOrder.Remove((unit, order),
-                out EntityRef<War3IndependentRequestHost> removedEntry))
-        {
-            if (TryHostOfUnit(unit, out War3IndependentRequestHost alive)
-                && ReferenceEquals(alive.Order, order))
-                _world.PathingWork.Cancel(alive.Route.EnsureIdentity(_world));
-            return;
-        }
-        War3IndependentRequestHost host = removedEntry.Entity;
-        if (TryHostOfUnit(unit, out War3IndependentRequestHost active) && ReferenceEquals(active, host))
-        {
-            _independentHostOfUnit.Remove(unit);
-            for (int index = _independentHostOrder.Count - 1; index >= 0; index--)
-            {
-                War3IndependentRequestHost earlier = _independentHostOrder[index];
-                if (!ReferenceEquals(earlier, host)
-                    && earlier.Members.Contains(unit)
-                    && earlier.Order?.IsActive == true)
-                {
-                 _independentHostOfUnit[unit] = earlier;
-                    break;
-                }
-            }
-        }
-     _independentHostOrder.Remove(host);
-        // Only this path has detached every by-order/by-unit/order index.
-        // Compatibility and exceptional prune paths must not enter the pool.
-        DestroyIndependentHost(host, reuse: true);
-    }
+
+
+
 
     internal void PruneEndedSoloOrders()
     {
@@ -429,7 +370,7 @@ public sealed class CPrCluster
             else if (!unit.Alive || unit.Removed || !host.Order.IsActive)
             {
                 _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
-                UnregisterSoloOrder(unit, host.Order);
+                this.UnregisterSoloOrder(unit, host.Order);
             }
         }
     }
@@ -499,7 +440,7 @@ public sealed class CPrCluster
         }
     }
 
-    War3IndependentRequestHost CreateIndependentHost(
+    internal War3IndependentRequestHost CreateIndependentHost(
         (int CellX, int CellY, MovementType Mt) key)
     {
         War3IndependentRequestHost host = _world.Scene.AddChild<War3IndependentRequestHost>();
@@ -528,7 +469,7 @@ public sealed class CPrCluster
         return host;
     }
 
-    void DestroyIndependentHost(War3IndependentRequestHost host, bool reuse = false)
+    internal void DestroyIndependentHost(War3IndependentRequestHost host, bool reuse = false)
     {
         _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
         host.Route.ReleaseRetainedReferences();
@@ -908,7 +849,7 @@ public sealed class CPrCluster
             _groups.Remove(GroupScratch[index]);
     }
 
-    War3CPrClusterGroup GroupOf(MovementGroup group)
+    internal War3CPrClusterGroup GroupOf(MovementGroup group)
     {
         if (_groups.TryGetValue(group, out EntityRef<War3CPrClusterGroup> native)
             && native.Entity != null) return native.Entity;
@@ -926,6 +867,10 @@ public sealed class CPrCluster
                 + $"orders={_groupRequestOrders.GetValueOrDefault((group, requestId))?.Count}"
             : "host=missing";
 
+
+
+
+
     internal void RegisterGroupedOrder(MovementGroup group, int requestId,
         MovementExecution order)
     {
@@ -942,7 +887,6 @@ public sealed class CPrCluster
         }
         orders.Add(order);
     }
-
     public void UnregisterGroupedOrder(MovementGroup group, int requestId,
         MovementExecution order)
     {
@@ -957,7 +901,6 @@ public sealed class CPrCluster
         host.SetGroup(null);
         GroupRequestHosts.Remove(key);
     }
-
     public void Enqueue(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
         bool stopTranslation = false)
     {
@@ -1325,7 +1268,7 @@ public sealed class CPrCluster
                 {
                     // Orders created during this world tick may arrive after
                     // the frame's existing host snapshot.
-                    RegisterGroupedOrder(group, unit.MoveReqId, member.Mover);
+                    this.RegisterGroupedOrder(group, unit.MoveReqId, member.Mover);
                     cluster = GroupRequestHosts[(group, unit.MoveReqId)];
                 }
                 else
