@@ -33,19 +33,19 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     {
         int level=Math.Max(1,Level);
         MeteorCount=Math.Max(0,
-            RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
+            GetLevelInt("DataA",0,0));
         DamagePerTarget=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
+            GetLevelFloat("DataB",0,0));
         WaveCount=Math.Max(0,
-            RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0));
+            GetLevelInt("DataC",0,0));
         BuildingReduction=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
+            GetLevelFloat("DataD",0,0));
         DamagePerSecond=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
+            GetLevelFloat("DataE",0,0));
         MaximumDamagePerWave=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0));
+            GetLevelFloat("DataF",0,0));
         WaveDelay=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Cast",level,0));
+            GetLevelFloat("Cast",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

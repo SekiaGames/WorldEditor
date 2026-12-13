@@ -28,27 +28,20 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     public void RefreshClusterRocketsData()
     {
         int level=Math.Max(1,Level);
-        DamagePerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        DamagePerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
         // 物编 ANcs/AUfn 实测 DataB=0.25(簇状火箭间隔, 恒定非零),
         // Anc2/Anc3 的 DataB 同为 0.25 -> 中性化行为不变。
         // 上游有Math.Max(World.TickSeconds, ...) 兜底, 0 会被抬到一帧,
         // 不会退化成"每帧都吃一发火箭"的极端情况。
         DamageInterval=Math.Max(World.TickSeconds,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        MissileCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,0));
-        MaximumDamagePerWave=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        NormalStunDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroStunDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalStunDuration));
-        EffectDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,NormalStunDuration));
+            GetLevelFloat("DataB",0,0));
+        MissileCount=Math.Max(0,GetLevelInt("DataC",0,0));
+        MaximumDamagePerWave=Math.Max(0,GetLevelFloat("DataD",0,0));
+        NormalStunDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroStunDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
+        EffectDuration=Math.Max(0,GetLevelFloat("DataE",0,NormalStunDuration));
         if(EffectDuration<=0)EffectDuration=NormalStunDuration;
-        BuildingDamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,1));
+        BuildingDamageFactor=Math.Max(0,GetLevelFloat("DataF",0,1));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -23,17 +23,13 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
     public void RefreshSoulBurnData()
     {
         int level=Math.Max(1,Level);
-        DamageAmount=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DamagePeriod=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,1));
-        DamagePenalty=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        MoveReduction=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        AttackSpeedReduction=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        DamageAmount=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DamagePeriod=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
+        DamagePenalty=GetLevelFloat("DataC",0,0);
+        MoveReduction=GetLevelFloat("DataD",0,0);
+        AttackSpeedReduction=GetLevelFloat("DataE",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         SoulBurnBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level));
         _allowedTargets=RuntimeConfigCache.ReadTargets(

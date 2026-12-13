@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using NativeSpatialMath=ET.StandalonePathing.Sim.CantPathSearchPoint;
@@ -20,8 +20,7 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
 
     public void RefreshBigBadVoodooData()
     {
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",Math.Max(1,Level),0));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshBigBadVoodooData();
     public override void OnLevelDown()=>RefreshBigBadVoodooData();
@@ -124,20 +123,15 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     public void RefreshEarthquakeData()
     {
         int level=Math.Max(1,Level);
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,0)));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
         // Game.dll 5b8950 delays effect creation by DataA; 5b37b0 then
         // schedules each following effect pulse at one second.
-        ActivationDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        ActivationDelay=Math.Max(0,GetLevelFloat("DataA",0,0));
         EffectInterval=1;
-        BuildingDamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        MoveSpeedReduction=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0),0,1);
+        BuildingDamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
+        MoveSpeedReduction=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
         Radius=Math.Max(0,ConfiguredAreaOfEffect);
-        if(Radius<=0)Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
+        if(Radius<=0)Radius=Math.Max(0,GetLevelFloat("DataD",0,0));
     }
     public override void OnLevelUp()=>RefreshEarthquakeData();
     public override void OnLevelDown()=>RefreshEarthquakeData();
@@ -244,9 +238,9 @@ public sealed class RuntimeMassTeleportAbility : Ability
     {
         int level=Math.Max(1,Level);
         NumberOfUnitsTeleported=RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        CastingDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        UseTeleportClustering=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0)!=0;
+            GetLevelFloat("DataA",0,0));
+        CastingDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
+        UseTeleportClustering=GetLevelInt("DataC",0,0)!=0;
     }
     public override void OnLevelUp()=>RefreshMassTeleportData();
     public override void OnLevelDown()=>RefreshMassTeleportData();
