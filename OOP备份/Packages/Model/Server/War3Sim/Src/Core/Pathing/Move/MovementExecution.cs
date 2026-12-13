@@ -107,60 +107,9 @@ public sealed class MovementExecution
         IReadOnlySet<UnitLegacy> ignoredUnits = null, float completionRadius = 0f,
         UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
         UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
-        CPathingFootprint requestPathingRecord = null)
-    {
-        FieldC = -1;
-        Field10 = -1;
-        ReferenceCount4 = 0;
-        RefCount = 1;
-        Field20 = 0;
-        NextOrder2c = ET.StandalonePathing.Unit.NativeListHead.Empty;
-        EventTargetKind = EventTargetKind.None;
-        OrderTargetItem = null;
-        CommandIdentity = 0;
-        Field24 = 851986;
-        Field28 = 0;
-        X48 = target.X;
-        Y50 = target.Y;
-        Point54 = null;
-        List38 = ET.StandalonePathing.Unit.NativeListHead.Empty;
-
-        _target = target;
-        _group = group;
-        _ignoredUnits = ignoredUnits?.ToHashSet();
-        _completionRadius = MathF.Max(0f, completionRadius);
-        _contactTarget = contactTarget;
-        _pathingTarget = pathingTarget;
-        _requestPathingRecord = requestPathingRecord;
-        _searchGoalRadius = MathF.Max(0f, searchGoalRadius);
-        RequestTargetObject = requestTargetObject ?? contactTarget ?? group?.TargetObject;
-        _cursor = default;
-        _initialized = false;
-        _finishAfterCommit = false;
-        NativeSpecialTerminal = false;
-        _memberFineHasConnectors = false;
-        _nativeMoverDa = false;
-        IsActive = true;
-        _behaviorSuspended = false;
-        IntentVersion = 0;
-        LastExecuteTick = -1;
-        LastCommitTick = -1;
-        LastPlanSuppressed = false;
-        LastEnqueueTick = -1;
-        LastStartTick = -1;
-        LastEndTick = -1;
-        AbandonedByFriendlyBlock = false;
-        AbandonedByUnitBlock = false;
-        BlockingUnit = null;
-        TerminalCursorDebug = "<not-ended>";
-        TerminalSharedMovementDebug = "<not-ended>";
-        LastCursorState = default;
-        HasSustainedNoProgress = false;
-        TerrainGiveUp = false;
-        RetriedInitialStaticRoute = false;
-        InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget;
-        CursorFailureObserved = false;
-    }
+        CPathingFootprint requestPathingRecord = null) =>
+        MovementTargetSystem.ResetForReuse(this, target, group, ignoredUnits, completionRadius,
+            contactTarget, pathingTarget, requestTargetObject, searchGoalRadius, requestPathingRecord);
 
     public Vec2 FinalTarget => Point;
     internal float _searchGoalRadius;
@@ -170,32 +119,18 @@ public sealed class MovementExecution
     // from request+78 or target-mover+98. These roles must not be aliased.
     internal CPathingFootprint PathingTargetRecord => _pathingTarget;
     internal CPathingFootprint RequestPathingRecord => _requestPathingRecord;
-    internal UnitLegacy RequestTargetObject { get; private set; }
+    internal UnitLegacy RequestTargetObject { get; set; }
 
 
 
 
 
     internal Vec2 ResolveMovementTarget(UnitLegacy unit, Vec2 sharedTarget) =>
-        _group != null && _contactTarget == null && _pathingTarget == null
-            && _completionRadius <= 0f
-                ? _group.Value.MemberTarget(unit, sharedTarget) : sharedTarget;
+        MovementTargetSystem.ResolveMovementTarget(this, unit, sharedTarget);
 
-    // PathTex 容差完成的"压实"门: 只有单位朝目标再迈一步就会被静态地形
-    // 挡住(已压在障碍边缘)时, 才允许用 0.49 格容差提前判定接触完成;
-    // 否则单位还有净空, 应继续走到路线终点/接触格 —— 否则会在距接触边界
-    // 一整格处提前结束订单 (PathTex 接触边界 fixture: 408 vs 432)。
-    internal bool PathTexContactPressed(UnitLegacy u)
-    {
-        var map = u.World?.PathingMap;
-        if (map == null) return true;
-        Vec2 toward = _target - u.Pos;
-        float length = toward.Length;
-        if (length <= 0.001f) return true;
-        Vec2 step = toward * (MathF.Min(16f, length) / length);
-        return map.IsStaticBlockedAlong(u.Pos, u.Pos + step,
-            u.MovementType, u.CollisionSize);
-    }
+    internal bool PathTexContactPressed(UnitLegacy u) =>
+        MovementTargetSystem.PathTexContactPressed(this, u);
+
     // 被同组移动请求选中: 只重算该候选自己的路径，不推开单位，也不让整组同时重寻。
     internal bool RequestMoveReqReroute()
     {
@@ -221,7 +156,7 @@ public sealed class MovementExecution
     public int LastStartTick { get; internal set; } = -1;
     public int LastEndTick { get; internal set; } = -1;
     public bool AbandonedByFriendlyBlock { get; internal set; }
-    public bool AbandonedByUnitBlock { get; private set; }
+    public bool AbandonedByUnitBlock { get; internal set; }
     public UnitLegacy BlockingUnit { get; internal set; }
     /// <summary>诊断: 转发给 CLrPath 的配额门 owner 身份。</summary>
     public object WorkOwner => _cursor == null ? null : _cursor.WorkOwner;
@@ -239,8 +174,8 @@ public sealed class MovementExecution
         $"initial={InitialCoarseReachedGoal}/{InitialCoarseBudgetExhausted} "
         +$"active={IsActive} owner={_moveReqOwner?.SimulationId} "
         +$"attempts={InitialBuildAttempts} refused={InitialBuildRefusals}";
-    public string TerminalCursorDebug { get; private set; } = "<not-ended>";
-    public string TerminalSharedMovementDebug { get; private set; } = "<not-ended>";
+    public string TerminalCursorDebug { get; internal set; } = "<not-ended>";
+    public string TerminalSharedMovementDebug { get; internal set; } = "<not-ended>";
     internal int RouteGeneration => _cursor == null ? -1 : _cursor.RouteGeneration;
     internal CLrPath? DebugCursor => _cursor == null ? null : _cursor;
     internal object SharedMovementIdentity =>
@@ -295,42 +230,14 @@ public sealed class MovementExecution
     {
         if (_cursor != null) _cursor.OnPathingWorkSeatReleased();
     }
-    internal void ResetForRebuild()
-    {
-        _cursor = default;
-        _finishAfterCommit = false;
-        ResetInitialPathBuild(_moveReqOwner);
-    }
+    internal void ResetForRebuild() => MovementTargetSystem.ResetForRebuild(this);
 
     // Native 03f230 can install a new task scalar on the same unit mover.
     // Caller rebuilds the cursor when changing between task phases.
     internal void InstallTaskCompletionRadius(float radius)=>_completionRadius=MathF.Max(0f,radius);
 
-    public void UpdateTarget(Vec2 target, float repathThreshold = 64f, float completionRadius = 0f)
-    {
-        bool unchangedSharedTarget = Vec2.Dist(target, Point) <= 0.001f;
-        Point = target;
-        target = unchangedSharedTarget && _moveReqOwner != null
-            ? _target : ResolveMovementTarget(_moveReqOwner, target);
-        Vec2 previousTarget = _target;
-        if (_cursor == null && Vec2.Dist(target, previousTarget) > repathThreshold)
-        {
-            ResetInitialPathBuild(_moveReqOwner);
-        }
-        _target = target;
-        CProximityMap map = _moveReqOwner?.World?.PathingMap;
-        if (map != null)
-        {
-            _moveReqOwner.MoveReqCellX = map.CellX(target.X);
-            _moveReqOwner.MoveReqCellY = map.CellY(target.Y);
-        }
-        if (_group == null && _moveReqOwner != null)
-            _moveReqOwner.World?.MovementBatch.UpdateSoloOrderTarget(
-                _moveReqOwner, this, Point);
-    }
-
-
-
+    public void UpdateTarget(Vec2 target, float repathThreshold = 64f, float completionRadius = 0f) =>
+        MovementTargetSystem.UpdateTarget(this, target, repathThreshold, completionRadius);
 
     internal void ExecuteRegisteredMovementEvent(UnitLegacy u) =>
         MovementExecuteSystem.ExecuteRegisteredMovementEvent(this, u);
