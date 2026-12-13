@@ -1,5 +1,7 @@
 # War3Sim 的 OOP 残余（Launcher）
 
+> 接手先读 **§9 工作交接**（当前指标、已交付提交、架构约束、待决项、每批固定操作）。
+
 ## 0. 每轮固定流程
 
 1. 扫描候选（在 `Launcher/` 下执行）：
@@ -209,3 +211,148 @@ CLrPath 的状态已经在 `UnitPathState`/`PathCursorState` 组件里，剩下�
 - **逐游标杂项归位**：`LocalCollisionBlocker`/`FinePathHasConnectors`/`LastNativeEarlyReturnWithoutWaypointWrite`/`LocalCollisionCheckSerial`/`LastLocalCheckClean`/`QueryCacheVersion` 进 `UnitPathState`。
 - **空游标语义**：`CLrPath` 重载 `==`/`!=`，`PathState == null` 即“无游标”；`MovementExecution._cursor` 用 `default` 表示未建路径，`DebugCursor` 返回 `CLrPath?`，读取方一律先判空。
 - **删除死路径**：`_recycledCursor`/`SetRecycledCursor`/`CursorIdentity`/`unit.Path` 无调用方，已移除。
+
+## 9. 工作交接（Round 378）
+
+### 9.1 当前指标（复算方式附后）
+
+| 项 | 当前值 |
+| --- | --- |
+| `OOP备份` | **351 个普通类文件 / 43,698 行**（Round 378，普通类 543 个，119 个文件含多类） |
+| 视图层 `ModelView/Client/GameView` | 54 个 / 13,348 行 |
+| 运行时技能装配 `Simulation/Configuration` | 187 个 / 15,915 行 |
+| 路径镜像 `Src/Core/Pathing` | 35 个 / 7,652 行 |
+| `RuntimeAbilityNumbers.Read*` 直读 | **525 处** |
+
+```bash
+# 直读计数
+grep -rn "RuntimeAbilityNumbers.Read" --include=*.cs Launcher/Packages/Model/Server/War3Sim | wc -l
+# 快照数字（README 由同步脚本生成，见 9.6）
+head -8 OOP备份/README.md
+```
+
+### 9.2 已交付（按类别，提交号均为 Launcher 仓库）
+
+**P3 路径引擎句柄化（4 个普通类已删除）**
+
+- `MovementGroup` → `{GroupId, EntityRef<MovementGroupStorage>, Members}` 句柄 struct（`d1921a0e`）
+- `CPrCluster` → `{ClusterId, EntityRef<CPrClusterStorage>}`，链/计数/池/标志全部进 Storage（`fb576944`）
+  - 补充修正：struct 化后 `ReferenceEquals` 恒假，组身份比较统一改 `ClusterId`（`4d4e1408`）
+- `CLrPath` → 只持 `EntityRef<UnitPathState>`，绑定提前到单位建 ECS 时（`19e9585b`、`2df8813d`）
+- `MovementRequest` → 只持 `EntityRef<MovementRequestStorage>`，`_route` 用 `ref` 访问器保留原写法（`22960b72`）
+
+**P3 实体生命周期（按 `Core/CoroutineLock` 的队列节点模式）**
+
+- 组存储：`MovementGroupRegistry` + 订单 `Retain/Release`，计数归零 `Dispose`（`162f86be`）
+- 请求存储：`MovementRequestRegistry` 懒建 + `Dispose`，删除手写池（`397b101b`）
+- 独立请求宿主：销毁时一并释放路由与节点 `CPrClusterStorage`/`CPrClusterState`（`40474f26`）
+
+**P4 能力数值快照（855 → 525，共 8 批）**
+
+`b2cc9d7f`(3) → `1706d4e3`(36) → `bd538235`(50) → `d440ca28`(44) → `71de9943`(43) → `bcae625e`(38) → `2a9ca742`(55) → `0c0afc17`(61)
+
+**P5 视图层（3 个文件）**
+
+- `AllianceDialogFrame` 槽位/开合态 → `War3AllianceDialogState`（`6dd21432`）
+- `War3Camera` 全量行为 → `War3CameraSystem`，类 1,003→453 行（`c73b75b9`、`c548c8de`）
+- `ChatFrame` 输入态/阵营态/行计数 → `War3ChatFrameState`（`0c5cfdd0`）
+
+### 9.3 现行架构约定（新人必须遵守，否则会踩同一批坑）
+
+1. **句柄 struct 模式**：普通类要消失时，改为 `readonly struct` 只持 `Id + EntityRef<Storage>`，数据放 `[ChildOf(typeof(Scene))] XxxStorage`；所有属性转发到 Storage；重载 `==`/`!=` 把 `Storage == null` 视为空；`Equals/GetHashCode` 用 Id。
+2. **`CCD001` 是类型级环检测**（`Packages/Analyzer/ClassCircularDependencyAnalyzer.cs`）：A 类型调 B、B 又调 A 就报错。因此：
+   - 普通类可以把行为整体搬进系统，**前提是类不再调用系统**（`War3Camera` 用 `War3CameraSystem.Create(...)` 绕开构造期调用）。
+   - **Godot 节点类（`War3GameScene` 的 36 个 partial、`*Frame`、`GameHudScreen`）不能这么做**：节点必须调用自己的行为。这类只做"状态进组件"，行为留在节点。
+3. **实体池复用要清字段**：可回收的 Storage 实现 `IDestroy` + `Destroy` 系统逐字段清空（`MovementGroupStorage`、`MovementRequestStorage`、`CPrClusterStorage` 已做）。
+4. **`ReferenceEquals` 不可用于 struct**：会装箱后恒假。身份比较一律用 Id。
+5. **不并发跑冒烟**：同一时间只跑一个 BootyBay；结束前不要 `pkill -f "smoke --run-seconds"`（会误杀正在跑的实例，导致假异常）。
+6. **P4 改造必须带双读对照**：临时在 `AbilityDataSystem.GetLevelFloat/GetLevelInt` 挂新旧对读探针，冒烟确认 `[NUMPROBE] compared≥7000` 且 `NUMDIFF=0`，再删探针重跑正式冒烟。
+
+### 9.4 未完成与优先级
+
+| 优先级 | 工作 | 体量 | 位置 |
+| --- | --- | --- | --- |
+| 1 | P4 剩余数值直读 → `GetLevelFloat/GetLevelInt` | 525 处 | `GameCore/L3_Simulation/Simulation/Configuration/*.cs` |
+| 2 | P5 状态组件化（方案 A） | 视图层 54 / 13,348 行 | `ModelView/Client/GameView/**` |
+| 3 | `MovementExecution`（1,210 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 4 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
+
+### 9.5 待决项（需要决策后才有意义）
+
+P5 的 Godot 节点类只能二选一：
+
+- **A（当前默认，已在执行）**：行为留在节点，可变态搬进 `Scene` 组件。已做 `AllianceDialog`/`ChatFrame`，收益是状态可被系统读写，行数下降慢。
+- **B**：把节点也变成纯转发，Godot 引用与行为整体搬进视图实体/系统。等于重写视图层（`War3GameScene` 36 个 partial、`GameHudScreen`、全部 `*Frame`），需要单独立项与独立验收。
+
+未收到改为 B 的指示前，按 A 继续。
+
+### 9.6 每批固定操作（可直接照抄）
+
+```bash
+# 1) 构建
+cd /Volumes/Data/Work/WorldEditor/Launcher
+dotnet build Launcher.csproj -v q 2>&1 | grep -E "error|Error\(s\)"   # 必须 0 Error(s)
+
+# 2) 冒烟（同一时间只跑一个）
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- \
+  --play '(2)BootyBay.gmap' --race 1 --players 1 --time 2 --smoke --run-seconds 600 \
+  > /tmp/smoke_xxx.log 2>&1
+echo "EXIT=$?"
+grep -c 冒烟结束 /tmp/smoke_xxx.log          # 期望 2
+grep -ciE "exception|unhandled" /tmp/smoke_xxx.log   # 期望 0
+grep -ciE "NullReference" /tmp/smoke_xxx.log         # 期望 0
+grep -E "\[SMOKE\] (经济|状态)" /tmp/smoke_xxx.log | tail -2   # 金木/建筑/部队/英雄
+
+# 3) 同步 OOP备份（Round 号 +1，只刷新清单内已有文件）
+#    清单见 OOP备份/README.md；同步脚本会重算每个条目行数、各分区汇总、"最大 12 个文件"
+python3 - <<'PY'
+import os, shutil, re, io
+root='OOP备份'; launcher='Launcher'; sizes={}
+for dp,_,fs in os.walk(root):
+    for n in fs:
+        if not n.endswith('.cs'): continue
+        src=os.path.join(dp,n); rel=os.path.relpath(src,root); dst=os.path.join(launcher,rel)
+        if not os.path.exists(dst): continue
+        shutil.copyfile(dst,src); sizes[rel]=sum(1 for _ in open(src,encoding='utf-8'))
+files=len(sizes); total=sum(sizes.values())
+# 普通类个数 / 多类文件数
+classes=0; multi=0
+for rel in sizes:
+    txt=io.open(os.path.join(root,rel),encoding='utf-8',errors='replace').read()
+    c=len(re.findall(r'(?m)^\s*(?:public |internal |private |sealed |abstract |partial )*class \w+',txt))
+    classes+=c
+    if c>1: multi+=1
+readme=os.path.join(root,'README.md'); lines=io.open(readme,encoding='utf-8').read().split('\n')
+out=[]; si=None; cnt=0; sm=0; pat=re.compile(r'^- `([^`]+)` — (\d+) 行$')
+for line in lines:
+    m=pat.match(line)
+    if m:
+        rel=m.group(1)
+        if rel in sizes: line=f'- `{rel}` — {sizes[rel]} 行'; cnt+=1; sm+=sizes[rel]
+        if rel in sizes: out.append(line)
+        continue
+    if line.startswith('### ') or line.startswith('## '):
+        if si is not None and cnt: out[si]=re.sub(r'（\d+ 个，[\d,]+ 行）', f'（{cnt} 个，{sm:,} 行）', out[si])
+        si=len(out); cnt=0; sm=0
+    out.append(line)
+if si is not None and cnt: out[si]=re.sub(r'（\d+ 个，[\d,]+ 行）', f'（{cnt} 个，{sm:,} 行）', out[si])
+text='\n'.join(out)
+text=re.sub(r'文件 \d+ 个、总行数 [\d,]+ 行', f'文件 {files} 个、总行数 {total:,} 行', text)
+text=re.sub(r'（Round \d+）', '（Round NNN）', text)
+text=re.sub(r'其中普通类 \d+ 个（\d+ 个文件含多个类）', f'其中普通类 {classes} 个（{multi} 个文件含多个类）', text)
+top=sorted(sizes.items(), key=lambda kv:(-kv[1],kv[0]))[:12]
+block='\n'.join(f'- `{p}` — {n:,} 行' for p,n in top)
+text=re.sub(r'(## 最大的 12 个文件\n\n)(?:- `[^\n]*\n)+', r'\1'+block+'\n', text)
+io.open(readme,'w',encoding='utf-8').write(text)
+print('files',files,'lines',total,'classes',classes,'multi',multi)
+PY
+
+# 4) 两笔提交：Launcher 代码一笔；根仓库（OOP备份 + 本文件）一笔
+```
+
+### 9.7 已知遗留（接手时不要当成新坑）
+
+- `War3Camera.cs` 主体已迁出，但类里仍有 11 个 `_` 字段（`_view`/`_camState`/`_modelCamera`/`_cinematicRoot`/`_terrainHeight` 等结构性引用），属性转发仍在；如需进一步瘦身，把这 11 个字段搬进 `War3CameraState`。
+- `MovementGroupStorage` 在组命令结束时会 `Dispose` 并由 ET 实体池复用，**不要**再给它加"按 active 状态推断回收"的逻辑（会与订单 `Retain/Release` 冲突）。
+- `OOP备份/README.md` 的分区清单里仍可能残留已删除文件的条目：同步脚本现在会丢弃"源文件不存在"的条目，跑一次即可清理。
+- `War3GameScene.Smoke.cs`（1,062 行）是冒烟驱动胶水，按文档 §5 属保留项，不做组件化。
