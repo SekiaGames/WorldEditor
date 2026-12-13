@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 41,867 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 41,708 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,353 |
-| 路径镜像（Src/Core/Pathing） | 32 | 6,097 |
+| 路径镜像（Src/Core/Pathing） | 32 | 5,938 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -59,7 +59,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 503 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,228、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955、`CProximityMap.cs` 915、`PathCursor.cs` 686。
+最大文件：`GameHudScreen.cs` 1,228、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955、`PathCursor.cs` 686、`SearchEngine.cs` 681。
 
 剩余是结构性 OOP，不再是字段级：`Ability` 基类及其 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
@@ -68,7 +68,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
-| 2 | `MovementExecution`（339 行）/ `CProximityMap`（915 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `MovementExecution`（339 行）/ `CProximityMap`（756 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
@@ -104,6 +104,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 局部碰撞收集（`RentLocalCollisionList`/`ReturnLocalCollisionList`/`CollectLocalCollision`/`CollectLocalCollisionCells`/`NativePresenceCoversCell`）已外迁到 `CProximityLocalCollisionSystem`，`LocalCollision` partial 文件删除。
 - footprint/静态占位查询（`IsStaticFootprintBlocked`/`IsDynamicFootprintBlocked`/`IsStaticAnchorFootprintBlocked`/`FootprintTouchesUnit`/`CreateStaticFootprintProfile`）已外迁到 `CProximityFootprintSystem`，`StaticFootprintProfile` 保留为地图公开数据类型。
 - 沿线段/网格遍历查询（`IsBlockedAlong`/`IsDynamicBlockedAlongExact`/`IsStaticBlockedAlong`/`IsNativeStaticRopeBlockedAlong`/`IsNativeRopeBlockedAlong` 及 DDA/边探测辅助）已外迁到 `CProximityTraversalSystem`。
+- 动态 Presence 注册/移动更新（`NativePresenceCellBounds`/`AddUnit`/`RemoveUnit`/`OnUnitMoved`/边界重挂/`ContainsUnit`/`RegisteredUnits`）已外迁到 `CProximityPresenceRegistrationSystem`；地图仍持有注册字典与节点池。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 

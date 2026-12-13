@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Pathing;
 public sealed partial class CProximityMap : CBaseMap<CPmCell>
 {
     internal readonly List<PresenceNode> _nodes;     // 节点池
-    readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
+    internal readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
 
     internal readonly bool _exactCellGeometry;
     internal readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
@@ -36,7 +36,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         public int JobId;                   // 上次检查的 jobId (-1 = 未初始化)
     }
 
-    readonly struct PresenceRegistration
+    internal readonly struct PresenceRegistration
     {
         public readonly int[] Nodes;
         public readonly int Count;
@@ -592,174 +592,15 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     // 动态层维护 ----------------------------------------------------------
 
     internal (int Left, int Bottom, int Right, int Top) NativePresenceCellBounds(
-        Vec2 position, float collisionSize)
-    {
-        var rect = ET.StandalonePathing.Execution.NativePresenceGeometry.ComputeClass(
-            new ET.StandalonePathing.Core.WorldPt(
-                (position.X - OriginX) / CellSize,
-                (position.Y - OriginY) / CellSize),
-            Footprint.FpLevel(collisionSize));
-        return (rect.X0, rect.Y0, rect.X1 - 1, rect.Y1 - 1);
-    }
+        Vec2 position, float collisionSize) =>
+        CProximityPresenceRegistrationSystem.NativePresenceCellBounds(this, position, collisionSize);
 
-    public void AddUnit(UnitLegacy unit)
-    {
-        if (unit == null || unit.Hidden) return;
-        CPaWarp.Register(this, unit, NotifyConnectorChanged);
-        if (_unitNodes.ContainsKey(unit)) return;
-        if (ChannelOf(unit.MovementType) == MovementChannel.None) return;
-        uint channel = unit.PathingPresenceMask;
-        var (minCellX,minCellY,maxCellX,maxCellY) =
-            NativePresenceCellBounds(unit.Pos,unit.CollisionSize);
-        int validMinX=Math.Max(0,minCellX),validMinY=Math.Max(0,minCellY);
-        int validMaxX=Math.Min(Width-1,maxCellX),validMaxY=Math.Min(Height-1,maxCellY);
-        int cellCount=validMaxX<validMinX||validMaxY<validMinY?0:
-            (validMaxX-validMinX+1)*(validMaxY-validMinY+1);
-        int[] indices=System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1,cellCount));
-        int index=0;
-        for(int cy=validMinY;cy<=validMaxY;cy++)
-        for(int cx=validMinX;cx<=validMaxX;cx++)
-        {
-            int cellIdx=cy*Width+cx;
-            int nodeIdx = AllocNode();
-            var n = new PresenceNode
-            {
-                Prev = -1,
-                Next = Cells[cellIdx].ChainHead,
-                CellIdx = cellIdx,
-                UnitLegacy = unit,
-                PresenceMask = channel,
-                RecordSequence = _terrain.NextPathingRecordSequence(),
-                JobId = -1,
-            };
-            if (Cells[cellIdx].ChainHead != -1)
-            {
-                var head = _nodes[Cells[cellIdx].ChainHead];
-                head.Prev = nodeIdx;
-                _nodes[Cells[cellIdx].ChainHead] = head;
-            }
-            Cells[cellIdx].ChainHead = nodeIdx;
-            _nodes[nodeIdx] = n;
-            indices[index++] = nodeIdx;
-        }
-        _unitNodes[unit] = new PresenceRegistration(indices,index);
-    }
-
-    public void RemoveUnit(UnitLegacy unit)
-    {
-        CPaWarp.Unregister(this, unit, NotifyConnectorChanged);
-        _dynamicAlongCandidates.Remove(unit);
-        RemovePresence(unit);
-    }
-
-    void RemovePresence(UnitLegacy unit)
-    {
-        if (!_unitNodes.TryGetValue(unit,out PresenceRegistration registration))return;
-        for(int index=0;index<registration.Count;index++)
-            UnlinkNode(registration.Nodes[index]);
-        _unitNodes.Remove(unit);
-        System.Buffers.ArrayPool<int>.Shared.Return(registration.Nodes);
-    }
-
-    // 单位移动后更新 Presence 链 (旧格移除新格添加)
-    public void OnUnitMoved(UnitLegacy unit)
-    {
-        CPaWarp.UpdateStamp(this, unit, NotifyConnectorChanged);
-        // SetUnitPathing(false)、死亡、Locust dummy 和建筑都不属于动态 Presence。
-        // 它们仍可能被脚本 SetUnitX/Y 或表现插值改坐标；此时只能确保摘链，不能
-        // 因“当前不在字典”而重新 AddUnit，否则会留下 A* 可见、Collision 不可见的幽灵障碍。
-        if (unit == null || unit.IsBuilding || unit.Removed || unit.Hidden || !unit.Alive
-            || !unit.PathingEnabled || unit.SpatiallyDetached
-            || ChannelOf(unit.MovementType) == MovementChannel.None)
-        {
-            if (unit != null) RemovePresence(unit);
-            return;
-        }
-        if (!_unitNodes.TryGetValue(unit,out PresenceRegistration registration))
-        {
-            AddUnit(unit);
-            return;
-        }
-        // Continuous movement normally stays inside the same quantized Presence
-        // rectangle for several ticks.  Re-linking every covered cell (and
-        // returning/renting its node-index array) cannot change any path query
-        // until that rectangle crosses a cell boundary.
-        if(PresenceMatchesCurrentBounds(unit,registration))return;
-        UpdatePresenceBounds(unit,registration);
-    }
-
-    void UpdatePresenceBounds(UnitLegacy unit,PresenceRegistration previous)
-    {
-        var (minX,minY,maxX,maxY) = NativePresenceCellBounds(unit.Pos,unit.CollisionSize);
-        int left=Math.Max(0,minX);
-        int bottom=Math.Max(0,minY);
-        int right=Math.Min(Width-1,maxX);
-        int top=Math.Min(Height-1,maxY);
-        int count=right<left||top<bottom?0:(right-left+1)*(top-bottom+1);
-        int[] indices=System.Buffers.ArrayPool<int>.Shared.Rent(Math.Max(1,count));
-        uint channel=unit.PathingPresenceMask;
-        int old=0,index=0;
-        // Both registrations are in cell-index order. Like 0faed0, retain
-        // intersection nodes in place: re-inserting them changes 114ab0 order.
-        for(int y=bottom;y<=top;y++)
-        for(int x=left;x<=right;x++)
-        {
-            int cell=y*Width+x;
-            while(old<previous.Count && _nodes[previous.Nodes[old]].CellIdx<cell)
-                UnlinkNode(previous.Nodes[old++]);
-            int nodeIdx;
-            if(old<previous.Count && _nodes[previous.Nodes[old]].CellIdx==cell)
-            {
-                nodeIdx=previous.Nodes[old++];
-                var retained=_nodes[nodeIdx];
-                retained.PresenceMask=channel;
-                _nodes[nodeIdx]=retained;
-            }
-            else
-            {
-                nodeIdx=AllocNode();
-                int headIdx=Cells[cell].ChainHead;
-                _nodes[nodeIdx]=new PresenceNode
-                {
-                    Prev=-1,Next=headIdx,CellIdx=cell,UnitLegacy=unit,PresenceMask=channel,JobId=-1,
-                    RecordSequence=_terrain.NextPathingRecordSequence(),
-                };
-                if(headIdx!=-1)
-                {
-                    var head=_nodes[headIdx];head.Prev=nodeIdx;_nodes[headIdx]=head;
-                }
-                Cells[cell].ChainHead=nodeIdx;
-            }
-            indices[index++]=nodeIdx;
-        }
-        while(old<previous.Count)UnlinkNode(previous.Nodes[old++]);
-        _unitNodes[unit]=new PresenceRegistration(indices,index);
-        System.Buffers.ArrayPool<int>.Shared.Return(previous.Nodes);
-    }
-
-    bool PresenceMatchesCurrentBounds(UnitLegacy unit,PresenceRegistration registration)
-    {
-        uint channel=unit.PathingPresenceMask;
-        var (minCellX,minCellY,maxCellX,maxCellY) =
-            NativePresenceCellBounds(unit.Pos,unit.CollisionSize);
-        int validMinX=Math.Max(0,minCellX),validMinY=Math.Max(0,minCellY);
-        int validMaxX=Math.Min(Width-1,maxCellX),validMaxY=Math.Min(Height-1,maxCellY);
-        int count=validMaxX<validMinX||validMaxY<validMinY?0:
-            (validMaxX-validMinX+1)*(validMaxY-validMinY+1);
-        if(count!=registration.Count)return false;
-        int index=0;
-        for(int cy=validMinY;cy<=validMaxY;cy++)
-        for(int cx=validMinX;cx<=validMaxX;cx++)
-        {
-            PresenceNode node=_nodes[registration.Nodes[index++]];
-            if(node.CellIdx!=cy*Width+cx||node.PresenceMask!=channel)
-                return false;
-        }
-        return true;
-    }
-
-    public bool ContainsUnit(UnitLegacy unit) => _unitNodes.ContainsKey(unit);
-    public IReadOnlyCollection<UnitLegacy> RegisteredUnits => _unitNodes.Keys;
+    public void AddUnit(UnitLegacy unit) => CProximityPresenceRegistrationSystem.AddUnit(this, unit);
+    public void RemoveUnit(UnitLegacy unit) => CProximityPresenceRegistrationSystem.RemoveUnit(this, unit);
+    public void OnUnitMoved(UnitLegacy unit) => CProximityPresenceRegistrationSystem.OnUnitMoved(this, unit);
+    public bool ContainsUnit(UnitLegacy unit) => CProximityPresenceRegistrationSystem.ContainsUnit(this, unit);
+    public IReadOnlyCollection<UnitLegacy> RegisteredUnits =>
+        CProximityPresenceRegistrationSystem.RegisteredUnits(this);
 
     // Waygate 连接层转发 (实现在 CPaWarp) -------------------------------------
     public void RefreshWaygateConnector(UnitLegacy unit) => CPaWarp.Register(this, unit, NotifyConnectorChanged);
@@ -802,7 +643,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
     }
 
-    int AllocNode()
+    internal int AllocNode()
     {
         if (QueryState.PresenceFreeList != -1)
         {
@@ -814,7 +655,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return _nodes.Count - 1;
     }
 
-    void UnlinkNode(int idx)
+    internal void UnlinkNode(int idx)
     {
         var n = _nodes[idx];
         if (n.Prev != -1)
