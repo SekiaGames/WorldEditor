@@ -102,14 +102,9 @@ public sealed class RuntimeManaFlareBuff : Buff
     readonly float _armor;
     public RuntimeManaFlareBuff(float armor) { _armor=armor; _magic=false; }
 
+    internal float InitialArmor=>_armor;
     public override string Name=>"Mana Flare";
     public override bool AutoDispel=>false;
-    bool _applied;
-    protected override void OnBuffAdd(){Owner.ArmorBonus+=_armor;_applied=true;}
-    protected override void OnBuffRemove()
-    {
-        if(_applied){Owner.ArmorBonus-=_armor;_applied=false;}
-        if(Owner?.World?.SceneRef.Entity is { } s)
-            ET.EventSystem.Instance.Publish(s,new War3ManaFlareBuffEnded{Buff=this});
-    }
+    protected override void OnBuffAdd()=>ManaFlareBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ManaFlareBuffSystem.OnBuffRemove(this);
 }
