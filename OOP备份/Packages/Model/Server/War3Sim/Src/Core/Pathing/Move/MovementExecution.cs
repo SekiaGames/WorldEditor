@@ -157,10 +157,6 @@ public sealed class MovementExecution
         LastWaypoint = default;
         LastMovementResult = MovementResult.NoOp;
         LastCursorState = default;
-        InitialCoarseReachedGoal = false;
-        InitialCoarseBudgetExhausted = false;
-        InitialCoarseEndpoint = default;
-        InitialCoarsePointCount = 0;
         TerrainBlockedCount = 0;
         HasSustainedNoProgress = false;
         TerrainGiveUp = false;
@@ -168,9 +164,6 @@ public sealed class MovementExecution
         LastTerrainBlockedWaypoint = default;
         RetriedInitialStaticRoute = false;
         InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget;
-        InitialCoarseContinuationCount = 0;
-        InitialBuildAttempts = 0;
-        InitialBuildRefusals = 0;
         CursorFailureObserved = false;
     }
 
@@ -270,13 +263,14 @@ public sealed class MovementExecution
     internal bool SharedMovementBudgetExhausted =>
         _moveReqOwner?.BoundPathState?.SharedMovementBudgetExhausted == true
             || (_group?.SharedMovementBudgetExhausted(_moveReqOwner) ?? false);
+    internal UnitPathState PathState => _moveReqOwner?.BoundPathState;
     public Vec2 LastWaypoint { get; private set; }
     public MovementResult LastMovementResult { get; private set; } = MovementResult.NoOp;
     public CursorState LastCursorState { get; private set; }
-    public bool InitialCoarseReachedGoal { get; private set; }
-    public bool InitialCoarseBudgetExhausted { get; private set; }
-    public Vec2 InitialCoarseEndpoint { get; private set; }
-    public int InitialCoarsePointCount { get; private set; }
+    public bool InitialCoarseReachedGoal => PathState?.InitialCoarseReachedGoal == true;
+    public bool InitialCoarseBudgetExhausted => PathState?.InitialCoarseBudgetExhausted == true;
+    public Vec2 InitialCoarseEndpoint => PathState?.InitialCoarseEndpoint ?? default;
+    public int InitialCoarsePointCount => PathState?.InitialCoarsePointCount ?? 0;
     public int TerrainBlockedCount { get; private set; }
     public bool HasSustainedNoProgress { get; private set; }
     public bool TerrainGiveUp { get; private set; }
@@ -290,10 +284,10 @@ public sealed class MovementExecution
     public List<Vec2> RemainingFinePath() => new List<Vec2>();
 
     public int InitialCoarseBudgetUsed { get; private set; } = CLrPathingSys.DefaultBudget;
-    public int InitialCoarseContinuationCount { get; private set; }
+    public int InitialCoarseContinuationCount => PathState?.InitialCoarseContinuationCount ?? 0;
     // 诊断: 初建路径的尝试/配额门拒签次数 (判"游标永远拿不到"是饿死还是搜不出)
-    public int InitialBuildAttempts { get; private set; }
-    public int InitialBuildRefusals { get; private set; }
+    public int InitialBuildAttempts => PathState?.InitialBuildAttempts ?? 0;
+    public int InitialBuildRefusals => PathState?.InitialBuildRefusals ?? 0;
 
 
 
@@ -970,7 +964,7 @@ public sealed class MovementExecution
             {
                 return false;
             }
-            InitialBuildAttempts++;
+            path.InitialBuildAttempts++;
             var route = world.CLrPathingSys.FindPath(unit.Pos, _target,
                 unit.MovementType, unit.CollisionSize, unit, world.PathingWork.CurrentSearchBudget,
                 _ignoredUnits, physicalContactEdge: true, goalRadius: _searchGoalRadius);
@@ -1003,12 +997,12 @@ public sealed class MovementExecution
             {
                 return false;
             }
-            InitialBuildAttempts++;
+            path.InitialBuildAttempts++;
             if (!world.PathingWork.TryAcquire(this, CLrPathingAcc.DefaultBudget,
                     PathingWorkKind.Fine, unit.PlayerId & 0xf))
             {
                 path.InitialFineStamp = 0;
-                InitialBuildRefusals++;
+                path.InitialBuildRefusals++;
                 return false;
             }
             int budget = world.PathingWork.CurrentSearchBudget;
@@ -1020,7 +1014,7 @@ public sealed class MovementExecution
             if (route.ExpandedNodes < 0x20) path.InitialFineStamp = 0;
             path.InitialBaseSearched = true;
             InitialCoarseBudgetUsed = budget;
-            InitialCoarseContinuationCount = 1;
+            path.InitialCoarseContinuationCount = 1;
             InstallInitialPath(world, unit, route, nativeFineBuffer: true);
             return true;
         }
@@ -1040,14 +1034,14 @@ public sealed class MovementExecution
             if (CLrPath.NativeContactEnabled
                 && !War3PathingWorkSystem.TryEnterSearchSlot(ref path.InitialCoarseStamp,
                     unchecked((uint)world.MovementTick))) return false;
-            InitialBuildAttempts++;
+            path.InitialBuildAttempts++;
             if (!world.PathingWork.TryAcquire(this,
                     CLrPathingSys.DefaultBudget,
                     PathingWorkKind.Coarse,
                     unit.PlayerId & 0xf))
             {
                 path.InitialCoarseStamp = 0;
-                InitialBuildRefusals++;
+                path.InitialBuildRefusals++;
                 return false;
             }
             int firstBudget = world.PathingWork.CurrentSearchBudget;
@@ -1076,7 +1070,7 @@ public sealed class MovementExecution
                     && connectorRoute.Points is { Count: > 0 })
                     initial = connectorRoute;
             }
-            InitialCoarseContinuationCount = 1;
+            path.InitialCoarseContinuationCount = 1;
             InstallInitialPath(world, unit, initial, nativeFineBuffer: false);
             return true;
         }
@@ -1086,13 +1080,14 @@ public sealed class MovementExecution
     internal PathResult BuildInitialPathImmediately(World world, UnitLegacy unit,
         out bool nativeFineBuffer)
     {
+        UnitPathState path = unit.BoundPathState;
         if (_pathingTarget != null)
         {
             PathResult contactRoute = world.CLrPathingSys.FindPath(unit.Pos,
                 _target, unit.MovementType, unit.CollisionSize, unit,
                 CLrPathingSys.DefaultBudget, _ignoredUnits, _contactTarget,
                 pathingTarget: _pathingTarget, physicalContactEdge: true);
-            InitialCoarseContinuationCount = 1;
+            path.InitialCoarseContinuationCount = 1;
             InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget;
             RetriedInitialStaticRoute = false;
             nativeFineBuffer = false;
@@ -1116,7 +1111,7 @@ public sealed class MovementExecution
                 nativeFineBuffer = false;
             }
         }
-        InitialCoarseContinuationCount = 1;
+        path.InitialCoarseContinuationCount = 1;
         InitialCoarseBudgetUsed = CLrPathingAcc.DefaultBudget;
         RetriedInitialStaticRoute = false;
         return result;
@@ -1137,10 +1132,10 @@ public sealed class MovementExecution
                 route.ReachedGoal, route.ExpandedNodes, route.BudgetExhausted,
                 route.SpecialEdges, route.NativeFineSlots);
         
-        InitialCoarseReachedGoal = route.ReachedGoal;
-        InitialCoarseBudgetExhausted = route.BudgetExhausted;
-        InitialCoarsePointCount = route.Points?.Count ?? 0;
-        InitialCoarseEndpoint = InitialCoarsePointCount > 0 ? route.Points[^1] : unit.Pos;
+        unit.BoundPathState.InitialCoarseReachedGoal = route.ReachedGoal;
+        unit.BoundPathState.InitialCoarseBudgetExhausted = route.BudgetExhausted;
+        unit.BoundPathState.InitialCoarsePointCount = route.Points?.Count ?? 0;
+        unit.BoundPathState.InitialCoarseEndpoint = unit.BoundPathState.InitialCoarsePointCount > 0 ? route.Points[^1] : unit.Pos;
         {}
         _cursor = AcquireInitialCursor(world, unit);
         _cursor.SetPath(route.Points, _target, unit.MovementType, unit.CollisionSize,
@@ -1174,8 +1169,8 @@ public sealed class MovementExecution
             path.InitialBaseSearched = false;
             path.InitialFineStamp = 0;
             path.InitialCoarseStamp = 0;
+            path.InitialCoarseContinuationCount = 0;
         }
-        InitialCoarseContinuationCount = 0;
     }
 
 }
