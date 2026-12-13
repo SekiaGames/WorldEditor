@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.OpenWC3.Game;
@@ -62,21 +62,8 @@ public sealed class FarSight : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => true;
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        int level = Math.Max(1, Level);
-        // 物编 AOfs 实测 Area1~4 = 600/1800/4000/4000(揭示半径), 逐级递增。
-        // 旧 fallback 600*level 在 1 级等价, 但 2 级算 1200(物编 1800)、3 级算
-        // 1800(物编 4000) —— 数值巧合让"读不到字段"与"读到字段"在前2 级无法区分。
-        // 统一取中性值 0: 读到就用物编的真实逐级值, 读不到就是 0 + 诊断日志。
-        float radius = ConfiguredAreaOfEffect > 0
-            ? ConfiguredAreaOfEffect : 0f;
-        // 物编 AOfs Dur1~4 = 8(恒定), 非零 -> 改中性值 0 行为不变。
-        float duration = Math.Max(0, GetLevelFloat("Dur", 0, 0f));
-        Owner.AddAbility(new FarSightRevealBuff(point, radius, duration,
-            GetLevelInt("DataA",0,0)));
-        {}
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.FarSight(this,target,point);
+
 }
 
 // Retain the caster marker for existing UI queries; the native region agent
@@ -131,22 +118,8 @@ public sealed class FingerOfDeath : Ability
         return CheckConfiguredTarget(target);
     }
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        if (target?.Alive != true) return;
-        SpellLightningVisuals.CreateBeam(Owner.World,Owner,target,LightningEffects);
-        // Native +424 has no hero branch. 685690 builds mask4000 / class0
-        // and immediately submits it to the target's +120 damage entry.
-        float amount = GetLevelFloat("DataC", 0, 0f);
-        {}
-        target.TakeDamage(new DamageData
-        {
-            Source = Owner,
-            Amount = amount,
-            AttackType = AttackType.Spells,
-            DamageType = DamageType.Magic,
-        });
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.FingerOfDeath(this,target,point);
+
 }
 
 // ---------- 召唤/转化类共用: 由装配层注入的 CreateUnitById 生成完整物编单位 ---------
