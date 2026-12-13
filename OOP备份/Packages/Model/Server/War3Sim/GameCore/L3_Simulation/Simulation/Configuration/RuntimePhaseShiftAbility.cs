@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public float PhaseDuration=>Math.Max(0,GetLevelFloat("Dur"));
@@ -22,17 +23,8 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
             ||Owner.State.Is(StateModType.DisableAutoCast)||!CheckCanUse(null,Owner.Pos))return;
         Begin(null,Owner.Pos);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        string rawcode=BuffRawcodes.FirstOrDefault()??"Bpsh";
-        var buff=new RuntimePhaseShiftBuff{Caster=Owner,SourceAbility=this};
-        var data=objects?.GetBuff(rawcode);
-        if(data!=null)buff.BindBuffObjectData(rawcode,data,Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=PhaseDuration;
-        Owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PhaseShiftAbilitySystem.OnEffect(this,target,point);
+
     public override void OnRemove()
     {
         if(Owner==null)return;

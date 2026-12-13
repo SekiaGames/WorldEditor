@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDoomAbility : Ability
 {
+    internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeDoomAbility(War3ObjectData objects) { this.objects = objects;  }
     TargetFlags _allowedTargets;
@@ -60,23 +61,8 @@ public sealed class RuntimeDoomAbility : Ability
             ||target.TypeLevel<=MaximumCreepLevel)
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        foreach(RuntimeDoomBuff existing in target.Abilities
-                    .OfType<RuntimeDoomBuff>()
-                    .Where(buff=>buff.Rawcode.Equals(DoomBuffRawcode,
-                        StringComparison.OrdinalIgnoreCase)).ToArray())
-            target.RemoveAbility(existing);
-        var buff=new RuntimeDoomBuff(objects,DamagePerSecond,SummonCount,
-            SummonedUnitRawcode,SummonedUnitDuration,Owner.PlayerId,Owner.Team){Caster=Owner,SourceAbility=this};
-        BuffTypeData data=objects?.GetBuff(DoomBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(DoomBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(DoomBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.ApplyDuration(NormalDuration,HeroDuration);
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DoomAbilitySystem.OnEffect(this,target,point);
+
 }
 
 
