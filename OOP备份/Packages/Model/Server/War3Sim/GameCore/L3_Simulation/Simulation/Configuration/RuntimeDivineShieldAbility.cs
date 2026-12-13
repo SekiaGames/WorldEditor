@@ -41,10 +41,8 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public void RefreshDivineShieldData()
     {
         int level=Math.Max(1,Level);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         DivineShieldBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(DivineShieldBuffRawcode.Length>4)

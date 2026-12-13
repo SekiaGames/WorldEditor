@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -23,8 +23,7 @@ public sealed class RuntimeResurrectionAbility : Ability
         // 物编 AHre / AUcs 实测 DataA=6 / 75(可复活尸体数上限, 非零)
         // -> 计数语义中性值 1 行为不变。计数不用 0: 0 会让 OnEffect 里的
         // Take(MaximumCorpses) 直接空转, 技能彻底无效果且比"复活 1 具"更难归因。
-        MaximumCorpses=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,1));
+        MaximumCorpses=Math.Max(0,GetLevelInt("DataA",0,1));
     }
 
     public override void OnLevelUp()=>RefreshResurrectionData();
