@@ -372,56 +372,15 @@ public sealed class SearchEngine
     private bool cornerGateBR(int x, int y) => Leaf10fac0(x, y);            // 6f10fac0
     private bool cornerGateBL(int x, int y) => Leaf1118f0(x, y);            // 6f110e80 内联：目 (x,y+1) 通道态==0
 
-    internal bool CellFree(int x, int y)
-    {
-        if (!NativeFineMode && !Pyramid.InBase(x, y)) return false;
-        var l0 = Pyramid.Levels[0];
-        int px = NativeFineMode ? x : x >> 1, py = NativeFineMode ? y : y >> 1;
-        return (uint)px < (uint)l0.Width && (uint)py < (uint)l0.Height
-            && PyramidLevel.StateOf(l0.Entries[py * l0.Width + px], ChannelShift) == 0;
-    }
-    private bool Leaf420(int x, int y) => CellFree(x + 1, y);               // 6f110420（=6f110130）
-    private bool Leaf1118f0(int x, int y) => CellFree(x, y + 1);            // 6f1118f0
-    private bool Leaf10f2d0(int x, int y) => CellFree(x, y);                // 6f10f2d0
-    private bool Leaf10fac0(int x, int y)                                   // 6f10fac0：2×2 自由
-        => CellFree(x + 1, y) && CellFree(x, y + 1) && CellFree(x + 1, y + 1);
-    private bool Leaf520(int x, int y)                                      // 6f110520
-        => CellFree(x + 1, y) && CellFree(x + 1, y + 1)
-        && (CellFree(x + 1, y + 2) || Leaf10f2d0(x - 1, y));
-    private bool Leaf111bc0(int x, int y)                                   // 6f111bc0
-        => CellFree(x, y + 1) && CellFree(x + 1, y + 1)
-        && (CellFree(x + 2, y + 1) || Leaf10f2d0(x, y - 1));
-    private bool Leaf10fd00(int x, int y)                                   // 6f10fd00
-    {
-        if (!Leaf10fac0(x, y)) return false;
-        if (CellFree(x, y - 1) && CellFree(x + 1, y - 1)) return true;
-        // 回退支：native 以 uint 语义比界（x-2 / y-2 负值回绕 = 越界）
-        int width = NativeFineMode ? Pyramid.Levels[0].Width : Pyramid.BaseWidth;
-        int height = NativeFineMode ? Pyramid.Levels[0].Height : Pyramid.BaseHeight;
-        if ((uint)(x - 2) >= (uint)width || (uint)(y + 1) >= (uint)height
-            || !CellFree(x - 2, y + 1) || !Leaf10f2d0(x - 1, y + 1))
-        {
-            if ((uint)(x - 1) >= (uint)width || (uint)(y + 1) >= (uint)height) return false;
-            if (!CellFree(x - 1, y + 1)) return false;
-            if (!Leaf10f2d0(x, y - 1)) return false;
-        }
-        return true;
-    }
-    private bool Leaf1115a0(int x, int y)                                   // 6f1115a0
-    {
-        if (!Leaf10fac0(x, y)) return false;
-        if (CellFree(x - 1, y) && CellFree(x - 1, y + 1)) return true;
-        int width = NativeFineMode ? Pyramid.Levels[0].Width : Pyramid.BaseWidth;
-        int height = NativeFineMode ? Pyramid.Levels[0].Height : Pyramid.BaseHeight;
-        if ((uint)(x + 1) >= (uint)width || (uint)(y - 2) >= (uint)height
-            || !CellFree(x + 1, y - 2) || !Leaf10f2d0(x + 1, y - 1))
-        {
-            if ((uint)(x + 1) >= (uint)width || (uint)(y - 1) >= (uint)height) return false;
-            if (!CellFree(x + 1, y - 1)) return false;
-            if (!Leaf10f2d0(x - 1, y)) return false;
-        }
-        return true;
-    }
+    internal bool CellFree(int x, int y) => SearchCellGateSystem.CellFree(this, x, y);
+    private bool Leaf420(int x, int y) => SearchCellGateSystem.Leaf420(this, x, y);
+    private bool Leaf1118f0(int x, int y) => SearchCellGateSystem.Leaf1118f0(this, x, y);
+    private bool Leaf10f2d0(int x, int y) => SearchCellGateSystem.Leaf10f2d0(this, x, y);
+    private bool Leaf10fac0(int x, int y) => SearchCellGateSystem.Leaf10fac0(this, x, y);
+    private bool Leaf520(int x, int y) => SearchCellGateSystem.Leaf520(this, x, y);
+    private bool Leaf111bc0(int x, int y) => SearchCellGateSystem.Leaf111bc0(this, x, y);
+    private bool Leaf10fd00(int x, int y) => SearchCellGateSystem.Leaf10fd00(this, x, y);
+    private bool Leaf1115a0(int x, int y) => SearchCellGateSystem.Leaf1115a0(this, x, y);
 
     private void TryEnterRecord(int parentId, int childId, int? connectionCost = null)
     {
