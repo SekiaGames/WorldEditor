@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 433）；文件 348 个、总行数 40,029 行（按 wc -l）。
+同步时间：2026-12-13（Round 434）；文件 348 个、总行数 39,999 行（按 wc -l）。
 其中普通类 540 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
@@ -12,8 +12,8 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 968 行
 - `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 955 行
-- `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 620 行
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 579 行
 - `Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs` — 551 行
@@ -304,9 +304,9 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTask.cs` — 16 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Occupancy.cs` — 15 行
 
-### 世界门面（Src/Core/World.cs）（1 个，620 行）
+### 世界门面（Src/Core/World.cs）（1 个，590 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 620 行
+- `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 
 ### Jass 引擎门面（JassEconomy）（3 个，809 行）
 

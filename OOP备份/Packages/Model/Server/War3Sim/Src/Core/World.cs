@@ -538,43 +538,13 @@ public sealed partial class World
     [StaticField]
     internal static readonly HashSet<string> PrimaryWorkerTypes = new(
         StringComparer.OrdinalIgnoreCase) { "hpea", "opeo", "uaco", "ewsp" };
-    public List<UnitLegacy> PrimaryWorkersOf(int playerId)
-    {
-        List<UnitLegacy>[] slots = Scratch.PrimaryWorkersByPlayer;
-        List<UnitLegacy> list = playerId >= 0 && playerId < War3WorldScratchState.PrimaryWorkerSlotCount
-            ? slots[playerId] : null;
-        if (list != null) return list;
-        list = new List<UnitLegacy>();
-        if (playerId >= 0 && playerId < War3WorldScratchState.PrimaryWorkerSlotCount)
-            slots[playerId] = list;
-        return list;
-    }
-    internal void TrackPrimaryWorkerSpawn(UnitLegacy u)
-    {
-        if (u.TypeId == null || !PrimaryWorkerTypes.Contains(u.TypeId)) return;
-        if ((uint)u.PlayerId >= War3WorldScratchState.PrimaryWorkerSlotCount) return;
-        PrimaryWorkersOf(u.PlayerId).Add(u);
-    }
+    public List<UnitLegacy> PrimaryWorkersOf(int playerId) => WorldUnitStateSystem.PrimaryWorkersOf(this, playerId);
+    internal void TrackPrimaryWorkerSpawn(UnitLegacy u) => WorldUnitStateSystem.TrackPrimaryWorkerSpawn(this, u);
 
     // 一个确定性 tick: 步进活单位 → 腐化死单位 → 步进效果 → 帧末安全点清理
 
 
-    internal void ApplyExternalUnitStates()
-    {
-        IExternalUnitStateSource source = ExternalUnitStateSource;
-        if (source == null) return;
-        int count = Units.Count;
-        for (int index = 0; index < count; index++)
-        {
-            UnitLegacy unit = Units[index];
-            if (unit == null || !unit.ExternalMovement) continue;
-            if (!source.TryGetState(unit.SimulationId, out Vec2 position, out float facing)) continue;
-            unit.ApplyExternalPosition(position);
-            unit.Transform.SetFacing(facing);
-        }
-    }
-
-
+    internal void ApplyExternalUnitStates() => WorldUnitStateSystem.ApplyExternalUnitStates(this);
 
     // JASS RemoveUnit: 静默移除 (无 UnitDies), 立即从存活查询消失, 帧末彻底清理 (触发 UnitRemoved)
 
