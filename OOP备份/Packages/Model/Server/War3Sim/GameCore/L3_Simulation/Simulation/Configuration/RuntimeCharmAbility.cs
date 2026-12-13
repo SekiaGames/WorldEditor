@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Charm（ANch）：校验 DataA 单位等级上限并永久转移所有权。</summary>
@@ -40,34 +40,6 @@ public sealed class RuntimeCharmAbility : Ability
         &&target.TypeLevel<=MaximumCreepLevel
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target==null||Owner==null)return;
-        // 4ac600 checks the live illusion bit before querying the caster's
-        // player. Illusions take CUnit +124=67b310 (zero life), not 49fb30's
-        // ownership path, and do not attribute damage to the caster.
-        if(target.IsIllusion)
-        {
-            target.Death.QueueZeroLife019F();
-            return;
-        }
-        int previousOwner=target.PlayerId;
-        target.PlayerId=Owner.PlayerId;
-        target.Team=Owner.Team;
-        // Identity's ownership boundary refreshes alliance vision and preserves
-        // this unit's own UnitShareVision grants; never copy the caster's grants.
-        target.TeamColorIndex=target.TypeTeamColorIndex>=0
-            ?target.TypeTeamColorIndex:Owner.TeamColorIndex;
-        target.HasCustomTeamColor=false;
-        target.ForceIssue(new COrder(851972));
-        EventBus.Fire(target.World, new EventContext
-        {
-            Event=GameEvent.UnitChangedOwner,
-            Source=target,
-            Target=target,
-            TriggerUnit=target,
-            TriggerPlayerId=previousOwner,
-            PreviousOwnerId=previousOwner,
-        });
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>CharmAbilitySystem.OnEffect(this,target,point);
+
 }
