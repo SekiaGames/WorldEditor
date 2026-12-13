@@ -220,7 +220,7 @@ public sealed class MovementExecution
     public int LastEnqueueTick { get; internal set; } = -1;
     public int LastStartTick { get; internal set; } = -1;
     public int LastEndTick { get; internal set; } = -1;
-    public bool AbandonedByFriendlyBlock { get; private set; }
+    public bool AbandonedByFriendlyBlock { get; internal set; }
     public bool AbandonedByUnitBlock { get; private set; }
     public UnitLegacy BlockingUnit { get; internal set; }
     /// <summary>诊断: 转发给 CLrPath 的配额门 owner 身份。</summary>
@@ -674,141 +674,14 @@ public sealed class MovementExecution
     // That gate zeros translation while retaining heading evaluation.
     // C# Stepping is an adapter state, corresponding to native result 0.
     internal COrder HandleCursorState(UnitLegacy u, World world, float dt, CursorState st,
-        Vec2 next, int stationaryTicks, bool specialTerminal)
-    {
-        UnitPathState path = u.BoundPathState;
-        switch (st)
-        {
-            case CursorState.Arrived:
-                return HandleArrivedState(u, world, stationaryTicks);
-            case CursorState.GivenUp:
-                return HandleGivenUpState(u, world, stationaryTicks, specialTerminal);
-            case CursorState.Refining:
-            case CursorState.Suspended:
-            case CursorState.SoftBlocked:
-            case CursorState.Rerouted:
-                path.LastWaypoint = next;
-                _group?.CompletePresencePlanning(u, 0f);
-                if (world.MovementBatch is CPrCluster enqueueHost) enqueueHost.Enqueue(u, this, next, dt, true);
-                break;
-            case CursorState.Stepping:
-                Vec2 moveTarget = next;
-                path.LastWaypoint = moveTarget;
-                _group?.CompletePresencePlanning(u, u.MoveSpeed);
-                if (world.MovementBatch is CPrCluster stepHost) stepHost.Enqueue(u, this, moveTarget, dt, false);
-                break;
-            case CursorState.Waygate:
-                path.LastMovementResult=MovementResult.Moved;
-                u.Transform.EnsureMovementBaseline(world.Tick);
-                {}
-                break;
-        }
-        return this;
-    }
+        Vec2 next, int stationaryTicks, bool specialTerminal) =>
+        MovementCursorStateSystem.HandleCursorState(this, u, world, dt, st, next, stationaryTicks, specialTerminal);
 
-    internal COrder HandleArrivedState(UnitLegacy u, World world, int stationaryTicks)
-    {
-        // The request Movement's shared cursor only sequences ordinary
-        // point movement. Contact/range orders have already satisfied
-        // their member-local completion predicate here; holding them
-        // for the request cursor leaves COrderTarget permanently just
-        // outside the target footprint instead of handing control back
-        // to the weapon behavior.
-        if (_contactTarget == null && _pathingTarget == null
-            && _completionRadius <= 0f
-            && !this.IsSharedPointFinal(u, world))
-        {
-            if (this.MemberAtSharedPoint(u, world))
-                this.AcknowledgeSharedPointTerminal(u, world);
-            if (this.SharedPointRefreshFailed(u, world)
-                && this.SharedPointPostProcessCount(u, world) >= 0x14)
-            {
-                LastCursorState = CursorState.GivenUp;
-                {}
-                return null;
-            }
-            return this;
-        }
-        // The completion bit (0x6f11b060) is distance-gated: a member whose
-        // cursor reports Arrived on a consumed frontier while the request has
-        // already published the final point is NOT at the record point yet.
-        // Native keeps such a member closed (bit20) until the next accepted
-        // 0x6f1152d0 rewrite reopens it; ending the order here stranded it
-        // mid-route (S11 u=3 / S9 u=1,3,5).
-        if (_cursor.NativeNormalContactDispatch
-            && _contactTarget == null && _pathingTarget == null
-            && _completionRadius <= 0f
-            && Vec2.Dist(u.Pos, _target) > this.MemberArrivalRadius(u, world))
-        {
-            _cursor.CloseForMovementRequestTerminal();
-            return this;
-        }
-        if (_group != null && _contactTarget == null && _pathingTarget == null
-            && _completionRadius <= 0f && this.MemberAtSharedPoint(u, world))
-            this.AcknowledgeSharedPointTerminal(u, world);
-        {}
-        return null;
-    }
+    internal COrder HandleArrivedState(UnitLegacy u, World world, int stationaryTicks) =>
+        MovementCursorStateSystem.HandleArrivedState(this, u, world, stationaryTicks);
 
-    internal COrder HandleGivenUpState(UnitLegacy u, World world, int stationaryTicks, bool specialTerminal)
-    {
-        // Combat contact pursuit consumes its own target/cursor, not the
-        // numeric waypoint published by the solo request host. Applying that
-        // waypoint's keep gate here resurrects an exhausted contact cursor
-        // every frame at the same partial endpoint (retry=1 forever).
-        if (_contactTarget == null && this.MemberAtSharedPoint(u, world))
-        {
-            if (this.AcknowledgeSharedPointTerminal(u, world))
-                {}
-            // A repeated terminal at the same intermediate published point
-            // still belongs to the live request generation. The completion
-            // bit is already recorded; only the request can publish its next
-            // point or final target.
-            if (!this.IsSharedPointFinal(u, world)) return this;
-        }
-        // 118ae0 skips every request entry without bit 0x10000 before it
-        // inspects the special terminal bit or calls 119c30. Cursor code 4
-        // at a distant final point cannot tear down that member either.
-        if (_group != null && !_group.Value.IsSharedPointComplete(u)) return this;
-        if (_group == null && _contactTarget == null
-            && this.SoloRequestHosts(world) is CPrCluster liveHost && liveHost.TryGetSharedPoint(u, out Vec2 livePoint)
-            && Vec2.Dist(u.Pos,livePoint) > this.MemberArrivalRadius(u,world))
-            return this;
-        // EP539: the object-order constructor subscribes only to d0198.
-        // 11d510 is reachable from this member/request chain only through
-        // 119c30, whose 118ae0 caller requires the numeric completion bit.
-        // A PathTex cursor can exhaust at a diagonal record stop while the
-        // member is still far from its published numeric point (EP535/536).
-        // Retain that live object order; its contact predicate is checked at
-        // the start of every Execute. PathTex request rewrites still need a
-        // separate source-side connection to the independent request host.
-        if (_pathingTarget != null) return this;
-        if (_contactTarget == null && !this.IsSharedPointFinal(u, world)
-            && !this.SharedPointRefreshFailed(u, world)
-            && this.SharedPointPostProcessCount(u, world) < 0x14)
-        {
-            // 118ae0 skips members without the separate completion bit.
-            // Cursor code 4 by itself neither resets nor closes their path;
-            // retain the terminal state until a request-point rewrite.
-            return this;
-        }
-        bool awayFromTarget = Vec2.Dist(u.Pos, _target) > 0f;
-        if (_group?.CanResetSpecialTerminal(u, world.MovementTick,
-                specialTerminal, awayFromTarget) == true)
-        {
-            _cursor.ResetForMovementRequestTerminal();
-            {}
-            return this;
-        }
-        AbandonedByFriendlyBlock = BlockingUnit?.Team == u.Team;
-        if (_group == null)
-            if (this.SoloRequestHosts(world) is CPrCluster resetHost) resetHost.ResetSharedPostProcessCount(u);
-        {}
-        if (_cursor.NativeNormalContactDispatch)
-            _cursor.CloseForMovementRequestTerminal();
-        {}
-        return null;
-    }
+    internal COrder HandleGivenUpState(UnitLegacy u, World world, int stationaryTicks, bool specialTerminal) =>
+        MovementCursorStateSystem.HandleGivenUpState(this, u, world, stationaryTicks, specialTerminal);
 
     internal void CommitMovement(UnitLegacy u, Vec2 moveTarget, MovementResult result, int tick,
         UnitLegacy reportedBlockingUnit = null) =>
