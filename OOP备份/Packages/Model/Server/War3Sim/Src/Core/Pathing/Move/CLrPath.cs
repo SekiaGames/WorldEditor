@@ -798,25 +798,10 @@ public sealed class CLrPath
 
 
     internal void ReanchorInstalledFine(Vec2 curPos)
-    {
-        if (NativeNormalContactDispatch && FineWaypoints is { Count: > 0 })
-    FineCursor= ArcLengthScanFine(curPos);
-    }
+        => CLrPathBehaviorSystem.ReanchorInstalledFine(this, curPos);
 
     internal int ArcLengthScanFine(Vec2 curPos)
-    {
-        if (FineWaypoints == null || FineCursor >= FineWaypoints.Count) return FineCursor;
-        int selected=CLrPathSystem.SelectArcLengthWaypoint(FineWaypoints, FineCursor);
-        // 114230 stops at the sentinel. Never turn a discontinuity into an
-        // ordinary long segment while selecting an arc-length lookahead.
-        if(ReferenceEquals(FineWaypoints,FineSpecialEdgePoints)&&FineSpecialEdges!=null)
-            foreach(PathSpecialEdge edge in FineSpecialEdges)
-            {
-                int source=edge.DestinationPointIndex-1;
-                if(source>=FineCursor&&source<selected)selected=source;
-            }
-        return selected;
-    }
+        => CLrPathBehaviorSystem.ArcLengthScanFine(this, curPos);
 
 
 
@@ -824,37 +809,7 @@ public sealed class CLrPath
 
 
     internal bool TryAcquireCoarseBudget(out int searchBudget)
-    {
-        searchBudget = CoarseBudget;
-        bool frameBudgetActive = Self?.World?.PathingWork.Active == true;
-        // 1135e0@113623 enters 115060 before setting bit25 or asking the
-        // shared quota. Unsigned time rewind/wrap makes the slot due again.
-        // Legacy standalone routes retain their zero-stamp bootstrap; native
-        // CLrPath treats zero as an ordinary timestamp (due at tick 10).
-        uint now = unchecked((uint)FrameCounter);
-        if (NativeNormalContactDispatch || CoarseStamp != 0)
-        {
-            if (now < CoarseStamp)
-    CoarseStamp= unchecked(now - (uint)RecomputeInterval);
-            if (unchecked(now - CoarseStamp) < RecomputeInterval)
-            {
-                
-                return false;
-            }
-        }
-    CoarseStamp= now;
-        if (NativeNormalContactDispatch) CoarseSlotHeld = true;
-        if (Self?.World?.PathingWork.TryAcquire(PathingWorkOwner, searchBudget,
-                PathingWorkKind.Coarse, Self.PlayerId & 0xf) == false)
-        {
-    CoarseStamp= 0;
-            
-            return false;
-        }
-        if (frameBudgetActive)
-            searchBudget = Self.World.PathingWork.CurrentSearchBudget;
-        return true;
-    }
+        => CLrPathBehaviorSystem.TryAcquireCoarseBudget(this, out searchBudget);
 
     internal PathResult RunCoarseSearch(Vec2 curPos, int searchBudget)
     {
