@@ -839,28 +839,6 @@ State.Visual.Audio.Entity.LoopingSounds = State.Visual.Audio.Entity.AddChild<War
         Node.TreeExiting += OnSceneTreeExiting;
     }
 
-    public void HandleUnhandledInput(InputEvent @event) => State.UI.InputComponent.Entity?.HandleEvent(@event);
-
-    private void OnSceneTreeEntered()
-    {
-        if (Node.GetTree() == null) return;
-        Node.GetTree().ProcessFrame += OnProcessFrame;
-        Node.GetTree().PhysicsFrame += OnPhysicsFrame;
-    }
-
-    private bool _exiting;
-
-    private void OnSceneTreeExiting()
-    {
-        _exiting = true;
-        OnExitSceneTree();
-        if (Node.GetTree() != null)
-        {
-            Node.GetTree().ProcessFrame -= OnProcessFrame;
-            Node.GetTree().PhysicsFrame -= OnPhysicsFrame;
-        }
-    }
-
     // 客户端在加载屏 dispose 之后才进第一帧，音乐与模拟都从那时开始
     private void StartPendingMusic()
     {
