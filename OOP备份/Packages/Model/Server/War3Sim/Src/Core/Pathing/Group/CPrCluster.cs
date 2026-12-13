@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Pathing;
 [EnableClass]
 public sealed class CPrCluster
 {
-    static MovementVelocityPlan WithSuppressedResult(MovementVelocityPlan plan) =>
+    internal static MovementVelocityPlan WithSuppressedResult(MovementVelocityPlan plan) =>
         new(plan.Velocity, MovementResult.Suppressed, plan.BlockingUnit,
             plan.NativeFacingAfterCommit, plan.SettlementVelocity, plan.SettlementPosition);
 
@@ -44,7 +44,7 @@ public sealed class CPrCluster
         public Dictionary<UnitLegacy, InstalledVelocity> Installed;
         public List<UnitLegacy> InstalledOrder;
         public Dictionary<object,List<UnitLegacy>> InstalledByOwner;
-        public Dictionary<UnitLegacy,long> InstalledOrdinals;
+     public Dictionary<UnitLegacy,long> InstalledOrdinals;
         public Stack<List<UnitLegacy>> InstalledOwnerLists;
         public Dictionary<int, float> SharedSpeedCaps;
         public HashSet<int> RequestsWithoutSharedSpeed;
@@ -104,10 +104,10 @@ public sealed class CPrCluster
     internal List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
     // 118cc0 traverses the current request, not every installed mover. Group
     // identity is immutable on CAbilityMove; MoveReqId remains a live filter.
-    Dictionary<object,List<UnitLegacy>> _installedByOwner => _storage.InstalledByOwner??=new();
-    Dictionary<UnitLegacy,long> InstalledOrdinals => _storage.InstalledOrdinals??=new();
-    Stack<List<UnitLegacy>> _installedOwnerLists => _storage.InstalledOwnerLists??=new();
-    long _nextInstalledOrdinal;
+    internal Dictionary<object,List<UnitLegacy>> _installedByOwner => _storage.InstalledByOwner??=new();
+    internal Dictionary<UnitLegacy,long> InstalledOrdinals => _storage.InstalledOrdinals??=new();
+    internal Stack<List<UnitLegacy>> _installedOwnerLists => _storage.InstalledOwnerLists??=new();
+    internal long _nextInstalledOrdinal;
     internal Dictionary<int, float> SharedSpeedCaps => _storage.SharedSpeedCaps ??= new();
     internal HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
     internal HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
@@ -678,39 +678,10 @@ public sealed class CPrCluster
         member.UnitIntentVersion == member.UnitLegacy.Transform.MovementIntentVersion
         && member.MoverIntentVersion == member.Mover.IntentVersion;
 
-    internal MovementVelocityPlan ComputeMemberPlan(War3CClMember member, bool zeroBroadcast,
-        Vec2 gateTarget, float speedCap)
-    {
-        UnitLegacy unit = member.UnitLegacy;
-        return zeroBroadcast
-            ? new(default, CLrPath.NativeContactEnabled
-                ? MovementResult.CursorHeld : MovementResult.CursorWaiting)
-            : _suppressed.Contains(member.Mover)
-            ? NativeMemberTurnGateEnabled
-                ? WithSuppressedResult(unit.Transform.PlanNativeMemberInterval(
-                    gateTarget, member.Dt, speedCap, this.InstalledMovementVelocity(unit),
-                    unit.Pos, cursorHeld: true))
-                : PlanSuppressedMovement(unit, gateTarget, member.Dt)
-            : member.StopTranslation
-                ? NativeMemberTurnGateEnabled
-                    ? unit.Transform.PlanNativeMemberInterval(
-                        gateTarget, member.Dt, speedCap,
-                        this.InstalledMovementVelocity(unit),
-                        NativePredictedMemberOrigin(unit, member.Dt) ?? unit.Pos,
-                        cursorHeld: true)
-                    : PlanCursorWaitingMovement(unit, gateTarget, member.Dt)
-            : NativeMemberTurnGateEnabled
-            ? unit.Transform.PlanNativeMemberInterval(
-                gateTarget, member.Dt, speedCap,
-                this.InstalledMovementVelocity(unit),
-                NativePredictedMemberOrigin(unit, member.Dt) ?? unit.Pos)
-            : unit.Transform.PlanPathingVelocity(
-                gateTarget, member.Dt, maxSpeed: speedCap,
-                evaluationOrigin: NativePredictedMemberOrigin(unit, member.Dt));
-    }
+
 
     [StaticField]
-    static bool NativeMemberTurnGateEnabled =>
+    internal static bool NativeMemberTurnGateEnabled =>
         Transform.NativeMemberExecutionEnabled;
 
     // Per-member experiment switch; read once like the other pathing toggles.
@@ -720,7 +691,7 @@ public sealed class CPrCluster
 
     // 116ee0 -> 10d790 -> 03ebf0 evaluates the cursor direction at the
     // position predicted by the velocity installed before this request.
-    Vec2? NativePredictedMemberOrigin(UnitLegacy unit, float dt)
+    internal Vec2? NativePredictedMemberOrigin(UnitLegacy unit, float dt)
     {
         if (!NativeMemberTurnGateEnabled
             && !NativePredictedMemberOriginOverride)
@@ -752,15 +723,7 @@ public sealed class CPrCluster
     internal bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
         || (ConsumeGatedVelocity && mover.Group?.SharedMovementRefreshFailed(unit) == true);
 
-    internal void ApplyConsumeGate(War3CClMember member)
-    {
-        UnitLegacy unit = member.UnitLegacy;
-        if (!RequestZeroBroadcast(unit, member.Mover)) return;
-        member.Mover.DebugCursor?.ReleaseSearchQuota();
-        if (member.PlanResult != MovementResult.Moved) return;
-        member.Result = default;
-        ConsumeGateZeroBroadcasts++;
-    }
+
 
 
 
@@ -780,7 +743,7 @@ public sealed class CPrCluster
 
     // EP71: 11cfd0 zeros translation on a nonzero cursor result, but still
     // updates heading. Waiting is not a collision or an exhausted retry.
-    static MovementVelocityPlan PlanCursorWaitingMovement(UnitLegacy unit, Vec2 target, float dt)
+    internal static MovementVelocityPlan PlanCursorWaitingMovement(UnitLegacy unit, Vec2 target, float dt)
     {
         unit.Transform.TurnToward(target, dt);
         return new(default, CLrPath.NativeContactEnabled
@@ -794,23 +757,7 @@ public sealed class CPrCluster
         return new(default,MovementResult.Suppressed);
     }
 
-    internal void Install(UnitLegacy unit, MovementExecution order, Vec2 target, Vec2 velocity, float dt)
-    {
-        object owner=(object)order.Group??order;
-        if (!Installed.TryGetValue(unit,out var previous))
-        {
-            InstalledOrder.Add(unit);
-            InstalledOrdinals[unit]=++_nextInstalledOrdinal;
-            AddInstalledOwner(unit,owner);
-        }
-        else if(!ReferenceEquals((object)previous.Order.Group??previous.Order,owner))
-        {
-            RemoveInstalledOwner(unit,previous.Order,removeOrdinal:false);
-            AddInstalledOwner(unit,owner);
-        }
-        Installed[unit] = new InstalledVelocity(order, target, velocity, dt);
-        unit.MovingPresenceFilteredForPlanning = velocity.Length > 0.0001f;
-    }
+
 
     // 65c480 -> 655ee0/6568b0 emits d0144; CAbilityMove's
     // 5e02f0 -> 5e2c20 -> 67d100 stops the mover even with no active task.
@@ -820,7 +767,7 @@ public sealed class CPrCluster
 
 
 
-    void AddInstalledOwner(UnitLegacy unit,object owner)
+    internal void AddInstalledOwner(UnitLegacy unit,object owner)
     {
         if(!_installedByOwner.TryGetValue(owner,out var units))
         {
@@ -833,16 +780,7 @@ public sealed class CPrCluster
         units.Insert(index,unit);
     }
 
-    internal void RemoveInstalledOwner(UnitLegacy unit,MovementExecution order,bool removeOrdinal=true)
-    {
-        object owner=(object)order.Group??order;
-        if(_installedByOwner.TryGetValue(owner,out var units))
-        {
-            units.Remove(unit);
-            if(units.Count==0){_installedByOwner.Remove(owner);_installedOwnerLists.Push(units);}
-        }
-        if(removeOrdinal)InstalledOrdinals.Remove(unit);
-    }
+
 
 
 
