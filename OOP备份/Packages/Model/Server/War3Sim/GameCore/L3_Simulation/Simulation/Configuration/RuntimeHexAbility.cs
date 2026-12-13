@@ -39,8 +39,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
         TransformationPool.Clear();
         TransformationPool.AddRange(
             CollectTransformationPool(objects,ObjectData,level));
-        string targetRules=RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level);
-        _allowedTargets=RuntimeConfigCache.ReadTargets(targetRules);
+        _allowedTargets=GetLevelTargets();
         if((_allowedTargets&TargetRules.Shapes)==0)
             _allowedTargets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
