@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Pathing;
 
@@ -460,28 +460,10 @@ public sealed class CLrPath
     // The fine/coarse fallback geometry is not yet proven equivalent to the
     // native operand retained by 112230; it must not authorize continued motion.
     internal Vec2 DeferredWaypoint(Vec2 curPos)
-    {
-        if (FineWaypoints != null && FineCursor >= 0
-            && FineCursor < FineWaypoints.Count)
-            return FineWaypoints[FineCursor];
-        return TryAheadCoarse(curPos, out Vec2 coarseAhead) ? coarseAhead : curPos;
-    }
+        => CLrPathBehaviorSystem.DeferredWaypoint(this, curPos);
 
     internal bool TryAheadCoarse(Vec2 curPos, out Vec2 target)
-    {
-        target = curPos;
-        if (CoarseWaypoints == null || CoarseCursor < 0
-            || CoarseCursor >= CoarseWaypoints.Count) return false;
-        for (int i = CoarseCursor; i < CoarseWaypoints.Count; i++)
-        {
-            Vec2 w = CoarseWaypoints[i];
-            if (Vec2.Dist(curPos, w) <= ArrivalThreshold
-                || SamePathingCell(curPos, w)) continue;
-            target = w;
-            return true;
-        }
-        return false;
-    }
+        => CLrPathBehaviorSystem.TryAheadCoarse(this, curPos, out target);
 
     // 细路径推进: 自动跳过已抵达的航点 + 视线拉绳 + 段细化
     CursorState AdvanceFine(Vec2 curPos, out Vec2 nextWaypoint)
@@ -561,8 +543,7 @@ public sealed class CLrPath
     }
 
     internal bool SamePathingCell(Vec2 first, Vec2 second)
-        => MapRef.CellX(first.X) == MapRef.CellX(second.X)
-            && MapRef.CellY(first.Y) == MapRef.CellY(second.Y);
+        => CLrPathBehaviorSystem.SamePathingCell(this, first, second);
 
     // Coarse A* reconstructs the start node as the first point. A newly issued
     // order may arrive just after the unit moved away from that cell's center;
@@ -570,12 +551,7 @@ public sealed class CLrPath
     // exact A-B-A loop. Keep a sole point because same-cell destinations store
     // the real goal there, not a synthetic start node.
     internal void SkipInitialCoarseCell(Vec2 curPos)
-    {
-        while (CoarseWaypoints != null
-            && CoarseCursor < CoarseWaypoints.Count - 1
-            && SamePathingCell(curPos, CoarseWaypoints[CoarseCursor]))
-            CoarseCursor++;
-    }
+        => CLrPathBehaviorSystem.SkipInitialCoarseCell(this, curPos);
 
     // 粗路径推进: 取下一粗航点, 触发重算/重寻
     CursorState AdvanceCoarse(Vec2 curPos, out Vec2 nextWaypoint)
