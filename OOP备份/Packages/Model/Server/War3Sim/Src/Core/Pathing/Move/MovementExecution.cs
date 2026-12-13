@@ -53,9 +53,6 @@ public sealed class MovementExecution
     }
     internal UnitLegacy _moveReqOwner;
     internal bool _finishAfterCommit;
-    internal bool _sharedMovementBudgetExhausted;
-    internal Vec2 _lastSharedRequestTarget;
-    internal bool _hasSharedRequestTarget;
     internal bool NativeSpecialTerminal;
     // Member bit19 is sampled from Route bit24 at the end of 116ee0.
     internal bool _memberFineHasConnectors;
@@ -140,9 +137,6 @@ public sealed class MovementExecution
         _cursor = default;
         _initialized = false;
         _finishAfterCommit = false;
-        _sharedMovementBudgetExhausted = false;
-        _lastSharedRequestTarget = default;
-        _hasSharedRequestTarget = false;
         NativeSpecialTerminal = false;
         _memberFineHasConnectors = false;
         _nativeMoverDa = false;
@@ -274,7 +268,7 @@ public sealed class MovementExecution
     internal Vec2? SharedMovementTarget =>
         _group?.SharedMovementTarget(_moveReqOwner);
     internal bool SharedMovementBudgetExhausted =>
-        _sharedMovementBudgetExhausted
+        _moveReqOwner?.BoundPathState?.SharedMovementBudgetExhausted == true
             || (_group?.SharedMovementBudgetExhausted(_moveReqOwner) ?? false);
     public Vec2 LastWaypoint { get; private set; }
     public MovementResult LastMovementResult { get; private set; } = MovementResult.NoOp;
@@ -496,7 +490,7 @@ public sealed class MovementExecution
             _group.Value.AdvancePostProcess(u, world.MovementTick);
         if (_cursor != null) _cursor.SetRequestTerminalFailure(
             _group.Value.SharedMovementRefreshFailed(u));
-        _sharedMovementBudgetExhausted |=
+        u.BoundPathState.SharedMovementBudgetExhausted |=
             _group.Value.SharedMovementBudgetExhausted(u);
         if (_contactTarget != null || _pathingTarget != null
             || _completionRadius > 0f) return;
@@ -513,8 +507,9 @@ public sealed class MovementExecution
         // Re-evaluate the cursor gate even when the published point is unchanged;
         // the memo below skips only order bookkeeping. Blocking that retry
         // stranded a member on a consumed published point (S1 stall).
-        bool unchanged = _hasSharedRequestTarget
-            && Vec2.Dist(requestTarget, _lastSharedRequestTarget) <= 0.001f;
+        UnitPathState path = u.BoundPathState;
+        bool unchanged = path.HasSharedRequestTarget
+            && Vec2.Dist(requestTarget, path.LastSharedRequestTarget) <= 0.001f;
         // EP522/523: after 115ef0(1,1), 114590 first returns (1, out=0),
         // then (1, out=1) when both stamps exceed nine ticks. The same-block
         // (0, out=1) branch does not reinstall. At expiry, 1152d0 writes the
@@ -529,10 +524,9 @@ public sealed class MovementExecution
         else if (memberRefreshAccepted)
             _cursor.ResetRouteSlotsForMemberTick(requestTarget);
         if (unchanged) return;
-        _lastSharedRequestTarget = requestTarget;
-        _hasSharedRequestTarget = true;
+        path.LastSharedRequestTarget = requestTarget;
+        path.HasSharedRequestTarget = true;
         _target = requestTarget;
-        UnitPathState path = u.BoundPathState;
         path.BestGoalDistance = Vec2.Dist(u.Pos, _target);
         path.LastGoalImprovementTick = world.Tick;
     }
@@ -999,8 +993,8 @@ public sealed class MovementExecution
             // 11a5a0 -> 1152d0 publishes the request point; the member then
             // builds its own CLrPath to that point through 1122b0.
             _target = initialMemberPoint;
-            _lastSharedRequestTarget = initialMemberPoint;
-            _hasSharedRequestTarget = true;
+            path.LastSharedRequestTarget = initialMemberPoint;
+            path.HasSharedRequestTarget = true;
         }
         if (!path.InitialBaseSearched && CLrPath.NativeContactEnabled)
         {
