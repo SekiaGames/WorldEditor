@@ -14,13 +14,12 @@ public sealed partial class War3GameScene
 {
 
 
-    private readonly EntityRef<PlayerSlot>[] _players = new EntityRef<PlayerSlot>[24];
-
     private PlayerSlot Slot(int id)
     {
-        if (id < 0 || id >= _players.Length) return null;
-        if (_players[id].Entity == null) _players[id] = State.AddChild<PlayerSlot, int>(id);
-        return _players[id].Entity;
+        if (id < 0 || id >= State.PlayerSlots.Length) return null;
+        ref ET.EntityRef<PlayerSlot> slotRef = ref State.PlayerSlots[id];
+        if (slotRef.Entity == null) slotRef = State.AddChild<PlayerSlot, int>(id);
+        return slotRef.Entity;
     }
 
     private ET.War3PlayerStateComponent EtPlayer(int player) =>
@@ -334,7 +333,7 @@ public sealed partial class War3GameScene
         {
             if (player.Id is < 0 or > 11) continue;
             if (!MeleeRules.IsPlayingController(player.Controller)) continue;
-            PlayerSlot slot = player.Id < _players.Length ? _players[player.Id].Entity : null;
+            PlayerSlot slot = player.Id < State.PlayerSlots.Length ? State.PlayerSlots[player.Id].Entity : null;
             slots.Add(new AllianceDialogFrame.SlotView(player.Id, PlayerName(player.Id), player.Id,
                 EtPlayer(player.Id)?.Active ?? State.Sim.Active.Contains(player.Id),
                 DisplayPlayerAlliance(player.Id, State.Sim.ViewPlayer, 0),
@@ -342,7 +341,7 @@ public sealed partial class War3GameScene
                 DisplayPlayerAlliance(player.Id, State.Sim.ViewPlayer, 6),
                 slot != null ? GoldOf(slot.Id) : 0, slot != null ? LumberOf(slot.Id) : 0));
         }
-        PlayerSlot local = State.Sim.ViewPlayer < _players.Length ? _players[State.Sim.ViewPlayer].Entity : null;
+        PlayerSlot local = State.Sim.ViewPlayer < State.PlayerSlots.Length ? State.PlayerSlots[State.Sim.ViewPlayer].Entity : null;
         return new AllianceDialogFrame.Snapshot(State.Sim.ViewPlayer, slots,
             EtPlayer(State.Sim.ViewPlayer)?.AlliedVictory ?? State.Sim.AlliedVictory.Contains(State.Sim.ViewPlayer),
             GoldOf(State.Sim.ViewPlayer), LumberOf(State.Sim.ViewPlayer),
@@ -353,8 +352,8 @@ public sealed partial class War3GameScene
     private void TransferPlayerResource(int target, int stateId, int delta)
     {
         if (stateId is not (1 or 2) || delta == 0) return;
-        PlayerSlot local = State.Sim.ViewPlayer < _players.Length ? _players[State.Sim.ViewPlayer].Entity : null;
-        PlayerSlot dest = target >= 0 && target < _players.Length ? _players[target].Entity : null;
+        PlayerSlot local = State.Sim.ViewPlayer < State.PlayerSlots.Length ? State.PlayerSlots[State.Sim.ViewPlayer].Entity : null;
+        PlayerSlot dest = target >= 0 && target < State.PlayerSlots.Length ? State.PlayerSlots[target].Entity : null;
         if (local == null || dest == null || ReferenceEquals(local, dest)) return;
         SendAlliance(ET.War3AllianceKind.Transfer, local.Id, dest.Id, 0, false, stateId, delta);
     }
