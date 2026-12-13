@@ -1,4 +1,4 @@
-using War3CombatTooltipStrings = ET.OpenWC3.Game.War3CombatTooltipStrings;
+﻿using War3CombatTooltipStrings = ET.OpenWC3.Game.War3CombatTooltipStrings;
 using UiCommand = ET.Fdf.UiCommand;
 using UiCommandKind = ET.Fdf.UiCommandKind;
 using IUiCommandListener = ET.Fdf.IUiCommandListener;
@@ -254,7 +254,7 @@ private AboutDialogFrame _aboutDialog;
             renderScaleChanged: value => RenderScaleChanged?.Invoke(value));
         _aboutDialog.Closed += () => Closed?.Invoke();
         _aboutDialog.ExitToMenuRequested += () => ExitToMenuRequested?.Invoke();
-        _allianceDialog = new AllianceDialogFrame(resolver, skin, _strings)
+        _allianceDialog = new AllianceDialogFrame(resolver, skin, _strings, Scene.Entity.AllianceDialogState())
         {
             ShiftHeld = () => Input.IsKeyPressed(Key.Shift),
         };

@@ -70,15 +70,12 @@ public sealed class AllianceDialogFrame : UiContainer
     [EnableClass]
 sealed class Slot
     {
+        public int Index;
         public UiFrame Root;
         public BackdropFrame ColorBackdrop, ColorBorder, GoldBackdrop, LumberBackdrop;
         public StringFrame Name, GoldText, LumberText;
         public CheckBoxFrame Ally, Vision, Units;
         public ButtonFrame GoldHit, LumberHit;
-        public SlotView? Original;
-        public bool AllyState, VisionState, UnitsState;
-        public int GoldPending, LumberPending;   // 待交易量（实际资源单位；默认 100/200）
-        public bool Enabled;
     }
 
     readonly FdfUiFactory _fdf;
@@ -91,9 +88,13 @@ sealed class Slot
     readonly StringFrame _allyHeader, _visionHeader, _unitsHeader, _goldHeader, _lumberHeader;
     readonly StringFrame _alliedVictoryLabel;
     readonly List<Slot> _slots = new(12);
-    bool _ready, _open, _victoryState;
-    Snapshot? _snapshot;
+    readonly EntityRef<War3AllianceDialogState> _stateRef;
+    bool _ready;
     float _fontScale = UiFontScale.Factor;
+
+    War3AllianceDialogState State => _stateRef.Entity;
+
+    ref AllianceSlotState SlotState(Slot slot) => ref State.Slots[slot.Index];
 
     /// <summary>读取当前玩家/资源状态。</summary>
     public Func<Snapshot?> Read { get; set; }
@@ -105,11 +106,13 @@ sealed class Slot
     public Action<int, int, int> TransferResource { get; set; }
     public Func<bool> ShiftHeld { get; set; }
 
-    public AllianceDialogFrame(IUiTextureResolver textures, War3UiSkin? skin, FdfUiFactory fdf)
+    public AllianceDialogFrame(IUiTextureResolver textures, War3UiSkin? skin, FdfUiFactory fdf,
+        War3AllianceDialogState state)
         : base("AllianceDialogHost")
     {
         _textures = textures;
         _fdf = fdf;
+        _stateRef = state;
         // FDF 缺失时构造函数提前返回；readonly 字段需要在所有路径上有值。
         _dialog = null;
         _accept = _cancel = null;
@@ -164,8 +167,8 @@ sealed class Slot
         {
             _alliedVictory.Clicked += _ =>
             {
-                _victoryState = !_victoryState;
-                _alliedVictory.Checked = _victoryState;
+                State.VictoryState = !State.VictoryState;
+                _alliedVictory.Checked = State.VictoryState;
             };
         }
         BuildSlots();
@@ -173,39 +176,39 @@ sealed class Slot
         Visible = false;
     }
 
-    public bool IsOpen => _open;
+    public bool IsOpen => State.Open;
 
     public void Show()
     {
         if (!_ready) return;
-        _snapshot = Read?.Invoke();
+        State.Snapshot = Read?.Invoke();
         for (int i = 0; i < _slots.Count; i++)
         {
             Slot slot = _slots[i];
-            SlotView? view = _snapshot is { } currentSnapshot && i < currentSnapshot.Slots.Count
+            SlotView? view = State.Snapshot is { } currentSnapshot && i < currentSnapshot.Slots.Count
                 ? currentSnapshot.Slots[i] : null;
             BindSlot(slot, view);
         }
-        _victoryState = _snapshot?.AlliedVictory ?? false;
-        if (_alliedVictory != null) _alliedVictory.Checked = _victoryState;
-        _open = true;
+        State.VictoryState = State.Snapshot?.AlliedVictory ?? false;
+        if (_alliedVictory != null) _alliedVictory.Checked = State.VictoryState;
+        State.Open = true;
         Visible = true;
     }
 
 
     public void Hide()
     {
-        if (!_open) return;
+        if (!State.Open) return;
         // Cancel 语义：只丢弃本面板的待交易值，不改动已提交状态。
-        foreach (Slot slot in _slots) slot.GoldPending = slot.LumberPending = 0;
-        _open = false;
+        foreach (Slot slot in _slots) SlotState(slot).GoldPending = SlotState(slot).LumberPending = 0;
+        State.Open = false;
         Visible = false;
     }
 
     public void Update(float viewportWidth, float viewportHeight)
     {
-        Visible = _open;
-        if (!_open || !_ready) return;
+        Visible = State.Open;
+        if (!State.Open || !_ready) return;
         RenderBounds = new UiRect(0, 0, viewportWidth, viewportHeight);
         float width = FdfScale.S(DialogWidth), height = FdfScale.S(DialogHeight);
         _dialog.SetPoints.Clear();
@@ -229,6 +232,7 @@ sealed class Slot
             if (_fdf.Create("AllianceSlot", _dialog, suffix) is not { } root) continue;
             var slot = new Slot
             {
+                Index = i,
                 Root = root,
                 ColorBackdrop = root.FindByName<BackdropFrame>("ColorBackdrop" + suffix),
                 // 颜色块的真实贴图在 ColorBorder 上（ColorBackdrop 只是父级空帧）。
@@ -276,13 +280,13 @@ sealed class Slot
 
     void BindSlot(Slot slot, SlotView? view)
     {
-        slot.Original = view;
-        slot.Enabled = view is { } current && _snapshot is { } currentHead
+        SlotState(slot).Original = view;
+        SlotState(slot).Enabled = view is { } current && State.Snapshot is { } currentHead
             && current.PlayerId != currentHead.LocalPlayerId;
-        slot.GoldPending = slot.LumberPending = 0;
-        slot.AllyState = view?.Ally ?? false;
-        slot.VisionState = view?.Vision ?? false;
-        slot.UnitsState = view?.Units ?? false;
+        SlotState(slot).GoldPending = SlotState(slot).LumberPending = 0;
+        SlotState(slot).AllyState = view?.Ally ?? false;
+        SlotState(slot).VisionState = view?.Vision ?? false;
+        SlotState(slot).UnitsState = view?.Units ?? false;
         slot.Root.Visible = view != null;
         if (view is not { } visible) return;
         if (slot.Name != null)
@@ -296,12 +300,12 @@ sealed class Slot
         if (slot.ColorBorder != null) slot.ColorBorder.Color = playerColor;
         else if (slot.ColorBackdrop != null) slot.ColorBackdrop.Color = playerColor;
         foreach (CheckBoxFrame box in new[] { slot.Ally, slot.Vision, slot.Units })
-            if (box != null) box.Disabled = !slot.Enabled;
-        if (slot.Ally != null) slot.Ally.Checked = slot.AllyState;
-        if (slot.Vision != null) slot.Vision.Checked = slot.VisionState;
-        if (slot.Units != null) slot.Units.Checked = slot.UnitsState;
-        if (slot.Units != null) slot.Units.Disabled = !slot.Enabled
-            || !slot.AllyState || !slot.VisionState;
+            if (box != null) box.Disabled = !SlotState(slot).Enabled;
+        if (slot.Ally != null) slot.Ally.Checked = SlotState(slot).AllyState;
+        if (slot.Vision != null) slot.Vision.Checked = SlotState(slot).VisionState;
+        if (slot.Units != null) slot.Units.Checked = SlotState(slot).UnitsState;
+        if (slot.Units != null) slot.Units.Disabled = !SlotState(slot).Enabled
+            || !SlotState(slot).AllyState || !SlotState(slot).VisionState;
         if (slot.GoldHit != null)
             slot.GoldHit.Command = new UiCommand(UiCommandKind.AllianceResource,
                 _slots.IndexOf(slot).ToString() + ":1");
@@ -328,42 +332,42 @@ sealed class Slot
             if (slot.GoldHit != null && slot.GoldBackdrop != null)
             {
                 slot.GoldHit.RenderBounds = slot.GoldBackdrop.RenderBounds;
-                slot.GoldHit.Visible = slot.Enabled;
+                slot.GoldHit.Visible = SlotState(slot).Enabled;
             }
             if (slot.LumberHit != null && slot.LumberBackdrop != null)
             {
                 slot.LumberHit.RenderBounds = slot.LumberBackdrop.RenderBounds;
-                slot.LumberHit.Visible = slot.Enabled;
+                slot.LumberHit.Visible = SlotState(slot).Enabled;
             }
         }
     }
 
     void ToggleCheck(Slot slot, int column)
     {
-        if (!slot.Enabled) return;
+        if (!SlotState(slot).Enabled) return;
         switch (column)
         {
             case 0:
-                slot.AllyState = !slot.AllyState;
-                slot.Ally.Checked = slot.AllyState;
+                SlotState(slot).AllyState = !SlotState(slot).AllyState;
+                slot.Ally.Checked = SlotState(slot).AllyState;
                 break;
             case 1:
-                slot.VisionState = !slot.VisionState;
-                slot.Vision.Checked = slot.VisionState;
+                SlotState(slot).VisionState = !SlotState(slot).VisionState;
+                slot.Vision.Checked = SlotState(slot).VisionState;
                 break;
             default:
-                slot.UnitsState = !slot.UnitsState;
-                slot.Units.Checked = slot.UnitsState;
+                SlotState(slot).UnitsState = !SlotState(slot).UnitsState;
+                slot.Units.Checked = SlotState(slot).UnitsState;
                 break;
         }
         if (slot.Units != null)
-            slot.Units.Disabled = !slot.Enabled || !slot.AllyState || !slot.VisionState;
+            slot.Units.Disabled = !SlotState(slot).Enabled || !SlotState(slot).AllyState || !SlotState(slot).VisionState;
     }
 
     /// <summary>MeleeHudController 的命令分发入口：slotIndex:resource（1 金 / 2 木）。</summary>
     public bool HandleResourceCommand(string payload, bool rightClicked)
     {
-        if (!_open || string.IsNullOrEmpty(payload)) return false;
+        if (!State.Open || string.IsNullOrEmpty(payload)) return false;
         string[] parts = payload.Split(':');
         if (parts.Length != 2 || !int.TryParse(parts[0], out int index)
             || !int.TryParse(parts[1], out int resource)) return false;
@@ -374,14 +378,14 @@ sealed class Slot
 
     void ApplyResourceClick(Slot slot, int resource, bool request)
     {
-        if (!slot.Enabled || slot.Original == null) return;
-        if (_snapshot is not { } snapshot) return;
+        if (!SlotState(slot).Enabled || SlotState(slot).Original == null) return;
+        if (State.Snapshot is not { } snapshot) return;
         int stateId = resource == 1 ? 1 : 2;
         int localValue = stateId == 1 ? snapshot.Gold : snapshot.Lumber;
-        int targetValue = resource == 1 ? slot.Original.Value.Gold : slot.Original.Value.Lumber;
+        int targetValue = resource == 1 ? SlotState(slot).Original.Value.Gold : SlotState(slot).Original.Value.Lumber;
         int step = ShiftHeld?.Invoke() == true
             ? Math.Max(1, snapshot.TradingIncLarge) : Math.Max(1, snapshot.TradingIncSmall);
-        int pending = resource == 1 ? slot.GoldPending : slot.LumberPending;
+        int pending = resource == 1 ? SlotState(slot).GoldPending : SlotState(slot).LumberPending;
         if (request)
         {
             int limit = Math.Max(0, targetValue);
@@ -392,42 +396,42 @@ sealed class Slot
             int committed = 0;
             foreach (Slot other in _slots)
             {
-                if (ReferenceEquals(other, slot) || other.Original == null) continue;
-                int otherPending = resource == 1 ? other.GoldPending : other.LumberPending;
+                if (ReferenceEquals(other, slot) || SlotState(other).Original == null) continue;
+                int otherPending = resource == 1 ? SlotState(other).GoldPending : SlotState(other).LumberPending;
                 if (otherPending > 0) committed += otherPending;
             }
             int limit = Math.Max(0, localValue - committed);
             pending = Math.Min(pending + step, limit);
         }
-        if (resource == 1) slot.GoldPending = pending;
-        else slot.LumberPending = pending;
+        if (resource == 1) SlotState(slot).GoldPending = pending;
+        else SlotState(slot).LumberPending = pending;
         UpdateResourceText(slot);
     }
 
     void UpdateResourceText(Slot slot)
     {
-        int localGold = _snapshot?.Gold ?? 0, localLumber = _snapshot?.Lumber ?? 0;
+        int localGold = State.Snapshot?.Gold ?? 0, localLumber = State.Snapshot?.Lumber ?? 0;
         if (slot.GoldText != null)
         {
-            slot.GoldText.Text = slot.GoldPending.ToString();
-            slot.GoldText.Color = slot.GoldPending < 0
+            slot.GoldText.Text = SlotState(slot).GoldPending.ToString();
+            slot.GoldText.Color = SlotState(slot).GoldPending < 0
                 ? new Vector4(1f, .25f, .25f, 1f) : Vector4.One;
         }
         if (slot.LumberText != null)
         {
-            slot.LumberText.Text = slot.LumberPending.ToString();
-            slot.LumberText.Color = slot.LumberPending < 0
+            slot.LumberText.Text = SlotState(slot).LumberPending.ToString();
+            slot.LumberText.Color = SlotState(slot).LumberPending < 0
                 ? new Vector4(1f, .25f, .25f, 1f) : Vector4.One;
         }
         if (slot.GoldBackdrop != null)
         {
-            ITexture texture = localGold + slot.GoldPending <= 0 && _goldDisabled != null
+            ITexture texture = localGold + SlotState(slot).GoldPending <= 0 && _goldDisabled != null
                 ? _goldDisabled : _goldIcon;
             if (texture != null) slot.GoldBackdrop.BackgroundTexture = texture;
         }
         if (slot.LumberBackdrop != null)
         {
-            ITexture texture = localLumber + slot.LumberPending <= 0 && _lumberDisabled != null
+            ITexture texture = localLumber + SlotState(slot).LumberPending <= 0 && _lumberDisabled != null
                 ? _lumberDisabled : _lumberIcon;
             if (texture != null) slot.LumberBackdrop.BackgroundTexture = texture;
         }
@@ -435,35 +439,35 @@ sealed class Slot
 
     void Accept()
     {
-        if (!_open) return;
+        if (!State.Open) return;
         foreach (Slot slot in _slots)
         {
-            if (slot.Original == null) continue;
-            if (slot.Enabled)
+            if (SlotState(slot).Original == null) continue;
+            if (SlotState(slot).Enabled)
             {
-                int target = slot.Original.Value.PlayerId;
-                if (slot.AllyState != slot.Original.Value.Ally)
-                    SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 0, slot.AllyState);
-                if (slot.VisionState != slot.Original.Value.Vision)
-                    SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 5, slot.VisionState);
-                if (slot.UnitsState != slot.Original.Value.Units)
+                int target = SlotState(slot).Original.Value.PlayerId;
+                if (SlotState(slot).AllyState != SlotState(slot).Original.Value.Ally)
+                    SetAlliance?.Invoke(target, State.Snapshot?.LocalPlayerId ?? target, 0, SlotState(slot).AllyState);
+                if (SlotState(slot).VisionState != SlotState(slot).Original.Value.Vision)
+                    SetAlliance?.Invoke(target, State.Snapshot?.LocalPlayerId ?? target, 5, SlotState(slot).VisionState);
+                if (SlotState(slot).UnitsState != SlotState(slot).Original.Value.Units)
                 {
-                    bool units = slot.UnitsState && slot.AllyState && slot.VisionState;
-                    if (units != slot.Original.Value.Units)
+                    bool units = SlotState(slot).UnitsState && SlotState(slot).AllyState && SlotState(slot).VisionState;
+                    if (units != SlotState(slot).Original.Value.Units)
                     {
-                        SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 6, units);
-                        SetAlliance?.Invoke(target, _snapshot?.LocalPlayerId ?? target, 7, units);
+                        SetAlliance?.Invoke(target, State.Snapshot?.LocalPlayerId ?? target, 6, units);
+                        SetAlliance?.Invoke(target, State.Snapshot?.LocalPlayerId ?? target, 7, units);
                     }
                 }
             }
             // 资源交易：Pending 以 10 为单位；Accept 时一次应用。
-            if (slot.GoldPending != 0)
-                TransferResource?.Invoke(slot.Original.Value.PlayerId, 1, slot.GoldPending);
-            if (slot.LumberPending != 0)
-                TransferResource?.Invoke(slot.Original.Value.PlayerId, 2, slot.LumberPending);
+            if (SlotState(slot).GoldPending != 0)
+                TransferResource?.Invoke(SlotState(slot).Original.Value.PlayerId, 1, SlotState(slot).GoldPending);
+            if (SlotState(slot).LumberPending != 0)
+                TransferResource?.Invoke(SlotState(slot).Original.Value.PlayerId, 2, SlotState(slot).LumberPending);
         }
-        if (_snapshot is { } victorySnapshot && _victoryState != victorySnapshot.AlliedVictory)
-            SetAlliedVictory?.Invoke(_victoryState);
+        if (State.Snapshot is { } victorySnapshot && State.VictoryState != victorySnapshot.AlliedVictory)
+            SetAlliedVictory?.Invoke(State.VictoryState);
         Hide();
     }
 
