@@ -56,9 +56,9 @@ PY
 
 - `WorldEntity`：41 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜/时钟、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、`CLrPathingSys`/`CLrPathingAcc`、`PathingMap`、`Terrain`、`War3GameplayConfig`、脚本环境、金矿通道等）。
 - `World.cs`：620 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为在 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
-- `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 的 204 个 `[ComponentOf(typeof(Unit))]` 组件里；`*Fallback` 双轨字段已清零；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
+- `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 的 206 个 `[ComponentOf(typeof(Unit))]` 组件里；`*Fallback` 双轨字段已清零；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
 - 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`，以及光环的 `AuraRadius`/`AuraTargets`。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，`AbilityAspect.Runtime` 直连对应 `Ability`，`Items` 返回按版本缓存的 `Ability[]` 投影；Aspect 销毁时清空 `Runtime`，避免实体池复用串引用。
-- 技能模板化路线：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 126 个 `*System.cs`。
+- 技能模板化路线：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 128 个 `*System.cs`。
 - 已模板化的代表族：隐身/幽灵/无敌/虚无/蝗虫/魔法免疫、风步、放逐、嗜血、净化、沉默、灵魂燃烧、雷霆一击、霜冻新星、毒矛、冰箭/火箭、暗影突袭、燃灰、醉酒云雾、酸弹、诅咒、迷雾、咆哮、地震、精灵之火、法力耀斑、睡眠、汲取加成、物品范围、飓风、瘟疫、妖术、变形、液体火焰、诱捕、腐尸甲虫、末日、黑暗之箭、死亡腐朽、邪恶狂热、抓树、穿刺、腐蚀吐息、吃树、腐蚀之球、相位转移、凤凰火、物品回复、庇护、灵魂链、幻象、暴风雪 DoT、献祭、云雾、防御、尖刺外壳、法球伤害、枯萎生长、苦战、醉拳宗师、工程升级、永久献祭、怪物诱饵、宁静回复、龙卷风、定时生命、金矿采空、传送、季风汲取、暴风雪引导、通用引导、流星雨、野兽奔腾、镜像、法术书、口袋工厂、元素狂怒。
 - 光环数值统一走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派。
 - 生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，`OnTick` 虚方法与覆写表都已删除；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
@@ -102,10 +102,10 @@ PY
 
 ### 下一步候补
 
-- `RuntimeCoupleAbility`（配对伙伴、释放中与订单已见标志；跨两个能力的成对引用，需整体设计）。
-- `RuntimeGoldMineOverlayRestoration`（链接/已恢复标志与回指的世界、来源、覆盖体）。
-- `RuntimeHexBuff._sourceNormalDuration`/`_sourceHeroDuration`（转移上下文，改成不可变上下文对象）。
-- 完整命中列表以第 0 节扫描输出为准（当前 3 个类）。
+- 字段级扫描已清零（`Runtime*Ability`/`Buff` 内不再有被扫描器识别的可变标量字段）。
+- 剩余 P4 工作是结构性的：`Ability` 基类仍有约 460 行，`Runtime*Ability`/`Buff` 内仍保留 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 等行为方法与继承链；下一步按族把这些行为收进 `AbilityDispatch*` 或对应系统。
+- `RuntimeAbilityFactory`/`RuntimeAbilityConstructorTable` 仍是类 + 表驱动，模板化完成后才能随族收缩。
+- 更大的存量在视图层（15,015 行）与路径镜像（12,651 行），按第 4 节 P3/P5 推进。
 
 ## 4. 长期路线
 
