@@ -13,8 +13,8 @@ public sealed class CPrCluster
             plan.NativeFacingAfterCommit, plan.SettlementVelocity, plan.SettlementPosition);
 
     // ---- 链节点基类 (EP14 §3 P2) ----
-    public CPrCluster Prev { get; private set; }
-    public CPrCluster Next { get; private set; }
+    public CPrCluster Prev { get; set; }
+    public CPrCluster Next { get; set; }
     public int PoolIndex { get; set; } = -1;
     public int Serial { get; set; } = -1;
 
@@ -47,9 +47,9 @@ public sealed class CPrCluster
     }
 
     // ---- 逐帧计数 (EP14 §3 P9) ----
-    public int FrameCount { get; private set; }
+    public int FrameCount { get; set; }
 
-    struct ClusterStorage
+    internal struct ClusterStorage
     {
         public List<EntityRef<War3CClMember>> MemberRecords;
         public HashSet<UnitLegacy> PresenceFiltered;
@@ -87,7 +87,7 @@ public sealed class CPrCluster
         public List<CPrCluster> SettlementBucketPool;
     }
     ClusterStorage _storage;
-    struct ClusterState
+    internal struct ClusterState
     {
         public int MemberRecordCursor;
         public int Tick;
@@ -99,10 +99,10 @@ public sealed class CPrCluster
         public List<MovementExecution> MovementRetired;
         public bool MemberRecordsDirty;
     }
-    ClusterState _state;
+    internal ClusterState _state;
 
     List<EntityRef<War3CClMember>> _memberRecords => _storage.MemberRecords ??= new();
-    List<EntityRef<War3CClMember>> _members = new();
+    internal List<EntityRef<War3CClMember>> _members = new();
     internal List<EntityRef<War3CClMember>> Members => _members;
     internal const int NativeMemberCapacity = 12;
 
@@ -113,7 +113,7 @@ public sealed class CPrCluster
 
     HashSet<UnitLegacy> _presenceFiltered => _storage.PresenceFiltered ??= new();
     internal Dictionary<UnitLegacy, InstalledVelocity> Installed => _storage.Installed ??= new();
-    List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
+    internal List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
     // 118cc0 traverses the current request, not every installed mover. Group
     // identity is immutable on CAbilityMove; MoveReqId remains a live filter.
     Dictionary<object,List<UnitLegacy>> _installedByOwner => _storage.InstalledByOwner??=new();
@@ -124,13 +124,13 @@ public sealed class CPrCluster
     HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
     HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
     Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
-    HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
-    HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
+    internal HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
+    internal HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
     Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
         => _storage.PreparedSuppression ??= new();
     Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
     List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
-    readonly World _world;
+    internal readonly World _world;
     // Settlement buckets are adapters, not the persistent 1071d0 request hosts.
     // Reuse them only after unlinking and clearing their member references.
     Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
@@ -152,8 +152,8 @@ public sealed class CPrCluster
 
     // 诊断: 累积的"独立点订单被归并成的请求数"与"被授予临时 Presence 豁免的成员数"。
     // 两者都是本层的实现计数, 原生无对应字段。
-    public long IndependentRequestGroupCount { get; private set; }
-    public long IndependentFilteredMemberCount { get; private set; }
+    public long IndependentRequestGroupCount { get; set; }
+    public long IndependentFilteredMemberCount { get; set; }
 
     internal readonly struct InstalledVelocity
     {
@@ -201,7 +201,7 @@ public sealed class CPrCluster
         }
     }
 
-    public bool Collecting { get; private set; }
+    public bool Collecting { get; set; }
     internal int InstalledVelocityCount => Installed.Count;
 
 
@@ -230,11 +230,11 @@ public sealed class CPrCluster
     public static bool DefaultConsumeGatedVelocity { get; } =
         Environment.GetEnvironmentVariable("OPENWC3_CONSUME_GATED_VELOCITY") != "0";
     public bool ConsumeGatedVelocity { get; set; } = DefaultConsumeGatedVelocity;
-    public long ConsumeGateZeroBroadcasts { get; private set; }   // 诊断计数
+    public long ConsumeGateZeroBroadcasts { get; set; }   // 诊断计数
 
     // Distinct variants keep grouped requests, solo units and independent cells
     // separate without boxing a tuple for every movement member on every tick.
-    readonly struct SettlementKey : System.IEquatable<SettlementKey>
+    internal readonly struct SettlementKey : System.IEquatable<SettlementKey>
     {
         readonly MovementGroup _group;
         readonly int _requestId;
@@ -273,9 +273,9 @@ public sealed class CPrCluster
     HashSet<CPrCluster> _activeRequestBuckets => _storage.ActiveRequestBuckets ??= new();
     internal List<int> LastCommittedRequestUnitIds => _state.LastCommittedRequestUnitIds ??= new();
     internal List<int> LastDrivenSoloHostUnitIds => _state.LastDrivenSoloHostUnitIds ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
+    internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
     Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
-    HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
+    internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
     Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
     List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
 
@@ -328,7 +328,7 @@ public sealed class CPrCluster
     }
 
 
-    void ResetMemberRecords()
+    internal void ResetMemberRecords()
     {
         for(int i=0;i<_state.MemberRecordCursor;i++)
         {
@@ -340,66 +340,13 @@ public sealed class CPrCluster
         PromoteMovementForReuse();
     }
 
-    public void BeginTick(int tick)
-    {
-        ResetMemberRecords();
-        if (_world?.NativeMovementEventsEnabled != true)
-        {
-            Chain1();
-            foreach (CPrCluster host in GroupRequestHosts.Values) host.FrameCount++;
-            FrameCount++;
-        }
-        ClearPresencePlanningFilters();
-        _state.Tick = tick;
-        _members.Clear();
-        _renewed.Clear();
-        _fallbackSettled.Clear();
-        _intentUnits.Clear();
-        LastCommittedRequestUnitIds.Clear();
-        LastDrivenSoloHostUnitIds.Clear();
-        if (SoloNoMerge)
-        {
-            if (IndependentRequestHosts && _world != null)
-                PruneEndedSoloOrders();
-        }
-        else
-        {
-            GroupIndependentRequests();
-            if (IndependentRequestHosts && _world != null)
-                SyncIndependentRequestHosts();
-        }
-        if (IndependentRequestHosts && _world != null
-            && !InterleaveIndependentRequestHosts)
-        {
-            DriveIndependentRequestHosts(tick);
-        }
-        Collecting = true;
-    }
 
-    internal void BeginMovementEvent()
-    {
-        ResetMemberRecords();
-        Chain1();FrameCount++;
-        foreach (CPrCluster host in GroupRequestHosts.Values) host.FrameCount++;
-        ClearPresencePlanningFilters();
-        _members.Clear();_renewed.Clear();_fallbackSettled.Clear();_intentUnits.Clear();
-        Collecting = true;
-    }
 
-    internal void DiscardLateMovementIntents()
-    {
-        _members.Clear();ClearPresencePlanningFilters();ResetMemberRecords();Collecting = false;
-    }
 
-    internal void SettleMovementSampleTail(float dt)
-    {
-        if (dt <= 0f) return;
-        foreach (UnitLegacy unit in InstalledOrder)
-            if (Installed.TryGetValue(unit, out InstalledVelocity installed)
-                && unit.Alive && !unit.Removed && installed.Order.IsActive
-                && !MovementControlDisabled(unit) && !installed.Order.BehaviorSuspended)
-                unit.Transform.SettlePathingVelocity(installed.Velocity, dt);
-    }
+
+
+
+
 
     // EP149: 独立请求由移动能力的订单事件建立，不随 BeginTick 重新枚举成员。
     public void RegisterSoloOrder(UnitLegacy unit, MovementExecution order, Vec2 commandTarget)
@@ -467,7 +414,7 @@ public sealed class CPrCluster
         DestroyIndependentHost(host, reuse: true);
     }
 
-    void PruneEndedSoloOrders()
+    internal void PruneEndedSoloOrders()
     {
         for (int i = _independentHostOrder.Count - 1; i >= 0; i--)
         {
@@ -488,7 +435,7 @@ public sealed class CPrCluster
     }
 
     // 旧目标格归并兼容路径：从逐帧扫描结果同步宿主；默认单成员路径走订单事件。
-    void SyncIndependentRequestHosts()
+    internal void SyncIndependentRequestHosts()
     {
         HostKeyScratch.Clear();
         foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> entry
@@ -644,7 +591,7 @@ public sealed class CPrCluster
             requestPathingRecord);
     }
 
-    void DriveIndependentRequestHosts(int tick)
+    internal void DriveIndependentRequestHosts(int tick)
     {
         for (int index = 0; index < _independentHostOrder.Count; index++)
          DriveHost(_independentHostOrder[index], tick);
@@ -948,10 +895,10 @@ public sealed class CPrCluster
 
 
     public int War3IndependentRequestHostCount => _independentHostOrder.Count;
-    public long IndependentRequestPassCount { get; private set; }
-    public long IndependentRequestRefreshCount { get; private set; }
+    public long IndependentRequestPassCount { get; set; }
+    public long IndependentRequestRefreshCount { get; set; }
 
-    void Chain1()
+    internal void Chain1()
     {
         if (_groups.Count == 0) return;
         GroupScratch.Clear();
@@ -1247,7 +1194,7 @@ public sealed class CPrCluster
 
     // Include the unit event's control gate and disabled movement ownership.
     // A restriction after collection must not let a stale intent restore motion.
-    static bool MovementControlDisabled(UnitLegacy unit) => unit.State.Stunned
+    internal static bool MovementControlDisabled(UnitLegacy unit) => unit.State.Stunned
         || unit.State.Paused || unit.State.Sleeping || unit.State.Is(StateModType.Phased)
         || unit.TransportUnit != null || unit.Abilities.Move?.IsDisabled == true;
 
@@ -1744,14 +1691,14 @@ public sealed class CPrCluster
         if(removeOrdinal)InstalledOrdinals.Remove(unit);
     }
 
-    void ClearPresencePlanningFilters()
+    internal void ClearPresencePlanningFilters()
     {
         foreach (UnitLegacy unit in _presenceFiltered)
             if (unit != null) unit.RequestPresenceFilteredForPlanning = false;
         _presenceFiltered.Clear();
     }
 
-    void GroupIndependentRequests()
+    internal void GroupIndependentRequests()
     {
         _independentRequests.Clear();
         _independentRequestLists.Clear();
