@@ -163,40 +163,17 @@ public sealed class RuntimeCloudOfFogBuff(
     object zone,Func<UnitLegacy,bool> inside,int attacksPrevented,
     float missChance,float attackSpeedFactor) : Buff
 {
-    bool _silenced;
-    int _appliedAttackMask;
-    float _appliedAttackSpeed;
+    internal int AttacksPrevented=>attacksPrevented;
+    internal float AttackSpeedFactor=>attackSpeedFactor;
 
     public object Zone=>zone;
     internal bool Contains(UnitLegacy unit) => inside(unit);
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Cloud of Fog")??"Cloud of Fog";
 
-    protected override void OnBuffAdd()
-    {
-        if((attacksPrevented&8)!=0)
-        {
-            Owner.AddState(StateModType.Silence);
-            _silenced=true;
-        }
-        _appliedAttackMask=attacksPrevented&7;
-        if(_appliedAttackMask!=0)
-        {
-            Owner.Weapons.UpdateAttackDisable(_appliedAttackMask,1);
-        }
-        _appliedAttackSpeed=attackSpeedFactor;
-        Owner.AttackSpeedBonusPct+=_appliedAttackSpeed;
-    }
+    protected override void OnBuffAdd()=>CloudOfFogBuffSystem.OnBuffAdd(this);
 
-    protected override void OnBuffRemove()
-    {
-        if(_silenced)Owner.RemoveState(StateModType.Silence);
-        if(_appliedAttackMask!=0)Owner.Weapons.UpdateAttackDisable(_appliedAttackMask,-1);
-        Owner.AttackSpeedBonusPct-=_appliedAttackSpeed;
-        _silenced=false;
-        _appliedAttackMask=0;
-        _appliedAttackSpeed=0;
-    }
+    protected override void OnBuffRemove()=>CloudOfFogBuffSystem.OnBuffRemove(this);
 
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
