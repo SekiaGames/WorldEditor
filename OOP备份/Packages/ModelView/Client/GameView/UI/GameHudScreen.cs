@@ -215,7 +215,7 @@ private AboutDialogFrame _aboutDialog;
             TextMeasure = (text, size) => _device.MeasureTextLineWidth(text, size),
             TextHeightMeasure = (text, size) => _device.MeasureTextHeight(text, size),
         };
-        _commandError = new CommandErrorFrame();
+        _commandError = new CommandErrorFrame(Scene.Entity.CommandErrorState());
         _timedText = new TimedTextFrame();
         _strings = new FdfUiFactory(resolver, FdfSource.Read);
         _questDialog = new QuestDialogFrame(resolver, skin, _strings, Scene.Entity.QuestDialogState());
