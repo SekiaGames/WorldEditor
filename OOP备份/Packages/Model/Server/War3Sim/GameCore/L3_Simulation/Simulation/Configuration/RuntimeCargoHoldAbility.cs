@@ -61,10 +61,10 @@ public class RuntimeCargoHoldAbility : Ability
     public virtual void RefreshCargoHoldData()
     {
         int level=Math.Max(1,Level);
-        CapacityValue=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        LoadRadiusValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",level,250));
-        LoadRangeValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Rng",level,160));
-        UnloadIntervalValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,.5f));
+        CapacityValue=Math.Max(0,GetLevelInt("DataA",0,0));
+        LoadRadiusValue=Math.Max(0,GetLevelFloat("Area",0,250));
+        LoadRangeValue=Math.Max(0,GetLevelFloat("Rng",0,160));
+        UnloadIntervalValue=Math.Max(0,GetLevelFloat("Dur",0,.5f));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Ally
             |TargetFlags.Player|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Invulnerable|TargetFlags.NonSapper;

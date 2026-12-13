@@ -31,12 +31,9 @@ public sealed class RuntimeSpellBookAbility : Ability
         int level=Math.Max(1,Level);
         SpellRawcodes=ParseRawcodes(RuntimeAbilityNumbers.ReadString(
             ObjectData,"DataA",level));
-        SharedCooldown=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataB",level,0)!=0;
-        MinimumSpells=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,SpellRawcodes.Count));
-        MaximumSpells=Math.Clamp(RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataD",level,SpellRawcodes.Count),0,11);
+        SharedCooldown=GetLevelInt("DataB",0,0)!=0;
+        MinimumSpells=Math.Max(0,GetLevelInt("DataC",0,SpellRawcodes.Count));
+        MaximumSpells=Math.Clamp(GetLevelInt("DataD",0,SpellRawcodes.Count),0,11);
         BaseOrderId=RuntimeAbilityNumbers.ReadString(
             ObjectData,"DataE",1,"spellbook");
         if(string.IsNullOrWhiteSpace(BaseOrderId))BaseOrderId="spellbook";

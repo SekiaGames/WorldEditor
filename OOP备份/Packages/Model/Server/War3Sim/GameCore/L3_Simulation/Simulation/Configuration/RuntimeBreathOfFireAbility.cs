@@ -19,12 +19,9 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
     {
         RefreshCarrionSwarmData();
         int level=Math.Max(1,Level);
-        BurnDamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        BurnDamagePerSecond=Math.Max(0,GetLevelFloat("DataE",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         BurnBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];

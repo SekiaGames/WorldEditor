@@ -16,8 +16,8 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
     public void RefreshPolymorphData()
     {
         int level=Math.Max(1,Level);
-        MaximumCreepLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataA",0,0));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
         _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         _targets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

@@ -18,7 +18,7 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
     public float StunDuration=>Read("DataD");
     public float HeroStunDuration=>Read("HeroDur");
     public float WardDuration=>Read("Dur");
-    float Read(string field)=>Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,field,Math.Max(1,Level),0));
+    float Read(string field)=>Math.Max(0,GetLevelFloat(field,0,0));
     static float WardFacing(World world)
     {
         int degrees=(int)(world?.GameplayConfig??War3GameplayConfig.Default).BuildingAngle;

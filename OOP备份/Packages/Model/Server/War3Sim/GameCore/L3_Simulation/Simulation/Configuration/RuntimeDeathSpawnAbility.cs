@@ -21,7 +21,7 @@ public sealed class RuntimeDeathSpawnAbility : Ability
         state.Done=true;
         string id=RuntimeAbilityNumbers.ReadString(ObjectData,"DataB",Math.Max(1,Level));
         if(id.Length!=4||_objects.Get(id)==null)return;
-        int count=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",Math.Max(1,Level),0));
+        int count=Math.Max(0,GetLevelInt("DataA",0,0));
         for(int i=0;i<count;i++)
         {
             float angle=Owner.Facing+MathF.Tau*i/Math.Max(1,count);

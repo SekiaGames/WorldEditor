@@ -16,9 +16,8 @@ public sealed class RuntimeDarkSummoningAbility : Ability
 
     public void RefreshDarkSummoningData()
     {
-        int level=Math.Max(1,Level);
         // 3ea688 converts to int and clamps unsigned to the 20-slot carrier.
-        int requested=(int)RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        int requested=(int)GetLevelFloat("DataA",0,0);
         MaxUnits=(int)Math.Min(20u,unchecked((uint)requested));
     }
 

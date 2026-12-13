@@ -15,11 +15,9 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
 
     public void RefreshFlamingArrowsData()
     {
-        int level=Math.Max(1,Level);
-        BonusDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DataB=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        DataC=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
+        BonusDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DataB=GetLevelFloat("DataB",0,0);
+        DataC=GetLevelFloat("DataC",0,0);
     }
 
     public override void OnLevelUp()=>RefreshFlamingArrowsData();

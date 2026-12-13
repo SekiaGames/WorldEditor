@@ -30,12 +30,9 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
     public void RefreshMagicLeashData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         var buffs=RuntimeAbilityNumbers.ReadString(
                 ObjectData,"BuffID",level).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries

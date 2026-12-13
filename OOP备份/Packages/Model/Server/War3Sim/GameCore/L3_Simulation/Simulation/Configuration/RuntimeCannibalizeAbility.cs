@@ -15,10 +15,9 @@ public sealed class RuntimeCannibalizeAbility : Ability
     public float ConsumptionDuration { get; private set; }
     public void RefreshCannibalizeData()
     {
-        int level=Math.Max(1,Level);
-        HealingPerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        CorpseSearchRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        ConsumptionDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        HealingPerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
+        CorpseSearchRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
+        ConsumptionDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshCannibalizeData();
     public override void OnLevelDown()=>RefreshCannibalizeData();

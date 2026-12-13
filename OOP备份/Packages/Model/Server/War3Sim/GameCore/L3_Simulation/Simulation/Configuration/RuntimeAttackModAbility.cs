@@ -20,13 +20,11 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
     public void RefreshAttackModData()
     {
         int level=Math.Max(1,Level);
-        RefreshDamageBonus(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        RefreshDamageBonus(GetLevelFloat("DataA",0,0));
         UnitChance=ReadChance("DataB",level);
         HeroChance=ReadChance("DataC",level);
         SummonedChance=ReadChance("DataD",level);
-        EnabledAttackIndex=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataE",level,0));
+        EnabledAttackIndex=Math.Max(0,GetLevelInt("DataE",0,0));
         EffectAbilityRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"UnitID",level);
         if(EffectAbilityRawcode.Length>4)
@@ -34,7 +32,7 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
     }
 
     float ReadChance(string field,int level)=>Math.Clamp(
-        RuntimeAbilityNumbers.ReadFloat(ObjectData,field,level,0)/100f,0,1);
+        GetLevelFloat(field,0,0)/100f,0,1);
 
     public override void OnLevelUp()=>RefreshAttackModData();
     public override void OnLevelDown()=>RefreshAttackModData();

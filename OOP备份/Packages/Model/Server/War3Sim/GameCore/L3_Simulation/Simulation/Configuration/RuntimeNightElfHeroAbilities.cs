@@ -54,8 +54,7 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
     {
         int level=Math.Max(1,Level);
         MaximumTrees=Math.Max(0,GetLevelInt("DataA",0,0));
-        SummonedDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,GetLevelFloat("HeroDur",0,0)));
+        SummonedDuration=Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
         string rawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
         SummonedUnitRawcode=string.IsNullOrWhiteSpace(rawcode)||rawcode=="-"
             ?"":rawcode.Length>4?rawcode[..4]:rawcode;

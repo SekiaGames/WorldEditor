@@ -21,13 +21,10 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
     public void RefreshSentinelData()
     {
         int level=Math.Max(1,Level);
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        SightRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        Height=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        DetectionType=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0);
+        Duration=Math.Max(0,GetLevelFloat("DataA",0,0));
+        SightRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
+        Height=Math.Max(0,GetLevelFloat("DataC",0,0));
+        DetectionType=GetLevelInt("DataD",0,0);
         EffectRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level);
         if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
         EffectArt=ResolveEffectArt(EffectRawcode);

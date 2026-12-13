@@ -25,8 +25,7 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
             ObjectData,"UnitID",level);
         if(SummonedUnitRawcode.Length>4)
             SummonedUnitRawcode=SummonedUnitRawcode[..4];
-        ChannelDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        ChannelDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshTornadoData();
     public override void OnLevelDown()=>RefreshTornadoData();

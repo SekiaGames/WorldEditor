@@ -15,13 +15,9 @@ public sealed class RuntimeTownPortalAbility(
 
     public void RefreshTownPortalData()
     {
-        int level=Math.Max(1,Level);
-        NumberOfUnitsTeleported=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0));
-        CastingDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Cast",level,0));
-        UseTeleportClustering=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataB",level,0)!=0;
+        NumberOfUnitsTeleported=Math.Max(0,GetLevelInt("DataA",0,0));
+        CastingDelay=Math.Max(0,GetLevelFloat("Cast",0,0));
+        UseTeleportClustering=GetLevelInt("DataB",0,0)!=0;
     }
 
     public override void OnLevelUp()=>RefreshTownPortalData();

@@ -10,7 +10,7 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal RuntimeDivineShieldBuff _shield;
     public bool Active => _shield != null && Owner?.Abilities.Contains(_shield) == true;
-    public bool CanDeactivate => RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0)!=0
+    public bool CanDeactivate => GetLevelFloat("DataA",0,0)!=0
         && Owner?.World?.GameplayConfigOrNull?.CanDeactivateDivineShield == true;
     public override int ResolveCastOrderId(int requested) => requested!=0?requested:
         Active && CanDeactivate?852091:852090;

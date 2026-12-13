@@ -12,8 +12,7 @@ public sealed class RuntimeAttributeModSkillAbility : Ability
 {
         // CAbilityAttributeModSkill::+1c0 (54b3c0) registers its normal
     // button only when DataD is zero; learning registration is independent.
-    public bool HidesCommandButton => RuntimeAbilityNumbers.ReadFloat(
-        ObjectData,"DataD",Math.Max(1,Level),0)!=0;
+    public bool HidesCommandButton => GetLevelFloat("DataD",0,0)!=0;
     Hero _hero;
     UnitAttributeMods State()=>Owner?.EcsUnit?.GetComponent<UnitAttributeMods>();
     UnitAttributeMods Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitAttributeMods>()??u.AddComponent<UnitAttributeMods>();}return s;}
@@ -51,12 +50,9 @@ public sealed class RuntimeAttributeModSkillAbility : Ability
         _hero=hero;
 
         int level=Level>0?Level:0;
-        int agility=level==0?0:RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0);
-        int intelligence=level==0?0:RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataB",level,0);
-        int strength=level==0?0:RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataC",level,0);
+        int agility=level==0?0:GetLevelInt("DataA",0,0);
+        int intelligence=level==0?0:GetLevelInt("DataB",0,0);
+        int strength=level==0?0:GetLevelInt("DataC",0,0);
         Apply(agility,intelligence,strength);
     }
 

@@ -19,10 +19,10 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
     public void RefreshBlackArrowData()
     {
         int level=Math.Max(1,Level);
-        BonusDamage=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        SummonedUnitCount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,1));
-        SummonedUnitDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        MarkDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        BonusDamage=GetLevelFloat("DataA",0,0);
+        SummonedUnitCount=Math.Max(0,GetLevelInt("DataB",0,1));
+        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
+        MarkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
     }

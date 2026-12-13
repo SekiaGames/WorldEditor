@@ -28,14 +28,10 @@ public sealed class RuntimeImmolationAbility : Ability
     public void RefreshImmolationData()
     {
         int level=Math.Max(1,Level);
-        DamagePerInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        ManaDrainedPerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        BufferManaRequired=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        Interval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,1));
+        DamagePerInterval=Math.Max(0,GetLevelFloat("DataA",0,0));
+        ManaDrainedPerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
+        BufferManaRequired=Math.Max(0,GetLevelFloat("DataC",0,0));
+        Interval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,1));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Shapes)==0)

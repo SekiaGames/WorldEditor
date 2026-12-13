@@ -17,16 +17,15 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
 
     public void RefreshAnimateDeadData()
     {
-        int level=Math.Max(1,Level);
         // 物编 AUan 实测 DataA1~4 = 6(复活尸体数上限, 恒定),
         // Dur1~4 = 40/120/120/120(复活持续时间, 逐级递增), 均非零。
         // -> fallback 改中性值(计数语义=1, 时长语义=0)行为不变;
         //    物编缺字段时表现为"复活 1 具/立即消失" + [物编缺字段] 日志,
         //    而旧的 6/40 无论技能等级是多少都返回同一个数, 恰好掩盖配置问题。
         //    计数用 1 而非 0: 0 会让CountEligibleCorpses 直接早退, 连诊断路径都走不到。
-        MaximumCorpses=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,1));
-        RaisedDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        RaisedInvulnerable=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,0)!=0;
+        MaximumCorpses=Math.Max(0,GetLevelInt("DataA",0,1));
+        RaisedDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        RaisedInvulnerable=GetLevelInt("DataB",0,0)!=0;
     }
 
     public override void OnLevelUp()=>RefreshAnimateDeadData();

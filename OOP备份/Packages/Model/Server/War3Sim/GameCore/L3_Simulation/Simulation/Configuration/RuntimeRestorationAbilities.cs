@@ -18,7 +18,6 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
 
     public void RefreshRejuvenationData()
     {
-        int level=Math.Max(1,Level);
         TotalLifeRestored=GetLevelFloat("DataA",0,0);
         TotalManaRestored=GetLevelFloat("DataB",0,0);
         FullRestorationFlags=GetLevelInt("DataC",0,0);
@@ -65,7 +64,6 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
 
     public void RefreshMoonWellData()
     {
-        int level=Math.Max(1,Level);
         // AbilityMetaData.slk: Mbt1=Mana Gained, Mbt2=Hit Points Gained.
         TargetManaPerWellMana=Math.Max(0,GetLevelFloat("DataA",0,0));
         LifePerWellMana=Math.Max(0,GetLevelFloat("DataB",0,0));
@@ -127,9 +125,7 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         // Orders are engine identifiers, so preserve the native command name.
         if(RuntimeAbilityFactory.ResolveBaseCode(ObjectData).Equals("Arpm",
                 StringComparison.OrdinalIgnoreCase))OrderId="replenishmana";
-        int level=Math.Max(1,Level);
-        Amount=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,
-            restoresMana?"DataB":"DataA",level,0));
+        Amount=Math.Max(0,GetLevelFloat(restoresMana?"DataB":"DataA",0,0));
         MaximumTargets=Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
     }
 

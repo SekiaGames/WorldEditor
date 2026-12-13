@@ -29,9 +29,9 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     public void RefreshTranquilityData()
     {
         int level=Math.Max(1,Level);
-        HealingPerInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        Interval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,1));
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        HealingPerInterval=Math.Max(0,GetLevelFloat("DataA",0,0));
+        Interval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Shapes)==0)_allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
         if((_allowedTargets&TargetRules.Relations)==0)_allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;

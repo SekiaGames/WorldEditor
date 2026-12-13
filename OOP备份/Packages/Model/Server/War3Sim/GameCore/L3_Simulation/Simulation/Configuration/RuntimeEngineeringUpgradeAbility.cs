@@ -16,12 +16,10 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
 
     public void RefreshEngineeringUpgradeData()
     {
-        int level=Math.Max(1,Level);
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
+        MoveSpeedFactor=GetLevelFloat("DataA",0,0);
         // 5628f0 converts DataB through 052f30 before updating the attack stat.
         DamageBonus=ET.StandalonePathing.Core.NativeSoftFloat.Truncate(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
+            GetLevelFloat("DataB",0,0));
         RefreshAppliedStats();
     }
 

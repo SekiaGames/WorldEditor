@@ -14,8 +14,7 @@ public sealed class RuntimeCharmAbility : Ability
     public void RefreshCharmData()
     {
         int level=Math.Max(1,Level);
-        MaximumCreepLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0));
+        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

@@ -23,14 +23,10 @@ public sealed class RuntimeItemIllusionAbility : Ability
     public void RefreshItemIllusionData()
     {
         int level=Math.Max(1,Level);
-        DamageDealtFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,1));
-        DamageReceivedFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,1));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        DamageDealtFactor=Math.Max(0,GetLevelFloat("DataA",0,1));
+        DamageReceivedFactor=Math.Max(0,GetLevelFloat("DataB",0,1));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         IllusionBuffRawcode=RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,level);
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

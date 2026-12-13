@@ -13,12 +13,12 @@ public sealed class RuntimeCargoHoldDeathAbility : Ability
     {
         if(passenger?.Alive!=true||passenger.Removed)return;
         int level=Math.Max(1,Level);
-        float duration=RuntimeAbilityNumbers.ReadFloat(ObjectData,passenger.UsesHeroSpellRules?"HeroDur":"Dur",level,0);
+        float duration=GetLevelFloat(passenger.UsesHeroSpellRules?"HeroDur":"Dur",0,0);
         if(duration<=0)return;
         var buff=new RuntimePurgeBuff(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0),
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0),duration,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0),spellStealable:false);
+            GetLevelFloat("DataA",0,0),
+            GetLevelFloat("DataB",0,0),duration,
+            GetLevelFloat("DataD",0,0),spellStealable:false);
         string id="Bchd";var data=_objects?.GetBuff(id);
         if(data!=null)buff.BindBuffObjectData(id,data,level,Owner,this);
         else buff.BindObjectData(id,ObjectData,level);

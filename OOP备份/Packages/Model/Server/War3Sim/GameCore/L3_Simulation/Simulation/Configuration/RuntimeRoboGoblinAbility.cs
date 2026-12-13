@@ -58,8 +58,8 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
         // 56d120 uses rawcode's uppercase first byte for the hero branch.
         bool heroType=Owner.TypeId.Length>0&&Owner.TypeId[0] is >= 'A' and <= 'Z';
         int strength=active&&heroType?RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",Math.Max(1,Level),0)):0;
-        float armor=active?RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",Math.Max(1,Level),0):0;
+            GetLevelFloat("DataE",0,0)):0;
+        float armor=active?GetLevelFloat("DataF",0,0):0;
         ApplyStats(strength,armor);
     }
     void ApplyStats(int strength,float armor)

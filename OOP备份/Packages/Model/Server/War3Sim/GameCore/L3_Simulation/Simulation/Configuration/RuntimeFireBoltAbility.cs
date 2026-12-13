@@ -22,12 +22,9 @@ public sealed class RuntimeFireBoltAbility : Ability
     public void RefreshFireBoltData()
     {
         int level=Math.Max(1,Level);
-        Damage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         StunBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];

@@ -15,7 +15,7 @@ public sealed class RuntimeItemHealAreaAbility : Ability
     public void RefreshHealAreaData()
     {
         int level=Math.Max(1,Level);
-        HitPointsGained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
+        HitPointsGained=Math.Max(0,GetLevelFloat("DataA",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Relations)==0)

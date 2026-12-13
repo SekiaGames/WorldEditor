@@ -15,10 +15,8 @@ public sealed class RuntimeReincarnationAbility : Ability
 
     public void RefreshReincarnationData()
     {
-        ReincarnationDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",Math.Max(1,Level),0));
-        ReincarnationLife=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",Math.Max(1,Level),0));
+        ReincarnationDelay=Math.Max(0,GetLevelFloat("DataA",0,0));
+        ReincarnationLife=Math.Max(0,GetLevelFloat("DataB",0,0));
     }
     public override void OnLevelUp()=>RefreshReincarnationData();
     public override void OnLevelDown()=>RefreshReincarnationData();
@@ -62,8 +60,7 @@ public sealed class RuntimeReincarnationAbility : Ability
         // 物编 AOre / AIrc / Apoi 实测 Cool1~4 = 240(恒定, 非零) -> 中性化行为不变。
         // 保留原有 `cooldown<=0` 判定: Cooldown 字段来自 RefreshLevelData 的物编读取,
         // 只有连它都没绑上时才落到这里的 Cool 字段。
-        if(cooldown<=0)cooldown=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Cool",Math.Max(1,Level),0));
+        if(cooldown<=0)cooldown=Math.Max(0,GetLevelFloat("Cool",0,0));
         CdRemaining=cooldown;
         float manaAtDeath=Math.Clamp(owner.Mana,0,owner.MaxMana);
         Triggered?.Invoke();

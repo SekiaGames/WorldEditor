@@ -13,10 +13,9 @@ public sealed class RuntimeItemChangeTimeOfDayAbility : Ability
     public double ChangedTimeOfDay=>((Hour%24)+24)%24+Math.Clamp(Minute,0,59)/60d;
     public void RefreshChangeTimeData()
     {
-        int level=Math.Max(1,Level);
-        Hour=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0);
-        Minute=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,0);
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        Hour=GetLevelInt("DataA",0,0);
+        Minute=GetLevelInt("DataB",0,0);
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshChangeTimeData();
     public override void OnLevelDown()=>RefreshChangeTimeData();

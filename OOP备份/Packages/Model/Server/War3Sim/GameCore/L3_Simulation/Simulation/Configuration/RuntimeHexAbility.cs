@@ -30,12 +30,10 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
     {
         int level=Math.Max(1,Level);
         // DataA is a target-level cap, not movement speed. Classic Hex uses 100.
-        MaximumTargetLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
+        MaximumTargetLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         HexMoveSpeed=100;
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         HexBuffRawcode=BuffRawcodes.FirstOrDefault()??"BOhx";
         TransformationTypeId="";
         TransformationPool.Clear();

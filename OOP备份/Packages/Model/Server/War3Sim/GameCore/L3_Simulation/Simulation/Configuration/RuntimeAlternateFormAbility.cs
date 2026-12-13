@@ -17,7 +17,7 @@ public class RuntimeAlternateFormAbility(
     public string AlternateFormId { get; private set; }="";
     public float TransformDuration { get; private set; }
     public bool Permanent => baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)
-        && (RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)&8)!=0;
+        && (GetLevelInt("DataB",0,0)&8)!=0;
     internal double _reverseScanRemaining = 5d;
     internal float _undeadScanRemaining=1f,_stoneRegen;
     internal float _corporealScanRemaining=1f;
@@ -79,7 +79,7 @@ public class RuntimeAlternateFormAbility(
         {if(burrow)Owner.State.Add(StateModType.Invisible);else Owner.State.Remove(StateModType.Invisible);_burrowInvisible=burrow;}
         if(stone!=_stoneImmune)
         {if(stone)Owner.State.Add(StateModType.MagicImmune);else Owner.State.Remove(StateModType.MagicImmune);_stoneImmune=stone;}
-        float regen=stone?Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",Math.Max(1,Level),0)):0;
+        float regen=stone?Math.Max(0,GetLevelFloat("DataE",0,0)):0;
         Owner.AlwaysLifeRegenBonus+=regen-_stoneRegen;_stoneRegen=regen;
     }
     internal void SyncCorporealForm()
@@ -133,8 +133,7 @@ public class RuntimeAlternateFormAbility(
         if(string.IsNullOrWhiteSpace(AlternateFormId))
             AlternateFormId=NormalizeRawcode(RuntimeAbilityNumbers.ReadString(
                 ObjectData,"DataB",level));
-        TransformDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";
     }
 
@@ -145,7 +144,7 @@ public class RuntimeAlternateFormAbility(
     internal (int Gold,int Lumber,int Food) MorphCost(string destination)
     {
         var source=objects.Get(Owner.TypeId);var dest=objects.Get(destination);
-        bool pay=(RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0)&16)!=0;
+        bool pay=(GetLevelInt("DataB",0,0)&16)!=0;
         bool full=Owner.World?.GameplayConfigOrNull?.RelativeUpgradeCost==true;
         return (pay?(dest?.GetInt("goldcost",0)??0)-(full?0:source?.GetInt("goldcost",0)??0):0,
             pay?(dest?.GetInt("lumbercost",0)??0)-(full?0:source?.GetInt("lumbercost",0)??0):0,

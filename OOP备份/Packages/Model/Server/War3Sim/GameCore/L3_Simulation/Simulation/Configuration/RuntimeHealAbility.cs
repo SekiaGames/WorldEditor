@@ -14,8 +14,7 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 
     public void RefreshHealData()
     {
-        HitPointsGained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",Math.Max(1,Level),0));
+        HitPointsGained=Math.Max(0,GetLevelFloat("DataA",0,0));
     }
 
     public override void OnLevelUp()=>RefreshHealData();

@@ -20,13 +20,11 @@ public class RuntimeCarrionSwarmAbility : Ability
     {
         int level=Math.Max(1,Level);
         DamagePerTarget=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
+            GetLevelFloat("DataA",0,0));
         MaximumTotalDamage=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        WaveDistance=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        FinalArea=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,ConfiguredAreaOfEffect));
+            GetLevelFloat("DataB",0,0));
+        WaveDistance=GetLevelFloat("DataC",0,0);
+        FinalArea=Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
 

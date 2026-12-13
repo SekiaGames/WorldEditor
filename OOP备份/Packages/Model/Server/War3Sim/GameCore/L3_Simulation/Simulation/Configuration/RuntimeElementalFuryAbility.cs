@@ -32,8 +32,7 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
             .Where(rawcode=>objects?.Get(rawcode)!=null)
             .ToArray();
         // 5b8b0b reads Dur (3f78b0), not the caster's HeroDur.
-        TransformationDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        TransformationDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         ElementBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(ElementBuffRawcode.Length>4)ElementBuffRawcode=ElementBuffRawcode[..4];

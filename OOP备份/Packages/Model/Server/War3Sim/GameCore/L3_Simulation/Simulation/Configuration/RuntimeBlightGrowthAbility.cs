@@ -17,14 +17,11 @@ public sealed class RuntimeBlightGrowthAbility : Ability
 
     public void RefreshBlightGrowthData()
     {
-        int level=Math.Max(1,Level);
         // 物编 Abgs/Abgl 实测(一等级, 非零): DataA=64 / Dur=0.08 / DataB=1。
         // -> 改中性值, 行为不变; 物编缺字段时退化为"不生长" + [物编缺字段] 日志。
-        GrowthStep=Math.Max(TerrainGridCellSize,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        GrowthInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        CreatesBlight=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0)!=0;
+        GrowthStep=Math.Max(TerrainGridCellSize,GetLevelFloat("DataA",0,0));
+        GrowthInterval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,0));
+        CreatesBlight=GetLevelFloat("DataB",0,0)!=0;
         MaximumRadius=Math.Max(GrowthStep,ConfiguredAreaOfEffect>0
             ?ConfiguredAreaOfEffect:HardcodedFinalRadius());
     }

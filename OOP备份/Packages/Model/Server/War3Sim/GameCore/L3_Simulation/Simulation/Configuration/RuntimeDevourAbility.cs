@@ -22,12 +22,10 @@ public sealed class RuntimeDevourAbility : Ability
     {
         int level=Math.Max(1,Level);
         // 物编 Adev 实测 DataA=5(可吞噬单位等级上限, 非零) -> 计数中性值行为不变。
-        MaximumUnitLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0));
+        MaximumUnitLevel=Math.Max(0,GetLevelInt("DataA",0,0));
         // Adev's damage is supplied by the caster's Advc cargo ability (DataC),
         // as its original tooltip states. Adev.DataB is deliberately empty.
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
         Ability cargo=Owner?.Abilities.FirstOrDefault(ability=>ability.ObjectData
             ?.GetString("code",ability.ObjectData.BaseId)
             .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true);

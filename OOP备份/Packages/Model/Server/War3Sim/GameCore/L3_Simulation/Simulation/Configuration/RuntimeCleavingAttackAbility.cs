@@ -20,10 +20,8 @@ public sealed class RuntimeCleavingAttackAbility : Ability
     public void RefreshCleavingAttackData()
     {
         int level=Math.Max(1,Level);
-        DamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,0));
+        DamageFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
+        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Shapes)==0)

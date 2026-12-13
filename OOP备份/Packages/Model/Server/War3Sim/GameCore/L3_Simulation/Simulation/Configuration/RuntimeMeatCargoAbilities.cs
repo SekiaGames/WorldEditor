@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeMeatCargoAbility : Ability
 {
         internal readonly List<(UnitLegacy unit,bool hidden)> CorpseEntries = new();
-    public int Capacity=>Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",Math.Max(1,Level),0));
+    public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
     public IReadOnlyList<UnitLegacy> Corpses=>CorpseEntries.Where(c=>!c.unit.Removed&&c.unit.Death.IsCorpse
         &&c.unit.CorpseCarrier==Owner).Select(c=>c.unit).ToArray();
     public int CorpseCount

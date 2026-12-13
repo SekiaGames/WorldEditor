@@ -24,8 +24,7 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
             ObjectData,"BuffID",level);
         if(TimedLifeBuffRawcode.Length>4)
             TimedLifeBuffRawcode=TimedLifeBuffRawcode[..4];
-        WardDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        WardDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
 
     public override void OnLevelUp()=>RefreshHealingWardData();

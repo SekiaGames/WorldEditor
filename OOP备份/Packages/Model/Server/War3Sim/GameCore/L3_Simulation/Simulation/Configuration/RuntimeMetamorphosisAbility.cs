@@ -29,9 +29,9 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
         int level=Math.Max(1,Level);
         NormalFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level));
         AlternateFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
-        LifeBonus=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+        LifeBonus=Math.Max(0,GetLevelFloat("DataE",0,0));
         MorphBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
     }
 

@@ -12,7 +12,7 @@ public sealed class RuntimeExhumeAbility : Ability
     public RuntimeExhumeAbility(War3ObjectData objects) { _objects = objects; }
     internal float Elapsed;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int MaximumCorpses=>Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",Math.Max(1,Level),0));
-    public float GenerationInterval=>RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",Math.Max(1,Level),0);
+    public int MaximumCorpses=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float GenerationInterval=>GetLevelFloat("Dur",0,0);
     public override void OnDeath(){Elapsed=0;base.OnDeath();}
 }
