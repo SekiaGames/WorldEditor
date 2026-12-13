@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Damage { get; private set; }
@@ -45,48 +46,6 @@ public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
         &&Vec2.Dist(Owner.Pos,target.Pos)<=ConfiguredAreaOfEffect;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        world.AddSpecialEffect(
-            @"Abilities\Spells\Orc\WarStomp\WarStompCaster.mdx",
-            Owner.Pos,lifeSpan:1.2f);
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        if(radius>0)
-            TerrainDeformationTrigger.Crater(world,Owner.Pos,radius);
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,radius)
-                    .Where(CanAffect)
-                    .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            if(Damage>0)candidate.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=Damage,
-                AttackType=AttackType.Spells,
-                // CAbilityStomp inherits ThunderClap's 0x42c getter 56d4c0 = 0x8000.
-                DamageType=DamageType.Sonic,
-            });
-            float duration=candidate.UsesHeroSpellRules?HeroDuration:NormalDuration;
-            // 致命伤害已完成 OnDeath 清理，不能再向尸体补挂眩晕。
-            if(!candidate.Alive||duration<=0)continue;
-            StunBuff existing=candidate.Abilities.OfType<StunBuff>()
-                .FirstOrDefault(buff=>buff.NativeClassId=="BPSE");
-            if(existing!=null)
-            {
-                existing.Caster=Owner;existing.SourceAbility=this;
-                existing.RefreshDuration(duration);
-                continue;
-            }
-            // CAbilityStomp +430=561D10 queries 511F10 (BPSE), not BSTN.
-            var stun=new StunBuff(duration){NativeClassId="BPSE"};
-            BuffTypeData data=objects?.GetBuff(StunBuffRawcode);
-            if(data!=null)stun.BindBuffObjectData(StunBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else stun.BindObjectData(StunBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            stun.Duration=duration;
-            candidate.AddAbility(stun);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>WarStompAbilitySystem.OnEffect(this,target,point);
+
 }

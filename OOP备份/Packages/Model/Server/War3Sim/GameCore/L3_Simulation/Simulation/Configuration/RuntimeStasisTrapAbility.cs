@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -8,6 +8,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
+    internal static float WardFacingFor(World world)=>WardFacing(world);
     public int NextReactionTick;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float ActivationDelay=>Read("DataA");
@@ -25,16 +27,8 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
     }
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        string unitId=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",Math.Max(1,Level));
-        if(unitId.Length!=4||objects.Get(unitId)==null)return;
-        UnitLegacy ward=RuntimeAbilityFactory.SpawnSummoned(objects,Owner,unitId,point,WardDuration,null,
-            WardFacing(Owner.World),null,true,false,null,null,null);
-        ward.AddAbility(new RuntimeStasisTrapTrigger(objects,this,ActivationDelay,
-            DetectionRadius,StunRadius,StunDuration,HeroStunDuration));
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>StasisTrapAbilitySystem.OnEffect(this,target,point);
+
 
     // 5f20b0: combat alarm only. At least five nearby enemies, or the caster
     // itself is under attack at <=50% life. Preflight precedes the 0.5s retry.

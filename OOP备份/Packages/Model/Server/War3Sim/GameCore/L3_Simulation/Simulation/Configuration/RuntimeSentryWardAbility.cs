@@ -3,7 +3,6 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityEvilEye (Aeye): create one ward with Beye timed invisibility.</summary>
 
-
 public sealed class RuntimeSentryWardAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -22,25 +21,13 @@ public sealed class RuntimeSentryWardAbility(War3ObjectData objects) : Ability
     }
 }
 
-
 public sealed class RuntimeSentryWardBuff : Buff
 {
+    protected override void OnBuffAdd()=>SentryWardBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>SentryWardBuffSystem.OnBuffRemove(this);
     public RuntimeSentryWardBuff() {_magic=false; TimedLife = true; }
 
     public override string Name=>ObjectData?.GetString("Bufftip","Sentry Ward")??"Sentry Ward";
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Invisible);
-        Owner.TimedLifeBuffRawcode=Rawcode;
-        Owner.TimedLifeRemaining=Duration>0?Duration:-1;
-        War3UnitBridge.ApplyTimedLife(Owner,Rawcode,Duration>0?Duration:-1,0);
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.RemoveState(StateModType.Invisible);
-        War3UnitBridge.RemoveTimedLife(Owner);
-        if(Owner.TimedLifeBuffRawcode!=Rawcode)return;
-        Owner.TimedLifeBuffRawcode="";Owner.TimedLifeRemaining=-1;
-    }
+
     // UnitLegacy owns the timed-life clock; no second buff-expiration clock.
 }

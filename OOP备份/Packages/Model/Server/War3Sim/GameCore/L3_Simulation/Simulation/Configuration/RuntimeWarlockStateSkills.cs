@@ -220,19 +220,8 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshSubmergeData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||SubmergedUnitRawcode.Length!=4)return;
-        foreach(RuntimeSubmergeBuff old in Owner.Abilities
-                    .OfType<RuntimeSubmergeBuff>().ToArray())
-            Owner.RemoveAbility(old);
-        var buff=new RuntimeSubmergeBuff(SubmergedUnitRawcode,
-            SubmergedArtRawcode);
-        buff.Caster=Owner;
-        buff.SourceAbility=this;
-        buff.ApplyDuration(TransformDuration,TransformDuration);
-        Owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SubmergeAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>下潜形态 buff: 记录潜行单位 rawcode, 由单位换装管线消费。</summary>
@@ -240,19 +229,14 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeSubmergeBuff(
     string submergedUnit,string submergedArt) : Buff
 {
+    protected override void OnBuffAdd()=>SubmergeBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>SubmergeBuffSystem.OnBuffRemove(this);
     public string SubmergedUnitRawcode=>submergedUnit;
     public string SubmergedArtRawcode=>submergedArt;
     public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Submerge")??"Submerge";
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Invisible);
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.RemoveState(StateModType.Invisible);
-    }
+
 }
 #endregion
 

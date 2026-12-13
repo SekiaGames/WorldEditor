@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -57,57 +58,8 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
         return NativeSpellTargetRules.Matches(this,target,"AHtc");
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        world.AddSpecialEffect(
-            @"Abilities\Spells\Human\ThunderClap\ThunderClapCaster.mdx",
-            Owner.Pos,lifeSpan:1.2f);
-        float craterRadius=Math.Max(0,ConfiguredAreaOfEffect);
-        if(craterRadius>0)
-            TerrainDeformationTrigger.Crater(world,Owner.Pos,craterRadius);
-        using var query=RuntimeSpatialUnitQuery.RentAround(world,Owner.Pos,ConfiguredAreaOfEffect);
-        var candidates=query.Units;int count=0;
-        for(int i=0;i<candidates.Count;i++)
-        {UnitLegacy candidate=candidates[i];if(CanAffect(candidate))candidates[count++]=candidate;}
-        candidates.RemoveRange(count,candidates.Count-count);world.SortUnitsBySimulationId(candidates);
-        foreach(UnitLegacy candidate in candidates)
-        {
-            if(Damage>0)candidate.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=Damage,
-                AttackType=AttackType.Spells,
-                // CAbilityThunderClap +42C (56D4C0) returns 1<<15.
-                DamageType=DamageType.Sonic,
-            });
-            if(!candidate.Alive)continue;
-            bool heroDuration=candidate.UsesHeroSpellRules
-                ||candidate.TypeLevel>5&&objects?.Get(candidate.TypeId)?.GetString("race")=="creeps";
-            float duration=heroDuration?HeroDuration:NormalDuration;
-            // 562000 skips attachment/refresh when the effective duration
-            // is zero. It does not remove an existing slow in that case.
-            if(duration<=0)continue;
-            var existing=candidate.Abilities.OfType<RuntimeThunderClapBuff>()
-                .FirstOrDefault(buff=>buff.Rawcode.Equals(SlowBuffRawcode,
-                    StringComparison.OrdinalIgnoreCase));
-            if(existing!=null)
-            {
-                existing.Refresh(duration,MoveSpeedReduction,AttackSpeedReduction);
-                continue;
-            }
-            var buff=new RuntimeThunderClapBuff(
-                MoveSpeedReduction,AttackSpeedReduction);
-            BuffTypeData data=objects?.GetBuff(SlowBuffRawcode);
-            if(data!=null)buff.BindBuffObjectData(SlowBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else buff.BindObjectData(SlowBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            buff.Duration=duration;
-            candidate.AddAbility(buff);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ThunderClapAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

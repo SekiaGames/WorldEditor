@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTrueSightAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags AllowedTargetsInternal=>_allowedTargets;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionType { get; private set; }
@@ -37,35 +39,8 @@ public sealed class RuntimeTrueSightAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshTrueSightData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        foreach(UnitLegacy revealed in RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius)
-                    .Where(unit=>unit.Alive&&!unit.Removed
-                        &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius
-                        &&unit.CanBeTargetedBy(
-                            Owner,_allowedTargets,ignoreVisibility:true,useHeroSpellRules:true))
-                    .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            foreach(AbilityDisplayBuff old in revealed.Abilities
-                        .OfType<AbilityDisplayBuff>()
-                        .Where(buff=>buff.Rawcode==RevealBuffRawcode
-                            &&ReferenceEquals(buff.Caster,Owner)).ToArray())
-                revealed.RemoveAbility(old);
-            War3UnitBridge.FindDetection(revealed)?.Dispose();
-            War3UnitBridge.ApplyDetection(revealed,RevealBuffRawcode,
-                DetectionType,RevealDuration,Owner);
-            var display=new AbilityDisplayBuff(false);
-            BuffTypeData data=objects?.GetBuff(RevealBuffRawcode);
-            if(data!=null)display.BindBuffObjectData(RevealBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else display.BindObjectData(
-                RevealBuffRawcode,ObjectData,Math.Max(1,Level));
-            display.Duration=RevealDuration;
-            revealed.AddAbility(display);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TrueSightAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

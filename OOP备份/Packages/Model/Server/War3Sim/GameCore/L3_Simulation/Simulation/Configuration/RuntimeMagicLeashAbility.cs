@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 /// Magic Leash（Amls/Aerial Shackles）：持续施法期间锁定单位并按秒造成魔法伤害。
 /// BuffID 的第一项属于施法者，第二项属于目标。
 /// </summary>
-
 
 public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
 {
@@ -65,7 +64,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
             ||(Owner?.World?.AreEnemies(Owner,target)??Owner?.Team!=target.Team))
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
-
 
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
@@ -128,20 +126,13 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
     }
 }
 
-
-
 public sealed class RuntimeMagicLeashBuff(bool immobilizes) : Buff
 {
+    protected override void OnBuffAdd()=>MagicLeashBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>MagicLeashBuffSystem.OnBuffRemove(this);
     public override bool Positive=>!immobilizes;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Magic Leash")??"Magic Leash";
     public bool Immobilizes=>immobilizes;
-    protected override void OnBuffAdd()
-    {
-        if(immobilizes)Owner.AddState(StateModType.Stun);
-    }
-    protected override void OnBuffRemove()
-    {
-        if(immobilizes)Owner.RemoveState(StateModType.Stun);
-    }
+
 }

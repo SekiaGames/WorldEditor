@@ -17,11 +17,8 @@ public sealed class RuntimeStandDownAbility : Ability
         UnitCargoHoldData hold=Owner.CargoHold.Entity;
         return hold!=null&&hold.Passengers.Count>0;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        UnitCargoHoldData hold=Owner?.CargoHold.Entity;
-        if(hold!=null)UnitCargoHoldOps.QueueUnload(hold,null,Owner.Pos,all:true,resumeHarvest:true);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>StandDownAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>Abtl calls nearby eligible workers into the owner's existing cargo hold.</summary>
