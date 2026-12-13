@@ -283,7 +283,7 @@ public sealed class CPrCluster
     internal Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
     internal Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
-    List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
+    internal List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
 
     [StaticField]
     public static bool DefaultIndependentRequestHosts { get; } = CLrPath.NativeContactEnabled;
@@ -305,7 +305,7 @@ public sealed class CPrCluster
     internal Dictionary<(int CellX, int CellY, MovementType Mt),
         List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _storage.IndependentHosts ??= new();
     internal List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
-    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
+    internal Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
     internal Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
     internal Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
     internal List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
@@ -366,57 +366,6 @@ public sealed class CPrCluster
     // 旧目标格归并兼容路径：从逐帧扫描结果同步宿主；默认单成员路径走订单事件。
 
 
-    internal War3IndependentRequestHost CreateIndependentHost(
-        (int CellX, int CellY, MovementType Mt) key)
-    {
-        War3IndependentRequestHost host = _world.Scene.AddChild<War3IndependentRequestHost>();
-        host.Node = new CPrCluster(_world);
-        host.Key = key;
-        // The request object may be reused, but its scheduler Reservation is
-        // always fresh and all retained route state is replaced.
-        if (host.Route == null) host.Route = new MovementRequest(0, ++_state.IndependentHostSerial);
-        else host.Route.ResetForReuse(0, ++_state.IndependentHostSerial);
-        host.Order = null;
-        host.CommandTarget = default;
-        host.HasCommandTarget = false;
-        host.FrameCount = 0;
-        host.PostProcessCount = 0;
-        host.AnchorUnitId = -1;
-        host.LastDrivenTick = -1;
-        host.RefreshSucceeded = false;
-        host.AdvanceWaitCount = 0;
-        host.AdvanceEvaluated = 0;
-        host.AdvanceFired = 0;
-        host.Members.Clear();
-        host.PointCompletionGenerations.Clear();
-        host.Node.BucketKey = null;
-        _independentHostByNode.Add(host.Node, host);
-        host.Node.LinkInto(this);
-        return host;
-    }
-
-    internal void DestroyIndependentHost(War3IndependentRequestHost host, bool reuse = false)
-    {
-        _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
-        host.Route.ReleaseRetainedReferences();
-        if (host.Node != null) _independentHostByNode.Remove(host.Node);
-        host.Node?.Unlink();
-        host.Members.Clear();
-        host.PointCompletionGenerations.Clear();
-        host.Order = null;
-        if (!reuse)
-        {
-            host.Route = null;
-            host.Node = null;
-            return;
-        }
-        host.Node.BucketKey = null;
-        // A request snapshot retains node references. Reusing one now could map
-        // an old snapshot to a new order during EndMove -> BeginMove in the same
-        // pass, so only the outermost ReleaseRequestChain may dispose it.
-        if (_state.RequestChainDepth == 0) host.Dispose();
-        else (_independentHostRetired ??= new()).Add(host);
-    }
 
 
 
@@ -424,11 +373,10 @@ public sealed class CPrCluster
 
 
 
-    internal void DriveIndependentRequestHosts(int tick)
-    {
-        for (int index = 0; index < _independentHostOrder.Count; index++)
-         this.DriveHost(_independentHostOrder[index], tick);
-    }
+
+
+
+
 
 
 
@@ -472,15 +420,7 @@ public sealed class CPrCluster
         => TryHostOfNode(host, out War3IndependentRequestHost solo)
             ? solo.Order : MoveReqPolicy.MoverOf(unit);
 
-    internal void DriveRequestHostCore(CPrCluster node, int tick)
-    {
-        if (node.BucketKey is ValueTuple<MovementGroup, int> key
-            && GroupRequestHosts.TryGetValue(key, out CPrCluster grouped)
-            && ReferenceEquals(grouped, node))
-            key.Item1.DriveUndrivenRequest(key.Item2, tick);
-        else if (IndependentRequestHosts && TryHostOfNode(node, out War3IndependentRequestHost solo))
-            this.DriveHost(solo, tick);
-    }
+
 
     // 1071d0 visits each registered request cluster, including a grouped
     // cluster whose members produced no movement intent this frame.
@@ -656,15 +596,7 @@ public sealed class CPrCluster
     public long IndependentRequestPassCount { get; set; }
     public long IndependentRequestRefreshCount { get; set; }
 
-    internal void Chain1()
-    {
-        if (_groups.Count == 0) return;
-        GroupScratch.Clear();
-        foreach (KeyValuePair<MovementGroup, EntityRef<War3CPrClusterGroup>> entry in _groups)
-            if (entry.Value.Entity == null || !entry.Value.Entity.BeginFrame()) GroupScratch.Add(entry.Key);
-        for (int index = 0; index < GroupScratch.Count; index++)
-            _groups.Remove(GroupScratch[index]);
-    }
+
 
 
 
