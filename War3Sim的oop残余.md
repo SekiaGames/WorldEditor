@@ -1,5 +1,73 @@
 # War3Sim 的 OOP 残余（Launcher）
 
+## 0. 工作交接（新会话从这里开始）
+
+交接时间：2026-12-13。当前 Launcher `49c8bc84`、根仓库 `8b5750d`，两边工作区均干净。
+
+### 已完成到哪
+
+- 最后成功冒烟：第 110 轮检查点（`/tmp/smoke_checkpoint_110.log`）：`EXIT=0`、`EXC=0`、`冒烟结束`×2。
+- `OOP备份` 最后刷新也是第 110 轮：**361 个文件 / 54,131 行**（运行时技能装配 19,263 行）。
+- 第 110 轮之后已迁移 12 个切片，**只有 `dotnet build` 0 Error(s) 验证，尚未冒烟**：GrabTree、Impale、CorrosiveBreath、EatTree、CorruptionOrb、PhaseShift、PhoenixFire、ItemRegeneration、Sanctuary、SpiritLink、IllusionModifier、BlizzardDot。
+- 第 120 轮检查点必须用 BootyBay 冒烟覆盖上面 12 个切片，并刷新 `OOP备份` 与本文档（快照会包含新增 `Unit*State` 组件后的行数变化，新组件本身不进快照）。
+
+### 每轮固定流程
+
+1. 扫描候选（在 `Launcher/` 下执行）：
+
+```bash
+python3 - <<'PY'
+import os,re
+root='Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration'
+for f in sorted(os.listdir(root)):
+    if not f.endswith('.cs'): continue
+    s=open(os.path.join(root,f),encoding='utf-8').read()
+    for m in re.finditer(r'class\s+(\w+)\b[^{]*\{',s):
+        name=m.group(1); start=m.end(); depth=1; i=start
+        while i<len(s) and depth:
+            if s[i]=='{': depth+=1
+            elif s[i]=='}': depth-=1
+            i+=1
+        body=s[start:i]
+        fields=re.findall(r'^\s+(?!readonly)(?:float|int|bool|double|string|List<[^>]+>|Dictionary<[^>]+>|Vector\w*)\s+(_\w+)(?:\s*[=;])',body,re.M)
+        if fields: print(f'{f}: {name}: '+', '.join(fields))
+PY
+```
+
+2. 选一个类，先 `grep` 它的外部引用与 Tick 分派，确认状态语义（单实例还是可叠加）。
+3. 新建组件 `Packages/Model/Server/War3Sim/Src/Units/Components/Unit*State.cs`；可叠加的用 `Dictionary<Ability, ...>` 或 `HashSet<Ability>` 按 Buff 实例键控，单实例才用标量。
+4. 新建系统 `.../Simulation/Configuration/*System.cs`：`OnBuffAdd`/`OnBuffRemove`/`Refresh`/`Tick` 从类里搬进来，系统里做 `Owner?.EcsUnit?.GetComponent<>() ?? AddComponent<>()`。
+5. 类里只留只读构造值、名称/驱散开关、转发方法；构造参数改 `readonly`；`protected` 基类成员（`RefreshExpiration`、`Extend`、`ObjectDataArtLifeSpan` 等）用 `internal` 包装暴露。
+6. 构建并只看汇总行：`dotnet build Launcher.csproj -v q 2>&1 | grep -E "error|Error\(s\)"`，必须是 `0 Error(s)`。
+7. 提交两笔：Launcher 代码一笔；根仓库的 `War3Sim的oop残余.md` 一笔。
+8. 只有第 10 轮检查点才刷新 `OOP备份` 并跑冒烟（命令见第 6 节）。
+
+### 已知坑
+
+- `State` 是引用计数的：同一单位多个同类 Buff 实例时，每个实例的 `Add`/`Remove` 必须配对，否则状态清不干净；这类一律按实例键控，不要用单位级 bool。
+- Buff 是 `internal` 时系统也要 `internal`，否则 `CS0051`；组件里若用 `Dictionary<internal 类型, ...>` 会报 `CS0052`，键统一用 `Ability`。
+- 新建组件前先 `grep "class UnitXxxState"`：曾把既有 `UnitSleepState`（`CAbilitySleepAlways` 使用）误覆盖，后来用 `UnitSleepBuffState` 区分。
+- `AbilityDispatch` 里内联的 Tick 逻辑要整段搬进系统，注意保留原有 `return`/到期调用差异（如 LiquidFire 不在 Tick 末尾调 `TickExpiration`）。
+- 构建验证不能用 `grep "error CS"`，`ET0111` 这类分析器错误会漏判；统一看 `0 Error(s)`。
+
+### 下一步候补
+
+扫描当前命中、可直接接着做的：
+
+- `RuntimeIncinerateBuff`：`_stacks`（层数叠加）。
+- `RuntimeBlizzardTimedBuff`：基类 `Deadline` 与 `RuntimeBlizzardMarkerBuff.Damage`（三个 Blizzard Buff 共享时间轴，需按实例键控或整体设计）。
+- `RuntimeHexBuff`：`_sourceNormalDuration`/`_sourceHeroDuration`（当前保留为转移上下文，若要彻底清掉需改成不可变上下文对象）。
+- Ability 侧仍有大量可变状态：`RuntimeImmolationAbility._intervalRemaining`、`RuntimeCloudOfFogAbility._remaining/_scanTimer`、`RuntimeBlightGrowthAbility._currentRadius/_timer`、`RuntimeMirrorImageAbility` 的待生成队列、`RuntimeMonsoonDrainAbility._phase/_due` 等。
+- 完整命中列表以第 1 步扫描输出为准。
+
+### 关键文件
+
+- 组件目录：`Launcher/Packages/Model/Server/War3Sim/Src/Units/Components/`
+- 系统与 Runtime 类：`Launcher/Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/`
+- Tick/死亡/施法分派：`Launcher/Packages/Model/Server/War3Sim/Src/Abilities/AbilityDispatch.cs`
+- 生命周期分派：`Launcher/Packages/Model/Server/War3Sim/Src/Skills/AbilityDispatchSystem.cs`
+- 快照：`OOP备份/`（其 `README.md` 有分区统计）
+
 ## 1. 判断标准
 
 只按形状判断：
