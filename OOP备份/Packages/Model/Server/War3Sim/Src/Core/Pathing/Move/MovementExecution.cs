@@ -154,14 +154,9 @@ public sealed class MovementExecution
         BlockingUnit = null;
         TerminalCursorDebug = "<not-ended>";
         TerminalSharedMovementDebug = "<not-ended>";
-        LastWaypoint = default;
-        LastMovementResult = MovementResult.NoOp;
         LastCursorState = default;
-        TerrainBlockedCount = 0;
         HasSustainedNoProgress = false;
         TerrainGiveUp = false;
-        LastTerrainBlockedPosition = default;
-        LastTerrainBlockedWaypoint = default;
         RetriedInitialStaticRoute = false;
         InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget;
         CursorFailureObserved = false;
@@ -264,18 +259,18 @@ public sealed class MovementExecution
         _moveReqOwner?.BoundPathState?.SharedMovementBudgetExhausted == true
             || (_group?.SharedMovementBudgetExhausted(_moveReqOwner) ?? false);
     internal UnitPathState PathState => _moveReqOwner?.BoundPathState;
-    public Vec2 LastWaypoint { get; private set; }
-    public MovementResult LastMovementResult { get; private set; } = MovementResult.NoOp;
+    public Vec2 LastWaypoint => PathState?.LastWaypoint ?? default;
+    public MovementResult LastMovementResult => PathState?.LastMovementResult ?? MovementResult.NoOp;
     public CursorState LastCursorState { get; private set; }
     public bool InitialCoarseReachedGoal => PathState?.InitialCoarseReachedGoal == true;
     public bool InitialCoarseBudgetExhausted => PathState?.InitialCoarseBudgetExhausted == true;
     public Vec2 InitialCoarseEndpoint => PathState?.InitialCoarseEndpoint ?? default;
     public int InitialCoarsePointCount => PathState?.InitialCoarsePointCount ?? 0;
-    public int TerrainBlockedCount { get; private set; }
+    public int TerrainBlockedCount => PathState?.TerrainBlockedCount ?? 0;
     public bool HasSustainedNoProgress { get; private set; }
     public bool TerrainGiveUp { get; private set; }
-    public Vec2 LastTerrainBlockedPosition { get; private set; }
-    public Vec2 LastTerrainBlockedWaypoint { get; private set; }
+    public Vec2 LastTerrainBlockedPosition => PathState?.LastTerrainBlockedPosition ?? default;
+    public Vec2 LastTerrainBlockedWaypoint => PathState?.LastTerrainBlockedWaypoint ?? default;
     public bool RetriedInitialStaticRoute { get; private set; }
     public bool HasRemainingPath => _cursor != null && _cursor.HasPath;
     internal bool WaitingForPath => _cursor == null;
@@ -352,6 +347,7 @@ public sealed class MovementExecution
         if (_behaviorSuspended || u.Abilities.Move?.IsDisabled == true) return this;
         if (u.ExternalMovement) return this;
         var world = u.World;
+        UnitPathState path = u.BoundPathState;
         if (_finishAfterCommit) return null;
         RefreshSharedMovementState(u, world);
         _group?.PreparePresencePlanning(u, world.MovementTick, world.MovementBatch);
@@ -362,8 +358,8 @@ public sealed class MovementExecution
             && _completionRadius <= 0f
             && this.SoloRequestHosts(world) is CPrCluster failedHost && failedHost.SoloRequestConsumeFailed(u))
         {
-            LastWaypoint = _target;
-            world.MovementBatch.Enqueue(u, this, LastWaypoint, dt,
+            path.LastWaypoint = _target;
+            world.MovementBatch.Enqueue(u, this, path.LastWaypoint, dt,
                 stopTranslation: true);
             return this;
         }
@@ -373,9 +369,9 @@ public sealed class MovementExecution
         if (_cursor == null && !TryBuildInitialPath(world, u)) return this;
         if (ShouldHoldForRequestRouteFailure(u))
         {
-            LastWaypoint = _group?.MemberTarget(u, _target) ?? _target;
+            path.LastWaypoint = _group?.MemberTarget(u, _target) ?? _target;
             _group?.CompletePresencePlanning(u, 0f);
-            world.MovementBatch.Enqueue(u, this, LastWaypoint, dt, stopTranslation: true);
+            world.MovementBatch.Enqueue(u, this, path.LastWaypoint, dt, stopTranslation: true);
             return this;
         }
 
@@ -680,6 +676,7 @@ public sealed class MovementExecution
     internal COrder HandleCursorState(UnitLegacy u, World world, float dt, CursorState st,
         Vec2 next, int stationaryTicks, bool specialTerminal)
     {
+        UnitPathState path = u.BoundPathState;
         switch (st)
         {
             case CursorState.Arrived:
@@ -690,18 +687,18 @@ public sealed class MovementExecution
             case CursorState.Suspended:
             case CursorState.SoftBlocked:
             case CursorState.Rerouted:
-                LastWaypoint = next;
+                path.LastWaypoint = next;
                 _group?.CompletePresencePlanning(u, 0f);
                 if (world.MovementBatch is CPrCluster enqueueHost) enqueueHost.Enqueue(u, this, next, dt, true);
                 break;
             case CursorState.Stepping:
                 Vec2 moveTarget = next;
-                LastWaypoint = moveTarget;
+                path.LastWaypoint = moveTarget;
                 _group?.CompletePresencePlanning(u, u.MoveSpeed);
                 if (world.MovementBatch is CPrCluster stepHost) stepHost.Enqueue(u, this, moveTarget, dt, false);
                 break;
             case CursorState.Waygate:
-                LastMovementResult=MovementResult.Moved;
+                path.LastMovementResult=MovementResult.Moved;
                 u.Transform.EnsureMovementBaseline(world.Tick);
                 {}
                 break;
@@ -820,7 +817,7 @@ public sealed class MovementExecution
         if (!IsActive || _cursor == null || u?.World == null) return;
         World world = u.World;
         UnitPathState path = u.BoundPathState;
-        LastMovementResult = result;
+        path.LastMovementResult = result;
         if (result is MovementResult.Suppressed or MovementResult.CursorWaiting
             or MovementResult.CursorHeld)
         {
@@ -944,9 +941,9 @@ public sealed class MovementExecution
             return;
         }
         if (result != MovementResult.TerrainBlocked) return;
-        TerrainBlockedCount++;
-        LastTerrainBlockedPosition = u.Pos;
-        LastTerrainBlockedWaypoint = moveTarget;
+        path.TerrainBlockedCount++;
+        path.LastTerrainBlockedPosition = u.Pos;
+        path.LastTerrainBlockedWaypoint = moveTarget;
         int stationaryTicks = Math.Max(0, tick - u.Transform.LastMovedTick);
         if (_cursor.NotifyTerrainBlocked(u.Pos) != CursorState.GivenUp) return;
         TerrainGiveUp = true;
