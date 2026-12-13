@@ -19,7 +19,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
     /// <summary>
     /// 全部形态的诊断清单；实际施法按目标移动类别选择其中一组。
     /// </summary>
-    List<string> _transformationPool=[];
+    private List<string> TransformationPool{get;set;}=[];
     /// <summary>最近一次实际应用的变形形态 rawcode(空=未变形)。</summary>
     public string TransformationTypeId { get; private set; }="";
 
@@ -35,8 +35,8 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
             ObjectData,"HeroDur",level,NormalDuration));
         HexBuffRawcode=BuffRawcodes.FirstOrDefault()??"BOhx";
         TransformationTypeId="";
-        _transformationPool.Clear();
-        _transformationPool.AddRange(
+        TransformationPool.Clear();
+        TransformationPool.AddRange(
             CollectTransformationPool(objects,ObjectData,level));
         string targetRules=RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level);
         _allowedTargets=RuntimeConfigCache.ReadTargets(targetRules);

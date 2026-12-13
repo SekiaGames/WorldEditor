@@ -8,21 +8,21 @@ namespace ET.OpenWC3.Game;
 public class RuntimeCargoHoldAbility : Ability
 {
     TargetFlags _allowedTargets;
-    int _capacity;
-    float _loadRadius;
-    float _loadRange;
-    float _unloadInterval;
+    private int CapacityValue{get;set;}
+    private float LoadRadiusValue{get;set;}
+    private float LoadRangeValue{get;set;}
+    private float UnloadIntervalValue{get;set;}
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     UnitCargoHoldData Data=>Owner?.EcsUnit?.GetComponent<UnitCargoHoldData>();
-    public int Capacity=>Data?.Capacity??_capacity;
-    public float LoadRadius=>Data?.LoadRadius??_loadRadius;
-    public float LoadRange=>Data?.LoadRange??_loadRange;
-    public float UnloadInterval=>Data?.UnloadInterval??_unloadInterval;
+    public int Capacity=>Data?.Capacity??CapacityValue;
+    public float LoadRadius=>Data?.LoadRadius??LoadRadiusValue;
+    public float LoadRange=>Data?.LoadRange??LoadRangeValue;
+    public float UnloadInterval=>Data?.UnloadInterval??UnloadIntervalValue;
     public TargetFlags AllowedTargets=>Data?.AllowedTargets??_allowedTargets;
-    internal int RawCapacity=>_capacity;
-    internal float RawLoadRadius=>_loadRadius;
-    internal float RawLoadRange=>_loadRange;
-    internal float RawUnloadInterval=>_unloadInterval;
+    internal int RawCapacity=>CapacityValue;
+    internal float RawLoadRadius=>LoadRadiusValue;
+    internal float RawLoadRange=>LoadRangeValue;
+    internal float RawUnloadInterval=>UnloadIntervalValue;
     internal TargetFlags RawAllowedTargets=>_allowedTargets;
     public bool CanLoad(UnitLegacy candidate,int usedCargo)=>UnitCargoHoldOps.Cost(candidate)>=0
         &&usedCargo+UnitCargoHoldOps.Cost(candidate)<=Capacity;
@@ -61,10 +61,10 @@ public class RuntimeCargoHoldAbility : Ability
     public virtual void RefreshCargoHoldData()
     {
         int level=Math.Max(1,Level);
-        _capacity=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        _loadRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",level,250));
-        _loadRange=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Rng",level,160));
-        _unloadInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,.5f));
+        CapacityValue=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
+        LoadRadiusValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",level,250));
+        LoadRangeValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Rng",level,160));
+        UnloadIntervalValue=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,.5f));
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Ally
             |TargetFlags.Player|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Invulnerable|TargetFlags.NonSapper;
@@ -72,8 +72,8 @@ public class RuntimeCargoHoldAbility : Ability
         if(unit!=null)
         {
             UnitCargoHoldData data=unit.GetComponent<UnitCargoHoldData>()??unit.AddComponent<UnitCargoHoldData>();
-            data.Capacity=_capacity;data.LoadRadius=_loadRadius;data.LoadRange=_loadRange;
-            data.UnloadInterval=_unloadInterval;data.AllowedTargets=_allowedTargets;
+            data.Capacity=CapacityValue;data.LoadRadius=LoadRadiusValue;data.LoadRange=LoadRangeValue;
+            data.UnloadInterval=UnloadIntervalValue;data.AllowedTargets=_allowedTargets;
         }
         OrderId="unload";
         if(Owner!=null)_=Transport;

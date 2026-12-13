@@ -6,7 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDemolishAbility : Ability
 {
-    float _procPercent;
+    private float ProcPercent{get;set;}
     UnitDemolishProc State()=>Owner?.EcsUnit?.GetComponent<UnitDemolishProc>();
     UnitDemolishProc EnsureState(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDemolishProc>()??u.AddComponent<UnitDemolishProc>();}return s;}
     public float ProcChance { get; private set; }
@@ -17,8 +17,8 @@ public sealed class RuntimeDemolishAbility : Ability
     public void RefreshDemolishData()
     {
         int level=Math.Max(1,Level);
-        _procPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        ProcChance=Math.Clamp(_procPercent/100f,0,1);
+        ProcPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        ProcChance=Math.Clamp(ProcPercent/100f,0,1);
         DamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
             ObjectData,"DataB",level,0));
         BonusDamage=RuntimeAbilityNumbers.ReadFloat(
@@ -35,7 +35,7 @@ public sealed class RuntimeDemolishAbility : Ability
             ||target?.Alive!=true||!target.IsBuilding||Owner?.World==null)return;
         // 5866d0 -> 57b300 shares 5e3210's PRD buckets. Stream 40
         // supplies 675f70; only eligible, available attacks advance attempts.
-        float threshold=CriticalStrikeSystem.NativeProcThreshold(_procPercent,State()?.Attempts??1);
+        float threshold=CriticalStrikeSystem.NativeProcThreshold(ProcPercent,State()?.Attempts??1);
         if(Owner.World.ScriptRandom.Stream(40).NextUnit()>threshold)
         {var s=EnsureState();if(s!=null)s.Attempts++;return;}
         {var s=EnsureState();if(s!=null)s.Attempts=1;}

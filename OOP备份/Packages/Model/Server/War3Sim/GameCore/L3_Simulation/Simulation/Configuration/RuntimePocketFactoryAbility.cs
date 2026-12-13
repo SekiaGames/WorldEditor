@@ -65,8 +65,6 @@ public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string
     UnitPocketFactory Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitPocketFactory>()??u.AddComponent<UnitPocketFactory>();}return s;}
     internal List<UnitLegacy> Children{get=>Ensure()?.Children;}
     internal HashSet<UnitLegacy> Returning{get=>Ensure()?.Returning;}
-    int _nextSpawnTick;
-    internal int NextSpawnTick { get => _nextSpawnTick; set => _nextSpawnTick = value; }
     internal int SpawnIntervalTicks => IntervalTicks;
     internal string SpawnUnitId => unitId;
     internal float SpawnDuration => duration;
@@ -77,6 +75,6 @@ public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string
     public int ProducedCount { get; internal set; }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(interval/World.TickSeconds));
-    public override void OnAdd()=>_nextSpawnTick=Owner.World.Tick+IntervalTicks;
+    public override void OnAdd()=>PocketFactorySystem.OnAdd(this);
     public override void OnRemove(){Children.Clear();Returning.Clear();}
 }

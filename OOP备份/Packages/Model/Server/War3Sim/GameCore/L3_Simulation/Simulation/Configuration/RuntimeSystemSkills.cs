@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -164,7 +164,7 @@ public sealed class RuntimeDetectAbility : Ability
 
     // Stock Adts uses CasterArt/Casterattach for the tower's persistent sentry eye.
     readonly HashSet<UnitLegacy> _revealed=[];
-    int _player=-1;
+    private int DetectionPlayer{get;set;}=-1;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionLevel { get; private set; }
     public float Radius { get; private set; }
@@ -184,8 +184,8 @@ public sealed class RuntimeDetectAbility : Ability
     public override void OnRemove()=>ClearDetection();
     void ClearDetection()
     {
-        foreach(var unit in _revealed)unit.RemoveAbilityDetection(_player);
-        _revealed.Clear();_player=-1;
+        foreach(var unit in _revealed)unit.RemoveAbilityDetection(DetectionPlayer);
+        _revealed.Clear();DetectionPlayer=-1;
     }
     bool Eligible(UnitLegacy unit)=>unit.Alive&&!unit.Removed&&!unit.Hidden
         &&unit.Invisible&&Owner.World.AreEnemies(Owner,unit)
@@ -195,11 +195,11 @@ public sealed class RuntimeDetectAbility : Ability
         if(Owner?.World==null||!Owner.Alive||Owner.Removed||Owner.Hidden
             ||IsDisabled||Level<=0||DetectionLevel<=0||Radius<=0)
         {ClearDetection();return;}
-        if(_player!=Owner.PlayerId){ClearDetection();_player=Owner.PlayerId;}
+        if(DetectionPlayer!=Owner.PlayerId){ClearDetection();DetectionPlayer=Owner.PlayerId;}
         foreach(var unit in _revealed.ToArray())
-            if(!Eligible(unit)){unit.RemoveAbilityDetection(_player);_revealed.Remove(unit);}
+            if(!Eligible(unit)){unit.RemoveAbilityDetection(DetectionPlayer);_revealed.Remove(unit);}
         foreach(var unit in RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Radius))
-            if(Eligible(unit)&&_revealed.Add(unit))unit.AddAbilityDetection(_player);
+            if(Eligible(unit)&&_revealed.Add(unit))unit.AddAbilityDetection(DetectionPlayer);
     }
 }
 #endregion

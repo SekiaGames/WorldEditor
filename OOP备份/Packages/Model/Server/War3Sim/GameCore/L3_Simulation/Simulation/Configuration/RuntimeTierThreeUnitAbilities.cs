@@ -233,19 +233,19 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
 public sealed class RuntimeDispelMagicAbility : Ability
 {
     TargetFlags CastTargets;
-    bool _area;
-    bool _removeBothPolarities;
-    public RuntimeDispelMagicAbility(bool area)=>_area=area;
-    protected override bool SpawnTargetArtsOnCast=>!_area;
+    readonly bool Area;
+    private bool RemoveBothPolarities{get;set;}
+    public RuntimeDispelMagicAbility(bool area)=>Area=area;
+    protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>_area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>!_area;
+    public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
+    public override bool SupportsAutoCast=>!Area;
     public float SummonedDamage { get; private set; }
     public float Radius { get; private set; }
     public void RefreshDispelData()
     {
         int level=Math.Max(1,Level);
-        _removeBothPolarities=string.Equals(ObjectData?.GetString("code",ObjectData.BaseId),
+        RemoveBothPolarities=string.Equals(ObjectData?.GetString("code",ObjectData.BaseId),
             "Adis",StringComparison.OrdinalIgnoreCase);
         if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
             OrderId="disenchant";
@@ -263,12 +263,12 @@ public sealed class RuntimeDispelMagicAbility : Ability
     bool WorthDispelling(UnitLegacy unit)
     {
         if(unit?.Alive!=true||unit.Removed||Owner==null)return false;
-        if(_removeBothPolarities&&!unit.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true))return false;
+        if(RemoveBothPolarities&&!unit.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true))return false;
         bool ally=Owner.World?.AreAllied(Owner,unit)??Owner.Team==unit.Team;
         if(!ally&&(unit.IsIllusion||unit.Identity.Is(Classification.Summoned)))return true;
         foreach(Ability ability in unit.Abilities)
             if(ability is Buff buff&&buff.Magic&&buff.AutoDispel
-                &&(!_removeBothPolarities||!buff.Aura&&!buff.TimedLife)
+                &&(!RemoveBothPolarities||!buff.Aura&&!buff.TimedLife)
                 &&(ally?!buff.Positive:buff.Positive))return true;
         return false;
     }
@@ -277,7 +277,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
     public bool TryAcquireComputerPoint(out Vec2 point)
     {
         point=default;
-        if(!_area||Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)
+        if(!Area||Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)
             return false;
         UnitLegacy best=null;
         int bestValue=0;
@@ -309,7 +309,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
         return CheckCanUse(null,point);
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        _area?target==null:target?.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true)==true
+        Area?target==null:target?.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true)==true
             &&(IsAutoDispelPrototype||WorthDispelling(target));
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
@@ -367,25 +367,25 @@ public sealed class RuntimeDispelMagicAbility : Ability
     }
     public override void OnEffect(UnitLegacy target,Vec2 point)
     {
-        IEnumerable<UnitLegacy> affected=_area
+        IEnumerable<UnitLegacy> affected=Area
             ?RuntimeSpatialUnitQuery.Around(Owner.World,point,Radius).Where(unit=>unit.Alive&&!unit.Removed
                 &&Vec2.Dist(unit.Pos,point)<=Radius
-                &&(!_removeBothPolarities||unit.CanBeTargetedBy(Owner,CastTargets,ignoreVisibility:true,useHeroSpellRules:true))):new[]{target};
+                &&(!RemoveBothPolarities||unit.CanBeTargetedBy(Owner,CastTargets,ignoreVisibility:true,useHeroSpellRules:true))):new[]{target};
         foreach(UnitLegacy unit in affected.Where(unit=>unit!=null).OrderBy(unit=>unit.SimulationId).ToArray())
         {
-            if(_area)foreach(string art in TargetArts)
+            if(Area)foreach(string art in TargetArts)
                 SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
             bool ally=Owner.World.AreAllied(Owner,unit);
             // Aadm +424 -> 52feb0 reads DataC when this map constant is set.
             // Candidate SHARED_SPELLS and effect PASSIVE are distinct queries.
-            bool both=_removeBothPolarities;
+            bool both=RemoveBothPolarities;
             if(IsAutoDispelPrototype)
                 both=(Owner.World.GameplayConfig).AbolishMagicDispelSmart
                     ?RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",Math.Max(1,Level),0)==0
                     :!IsAutomaticCastRequest;
             foreach(Buff buff in unit.Abilities.OfType<Buff>().Where(buff=>buff.Magic
                         &&(IsAutoDispelPrototype?(!IsAutomaticCastRequest||War3UnitBridge.CanAutoDispel(buff,Owner)):buff.AutoDispel)
-                        &&(!(_removeBothPolarities||IsAutoDispelPrototype)||!buff.Aura&&!buff.TimedLife)
+                        &&(!(RemoveBothPolarities||IsAutoDispelPrototype)||!buff.Aura&&!buff.TimedLife)
                         &&(!IsAutoDispelPrototype||!IsAutomaticCastRequest||!buff.DispelSourceRequiresLevel||HasDispelSourceLevel)
                         &&(both||(ally?!buff.Positive:buff.Positive))).ToArray())
                 unit.RemoveAbility(buff);

@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -10,14 +10,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStampedeAbility : Ability
 {
-    internal double _remaining;
-    internal double _spawnTimer;
-    internal float _emissionInterval;
-    internal int _spawned;
-
-    float _direction;
-    int _usedLanes;
     TargetFlags _allowedTargets;
+    internal TargetFlags AllowedTargets=>_allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
     public int MissileCount { get; private set; }
@@ -66,49 +60,11 @@ public sealed class RuntimeStampedeAbility : Ability
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>
+        StampedeSystem.Begin(this,point);
 
-        Vec2 direction=point-Owner.Pos;
-        _direction=direction.LengthSquared>.000001f?MathF.Atan2(direction.Y,direction.X):Owner.Facing;
-        _usedLanes=0;
-        _remaining=Duration;
-        // 4ef3a7: immediate emission, then repeating 1/DataA timer (3f7410
-        // -> 053ff0 -> 043700). DataE belongs to impact, not emission timing.
-        _emissionInterval=BeastsPerSecond>0?1f/BeastsPerSecond:float.PositiveInfinity;
-        _spawned=0;
-        _spawnTimer=0;
-        Owner.Flags|=UnitFlags.Channeling;
-        if(_remaining>0&&BeastsPerSecond>0)
-        {
-            SpawnMissile();_spawned++;
-            _spawnTimer=_emissionInterval;
-        }
-    }
-    internal void SpawnMissile()
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        int lane=2;
-        if(_spawned>0)
-        {
-            int available=5-System.Numerics.BitOperations.PopCount((uint)_usedLanes);
-            if(available==0){_usedLanes=0;available=5;}
-            int selected=world.ScriptRandom.Stream(39).NextDie(available);
-            for(lane=0;lane<5;lane++)if((_usedLanes&(1<<lane))==0&&selected--==0)break;
-        }
-        _usedLanes|=1<<lane;
-        var path=RuntimeStampedePath.Create(Owner.Pos,_direction,ConfiguredAreaOfEffect,lane,world.ScriptRandom.Stream(39).NextUnit());
-        ET.OpenWC3.War3StampedeMissileOps.Create(world,Owner,path.Start,path.End,MissileArt,
-            MissileSpeed,MissileCollisionRadius,CollisionRadius,DamagePerMissile,DamageInterval,
-            _allowedTargets,SpecialArts.ToArray());
-    }
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _remaining=0;
-        _spawnTimer=0;
-    }
+    protected override void OnCastFinished(bool interrupted,bool successful)=>
+        StampedeSystem.Finish(this);
     public override void OnRemove()
     {
         if(IsCasting)CancelCast();

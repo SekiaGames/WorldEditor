@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -50,7 +50,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     TargetFlags _targets;internal Vec2 _point;internal float _remaining,_tickRemaining,_area,_fraction;
     TargetFlags _castTargets;
     EntityRef<War3SpecialEffect> _areaArt;
-    string _buffRawcode;
+    private string BuffRawcode{get;set;}="";
     readonly Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=new();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
@@ -79,7 +79,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     {
         _point=point;_remaining=Duration;_tickRemaining=DamageInterval;
         _area=ConfiguredAreaOfEffect;_fraction=LifeFractionPerSecond;_castTargets=_targets;
-        _buffRawcode=BuffRawcodes.FirstOrDefault()??"BUdd";
+        BuffRawcode=BuffRawcodes.FirstOrDefault()??"BUdd";
         Owner.Flags|=UnitFlags.Channeling;
         string art=AreaEffectArts.FirstOrDefault(candidate=>!string.IsNullOrWhiteSpace(candidate));
         if(string.IsNullOrWhiteSpace(art))
@@ -105,14 +105,14 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
         foreach(UnitLegacy unit in eligible)
         {
             if(_members.ContainsKey(unit))continue;
-            var buff=unit.Abilities.OfType<RuntimeDeathDecayBuff>().FirstOrDefault(b=>b.Rawcode==_buffRawcode);
+            var buff=unit.Abilities.OfType<RuntimeDeathDecayBuff>().FirstOrDefault(b=>b.Rawcode==BuffRawcode);
             if(buff!=null)buff.AddRegion();
             else
             {
                 buff=new RuntimeDeathDecayBuff(_fraction,Owner.World.DeathDecayRng.NextUnit());
-                BuffTypeData data=objects?.GetBuff(_buffRawcode);
-                if(data!=null)buff.BindBuffObjectData(_buffRawcode,data,Math.Max(1,Level),Owner,this);
-                else{buff.BindObjectData(_buffRawcode,ObjectData,Math.Max(1,Level));buff.Caster=Owner;buff.SourceAbility=this;}
+                BuffTypeData data=objects?.GetBuff(BuffRawcode);
+                if(data!=null)buff.BindBuffObjectData(BuffRawcode,data,Math.Max(1,Level),Owner,this);
+                else{buff.BindObjectData(BuffRawcode,ObjectData,Math.Max(1,Level));buff.Caster=Owner;buff.SourceAbility=this;}
                 buff.Duration=0;buff.Permanent=true;unit.AddAbility(buff);
             }
             _members[unit]=buff;

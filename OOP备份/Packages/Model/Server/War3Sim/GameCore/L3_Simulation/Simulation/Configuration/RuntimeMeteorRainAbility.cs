@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -14,13 +14,6 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
 
     TargetFlags _allowedTargets;
     IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
-    Vec2 _targetPoint;
-    internal float _phaseRemaining;
-    internal int _completedWaves;
-    /// <summary>★ D-14: 当前波剩余的可造成伤害配额(DataF 单波上限, 跨流星共享)。</summary>
-    float _waveDamageBudget=float.MaxValue;
-    internal bool _waitingForDamage;
-    internal readonly List<PendingMeteor> _pendingMeteors=new();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*MeteorWaveDuration;
     public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
@@ -34,7 +27,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     public string EffectRawcode { get; private set; }="";
     public string MeteorEffectArt { get; private set; }="";
     public TargetFlags AllowedTargets=>_allowedTargets;
-    public int CompletedWaves=>_completedWaves;
+    public int CompletedWaves=>MeteorRainSystem.CompletedWaves(this);
 
     public void RefreshMeteorRainData()
     {
@@ -73,108 +66,12 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshMeteorRainData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(WaveCount<=0)return;
-        _targetPoint=point;
-        _completedWaves=0;
-        _waitingForDamage=false;
-        _pendingMeteors.Clear();
-        _phaseRemaining=WaveDelay;
-        Owner.Flags|=UnitFlags.Channeling;
-        // 引导期持续地面焦灼视觉 (UnitData AreaEffectArt 若有)
-        string areaArt=AreaEffectArts.FirstOrDefault(a=>!string.IsNullOrWhiteSpace(a));
-        if(!string.IsNullOrWhiteSpace(areaArt)&&Owner.World!=null)
-            Owner.World.AddSpecialEffect(areaArt,_targetPoint,
-                lifeSpan:Math.Max(0,ExpectedChannelDuration));
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>
+        MeteorRainSystem.Begin(this,point);
 
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _phaseRemaining=0;
-        _waitingForDamage=false;
-        _pendingMeteors.Clear();
-    }
-
-    // 每波在目标区域内随机落点召唤若干颗流星，各自带错时的下落延迟。
-    internal void SpawnMeteorWave()
-    {
-        World world=Owner?.World;
-        if(world==null||MeteorCount<=0||string.IsNullOrWhiteSpace(MeteorEffectArt))
-            return;
-        // ★ D-14: 新波开始时重置"单波累计伤害配额"。DataF 约束的是单波内所有
-        //   流星的总伤, 配额在多颗流星之间共享(见 ApplyMeteorDamage)。
-        _waveDamageBudget=MaximumDamagePerWave>0?MaximumDamagePerWave:float.MaxValue;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        for(int index=0;index<MeteorCount;index++)
-        {
-            float angle=world.Rng.NextSingle()*MathF.PI*2f;
-            float distance=world.Rng.NextSingle()*radius;
-            Vec2 position=_targetPoint
-                +new Vec2(MathF.Cos(angle),MathF.Sin(angle))*distance;
-            float delay=MeteorMinDelay+world.Rng.NextSingle()*(MeteorMaxDelay-MeteorMinDelay);
-            _pendingMeteors.Add(new PendingMeteor(position,delay));
-        }
-    }
-
-    // 推进每颗流星的计时；到点的流星落地结算（小范围伤害 + 落点视觉）。
-    internal void ResolveMeteors(float dt)
-    {
-        if(_pendingMeteors.Count==0)return;
-        World world=Owner?.World;
-        if(world==null)return;
-        for(int index=_pendingMeteors.Count-1;index>=0;index--)
-        {
-            PendingMeteor meteor=_pendingMeteors[index];
-            meteor.Timer-=dt;
-            if(meteor.Timer>0){_pendingMeteors[index]=meteor;continue;}
-            _pendingMeteors.RemoveAt(index);
-            if(!string.IsNullOrWhiteSpace(MeteorEffectArt))
-                world.AddSpecialEffect(MeteorEffectArt,meteor.Position,lifeSpan:1.2f);
-            ApplyMeteorDamage(world,meteor.Position);
-        }
-    }
-
-    void ApplyMeteorDamage(World world,Vec2 position)
-    {
-        if(world==null||DamagePerTarget<=0)return;
-        UnitLegacy[] targets=RuntimeSpatialUnitQuery.Around(world,position,MeteorImpactRadius)
-            .Where(candidate=>candidate.Alive&&!candidate.Removed
-                &&candidate.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-                &&Vec2.Dist(position,candidate.Pos)<=MeteorImpactRadius)
-            .OrderBy(candidate=>candidate.SimulationId)
-            .ToArray();
-        if(targets.Length==0)return;
-        float damage=DamagePerTarget;
-        // ★ D-14 口径纠错: DataF(MaximumDamagePerWave)约束的是**单波内多颗流星的
-        //   累计总伤**, 不是单颗。旧实现把上限放在 ApplyMeteorDamage(单颗)里,
-        //   于是每一颗流星各自享有一份完整上限 —— N 颗流星实际打出了 N 倍上限,
-        //   上限形同虚设。
-        //   现在按"单波累计"结算: 本波剩余配额(_waveDamageBudget)在多颗流星间
-        //   共享, 用尽后本波后续流星不再造成伤害。
-        if(MaximumDamagePerWave>0)
-        {
-            // 单颗也不能超过本波剩余配额。
-            damage=Math.Min(damage,_waveDamageBudget);
-            if(damage<=0)return;
-        }
-        foreach(UnitLegacy damageTarget in targets)
-        {
-            float configuredDamage=damageTarget.IsBuilding
-                ?damage*BuildingReduction:damage;
-            float dealt=damageTarget.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=configuredDamage,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-            if(MaximumDamagePerWave>0)
-                _waveDamageBudget=Math.Max(0,_waveDamageBudget-configuredDamage);
-            {}
-        }
-    }
+    protected override void OnCastFinished(bool interrupted,bool successful)=>
+        MeteorRainSystem.Finish(this);
 
     string ReadEffectRawcode(int level)
     {
@@ -203,7 +100,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
         return "";
     }
 
-    internal struct PendingMeteor(Vec2 Position,float Timer)
+    public struct PendingMeteor(Vec2 Position,float Timer)
     {
         public Vec2 Position=Position;
         public float Timer=Timer;

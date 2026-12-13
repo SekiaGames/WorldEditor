@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -63,7 +63,7 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 {
-    string _infernoAbilityId="";
+    private string InfernoAbilityId{get;set;}="";
     RuntimeInfernoAbility _inferno;
     EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
@@ -77,8 +77,8 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     public void RefreshRainOfChaosData()
     {
         int level=Math.Max(1,Level);
-        _infernoAbilityId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
-        if(_infernoAbilityId.Length>4)_infernoAbilityId=_infernoAbilityId[..4];
+        InfernoAbilityId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
+        if(InfernoAbilityId.Length>4)InfernoAbilityId=InfernoAbilityId[..4];
         InfernalCount=Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
             RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,1)));
         ImpactInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
@@ -90,14 +90,14 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         // 物编显式配置的 EffectArt 优先(自定义地图可能直接配了路径)。
         if(ImpactEffectArts.Count==0&&EffectArts.Count>0)
             ImpactEffectArts=EffectArts;
-        AbilityTypeData infernoData=objects?.GetAbility(_infernoAbilityId);
+        AbilityTypeData infernoData=objects?.GetAbility(InfernoAbilityId);
         if(infernoData==null)
         {
             _inferno=null;
             return;
         }
         _inferno=new RuntimeInfernoAbility(objects);
-        _inferno.BindObjectData(_infernoAbilityId,infernoData,
+        _inferno.BindObjectData(InfernoAbilityId,infernoData,
             Math.Clamp(level,1,Math.Max(1,RuntimeAbilityNumbers.ReadInt(
                 infernoData,"levels",1,1))),false);
         _inferno.RefreshInfernoData();

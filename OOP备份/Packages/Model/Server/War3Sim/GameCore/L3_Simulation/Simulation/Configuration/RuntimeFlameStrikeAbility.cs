@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    string _emberArt="";
+    public string EmberArt{get;private set;}="";
     IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     // SpecialArt is a list of alternative eruption models, not simultaneous layers.
@@ -27,7 +27,6 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
     public War3ObjectData Objects=>objects;
     public float FullDamageDuration => Math.Clamp(GetLevelFloat("HeroDur", 0, TotalDuration), 0, TotalDuration);
     public TargetFlags AllowedTargets=>_allowedTargets;
-    public string EmberArt=>_emberArt;
 
     public void RefreshFlameStrikeData()
     {
@@ -37,10 +36,10 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
         string effectId=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level)
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??"";
-        _emberArt=objects?.GetBuff(effectId)?.GetString("EffectArt","")
+        EmberArt=objects?.GetBuff(effectId)?.GetString("EffectArt","")
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??"";
-        _runtimePreloadArts=string.IsNullOrWhiteSpace(_emberArt)?Array.Empty<string>():new[]{_emberArt};
+        _runtimePreloadArts=string.IsNullOrWhiteSpace(EmberArt)?Array.Empty<string>():new[]{EmberArt};
         if(_allowedTargets==TargetFlags.None)
             _allowedTargets=TargetFlags.Ground|TargetFlags.Air
                 |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -14,11 +14,10 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     public int NextReactionTick;
     TargetFlags _targets;
     IReadOnlyList<string> _boltArts=Array.Empty<string>();
-    string _drainRawcode;
+    private string DrainRawcode{get;set;}="";
     readonly Dictionary<UnitLegacy,RuntimeMonsoonDrainAbility> _recipients=new();
     readonly HashSet<UnitLegacy> _seen=new();
     UnitLegacy _source;
-    string _rawcode;
     AbilityTypeData _data;
     float _damage,_interval,_buildingFactor,_radius;
     IReadOnlyList<string> _lightningEffects=System.Array.Empty<string>();
@@ -42,7 +41,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         string effectId=GetLevelString("EfctID").Split(',')[0].Trim();
         RainArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
         string boltId=GetLevelString("BuffID").Split(',')[0].Trim();
-        _drainRawcode=boltId.Length>4?boltId[..4]:boltId;
+        DrainRawcode=boltId.Length>4?boltId[..4]:boltId;
         var boltData=objects?.GetAbility(boltId);
         _boltArts=RuntimeConfigCache.ReadArts(boltData?.GetString("TargetArt","")??"");
     }
@@ -69,11 +68,11 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
             // installed this hidden recipient ability.
             float initial=world.ScriptRandom.Stream(28).NextUnit();
             var drain=unit.Abilities.OfType<RuntimeMonsoonDrainAbility>()
-                .FirstOrDefault(a=>a.Rawcode==_rawcode);
+                .FirstOrDefault(a=>a.Rawcode==DrainRawcode);
             if(drain==null)
             {
                 drain=new RuntimeMonsoonDrainAbility(this,unit.IsBuilding,initial);
-                drain.BindObjectData(_rawcode,_data??ObjectData,Math.Max(1,Level));
+                drain.BindObjectData(DrainRawcode,_data??ObjectData,Math.Max(1,Level));
                 unit.AddAbility(drain);
             }
             drain.AddSource(this);_recipients[unit]=drain;

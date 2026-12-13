@@ -12,7 +12,7 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     internal float _remaining;float _area,_rate;
     Vec2 _point;
     EntityRef<War3SpecialEffect> _areaArt;
-    string _regenRawcode;
+    private string RegenRawcode{get;set;}="";
     readonly Dictionary<UnitLegacy,RuntimeTranquilityRegenAbility> _recipients=new();
     readonly HashSet<UnitLegacy> _seen=new();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -41,8 +41,8 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     {
         ClearRecipients();_remaining=Duration;_point=Owner.Pos;_area=ConfiguredAreaOfEffect;_castTargets=_allowedTargets;
         _rate=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(HealingPerInterval,Interval);
-        _regenRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",Math.Max(1,Level)).Split(',')[0].Trim();
-        if(_regenRawcode.Length!=4)_regenRawcode="AEtr";
+        RegenRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",Math.Max(1,Level)).Split(',')[0].Trim();
+        if(RegenRawcode.Length!=4)RegenRawcode="AEtr";
         Owner.Flags|=UnitFlags.Channeling;
         string art=AreaEffectArts.FirstOrDefault()??@"Abilities\Spells\NightElf\Tranquility\Tranquility.mdx";
         _areaArt=Owner.World?.AddSpecialEffect(art,_point,lifeSpan:Math.Max(1,Duration));
@@ -62,12 +62,12 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
             IReadOnlyList<Ability> abilities=unit.Abilities.Items;
             for(int index=0;index<abilities.Count;index++)
                 if(abilities[index] is RuntimeTranquilityRegenAbility candidate
-                    &&candidate.Rawcode==_regenRawcode)
+                    &&candidate.Rawcode==RegenRawcode)
                 {regen=candidate;break;}
             if(regen==null)
             {
                 regen=new RuntimeTranquilityRegenAbility(_rate);
-                regen.BindObjectData(_regenRawcode,objects?.GetAbility(_regenRawcode),Math.Max(1,Level));
+                regen.BindObjectData(RegenRawcode,objects?.GetAbility(RegenRawcode),Math.Max(1,Level));
                 unit.AddAbility(regen);
             }
             regen.AddSource(this);_recipients[unit]=regen;

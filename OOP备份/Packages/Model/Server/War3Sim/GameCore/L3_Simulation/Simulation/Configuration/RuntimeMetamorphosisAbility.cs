@@ -15,11 +15,11 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
     public float HeroDuration { get; private set; }
     public float LifeBonus { get; private set; }
     public string MorphBuffRawcode { get; private set; }="";
-    string _ydweRemovalForm;
+    private string YdweRemovalForm{get;set;}
     public override void OnRemove()
     {
-        string form=_ydweRemovalForm;
-        _ydweRemovalForm=null;
+        string form=YdweRemovalForm;
+        YdweRemovalForm=null;
         if(form!=null&&Owner is { Removed:false, Alive:true })
             UnitFactory.Transform(objects,Owner,form);
     }

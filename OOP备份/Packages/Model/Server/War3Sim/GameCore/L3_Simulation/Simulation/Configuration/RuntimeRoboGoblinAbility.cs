@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -9,10 +9,10 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
     : RuntimeAlternateFormAbility(objects,baseCode)
 {
     Hero _hero;
-    int _strength;
-    float _armor;
-    public int StrengthBonus=>_strength;
-    public float ArmorBonus=>_armor;
+    private int StrengthValue{get;set;}
+    private float ArmorValue{get;set;}
+    public int StrengthBonus=>StrengthValue;
+    public float ArmorBonus=>ArmorValue;
 
     public override void OnAdd(){base.OnAdd();SyncStats();}
     public override void OnSpawn(){base.OnSpawn();SyncStats();}
@@ -67,21 +67,21 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
         Hero hero=Owner?.GetAbility<Hero>();
         if(_hero!=null&&!ReferenceEquals(_hero,hero))
         {
-            _hero.Str.Bonus-=_strength;
+            _hero.Str.Bonus-=StrengthValue;
             _hero.Recalculate();
-            _strength=0;
+            StrengthValue=0;
         }
         _hero=hero;
-        if(Owner!=null)Owner.ArmorBonus+=armor-_armor;
-        _armor=armor;
+        if(Owner!=null)Owner.ArmorBonus+=armor-ArmorValue;
+        ArmorValue=armor;
         int applied=hero==null?0:strength;
-        if(hero!=null&&applied!=_strength)
+        if(hero!=null&&applied!=StrengthValue)
         {
             // +2d8=57d560 reports +1a4 as a removable strength contribution;
             // keep the JASS base-stat view independent of this form bonus.
-            hero.Str.Bonus+=applied-_strength;
+            hero.Str.Bonus+=applied-StrengthValue;
             hero.Recalculate();
         }
-        _strength=applied;
+        StrengthValue=applied;
     }
 }

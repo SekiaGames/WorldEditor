@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -14,7 +14,6 @@ public sealed class RuntimeSpellBookAbility : Ability
     public RuntimeSpellBookAbility() { _isPassiveOverride = false; }
     readonly War3ObjectData _objects;
     readonly List<Ability> _createdChildren=new();
-    bool _pendingSelection;
 
     public RuntimeSpellBookAbility(War3ObjectData objects)=>_objects=objects;
 
@@ -66,12 +65,12 @@ public sealed class RuntimeSpellBookAbility : Ability
 
     public override void OnSpawn()
     {
-        if(_pendingSelection)SynchronizeChildren();
+        if(SpellBookSystem.Pending(this))SynchronizeChildren();
     }
 
     public override void OnRemove()
     {
-        _pendingSelection=false;
+        SpellBookSystem.Clear(this);
         RemoveCreatedChildren();
     }
 
@@ -115,8 +114,8 @@ public sealed class RuntimeSpellBookAbility : Ability
         RemoveCreatedChildren();
         string[] candidates=SpellRawcodes.Where(id=>_objects.GetAbility(id)!=null).Take(11).ToArray();
         int max=Math.Min(MaximumSpells,candidates.Length);
-        _pendingSelection=Owner.World==null&&Math.Min(MinimumSpells,max)!=max;
-        if(_pendingSelection)return;
+        SpellBookSystem.SetPending(this,Owner.World==null&&Math.Min(MinimumSpells,max)!=max);
+        if(SpellBookSystem.Pending(this))return;
         foreach(int index in SelectSpellIndices(MinimumSpells,MaximumSpells,candidates.Length,
             ()=>Owner.World.SpellBookRng.NextUInt()))
         {
