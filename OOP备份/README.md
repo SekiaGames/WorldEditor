@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 340）；文件 355 个、总行数 45,933 行（按 wc -l）。
+同步时间：2026-12-13（Round 342）；文件 355 个、总行数 45,822 行（按 wc -l）。
 其中普通类 547 个（119 个文件含多个类）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
@@ -212,9 +212,9 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxManaBonusAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（54 个，14,003 行）
+### 视图层（ModelView/Client/GameView）（54 个，13,892 行）
 
-- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 328 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 217 行
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1228 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1062 行
 - `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 1004 行
