@@ -6,7 +6,7 @@ namespace ET.OpenWC3.Pathing;
 
 public sealed partial class CProximityMap : CBaseMap<CPmCell>
 {
-    readonly List<PresenceNode> _nodes;     // 节点池
+    internal readonly List<PresenceNode> _nodes;     // 节点池
     readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
 
     readonly bool _exactCellGeometry;
@@ -24,7 +24,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
     }
 
-    struct PresenceNode
+    internal struct PresenceNode
     {
         public int Prev;                    // 双向链前驱, -1 = 头
         public int Next;                    // 双向链后继, -1 = 尾
@@ -105,7 +105,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return _terrain.IsPathable(cx, cy, mt);
     }
 
-    bool IsBasePathable(int cx,int cy,MovementType mt,UnitLegacy self)=>
+    internal bool IsBasePathable(int cx,int cy,MovementType mt,UnitLegacy self)=>
         self?.NativePathingQueryMask is uint mask?_terrain.IsNativePathable(cx,cy,mask,false)
             :_terrain.IsBasePathable(cx,cy,mt);
 
@@ -170,7 +170,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         return false;
     }
 
-    static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => u != null && u.Alive
+    internal static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => u != null && u.Alive
         && u.PathingEnabled
         && !u.MovingPresenceFilteredForPlanning
         && !u.State.Is(StateModType.DisableUnitCollision);
@@ -1145,4 +1145,25 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     }
     public int NodeCount => _nodes.Count;
     public int TrackedUnitCount => _unitNodes.Count;
+    internal Vec2 ResolveCreatedBuildingPlacement(UnitLegacy building,
+        Func<Vec2,bool> acceptsProjectedPoint,out bool found) =>
+        CProximityPlacementSystem.ResolveCreatedBuildingPlacement(this, building, acceptsProjectedPoint, out found);
+
+    internal Vec2 ResolveAltarRevive(UnitLegacy hero, UnitLegacy altar, out bool producerFound,
+        out bool correctionFound) =>
+        CProximityPlacementSystem.ResolveAltarRevive(this, hero, altar, out producerFound, out correctionFound);
+
+    internal Vec2 ResolveStoredWorkerExit(UnitLegacy worker, out bool producerFound,
+        out bool correctionFound) =>
+        CProximityPlacementSystem.ResolveStoredWorkerExit(this, worker, out producerFound, out correctionFound);
+
+    internal Vec2 ResolveHumanConstructionPosition(UnitLegacy worker, out bool found) =>
+        CProximityPlacementSystem.ResolveHumanConstructionPosition(this, worker, out found);
+
+    public bool TryResolveSpawnPlacement(UnitLegacy unit, Vec2 desired, out Vec2 position) =>
+        CProximityPlacementSystem.TryResolveSpawnPlacement(this, unit, desired, out position);
+
+    public bool TryResolveProducedUnitPlacement(UnitLegacy unit,UnitLegacy producer,out Vec2 position) =>
+        CProximityPlacementSystem.TryResolveProducedUnitPlacement(this, unit, producer, out position);
+
 }
