@@ -34,36 +34,6 @@ public sealed class MovementGroup
             return null;
         }
     }
-    internal HashSet<UnitLegacy> _completed => _storage._completed;
-    internal Dictionary<UnitLegacy, bool> _routeCapable => _storage._routeCapable;
-    internal Dictionary<UnitLegacy, int> _requestIds => _storage._requestIds;
-    internal Dictionary<UnitLegacy, MovementExecution> _activeOrders => _storage._activeOrders;
-    internal Dictionary<int, Vec2> _requestDirections => _storage._requestDirections;
-    internal Dictionary<int, MovementRequest> _requestRoutes => _storage._requestRoutes;
-    internal Dictionary<UnitLegacy, Vec2> _memberOffsets => _storage._memberOffsets;
-    internal HashSet<int> _adjustedTargetRequests => _storage._adjustedTargetRequests;
-    internal Dictionary<int, int> _suppressionCooldowns => _storage._suppressionCooldowns;
-    internal Dictionary<int, int> _sharedRouteWaitCounts => _storage._sharedRouteWaitCounts;
-    internal Dictionary<int, int> _sharedRouteWaitTicks => _storage._sharedRouteWaitTicks;
-    internal Dictionary<int, bool> _sharedRouteAdvance => _storage._sharedRouteAdvance;
-    internal Dictionary<int, int> _postProcessCounts => _storage._postProcessCounts;
-    internal Dictionary<int, int> _postProcessTicks => _storage._postProcessTicks;
-    internal Dictionary<int, int> _completionResetTicks => _storage._completionResetTicks;
-    internal Dictionary<UnitLegacy, int> _completionTicks => _storage._completionTicks;
-    internal Dictionary<UnitLegacy, int> _pointCompletionGenerations => _storage._pointCompletionGenerations;
-    internal Dictionary<int, int> _targetObjectTicks => _storage._targetObjectTicks;
-    internal HashSet<int> _targetFallbackLatched => _storage._targetFallbackLatched;
-    internal Dictionary<int, int> _preparedTargetTicks => _storage._preparedTargetTicks;
-    internal Dictionary<UnitLegacy, bool> _entryPlanningComplete => _storage._entryPlanningComplete;
-    internal Dictionary<int, int> _preparedPlanningTicks => _storage._preparedPlanningTicks;
-    internal Dictionary<int, HashSet<UnitLegacy>> _preparedSuppressed => _storage._preparedSuppressed;
-    internal Dictionary<int, int> _contactRefreshTicks => _storage._contactRefreshTicks;
-    internal Dictionary<int, Dictionary<UnitLegacy, HashSet<UnitLegacy>>> _requestIgnoreCache => _storage._requestIgnoreCache;
-    internal List<UnitLegacy> _movementMembersScratch => _storage._movementMembersScratch;
-    internal List<UnitLegacy> _presenceMembersScratch => _storage._presenceMembersScratch;
-    internal List<UnitLegacy> _contactMembersScratch => _storage._contactMembersScratch;
-    internal Stack<List<UnitLegacy>> _formationOrderLists => _storage._formationOrderLists;
-    internal List<CPrCluster.SuppressionCandidate> _suppressionCandidatesScratch => _storage._suppressionCandidatesScratch;
 
     public int Id { get; }
     public Vec2 GroupTarget { get; internal set; }
@@ -100,11 +70,11 @@ public sealed class MovementGroup
 
         internal void CompleteSharedMovementRefresh(UnitLegacy unit)
     {
-        if (unit == null || !_requestIds.TryGetValue(unit, out int requestId)
-            || !_requestRoutes.TryGetValue(requestId, out MovementRequest route))
+        if (unit == null || !_storage._requestIds.TryGetValue(unit, out int requestId)
+            || !_storage._requestRoutes.TryGetValue(requestId, out MovementRequest route))
             return;
         route.InstallSuccessfulRefresh();
-        _postProcessCounts[requestId] = 0;
+        _storage._postProcessCounts[requestId] = 0;
     }
 
     // The world request chain visits a live cluster even when none of its
@@ -148,28 +118,28 @@ public sealed class MovementGroup
     internal void RebuildRequestTargets(int requestId, Vec2 sharedTarget,
         IReadOnlyList<UnitLegacy> members)
     {
-        _adjustedTargetRequests.Remove(requestId);
+        _storage._adjustedTargetRequests.Remove(requestId);
         if (SuppressMemberOffsets)
         {
             foreach (UnitLegacy member in members)
-                _memberOffsets[member] = default;
+                _storage._memberOffsets[member] = default;
             return;
         }
-        List<UnitLegacy> ordered = _formationOrderLists.Count > 0
-            ? _formationOrderLists.Pop() : new List<UnitLegacy>();
+        List<UnitLegacy> ordered = _storage._formationOrderLists.Count > 0
+            ? _storage._formationOrderLists.Pop() : new List<UnitLegacy>();
         try
         {
-            MovementFormationOffsets.BuildInto(members, _requestDirections[requestId],
-                _memberOffsets, ordered);
+            MovementFormationOffsets.BuildInto(members, _storage._requestDirections[requestId],
+                _storage._memberOffsets, ordered);
             foreach (UnitLegacy unit in ordered)
             {
-                Vec2 offset = _memberOffsets[unit];
+                Vec2 offset = _storage._memberOffsets[unit];
                 Vec2 proposed = sharedTarget + offset;
                 Vec2 point = MovementRequestDistance.ValidateFormationTarget(unit, sharedTarget,
                     proposed, out bool adjusted);
                 (Vec2 Point,bool Adjusted) acceptedFormation = (point, adjusted);
-                if (acceptedFormation.Adjusted) _adjustedTargetRequests.Add(requestId);
-                _memberOffsets[unit] = acceptedFormation.Point - sharedTarget;
+                if (acceptedFormation.Adjusted) _storage._adjustedTargetRequests.Add(requestId);
+                _storage._memberOffsets[unit] = acceptedFormation.Point - sharedTarget;
                 if (FormationLogEnabled)
                     {}
                 if (FormationLogEnabled
@@ -180,51 +150,51 @@ public sealed class MovementGroup
         finally
         {
             ordered.Clear();
-            _formationOrderLists.Push(ordered);
+            _storage._formationOrderLists.Push(ordered);
         }
-        if (_adjustedTargetRequests.Contains(requestId))
-            _suppressionCooldowns[requestId] = 0x42;
+        if (_storage._adjustedTargetRequests.Contains(requestId))
+            _storage._suppressionCooldowns[requestId] = 0x42;
     }
 
     internal void PrepareTargetObjectLifecycle(UnitLegacy unit, int requestId, int tick)
     {
-        if (_preparedTargetTicks.TryGetValue(requestId, out int prepared)
+        if (_storage._preparedTargetTicks.TryGetValue(requestId, out int prepared)
             && prepared == tick) return;
-        _preparedTargetTicks[requestId] = tick;
+        _storage._preparedTargetTicks[requestId] = tick;
         if (TargetObject == null)
         {
-            _targetObjectTicks[requestId] = 0;
-            _targetFallbackLatched.Remove(requestId);
+            _storage._targetObjectTicks[requestId] = 0;
+            _storage._targetFallbackLatched.Remove(requestId);
             return;
         }
 
         bool accepted = !TargetObject.Removed && !TargetObject.IsBuilding;
         if (accepted)
         {
-            _targetObjectTicks[requestId] =
-                _targetObjectTicks.GetValueOrDefault(requestId) + 1;
+            _storage._targetObjectTicks[requestId] =
+                _storage._targetObjectTicks.GetValueOrDefault(requestId) + 1;
             return;
         }
 
-        _targetObjectTicks[requestId] = 0;
-        _targetFallbackLatched.Add(requestId);
+        _storage._targetObjectTicks[requestId] = 0;
+        _storage._targetFallbackLatched.Add(requestId);
     }
 
             internal bool CanResetSpecialTerminal(UnitLegacy unit, int tick,
         bool specialTerminal, bool awayFromTarget)
     {
         if (!specialTerminal || !awayFromTarget || unit == null
-            || !_requestIds.TryGetValue(unit, out int requestId)) return false;
-        _postProcessCounts.TryGetValue(requestId, out int count);
+            || !_storage._requestIds.TryGetValue(unit, out int requestId)) return false;
+        _storage._postProcessCounts.TryGetValue(requestId, out int count);
         if (count >= 0x14) return false;
         int members = 0;
-        foreach ((UnitLegacy candidate, int candidateRequest) in _requestIds)
+        foreach ((UnitLegacy candidate, int candidateRequest) in _storage._requestIds)
         {
             if (candidateRequest != requestId) continue;
             // A member completed earlier in this same sequential project tick
             // still belonged to the native batch whose count was snapshotted.
-            if (!_completed.Contains(candidate)
-                || (_completionTicks.TryGetValue(candidate, out int completedTick)
+            if (!_storage._completed.Contains(candidate)
+                || (_storage._completionTicks.TryGetValue(candidate, out int completedTick)
                     && completedTick == tick))
                 members++;
         }
@@ -238,9 +208,9 @@ public sealed class MovementGroup
         if (first?.World?.SceneRef.Entity is { } scene)
             ET.EventSystem.Instance.Publish(scene, new War3GroupHostDescription { Group = this, RequestId = requestId, Outcome = outcome });
         return (outcome.Text ?? "") + ";" + string.Join(";",
-            Members.Where(u => _requestIds.GetValueOrDefault(u, -1) == requestId)
+            Members.Where(u => _storage._requestIds.GetValueOrDefault(u, -1) == requestId)
                 .Select(u => $"u{u.SimulationId} alive={u.Alive} removed={u.Removed} "
-                + $"active={_activeOrders.TryGetValue(u, out var order)} "
+                + $"active={_storage._activeOrders.TryGetValue(u, out var order)} "
                 + $"mover={(order==null?"":order.DescribeOwner())} current={u.Current?.GetType().Name}"));
     }
 
