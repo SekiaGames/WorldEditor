@@ -191,7 +191,7 @@ public sealed class CPrCluster
     internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
     internal Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
-    internal Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
+    internal Dictionary<int, (MovementGroup Group, EntityRef<War3CPrClusterGroup> Host)> _groups => _storage.Groups ??= new();
     internal List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
 
     [StaticField]
