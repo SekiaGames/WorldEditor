@@ -9,7 +9,7 @@ public sealed class RuntimeDevourAbility : Ability
 {
     TargetFlags _allowedTargets;
     internal UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
-    UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}
+    internal UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}
     internal float DamageClock;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // Advc is the cargo/digestion data provider, never a second cast button.
@@ -50,24 +50,8 @@ public sealed class RuntimeDevourAbility : Ability
         return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        UnitDevourState state=Ensure();
-        if(state==null)return;
-        state.Devoured=target;
-        state.WasHidden=target.Hidden;
-        state.WasPaused=target.State.Paused;
-        state.WasUntargetable=target.Untargetable;
-        state.PathingEnabled=target.PathingEnabled;
-        target.ForceIssue(new COrder(851972));
-        if(state.PathingEnabled)target.World.SetUnitPathing(target,false);
-        target.Hidden=true;
-        target.State.Paused=true;
-        target.Untargetable=true;
-        target.Pos=Owner.Pos;
-        DamageClock=0;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DevourAbilitySystem.OnEffect(this,target,point);
+
 
     public override void OnDeath()=>ReleaseDevouredUnit(removeDead:false);
     public override void OnRemove()=>ReleaseDevouredUnit(removeDead:false);

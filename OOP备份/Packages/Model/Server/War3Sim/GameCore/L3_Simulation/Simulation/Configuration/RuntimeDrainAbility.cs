@@ -96,27 +96,8 @@ public sealed class RuntimeDrainAbility : Ability
         return hasLifeValue||hasManaValue;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        RemoveRuntimeBuffs();
-        UnitDrainChannel c=Channel();
-        if(c==null)return;
-        c.Target=target;
-        c.Remaining=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        c.IntervalRemaining=DrainInterval;
-        string[] buffs=BuffRawcodes.ToArray();
-        bool life=HitPointsDrained>0||LifeTransferred>0;
-        c.CasterBuff=CreateVisualBuff(Owner,buffs.ElementAtOrDefault(life?1:2));
-        c.TargetBuff=CreateVisualBuff(target,buffs.ElementAtOrDefault(life?4:5));
-        if(c.CasterBuff!=null)Owner.AddAbility(c.CasterBuff);
-        if(c.TargetBuff!=null)target.AddAbility(c.TargetBuff);
-        bool mana=ManaPointsDrained>0||ManaTransferred>0;
-        int bolt=life&&mana?0:life?1:2;
-        c.Beam=SpellLightningVisuals.CreateBeam(Owner.World,Owner,target,
-            LightningEffects,bolt,float.MaxValue,fadeOut:false);
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DrainAbilitySystem.OnEffect(this,target,point);
+
 
 
     internal void DrainOnce()
@@ -200,7 +181,7 @@ public sealed class RuntimeDrainAbility : Ability
         return c.BonusBuff;
     }
 
-    ObjectDataBuff CreateVisualBuff(UnitLegacy owner,string rawcode)
+    internal ObjectDataBuff CreateVisualBuff(UnitLegacy owner,string rawcode)
     {
         if(string.IsNullOrWhiteSpace(rawcode))return null;
         ObjectDataBuff buff=objects?.CreateBuff(rawcode,Math.Max(1,Level),
@@ -222,7 +203,7 @@ public sealed class RuntimeDrainAbility : Ability
         base.OnRemove();
     }
 
-    void RemoveRuntimeBuffs()
+    internal void RemoveRuntimeBuffs()
     {
         UnitDrainChannel c=Channel();
         if(c==null)return;

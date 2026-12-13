@@ -1,15 +1,15 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Frost Nova（AUfn）：主目标伤害叠加范围伤害并刷新冰霜减速 Buff。</summary>
 
-
 public sealed class RuntimeFrostNovaAbility : Ability
 {
+    internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeFrostNovaAbility(War3ObjectData objects) { this.objects = objects;  }
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AreaDamage { get; private set; }
     public float TargetDamage { get; private set; }
@@ -39,78 +39,13 @@ public sealed class RuntimeFrostNovaAbility : Ability
 
     public override void OnLevelUp()=>RefreshFrostNovaData();
     public override void OnLevelDown()=>RefreshFrostNovaData();
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>FrostNovaAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         Owner?.World!=null&&target?.Alive==true&&!target.Removed
         &&target.World==Owner.World&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||target?.Alive!=true)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        // 56DA80 -> 56A7F0 adapts the area relation independently of the
-        // primary target. Neutral area recipients are enabled for a neutral primary.
-        TargetFlags areaTargets=TargetRules.ForEnemyArea(_allowedTargets,
-            TargetRules.RelationOf(Owner,target)==TargetFlags.Neutral);
-        UnitLegacy[] victims=RuntimeSpatialUnitQuery.Around(world,target.Pos,radius).Where(unit=>unit.Alive&&!unit.Removed
-                &&unit.CanBeTargetedBy(Owner,areaTargets,useHeroSpellRules:true)
-                &&(ReferenceEquals(unit,target)
-                    ||(radius>0&&Vec2.Dist(target.Pos,unit.Pos)<=radius)))
-            .OrderBy(unit=>ReferenceEquals(unit,target)?0:1)
-            .ThenBy(unit=>Vec2.Dist(target.Pos,unit.Pos))
-            .ThenBy(unit=>unit.SimulationId)
-            .ToArray();
-        foreach(UnitLegacy victim in victims)
-        {
-            // 573b10 delivers DataA before checking whether frost can attach.
-            victim.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=AreaDamage,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-            if(victim.Alive&&!victim.Removed&&!victim.MagicImmune&&!victim.Invulnerable)ApplyFrost(victim);
-        }
-        // 56da80 completes the entire area callback before delivering DataB
-        // to the original target. Damage/buff reactions can observe both stages.
-        if(target.Alive&&!target.Removed)target.TakeDamage(new DamageData
-        {
-            Source=Owner,Amount=TargetDamage,AttackType=AttackType.Spells,DamageType=DamageType.Magic
-        });
-    }
-
-    void ApplyFrost(UnitLegacy target)
-    {
-        string rawcode=BuffRawcodes.FirstOrDefault()??"";
-        War3GameplayConfig gameplay=Owner?.World?.GameplayConfig
-            ??War3GameplayConfig.Default;
-        float duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        var retained=target.GetAbility<RuntimeFrostNovaBuff>();
-        if(retained!=null)
-        {
-            // 561b30 -> CBuffFrost+360=4ca040 -> 514840 retains the object.
-            // Source/modifiers refresh even when its longer timer is kept.
-            retained.RefreshFrom(this,rawcode,objects?.GetBuff(rawcode),duration,
-                gameplay.FrostMoveSpeedDecrease,gameplay.FrostAttackSpeedDecrease);
-            return;
-        }
-        foreach(Buff existing in target.Abilities.OfType<Buff>()
-                    .Where(buff=>buff is RuntimeFrostNovaBuff||rawcode.Length>0&&buff.Rawcode==rawcode).ToArray())
-            target.RemoveAbility(existing);
-        var buff=new RuntimeFrostNovaBuff(gameplay.FrostMoveSpeedDecrease,
-            gameplay.FrostAttackSpeedDecrease);
-        BuffTypeData data=objects?.GetBuff(rawcode);
-        if(data!=null)buff.BindBuffObjectData(rawcode,data,Math.Max(1,Level),
-            Owner,this);
-        else buff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=duration;
-        buff.Permanent=buff.Duration<=0;
-        target.AddAbility(buff);
-    }
 }
-
 
 public sealed class RuntimeFrostNovaBuff(
     float moveSpeedReduction,float attackSpeedReduction) : Buff

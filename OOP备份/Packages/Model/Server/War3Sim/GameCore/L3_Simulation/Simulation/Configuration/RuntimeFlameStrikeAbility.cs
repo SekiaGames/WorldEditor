@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public string EmberArt{get;private set;}="";
     IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -49,18 +49,6 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshFlameStrikeData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        // 5bc780 submits one initial destructable hit, independently of the
-        // periodic unit damage and DataF cap. 001c70 initializes its 500 damage.
-        if((_allowedTargets&TargetFlags.Tree)!=0)
-            Owner.World.Publish(new War3DamageTreesInRange { Center = point,
-                Radius = Math.Max(0,ConfiguredAreaOfEffect), Damage = 500f });
-        if(TotalDuration<=0)return;
-        if(SpecialArts.Count>0)
-            Owner.World.AddSpecialEffect(SpecialArts[Owner.World.Rng.Next(SpecialArts.Count)],
-                point,lifeSpan:TotalDuration);
-        War3FlameStrikeOps.Begin(Owner.World,this,point);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>FlameStrikeAbilitySystem.OnEffect(this,target,point);
+
 }
