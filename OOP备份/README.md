@@ -271,11 +271,8 @@
 
 ### 路径镜像（Src/Core/Pathing）（36 个，8,132 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 312 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 423 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1210 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 217 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 686 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 681 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs` — 480 行
@@ -308,10 +305,7 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs` — 28 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.GuardReview.cs` — 23 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingAcc.Transport.cs` — 20 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTaskAction.cs` — 18 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTask.cs` — 16 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Sim/CantPathAcquisitionContext.cs` — 16 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CSplashData.cs` — 15 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Occupancy.cs` — 15 行
 
 ### 世界门面（Src/Core/World.cs）（1 个，620 行）
@@ -338,17 +332,14 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/Avatar.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Skills/WhirlWind.cs` — 41 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AvatarBuff.cs` — 21 行
-- `Packages/Model/Server/War3Sim/Src/Skills/ThunderBolt.cs` — 42 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 41 行
 - `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 36 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 37 行
-- `Packages/Model/Server/War3Sim/Src/Skills/ThunderClap.cs` — 34 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Charm.cs` — 24 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Silence.cs` — 15 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Bloodlust.cs` — 13 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CriticalStrike.cs` — 19 行
 - `Packages/Model/Server/War3Sim/Src/Skills/EnduranceAura.cs` — 19 行
-- `Packages/Model/Server/War3Sim/Src/Skills/SlowBuff.cs` — 19 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Berserk.cs` — 17 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Evasion.cs` — 15 行
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 11 行
