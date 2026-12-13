@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,412 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 43,389 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,343 |
-| 路径镜像（Src/Core/Pathing） | 35 | 7,652 |
+| 路径镜像（Src/Core/Pathing） | 35 | 7,629 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -59,7 +59,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 503 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,228、`MovementExecution.cs` 1,210、`CProximityMap.cs` 1,142、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955。
+最大文件：`GameHudScreen.cs` 1,228、`MovementExecution.cs` 1,187、`CProximityMap.cs` 1,142、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955。
 
 剩余是结构性 OOP，不再是字段级：`Ability` 基类及其 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
@@ -68,7 +68,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
-| 2 | `MovementExecution`（1,210 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `MovementExecution`（1,187 行）/ `CProximityMap`（1,142 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
@@ -84,6 +84,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 **P3 路径/订单**
 
 - `MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest` 已是“Id + `EntityRef<Storage>`”句柄 struct，存储按 `MovementGroupRegistry`/`MovementRequestRegistry` 懒建回收。
+- 进度/停滞/阻塞簿记（最近进展位置、最佳目标距离、进展 tick、阻塞帧、同 blocker 计数、物理重算节流、访问格标记）已在 `UnitPathState`，`MovementExecution` 只读写该组件。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
 ## 5. 保留项

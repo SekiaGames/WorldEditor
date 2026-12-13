@@ -43,8 +43,6 @@ public sealed class MovementExecution
     internal CPathingFootprint _requestPathingRecord;
     internal CLrPath _cursor;
     internal bool _initialized;
-    internal int _lastPhysicalRepathTick = -1; // 局部物理逃逸的确定性节流时刻
-    internal Vec2 _lastProgressPos;
     static War3PathVisitStamps VisitStamps(World world)
     {
         Scene scene = world?.Scene;
@@ -53,17 +51,6 @@ public sealed class MovementExecution
         if (state == null) state = scene.AddComponent<War3PathVisitStamps>();
         return state;
     }
-    internal int _visitedId;
-    internal HashSet<(int X, int Y)> _offMapVisitedCells;
-    internal float _bestGoalDistance;
-    internal int _lastProgressTick;
-    internal int _lastGoalImprovementTick;
-    internal int _blockedFrames;
-    internal int _lastBlockerId = -1;
-    internal int _sameBlockerCollisionTicks;
-    internal int _sameBlockerRepaths;
-    internal int _lastStallDiagnosticTick;
-    internal int _consecutiveNoOpFrames;
     internal bool _initialBaseSearched;
     internal uint _initialFineStamp;
     internal uint _initialCoarseStamp;
@@ -155,19 +142,6 @@ public sealed class MovementExecution
         RequestTargetObject = requestTargetObject ?? contactTarget ?? group?.TargetObject;
         _cursor = default;
         _initialized = false;
-        _lastPhysicalRepathTick = -1;
-        _lastProgressPos = default;
-        _visitedId = 0;
-        _offMapVisitedCells = null;
-        _bestGoalDistance = 0;
-        _lastProgressTick = 0;
-        _lastGoalImprovementTick = 0;
-        _blockedFrames = 0;
-        _lastBlockerId = -1;
-        _sameBlockerCollisionTicks = 0;
-        _sameBlockerRepaths = 0;
-        _lastStallDiagnosticTick = 0;
-        _consecutiveNoOpFrames = 0;
         _initialBaseSearched = false;
         _initialFineStamp = 0;
         _initialCoarseStamp = 0;
@@ -292,8 +266,6 @@ public sealed class MovementExecution
         +$"attempts={InitialBuildAttempts} refused={InitialBuildRefusals}";
     public string TerminalCursorDebug { get; private set; } = "<not-ended>";
     public string TerminalSharedMovementDebug { get; private set; } = "<not-ended>";
-    public int SameBlockerCollisionTicks => _sameBlockerCollisionTicks;
-    public int SameBlockerRepaths => _sameBlockerRepaths;
     internal int RouteGeneration => _cursor == null ? -1 : _cursor.RouteGeneration;
     internal CLrPath? DebugCursor => _cursor == null ? null : _cursor;
     internal object SharedMovementIdentity =>
@@ -567,8 +539,9 @@ public sealed class MovementExecution
         _lastSharedRequestTarget = requestTarget;
         _hasSharedRequestTarget = true;
         _target = requestTarget;
-        _bestGoalDistance = Vec2.Dist(u.Pos, _target);
-        _lastGoalImprovementTick = world.Tick;
+        UnitPathState path = u.BoundPathState;
+        path.BestGoalDistance = Vec2.Dist(u.Pos, _target);
+        path.LastGoalImprovementTick = world.Tick;
     }
 
     internal delegate bool SoloTryGetSharedPoint(CPrCluster host, UnitLegacy unit, out Vec2 point);
@@ -601,11 +574,12 @@ public sealed class MovementExecution
     }
 
     // 返回 true=首次进入该格。越界坐标走备用 HashSet, 语义与原 (x,y) 集合一致
-    internal bool MarkVisitedProgressCell(World world, int cellX, int cellY)
+    internal bool MarkVisitedProgressCell(UnitLegacy u, World world, int cellX, int cellY)
     {
+        UnitPathState path = u.BoundPathState;
         var map = world.PathingMap;
         War3PathVisitStamps stamps = VisitStamps(world);
-        if (stamps == null) return (_offMapVisitedCells ??= new()).Add((cellX, cellY));
+        if (stamps == null) return (path.OffMapVisitedCells ??= new()).Add((cellX, cellY));
         if (stamps.Cells == null || stamps.Width < map.Width
             || stamps.Height < map.Height)
         {
@@ -614,10 +588,10 @@ public sealed class MovementExecution
         }
         if ((uint)cellX >= (uint)stamps.Width
             || (uint)cellY >= (uint)stamps.Height)
-            return (_offMapVisitedCells ??= new()).Add((cellX, cellY));
+            return (path.OffMapVisitedCells ??= new()).Add((cellX, cellY));
         int index = cellY * stamps.Width + cellX;
-        if (stamps.Cells[index] == _visitedId) return false;
-        stamps.Cells[index] = _visitedId;
+        if (stamps.Cells[index] == path.VisitedId) return false;
+        stamps.Cells[index] = path.VisitedId;
         return true;
     }
 
@@ -625,21 +599,22 @@ public sealed class MovementExecution
     {
         if (_initialized) return;
         _initialized = true;
-        _lastProgressPos = u.Pos;
-        _visitedId = ++VisitStamps(world).NextId;
-        _offMapVisitedCells?.Clear();
-        MarkVisitedProgressCell(world, world.PathingMap.CellX(u.Pos.X),
+        UnitPathState path = u.BoundPathState;
+        path.LastProgressPos = u.Pos;
+        path.VisitedId = ++VisitStamps(world).NextId;
+        path.OffMapVisitedCells?.Clear();
+        MarkVisitedProgressCell(u, world, world.PathingMap.CellX(u.Pos.X),
             world.PathingMap.CellY(u.Pos.Y));
-        _bestGoalDistance = Vec2.Dist(u.Pos, _target);
-        _lastProgressTick = world.Tick;
-        _lastGoalImprovementTick = world.Tick;
+        path.BestGoalDistance = Vec2.Dist(u.Pos, _target);
+        path.LastProgressTick = world.Tick;
+        path.LastGoalImprovementTick = world.Tick;
         u.Transform.EnsureMovementBaseline(world.Tick);
-        _blockedFrames = 0;
-        _lastBlockerId = -1;
-        _sameBlockerCollisionTicks = 0;
-        _sameBlockerRepaths = 0;
-        _lastStallDiagnosticTick = world.Tick;
-        _consecutiveNoOpFrames = 0;
+        path.BlockedFrames = 0;
+        path.LastBlockerId = -1;
+        path.SameBlockerCollisionTicks = 0;
+        path.SameBlockerRepaths = 0;
+        path.LastStallDiagnosticTick = world.Tick;
+        path.ConsecutiveNoOpFrames = 0;
         HasSustainedNoProgress = false;
     }
 
@@ -707,10 +682,11 @@ public sealed class MovementExecution
     // “游标仍活着但单位完全不动”的群组卡住在日志里成为空白。
     internal void LogStallDiagnostic(UnitLegacy u, World world, CursorState st, int stationaryTicks)
     {
+        UnitPathState path = u.BoundPathState;
         if (st == CursorState.Arrived || st == CursorState.GivenUp
             || stationaryTicks < ContactBlockWindowTicks
-            || world.Tick - _lastStallDiagnosticTick < ContactBlockWindowTicks) return;
-        _lastStallDiagnosticTick = world.Tick;
+            || world.Tick - path.LastStallDiagnosticTick < ContactBlockWindowTicks) return;
+        path.LastStallDiagnosticTick = world.Tick;
         {}
     }
 
@@ -859,6 +835,7 @@ public sealed class MovementExecution
         LastCommitTick = tick;
         if (!IsActive || _cursor == null || u?.World == null) return;
         World world = u.World;
+        UnitPathState path = u.BoundPathState;
         LastMovementResult = result;
         if (result is MovementResult.Suppressed or MovementResult.CursorWaiting
             or MovementResult.CursorHeld)
@@ -867,37 +844,37 @@ public sealed class MovementExecution
             return;
         }
         float goalDistance = Vec2.Dist(u.Pos, _target);
-        bool goalImproved = goalDistance <= _bestGoalDistance - ProgressDistance;
+        bool goalImproved = goalDistance <= path.BestGoalDistance - ProgressDistance;
         // Revisiting an old cell cannot refill retries. New terrain cells still
         // count while a legitimate detour initially leads away from the goal.
         bool plainPointMove = _group == null && _contactTarget == null
             && _pathingTarget == null && _completionRadius <= 0f;
-        bool newProgressCell = !plainPointMove || MarkVisitedProgressCell(world,
+        bool newProgressCell = !plainPointMove || MarkVisitedProgressCell(u, world,
             world.PathingMap.CellX(u.Pos.X), world.PathingMap.CellY(u.Pos.Y));
         bool madeProgress = _group != null
             ? goalImproved
-            : newProgressCell && Vec2.Dist(u.Pos, _lastProgressPos) >= ProgressDistance;
+            : newProgressCell && Vec2.Dist(u.Pos, path.LastProgressPos) >= ProgressDistance;
         if (madeProgress)
         {
-            _lastProgressPos = u.Pos;
-            _lastProgressTick = tick;
+            path.LastProgressPos = u.Pos;
+            path.LastProgressTick = tick;
             HasSustainedNoProgress = false;
         }
         // 兜圈子探测用: 只有朝目标净推进一格才计时重置, 原地打转/绕大圈
         // 不算 (独立订单的 madeProgress 只看位移量, 会被打转喂饱)。
-        if (goalImproved || _lastGoalImprovementTick == 0)
+        if (goalImproved || path.LastGoalImprovementTick == 0)
         {
-            _bestGoalDistance = goalDistance;
-            _lastGoalImprovementTick = tick;
+            path.BestGoalDistance = goalDistance;
+            path.LastGoalImprovementTick = tick;
         }
         if (result == MovementResult.Moved)
         {
             if (madeProgress) _cursor.NotifyMovementProgress();
-            _consecutiveNoOpFrames = 0;
-            _blockedFrames = 0;
-            _lastBlockerId = -1;
-            _sameBlockerCollisionTicks = 0;
-            _sameBlockerRepaths = 0;
+            path.ConsecutiveNoOpFrames = 0;
+            path.BlockedFrames = 0;
+            path.LastBlockerId = -1;
+            path.SameBlockerCollisionTicks = 0;
+            path.SameBlockerRepaths = 0;
             BlockingUnit = null;
             return;
         }
@@ -914,12 +891,12 @@ public sealed class MovementExecution
                 && blocker.MovingPresenceFilteredForPlanning;
             int blockerId = blocker?.SimulationId ?? -1;
             if (blocker != null) _ignoredUnits?.Remove(blocker);
-            if (blockerId == _lastBlockerId) _sameBlockerCollisionTicks++;
+            if (blockerId == path.LastBlockerId) path.SameBlockerCollisionTicks++;
             else
             {
-                _lastBlockerId = blockerId;
-                _sameBlockerCollisionTicks = 1;
-                _sameBlockerRepaths = 0;
+                path.LastBlockerId = blockerId;
+                path.SameBlockerCollisionTicks = 1;
+                path.SameBlockerRepaths = 0;
             }
             if (movingBlocker)
             {
@@ -930,8 +907,8 @@ public sealed class MovementExecution
                 bool blockerActuallyMoving = blockerLastMove >= 0
                     && tick - blockerLastMove <= 5;
                 if (blockerActuallyMoving
-                    && ++_blockedFrames < ContactBlockWindowTicks) return;
-                _blockedFrames = 0;
+                    && ++path.BlockedFrames < ContactBlockWindowTicks) return;
+                path.BlockedFrames = 0;
             }
             if (blocker != null)
             {
@@ -941,19 +918,19 @@ public sealed class MovementExecution
                 // 也不会吞掉上次重算后新遇到的 blocker：它会累积到
                 // _contactBlocker，在下一次允许的细化中一并消费。
                 _cursor.NotifyFineEscape(blocker);
-                bool physicalRepathReady = _lastPhysicalRepathTick < 0
-                    || tick - _lastPhysicalRepathTick >= CLrPath.RecomputeIntervalTicks;
+                bool physicalRepathReady = path.LastPhysicalRepathTick < 0
+                    || tick - path.LastPhysicalRepathTick >= CLrPath.RecomputeIntervalTicks;
                 if (physicalRepathReady)
                 {
-                    _lastPhysicalRepathTick = tick;
-                    _sameBlockerRepaths++;
+                    path.LastPhysicalRepathTick = tick;
+                    path.SameBlockerRepaths++;
                     _cursor.NotifyPhysicalBlocked(blocker);
                 }
                 // 挂起闸只作用于远目标的持续堵死 (决战风暴主力): 40+ 帧无净
                 // 位移才挂 (短暂排队 40 帧内必有进展); 近目标 (<6 格, 同点
                 // 挤入) 永不挂 —— 挂起会把每格挤入从 ~12 帧拖到 ~30 帧。
-                if (physicalRepathReady && _sameBlockerRepaths > 1
-                    && tick - _lastProgressTick > 40
+                if (physicalRepathReady && path.SameBlockerRepaths > 1
+                    && tick - path.LastProgressTick > 40
                     && Vec2.Dist(u.Pos, _target) > 6f * 32f)
                     _cursor.RaiseSuspendNative();
             }
@@ -975,8 +952,8 @@ public sealed class MovementExecution
             && world.MovementBatch is CPrCluster speedHost && speedHost.InstalledMovementVelocity(u).LengthSquared > 0.0001f
             && !u.Snared && u.CanMove)
         {
-            _consecutiveNoOpFrames++;
-            if (_consecutiveNoOpFrames >= 2)
+            path.ConsecutiveNoOpFrames++;
+            if (path.ConsecutiveNoOpFrames >= 2)
             {
                 HasSustainedNoProgress = true;
             }
