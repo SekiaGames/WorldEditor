@@ -327,7 +327,7 @@ public sealed class RuntimePlagueBuff : Buff
 
 public sealed class RuntimeDetonateAbility : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Damage { get; private set; }
     public float DispelAmount { get; private set; }
@@ -348,32 +348,7 @@ public sealed class RuntimeDetonateAbility : Ability
     public override void OnLevelDown()=>RefreshDetonateData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        foreach(UnitLegacy victim in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,radius).Where(unit=>unit.Alive&&!unit.Removed
-                    &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-                    &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius)
-                .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            if(DispelAmount>0)
-                foreach(Buff buff in victim.Abilities.OfType<Buff>()
-                            .Where(b=>b.AutoDispel&&b.Magic).ToArray())
-                    victim.RemoveAbility(buff);
-            if(Damage>0)victim.TakeDamage(new DamageData
-            {
-                Source=Owner,Amount=Damage,
-                AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-            });
-        }
-        // 自爆后单位死亡(献祭自身)。
-        Owner?.TakeDamage(new DamageData
-        {
-            Source=Owner,Amount=float.MaxValue,
-            AttackType=AttackType.Spells,DamageType=DamageType.Universal,
-        });
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DetonateAbilitySystem.OnEffect(this,target,point);
+
 }
 #endregion

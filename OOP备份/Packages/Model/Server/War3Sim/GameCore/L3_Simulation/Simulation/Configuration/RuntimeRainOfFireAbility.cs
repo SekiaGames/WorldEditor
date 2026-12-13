@@ -7,9 +7,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
-    Vec2 _targetPoint;
-    EntityRef<War3RainOfFire> _rain;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
+    internal Vec2 _targetPoint;
+    internal EntityRef<War3RainOfFire> _rain;
     internal War3RainOfFire Rain=>_rain.Entity;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
@@ -50,18 +51,8 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        if(Rain!=null)War3RainOfFireOps.Stop(Rain);
-        _targetPoint=point;
-        _rain=War3RainOfFireOps.Begin(Owner.World,Owner,this,objects,point,
-            Math.Max(0,ConfiguredAreaOfEffect),DamagePerWave,MaximumDamagePerWave,
-            BuildingDamageFactor,BurnDamagePerSecond,BurnDuration,ShardCount,
-            _allowedTargets,ResolveEffectArt(),BurnBuffRawcode,Math.Max(1,Level),
-            WaveCount,WaveInterval);
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>RainOfFireAbilitySystem.OnEffect(this,target,point);
+
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
@@ -85,7 +76,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
 
 
 
-    string ResolveEffectArt()
+    internal string ResolveEffectArt()
     {
         BuffTypeData effect=objects?.GetBuff(EffectRawcode);
         if(effect==null)return "";

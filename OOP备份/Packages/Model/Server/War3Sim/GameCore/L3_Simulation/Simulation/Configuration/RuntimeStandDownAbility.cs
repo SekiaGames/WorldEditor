@@ -36,21 +36,6 @@ public sealed class RuntimeBattleStationsAbility : Ability
     public bool CanEnter(UnitLegacy unit)=>unit!=null
         &&unit.TypeId==GetLevelString("UnitID",fallback:"opeo")
         &&!unit.IsIllusion&&!unit.Is(Classification.Summoned);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckCanUse(target,point))return;
-        var hold=Owner.CargoHold;
-        float radius=GetLevelFloat("Area",fallback:2000);
-        int reserved=UnitCargoHoldOps.UsedCargo(hold.Entity)+hold.Entity.Pending.Sum(UnitCargoHoldOps.Cost);
-        foreach(var worker in RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius)
-            .Where(u=>u.PlayerId==Owner.PlayerId&&CanEnter(u)
-                &&Vec2.Dist(u.Pos,Owner.Pos)<=radius&&UnitCargoHoldOps.CanAccept(hold.Entity,u))
-            .OrderBy(u=>Vec2.Dist(u.Pos,Owner.Pos)).ToArray())
-        {
-            if(hold.Entity.Pending.Contains(worker))continue;
-            int cost=UnitCargoHoldOps.Cost(worker);
-            if(reserved+cost>hold.Entity.Capacity)continue;
-            worker.Issue(new TransportLoadOrder(hold.Entity,worker,true,u=>UnitCargoHoldOps.RequestPickup(hold.Entity,u)));reserved+=cost;
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>BattleStationsAbilitySystem.OnEffect(this,target,point);
+
 }

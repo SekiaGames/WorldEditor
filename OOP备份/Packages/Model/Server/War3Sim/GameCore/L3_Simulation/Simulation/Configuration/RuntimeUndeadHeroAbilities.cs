@@ -174,7 +174,8 @@ public sealed class RuntimeDarkRitualAbility : Ability
 
 public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float WaveDistance { get; private set; }
     public float WaveDuration { get; private set; }
@@ -214,30 +215,8 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshImpaleData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||WaveDistance<=0)return;
-        Vec2 direction=point-Owner.Pos;
-        if(direction.Length<=.001f)
-            direction=new Vec2(MathF.Cos(Owner.Facing),MathF.Sin(Owner.Facing));
-        else direction=direction.Normalized;
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ImpaleAbilitySystem.OnEffect(this,target,point);
 
-        Vec2 origin=Owner.Pos;
-        float radius=WaveRadius;
-        float speed=WaveDuration>.001f?WaveDistance/WaveDuration:
-            (MissileSpeed>0?MissileSpeed:2000f);
-        var wave=War3ImpaleWaveOps.Begin(world,Owner,this,ObjectData,objects,origin,direction,
-            WaveDistance,radius,WaveDuration,Damage,AirTime,NormalDuration,HeroDuration,
-            StunBuffRawcode,Math.Max(1,Level),_allowedTargets);
-        // 611480 invokes 613270 before registering later pulses.
-        War3ImpaleWaveOps.Tick(wave,0);
-        if(!War3ImpaleWaveOps.Done(wave))return;
-        wave.Dispose();
-        // Retain the existing presentation carrier; it no longer selects hits.
-        War3LineMissileOps.Create(world, Owner, direction, WaveDistance,
-            MissileArt, speed, onSweep: null);
-    }
 
     public bool CanAffect(UnitLegacy candidate)=>Owner?.World!=null&&candidate?.Alive==true
         &&!candidate.Removed&&!candidate.Hidden&&!candidate.MagicImmune
