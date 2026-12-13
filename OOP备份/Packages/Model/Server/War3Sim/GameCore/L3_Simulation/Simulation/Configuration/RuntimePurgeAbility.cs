@@ -122,61 +122,29 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 
 public class RuntimePurgeBuff : Buff
 {
-    internal float _moveSpeedFactor;
-    internal float _attackSpeedFactor;
-    internal float _slowDuration;
-    internal float _pauseDuration;
+    internal float InitialMoveSpeedFactor { get; }
+    internal float InitialAttackSpeedFactor { get; }
+    internal float SlowDuration { get; }
+    internal float PauseDuration { get; }
     internal bool _spellStealable;
     public RuntimePurgeBuff(
-    float moveSpeedFactor,float attackSpeedFactor,float slowDuration,float pauseDuration=0,bool spellStealable=true) {_magic=false; _moveSpeedFactor=moveSpeedFactor; _attackSpeedFactor=attackSpeedFactor; _slowDuration=slowDuration; _pauseDuration=pauseDuration; _spellStealable=spellStealable; _positive=false; }
+    float moveSpeedFactor,float attackSpeedFactor,float slowDuration,float pauseDuration=0,bool spellStealable=true)
+    {
+        _magic=false;
+        InitialMoveSpeedFactor=moveSpeedFactor;
+        InitialAttackSpeedFactor=attackSpeedFactor;
+        SlowDuration=slowDuration;
+        PauseDuration=pauseDuration;
+        _spellStealable=spellStealable;
+        _positive=false;
+    }
 
-    internal float _appliedMove;
-    internal float _appliedAttack;
-    internal float _elapsed,_moveClock,_attackClock;
-    internal float _moveReduction,_attackReduction;
-    internal bool _rooted;
     public override bool AutoDispel=>false;
     public override bool SpellStealable=>_spellStealable;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Purge")??"Purge";
 
-    protected override void OnBuffAdd()
-    {
-        _moveReduction=_moveSpeedFactor>0?1:0;
-        _attackReduction=_attackSpeedFactor>0?1:0;
-        if(_pauseDuration>0)
-        {
-            _rooted=true;Owner.AddState(StateModType.Snare);
-            Owner.World?.MovementBatch.Cancel(Owner,null);
-        }
-        ApplySlow();
-    }
+    protected override void OnBuffAdd()=>PurgeSystem.OnBuffAdd(this);
 
-    internal void Recover(ref float clock,ref float reduction,float stages,float dt)
-    {
-        if(stages<=0||_slowDuration<=0)return;
-        float step=1f/stages,period=_slowDuration/ stages;
-        clock+=dt;
-        while(clock>=period)
-        {clock-=period;if(Math.Abs(reduction)>1e-6f)reduction-=step;}
-    }
-
-    internal void ApplySlow()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=Owner.MoveSpeedBase*_moveReduction;
-        _appliedAttack=_attackReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
-
-    protected override void OnBuffRemove()
-    {
-        if(_rooted){Owner.RemoveState(StateModType.Snare);_rooted=false;}
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
+    protected override void OnBuffRemove()=>PurgeSystem.OnBuffRemove(this);
 }
