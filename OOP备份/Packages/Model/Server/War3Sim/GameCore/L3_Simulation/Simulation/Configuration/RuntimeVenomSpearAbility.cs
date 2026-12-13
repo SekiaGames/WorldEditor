@@ -110,85 +110,50 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
     }
 }
 
+public struct Contribution
+{
+    public UnitLegacy Source;
+    public float Damage,Movement,Attack;
+    public int Expires;
+
+    public Contribution(UnitLegacy source,float damage,float movement,float attack,int expires)
+    {
+        Source=source;
+        Damage=damage;
+        Movement=movement;
+        Attack=attack;
+        Expires=expires;
+    }
+}
+
 public sealed class RuntimeVenomSpearBuff : Buff
 {
-    internal float _damagePerSecond;
-    internal float _moveSpeedReduction;
-    internal float _attackSpeedReduction;
-    internal int _stackingType;
+    readonly float _damagePerSecond;
+    readonly float _moveSpeedReduction;
+    readonly float _attackSpeedReduction;
+    readonly int _stackingType;
     public RuntimeVenomSpearBuff(float damagePerSecond,
-    float moveSpeedReduction,float attackSpeedReduction,int stackingType) {_magic=false;  _movement=_moveSpeedReduction; _attack=_attackSpeedReduction; DamagePerSecond=_damagePerSecond; _damagePerSecond=damagePerSecond; _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _stackingType=stackingType; _positive=false; }
-
-
-internal struct Contribution
+    float moveSpeedReduction,float attackSpeedReduction,int stackingType)
     {
-        public UnitLegacy Source;
-        public float Damage,Movement,Attack;
-        public int Expires;
-
-        public Contribution(UnitLegacy source,float damage,float movement,float attack,int expires)
-        {
-            Source=source;
-            Damage=damage;
-            Movement=movement;
-            Attack=attack;
-            Expires=expires;
-        }
+        _magic=false;
+        _damagePerSecond=damagePerSecond;
+        _moveSpeedReduction=moveSpeedReduction;
+        _attackSpeedReduction=attackSpeedReduction;
+        _stackingType=stackingType;
+        _positive=false;
     }
-    internal List<Contribution> _sources=[];
-    internal float _movement,_attack;
-    internal float _appliedMove,_appliedAttack;
-    internal float _damageTimer=.01f;
+
+    internal float InitialMovement=>_moveSpeedReduction;
+    internal float InitialAttack=>_attackSpeedReduction;
     public override string Name=>ObjectData?.GetString("Bufftip","Envenomed Spears")??"Envenomed Spears";
-    public float DamagePerSecond { get; internal set; }
+    public float DamagePerSecond=>VenomSpearBuffSystem.DamagePerSecond(this);
     public int StackingType=>_stackingType;
-    int Expiration(float duration)=>duration<=0?int.MaxValue:
-        Owner.World.Tick+(int)(duration/World.TickSeconds);
-    protected override void OnBuffAdd()
-    {
-        if((_stackingType&7)!=0)
-        {
-            _sources.Add(new(Caster,DamagePerSecond,_movement,_attack,
-                Expiration(Permanent?0:Duration)));
-            // StackDoT is permanent; independent StackInfo lifetimes remove contributions.
-            Permanent=true;
-        }
-        ApplyModifiers();
-    }
-    internal void ApplyModifiers()
-    {
-        Owner.SpeedBonus+=_appliedMove;Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=Owner.MoveSpeedBase*_movement;_appliedAttack=_attack;
-        Owner.SpeedBonus-=_appliedMove;Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;_appliedAttack=0;_sources.Clear();
-    }
-    public void Reapply(float damage,float movement,float attack,float duration,UnitLegacy source,Ability ability)
-    {
-        if((_stackingType&7)!=0)
-        {
-            int existingIndex=_sources.FindIndex(entry=>ReferenceEquals(entry.Source,source));
-            if(existingIndex>=0)
-            {
-                Contribution existing=_sources[existingIndex];
-                existing.Expires=Math.Max(existing.Expires,Expiration(duration));
-                _sources[existingIndex]=existing;
-                return; // 5283a0 only refreshes that source's StackInfo lifetime.
-            }
-            _sources.Add(new(source,damage,movement,attack,Expiration(duration)));
-            if((_stackingType&1)!=0)DamagePerSecond+=damage;
-            if((_stackingType&2)!=0)_movement+=movement;
-            if((_stackingType&4)!=0)_attack+=attack;
-            Caster=source;SourceAbility=ability;ApplyModifiers();return;
-        }
-        _movement=movement;_attack=attack;ApplyModifiers();
-        // 514580 chooses the larger remaining total damage, preserving the DoT clock.
-        if(duration>0&&(Permanent||DamagePerSecond*RemainingSeconds>damage*duration))return;
-        DamagePerSecond=damage;Caster=source;SourceAbility=ability;
-        Duration=duration<=0?0:Math.Max(duration,RemainingSeconds);Permanent=duration<=0;
-        RefreshExpiration();
-    }
+
+    protected override void OnBuffAdd()=>VenomSpearBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>VenomSpearBuffSystem.OnBuffRemove(this);
+
+    public void Reapply(float damage,float movement,float attack,float duration,UnitLegacy source,Ability ability)=>
+        VenomSpearBuffSystem.Reapply(this,damage,movement,attack,duration,source,ability);
+
+    internal void RefreshVenomSpearExpiration()=>RefreshExpiration();
 }
