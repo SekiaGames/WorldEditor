@@ -36,7 +36,7 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
         &&target.CorpseCarrier==null&&!target.Alive
         &&!target.IsIllusion&&!target.IsHero&&!target.IsBuilding&&target.PlayerId==Owner.PlayerId
         &&target.Is(Classification.Tauren)&&CheckConfiguredTarget(target);
-    UnitLegacy ChooseCorpse()
+    internal UnitLegacy ChooseCorpse()
     {
         if(Owner?.World==null)return null;
         return RuntimeSpatialUnitQuery.InCastRange(Owner,CastRange)
@@ -66,34 +66,6 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
         point=target?.Pos??Owner.Pos;
         return target!=null;
     }
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        // A script-supplied target is honoured when it is still admissible;
-        // otherwise (the normal targetless command) the ability picks its own.
-        UnitLegacy corpse=target!=null&&CanRevive(target)
-            ?target:ChooseCorpse();
-        if (corpse==null) return;
-        Owner.World.ResolveUnitPositionBeforeRevive(corpse);
-        corpse.Flags &= ~UnitFlags.Dead;
-        corpse.ResetDeathState();
-        // 4ab820 multiplies the raw fractions using 0527e0. 677ef0
-        // treats near-zero restored life as full life, otherwise floors at .5.
-        float life=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(corpse.MaxLife,GetLevelFloat("DataA"));
-        corpse.Life=Math.Clamp(MathF.Abs(life)<.001f?corpse.MaxLife:MathF.Max(.5f,life),0,corpse.MaxLife);
-        float mana=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(corpse.MaxMana,GetLevelFloat("DataB"));
-        // 03afb0 -> 10e2c0 writes through a delta, preserving software-float
-        // subtraction/addition before the scalar mana bounds are applied.
-        float delta=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(mana,-corpse.Mana);
-        corpse.Mana=Math.Clamp(ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(corpse.Mana,delta),0,corpse.MaxMana);
-        // 671400 -> 632a70 -> 676e70 restores type channels, including
-        // after SetUnitPathing(false). Placement above uses the pre-revive state.
-        corpse.PathingEnabled=true;
-        corpse.ResetPathingMasks();
-        Owner.World.RestoreUnitSpatialAfterRevive(corpse);
-        EventBus.Fire(Owner.World, new EventContext
-        {
-            Event = GameEvent.UnitRevived, Source = Owner, Target = corpse,
-            TriggerUnit = corpse, TriggerPlayerId = corpse.PlayerId,
-        });
-    }
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>AncestralSpiritAbilitySystem.OnEffect(this,target,point);
+
 }

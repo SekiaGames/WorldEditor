@@ -6,6 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string NormalFormUnitId { get; private set; }="";
@@ -39,26 +40,8 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target==null&&Owner!=null&&AlternateFormUnitId.Length==4;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        UnitLegacy owner=Owner;
-        if(owner==null||!UnitFactory.Transform(objects,owner,AlternateFormUnitId))return;
-        foreach(RuntimeMetamorphosisBuff old in owner.Abilities
-                    .OfType<RuntimeMetamorphosisBuff>().ToArray())
-            owner.RemoveAbility(old);
-        var buff=new RuntimeMetamorphosisBuff(objects,NormalFormUnitId,LifeBonus);
-        buff.AlternateFormUnitId=AlternateFormUnitId;
-        BuffTypeData data=objects?.GetBuff(MorphBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(MorphBuffRawcode,data,
-            Math.Max(1,Level),owner,this);
-        else buff.BindObjectData(MorphBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=owner.IsHero?HeroDuration:NormalDuration;
-        // 6108c0 creates the timed BEme only for a positive duration.
-        // Our marker also carries form identity/HP; zero must not schedule
-        // its removal on the next tick and undo a permanent campaign form.
-        buff.Permanent=buff.Duration<=0;
-        owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MetamorphosisAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)
         ||value=="-"||value.Length<4?"":value[..4];
