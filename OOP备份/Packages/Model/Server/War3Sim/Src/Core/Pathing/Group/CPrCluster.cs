@@ -315,7 +315,7 @@ public sealed class CPrCluster
         return host != null;
     }
 
-    bool TryHostOfNode(CPrCluster node, out War3IndependentRequestHost host)
+    internal bool TryHostOfNode(CPrCluster node, out War3IndependentRequestHost host)
     {
         host = _independentHostByNode.TryGetValue(node, out EntityRef<War3IndependentRequestHost> entry) ? entry.Entity : null;
         return host != null;
@@ -535,41 +535,14 @@ public sealed class CPrCluster
     internal void DriveIndependentRequestHosts(int tick)
     {
         for (int index = 0; index < _independentHostOrder.Count; index++)
-         DriveHost(_independentHostOrder[index], tick);
+         this.DriveHost(_independentHostOrder[index], tick);
     }
 
-    public void DriveHost(UnitLegacy unit, int tick)
-    {
-        if (!IndependentRequestHosts || !InterleaveIndependentRequestHosts
-            || unit == null || !TryHostOfUnit(unit, out War3IndependentRequestHost host)) return;
-        DriveHost(host, tick);
-    }
 
-    internal void FinishIndependentRequestHosts(int tick)
-    {
-        if (IndependentRequestHosts && InterleaveIndependentRequestHosts)
-            DriveIndependentRequestHosts(tick);
-    }
 
-    internal void FinishRequestHostsInChainOrder(int tick)
-    {
-        for (CPrCluster node = Next; node != null;)
-        {
-            // 1071d0 saves node+8 before calling 1188a0; the callback may
-            // unlink this host while the remaining chain must still run.
-            CPrCluster next = node.Next;
-            if (node.BucketKey is ValueTuple<MovementGroup, int> key
-                && GroupRequestHosts.TryGetValue(key, out CPrCluster grouped)
-                && ReferenceEquals(grouped, node))
-            {
-                key.Item1.DriveUndrivenRequest(key.Item2, tick);
-            }
-            else if (IndependentRequestHosts && InterleaveIndependentRequestHosts
-                && TryHostOfNode(node, out War3IndependentRequestHost solo))
-                DriveHost(solo, tick);
-            node = next;
-        }
-    }
+
+
+
 
     internal List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChain()
     {
@@ -634,42 +607,27 @@ public sealed class CPrCluster
         _independentHostRetired.Clear();
     }
 
-    internal void DriveRequestHost(CPrCluster node, int tick)
-    {
-        
-        try
-        {
-        DriveRequestHostCore(node, tick);
-        }
-        finally {  }
-    }
+
 
     internal MovementExecution RegisteredMover(CPrCluster host, UnitLegacy unit)
         => TryHostOfNode(host, out War3IndependentRequestHost solo)
             ? solo.Order : MoveReqPolicy.MoverOf(unit);
 
-    void DriveRequestHostCore(CPrCluster node, int tick)
+    internal void DriveRequestHostCore(CPrCluster node, int tick)
     {
         if (node.BucketKey is ValueTuple<MovementGroup, int> key
             && GroupRequestHosts.TryGetValue(key, out CPrCluster grouped)
             && ReferenceEquals(grouped, node))
             key.Item1.DriveUndrivenRequest(key.Item2, tick);
         else if (IndependentRequestHosts && TryHostOfNode(node, out War3IndependentRequestHost solo))
-            DriveHost(solo, tick);
+            this.DriveHost(solo, tick);
     }
 
     // 1071d0 visits each registered request cluster, including a grouped
     // cluster whose members produced no movement intent this frame.
-    internal void FinishGroupedRequestHosts(int tick)
-    {
-        for (CPrCluster node = Next; node != null; node = node.Next)
-            if (node.BucketKey is ValueTuple<MovementGroup, int> key
-                && GroupRequestHosts.TryGetValue(key, out CPrCluster host)
-                && ReferenceEquals(host, node))
-                key.Item1.DriveUndrivenRequest(key.Item2, tick);
-    }
 
-    void DriveHost(War3IndependentRequestHost host, int tick)
+
+    internal void DriveHost(War3IndependentRequestHost host, int tick)
     {
         if (host.LastDrivenTick == tick) return;
         host.LastDrivenTick = tick;
