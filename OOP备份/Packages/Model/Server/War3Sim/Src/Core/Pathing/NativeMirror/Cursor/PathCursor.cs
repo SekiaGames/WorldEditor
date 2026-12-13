@@ -30,7 +30,7 @@ public sealed class PathCursor
 
     public WorldPt AdaptiveTarget;
     public List<WorldPt> FineWaypoints = new();
-    private NativeFineSlotCursor? _requestFineSlots;
+    internal NativeFineSlotCursor? _requestFineSlots;
     public WorldPt PublishedFineTarget => _requestFineSlots?.SelectMoveTarget(
         RefreshComparePoint ?? SharedTarget, 1f) ?? (RefreshComparePoint ?? SharedTarget);
     public WorldPt StepTarget;                                   // 本拍步进格端点（门查=速度方向，吸附步进对位）
@@ -257,138 +257,13 @@ public sealed class PathCursor
                 PosNow.Y * CoarseCellsPerWorldUnit).FloorCell(), Record, LocalScan.SizeClass);
     }
 
-    private bool RunFineSearch(WorldPt origin, WorldPt goal, bool allowConnectors = true)
-    {
-        if (FineEngine == null) return false;
-        if (!SearchThrottleTryStart(ref RefreshStampB, NativeConstants.SearchIntervalFine)) return false;
-        // 1133ad: a coarse search leaves bit25 set until 114f50 releases its
-        // queue membership; only then does the fine branch select its bucket.
-        if ((Status & NativeConstants.CurBit25Coarse) != 0)
-            ReleaseSearchQuota();
-        int bucket = SelectStatBucket();
-        FineEngine?.Pyramid?.BakePendingFlush();      // 6f113380 Begin 前 6f109ab0 增量重烘对位
-        // The original clears both entity AABBs after admission, then rebakes
-        // them after search, slot installation, and quota accounting.
-        UpdateFineRecordRectangles(clear: true);
-        try
-        {
-            FineEngine.ConnGateD8 = allowConnectors ? 1 : 0;
-            bool ok = RunFineSearchBody(origin, goal);
-            Status = FineEngine.ReconstructedConnectorCount != 0
-                ? Status | NativeConstants.CurBit24HasConnectors
-                : Status & ~NativeConstants.CurBit24HasConnectors;
-            return ok;
-        }
-        finally { UpdateFineRecordRectangles(clear: false); }
-    }
+    private bool RunFineSearch(WorldPt origin, WorldPt goal, bool allowConnectors = true) =>
+        PathCursorFineSearchSystem.RunFineSearch(this, origin, goal, allowConnectors);
 
-    private void UpdateFineRecordRectangles(bool clear)
-    {
-        var pyramid = FineEngine?.Pyramid;
-        if (pyramid == null) return;
-        if (SelfPresenceA0 != null)
-            pyramid.UpdateWorldRectangle(SelfPresenceA0.Bounds1c, clear);
-        if (Record != null)
-            pyramid.UpdateWorldRectangle(Record.Bounds1c, clear);
-    }
+    private void SyncNativeFineCursor() => PathCursorFineSearchSystem.SyncNativeFineCursor(this);
+    private void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots) =>
+        PathCursorFineSearchSystem.InstallRequestFineSlots(this, slots);
 
-    private bool RunFineSearchBody(WorldPt origin, WorldPt goal)
-    {
-        FineEngine.Scale90 = DiagnosticFineScale90Override
-            ?? (1 << (Execution.PathingSingleton.ClassifySize(SizeB4) >> 1));
-        FineEngine.ChannelShift = (int)((Status >> 30) * 2);
-        FineEngine.ExpandBudget = Budget86;
-        var from = origin.FloorCell();
-        var to = goal.FloorCell();
-        int r = FineEngine.Begin(from, to, 1 << 0, (int)Tick);
-        if (r == 0)
-        {
-            AccountFineSearch(); // 1134cb→1134fd：10f400 返回后不按结果跳过归账
-            return false;
-        }
-        if (r == 1)
-        {
-            // 6f10f400 平凡返回后，6f113380 仍按本次 0 次消耗归账。
-            AccountFineSearch();
-            FineWaypoints = new List<WorldPt> { goal }; _fineIndex = 0; FineCount = 2;
-            FineSlotCount = 1; FineSlotCursor = 0; // 10f160 只追加 1 个 Vec2 槽
-            InstallRequestFineSlots(new List<WorldPt> { goal });
-            Status &= ~NativeConstants.CurBit29FineOff;
-            return true;
-        }
-        int done;
-        while ((done = FineEngine.Pump()) == -1)
-        {
-            if (FineEngine._open.Count == 0 && FineEngine.Expanded > 0) break;   // 堆空（churn 尽）
-            if (FineEngine.Expanded > FineEngine.ExpandBudget) break;
-        }
-        AccountFineSearch();
-        if (done != -1 && done == FineEngine.CellGoal)
-        {
-            FineWaypoints = FineEngine.BuildPath(done).ConvertAll(p => new WorldPt(p.X, p.Y));
-            _fineIndex = 0;                               // 新搜索：消费游标复位
-            FineCount = 2 * FineWaypoints.Count;
-            FineSlotCount = FineCount; FineSlotCursor = 0;
-            InstallRequestFineSlots(FineEngine.BuildNativeFineSlots(done, origin, goal));
-            Status &= ~NativeConstants.CurBit29FineOff;
-            if (FineWaypoints.Count > 0)
-            {
-                var fw = FineWaypoints[0];
-            }
-            return true;
-        }
-        // 未达目标：adaptive 写回 + 最近节点回退（行为级：朝最近可达点走 = 贴近被挡目标）
-        AdaptiveTarget = origin;
-        if (FineEngine.BestCell >= 0)
-        {
-            var br = FineEngine.Records[FineEngine.BestCell];
-            if (FineEngine.BestCell != FineEngine.CellStart)
-            {
-                AdaptiveTarget = new WorldPt(br.X + 0.5f, br.Y + 0.5f);
-                FineWaypoints = FineEngine.BuildPath(FineEngine.BestCell).ConvertAll(p => new WorldPt(p.X, p.Y));
-                _fineIndex = 0;
-                FineCount = 2 * FineWaypoints.Count;
-                FineSlotCount = FineCount; FineSlotCursor = 0;
-                InstallRequestFineSlots(FineEngine.BuildNativeFineSlots(FineEngine.BestCell, origin, AdaptiveTarget));
-                Status |= NativeConstants.CurBit29FineOff;
-                if (FineWaypoints.Count > 0)
-                {
-                    var fw = FineWaypoints[0];
-                }
-                return true;
-            }
-            // 10f400 path C appends the exact origin when best == start.
-            // 113380 still returns 1 and marks +24 as a partial endpoint.
-            FineWaypoints = new List<WorldPt> { origin };
-            _fineIndex = 0; FineCount = 2;
-            FineSlotCount = 1; FineSlotCursor = 0;
-            InstallRequestFineSlots(new List<WorldPt> { origin });
-            if (origin.X != goal.X || origin.Y != goal.Y)
-                Status |= NativeConstants.CurBit29FineOff;
-            else
-                Status &= ~NativeConstants.CurBit29FineOff;
-            return true;
-        }
-        return false;
-    }
-
-    private void AccountFineSearch()
-    {
-        StatBuckets[SelectStatBucket()] += FineEngine.Expanded;
-        if (FineEngine.Expanded < 0x20) RefreshStampB = 0;
-    }
-    private void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots)
-    {
-        _requestFineSlots = new NativeFineSlotCursor(slots, -1);
-        _requestFineSlots.InstallSearchResult();
-        SyncNativeFineCursor();
-    }
-    private void SyncNativeFineCursor()
-    {
-        if (_requestFineSlots == null) return;
-        FineSlotCount = _requestFineSlots.Slots.Count;
-        FineSlotCursor = _requestFineSlots.Cursor;
-    }
     private bool ConnectorEnabled(byte id)
         => FineEngine != null && id < FineEngine.Connections.Count
             && (FineEngine.Connections[id].flag & 1) != 0;
@@ -492,7 +367,7 @@ public sealed class PathCursor
         PathCursorCoarseSearchSystem.SearchThrottleTryStart(this, ref stamp, interval);
 
     // 扁平消费层仅供不挂生产记录链的组件夹具；生产链使用上方原生槽游标。
-    private int _fineIndex;
+    internal int _fineIndex;
     public int FineDebugIndex => _fineIndex;               // 诊断：消费游标位置
     public void ClearFineBuffer()
     {
@@ -502,14 +377,8 @@ public sealed class PathCursor
         _requestFineSlots = null;
         StepValid = false;
     }
-    private bool ConsumeFine()
-    {
-        if (FineWaypoints.Count == 0) { ClearFineBuffer(); return false; }
-        if (_fineIndex < FineWaypoints.Count - 1) _fineIndex++;
-        FineCount = Math.Max(0, FineCount - 2);
-        FineSlotCursor = Math.Min(FineSlotCount, FineSlotCursor + 2);
-        return FineCount >= 0;
-    }
+    private bool ConsumeFine() => PathCursorFineSearchSystem.ConsumeFine(this);
+
 
     // 朝航点的下一格（主轴优先；同行/列 = 直进）。速度/角度由 ConsumeMember 对 CurrentTarget 取，
     // settle 单步否决查的就是本格邻域。
