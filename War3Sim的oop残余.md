@@ -119,6 +119,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - `CLrPathingAcc` 的搜索入口（`FindPath`/`FindMovementPath`/`CanReach`）已外迁到 `CLrPathingAccEntrySystem`，细搜节点/金字塔/开放堆仍由 `CLrPathingAcc` 持有。
 - `CLrPathingSys` 的节点扩展/松弛（`Expand8`/`IsNeighborPathable`/`Relax`）已外迁到 `CLrPathingSysNodeSystem`，节点表/开放堆仍由 `CLrPathingSys` 持有；节点分配/路径重建（`GetOrCreateNode`/`Reconstruct`/`PrepareResultBuffer`/`PushOpen`）也在 `CLrPathingSysNodeSystem`。
 - `Pyramid` 的烘焙/基础探针（`ProbeBlocked`/`ProbeBasePassable`/`BakeL0`/`BakeAggregate`）已外迁到 `PyramidBakeSystem`。
+- `CLrPathingAcc.MeasureWidgetDistance` 已外迁到 `CLrPathingAccEntrySystem`（该类不在 `OOP备份` 清单内，代码行数下降不计入快照）。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
