@@ -267,7 +267,7 @@ public sealed class CPrCluster
             || !Installed.TryGetValue(unit, out installed)
             || !unit.Alive || unit.Removed || !installed.Order.IsActive) return false;
         bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
-            ? ReferenceEquals(installed.Order.Group, key.Item1)
+            ? MovementGroupSystem.SameGroup(installed.Order.Group, key.Item1)
                 && unit.MoveReqId == key.Item2
             : this.TryHostOfNode(host, out War3IndependentRequestHost solo)
                 && ReferenceEquals(solo.Order, installed.Order)
