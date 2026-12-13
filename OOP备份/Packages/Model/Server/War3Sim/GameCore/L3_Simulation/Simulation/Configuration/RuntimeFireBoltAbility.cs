@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFireBoltAbility : Ability
 {
+    internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     TargetFlags _allowedTargets;
     // CAbilityFireBolt's native order getter is 852231 (firebolt).
@@ -40,23 +41,9 @@ public sealed class RuntimeFireBoltAbility : Ability
     public override void OnLevelDown()=>RefreshFireBoltData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||target?.Alive!=true)return;
-        // FireBolt shares 56E3F0 -> 56EA20 with Storm Bolt. DataA and the
-        // selected duration enter the missile constructor before flight.
-        bool hero=target.UsesHeroSpellRules
-            ||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
-        float damage=Damage;
-        float duration=hero?HeroDuration:NormalDuration;
-        int level=Math.Max(1,Level);
-        string buffRawcode=StunBuffRawcode;
-        War3AbilityMissileOps.Create(Owner.World, Owner,target,MissileArt,
-            MissileSpeed>0?MissileSpeed:1000,MissileArc,
-            (world,hit)=>Impact(world,hit,damage,duration,level,buffRawcode),
-            homing:MissileHoming);
-    }
-    void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>FireBoltAbilitySystem.OnEffect(this,target,point);
+
+    internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)
     {
         if(target?.Alive!=true)return;
         if(damage>0)target.TakeDamage(new DamageData

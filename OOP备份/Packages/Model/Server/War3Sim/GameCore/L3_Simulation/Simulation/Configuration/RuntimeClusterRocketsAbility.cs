@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -8,8 +8,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    EntityRef<War3ClusterRockets> _activeEffect;
-    EntityRef<War3SpecialEffect> _areaArt;
+    internal EntityRef<War3ClusterRockets> _activeEffect;
+    internal EntityRef<War3SpecialEffect> _areaArt;
     public War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>EffectDuration;
@@ -60,16 +60,8 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     public override void OnLevelDown()=>RefreshClusterRocketsData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||EffectDuration<=0)return;
-        ClearActiveEffect();
-        if(!string.IsNullOrWhiteSpace(MissileArt))
-            _areaArt=Owner.World.AddSpecialEffect(MissileArt,point,
-                lifeSpan:EffectDuration);
-        _activeEffect=War3ClusterRocketsOps.Begin(Owner.World,this,point);
-        if(IsCasting)Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ClusterRocketsAbilitySystem.OnEffect(this,target,point);
+
 
     internal void EffectCompleted(War3ClusterRockets effect)
     {
@@ -77,7 +69,7 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
         if(IsCasting)FinishChannel(interrupted:false);
         else ClearActiveEffect();
     }
-    void ClearActiveEffect()
+    internal void ClearActiveEffect()
     {
         if(_activeEffect.Entity!=null)War3ClusterRocketsOps.Cancel(_activeEffect.Entity);
         _activeEffect=default;

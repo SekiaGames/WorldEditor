@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    Vec2 _center;
+    internal Vec2 _center;
     internal int _nextWaveTick;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
@@ -37,15 +37,8 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        CompletedWaves=0;
-        if(Owner?.World==null||WaveCount<=0)return;
-        _center=point;
-        _nextWaveTick=Owner.World.Tick+IntervalTicks;
-        Owner.Flags|=UnitFlags.Channeling;
-        SprayMissiles();
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealingSprayAbilitySystem.OnEffect(this,target,point);
+
     internal int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(WaveInterval/World.TickSeconds));
     internal void HealWave()
     {
