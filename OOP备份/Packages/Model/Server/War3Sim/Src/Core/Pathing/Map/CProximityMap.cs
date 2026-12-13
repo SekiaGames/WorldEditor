@@ -14,7 +14,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     internal readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
         new(64,ReferenceEqualityComparer.Instance);
     internal ET.EntityRef<War3PathingQueryState> QueryStateRef;
-    War3PathingQueryState QueryState
+    internal War3PathingQueryState QueryState
     {
         get
         {
@@ -643,58 +643,13 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
     }
 
-    internal int AllocNode()
-    {
-        if (QueryState.PresenceFreeList != -1)
-        {
-            int idx = QueryState.PresenceFreeList;
-            QueryState.PresenceFreeList = _nodes[idx].Next;
-            return idx;
-        }
-        _nodes.Add(default);
-        return _nodes.Count - 1;
-    }
+    internal int AllocNode() => CProximityPresenceRegistrationSystem.AllocNode(this);
+    internal void UnlinkNode(int idx) => CProximityPresenceRegistrationSystem.UnlinkNode(this, idx);
+    public int JobId => CProximityPresenceRegistrationSystem.JobId(this);
+    public void NewJob() => CProximityPresenceRegistrationSystem.NewJob(this);
+    public int NodeCount => CProximityPresenceRegistrationSystem.NodeCount(this);
+    public int TrackedUnitCount => CProximityPresenceRegistrationSystem.TrackedUnitCount(this);
 
-    internal void UnlinkNode(int idx)
-    {
-        var n = _nodes[idx];
-        if (n.Prev != -1)
-        {
-            var prev = _nodes[n.Prev];
-            prev.Next = n.Next;
-            _nodes[n.Prev] = prev;
-        }
-        else
-        {
-            Cells[n.CellIdx].ChainHead = n.Next;   // 是链头: O(1) 更新
-        }
-        if (n.Next != -1)
-        {
-            var next = _nodes[n.Next];
-            next.Prev = n.Prev;
-            _nodes[n.Next] = next;
-        }
-        // 入空闲链
-        n.Prev = -1;
-        n.Next = QueryState.PresenceFreeList;
-        n.CellIdx = -1;
-        n.UnitLegacy = null;
-        _nodes[idx] = n;
-        QueryState.PresenceFreeList = idx;
-    }
-
-    public int JobId => QueryState.QueryJobId;
-    public void NewJob()
-    {
-        if(QueryState.QueryJobId==int.MaxValue)
-        {
-            for(int index=0;index<Cells.Length;index++)Cells[index].QueryJob=0;
-            QueryState.QueryJobId=1;
-        }
-        else QueryState.QueryJobId++;
-    }
-    public int NodeCount => _nodes.Count;
-    public int TrackedUnitCount => _unitNodes.Count;
     internal Vec2 ResolveCreatedBuildingPlacement(UnitLegacy building,
         Func<Vec2,bool> acceptsProjectedPoint,out bool found) =>
         CProximityPlacementSystem.ResolveCreatedBuildingPlacement(this, building, acceptsProjectedPoint, out found);
