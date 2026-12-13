@@ -887,34 +887,16 @@ public sealed class CPrCluster
         _presenceFiltered.Add(unit);
     }
 
-    public void Commit()
-    {
-        Collecting = false;
-        try { CommitPerRequest(final: true); }
-        finally { ResetMemberRecords(); }
-    }
+
 
     // A request registered by the later unit phase cannot enter the already
     // completed 1071d0 chain traversal. Its order will evaluate on the next
     // request pass; do not settle its freshly collected intent this frame.
-    internal void CommitAfterNativeRequestPump()
-    {
-        _members.Clear();
-        Commit();
-    }
 
-    internal void CommitCollectedRequest(CPrCluster host)
-    {
-        if (!Collecting || host == null) return;
-        
-        try
-        {
-        CommitCollectedRequestCore(host);
-        }
-        finally {  }
-    }
 
-    void CommitCollectedRequestCore(CPrCluster host)
+
+
+    internal void CommitCollectedRequestCore(CPrCluster host)
     {
         // 空快速路径: 无成员且无已装速度时, 分区/结算/undriven 扫描均为空操作
         // (7.17M 次/局调用大多落此)。租借两个工作表与快照拷贝纯属浪费。
@@ -1187,7 +1169,7 @@ public sealed class CPrCluster
         ConsumeGateZeroBroadcasts++;
     }
 
-    void CommitPerRequest(bool final)
+    internal void CommitPerRequest(bool final)
     {
         
         SelectSuppressedMembers(_members, _suppressed);
