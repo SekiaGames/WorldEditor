@@ -89,27 +89,18 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeColdArrowsBuff : Buff
 {
-    float _moveSpeedReduction;
-    float _attackSpeedReduction;
     public RuntimeColdArrowsBuff(
-    float moveSpeedReduction,float attackSpeedReduction) { _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _positive=false; }
+    float moveSpeedReduction,float attackSpeedReduction)
+    {
+        InitialMoveSpeedReduction=moveSpeedReduction;
+        InitialAttackSpeedReduction=attackSpeedReduction;
+        _positive=false;
+    }
 
-    float _appliedMove;
-    float _appliedAttack;
+    public float InitialMoveSpeedReduction { get; }
+    public float InitialAttackSpeedReduction { get; }
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Cold Arrows")??"Cold Arrows";
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*_moveSpeedReduction;
-        _appliedAttack=_attackSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
+    protected override void OnBuffAdd()=>ColdArrowsBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ColdArrowsBuffSystem.OnBuffRemove(this);
 }
