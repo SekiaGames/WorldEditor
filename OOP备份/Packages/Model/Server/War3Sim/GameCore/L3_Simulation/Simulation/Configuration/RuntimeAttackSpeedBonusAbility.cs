@@ -11,9 +11,9 @@ public sealed class RuntimeAttackSpeedBonusAbility : AuraAbility
 public sealed class RuntimeAttackSpeedBonusAuraBuff : AuraBuff
 {
     readonly float _value;
-    float _applied;
     public RuntimeAttackSpeedBonusAuraBuff(float value) => _value = value;
     public override string Name => ObjectData?.GetString("Bufftip", "Attack Speed Bonus") ?? "Attack Speed Bonus";
-    protected override void OnBuffAdd() { _applied = _value; Owner.AttackSpeedBonusPct += _applied; }
-    protected override void OnBuffRemove() { Owner.AttackSpeedBonusPct -= _applied; _applied = 0; }
+    public float AttackSpeedFactor=>_value;
+    protected override void OnBuffAdd()=>AuraFlatBonusSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>AuraFlatBonusSystem.OnBuffRemove(this);
 }

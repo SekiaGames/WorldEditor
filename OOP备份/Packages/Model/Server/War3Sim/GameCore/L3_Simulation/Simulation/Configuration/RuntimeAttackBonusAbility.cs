@@ -11,11 +11,10 @@ public sealed class RuntimeAttackBonusAbility : AuraAbility
 public sealed class RuntimeAttackBonusAuraBuff : AuraBuff
 {
     readonly float _value;
-    float _applied;
     public RuntimeAttackBonusAuraBuff(float value) => _value = value;
     public override string Name => ObjectData?.GetString("Bufftip", "Attack Bonus") ?? "Attack Bonus";
     public float AttackBonus => _value;
 
-    protected override void OnBuffAdd() { _applied = _value; Owner.DamageBonus += _applied; }
-    protected override void OnBuffRemove() { Owner.DamageBonus -= _applied; _applied = 0; }
+    protected override void OnBuffAdd()=>AuraFlatBonusSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>AuraFlatBonusSystem.OnBuffRemove(this);
 }
