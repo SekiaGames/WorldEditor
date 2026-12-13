@@ -13,8 +13,8 @@ public sealed class CLrPathingSys
     internal readonly uint[] _nodeIndexStamp; // cell -> 节点索引所属搜索代次
     internal uint _searchStamp;
     // 环掩码的每搜索阻挡 memo (戳记 = _searchStamp, 相邻节点环大量重叠)。
-    byte[] _ringMemo;
-    int[] _ringMemoStamp;
+    internal byte[] _ringMemo;
+    internal int[] _ringMemoStamp;
     internal readonly PathNode[] _nodes;      // 节点表 (容量 = 格数)
     internal CPriorityQSlim _open;
     readonly List<int> _reconstructNodes = new(64);
@@ -36,11 +36,11 @@ public sealed class CLrPathingSys
     internal List<Vec2> ResultBuffer => _search.ResultBuffer ??= new List<Vec2>(64);
 
     [StaticField]
-    static readonly int[] DX = { -1, 0, 1, -1, 1, -1, 0, 1 };
+    internal static readonly int[] DX = { -1, 0, 1, -1, 1, -1, 0, 1 };
     [StaticField]
-    static readonly int[] DY = { -1, -1, -1, 0, 0, 1, 1, 1 };
+    internal static readonly int[] DY = { -1, -1, -1, 0, 0, 1, 1, 1 };
     [StaticField]
-    static readonly int[] Cost = { 21, 15, 21, 15, 15, 21, 15, 21 };
+    internal static readonly int[] Cost = { 21, 15, 21, 15, 15, 21, 15, 21 };
     [StaticField]
     static readonly string[] DIR_NAMES =
         { "NW", "N", "NE", "W", "E", "SW", "S", "SE" };
@@ -160,44 +160,11 @@ public sealed class CLrPathingSys
     }
 
 
-    internal void Expand8(int idx, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore)
-    {
-        ref var n = ref _nodes[idx];
-        int tier=_searchFootprintTier;
-        int ring=_searchRing,span=_searchSpan;
-        uint blockMask=_map.BlockMaskRing(n.X,n.Y,ring,span,mt,self,ignore,
-            _forceOccupancy,_ringMemo,_ringMemoStamp,(int)_searchStamp);
-        if(n.X==_startX&&n.Y==_startY)_liveStartMask=blockMask;
-        if (_search.ContactTarget != null
-            && _map.ContactRecordInRing(n.X,n.Y,ring,span,mt,_search.ContactTarget,
-                self,ignore,_forceOccupancy))
-        {
-            _search.ContactHit = true;
-            _search.ContactNode = idx;
-            return;
-        }
-        if (_pathingTarget != null
-            && _map.PathTexRecordInRing(n.X,n.Y,ring,span,mt,_pathingTarget,self))
-        {
-            _search.ContactHit=true;
-            _search.ContactNode=idx;
-            return;
-        }
-        for (int dir = 0; dir < 8; dir++)
-        {
-            int nx = n.X + DX[dir], ny = n.Y + DY[dir];
-            bool open = IsNeighborPathable(nx,ny,dir,tier,blockMask);
-            if (!open) continue;
-            int nbIdx = GetOrCreateNode(nx, ny);
-            if (nbIdx < 0) continue;
-            int beforeBest = (int)_bestDistSq;
-            Relax(nbIdx, idx, Cost[dir]);
-            
-        }
-    }
+    internal void Expand8(int idx, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore) =>
+        CLrPathingSysNodeSystem.Expand8(this, idx, mt, collisionSize, self, ignore);
 
     [StaticField]
-    static readonly uint[] TierArcMasks = {
+    internal static readonly uint[] TierArcMasks = {
         0x83,   0x02,   0x0e,   0x80,   0x08,   0xe0,   0x20,   0x38,     // tier0
         0xc07,  0x006,  0x03e,  0xc00,  0x030,  0xf80,  0x180,  0x1f0,   // tier1
         0xe00f, 0x000e, 0x00fe, 0xe000, 0x00e0, 0xfe00, 0x0e00, 0x0fe0,  // tier2
@@ -300,35 +267,11 @@ public sealed class CLrPathingSys
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    bool IsNeighborPathable(int nx,int ny,int dir,int tier,uint blockMask)
-    {
-        if ((uint)nx >= (uint)_width || (uint)ny >= (uint)_height) return false;
-        return (blockMask & TierArcMasks[tier * 8 + dir]) == 0;
-    }
-
-    static bool IsDiagonal(int dir) => dir == 0 || dir == 2 || dir == 5 || dir == 7;
-
-    void Relax(int nbIdx, int parentIdx, int stepCost,
-        byte incomingConnectorId=0)
-    {
-        ref var nb = ref _nodes[nbIdx];
-        int newG = _nodes[parentIdx].G + stepCost;
-        if (nb.State == -1)
-        {
-            nb.H = Heuristic(nb.X, nb.Y, _goalX, _goalY);
-            uint d2 = DistSq(nb.X, nb.Y, _goalX, _goalY);
-            if (d2 < _bestDistSq) { _bestDistSq = d2; _closestNode = nbIdx; }
-        }
-        else
-        {
-            if (nb.G <= newG) { return; } // 旧路径更优
-            }
-        nb.Parent = parentIdx;
-        nb.IncomingConnectorId=incomingConnectorId;
-        nb.G = newG;
-        nb.State = -2;
-        PushOpen(nbIdx);
-    }
+    internal bool IsNeighborPathable(int nx,int ny,int dir,int tier,uint blockMask) =>
+        CLrPathingSysNodeSystem.IsNeighborPathable(this, nx, ny, dir, tier, blockMask);
+    private void Relax(int nbIdx, int parentIdx, int stepCost,
+        byte incomingConnectorId=0) =>
+        CLrPathingSysNodeSystem.Relax(this, nbIdx, parentIdx, stepCost, incomingConnectorId);
 
     internal void PushOpen(int idx)
     {
