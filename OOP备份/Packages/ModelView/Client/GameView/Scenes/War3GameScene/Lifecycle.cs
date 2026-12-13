@@ -1,4 +1,4 @@
-using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
+﻿using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
 using ET.WorldEditor.Game.Legacy;
 using PathingData = ET.OpenWC3.War3Formats.PathingData;
 using TerrainData = ET.OpenWC3.MapBrowser.TerrainData;
@@ -158,37 +158,6 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
     {
         return new War3LoadingScreenRenderer(State.Visual.World.Entity.Map.Entity, State.Sim.SelectedRace);
     }
-
-    void ET.Client.IGameHudHost.SendChat(string text, bool alliesOnly) => SendPlayerChat(text, alliesOnly);
-
-    void ET.Client.IGameHudHost.SaveSettings() => State.Settings.UserSettings?.Save();
-
-    void ET.Client.IGameHudHost.ExitToMenu() => Back();
-
-    void ET.Client.IGameHudHost.SelectDialogButton(int dialogId, int buttonId)
-    {
-        State.SendGameCommand(new GameUiCommand(GameUiCommandKind.DialogButton,
-            $"{dialogId}:{buttonId}"));
-    }
-
-    void ET.Client.IGameHudHost.HandleItemDragReleased(int fromSlot, int toSlot,
-        System.Numerics.Vector2 uiPosition) => HandleInventoryDragReleased(fromSlot, toSlot, uiPosition);
-
-    private void AddChatLine(string line) => ET.Client.UIGameHudHelperSystem.AddChatLine(State.UI.UiGameHud, line);
-
-    private bool ChatInputActive => ET.Client.UIGameHudHelperSystem.ChatInputActive(State.UI.UiGameHud);
-
-    private void BeginChatInput(bool alliesOnly) => ET.Client.UIGameHudHelperSystem.BeginChatInput(State.UI.UiGameHud, alliesOnly);
-
-    private void CancelChatInput() => ET.Client.UIGameHudHelperSystem.CancelChatInput(State.UI.UiGameHud);
-
-    ET.Client.IUIGameHudView ET.Client.IGameHudHost.CreateView()
-    {
-        GameHudScreen screen = new() { GameplayConfig = GameplayConfig(), Scene = ClientScene };
-        screen.Load(HudRaceName(), sample: false, State.Settings.UserSettings, State.Sim.Misc);
-        return screen;
-    }
-
 
     private LoadingStage CurrentStage => _stateView.Entity?.Settings.Stage ?? LoadingStage.Begin;
 
