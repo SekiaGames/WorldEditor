@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -11,12 +11,12 @@ public sealed class CastOrder : COrder
 {
     public Ability Ability;
     public bool Automatic;
-    struct CastState
+    internal struct CastState
     {
         public UnitLegacy Target;
         public bool CheckedBeforeQueue;
     }
-    CastState _castState;
+    internal CastState _castState;
     public UnitLegacy Target
     {
         get=>_castState.Target;
@@ -63,25 +63,11 @@ public sealed class CastOrder : COrder
     /// ★ 不比 JassOrderId: 入队前 <see cref="PrepareForQueue"/> 会把它 resolve 成
     ///   技能自己的施法 id, 新旧两条可能一个已 resolve 一个还没, 比了会漏。
     /// </summary>
-    internal bool IsSameCastAs(CastOrder other) => other != null
-        && ReferenceEquals(Ability, other.Ability)
-        && ReferenceEquals(Target, other.Target)
-        && ReferenceEquals(DestructableTarget, other.DestructableTarget)
-        && Point.X == other.Point.X && Point.Y == other.Point.Y;
+
 
     // 切换类技能在修改订单链前先做队列检查，返回 false 的不进入队列。
 
-    internal bool PrepareForQueue()
-    {
-        if (_castState.CheckedBeforeQueue) return true;
-        if (Ability != null) JassOrderId = Ability.ResolveCastOrderId(JassOrderId);
-        bool accepted = Ability != null && !Ability.IsDisabled
-            && !Ability.Owner.IsIllusion
-            && Ability.CheckCastOrder(JassOrderId)
-            && Ability.CheckBeforeQueue(Target, Point, JassOrderId);
-        _castState.CheckedBeforeQueue = accepted;
-        return accepted;
-    }
+
 
     internal COrder BeginTimedCast()
     {
@@ -118,11 +104,7 @@ public sealed class CastOrder : COrder
         unit.BeginCastAnimation(this);
     }
 
-    internal void EndApproach(UnitLegacy u, bool interrupted)
-    {
-        if (_approachStarted) COrderDispatch.OnEnd(_approach, u, interrupted);
-        _approachStarted = false;
-    }
+
 
     public override string ToString() => $"施放 {Ability.Name}" + (Target != null ? $"→{Target.Name}" : "");
 }
