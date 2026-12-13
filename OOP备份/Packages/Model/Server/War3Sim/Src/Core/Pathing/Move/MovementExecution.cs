@@ -132,22 +132,13 @@ public sealed class MovementExecution
         MovementTargetSystem.PathTexContactPressed(this, u);
 
     // 被同组移动请求选中: 只重算该候选自己的路径，不推开单位，也不让整组同时重寻。
-    internal bool RequestMoveReqReroute()
-    {
-        if (_cursor == null) return false;
-        return true;
-    }
+    internal bool RequestMoveReqReroute() => MovementPathingWorkSystem.RequestMoveReqReroute(this);
     public bool IsActive { get; internal set; } = true;
     internal bool _behaviorSuspended;
     internal bool BehaviorSuspended => _behaviorSuspended;
     internal uint IntentVersion;
-    internal void SuspendBehavior(UnitLegacy unit)
-    {
-        _behaviorSuspended = true;
-        unit.World?.MovementBatch.Cancel(unit, this);
-        ReleasePathingWorkReservation(unit);
-    }
-    internal void ResumeBehavior() => _behaviorSuspended = false;
+    internal void SuspendBehavior(UnitLegacy unit) => MovementPathingWorkSystem.SuspendBehavior(this, unit);
+    internal void ResumeBehavior() => MovementPathingWorkSystem.ResumeBehavior(this);
     public int LastExecuteTick { get; internal set; } = -1;
     public int LastCommitTick { get; internal set; } = -1;
     // EP-W2 诊断: 本拍求值是否落在成员抑制支 (0x42 冷却, 轻量消费对位)。
@@ -222,19 +213,13 @@ public sealed class MovementExecution
 
 
 
-    internal void ReleasePathingWorkReservation(UnitLegacy u)
-    {
-        u?.World?.PathingWork.Cancel(this);
-    }
-    public void OnPathingWorkSeatReleased()
-    {
-        if (_cursor != null) _cursor.OnPathingWorkSeatReleased();
-    }
+    internal void ReleasePathingWorkReservation(UnitLegacy u) => MovementPathingWorkSystem.ReleasePathingWorkReservation(this, u);
+    public void OnPathingWorkSeatReleased() => MovementPathingWorkSystem.OnPathingWorkSeatReleased(this);
     internal void ResetForRebuild() => MovementTargetSystem.ResetForRebuild(this);
 
     // Native 03f230 can install a new task scalar on the same unit mover.
     // Caller rebuilds the cursor when changing between task phases.
-    internal void InstallTaskCompletionRadius(float radius)=>_completionRadius=MathF.Max(0f,radius);
+    internal void InstallTaskCompletionRadius(float radius) => MovementPathingWorkSystem.InstallTaskCompletionRadius(this, radius);
 
     public void UpdateTarget(Vec2 target, float repathThreshold = 64f, float completionRadius = 0f) =>
         MovementTargetSystem.UpdateTarget(this, target, repathThreshold, completionRadius);
