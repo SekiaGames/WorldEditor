@@ -1,3 +1,4 @@
+using ET.OpenWC3.Pathing;
 using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;

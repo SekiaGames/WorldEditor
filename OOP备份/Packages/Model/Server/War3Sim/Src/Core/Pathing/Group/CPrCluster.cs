@@ -28,7 +28,7 @@ public sealed class CPrCluster
 
     // ---- 组回指 + 引用计数 (EP14 §3 P5) ----
     internal EntityRef<War3CPrClusterGroup> _group;
-    internal War3CPrClusterGroup GroupCluster() => _group.Entity;
+
 
 
 
@@ -124,14 +124,7 @@ public sealed class CPrCluster
     internal Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     internal Stack<List<UnitLegacy>> _requestMemberSnapshots;
 
-    internal Vec2 PredictedObjectPoint(UnitLegacy target)
-    {
-        if (target?.World?.NativeMemberRelationClockEnabled != true)
-            return target?.Pos ?? default;
-        return NativeMemberVelocityCommit.Settle(target.Pos,
-            this.InstalledMovementVelocity(target),
-            target.Transform.NativeMemberReadout(0f));
-    }
+
     public CPrCluster(World world = null) => _world = world;
 
     internal const int NativeRequestMemberCap = NativeMemberCapacity;

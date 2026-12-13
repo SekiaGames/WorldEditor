@@ -1,4 +1,5 @@
-﻿namespace ET.OpenWC3.Game;
+using ET.OpenWC3.Pathing;
+namespace ET.OpenWC3.Game;
 
 /// <summary>Arep: manual/autocast repair entry. The sustained work order is owned by JASS construction runtime.</summary>
 
