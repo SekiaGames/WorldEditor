@@ -79,24 +79,12 @@ public sealed class RuntimeBattleRoarAbility : Ability
 public sealed class RuntimeBattleRoarBuff(
     float attackDamageBonus,float armorBonus,float lifeRegeneration) : Buff
 {
-    float _appliedArmor;
-    float _appliedRegeneration;
+    internal float InitialArmorBonus=>armorBonus;
+    internal float InitialLifeRegeneration=>lifeRegeneration;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Battle Roar")??"Battle Roar";
-    protected override void OnBuffAdd()
-    {
-        _appliedArmor=armorBonus;
-        _appliedRegeneration=lifeRegeneration;
-        Owner.ArmorBonus+=_appliedArmor;
-        Owner.LifeRegen+=_appliedRegeneration;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.ArmorBonus-=_appliedArmor;
-        Owner.LifeRegen-=_appliedRegeneration;
-        _appliedArmor=0;
-        _appliedRegeneration=0;
-    }
+    protected override void OnBuffAdd()=>BattleRoarBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>BattleRoarBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
         if(damage.IsAttack)
