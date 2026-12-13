@@ -277,116 +277,15 @@ public sealed class Pyramid
 
     // native ed40 tier0 支的爬层（tier 1..3 = 实现 L0..L2）：首非零祖先断（部分挡也算非零），
     // 全零 → 坍缩到最粗零态块（戳+建档钩子）；否则留在格记录（native tier0 恒不返 -2）。
-    public int ClimbCoarsest(int x, int y, int fallbackId, PyramidCtx? ctx = null, int shift = 0)
-    {
-        ctx ??= Ctx;
-        ulong cur = 0;
-        int cl = -1;
-        for (int l = 0; l <= 2; l++)
-        {
-            var lvl = Levels[l];
-            if (lvl?.Entries == null) break;
-            int px = x >> (l + 1), py = y >> (l + 1);
-            if ((uint)px >= (uint)lvl.Width || (uint)py >= (uint)lvl.Height) break;   // native 无符号界检（负值回绕）
-            ulong e = lvl.Entries[py * lvl.Width + px];
-            if (PyramidLevel.StateOf(e, shift) != 0) break;
-            cur = e; cl = l;
-        }
-        if (cl < 0) return fallbackId;
-        if ((int)(cur & 0xFFFFFFFFu) != ctx.Stamp2c)
-        {
-            int id16 = (int)((uint)ctx.IdSource6c & 0xFFFFu);
-            ctx.IdSource6c++;
-            cur = (cur & 0xFFFF000000000000UL)
-                | ((ulong)(uint)id16 << 32)
-                | (uint)ctx.Stamp2c;
-            var rl = Levels[cl];
-            int px = x >> (cl + 1), py = y >> (cl + 1);
-            rl.Entries[py * rl.Width + px] = cur;
-            ctx.BlockRecordAlloc?.Invoke(id16, cl + 1, x, y, (int)(cur >> 48 & 0xFF));
-        }
-        return ctx.BlockBase + (int)(cur >> 32 & 0xFFFF);
-    }
+    public int ClimbCoarsest(int x, int y, int fallbackId, PyramidCtx? ctx = null, int shift = 0) =>
+        PyramidTierSystem.ClimbCoarsest(this, x, y, fallbackId, ctx, shift);
 
-    public int ResolveCell(int level, int x, int y, out int outLevel, PyramidCtx? ctx = null, int shift = 0)
-    {
-        ctx ??= Ctx;
-        outLevel = level;
-        int gridShift = level + 1;
-        var lvl = Levels[level];
-        int ux = x >> gridShift, uy = y >> gridShift;
-        if (lvl?.Entries == null || (uint)ux >= (uint)lvl.Width || (uint)uy >= (uint)lvl.Height)
-            return -1;                                   // native 无符号界检（负值回绕 = 越界）
-        ulong cur = lvl.Entries[uy * lvl.Width + ux];
-        int cl = level;
-        int st = PyramidLevel.StateOf(cur, shift);
-        if (st == 1) return -1;
-        if (st == 2) return -2;
-        for (int l = level + 1; l <= 2; l++)
-        {
-            var up = Levels[l];
-            if (up?.Entries == null) break;
-            int px = x >> (l + 1), py = y >> (l + 1);
-            if (px >= up.Width || py >= up.Height) break;
-            ulong e = up.Entries[py * up.Width + px];
-            if (PyramidLevel.StateOf(e, shift) != 0) break;
-            cur = e; cl = l;
-        }
-        outLevel = cl;
-        if ((int)(cur & 0xFFFFFFFFu) != ctx.Stamp2c)
-        {
-            int id16 = (int)((uint)ctx.IdSource6c & 0xFFFFu);
-            ctx.IdSource6c++;
-            cur = (cur & 0xFFFF000000000000UL)
-                | ((ulong)(uint)id16 << 32)
-                | (uint)ctx.Stamp2c;
-            var rl = Levels[cl];
-            int px = x >> (cl + 1), py = y >> (cl + 1);
-            rl.Entries[py * rl.Width + px] = cur;
-            ctx.BlockRecordAlloc?.Invoke(id16, cl + 1, x, y, (int)(cur >> 48 & 0xFF));
-        }
-        return ctx.BlockBase + (int)(cur >> 32 & 0xFFFF);
-    }
+    public int ResolveCell(int level, int x, int y, out int outLevel, PyramidCtx? ctx = null, int shift = 0) =>
+        PyramidTierSystem.ResolveCell(this, level, x, y, out outLevel, ctx, shift);
 
     public int ResolveNativeTier(int tier, int x, int y, out int outTier,
-        PyramidCtx? ctx = null, int shift = 0)
-    {
-        ctx ??= Ctx;
-        outTier = tier;
-        if ((uint)tier >= LevelCount) return -1;
-        var level = Levels[tier];
-        int px = x >> tier, py = y >> tier;
-        if ((uint)px >= (uint)level.Width || (uint)py >= (uint)level.Height) return -1;
-        ulong entry = level.Entries[py * level.Width + px];
-        int state = PyramidLevel.StateOf(entry, shift);
-        if (state == 1) return -1;
-        if (state == 2) return tier == 0 ? -1 : -2;
-        int chosen = tier;
-        for (int next = tier + 1; next < LevelCount; next++)
-        {
-            var upper = Levels[next];
-            int ux = x >> next, uy = y >> next;
-            if ((uint)ux >= (uint)upper.Width || (uint)uy >= (uint)upper.Height) break;
-            ulong candidate = upper.Entries[uy * upper.Width + ux];
-            if (PyramidLevel.StateOf(candidate, shift) != 0) break;
-            entry = candidate;
-            chosen = next;
-        }
-        outTier = chosen;
-        if ((int)(entry & 0xFFFFFFFFu) != ctx.Stamp2c)
-        {
-            int id16 = (int)((uint)ctx.IdSource6c & 0xFFFFu);
-            ctx.IdSource6c++;
-            entry = (entry & 0xFFFF000000000000UL)
-                | ((ulong)(uint)id16 << 32)
-                | (uint)ctx.Stamp2c;
-            var selected = Levels[chosen];
-            int sx = x >> chosen, sy = y >> chosen;
-            selected.Entries[sy * selected.Width + sx] = entry;
-            ctx.BlockRecordAlloc?.Invoke(id16, chosen, x, y, (int)(entry >> 48 & 0xFF));
-        }
-        return ctx.BlockBase + (int)(entry >> 32 & 0xFFFF);
-    }
+        PyramidCtx? ctx = null, int shift = 0) =>
+        PyramidTierSystem.ResolveNativeTier(this, tier, x, y, out outTier, ctx, shift);
 
     // spec §9.2 tierDesc 四档探针掩码（高字节 = 静态标志位视图）
     [StaticField]
