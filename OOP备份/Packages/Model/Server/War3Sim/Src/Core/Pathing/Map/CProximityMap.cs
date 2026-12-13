@@ -71,32 +71,11 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         if (SceneRef.Entity is { } scene) ET.EventSystem.Instance.Publish(scene, new ET.OpenWC3.War3PathingConnectorChanged { Region = region });
     }
 
-    public static MovementChannel ChannelOf(MovementType mt) => mt switch
-    {
-        MovementType.Foot or MovementType.Horse or MovementType.Hover => MovementChannel.Ground,
-        MovementType.Fly => MovementChannel.Air,
-        MovementType.Float => MovementChannel.Sea,
-        MovementType.Amphibious => MovementChannel.Ground | MovementChannel.Sea,
-        _ => MovementChannel.None,
-    };
-
-    // Game.dll: movement name -> 667c10 enum -> 668700(EDX=1/0).
-    // Presence and route query are different masks; MovementChannel above is
-    // retained for grouping/separation and is not a native mask value.
-    public static uint DefaultPresenceMaskOf(MovementType mt)
-        => PathingPresenceMasks.DefaultPresenceMaskOf(mt);
-
-    public static uint DefaultQueryMaskOf(MovementType mt) => mt switch
-    {
-        MovementType.Foot or MovementType.Horse or MovementType.Hover => 2,
-        MovementType.Fly => 4,
-        MovementType.Float => 0x40,
-        MovementType.Amphibious => 0x80,
-        _ => 0,
-    };
-
-    internal static uint QueryMaskOf(MovementType mt, UnitLegacy self) =>
-        self?.PathingQueryMask ?? DefaultQueryMaskOf(mt);
+    public static MovementChannel ChannelOf(MovementType mt) => CProximityMaskSystem.ChannelOf(mt);
+    public static uint DefaultPresenceMaskOf(MovementType mt) => CProximityMaskSystem.DefaultPresenceMaskOf(mt);
+    public static uint DefaultQueryMaskOf(MovementType mt) => CProximityMaskSystem.DefaultQueryMaskOf(mt);
+    internal static uint QueryMaskOf(MovementType mt, UnitLegacy self) => CProximityMaskSystem.QueryMaskOf(mt, self);
+    internal static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => CProximityMaskSystem.UnitBlocksPathing(u, self);
 
     // 托管静态查询 (基础地形 + 建筑 PathTex overlay)
     public bool IsStaticPathable(int cx, int cy, MovementType mt,UnitLegacy self=null) =>
@@ -108,11 +87,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     public bool IsBlocked(int cx, int cy, MovementType mt, UnitLegacy self,
         IReadOnlySet<UnitLegacy> ignore = null, IReadOnlySet<UnitLegacy> forceOccupancy = null) =>
         CProximityQuerySystem.IsBlocked(this, cx, cy, mt, self, ignore, forceOccupancy);
-
-    internal static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => u != null && u.Alive
-        && u.PathingEnabled
-        && !u.MovingPresenceFilteredForPlanning
-        && !u.State.Is(StateModType.DisableUnitCollision);
 
     public bool IsFootprintBlockedInclusive(Vec2 position, MovementType mt,
         float collisionSize, UnitLegacy self, Func<UnitLegacy, bool> ignoreUnit = null) =>
