@@ -101,8 +101,7 @@ public sealed class RuntimeSleepBuff : Buff
     public RuntimeSleepBuff() {_magic=false;  ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; }
 
     public override bool BlocksWebAutoCast=>true;
-    bool _sleepApplied;
-    internal bool SleepApplied { get => _sleepApplied; set => _sleepApplied = value; }
+    internal bool SleepApplied => SleepBuffSystem.SleepApplied(this);
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Sleep")??"Sleep";
@@ -129,25 +128,9 @@ public sealed class RuntimeSleepBuff : Buff
             Owner.RemoveAbility(this);
     }
 
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Sleep);
-        Owner.Orders.InterruptCurrentCast();
-        Owner.Abilities.CancelChannel();
-        Owner.AddState(StateModType.InternalPause);
-        _sleepApplied=true;
-    }
+    protected override void OnBuffAdd()=>SleepBuffSystem.OnSleepAdd(this);
 
-    protected override void OnBuffRemove()
-    {
-        if(_sleepApplied)
-        {
-            Owner.RemoveState(StateModType.Sleep);
-            Owner.RemoveState(StateModType.InternalPause);
-            _sleepApplied=false;
-            Owner.Health.NotifySleepRemoval(Caster);
-        }
-    }
+    protected override void OnBuffRemove()=>SleepBuffSystem.OnSleepRemove(this);
 
 }
 
@@ -158,8 +141,7 @@ public sealed class RuntimeSleepProtectionBuff : Buff
 {
     public RuntimeSleepProtectionBuff() { ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; }
 
-    bool _applied;
-    bool _pauseApplied;
+
     public override string Name=>ObjectData?.GetString("Bufftip","Sleep protection")??"Sleep protection";
     public void RefreshFrom(RuntimeSleepAbility source,float duration)
     {
@@ -169,27 +151,6 @@ public sealed class RuntimeSleepProtectionBuff : Buff
         SourceAbility=source;
         RefreshExpiration();
     }
-    protected override void OnBuffAdd()
-    {
-        Owner.World.MovementBatch.Cancel(Owner,null);
-        Owner.Orders.InterruptCurrentCast();
-        Owner.Abilities.CancelChannel();
-        Owner.AddState(StateModType.Invulnerable);
-        // 512b00 marks an illusion caster with 0x100; 513d50 then skips
-        // acquiring unit +54. Refresh only updates the caster reference.
-        if(Caster?.IsIllusion!=true)
-        {
-            Owner.AddState(StateModType.InternalPause);
-            _pauseApplied=true;
-        }
-        _applied=true;
-    }
-    protected override void OnBuffRemove()
-    {
-        if(!_applied)return;
-        Owner.RemoveState(StateModType.Invulnerable);
-        if(_pauseApplied)Owner.RemoveState(StateModType.InternalPause);
-        _pauseApplied=false;
-        _applied=false;
-    }
+    protected override void OnBuffAdd()=>SleepBuffSystem.OnProtectionAdd(this);
+    protected override void OnBuffRemove()=>SleepBuffSystem.OnProtectionRemove(this);
 }
