@@ -4,7 +4,6 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityMetamorphosis（AEme）：切换到 UnitID 形态并在持续时间后恢复。</summary>
 
-
 public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -65,7 +64,6 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
         ||value=="-"||value.Length<4?"":value[..4];
 }
 
-
 public sealed class RuntimeMetamorphosisBuff : Buff
 
 {
@@ -75,33 +73,15 @@ public sealed class RuntimeMetamorphosisBuff : Buff
     public RuntimeMetamorphosisBuff(
     War3ObjectData objects,string normalFormUnitId,float lifeBonus) { _objects=objects; _normalFormUnitId=normalFormUnitId; _lifeBonus=lifeBonus; _magic=false; }
 
-
     public override bool ShowsDurationBar=>true;
     public string NormalFormUnitId=>_normalFormUnitId;
+    internal War3ObjectData Objects=>_objects;
+    internal float LifeBonus=>_lifeBonus;
+    protected override void OnBuffAdd()=>MetamorphosisBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>MetamorphosisBuffSystem.OnBuffRemove(this);
     public string AlternateFormUnitId { get; set; }="";
     public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString("Bufftip","Metamorphosis")
         ??"Metamorphosis";
-    protected override void OnBuffAdd()
-    {
-        if(Owner!=null)
-        {
-            Owner.MaxLifeBonus+=_lifeBonus;
-            Owner.Life=MathF.Min(Owner.MaxLife,Owner.Life+_lifeBonus);
-        }
-        Owner?.AnimationProperties.Add("alternate");
-        if(Owner!=null)Owner.AnimationRequestVersion++;
-    }
-    protected override void OnBuffRemove()
-    {
-        if(Owner!=null)
-        {
-            Owner.MaxLifeBonus-=_lifeBonus;
-            Owner.Life=MathF.Min(Owner.Life,Owner.MaxLife);
-        }
-        if(Owner?.Alive==true&&_normalFormUnitId.Length==4)
-            UnitFactory.Transform(_objects,Owner,_normalFormUnitId);
-        Owner?.AnimationProperties.Remove("alternate");
-        if(Owner!=null)Owner.AnimationRequestVersion++;
-    }
+
 }

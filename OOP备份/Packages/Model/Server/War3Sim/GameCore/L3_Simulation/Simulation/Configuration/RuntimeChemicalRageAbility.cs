@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 /// 不重复叠加替代单位物编已经携带的战斗属性。
 /// </summary>
 
-
 public sealed class RuntimeChemicalRageAbility : Ability
 {
     readonly War3ObjectData objects;
@@ -81,7 +80,6 @@ public sealed class RuntimeChemicalRageAbility : Ability
     }
 }
 
-
 public sealed class RuntimeChemicalRageBuff : Buff
 
 {
@@ -95,20 +93,8 @@ public sealed class RuntimeChemicalRageBuff : Buff
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Chemical Rage")??"Chemical Rage";
     public string NormalFormUnitId=>_normalFormUnitId;
-    protected override void OnBuffAdd()
-    {
-        if (Owner?.World != null)
-            ET.EventSystem.Instance.Publish(Owner.World.SceneRef.Entity,
-                new War3ChemicalRageStarted { Owner = Owner, Source = SourceAbility });
-    }
-    protected override void OnBuffRemove()
-    {
-        if (Owner?.World != null)
-            ET.EventSystem.Instance.Publish(Owner.World.SceneRef.Entity,
-                new War3ChemicalRageEnded
-                {
-                    Owner = Owner, Source = SourceAbility, Objects = _objects,
-                    NormalFormUnitId = _normalFormUnitId,
-                });
-    }
+    internal War3ObjectData Objects=>_objects;
+    protected override void OnBuffAdd()=>ChemicalRageBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>ChemicalRageBuffSystem.OnBuffRemove(this);
+
 }

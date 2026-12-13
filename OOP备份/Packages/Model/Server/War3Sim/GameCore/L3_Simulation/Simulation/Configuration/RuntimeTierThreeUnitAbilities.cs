@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Freezing Breath（Afrz）：攻击建筑后使其在 Dur 内停止攻击与生产。</summary>
 
-
 public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Ability
 {
     public int AttackEffectPriority=>0x18; // 586fe0 / 586d70.
@@ -88,28 +87,18 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
         ?"":value.Length>4?value[..4]:value;
 }
 
-
-
 public sealed class RuntimeFreezingBreathBuff : Buff
 {
     public RuntimeFreezingBreathBuff() { PausesConstruction = true; _positive=false; }
+    protected override void OnBuffAdd()=>FreezingBreathBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>FreezingBreathBuffSystem.OnBuffRemove(this);
 
     public override string Name=>ObjectData?.GetString("Bufftip","Freezing Breath")
         ??"Freezing Breath";
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Disarm);
-        Owner.AddState(StateModType.DisableAutoCast);
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.RemoveState(StateModType.Disarm);
-        Owner.RemoveState(StateModType.DisableAutoCast);
-    }
+
 }
 
 /// <summary>Pulverize（Awar）：普攻按 DataA 概率造成全额/半额两圈范围伤害。</summary>
-
 
 public sealed class RuntimePulverizeAbility : Ability
 {
@@ -196,7 +185,6 @@ public sealed class RuntimePulverizeAbility : Ability
 
 /// <summary>Corrosive Breath（Acor）：攻击建筑后按 DataA 每秒造成 Dur 秒伤害。</summary>
 
-
 public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -215,8 +203,6 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public BuffTypeData BuffData(string rawcode)=>objects?.GetBuff(rawcode);
 }
 
-
-
 public sealed class RuntimeCorrosiveBreathBuff : Buff
 {
     readonly float damagePerSecond;
@@ -227,7 +213,6 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
     protected override void OnBuffAdd()=>CorrosiveBreathBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>CorrosiveBreathBuffSystem.OnBuffRemove(this);
 }
-
 
 /// <summary>Dispel/Abolish Magic: target selection and effect polarity are separate.</summary>
 
@@ -396,13 +381,6 @@ public sealed class RuntimeDispelMagicAbility : Ability
         }
     }
 
-
-
-
-
-
-
-
 }
 
 /// <summary>Possession（Aps2）：限制目标等级，完成后牺牲女妖并永久转移目标。</summary>
@@ -501,42 +479,9 @@ public sealed class RuntimePossessionAbility : Ability
         // the caster's unit-specific vision grants to the converted unit.
         target.ForceIssue(new COrder(851972));
 
-
-
-
-
-
         EventBus.Fire(target.World, new EventContext { Event=GameEvent.UnitChangedOwner,
 
-
-
-
-
-
-
-
-
-
-
-
             Source=target,Target=target,TriggerUnit=target,TriggerPlayerId=previous,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             PreviousOwnerId=previous });
 

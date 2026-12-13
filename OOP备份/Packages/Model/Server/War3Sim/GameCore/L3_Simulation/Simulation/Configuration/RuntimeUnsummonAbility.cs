@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 // CAbilityUnsummon +3f0 -> 5657e0 -> 565810. Generic spell admission still
@@ -29,11 +29,6 @@ public sealed class RuntimeUnsummonAbility : Ability
                 ()=>target.Abilities.Get<RuntimeGoldMineDepletion>()!=null,
                 ()=>target.RaceId)==0;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        // 5926e0 creates the Buns process on the target. The world binding
-        // owns resource state and the process survives the caster's orders.
-        Owner.World?.Publish(new War3StartUnsummonRequest { Target = target });
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnsummonAbilitySystem.OnEffect(this,target,point);
+
 }

@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>暗影猎手巫毒（AOvd）：引导期间使范围内友军（施法者除外）无敌并魔免。</summary>
 
-
 public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ability
 {
     UnitVoodooField State()=>Owner?.EcsUnit?.GetComponent<UnitVoodooField>();
@@ -39,7 +38,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
         // RangeListener registration schedules its first query at now + .25;
         // it does not synchronously grant protection during SpellEffect.
     }
-
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
@@ -98,30 +96,21 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
 
 /// <summary>CBuffVoodoo: one shared, one-second protection refreshed by any source.</summary>
 
-
 public sealed class RuntimeVoodooBuff : Buff
 {
 public RuntimeVoodooBuff() { _magic=false; }
     public override string Name=>ObjectData?.GetString("Bufftip","Voodoo")??"Voodoo";
+    protected override void OnBuffAdd()=>VoodooBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>VoodooBuffSystem.OnBuffRemove(this);
     public void RefreshProtection()
     {
         ApplyDuration(1,1);
         RefreshExpiration();
     }
-    protected override void OnBuffAdd()
-    {
-        Owner.AddState(StateModType.Invulnerable);
-        Owner.AddState(StateModType.MagicImmune);
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.RemoveState(StateModType.Invulnerable);
-        Owner.RemoveState(StateModType.MagicImmune);
-    }
+
 }
 
 /// <summary>先知地震（AOeq）：持续减速范围内地面敌军并伤害敌方建筑。</summary>
-
 
 public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Ability
 {
@@ -170,7 +159,6 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
         TickRemaining=ActivationDelay;
         Owner.Flags|=UnitFlags.Channeling;
     }
-
 
     internal void StepEffect()
     {
@@ -229,7 +217,6 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
         Remaining=0;
     }
 }
-
 
 public sealed class RuntimeEarthquakeBuff : Buff
 {
@@ -298,7 +285,6 @@ public sealed class RuntimeMassTeleportAbility : Ability
         }
         if(Remaining<=0)CompleteTeleport();
     }
-
 
     internal void CompleteTeleport()
     {

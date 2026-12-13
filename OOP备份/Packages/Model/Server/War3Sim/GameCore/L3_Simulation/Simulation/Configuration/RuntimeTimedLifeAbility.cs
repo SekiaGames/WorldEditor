@@ -7,12 +7,16 @@ namespace ET.OpenWC3.Game;
 /// 确定性倒计时和到期死亡，本 Buff 负责模板身份、驱散分类及字段生命周期。
 /// </summary>
 
-
 public sealed class RuntimeTimedLifeAbility : Buff
 {
     readonly bool _durationConfigured;
     string BaseCode => RuntimeAbilityNumbers.ResolveBaseCode(ObjectData);
     bool DisappearsOnDeath => BaseCode is "BOsf" or "BNsg" or "BNsq";
+    internal bool DurationConfigured=>_durationConfigured;
+    internal string TimedLifeBaseCode=>BaseCode;
+    internal bool TimedLifeDisappearsOnDeath=>DisappearsOnDeath;
+    protected override void OnBuffAdd()=>TimedLifeBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>TimedLifeBuffSystem.OnBuffRemove(this);
 
     public RuntimeTimedLifeAbility() {_magic=false; TimedLife=true; _spellStealable=false; }
     public RuntimeTimedLifeAbility(float duration,bool permanent=false)
@@ -25,30 +29,6 @@ public sealed class RuntimeTimedLifeAbility : Buff
     public override string Name=>ObjectData?.GetString("Bufftip",
         ObjectData.GetString("Name","有时限的生命"))??"有时限的生命";
     // CBuffTimedLife/CBuffWaterElemental +334=3DD150 returns zero.
-
-    protected override void OnBuffAdd()
-    {
-        if(!_durationConfigured)return;
-        // 512ff0 asks +360; CBuffWaterElemental returns zero (4fcbb0),
-        // clearing unit+5c bit200 and setting bit1000. Generic BTLF keeps
-        // the corpse policy. Custom aliases retain their base buff identity.
-        if(BaseCode.Equals("BHwe",StringComparison.Ordinal) || DisappearsOnDeath)
-        {
-            Owner.Decays=false;
-            Owner.Death.RevivalForbidden=true;
-        }
-        Owner.TimedLifeBuffRawcode=Rawcode;
-        Owner.TimedLifeRemaining=Permanent?-1f:Duration;
-    }
-
-    protected override void OnBuffRemove()
-    {
-        if(!Owner.TimedLifeBuffRawcode.Equals(Rawcode,
-               StringComparison.OrdinalIgnoreCase))return;
-        War3UnitBridge.RemoveTimedLife(Owner);
-        Owner.TimedLifeBuffRawcode="";
-        Owner.TimedLifeRemaining=-1f;
-    }
 
     public override void OnAdd()
     {
