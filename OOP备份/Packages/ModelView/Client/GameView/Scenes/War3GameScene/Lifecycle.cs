@@ -1,4 +1,4 @@
-using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
+﻿using UnitFactory = ET.WorldEditor.Game.Legacy.UnitFactory;
 using ET.WorldEditor.Game.Legacy;
 using PathingData = ET.OpenWC3.War3Formats.PathingData;
 using TerrainData = ET.OpenWC3.MapBrowser.TerrainData;
@@ -192,23 +192,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
 
     private LoadingStage CurrentStage => _stateView.Entity?.Settings.Stage ?? LoadingStage.Begin;
 
-    private static string StageName(LoadingStage stage) => stage switch
-    {
-        LoadingStage.Begin => "初始化",
-        LoadingStage.Terrain => "解析地形与地图配置",
-        LoadingStage.Textures => "载入地形纹理",
-        LoadingStage.TerrainPresentation => "建立地形、水面与光照",
-        LoadingStage.SceneResources => "载入模型与场景资源",
-        LoadingStage.WorldConfiguration => "合并地图物编与界面配置",
-        LoadingStage.PlacedUnits => "创建地图预摆单位",
-        LoadingStage.MapAot => "正在准备地图脚本…",
-        LoadingStage.MapScript => "执行地图脚本与触发器",
-        LoadingStage.PresentationPreload => "预热单位、头像、特效与弹道模型",
-        LoadingStage.Pathing => "构建寻路与碰撞网格",
-        LoadingStage.Selection => "初始化镜头与游戏界面",
-        LoadingStage.Behaviours => "挂载行为组件",
-        _ => "进入游戏",
-    };
+    private static string StageName(LoadingStage stage) => War3LoadingStageLabels.Name(stage);
 
     // 阶段之间让出一帧, 该帧的 _Process/_PhysicsProcess 被 LoadingBlocked 挡住
     private async Task<bool> SetupSteps(MapSource map)

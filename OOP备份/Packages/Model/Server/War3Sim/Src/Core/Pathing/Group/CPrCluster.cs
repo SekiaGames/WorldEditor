@@ -28,19 +28,7 @@ public sealed class CPrCluster
 
     internal EntityRef<CPrClusterStorage> _storageRef;
     internal CPrClusterStorage _storage => _storageRef.Entity;
-    internal struct ClusterState
-    {
-        public int MemberRecordCursor;
-        public int Tick;
-        public bool TransientSettlementBucket;
-        public List<int> LastCommittedRequestUnitIds;
-        public List<int> LastDrivenSoloHostUnitIds;
-        public int IndependentHostSerial;
-        public int RequestChainDepth;
-        public List<MovementExecution> MovementRetired;
-        public bool MemberRecordsDirty;
-    }
-    internal ClusterState _state;
+    internal CPrClusterState _state => _storage.StateRef.Entity;
 
     internal List<EntityRef<War3CClMember>> _memberRecords => _storage.MemberRecords ??= new();
     internal List<EntityRef<War3CClMember>> _members = new();
@@ -82,7 +70,11 @@ public sealed class CPrCluster
     public CPrCluster(World world = null)
     {
         _world = world;
-        if (world?.Scene is { } scene) _storageRef = scene.AddChild<CPrClusterStorage>();
+        if (world?.Scene is { } scene)
+        {
+            _storageRef = scene.AddChild<CPrClusterStorage>();
+            _storageRef.Entity.StateRef = scene.AddChild<CPrClusterState>();
+        }
     }
 
     internal const int NativeRequestMemberCap = NativeMemberCapacity;
