@@ -82,13 +82,13 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**353 个文件 / 45,302 行**（Round 350）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 44,875 行**（Round 352）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 16,070 |
 | 视图层（ModelView/Client/GameView） | 54 | 14,003 |
-| 路径镜像（Src/Core/Pathing） | 37 | 8,559 |
+| 路径镜像（Src/Core/Pathing） | 36 | 8,132 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,937 |
@@ -105,7 +105,7 @@ PY
 - 已删除无外部引用的死代码 `ThunderBolt`/`ThunderClap`/`SlowBuff`（`OOP备份` 文件数 361→358）。
 - 字段级扫描已基本清零：`Src` 只剩 2 个命中，1 个是 `War3ResourceManager._disposed`（IDisposable 边界，保留），1 个是 `RuntimeConfigCache` 内嵌 `Tokens.Enumerator` 的游标（struct 误报）。`ModelView` 只剩控件设置与 Godot 节点引用（见第 5 节）。
 - P3 值域层面的第一步已完成：`CPriorityQSlim` 已是 struct；`PointAttackExecution` 的运行时状态进 `UnitPointAttackState`；`MovementRequest`/`CPathingFootprint`/`CProximityMap`/`CLrPath`/`CLrPathingSys`/`CLrPathingAcc`/`CPrCluster` 的散落簿记已收拢为内部数据载体结构；`COrder`/`CastOrder` 的订单载荷、`Ability` 的挂载前状态也收拢为结构。
-- 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`CLrPath`、`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
+- 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
 - P4 剩余同样是结构性的：`Ability` 基类约 460 行、`Runtime*Ability`/`Buff` 的 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链，按族收进系统；`RuntimeAbilityFactory`/`RuntimeAbilityConstructorTable` 随模板化收缩。
 - 注意：类内状态搬进组件/结构后，类本身会多出转发属性与结构声明，`OOP备份` 行数可能上升；判断进度看「类内散落可变字段」、组件/系统数量与冒烟结果，不只看行数。
 
@@ -113,7 +113,7 @@ PY
 
 **P3 门面收缩**
 
-- 路径引擎的形状改造从纯算法容器开始：`CPriorityQSlim` 已是 struct；`MovementGroup`/`CPrCluster` 已改为“Id + `EntityRef<XxxStorage>`”的无状态句柄 struct，数据全部落在各自 Storage；下一步把 `PointAttackExecution` 的运行时状态与 `MovementRequest` 的请求状态划归 Entity/组件，再处理 `CLrPath` 的脱镜像。
+- 路径引擎的形状改造从纯算法容器开始：`CPriorityQSlim` 已是 struct；`MovementGroup`/`CPrCluster` 已改为“Id + `EntityRef<XxxStorage>`”的无状态句柄 struct，数据全部落在各自 Storage；下一步把 `PointAttackExecution` 的运行时状态与 `MovementRequest` 的请求状态划归 Entity/组件。
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
 - 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask`、`CAbility`、`CUnit`、`COrder` 已依次脱基类并内联代理字段，`CAgentWar3` 空壳已删除，当前工程没有 `CAgentWar3` 类型。
@@ -179,15 +179,17 @@ CLrPath 的状态已经在 `UnitPathState`/`PathCursorState` 组件里，剩下�
 
 1. **抽纯函数系统**：新建 `CLrPathRoutingSystem`（静态、无字段），把 `RunCoarseSearch`、`RefineSegment`、`TryAheadCoarse`、`ArcLengthScanFine`、`SamePathingCell` 这些不依赖创建句柄的算法搬过去，参数显式传 `ref PathCursorState cursor` + 输入值，返回值保持现有枚举/结构。`CLrPath` 只留转发。
 2. **收句柄**：把 `Coarse`/`Fine`/`MapRef`/`PathingWorkOwner` 等构造期句柄从 `CLrPath` 字段收敛成 `PathCursorState` 内的一个 `PathEngineHandles` 结构，`CLrPath` 只剩 `ref Cursor` 访问器与外部步进入口。
-3. **替换入口**：`UpdateCore`/`AdvanceNormalContact` 逐步改为调用 1 中的系统；当 `CLrPath` 只剩 `Cursor` 属性与 `Step` 转发时，把 `[EnableClass]` 去掉，退化为对 `UnitPathState` 的静态扩展（`UnitPathStateSystem.Step`），类消失。
+3. **替换入口**：`UpdateCore`/`AdvanceNormalContact` 逐步改为调用 1 中的系统；`CLrPath` 只剩**句柄 + 转发**后去掉 `[EnableClass]`，退化为持 `EntityRef<UnitPathState>` 的 struct（已完成）。
 
 验收：每步 `dotnet build` 0 Error + BootyBay 冒烟（`EXIT=0`、`冒烟结束`×2、异常 0）；第 3 步完成后 `OOP备份` 中 `CLrPath.cs` 条目删除。
 
-### 8.1 第③步（删类）的可行性复评
+### 8.1 第③步（删类）的落地方式
 
-第①步完成后 `CLrPath` 只剩：`_stagingCursor`（未绑定组件时的暂存）、`_pathStateBound`（`UnitPathState` 引用）、常量与入口方法；引擎句柄实际在 `PathCursorState` 组件里。第③步改为“退化为 struct + 扩展”时受阻于调用面：
+`CLrPath` 已退化为 `readonly struct` 句柄（`CLrPathHandle.cs`），只持 `EntityRef<UnitPathState>`，所有游标读写走 `ref PathState.Cursor`；`CLrPath.cs` 条目已从 `OOP备份` 删除。
 
-- `MovementExecution` 有 15 处把 `_cursor`/`_recycledCursor` 与 `null` 比较或赋 `null`（`WaitingForPath`、重寻路判定等），`DebugCursor => _cursor` 也被 `CPrClusterVelocitySystem` 等处以 `?.` 调用。
-- 因此删类需要先做一次性改造：`CLrPath?` + `HasCursor` 判定 + `DebugCursor?` 语义，再改 10 余处调用；这是独立一轮的机械改造，不能与算法迁移混做。
+落地关键点：
 
-结论：第①/②步已完成，`CLrPath` 不再持有引擎状态；第③步按“nullable 化 + DebugCursor 语义”单独排期。
+- **绑定提前**：单位建立 ECS 单位时即 `BindPath(UnitPathState)` 并初始化 `Cursor`（`PathCursorState.CreateDefault`）；`MovementExecution.AcquireInitialCursor` 改为按单位状态重新初始化游标，不再有“未绑定暂存态”。
+- **逐游标杂项归位**：`LocalCollisionBlocker`/`FinePathHasConnectors`/`LastNativeEarlyReturnWithoutWaypointWrite`/`LocalCollisionCheckSerial`/`LastLocalCheckClean`/`QueryCacheVersion` 进 `UnitPathState`。
+- **空游标语义**：`CLrPath` 重载 `==`/`!=`，`PathState == null` 即“无游标”；`MovementExecution._cursor` 用 `default` 表示未建路径，`DebugCursor` 返回 `CLrPath?`，读取方一律先判空。
+- **删除死路径**：`_recycledCursor`/`SetRecycledCursor`/`CursorIdentity`/`unit.Path` 无调用方，已移除。

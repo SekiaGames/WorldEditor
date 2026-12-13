@@ -42,7 +42,6 @@ public sealed class MovementExecution
     internal CPathingFootprint _pathingTarget; // 建筑/树木 PathTex 接触
     internal CPathingFootprint _requestPathingRecord;
     internal CLrPath _cursor;
-    internal CLrPath _recycledCursor;
     internal bool _initialized;
     internal int _lastPhysicalRepathTick = -1; // 局部物理逃逸的确定性节流时刻
     internal Vec2 _lastProgressPos;
@@ -79,10 +78,11 @@ public sealed class MovementExecution
     // 116250 rejects member bits17/18/19 and route bits28/29; bit18 is
     // represented separately by MovementGroup's adjusted-target gate.
     internal bool BlocksGroupSuppression => NativeSpecialTerminal
-        ||_memberFineHasConnectors ||_cursor?.FineResultPartial==true
-        ||_cursor?.CoarseResultPartial==true;
+        ||_memberFineHasConnectors
+        ||(_cursor != null && _cursor.FineResultPartial)
+        ||(_cursor != null && _cursor.CoarseResultPartial);
     internal bool SuppressionSpecialTerminal => NativeSpecialTerminal;
-    internal bool SuppressionFinePartial => _cursor?.FineResultPartial==true;
+    internal bool SuppressionFinePartial => _cursor != null && _cursor.FineResultPartial;
     internal bool SuppressionFineHasConnectors => _memberFineHasConnectors;
     internal bool _nativeMoverDa;
 
@@ -153,8 +153,7 @@ public sealed class MovementExecution
         _requestPathingRecord = requestPathingRecord;
         _searchGoalRadius = MathF.Max(0f, searchGoalRadius);
         RequestTargetObject = requestTargetObject ?? contactTarget ?? group?.TargetObject;
-        _cursor = null;
-        _recycledCursor = null;
+        _cursor = default;
         _initialized = false;
         _lastPhysicalRepathTick = -1;
         _lastProgressPos = default;
@@ -276,11 +275,11 @@ public sealed class MovementExecution
     public bool AbandonedByUnitBlock { get; private set; }
     public UnitLegacy BlockingUnit { get; private set; }
     /// <summary>诊断: 转发给 CLrPath 的配额门 owner 身份。</summary>
-    public object WorkOwner => _cursor?.WorkOwner;
+    public object WorkOwner => _cursor == null ? null : _cursor.WorkOwner;
     public string DescribeOwner()=> $"move:u={_moveReqOwner?.SimulationId}/{_moveReqOwner?.TypeId} "
         +$"active={IsActive} finish={_finishAfterCommit} order={_moveReqOwner?.Current?.GetType().Name} "
         +$"execute={LastExecuteTick} target={_target} state={LastCursorState}";
-    public Vec2 CursorGoalDebug => _cursor?.Goal ?? _target;
+    public Vec2 CursorGoalDebug => _cursor == null ? _target : _cursor.Goal;
     public string RequestHostDebug => _moveReqOwner?.World is World world
         ? this.SoloRequestHosts(world)?.SharedPointDebug(_moveReqOwner) ?? "<none>"
         : "<none>";
@@ -295,9 +294,8 @@ public sealed class MovementExecution
     public string TerminalSharedMovementDebug { get; private set; } = "<not-ended>";
     public int SameBlockerCollisionTicks => _sameBlockerCollisionTicks;
     public int SameBlockerRepaths => _sameBlockerRepaths;
-    internal int RouteGeneration => _cursor?.RouteGeneration ?? -1;
-    internal CLrPath DebugCursor => _cursor;
-    internal object CursorIdentity => _cursor;
+    internal int RouteGeneration => _cursor == null ? -1 : _cursor.RouteGeneration;
+    internal CLrPath? DebugCursor => _cursor == null ? null : _cursor;
     internal object SharedMovementIdentity =>
         _group != null ? _group.Value.SharedMovementIdentity(_moveReqOwner) : null;
     internal int SharedMovementTier =>
@@ -345,10 +343,13 @@ public sealed class MovementExecution
     {
         u?.World?.PathingWork.Cancel(this);
     }
-    public void OnPathingWorkSeatReleased() => _cursor?.OnPathingWorkSeatReleased();
+    public void OnPathingWorkSeatReleased()
+    {
+        if (_cursor != null) _cursor.OnPathingWorkSeatReleased();
+    }
     internal void ResetForRebuild()
     {
-        _cursor = null;
+        _cursor = default;
         _finishAfterCommit = false;
         ResetInitialPathBuild();
     }
@@ -528,7 +529,7 @@ public sealed class MovementExecution
         if (!_group.Value.SharedMovementRefreshFailed(u)
             && _group.Value.SharedMovementNotifyEndpoint(u))
             _group.Value.AdvancePostProcess(u, world.MovementTick);
-        _cursor?.SetRequestTerminalFailure(
+        if (_cursor != null) _cursor.SetRequestTerminalFailure(
             _group.Value.SharedMovementRefreshFailed(u));
         _sharedMovementBudgetExhausted |=
             _group.Value.SharedMovementBudgetExhausted(u);
@@ -557,7 +558,9 @@ public sealed class MovementExecution
         bool memberRefreshAccepted = _group != null && _cursor != null
             && _cursor.NativeMemberRouteSlotResetDue(requestTarget, world.MovementTick);
         if (_group == null)
-            _cursor?.UpdateTarget(requestTarget, 0.001f);
+        {
+            if (_cursor != null) _cursor.UpdateTarget(requestTarget, 0.001f);
+        }
         else if (memberRefreshAccepted)
             _cursor.ResetRouteSlotsForMemberTick(requestTarget);
         if (unchanged) return;
@@ -1151,18 +1154,11 @@ public sealed class MovementExecution
         return result;
     }
 
-    internal void SetRecycledCursor(CLrPath cursor) => _recycledCursor = cursor;
-
-    internal CLrPath AcquireInitialCursor(World world)
+    internal CLrPath AcquireInitialCursor(World world, UnitLegacy unit)
     {
-        if (_recycledCursor != null)
-        {
-            CLrPath cursor = _recycledCursor;
-            _recycledCursor = null;
-            cursor.ResetForReuse(this);
-            return cursor;
-        }
-        return new CLrPath(world.CLrPathingSys, world.CLrPathingAcc, this);
+        UnitPathState state = unit.BoundPathState;
+        CLrPath.Initialize(state, world.CLrPathingSys, world.CLrPathingAcc, this);
+        return new CLrPath(state);
     }
 
     internal void InstallInitialPath(World world, UnitLegacy unit, PathResult route,
@@ -1178,7 +1174,7 @@ public sealed class MovementExecution
         InitialCoarsePointCount = route.Points?.Count ?? 0;
         InitialCoarseEndpoint = InitialCoarsePointCount > 0 ? route.Points[^1] : unit.Pos;
         {}
-        _cursor = AcquireInitialCursor(world);
+        _cursor = AcquireInitialCursor(world, unit);
         _cursor.SetPath(route.Points, _target, unit.MovementType, unit.CollisionSize,
             unit, _completionRadius, _ignoredUnits, _contactTarget, route.ReachedGoal,
             physicalContactEdge: true,
