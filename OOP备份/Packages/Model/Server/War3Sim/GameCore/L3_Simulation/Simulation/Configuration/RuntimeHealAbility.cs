@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
     public float HitPointsGained { get; private set; }
@@ -74,29 +75,8 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
         return CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point)||HitPointsGained<=0)return;
-        float before=target.Life;
-        float amount=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(HitPointsGained,
-            target.Ethereal?Owner.World.GameplayConfigOrNull?.EtherealHealBonus??1f:1f);
-        target.Life=Math.Min(target.MaxLife,target.Life+amount);
-        // 530130 sets Cool + 0.01 before initializing BhEa for 1 + that value.
-        CdRemaining=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(Cooldown,.01f);
-        float duration=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(CdRemaining,1f);
-        var marker=target.GetAbility<RuntimeHealBuff>();
-        if(marker!=null)marker.Refresh(duration);
-        else
-        {
-            marker=new RuntimeHealBuff {Caster=Owner,SourceAbility=this,Duration=duration};
-            var data=objects?.GetBuff("BhEa");
-            if(data!=null)marker.BindBuffObjectData("BhEa",data,Math.Max(1,Level),Owner,this);
-            else marker.BindObjectData("BhEa",ObjectData,Math.Max(1,Level));
-            marker.Duration=duration;
-            target.AddAbility(marker);
-        }
-        {}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealSystem.OnEffect(this,target,point);
+
 }
 
 
