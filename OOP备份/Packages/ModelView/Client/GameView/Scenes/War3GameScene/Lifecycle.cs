@@ -124,7 +124,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
 
     private void SendSimGate()
     {
-        if (_exiting) return;
+        if (Exiting) return;
         if (!State.Sim.GameStart) return;
         bool canStep = !LoadingBlocked && !SimulationBlocked;
         if (State.Sim.SimGateSent == canStep) return;
