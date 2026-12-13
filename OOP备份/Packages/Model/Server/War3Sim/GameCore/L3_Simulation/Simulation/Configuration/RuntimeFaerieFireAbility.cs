@@ -104,60 +104,21 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
 sealed class RuntimeFaerieFireBuff : Buff
 {
     readonly float armorReduction;
-    public RuntimeFaerieFireBuff(float armorReduction) { this.armorReduction = armorReduction; _positive = false; }
-    float _appliedArmor;
-    bool _detectApplied;
-    int _detectionPlayer;
+    public RuntimeFaerieFireBuff(float armorReduction)
+    {
+        this.armorReduction = armorReduction;
+        _positive = false;
+    }
 
+    internal float InitialArmorReduction=>armorReduction;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Faerie Fire")??"Faerie Fire";
 
-    public void Refresh(float reduction,float duration,UnitLegacy caster,Ability source)
-    {
-        ApplyPlayerVisibility(caster?.PlayerId??Owner.PlayerId);
-        Owner.ArmorBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ArmorBonus,_appliedArmor);
-        _appliedArmor=reduction;
-        Owner.ArmorBonus=ET.StandalonePathing.Core.NativeSoftFloat.Add(Owner.ArmorBonus,-_appliedArmor);
-        Caster=caster;SourceAbility=source;
-        if(duration<=0)
-        {
-            Duration=duration;Permanent=true;RefreshExpiration();return;
-        }
-        float remaining=Permanent?0:RemainingSeconds;
-        Permanent=false;
-        if(duration>remaining){Duration=duration;RefreshExpiration();}
-    }
+    public void Refresh(float reduction,float duration,UnitLegacy caster,Ability source)=>
+        FaerieFireBuffSystem.Refresh(this,reduction,duration,caster,source);
 
-    protected override void OnBuffAdd()
-    {
-        _appliedArmor=armorReduction;
-        Owner.ArmorBonus-=_appliedArmor;
-        // 512d60 binds per-player visibility and detection; 5147e0 transfers
-        // both references when the source player changes.
-        ApplyPlayerVisibility(Caster?.PlayerId??Owner.PlayerId);
-    }
+    protected override void OnBuffAdd()=>FaerieFireBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>FaerieFireBuffSystem.OnBuffRemove(this);
 
-    protected override void OnBuffRemove()
-    {
-        Owner.ArmorBonus+=_appliedArmor;
-        if(_detectApplied)
-        {
-            Owner.RemoveAbilityDetection(_detectionPlayer);
-            Owner.RemoveAbilityVision(_detectionPlayer);
-        }
-        _appliedArmor=0;
-        _detectApplied=false;
-    }
-
-    void ApplyPlayerVisibility(int player)
-    {
-        if(_detectApplied&&_detectionPlayer==player)return;
-        if(_detectApplied)
-        {
-            Owner.RemoveAbilityDetection(_detectionPlayer);
-            Owner.RemoveAbilityVision(_detectionPlayer);
-        }
-        Owner.AddAbilityDetection(player);Owner.AddAbilityVision(player);
-        _detectionPlayer=player;_detectApplied=true;
-    }
+    internal void RefreshFaerieFireExpiration()=>RefreshExpiration();
 }
