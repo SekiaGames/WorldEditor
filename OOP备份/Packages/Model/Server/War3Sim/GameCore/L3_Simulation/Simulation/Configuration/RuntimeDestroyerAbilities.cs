@@ -174,27 +174,8 @@ public sealed class RuntimeAbsorbManaAbility : Ability
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>
         Owner!=null&&Owner.Mana<Owner.MaxMana&&MaximumDrain>0&&base.CheckCanUse(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||!CheckTarget(target,point))return;
-        // 5cba70 still binds the missile for an image donor, but skips resources.
-        float drained=target.IsIllusion?0:Math.Max(0,Math.Min(target.Mana,
-            Math.Min(MaximumDrain,Owner.MaxMana-Owner.Mana)));
-        target.Mana-=drained;
-        UnitLegacy recipient=Owner;
-        // CMissileAbsorb 5cba70 removes donor mana at launch; 5b38e0 adds
-        // the saved amount at arrival. Ability removal must not erase a payload.
-        void Arrive(World _,UnitLegacy unit)
-        {
-            if(unit?.Alive==true&&!unit.Removed)unit.Mana=Math.Min(unit.MaxMana,unit.Mana+drained);
-        }
-        if(MissileSpeed>0&&!string.IsNullOrWhiteSpace(MissileArt))
-            War3AbilityMissileOps.Create(world, target,recipient,MissileArt,
-                MissileSpeed,MissileArc,Arrive,homing:MissileHoming);
-        else Arrive(world,recipient);
-        {}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>AbsorbManaAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>

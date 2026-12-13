@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -9,6 +9,7 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
 {
     readonly War3ObjectData objects;
     public RuntimeUnholyFrenzyAbility(War3ObjectData objects) { this.objects = objects;  }
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AttackSpeedFactor { get; private set; }
@@ -61,24 +62,8 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        foreach(RuntimeUnholyFrenzyBuff old in target.Abilities
-                    .OfType<RuntimeUnholyFrenzyBuff>().ToArray())
-            target.RemoveAbility(old);
-        var buff=new RuntimeUnholyFrenzyBuff(AttackSpeedFactor,DamagePerSecond)
-        {
-            Caster=Owner,
-            SourceAbility=this,
-        };
-        BuffTypeData data=objects?.GetBuff(FrenzyBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(FrenzyBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(FrenzyBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.Duration=target.IsHero?HeroDuration:NormalDuration;
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnholyFrenzyAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;

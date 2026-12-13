@@ -241,7 +241,7 @@ public sealed class RuntimeMassTeleportAbility : Ability
 {
     internal UnitLegacy Destination;
     internal float Remaining;
-    bool DestinationLocked;
+    internal bool DestinationLocked;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
     public int NumberOfUnitsTeleported { get; private set; }
@@ -266,21 +266,8 @@ public sealed class RuntimeMassTeleportAbility : Ability
             &&!target.State.Channeling
             &&(Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        Destination=target;
-        Remaining=CastingDelay;
-        Owner.Flags|=UnitFlags.Channeling;
-        if(target!=Owner)
-        {
-            // 3EB760 marks both source and destination occupied (+60 bit200).
-            target.Flags|=UnitFlags.Channeling;
-            target.AddState(StateModType.Stun);
-            DestinationLocked=true;
-        }
-        if(Remaining<=0)CompleteTeleport();
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MassTeleportAbilitySystem.OnEffect(this,target,point);
+
 
     internal void CompleteTeleport()
     {
