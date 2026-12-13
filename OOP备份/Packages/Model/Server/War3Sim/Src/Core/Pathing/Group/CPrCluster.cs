@@ -141,8 +141,8 @@ public sealed class CPrCluster
     // Reuse them only after unlinking and clearing their member references.
     Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
     Stack<List<UnitLegacy>> _installedSnapshots => _storage.InstalledSnapshots ??= new();
-    Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
-    Stack<List<UnitLegacy>> _requestMemberSnapshots;
+    internal Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
+    internal Stack<List<UnitLegacy>> _requestMemberSnapshots;
 
     internal Vec2 PredictedObjectPoint(UnitLegacy target)
     {
@@ -282,7 +282,7 @@ public sealed class CPrCluster
     internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
     internal Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
     internal HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
-    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
+    internal Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
     List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
 
     [StaticField]
@@ -311,7 +311,7 @@ public sealed class CPrCluster
     List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
     List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
     const int IndependentHostPoolLimit = 256;
-    List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
+    internal List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
     internal const int MovementPoolLimit = 256;
     internal Stack<MovementExecution> _movementFree;
 
@@ -500,7 +500,7 @@ public sealed class CPrCluster
 
 
 
-    void PromoteMovementForReuse()
+    internal void PromoteMovementForReuse()
     {
         if (_state.RequestChainDepth != 0 || _state.MemberRecordsDirty
             || _state.MovementRetired is not { Count: > 0 }) return;
@@ -534,7 +534,7 @@ public sealed class CPrCluster
         }
         catch
         {
-            EndRequestChainSnapshot();
+            this.EndRequestChainSnapshot();
             throw;
         }
         finally {  }
@@ -564,28 +564,9 @@ public sealed class CPrCluster
         return result;
     }
 
-    internal void ReleaseRequestChain(List<(CPrCluster Host,List<UnitLegacy> Members)> snapshot)
-    {
-        foreach (var entry in snapshot)
-        {
-            entry.Members.Clear();
-            (_requestMemberSnapshots ??= new()).Push(entry.Members);
-        }
-        snapshot.Clear();
-        (_requestChainSnapshots ??= new()).Push(snapshot);
-        EndRequestChainSnapshot();
-        PromoteMovementForReuse();
-    }
 
-    void EndRequestChainSnapshot()
-    {
-        if (_state.RequestChainDepth > 0) _state.RequestChainDepth--;
-        if (_state.RequestChainDepth != 0 || _independentHostRetired is not { Count: > 0 })
-            return;
-        foreach (EntityRef<War3IndependentRequestHost> host in _independentHostRetired)
-            host.Entity?.Dispose();
-        _independentHostRetired.Clear();
-    }
+
+
 
 
 
@@ -787,14 +768,7 @@ public sealed class CPrCluster
             _groups.Remove(GroupScratch[index]);
     }
 
-    internal War3CPrClusterGroup GroupOf(MovementGroup group)
-    {
-        if (_groups.TryGetValue(group, out EntityRef<War3CPrClusterGroup> native)
-            && native.Entity != null) return native.Entity;
-        War3CPrClusterGroup created = _world.Scene.AddChild<War3CPrClusterGroup>();
-        _groups[group] = created;
-        return created;
-    }
+
 
     // 118500 creates a request cluster and attaches its group once; 116110
     // detaches it only when its final member order is gone. Keep that host
@@ -820,7 +794,7 @@ public sealed class CPrCluster
             _groupRequestOrders.Add(key, orders);
             var host = new CPrCluster(_world) { BucketKey = key };
             host.LinkInto(this);
-            host.SetGroup(GroupOf(group));
+            host.SetGroup(this.GroupOf(group));
             GroupRequestHosts.Add(key, host);
         }
         orders.Add(order);
