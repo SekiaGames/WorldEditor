@@ -10,6 +10,13 @@
 
 行为落在 `[EntitySystemOf]` 系统、`[Event]` 处理器或扩展方法；`Entity` 上只放字段。分析器强制：`ET0006`、`ET0007`/`ET0010`、`ET0011`、`ET0014`、`ET0024`、`ET0032`、`ET0204`（record 为 error）、`CCD001`（禁止声明 class）。
 
+### 验证节奏（2026-12-13 起）
+
+- 每 10 轮执行一次：同步 `OOP备份`、执行 `测试流程.md` 的 BootyBay 冒烟。
+- 其余 9 轮只要求 `dotnet build Launcher.csproj` 为 0 error，不跑冒烟、不刷新 `OOP备份`。
+- 冒烟检查点必须覆盖自上次成功冒烟以来的全部改动。
+
+
 ## 2. Launcher 现状（2026-12-12）
 
 **仿真层**
