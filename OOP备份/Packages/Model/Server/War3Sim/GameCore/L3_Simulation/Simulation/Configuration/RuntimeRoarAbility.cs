@@ -5,10 +5,10 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>Roar（Aroa）：范围内目标获得攻击、护甲和生命/法力回复 Buff。</summary>
 
-
 public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -58,7 +58,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&(TargetLimit==0||EligibleRecipients().Any());
 
-    IEnumerable<UnitLegacy> EligibleRecipients()
+    internal IEnumerable<UnitLegacy> EligibleRecipients()
     {
         if(Owner?.World==null)return Array.Empty<UnitLegacy>();
         float radius=Math.Max(0,ConfiguredAreaOfEffect);
@@ -71,65 +71,9 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
             .OrderBy(unit=>unit.SimulationId);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        IEnumerable<UnitLegacy> candidates=EligibleRecipients();
-        if(TargetLimit!=0)
-        {
-            // 4ff6a0: distance, existing expiry (-1 for untimed), descending
-            // agent id. 4e41b0 first compares directional sharing (67c450).
-            candidates=candidates.OrderByDescending(unit=>PreferSharedSpellRecipients
-                    &&world.SharedSpellsQuery(Owner,unit))
-                .ThenBy(DistanceScore).ThenBy(RemainingScore)
-                .ThenByDescending(unit=>unit.SimulationId);
-            if(TargetLimit>0)candidates=candidates.Take(TargetLimit);
-        }
-        foreach(UnitLegacy candidate in candidates.ToArray())
-        {
-            if(!candidate.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))continue;
-            if(candidate.Attack==null&&!AllowsRecipientsWithoutAttack)continue;
-            float duration=candidate.UsesHeroSpellRules?HeroDuration:NormalDuration;
-            RuntimeRoarBuff existing=candidate.Abilities.OfType<RuntimeRoarBuff>()
-                .FirstOrDefault(buff=>buff.Rawcode.Equals(RoarBuffRawcode,StringComparison.OrdinalIgnoreCase));
-            if(existing!=null)
-            {
-                existing.RefreshRoar(DamageIncreaseFactor,duration,Owner,this,ArmorBonus,LifeRegeneration,ManaRegeneration);
-                continue;
-            }
-            var buff=new RuntimeRoarBuff(DamageIncreaseFactor,ArmorBonus,LifeRegeneration,ManaRegeneration);
-            BuffTypeData data=objects?.GetBuff(RoarBuffRawcode);
-            if(data!=null)buff.BindBuffObjectData(RoarBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else buff.BindObjectData(RoarBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            // 4ef7c0 uses 5e38f0 for heroes and resistant skin. Unlike
-            // Rejuvenation, 61f670 passes the duration without .01 padding.
-            buff.Caster=Owner;buff.SourceAbility=this;
-            buff.Duration=duration;
-            buff.Permanent=buff.Duration<=0;
-            candidate.AddAbility(buff);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>RoarAbilitySystem.OnEffect(this,target,point);
 
-    float DistanceScore(UnitLegacy unit)
-    {
-        float x=ET.StandalonePathing.Core.NativeSoftFloat.Add(unit.Pos.X,-Owner.Pos.X);
-        float y=ET.StandalonePathing.Core.NativeSoftFloat.Add(unit.Pos.Y,-Owner.Pos.Y);
-        return ET.StandalonePathing.Core.NativeSoftFloat.Add(
-            ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(x,x),
-            ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(y,y));
-    }
-    float RemainingScore(UnitLegacy unit)
-    {
-        var buff=unit.Abilities.OfType<RuntimeRoarBuff>()
-            .FirstOrDefault(buff=>buff.Rawcode.Equals(RoarBuffRawcode,StringComparison.OrdinalIgnoreCase));
-        return buff==null?0:buff.Permanent?-1:buff.RemainingSeconds;
-    }
 }
-
-
 
 public sealed class RuntimeRoarBuff : Buff
 {

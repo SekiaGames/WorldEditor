@@ -20,6 +20,9 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
     /// 全部形态的诊断清单；实际施法按目标移动类别选择其中一组。
     /// </summary>
     private List<string> TransformationPool{get;set;}=[];
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags AllowedTargets=>_allowedTargets;
+    internal void SetTransformationTypeId(string value)=>TransformationTypeId=value;
     /// <summary>最近一次实际应用的变形形态 rawcode(空=未变形)。</summary>
     public string TransformationTypeId { get; private set; }="";
 
@@ -72,46 +75,8 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
         string fallback=field switch {"DataC"=>"nshf","DataD"=>"nsha","DataE"=>"nshw",_=>"nshe"};
         return objects?.Get(fallback)!=null?[fallback]:[];
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        float duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        var existing=target.GetAbility<RuntimeHexBuff>();
-        if(existing!=null)
-        {
-            // CBuffHex +350 = 514320: change caster, retain shape and only extend.
-            // 514320 calls 515320 before comparing the active timer.
-            // An empty context ID retains the current identity, not the default.
-            string rawcode=BuffRawcodes.FirstOrDefault()??existing.Rawcode;
-            if(string.IsNullOrEmpty(rawcode))rawcode="BOhx";
-            float activeDuration=existing.Duration;
-            existing.BindBuffObjectData(rawcode,objects?.GetBuff(rawcode),
-                Math.Max(1,Level),Owner,this);
-            existing.SetLevel(Math.Max(1,Level),Math.Max(1,MaxLevel));
-            existing.SetSourceDurations(NormalDuration,HeroDuration);
-            existing.SetSourceTargetRules(_allowedTargets);
-            existing.Duration=activeDuration;
-            existing.RefreshHexDuration(duration);
-            TransformationTypeId=target.SkinTypeId;
-            return;
-        }
-        IReadOnlyList<string> pick=GetTransformationPool(target);
-        string transformationType=pick.Count==0?""
-            :pick.Count==1?pick[0]
-            :pick[Owner?.World?.Rng.Next(pick.Count)??0];
-        TransformationTypeId=transformationType;
-        var buff=new RuntimeHexBuff(HexMoveSpeed,transformationType,objects?.Get(transformationType));
-        buff.BindBuffObjectData(HexBuffRawcode,objects?.GetBuff(HexBuffRawcode),
-            Math.Max(1,Level),Owner,this);
-        buff.SetLevel(Math.Max(1,Level),Math.Max(1,MaxLevel));
-        buff.SetSourceDurations(NormalDuration,HeroDuration);
-        buff.SetSourceTargetRules(_allowedTargets);
-        // 61ff70 schedules initial zero-duration Hex for 0.01 seconds.
-        // Recasting with zero uses 514320's separate permanent refresh rule.
-        if(duration==0)duration=.01f;
-        buff.ApplyDuration(duration,duration);
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HexAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;

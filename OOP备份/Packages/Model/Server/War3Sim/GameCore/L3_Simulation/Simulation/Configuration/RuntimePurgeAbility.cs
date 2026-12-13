@@ -10,6 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -83,40 +84,8 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
         point=target?.Pos??default;return target!=null;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        foreach(Buff buff in target.Abilities.OfType<Buff>()
-                    .Where(buff=>buff.AutoDispel&&buff.Magic).ToArray())
-            target.RemoveAbility(buff);
-        if((target.IsIllusion||(target.Classifications&Classification.Summoned)!=0)
-            &&Owner.World.AreEnemies(Owner,target)
-            &&SummonedUnitDamage>0)
-            target.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=SummonedUnitDamage,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-        if(ManaLoss>0)target.Mana=Math.Max(0,target.Mana-ManaLoss);
-        bool hostile=Owner?.World?.AreEnemies(Owner,target)==true;
-        if(!hostile||!target.Alive)return;
-        float duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        if(duration<=0)return;
-        foreach(var previous in target.Abilities.OfType<RuntimePurgeBuff>()
-            .Where(buff=>buff.Rawcode.Equals(PurgeBuffRawcode,StringComparison.OrdinalIgnoreCase)).ToArray())
-            target.RemoveAbility(previous);
-        var purge=new RuntimePurgeBuff(MoveSpeedFactor,AttackSpeedFactor,duration,
-            target.UsesHeroSpellRules?HeroPauseDuration:UnitPauseDuration);
-        BuffTypeData data=objects?.GetBuff(PurgeBuffRawcode);
-        if(data!=null)purge.BindBuffObjectData(PurgeBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else purge.BindObjectData(PurgeBuffRawcode,ObjectData,
-            Math.Max(1,Level));
-        purge.Duration=duration+.01f;
-        target.AddAbility(purge);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PurgeAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

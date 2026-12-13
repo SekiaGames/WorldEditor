@@ -10,6 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -42,22 +43,10 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||target?.Alive!=true)return;
-        // 4ee5c0 selects target duration before constructing the missile.
-        var payload=new Payload(InitialDamage,DecayingDamage,DamageInterval,
-            MoveSpeedReduction,AttackSpeedReduction,SlowRecoveryPower,
-            target.UsesHeroSpellRules?HeroDuration:NormalDuration,
-            ShadowStrikeBuffRawcode,Math.Max(1,Level),ObjectData);
-        var shot=new Shot(this,objects,Owner,payload);
-        if(!string.IsNullOrWhiteSpace(MissileArt)&&MissileSpeed>0)
-            War3AbilityMissileOps.Create(Owner.World, Owner,target,
-                MissileArt,MissileSpeed,MissileArc,shot.Apply,homing:MissileHoming);
-        else shot.Apply(Owner.World,target);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ShadowStrikeAbilitySystem.OnEffect(this,target,point);
 
-    readonly struct Payload
+
+    internal readonly struct Payload
     {
         public readonly float Initial;
         public readonly float Poison;
@@ -87,7 +76,7 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
         }
     }
 
-readonly struct Shot
+internal readonly struct Shot
     {
         readonly RuntimeShadowStrikeAbility ability;
         readonly War3ObjectData objects;

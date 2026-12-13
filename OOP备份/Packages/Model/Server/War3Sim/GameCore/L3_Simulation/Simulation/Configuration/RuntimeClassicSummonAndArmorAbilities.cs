@@ -282,6 +282,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
 {
     readonly War3ObjectData objects;
     public RuntimeFrostArmorAbility(War3ObjectData objects) { this.objects = objects;  }
+    internal War3ObjectData Objects=>objects;
     TargetFlags _targets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float ArmorDuration { get; private set; }
@@ -332,56 +333,8 @@ public sealed class RuntimeFrostArmorAbility : Ability
         &&(AutoCastActive||RuntimeDruidSpellAi.IsComputerEnabled(Owner))
         &&RuntimeDruidSpellAi.CanInterrupt(Owner);
     public override bool ReceivesPlayerCombatAlarm=>SupportsAutoCast&&AutoCastActive;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true)return;
-        float slowDuration=target.UsesHeroSpellRules?HeroSlowDuration:NormalSlowDuration;
-        string slowRawcode=BuffRawcodes.ElementAtOrDefault(1)??"Bfro";
-        var buff=target.GetAbility<RuntimeFrostArmorBuff>();
-        bool fresh=buff==null;
-        if(fresh)buff=new RuntimeFrostArmorBuff(ArmorBonus,slowDuration,slowRawcode,objects);
-        BuffTypeData data=objects?.GetBuff(BuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(BuffRawcode,data,Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(BuffRawcode,ObjectData,Math.Max(1,Level));
-        if(fresh){buff.Duration=ArmorDuration;buff.Permanent=ArmorDuration<=0;target.AddAbility(buff);}
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>FrostArmorAbilitySystem.OnEffect(this,target,point);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        else buff.RefreshArmor(ArmorBonus,slowDuration,slowRawcode,ArmorDuration);
-    }
 }
 
 

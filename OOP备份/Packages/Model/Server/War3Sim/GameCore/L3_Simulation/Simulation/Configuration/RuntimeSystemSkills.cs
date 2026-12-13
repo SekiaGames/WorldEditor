@@ -242,23 +242,8 @@ public sealed class RuntimeTauntAbility : Ability
     public bool TryAcquireComputerPoint(out Vec2 point)
     {point=Owner.Pos;return CheckCanUse(null,point)&&RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Any(IsEligibleTarget);}
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||Owner.Removed||!Owner.Alive||IsDisabled||Level<1)return;
-        IEnumerable<UnitLegacy> candidates=RuntimeSpatialUnitQuery.Around(world,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Where(IsEligibleTarget);
-        // 587050 sorts squared distance first; stock Dur/HeroDur and DataB/C
-        // are zero. Custom alliance/status priorities need their own contract.
-        if(GetLevelFloat("DataB")==0&&GetLevelFloat("DataC")==0)
-            candidates=candidates.OrderBy(unit=>(Owner.Pos-unit.Pos).LengthSquared)
-                .ThenByDescending(unit=>unit.SimulationId);
-        else candidates=candidates.OrderBy(unit=>unit.SimulationId);
-        foreach(UnitLegacy victim in (MaximumTargets==0?candidates:candidates.Take(MaximumTargets)).ToArray())
-        {
-            victim.CancelOrders();
-            victim.ForceIssue(new COrderTarget(Owner));
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TauntAbilitySystem.OnEffect(this,target,point);
+
 
 }
 #endregion

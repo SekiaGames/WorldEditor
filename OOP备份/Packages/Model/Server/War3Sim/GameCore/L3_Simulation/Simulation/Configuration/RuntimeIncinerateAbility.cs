@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    UnitLegacy _prepaidTarget;
+    internal UnitLegacy _prepaidTarget;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool SupportsAutoCast=>string.Equals(RuntimeAbilityNumbers.ResolveBaseCode(ObjectData),"ANia",StringComparison.OrdinalIgnoreCase);
     public override bool IsPassive=>!SupportsAutoCast;
@@ -27,23 +27,8 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         Owner.Attack?.CommitAttackCooldown(new(cooldown,point,cooldown-point));
         return (point,cooldown-point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        var weapon=Owner.SelectWeapon(target);
-        // 4eded0 -> 476f80(target,slot,1,0,0,0): generic cast already paid.
-        _prepaidTarget=target;
-        try
-        {
-            int rolled=weapon.Roll(Owner.World.Rng);
-            if(weapon.WeaponType==WeaponType.Missile)
-                War3ProjectileOps.Create(Owner.World,Owner,target,weapon,rolled);
-            else if(Owner.TryGetAttackMissile(weapon,target,out var missile))
-                War3ProjectileOps.Create(Owner.World,Owner,target,weapon,rolled,missile);
-            else Owner.DeliverAttack(target,weapon,rolled);
-        }
-        finally{_prepaidTarget=null;}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>IncinerateAbilitySystem.OnEffect(this,target,point);
+
     public float DamageBonusPerStack => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float DeathDamage => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public float DeathRadius => Math.Max(0, GetLevelFloat("DataC", 0, 0f));

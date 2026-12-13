@@ -37,9 +37,9 @@ namespace ET.OpenWC3.Game;
 /// this fraction across allied Bspl holders, including the original victim.
 /// </summary>
 
-
 public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -49,6 +49,7 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
     public float HeroLinkDuration { get; private set; }
     public string LinkBuffRawcode { get; private set; }="";
     public TargetFlags AllowedTargets=>_allowedTargets;
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritLinkAbilitySystem.OnEffect(this,target,point);
 
     public void RefreshSpiritLinkData()
     {
@@ -96,7 +97,7 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
                 if(target!=null&&(target.IsHero&&!unit.IsHero
                     ||target.IsHero==unit.IsHero&&(distance>bestDistance
                         ||distance==bestDistance&&unit.SimulationId>=target.SimulationId)))continue;
-                recipients.Clear();CollectRecipients(unit,recipients);
+                recipients.Clear();this.CollectRecipients(unit,recipients);
                 if(recipients.Count<=1)continue;
                 bool fighting=false;
                 foreach(UnitLegacy ally in recipients)
@@ -111,73 +112,6 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
         return target!=null;
     }
 
-    void CollectRecipients(UnitLegacy target,List<UnitLegacy> results)
-    {
-        World world=Owner.World;
-        var candidates=world.RentUnitList();
-        try
-        {
-            world.CollectNearbyUnits(target.Pos,ConfiguredAreaOfEffect,candidates);
-            foreach(UnitLegacy unit in candidates)
-            {
-                float distance=Vec2.Dist(unit.Pos,target.Pos);
-                if(distance>ConfiguredAreaOfEffect||!CheckTarget(unit,unit.Pos))continue;
-                int index=0;
-                for(;index<results.Count;index++)
-                {
-                    UnitLegacy other=results[index];
-                    if(unit==target&&other!=target)break;
-                    if(other==target&&unit!=target)continue;
-                    float otherDistance=Vec2.Dist(other.Pos,target.Pos);
-                    if(distance<otherDistance||distance==otherDistance&&unit.SimulationId<other.SimulationId)break;
-                }
-                if(index>=MaxLinkedUnits)continue;
-                results.Insert(index,unit);
-                if(results.Count>MaxLinkedUnits)results.RemoveAt(results.Count-1);
-            }
-        }
-        finally {world.ReturnUnitList(candidates);}
-    }
-
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||!CheckTarget(target,point))return;
-        World world=Owner.World;
-        var recipients=world.RentUnitList();
-        try
-        {
-            CollectRecipients(target,recipients);
-            foreach(UnitLegacy unit in recipients)
-            {
-                SpellLightningVisuals.CreateBeam(world,Owner,unit,LightningEffects);
-                if(unit!=target)
-                    foreach(string art in TargetArts)
-                        foreach(string attachment in TargetAttachments)
-                            world.AddSpecialEffectTarget(art,unit,attachment,lifeSpan:1f);
-                RuntimeSpiritLinkBuff existing=null;
-                foreach(Ability ability in unit.Abilities)
-                    if(ability is RuntimeSpiritLinkBuff match&&match.Rawcode==LinkBuffRawcode)
-                    {existing=match;break;}
-                float duration=unit.UsesHeroSpellRules?HeroLinkDuration:LinkDuration;
-                if(existing!=null)
-                {existing.Refresh(this,TransferredDamageFraction,duration);continue;}
-                var buff=new RuntimeSpiritLinkBuff(this,TransferredDamageFraction);
-                if(!string.IsNullOrWhiteSpace(LinkBuffRawcode))
-                {
-                    var data=objects?.GetBuff(LinkBuffRawcode);
-                    if(data!=null)buff.BindBuffObjectData(LinkBuffRawcode,data,
-                        Math.Max(1,Level),Owner,this);
-                    else buff.BindObjectData(LinkBuffRawcode,ObjectData,Math.Max(1,Level));
-                }
-                buff.Caster=Owner;
-                buff.SourceAbility=this;
-                buff.Owner=unit;
-                buff.ApplyDuration(LinkDuration,HeroLinkDuration);
-                unit.AddAbility(buff);
-            }
-        }
-        finally {world.ReturnUnitList(recipients);}
-    }
     public int LinkedCount
     {
         get
@@ -192,7 +126,6 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
 }
 
 /// <summary>Native 4e31f0/4ed2e0: transfer damage to allied Bspl holders without recursion.</summary>
-
 
 public sealed class RuntimeSpiritLinkBuff : Buff
 {
@@ -262,7 +195,6 @@ public sealed class MeldOrder : COrder
 ///           ASb3 DataA=nsnp        DataB=1 Dur=0.6  UnitID=nsbs
 /// 三者 `code=ANsu`, 只有 DataA/UnitID 不同 -> 同一个实现按等级取。
 /// </summary>
-
 
 public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
 {

@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,7 +8,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -45,27 +46,6 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshHowlData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,ConfiguredAreaOfEffect).Where(unit=>unit.Alive
-                    &&!unit.Removed&&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-                    &&Vec2.Dist(Owner.Pos,unit.Pos)<=ConfiguredAreaOfEffect)
-                    .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            float duration=candidate.IsHero?HeroDuration:NormalDuration;
-            War3UnitBridge.ApplyHowl(candidate,HowlBuffRawcode,
-                DamageReductionFactor,ArmorReduction,duration);
-            var display=new AbilityDisplayBuff(false);
-            BuffTypeData data=objects?.GetBuff(HowlBuffRawcode);
-            if(data!=null)display.BindBuffObjectData(HowlBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else display.BindObjectData(HowlBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            display.Duration=duration;
-            display.Permanent=duration<=0;
-            candidate.AddAbility(display);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>HowlOfTerrorAbilitySystem.OnEffect(this,target,point);
+
 }

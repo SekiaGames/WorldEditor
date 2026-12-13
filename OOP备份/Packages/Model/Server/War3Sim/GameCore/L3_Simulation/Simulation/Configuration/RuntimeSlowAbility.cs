@@ -9,6 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
@@ -58,22 +59,8 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        float duration=target.IsHero?HeroDuration:NormalDuration;
-        War3UnitBridge.ApplyStatBuff(target,SlowBuffRawcode,-target.MoveSpeedBase*MoveSpeedReduction,
-            -AttackSpeedReduction,1f,1f,1f,duration,true);
-        var display=new AbilityDisplayBuff(false);
-        BuffTypeData data=objects?.GetBuff(SlowBuffRawcode);
-        if(data!=null)display.BindBuffObjectData(SlowBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else display.BindObjectData(SlowBuffRawcode,ObjectData,
-            Math.Max(1,Level));
-        display.Duration=duration;
-        display.Permanent=duration<=0;
-        target.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SlowAbilitySystem.OnEffect(this,target,point);
+
 
     bool IsSlowed(UnitLegacy candidate)
     {
