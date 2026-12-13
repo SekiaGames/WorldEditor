@@ -240,10 +240,8 @@ public sealed class RuntimeDrainAbility : Ability
 public sealed class RuntimeDrainBonusBuff(
     float lifeDecayPerSecond,float manaDecayPerSecond) : Buff
 {
-    float _lifeBonus;
-    float _manaBonus;
-    internal float LifeBonus { get => _lifeBonus; set => _lifeBonus = value; }
-    internal float ManaBonus { get => _manaBonus; set => _manaBonus = value; }
+    internal float LifeBonus => DrainBonusBuffSystem.LifeBonus(this);
+    internal float ManaBonus => DrainBonusBuffSystem.ManaBonus(this);
     internal float LifeDecayPerSecond => lifeDecayPerSecond;
     internal float ManaDecayPerSecond => manaDecayPerSecond;
 
@@ -252,42 +250,13 @@ public sealed class RuntimeDrainBonusBuff(
 
     protected override void OnBuffAdd() { }
 
-    public void AddLifeBonus(float amount)
-    {
-        amount=Math.Max(0,amount);
-        _lifeBonus+=amount;
-        Owner.MaxLifeBonus+=amount;
-        Owner.Life+=amount;
-    }
+    public void AddLifeBonus(float amount)=>DrainBonusBuffSystem.AddLifeBonus(this,amount);
 
-    public void AddManaBonus(float amount)
-    {
-        amount=Math.Max(0,amount);
-        _manaBonus+=amount;
-        Owner.MaxManaBonus+=amount;
-        Owner.Mana+=amount;
-    }
+    public void AddManaBonus(float amount)=>DrainBonusBuffSystem.AddManaBonus(this,amount);
 
+    protected override void OnBuffRemove()=>DrainBonusBuffSystem.OnBuffRemove(this);
 
-    protected override void OnBuffRemove()
-    {
-        DecayLife(_lifeBonus);
-        DecayMana(_manaBonus);
-    }
+    internal void DecayLife(float amount)=>DrainBonusBuffSystem.DecayLife(this,amount);
 
-    internal void DecayLife(float amount)
-    {
-        if(amount<=0)return;
-        _lifeBonus-=amount;
-        Owner.MaxLifeBonus-=amount;
-        Owner.Life=Math.Min(Owner.Life,Owner.MaxLife);
-    }
-
-    internal void DecayMana(float amount)
-    {
-        if(amount<=0)return;
-        _manaBonus-=amount;
-        Owner.MaxManaBonus-=amount;
-        Owner.Mana=Math.Min(Owner.Mana,Owner.MaxMana);
-    }
+    internal void DecayMana(float amount)=>DrainBonusBuffSystem.DecayMana(this,amount);
 }
