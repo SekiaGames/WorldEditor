@@ -236,45 +236,16 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         CProximityPresenceRegistrationSystem.RegisteredUnits(this);
 
     // Waygate 连接层转发 (实现在 CPaWarp) -------------------------------------
-    public void RefreshWaygateConnector(UnitLegacy unit) => CPaWarp.Register(this, unit, NotifyConnectorChanged);
-    public byte ConnectorIdAt(int cellX, int cellY) => CPaWarp.IdAt(this, cellX, cellY);
-    public bool TryGetActiveConnector(byte id, out UnitLegacy gate) => CPaWarp.TryGetActive(this, id, out gate);
+    public void RefreshWaygateConnector(UnitLegacy unit) => CProximityQuerySystem.RefreshWaygateConnector(this, unit);
+    public byte ConnectorIdAt(int cellX, int cellY) => CProximityQuerySystem.ConnectorIdAt(this, cellX, cellY);
+    public bool TryGetActiveConnector(byte id, out UnitLegacy gate) => CProximityQuerySystem.TryGetActiveConnector(this, id, out gate);
 
-    // 查询单位附近 radius 范围内的其他单位 (用 Presence 链, 供分离力用)
-    public List<UnitLegacy> EnumerateNearby(UnitLegacy unit, float radius)
-    {
-        var result = new List<UnitLegacy>();
-        var seen = new HashSet<UnitLegacy>();
-        CollectNearby(unit,radius,result,seen);
-        return result;
-    }
+    public List<UnitLegacy> EnumerateNearby(UnitLegacy unit, float radius) =>
+        CProximityQuerySystem.EnumerateNearby(this, unit, radius);
 
-    // Hot-path overload for CPoSeparate. The caller owns and reuses both
-    // scratch collections, avoiding one List and one HashSet per stationary
-    // unit on every separation update.
     internal void CollectNearby(UnitLegacy unit,float radius,List<UnitLegacy> result,
-        HashSet<UnitLegacy> seen)
-    {
-        result.Clear();
-        seen.Clear();
-        if (unit == null) return;
-        int cx = CellX(unit.Pos.X), cy = CellY(unit.Pos.Y);
-        int r = Math.Max(1, (int)(radius / CellSize) + 1);
-        for (int dy = -r; dy <= r; dy++)
-        for (int dx = -r; dx <= r; dx++)
-        {
-            int ncx = cx + dx, ncy = cy + dy;
-            if (!InBounds(ncx, ncy)) continue;
-            int node = Cells[ncy * Width + ncx].ChainHead;
-            while (node != -1)
-            {
-                var n = _nodes[node];
-                if (n.UnitLegacy != null && n.UnitLegacy != unit && n.UnitLegacy.Alive && seen.Add(n.UnitLegacy))
-                    result.Add(n.UnitLegacy);
-                node = n.Next;
-            }
-        }
-    }
+        HashSet<UnitLegacy> seen) =>
+        CProximityQuerySystem.CollectNearby(this, unit, radius, result, seen);
 
     internal int AllocNode() => CProximityPresenceRegistrationSystem.AllocNode(this);
     internal void UnlinkNode(int idx) => CProximityPresenceRegistrationSystem.UnlinkNode(this, idx);

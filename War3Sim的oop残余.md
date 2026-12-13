@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 41,296 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 41,267 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,353 |
-| 路径镜像（Src/Core/Pathing） | 32 | 5,526 |
+| 路径镜像（Src/Core/Pathing） | 32 | 5,497 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -68,7 +68,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
-| 2 | `MovementExecution`（339 行）/ `CProximityMap`（344 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `MovementExecution`（339 行）/ `CProximityMap`（315 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
@@ -107,6 +107,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 动态 Presence 注册/移动更新（`NativePresenceCellBounds`/`AddUnit`/`RemoveUnit`/`OnUnitMoved`/边界重挂/`ContainsUnit`/`RegisteredUnits`）与节点池/Job（`AllocNode`/`UnlinkNode`/`NewJob`/`JobId`/`NodeCount`/`TrackedUnitCount`）已外迁到 `CProximityPresenceRegistrationSystem`；地图仍持有注册字典与节点池字段。
 - 环查询/遮挡掩码/占据诊断（`BlockMaskRing`/`ContactRecordInRing`/`PathTexRecordInRing`/`TryDescribeCell`/`DescribeCellBlockers`/`BlockingUnitsInRing`/`IsBlockedForCurrentJob`/`IsBlockedCore`）已外迁到 `CProximityRingQuerySystem`。
 - 静态/遮挡/footprint 查询与最近合法点（`IsStaticPathable`/`IsBasePathable`/`TraceCell`/`IsBlocked`/`IsFootprintBlockedInclusive`/`FindNearestLegalPointInclusive`/`TryFindNearestLegalPointInclusive`/`IsFootprintBlocked`）已外迁到 `CProximityQuerySystem`。
+- 邻近单位枚举（`EnumerateNearby`/`CollectNearby`）与 waygate 转发（`RefreshWaygateConnector`/`ConnectorIdAt`/`TryGetActiveConnector`）已外迁到 `CProximityQuerySystem`。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
