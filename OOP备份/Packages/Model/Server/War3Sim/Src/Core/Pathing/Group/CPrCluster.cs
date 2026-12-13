@@ -8,9 +8,7 @@ namespace ET.OpenWC3.Pathing;
 [EnableClass]
 public sealed class CPrCluster
 {
-    internal static MovementVelocityPlan WithSuppressedResult(MovementVelocityPlan plan) =>
-        new(plan.Velocity, MovementResult.Suppressed, plan.BlockingUnit,
-            plan.NativeFacingAfterCommit, plan.SettlementVelocity, plan.SettlementPosition);
+
 
     // ---- 链节点基类 (EP14 §3 P2) ----
     public CPrCluster Prev { get; set; }
@@ -175,7 +173,7 @@ public sealed class CPrCluster
         }
     }
 
-    readonly struct ProjectionEntry
+    internal readonly struct ProjectionEntry
     {
         public readonly SuppressionCandidate Candidate;
         public readonly float First;
@@ -614,17 +612,7 @@ public sealed class CPrCluster
             unit.Transform.NativeMemberReadout(interval));
     }
 
-    internal static void EvaluateMember(War3CClMember member, MovementVelocityPlan plan)
-    {
-        member.Result = plan.Velocity;
-        member.PlanResult = plan.Result;
-        member.NativeFacingAfterCommit = plan.NativeFacingAfterCommit;
-        member.SettlementVelocity = plan.SettlementVelocity;
-        member.SettlementPosition = plan.SettlementPosition;
-        member.BlockingUnit = plan.BlockingUnit;
-        member.Mover.LastPlanSuppressed = plan.Result == MovementResult.Suppressed;
 
-    }
 
     bool SoloZeroBroadcast(UnitLegacy unit) => ConsumeGatedVelocity
         && unit != null
@@ -661,12 +649,7 @@ public sealed class CPrCluster
             ? MovementResult.CursorHeld : MovementResult.CursorWaiting);
     }
 
-    internal static MovementVelocityPlan PlanSuppressedMovement(
-        UnitLegacy unit,Vec2 target,float dt)
-    {
-        unit?.Transform.TurnToward(target,dt);
-        return new(default,MovementResult.Suppressed);
-    }
+
 
 
 
@@ -705,30 +688,11 @@ public sealed class CPrCluster
 
 
 
-    internal static void AddPreparedSuppression(IReadOnlyList<War3CClMember> members,
-        MovementGroup group,int requestId,IReadOnlySet<UnitLegacy> prepared,
-        HashSet<MovementExecution> result)
-    {
-        if (prepared.Count == 0) return;
-        // Prepared bits belong to this request's movement entries. A member
-        // can switch to a solo chase after preparation but before commit;
-        // never carry its old bit over to the replacement movement behavior.
-        for(int index=0;index<members.Count;index++)
-        {
-            War3CClMember member=members[index];
-            if(member.Mover.IsActive&&ReferenceEquals(member.Mover.Group,group)
-                &&member.UnitLegacy.MoveReqId==requestId&&prepared.Contains(member.UnitLegacy))
-                result.Add(member.Mover);
-        }
-    }
 
-    internal static HashSet<UnitLegacy> SelectSuppressed(
-        IReadOnlyList<SuppressionCandidate> candidates, Vec2 direction)
-    {
-        var suppressed = new HashSet<UnitLegacy>();
-        SelectSuppressedInto(candidates, direction, suppressed);
-        return suppressed;
-    }
+
+
+
+
 
     public static void SelectSuppressedInto(
         IReadOnlyList<SuppressionCandidate> candidates, Vec2 direction,
