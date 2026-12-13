@@ -115,42 +115,18 @@ public sealed class RuntimeFrostNovaAbility : Ability
 public sealed class RuntimeFrostNovaBuff(
     float moveSpeedReduction,float attackSpeedReduction) : Buff
 {
-    float _appliedMove;
-    float _appliedAttack;
+    internal float InitialMoveSpeedReduction=>moveSpeedReduction;
+    internal float InitialAttackSpeedReduction=>attackSpeedReduction;
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Frost Nova")??"Frost Nova";
 
     public void RefreshFrom(RuntimeFrostNovaAbility source,string rawcode,IRuntimeObjectData data,
-        float duration,float move,float attack)
-    {
-        float remaining=Permanent?0:RemainingSeconds;
-        // 515320 retains identity when the incoming descriptor rawcode is zero.
-        bool keepIdentity=string.IsNullOrEmpty(rawcode);
-        BindBuffObjectData(keepIdentity?Rawcode:rawcode,keepIdentity?ObjectData:data,
-            Math.Max(1,source.Level),source.Owner,source);
-        Duration=duration<=0?0:Math.Max(remaining,duration);
-        Permanent=duration<=0;
-        RefreshExpiration();
-        moveSpeedReduction=move;attackSpeedReduction=attack;
-        ApplyModifiers();
-    }
+        float duration,float move,float attack)=>
+        FrostNovaBuffSystem.RefreshFrom(this,source,rawcode,data,duration,move,attack);
 
-    protected override void OnBuffAdd()=>ApplyModifiers();
-    void ApplyModifiers()
-    {
-        float move=Owner.MoveSpeedBase*Math.Clamp(moveSpeedReduction,0,1);
-        float attack=Math.Clamp(attackSpeedReduction,0,1);
-        Owner.AttackSpeedBonusPct+=_appliedAttack-attack;
-        Owner.SpeedBonus+=_appliedMove-move;
-        _appliedMove=move;_appliedAttack=attack;
-    }
+    protected override void OnBuffAdd()=>FrostNovaBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>FrostNovaBuffSystem.OnBuffRemove(this);
 
-    protected override void OnBuffRemove()
-    {
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        Owner.SpeedBonus+=_appliedMove;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
+    internal void RefreshFrostNovaExpiration()=>RefreshExpiration();
 }
