@@ -233,35 +233,24 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
 
 public sealed class RuntimeEarthquakeBuff : Buff
 {
-    RuntimeEarthquakeAbility _sourceAbility;
-    float _moveSpeedReduction;
+    readonly RuntimeEarthquakeAbility _sourceAbility;
     public RuntimeEarthquakeBuff(
-    RuntimeEarthquakeAbility sourceAbility,float moveSpeedReduction) { _sourceAbility=sourceAbility; _moveSpeedReduction=moveSpeedReduction; _positive=false;  _reduction=_moveSpeedReduction;}
+    RuntimeEarthquakeAbility sourceAbility,float moveSpeedReduction)
+    {
+        _sourceAbility=sourceAbility;
+        InitialReduction=moveSpeedReduction;
+        _positive=false;
+    }
 
-    float _appliedMove;
-    float _reduction;
-    public float MoveSpeedReduction=>_reduction;
+    internal float InitialReduction { get; }
+    public float MoveSpeedReduction=>EarthquakeBuffSystem.Reduction(this);
     public RuntimeEarthquakeAbility Earthquake=>_sourceAbility;
-    public void RefreshSlow(float reduction)
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        _reduction=reduction;_appliedMove=Owner.MoveSpeedBase*reduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Duration=2;Permanent=false;RefreshExpiration();
-    }
+    public void RefreshSlow(float reduction)=>EarthquakeBuffSystem.RefreshSlow(this,reduction);
     public override string Name=>"Earthquake";
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*_reduction;
-        Owner.SpeedBonus-=_appliedMove;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        _appliedMove=0;
-    }
+    protected override void OnBuffAdd()=>EarthquakeBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>EarthquakeBuffSystem.OnBuffRemove(this);
+    internal void RefreshEarthquakeExpiration()=>RefreshExpiration();
 }
-
 
 /// <summary>大法师群体传送（AHmt）：引导后把附近合法友军和施法者移到友军目标处。</summary>
 
