@@ -26,44 +26,8 @@ public sealed class CPrCluster
     // ---- 逐帧计数 (EP14 §3 P9) ----
     public int FrameCount { get; set; }
 
-    internal struct ClusterStorage
-    {
-        public List<EntityRef<War3CClMember>> MemberRecords;
-        public HashSet<UnitLegacy> PresenceFiltered;
-        public Dictionary<UnitLegacy, InstalledVelocity> Installed;
-        public List<UnitLegacy> InstalledOrder;
-        public Dictionary<object,List<UnitLegacy>> InstalledByOwner;
-     public Dictionary<UnitLegacy,long> InstalledOrdinals;
-        public Stack<List<UnitLegacy>> InstalledOwnerLists;
-        public Dictionary<int, float> SharedSpeedCaps;
-        public HashSet<int> RequestsWithoutSharedSpeed;
-        public HashSet<MovementExecution> Suppressed;
-     public Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost;
-        public HashSet<UnitLegacy> Renewed;
-        public HashSet<UnitLegacy> FallbackSettled;
-        public Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> PreparedSuppression;
-        public Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> IndependentRequests;
-        public List<List<UnitLegacy>> IndependentRequestLists;
-        public Stack<List<EntityRef<War3CClMember>>> CommitMemberLists;
-        public Stack<List<UnitLegacy>> InstalledSnapshots;
-     public Dictionary<SettlementKey, CPrCluster> PerRequestBuckets;
-     public List<CPrCluster> PerRequestOrder;
-        public HashSet<CPrCluster> ActiveRequestBuckets;
-        public Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts;
-        public Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> GroupRequestOrders;
-        public HashSet<UnitLegacy> IntentUnits;
-        public Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> Groups;
-        public List<MovementGroup> GroupScratch;
-        public Dictionary<(int CellX, int CellY, MovementType Mt), List<EntityRef<War3IndependentRequestHost>>> IndependentHosts;
-        public List<EntityRef<War3IndependentRequestHost>> IndependentHostOrder;
-        public Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> IndependentHostByNode;
-        public Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> IndependentHostOfUnit;
-        public Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> IndependentHostByOrder;
-        public List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch;
-        public List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch;
-        public List<CPrCluster> SettlementBucketPool;
-    }
-    internal ClusterStorage _storage;
+    internal EntityRef<CPrClusterStorage> _storageRef;
+    internal CPrClusterStorage _storage => _storageRef.Entity;
     internal struct ClusterState
     {
         public int MemberRecordCursor;
@@ -115,7 +79,11 @@ public sealed class CPrCluster
     internal Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     internal Stack<List<UnitLegacy>> _requestMemberSnapshots;
 
-    public CPrCluster(World world = null) => _world = world;
+    public CPrCluster(World world = null)
+    {
+        _world = world;
+        if (world?.Scene is { } scene) _storageRef = scene.AddChild<CPrClusterStorage>();
+    }
 
     internal const int NativeRequestMemberCap = NativeMemberCapacity;
 
@@ -124,7 +92,7 @@ public sealed class CPrCluster
     public long IndependentRequestGroupCount { get; set; }
     public long IndependentFilteredMemberCount { get; set; }
 
-    internal readonly struct InstalledVelocity
+    public readonly struct InstalledVelocity
     {
         public readonly MovementExecution Order;
         public readonly Vec2 Target;
@@ -189,7 +157,7 @@ public sealed class CPrCluster
 
     // Distinct variants keep grouped requests, solo units and independent cells
     // separate without boxing a tuple for every movement member on every tick.
-    internal readonly struct SettlementKey : System.IEquatable<SettlementKey>
+    public readonly struct SettlementKey : System.IEquatable<SettlementKey>
     {
         readonly MovementGroup _group;
         readonly int _requestId;
