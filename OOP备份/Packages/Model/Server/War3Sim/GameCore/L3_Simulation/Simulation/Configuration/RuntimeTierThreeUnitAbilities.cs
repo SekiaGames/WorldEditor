@@ -13,7 +13,7 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
     public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Duration { get; private set; }
-    public float Radius { get; private set; }
+    public float Radius { get; internal set; }
     public string BuffRawcode { get; private set; }="";
 
     public void RefreshFreezingBreathData()
@@ -179,138 +179,28 @@ public sealed class RuntimeDispelMagicAbility : Ability
     internal bool AreaMode=>Area;
     internal bool RemoveBothPolaritiesValue=>RemoveBothPolarities;
     internal bool AutoDispelPrototype=>IsAutoDispelPrototype;
+    internal bool IsAutoDispelPrototype=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
+        .Equals("Aadm",StringComparison.OrdinalIgnoreCase);
     internal void SpawnDispelArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
     internal TargetFlags CastTargets;
-    readonly bool Area;
-    private bool RemoveBothPolarities{get;set;}
+    internal readonly bool Area;
+    internal bool RemoveBothPolarities{get;set;}
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
     protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>!Area;
-    public float SummonedDamage { get; private set; }
-    public float Radius { get; private set; }
-    public void RefreshDispelData()
-    {
-        RemoveBothPolarities=string.Equals(ObjectData?.GetString("code",ObjectData.BaseId),
-            "Adis",StringComparison.OrdinalIgnoreCase);
-        if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
-            OrderId="disenchant";
-        SummonedDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
-        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
-        CastTargets=GetLevelTargets();
-        // Relationship defaults and authored sets belong to the shared mask
-        // classifier. Buff polarity is a separate dispel-specific predicate.
-    }
+    public float SummonedDamage { get; internal set; }
+    public float Radius { get; internal set; }
+    public void RefreshDispelData() => DispelMagicAbilitySystem.RefreshDispelData(this);
     public override void OnLevelUp()=>RefreshDispelData();
     public override void OnLevelDown()=>RefreshDispelData();
-    bool IsAutoDispelPrototype=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
-        .Equals("Aadm",StringComparison.OrdinalIgnoreCase);
-    bool WorthDispelling(UnitLegacy unit)
-    {
-        if(unit?.Alive!=true||unit.Removed||Owner==null)return false;
-        if(RemoveBothPolarities&&!unit.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true))return false;
-        bool ally=Owner.World?.AreAllied(Owner,unit)??Owner.Team==unit.Team;
-        if(!ally&&(unit.IsIllusion||unit.Identity.Is(Classification.Summoned)))return true;
-        foreach(Ability ability in unit.Abilities)
-            if(ability is Buff buff&&buff.Magic&&buff.AutoDispel
-                &&(!RemoveBothPolarities||!buff.Aura&&!buff.TimedLife)
-                &&(ally?!buff.Positive:buff.Positive))return true;
-        return false;
-    }
-    // Area dispels may be needed around allies even when no enemy is nearby.
-    // Keep this separate from player autocast: Disenchant has no autocast toggle.
-    public bool TryAcquireComputerPoint(out Vec2 point)
-    {
-        point=default;
-        if(!Area||Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)
-            return false;
-        UnitLegacy best=null;
-        int bestValue=0;
-        World world=Owner.World;
-        var candidates=world.RentUnitList();
-        var affected=world.RentUnitList();
-        try
-        {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
-            foreach(UnitLegacy candidate in candidates)
-            {
-                if(candidate.Removed||candidate.Hidden||Owner.DistanceTo(candidate)>CastRange
-                    ||!WorthDispelling(candidate))continue;
-                affected.Clear();world.CollectNearbyUnits(candidate.Pos,Radius,affected);
-                int value=0;
-                foreach(UnitLegacy unit in affected)
-                    if(!unit.Removed&&!unit.Hidden&&Vec2.Dist(unit.Pos,candidate.Pos)<=Radius
-                        &&WorthDispelling(unit))value++;
-                if(value>bestValue||value==bestValue&&best!=null
-                    &&(Owner.DistanceTo(candidate)<Owner.DistanceTo(best)
-                        ||Owner.DistanceTo(candidate)==Owner.DistanceTo(best)
-                        &&candidate.SimulationId<best.SimulationId))
-                {best=candidate;bestValue=value;}
-            }
-        }
-        finally {world.ReturnUnitList(affected);world.ReturnUnitList(candidates);}
-        if(best==null)return false;
-        point=best.Pos;
-        return CheckCanUse(null,point);
-    }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Area?target==null:target?.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true)==true
-            &&(IsAutoDispelPrototype||WorthDispelling(target));
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
-    {
-        if(IsAutoDispelPrototype)return TryAcquireNativeAutoDispel(out target,out point);
-        return TryAcquireLegacyAutoDispel(out target,out point);
-    }
-    bool TryAcquireNativeAutoDispel(out UnitLegacy target,out Vec2 point)
-    {
-        target=null;point=default;
-        if(Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)return false;
-        bool ai=Owner.World.ComputerSpellAi(Owner.PlayerId);
-        float radius=ET.StandalonePathing.Combat.NativeAutoCastScanRadius.Read(Owner.DefaultAcquisitionRange,
-            CastRange,ai,Owner.CanMove&&!Owner.Snared&&!Owner.Stunned);
-        float castRadius=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeAdd(CastRange,Owner.CollisionSize);
-        float threshold=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(castRadius,castRadius);
-        Vec2 center=Owner.World.MovementBatch.PredictedObjectPoint(Owner);float best=0;
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.InCastRange(Owner,radius))
-        {
-            if(!CheckCanUse(candidate,candidate.Pos)||Owner.DistanceTo(candidate)>radius
-                ||!ai&&candidate.Is(Classification.Ward))continue;
-            bool shared=Owner.World.SharedSpellsQuery(Owner,candidate);
-            if(!candidate.Abilities.OfType<Buff>().Any(b=>b.Magic&&War3UnitBridge.CanAutoDispel(b,Owner)&&!b.Aura&&!b.TimedLife
-                &&b.Positive!=shared&&(!b.DispelSourceRequiresLevel||HasDispelSourceLevel)))continue;
-            Vec2 pos=Owner.World.MovementBatch.PredictedObjectPoint(candidate);
-            float distance=ET.StandalonePathing.Combat.NativeAutoCastPosition.SquaredDistance(
-                new(center.X,center.Y),new(pos.X,pos.Y));
-            bool inside=distance<=threshold,bestInside=best<=threshold;
-            if(target!=null&&(inside==bestInside?(inside?distance<best:distance>=best):!inside))continue;
-            target=candidate;best=distance;
-        }
-        point=target?.Pos??default;return target!=null;
-    }
-    bool TryAcquireLegacyAutoDispel(out UnitLegacy target,out Vec2 point)
-    {
-        target=null;point=default;
-        if(Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)return false;
-        World world=Owner.World;
-        var candidates=world.RentUnitList();
-        try
-        {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
-            float bestDistance=float.PositiveInfinity;
-            foreach(UnitLegacy unit in candidates)
-            {
-                float distance=Owner.DistanceTo(unit);
-                if(distance>CastRange||!WorthDispelling(unit)||!CheckCanUse(unit,unit.Pos))continue;
-                if(target!=null&&(distance>bestDistance||distance==bestDistance
-                    &&unit.SimulationId>=target.SimulationId))continue;
-                target=unit;bestDistance=distance;
-            }
-        }
-        finally {world.ReturnUnitList(candidates);}
-        point=target?.Pos??default;
-        return target!=null&&CheckCanUse(target,point);
-    }
+    public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
+    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
+        DispelMagicAbilitySystem.CheckCanTarget(this, target, point);
+    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
+        DispelMagicAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
+
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DispelMagicAbilitySystem.OnEffect(this,target,point);
 
 
