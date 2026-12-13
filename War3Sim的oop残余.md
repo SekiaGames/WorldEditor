@@ -85,6 +85,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 - `MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest` 已是“Id + `EntityRef<Storage>`”句柄 struct，存储按 `MovementGroupRegistry`/`MovementRequestRegistry` 懒建回收。
 - 进度/停滞/阻塞簿记（最近进展位置、最佳目标距离、进展 tick、阻塞帧、同 blocker 计数、物理重算节流、访问格标记）已在 `UnitPathState`，`MovementExecution` 只读写该组件。
+- 初始寻路搜索簿记（是否已建基础路径、fine/coarse 槽位时间戳）也在 `UnitPathState`，每次路线初始化时重置。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
 ## 5. 保留项

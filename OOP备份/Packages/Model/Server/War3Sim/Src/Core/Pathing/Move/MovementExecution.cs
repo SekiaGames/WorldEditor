@@ -51,9 +51,6 @@ public sealed class MovementExecution
         if (state == null) state = scene.AddComponent<War3PathVisitStamps>();
         return state;
     }
-    internal bool _initialBaseSearched;
-    internal uint _initialFineStamp;
-    internal uint _initialCoarseStamp;
     internal UnitLegacy _moveReqOwner;
     internal bool _finishAfterCommit;
     internal bool _sharedMovementBudgetExhausted;
@@ -142,10 +139,6 @@ public sealed class MovementExecution
         RequestTargetObject = requestTargetObject ?? contactTarget ?? group?.TargetObject;
         _cursor = default;
         _initialized = false;
-        _initialBaseSearched = false;
-        _initialFineStamp = 0;
-        _initialCoarseStamp = 0;
-        _moveReqOwner = null;
         _finishAfterCommit = false;
         _sharedMovementBudgetExhausted = false;
         _lastSharedRequestTarget = default;
@@ -323,7 +316,7 @@ public sealed class MovementExecution
     {
         _cursor = default;
         _finishAfterCommit = false;
-        ResetInitialPathBuild();
+        ResetInitialPathBuild(_moveReqOwner);
     }
 
     // Native 03f230 can install a new task scalar on the same unit mover.
@@ -339,7 +332,7 @@ public sealed class MovementExecution
         Vec2 previousTarget = _target;
         if (_cursor == null && Vec2.Dist(target, previousTarget) > repathThreshold)
         {
-            ResetInitialPathBuild();
+            ResetInitialPathBuild(_moveReqOwner);
         }
         _target = target;
         CProximityMap map = _moveReqOwner?.World?.PathingMap;
@@ -600,6 +593,9 @@ public sealed class MovementExecution
         if (_initialized) return;
         _initialized = true;
         UnitPathState path = u.BoundPathState;
+        path.InitialBaseSearched = false;
+        path.InitialFineStamp = 0;
+        path.InitialCoarseStamp = 0;
         path.LastProgressPos = u.Pos;
         path.VisitedId = ++VisitStamps(world).NextId;
         path.OffMapVisitedCells?.Clear();
@@ -972,7 +968,8 @@ public sealed class MovementExecution
 
     internal bool TryBuildInitialPath(World world, UnitLegacy unit)
     {
-        if (!_initialBaseSearched && _searchGoalRadius > 0f)
+        UnitPathState path = unit.BoundPathState;
+        if (!path.InitialBaseSearched && _searchGoalRadius > 0f)
         {
             if (!world.PathingWork.TryAcquire(this, CLrPathingSys.DefaultBudget,
                     PathingWorkKind.Coarse, unit.PlayerId & 0xf))
@@ -984,7 +981,7 @@ public sealed class MovementExecution
                 unit.MovementType, unit.CollisionSize, unit, world.PathingWork.CurrentSearchBudget,
                 _ignoredUnits, physicalContactEdge: true, goalRadius: _searchGoalRadius);
             world.PathingWork.CompleteSearch(route.ExpandedNodes);
-            _initialBaseSearched = true;
+            path.InitialBaseSearched = true;
             InstallInitialPath(world, unit, route, nativeFineBuffer: false);
             return true;
         }
@@ -993,7 +990,7 @@ public sealed class MovementExecution
         // waypoint and makes the next local rebuild turn back (S7).
         // 1127b0 sets bit21 before 1153d0 installs +a0/+a4 records;
         // 1122b0 has no PathTex exception to this fine-first entry.
-        if (!_initialBaseSearched && CLrPath.NativeContactEnabled
+        if (!path.InitialBaseSearched && CLrPath.NativeContactEnabled
             && _group == null && _contactTarget == null && _pathingTarget == null
             && _completionRadius <= 0f
             && this.SoloRequestHosts(world) is CPrCluster tailHost && tailHost.TryGetSharedPoint(unit,
@@ -1005,9 +1002,9 @@ public sealed class MovementExecution
             _lastSharedRequestTarget = initialMemberPoint;
             _hasSharedRequestTarget = true;
         }
-        if (!_initialBaseSearched && CLrPath.NativeContactEnabled)
+        if (!path.InitialBaseSearched && CLrPath.NativeContactEnabled)
         {
-            if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _initialFineStamp,
+            if (!War3PathingWorkSystem.TryEnterSearchSlot(ref path.InitialFineStamp,
                     unchecked((uint)world.MovementTick)))
             {
                 return false;
@@ -1016,7 +1013,7 @@ public sealed class MovementExecution
             if (!world.PathingWork.TryAcquire(this, CLrPathingAcc.DefaultBudget,
                     PathingWorkKind.Fine, unit.PlayerId & 0xf))
             {
-                _initialFineStamp = 0;
+                path.InitialFineStamp = 0;
                 InitialBuildRefusals++;
                 return false;
             }
@@ -1026,15 +1023,15 @@ public sealed class MovementExecution
                 InitialPathIgnore(unit), physicalContactEdge: true,
                 nativeWorldPointsOnly: true);
             world.PathingWork.CompleteSearch(route.ExpandedNodes);
-            if (route.ExpandedNodes < 0x20) _initialFineStamp = 0;
-            _initialBaseSearched = true;
+            if (route.ExpandedNodes < 0x20) path.InitialFineStamp = 0;
+            path.InitialBaseSearched = true;
             InitialCoarseBudgetUsed = budget;
             InitialCoarseContinuationCount = 1;
             InstallInitialPath(world, unit, route, nativeFineBuffer: true);
             return true;
         }
 
-        if (!_initialBaseSearched && !world.PathingWork.Active
+        if (!path.InitialBaseSearched && !world.PathingWork.Active
             && !(CLrPath.NativeContactEnabled && _pathingTarget != null))
         {
             PathResult immediate = BuildInitialPathImmediately(world, unit,
@@ -1043,11 +1040,11 @@ public sealed class MovementExecution
             return true;
         }
 
-        if (!_initialBaseSearched)
+        if (!path.InitialBaseSearched)
         {
             // 1135e0 gates slot 0 even with a PathTex target in Route+a4.
             if (CLrPath.NativeContactEnabled
-                && !War3PathingWorkSystem.TryEnterSearchSlot(ref _initialCoarseStamp,
+                && !War3PathingWorkSystem.TryEnterSearchSlot(ref path.InitialCoarseStamp,
                     unchecked((uint)world.MovementTick))) return false;
             InitialBuildAttempts++;
             if (!world.PathingWork.TryAcquire(this,
@@ -1055,12 +1052,12 @@ public sealed class MovementExecution
                     PathingWorkKind.Coarse,
                     unit.PlayerId & 0xf))
             {
-                _initialCoarseStamp = 0;
+                path.InitialCoarseStamp = 0;
                 InitialBuildRefusals++;
                 return false;
             }
             int firstBudget = world.PathingWork.CurrentSearchBudget;
-            _initialBaseSearched = true;
+            path.InitialBaseSearched = true;
             PathResult initial = world.CLrPathingSys.FindPath(unit.Pos, _target,
                 unit.MovementType, unit.CollisionSize, unit, firstBudget,
                 _ignoredUnits, _contactTarget, pathingTarget: _pathingTarget,
@@ -1069,7 +1066,7 @@ public sealed class MovementExecution
             // Native feedback uses the pool's cumulative charge, not merely
             // this route's expansion count. Capture before any fine fallback.
             if (CLrPath.NativeContactEnabled)
-                _initialCoarseStamp = (world.PathingWork.Active
+                path.InitialCoarseStamp = (world.PathingWork.Active
                     ? world.PathingWork.CompletedSearchQuotaUsed : initial.ExpandedNodes) < 0x40
                     ? 0u : unchecked((uint)world.MovementTick);
             if (!initial.ReachedGoal && world.PathingMap.HasActiveConnectors
@@ -1162,7 +1159,7 @@ public sealed class MovementExecution
             // 113380 clears slot 1 when fewer than 32 nodes were expanded.
             initialFineSearchFrame: nativeFineBuffer && route.ExpandedNodes >= 0x20
                 ? world.MovementTick : null,
-            initialCoarseSearchStamp: _initialCoarseStamp,
+            initialCoarseSearchStamp: unit.BoundPathState.InitialCoarseStamp,
             searchGoalRadius: _searchGoalRadius);
     }
 
@@ -1176,11 +1173,14 @@ public sealed class MovementExecution
         return merged;
     }
 
-    internal void ResetInitialPathBuild()
+    internal void ResetInitialPathBuild(UnitLegacy unit)
     {
-        _initialBaseSearched = false;
-        _initialFineStamp = 0;
-        _initialCoarseStamp = 0;
+        if (unit?.BoundPathState is { } path)
+        {
+            path.InitialBaseSearched = false;
+            path.InitialFineStamp = 0;
+            path.InitialCoarseStamp = 0;
+        }
         InitialCoarseContinuationCount = 0;
     }
 
