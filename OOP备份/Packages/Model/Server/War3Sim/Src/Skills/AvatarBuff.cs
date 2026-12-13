@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3;
 
@@ -11,32 +11,11 @@ public sealed class AvatarBuff : Buff
     // CBuffAvatar +1d8/+330/+334: nonmagic, not auto-dispellable or stealable.
     public override bool AutoDispel=>false;
     public Action<UnitLegacy> MagicImmunityCleanup { get; init; }
-    readonly float hp, dmg, armor;
+    internal readonly float hp, dmg, armor;
+    protected override void OnBuffAdd()=>AvatarBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>AvatarBuffSystem.OnBuffRemove(this);
     public AvatarBuff(float duration, float hpBonus, float dmgBonus, float armorBonus)
     {_magic=false; Duration = duration; Permanent = duration <= 0; hp = hpBonus; dmg = dmgBonus; armor = armorBonus; _spellStealable=false; }
-    protected override void OnBuffAdd()
-    {
-        Owner.MaxLifeBonus += hp; Owner.Life += hp;          // 最大与当前生命均增加 hp（并非补满）
-        Owner.DamageBonus += dmg; Owner.ArmorBonus += armor;
-        Owner.AddState(StateModType.MagicImmune);
-        // 4bced0 -> 46e150(1): immunity entry removes both polarities,
-        // regardless of AutoDispel, excluding aura and timed-life classes.
-        if(MagicImmunityCleanup!=null)MagicImmunityCleanup(Owner);
-        else foreach(var buff in Owner.Abilities.OfType<Buff>()
-            .Where(buff=>buff.Magic&&!buff.Aura&&!buff.TimedLife).ToArray())
-            if(Owner.Abilities.Contains(buff))Owner.RemoveAbility(buff);
-        // 天神下凡模型切换: 注入 alternate 动画标签, 让山丘之王切换到 Avatar 形态模型/动作。
-        if(!Owner.AnimationProperties.Contains("alternate"))
-            Owner.AnimationProperties.Add("alternate");
-        Owner.AnimationRequestVersion++;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.MaxLifeBonus -= hp; Owner.Life = MathF.Min(Owner.Life, Owner.MaxLife);
-        Owner.DamageBonus -= dmg; Owner.ArmorBonus -= armor;
-        Owner.RemoveState(StateModType.MagicImmune);
-        if(Owner.AnimationProperties.Contains("alternate"))
-            Owner.AnimationProperties.Remove("alternate");
-        Owner.AnimationRequestVersion++;
-    }
+
+
 }

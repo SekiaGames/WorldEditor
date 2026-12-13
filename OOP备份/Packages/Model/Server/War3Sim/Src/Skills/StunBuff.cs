@@ -1,11 +1,11 @@
-namespace ET.OpenWC3;
+﻿namespace ET.OpenWC3;
 
 
 
 public sealed class StunBuff : Buff
 {
     // Default false also preserves cleanup of previously saved active buffs.
-    bool ControlSuppressed
+    internal bool ControlSuppressed
     {
         get => ET.OpenWC3.Game.StunControlStateSystem.Suppressed(this);
         set => ET.OpenWC3.Game.StunControlStateSystem.SetSuppressed(this, value);
@@ -19,6 +19,8 @@ public sealed class StunBuff : Buff
     public override bool AutoDispel => false;
     // Native CBuffStun +334=3DD150 rejects Spell Steal independently of dispel.
     public override string Name => "眩晕";
+    protected override void OnBuffAdd()=>StunBuffStateSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>StunBuffStateSystem.OnBuffRemove(this);
     public StunBuff(float duration) { _positive = false; _magic = false; _spellStealable = false; Duration = duration; }
     public void RefreshDuration(float duration)
     {
@@ -29,17 +31,6 @@ public sealed class StunBuff : Buff
         Duration=Permanent?0:duration;
         RefreshExpiration();
     }
-    protected override void OnBuffAdd()
-    {
-        // BSTN 512E10 and BPSE 512B00/513D50 initialize their object
-        // without acquiring real control for an illusion source.
-        ControlSuppressed=Caster?.IsIllusion==true;
-        if(!ControlSuppressed)Owner.AddState(StateModType.Stun);
-    }
-    protected override void OnBuffRemove()
-    {
-        if(ControlSuppressed)return;
-        Owner.RemoveState(StateModType.Stun);
-        ControlSuppressed=true;
-    }
+
+
 }

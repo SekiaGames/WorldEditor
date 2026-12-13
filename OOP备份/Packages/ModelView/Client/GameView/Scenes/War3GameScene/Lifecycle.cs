@@ -21,7 +21,7 @@ using NVector4 = System.Numerics.Vector4;
 namespace ET.WorldEditor.Game;
 
 [EnableClass]
-public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IGameHudHost, ET.Client.ILauncherGameView
+public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IGameHudHost, ET.Client.ILauncherGameView, IWar3LoadingStageHost
 {
     public ET.EntityRef<ET.Scene> ClientScene;
 
@@ -131,7 +131,7 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
         State.UI.Loading = await ClientScene.Entity.ShowLoadingAsync();
         await ToSignal(Node.GetTree(), SceneTree.SignalName.ProcessFrame);
 
-        if (!await SetupSteps(State.Visual.World.Entity.Map.Entity))
+        if (!await War3LoadingPipeline.Run(this, State.Visual.World.Entity.Map.Entity))
         {
             LoadingUI?.Fail(State.Settings.FailedStage);
             await ToSignal(Node.GetTree().CreateTimer(AbortHoldSeconds), SceneTreeTimer.SignalName.Timeout);
@@ -163,60 +163,31 @@ public sealed partial class War3GameScene : ET.Client.ILoadingHost, ET.Client.IG
 
     private static string StageName(LoadingStage stage) => War3LoadingStageLabels.Name(stage);
 
-    // 阶段之间让出一帧, 该帧的 _Process/_PhysicsProcess 被 LoadingBlocked 挡住
-    private async Task<bool> SetupSteps(MapSource map)
+    // 阶段推进由 War3LoadingPipeline 统一驱动；本类只提供各阶段的具体实现。
+    async Task<bool> IWar3LoadingStageHost.SetStage(LoadingStage stage)
     {
-        LoadingStage progress = LoadingStage.Begin;
-        while (progress != LoadingStage.Complete)
-        {
-            LoadingStage stage = progress;
-            State.Settings.Stage = stage;
-            try
-            {
-                if (!await RunStage(stage, map))
-                {
-                    State.Settings.FailedStage = StageName(stage);
-                    return false;
-                }
-            }
-            catch (Exception error) when (stage >= LoadingStage.SceneResources && stage <= LoadingStage.Selection)
-            {
-                Log.Warning($"[INIT] {StageName(stage)} 失败，已跳过: {error.StackTrace}");
-            }
-            catch (Exception error)
-            {
-                Log.Error($"[INIT] {StageName(stage)} 失败，中止加载: {error}");
-                State.Settings.FailedStage = StageName(stage);
-                return false;
-            }
-
-            progress++;
-        }
-        State.Settings.Stage = LoadingStage.Complete;
+        State.Settings.Stage = stage;
         return true;
     }
 
-    private async Task<bool> RunStage(LoadingStage stage, MapSource map)
+    async Task<bool> IWar3LoadingStageHost.FailStage(LoadingStage stage)
     {
-        switch (stage)
-        {
-            case LoadingStage.Terrain: return await LoadTerrain(map);
-            case LoadingStage.Textures: await LoadTextures(map); break;
-            case LoadingStage.TerrainPresentation: await LoadTerrainPresentation(map); break;
-            case LoadingStage.SceneResources: await LoadSceneResources(); break;
-            case LoadingStage.WorldConfiguration: await LoadWorldConfiguration(map); break;
-            case LoadingStage.PlacedUnits: await LoadPlacedUnits(); break;
-            case LoadingStage.MapAot:
-            case LoadingStage.MapScript:
-                await Loading(stage == LoadingStage.MapAot ? .73f : .76f, StageName(stage));
-                break;
-            case LoadingStage.PresentationPreload: await LoadPresentationPreload(); break;
-            case LoadingStage.Pathing: await LoadPathing(map); break;
-            case LoadingStage.Selection: await LoadSelection(map); break;
-            case LoadingStage.Behaviours: AttachBehaviours(); break;
-        }
-        return true;
+        State.Settings.FailedStage = StageName(stage);
+        await Task.CompletedTask;
+        return false;
     }
+
+    async Task<bool> IWar3LoadingStageHost.LoadTerrain(MapSource map) => await LoadTerrain(map);
+    async Task<bool> IWar3LoadingStageHost.LoadTextures(MapSource map) { await LoadTextures(map); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadTerrainPresentation(MapSource map) { await LoadTerrainPresentation(map); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadSceneResources() { await LoadSceneResources(); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadWorldConfiguration(MapSource map) { await LoadWorldConfiguration(map); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadPlacedUnits() { await LoadPlacedUnits(); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadPresentationPreload() { await LoadPresentationPreload(); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadPathing(MapSource map) { await LoadPathing(map); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadSelection(MapSource map) { await LoadSelection(map); return true; }
+    async Task<bool> IWar3LoadingStageHost.AttachBehaviours() { AttachBehaviours(); return true; }
+    async Task<bool> IWar3LoadingStageHost.LoadScriptStage(LoadingStage stage) { await Loading(stage == LoadingStage.MapAot ? .73f : .76f, StageName(stage)); return true; }
 
     private async Task<bool> LoadTerrain(MapSource map)
     {
