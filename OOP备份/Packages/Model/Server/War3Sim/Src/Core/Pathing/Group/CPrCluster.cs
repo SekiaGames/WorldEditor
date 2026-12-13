@@ -134,8 +134,8 @@ public sealed class CPrCluster
     internal HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
     Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
         => _storage.PreparedSuppression ??= new();
-    Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
-    List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
+    internal Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
+    internal List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
     internal readonly World _world;
     // Settlement buckets are adapters, not the persistent 1071d0 request hosts.
     // Reuse them only after unlinking and clearing their member references.
@@ -302,14 +302,14 @@ public sealed class CPrCluster
         DefaultNativeRequestPumpEnabled;
 
 
-    Dictionary<(int CellX, int CellY, MovementType Mt),
+    internal Dictionary<(int CellX, int CellY, MovementType Mt),
         List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _storage.IndependentHosts ??= new();
     internal List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
     Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
     internal Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
     internal Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
-    List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
-    List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
+    internal List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
+    internal List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
     const int IndependentHostPoolLimit = 256;
     internal List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
     internal const int MovementPoolLimit = 256;
@@ -361,90 +361,10 @@ public sealed class CPrCluster
 
 
 
-    internal void PruneEndedSoloOrders()
-    {
-        for (int i = _independentHostOrder.Count - 1; i >= 0; i--)
-        {
-         War3IndependentRequestHost host = _independentHostOrder[i];
-            if (host.Order == null) continue; // 兼容模式创建的宿主由同步器管理
-            UnitLegacy unit = host.Members.Count != 0 ? host.Members[0] : null;
-            if (unit == null)
-            {
-             _independentHostOrder.RemoveAt(i);
-                DestroyIndependentHost(host);
-            }
-            else if (!unit.Alive || unit.Removed || !host.Order.IsActive)
-            {
-                _world.PathingWork.Cancel(host.Route.EnsureIdentity(_world));
-                this.UnregisterSoloOrder(unit, host.Order);
-            }
-        }
-    }
+
 
     // 旧目标格归并兼容路径：从逐帧扫描结果同步宿主；默认单成员路径走订单事件。
-    internal void SyncIndependentRequestHosts()
-    {
-        HostKeyScratch.Clear();
-        foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> entry
-            in _independentRequests)
-            HostKeyScratch.Add(entry.Key);
 
-        HostStaleScratch.Clear();
-        foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt),
-            List<EntityRef<War3IndependentRequestHost>>> entry in _independentHosts)
-            if (!HostKeyScratch.Contains(entry.Key)) HostStaleScratch.Add(entry.Key);
-        for (int index = 0; index < HostStaleScratch.Count; index++)
-        {
-            foreach (War3IndependentRequestHost host in _independentHosts[HostStaleScratch[index]])
-                DestroyIndependentHost(host);
-            _independentHosts.Remove(HostStaleScratch[index]);
-        }
-
-     _independentHostOrder.Clear();
-     _independentHostOfUnit.Clear();
-        _independentHostByOrder.Clear();
-        for (int keyIndex = 0; keyIndex < HostKeyScratch.Count; keyIndex++)
-        {
-            (int CellX, int CellY, MovementType Mt) key = HostKeyScratch[keyIndex];
-            List<List<UnitLegacy>> requests = _independentRequests[key];
-            if (!_independentHosts.TryGetValue(key, out List<EntityRef<War3IndependentRequestHost>> hosts))
-            {
-                hosts = new List<EntityRef<War3IndependentRequestHost>>();
-                _independentHosts[key] = hosts;
-            }
-            for (int index = 0; index < requests.Count; index++)
-            {
-                if (index == hosts.Count) hosts.Add(CreateIndependentHost(key));
-                War3IndependentRequestHost host = hosts[index];
-                host.Members.Clear();
-                host.Members.AddRange(requests[index]);
-                for (int member = 0; member < host.Members.Count; member++)
-                {
-                    UnitLegacy unit = host.Members[member];
-                    if (unit == null) continue;
-                 _independentHostOfUnit[unit] = host;
-                    MovementExecution order = MoveReqPolicy.MoverOf(unit);
-                    if (order != null)
-                        host.Route.Register(order.NativeRouteCapable,
-                            order.NativeRouteTier);
-                    host.Route.SetTargetRecord(order?.PathingTargetRecord);
-                    host.Route.SetObjectRequestRecord(order?.RequestPathingRecord);
-                    if (!host.HasCommandTarget)
-                    {
-                        host.CommandTarget = order?.FinalTarget ?? unit.Pos;
-                        host.HasCommandTarget = true;
-                    }
-                }
-             _independentHostOrder.Add(host);
-            }
-            for (int index = hosts.Count - 1; index >= requests.Count; index--)
-            {
-                DestroyIndependentHost(hosts[index]);
-                hosts.RemoveAt(index);
-            }
-            if (hosts.Count == 0) _independentHosts.Remove(key);
-        }
-    }
 
     internal War3IndependentRequestHost CreateIndependentHost(
         (int CellX, int CellY, MovementType Mt) key)
@@ -1466,33 +1386,13 @@ public sealed class CPrCluster
 
 
 
-    internal void GroupIndependentRequests()
-    {
-        _independentRequests.Clear();
-        _independentRequestLists.Clear();
-        if (_world != null)
-        {
-            IReadOnlyList<UnitLegacy> units = _world.Units;
-            for (int index = 0; index < units.Count; index++)
-                ConsiderIndependentRequest(units[index]);
-        }
-        else
-        {
-            for (int index = 0; index < _members.Count; index++)
-                ConsiderIndependentRequest(_members[index].Entity.UnitLegacy);
-        }
-        // EP149/EP143 回流（2026-09-22 转正）: native 收人键 = 句柄对身份段 + 点段
-        // 浮点精确等值 ⇒ 独立点命令**永不合簇**（各自单成员簇, 6f5dd3d0 字节）。
-        // 跨单位 Presence 豁免是"同桶互穿"的制度性根源（移动中重叠/女神像堆叠）,
-        // 已删除 —— 独立单位互为硬阻挡者（6f0f5230 异簇占位门）。
-        IndependentRequestGroupCount += _independentRequestLists.Count;
-    }
+
 
     [StaticField]
     internal static readonly bool SoloNoMerge =
         Environment.GetEnvironmentVariable("OPENWC3_SOLO_NO_MERGE") != "0";
 
-    void ConsiderIndependentRequest(UnitLegacy unit)
+    internal void ConsiderIndependentRequest(UnitLegacy unit)
     {
         if (unit == null || !unit.Alive || unit.Removed) return;
         if (unit.MoveReqId >= 0 || unit.RequestPresenceFilteredForPlanning) return;
