@@ -152,9 +152,11 @@ public sealed class RuntimeIncinerateBuff : Buff
     int _stacks;
     public RuntimeIncinerateBuff(RuntimeIncinerateStats stats,TargetFlags targets,int stacks) { _stats=stats; _targets=targets; _stacks=stacks; _positive=false; }
 
-    bool _consumed;
     public int Stacks=>_stacks;
     public RuntimeIncinerateStats Stats=>_stats;
+    internal int StacksValue=>_stacks;
+    internal RuntimeIncinerateStats StatsValue=>_stats;
+    internal TargetFlags TargetsValue=>_targets;
     public override string Name=>ObjectData?.GetString("Bufftip","Incinerate")??"Incinerate";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
@@ -171,20 +173,7 @@ public sealed class RuntimeIncinerateBuff : Buff
     }
     public override void OnDeath()
     {
-        if(!_consumed&&!Owner.Hidden&&Owner.World!=null&&(Permanent||RemainingSeconds>0))
-        {
-            _consumed=true;
-            // 5cd326..5cd347: ordinary rawcodes set unit+5c bit1000 before
-            // testing the stack count. Even an illusion's zero-stack mark
-            // forbids revival; uppercase hero rawcodes retain their state.
-            if(Owner.TypeId.Length==0||Owner.TypeId[0]<'A'||Owner.TypeId[0]>'Z')
-                Owner.Death.RevivalForbidden=true;
-            if(_stacks>0)
-            {
-                if(_stats.Delay<=0)War3DelayedBlastOps.Apply(Owner.World,Owner.Pos,Caster,_stats,_targets);
-                else War3DelayedBlastOps.Schedule(Owner.World,Owner.Pos,Caster,_stats,_targets);
-            }
-        }
+        IncinerateBuffSystem.OnDeath(this);
         base.OnDeath();
     }
 }
