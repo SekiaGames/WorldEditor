@@ -182,3 +182,12 @@ CLrPath 的状态已经在 `UnitPathState`/`PathCursorState` 组件里，剩下�
 3. **替换入口**：`UpdateCore`/`AdvanceNormalContact` 逐步改为调用 1 中的系统；当 `CLrPath` 只剩 `Cursor` 属性与 `Step` 转发时，把 `[EnableClass]` 去掉，退化为对 `UnitPathState` 的静态扩展（`UnitPathStateSystem.Step`），类消失。
 
 验收：每步 `dotnet build` 0 Error + BootyBay 冒烟（`EXIT=0`、`冒烟结束`×2、异常 0）；第 3 步完成后 `OOP备份` 中 `CLrPath.cs` 条目删除。
+
+### 8.1 第③步（删类）的可行性复评
+
+第①步完成后 `CLrPath` 只剩：`_stagingCursor`（未绑定组件时的暂存）、`_pathStateBound`（`UnitPathState` 引用）、常量与入口方法；引擎句柄实际在 `PathCursorState` 组件里。第③步改为“退化为 struct + 扩展”时受阻于调用面：
+
+- `MovementExecution` 有 15 处把 `_cursor`/`_recycledCursor` 与 `null` 比较或赋 `null`（`WaitingForPath`、重寻路判定等），`DebugCursor => _cursor` 也被 `CPrClusterVelocitySystem` 等处以 `?.` 调用。
+- 因此删类需要先做一次性改造：`CLrPath?` + `HasCursor` 判定 + `DebugCursor?` 语义，再改 10 余处调用；这是独立一轮的机械改造，不能与算法迁移混做。
+
+结论：第①/②步已完成，`CLrPath` 不再持有引擎状态；第③步按“nullable 化 + DebugCursor 语义”单独排期。
