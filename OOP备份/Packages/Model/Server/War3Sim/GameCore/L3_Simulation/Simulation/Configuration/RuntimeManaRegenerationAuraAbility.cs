@@ -24,46 +24,25 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
 public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
     bool percentOfMaximumMana) : AuraBuff
 {
-    float _regeneration=manaRegeneration;
-    float _applied;
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
-
-    public float ManaRegeneration=>_regeneration;
+    internal float InitialManaRegeneration=>manaRegeneration;
     public bool PercentOfMaximumMana=>percentOfMaximumMana;
+    internal float Remaining
+    {
+        get => ManaRegenerationAuraSystem.Remaining(this);
+        set => ManaRegenerationAuraSystem.SetRemaining(this,value);
+    }
+
+    public float ManaRegeneration=>ManaRegenerationAuraSystem.ManaRegeneration(this);
     public override bool VisualAllowedWhileAirborne=>true;
     public override string Name=>ObjectData?.GetString("Bufftip","Mana Regeneration Aura")
         ??"Mana Regeneration Aura";
 
-    protected override void OnBuffAdd()=>RefreshRegeneration();
+    protected override void OnBuffAdd()=>ManaRegenerationAuraSystem.OnBuffAdd(this);
 
-    internal void RefreshRegeneration()
-    {
-        // 3d9fd0 -> 03ae60/0527e0: scale by maximum mana, not base regen.
-        var config=Owner.World?.GameplayConfig??War3GameplayConfig.Default;
-        float amount=Owner.IsIllusion&&!config.IllusionsCanRestoreMana?0
-            :percentOfMaximumMana?Owner.MaxMana*_regeneration:_regeneration;
-        Owner.ManaRegen+=amount-_applied;
-        _applied=amount;
-    }
+    internal void RefreshRegeneration()=>ManaRegenerationAuraSystem.RefreshRegeneration(this);
 
-    public bool RefreshFrom(RuntimeManaRegenerationAuraAbility aura,int level)
-    {
-        const float epsilon=.001f; // 514410 / DAT_6fb59398.
-        float incoming=aura.ManaRegeneration;
-        if(incoming<_regeneration&&MathF.Abs(incoming-_regeneration)>=epsilon)return false;
-        _remaining=4;
-        Source=aura.Owner;Caster=aura.Owner;SourceAura=aura;SourceAbility=aura;AuraLevel=level;
-        // As in 41db40, retain the original fixed/percentage mode on refresh.
-        if(incoming>_regeneration&&MathF.Abs(incoming-_regeneration)>=epsilon)
-        {_regeneration=incoming;RefreshRegeneration();}
-        return true;
-    }
+    public bool RefreshFrom(RuntimeManaRegenerationAuraAbility aura,int level)=>
+        ManaRegenerationAuraSystem.RefreshFrom(this,aura,level);
 
-
-    protected override void OnBuffRemove()
-    {
-        Owner.ManaRegen-=_applied;
-        _applied=0;
-    }
+    protected override void OnBuffRemove()=>ManaRegenerationAuraSystem.OnBuffRemove(this);
 }
