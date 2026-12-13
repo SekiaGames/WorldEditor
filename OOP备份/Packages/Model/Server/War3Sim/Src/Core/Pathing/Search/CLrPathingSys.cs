@@ -7,21 +7,21 @@ namespace ET.OpenWC3.Pathing;
 [EnableClass]
 public sealed class CLrPathingSys
 {
-    readonly CProximityMap _map;
-    readonly int _width, _height;
-    readonly int[] _nodeIndex;       // cell -> 本次搜索的节点索引
-    readonly uint[] _nodeIndexStamp; // cell -> 节点索引所属搜索代次
-    uint _searchStamp;
+    internal readonly CProximityMap _map;
+    internal readonly int _width, _height;
+    internal readonly int[] _nodeIndex;       // cell -> 本次搜索的节点索引
+    internal readonly uint[] _nodeIndexStamp; // cell -> 节点索引所属搜索代次
+    internal uint _searchStamp;
     // 环掩码的每搜索阻挡 memo (戳记 = _searchStamp, 相邻节点环大量重叠)。
     byte[] _ringMemo;
     int[] _ringMemoStamp;
-    readonly PathNode[] _nodes;      // 节点表 (容量 = 格数)
-    CPriorityQSlim _open;
+    internal readonly PathNode[] _nodes;      // 节点表 (容量 = 格数)
+    internal CPriorityQSlim _open;
     readonly List<int> _reconstructNodes = new(64);
     // Route points for searches that pass no caller buffer (see PrepareResultBuffer).
     // Also lent to the fine accelerator of the same mover: both searches run
     // sequentially, and the fine route is consumed before the next search starts.
-    struct SearchState
+    internal struct SearchState
     {
         public int NodeCount;
         public int Iter;
@@ -32,7 +32,7 @@ public sealed class CLrPathingSys
         public float GoalRadius;
         public int CoarseLedgerSite;
     }
-    SearchState _search = new() { ContactNode = -1, CoarseLedgerSite = 2 };
+    internal SearchState _search = new() { ContactNode = -1, CoarseLedgerSite = 2 };
     internal List<Vec2> ResultBuffer => _search.ResultBuffer ??= new List<Vec2>(64);
 
     [StaticField]
@@ -48,7 +48,7 @@ public sealed class CLrPathingSys
 
     public const int DefaultBudget = 700;   // 0x2bc
 
-    struct PathNode
+    internal struct PathNode
     {
         public int X, Y;
         public int State;                   // -1 未访问, -2 open, -3 closed
@@ -57,24 +57,24 @@ public sealed class CLrPathingSys
         public byte IncomingConnectorId;
     }
 
-    int _startNode, _goalNode, _closestNode;
-    uint _bestDistSq;
-    int _startX, _startY, _goalX, _goalY;
-    int _searchFootprintTier,_searchRing,_searchSpan;
-    CPathingFootprint _pathingTarget; // 建筑/树木 PathTex 接触目标
-    IReadOnlySet<UnitLegacy> _forceOccupancy;  // 物理接触者: 无视 moving 强制占用
+    internal int _startNode, _goalNode, _closestNode;
+    internal uint _bestDistSq;
+    internal int _startX, _startY, _goalX, _goalY;
+    internal int _searchFootprintTier,_searchRing,_searchSpan;
+    internal CPathingFootprint _pathingTarget; // 建筑/树木 PathTex 接触目标
+    internal IReadOnlySet<UnitLegacy> _forceOccupancy;  // 物理接触者: 无视 moving 强制占用
     // Diagnostic: the exact ring mask the live start expansion consumed. The
     // post-search trace recomputes its own mask, so a predicate that changes
     // between the search and the trace can make the two disagree silently.
-    uint _liveStartMask;
+    internal uint _liveStartMask;
     // Diagnostic counters for the start-cell failure mode.
     // Diagnostic: Relax outcome split. A node whose State is already set takes
     // neither the discovery branch (which updates _closestNode) nor, when its
     // stored G is already minimal, the reopen branch.
     // Diagnostic: what the first expansion of the start cell decided, per
     // direction, with the destination cell and the arc it tested.
-    Vec2 _startPoint;
-    Vec2 _goalPoint;   // 原始目标点 (重建 goal 端整拷用, WP11 P3)
+    internal Vec2 _startPoint;
+    internal Vec2 _goalPoint;   // 原始目标点 (重建 goal 端整拷用, WP11 P3)
 
     public CLrPathingSys(CProximityMap map)
     {
@@ -116,7 +116,7 @@ public sealed class CLrPathingSys
     public void ResetCoarseLedger()
     {
     }
-    PathResult RecordCoarseResult(PathResult result)
+    internal PathResult RecordCoarseResult(PathResult result)
     {
         return result;
     }
@@ -146,109 +146,9 @@ public sealed class CLrPathingSys
         float collisionSize, UnitLegacy self, int budget = DefaultBudget, IReadOnlySet<UnitLegacy> ignore = null,
         UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
         bool physicalContactEdge = false, IReadOnlySet<UnitLegacy> forceOccupancy = null,
-        float goalRadius = 0f, List<Vec2> resultBuffer = null)
-    {
-        
-        try
-        {
-        _search.ContactTarget = contactTarget;
-        _forceOccupancy = forceOccupancy;
-        _pathingTarget = pathingTarget;
-        _startPoint = start;
-        _goalPoint = goal;
-        
-        _search.GoalRadius = MathF.Max(0f, goalRadius);
-        _searchFootprintTier=Footprint.FpLevel(collisionSize);
-        (_searchRing,_searchSpan)=TierRings[_searchFootprintTier];
-        _search.ContactHit = false;
-        _search.ContactNode=-1;
-        _search.NodeCount = 0;
-        if(++_searchStamp==0)
-        {
-            Array.Clear(_nodeIndexStamp);
-            _searchStamp=1;
-        }
-        _open.Clear();
-        _search.Iter = 0;
-        _map.NewJob();
-
-        _startX = Math.Clamp(_map.CellX(start.X), 0, _width - 1);
-        _startY = Math.Clamp(_map.CellY(start.Y), 0, _height - 1);
-        // 0f7ec0 always consumes the tier's 0f5460 ring, including at the
-        // start node. A continuous collision bypass can repeatedly admit an
-        // edge that native 112890 then rejects (EP770 captured side cell).
-        _liveStartMask=0;
-        _goalX = Math.Clamp(_map.CellX(goal.X), 0, _width - 1);
-        _goalY = Math.Clamp(_map.CellY(goal.Y), 0, _height - 1);
-        _startNode = GetOrCreateNode(_startX, _startY);
-        _goalNode = GetOrCreateNode(_goalX, _goalY);
-        if (_startNode == _goalNode)
-        {
-            // 0f4860 -> 0f4500/0f4d50/0f7300 copies the goal into the
-            // caller's route container. Never expose engine scratch here.
-            var points=resultBuffer??new List<Vec2>(1);
-            points.Clear();
-            points.Add(goal);
-            return RecordCoarseResult(new PathResult(points, true, 0, false));
-        }
-
-        ref var sn = ref _nodes[_startNode];
-        sn.G = 0;
-        sn.H = Heuristic(_startX, _startY, _goalX, _goalY);
-        sn.State = -2;
-        _closestNode = _startNode;
-        _bestDistSq = DistSq(_startX, _startY, _goalX, _goalY);
-        PushOpen(_startNode);
-
-        while (_open.Count > 0 && _search.Iter < budget)
-        {
-            _search.Iter++;
-            CPriorityQSlim.Entry openNode = _open.Dequeue();
-            int nodeIdx = openNode.Node;
-            ref var n = ref _nodes[nodeIdx];
-            // Each requeue strictly lowers G, with H fixed after discovery.
-            // Thus F identifies the live entry just as the former generation did.
-            // Keep _search.Iter++ before this check: stale pops still consume budget
-            // (6f0f6c20), and the heap keeps native equal-priority ordering.
-            if ((uint)(n.G + n.H) != openNode.F) continue;
-            if (n.State == -3) continue;              // 已关闭 (可能多次入堆)
-            if (_search.GoalRadius > 0f)
-            {
-                Vec2 candidate = new(_map.WorldX(n.X), _map.WorldY(n.Y));
-                if (Vec2.Dist(candidate, _goalPoint) <= _search.GoalRadius
-                    && !_map.IsFootprintBlocked(n.X, n.Y, mt, collisionSize, self, ignore))
-                {
-                    var route = Reconstruct(nodeIdx, true, budget, snapToGoal: false,resultBuffer:resultBuffer);
-                    if (route.Points.Count == 1 && Vec2.Dist(_startPoint, candidate) > .001f)
-                        route.Points.Add(candidate);
-                    return RecordCoarseResult(route);
-                }
-            }
-            if (nodeIdx == _goalNode)
-            {
-                return RecordCoarseResult(Reconstruct(nodeIdx, true, budget,resultBuffer:resultBuffer));
-            }
-            Expand8(nodeIdx, mt, collisionSize, self, ignore);
-            // 触及目标: 以当前节点成功返回, 且不把末点吸附到 goal (终点就是接触环上这一格)
-            if (_search.ContactHit)
-            {
-                return RecordCoarseResult(Reconstruct(_search.ContactNode>=0?_search.ContactNode:nodeIdx,
-                    true,budget,snapToGoal:false,resultBuffer:resultBuffer));
-            }
-            n.State = -3;
-        }
-        bool exhausted = _search.Iter >= budget;
-        
-        return RecordCoarseResult(Reconstruct(_closestNode, false, budget, exhausted,resultBuffer:resultBuffer));
-        }
-        finally
-        {
-            _search.ContactTarget = null;
-            _pathingTarget = null;
-            _forceOccupancy = null;
-            
-        }
-    }
+        float goalRadius = 0f, List<Vec2> resultBuffer = null) =>
+        CLrPathingSysSearchSystem.FindPath(this, start, goal, mt, collisionSize, self, budget, ignore,
+            contactTarget, pathingTarget, physicalContactEdge, forceOccupancy, goalRadius, resultBuffer);
 
     void RecordUnitSearch(UnitLegacy unit,bool budgetExhausted)
     {
@@ -260,7 +160,7 @@ public sealed class CLrPathingSys
     }
 
 
-    void Expand8(int idx, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore)
+    internal void Expand8(int idx, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore)
     {
         ref var n = ref _nodes[idx];
         int tier=_searchFootprintTier;
@@ -304,7 +204,7 @@ public sealed class CLrPathingSys
         0xf001f,0x0001e,0x003fe,0xf0000,0x003c0,0xff800,0x07800,0x07fc0, // tier3
     };
     [StaticField]
-    static readonly (int Ring, int Span)[] TierRings = { (1,3), (2,4), (2,5), (3,6) };
+    internal static readonly (int Ring, int Span)[] TierRings = { (1,3), (2,4), (2,5), (3,6) };
 
     // A search can return only its start after either one expansion or a full
     // budget. Record both the start ring and the explored area so the two
@@ -430,13 +330,13 @@ public sealed class CLrPathingSys
         PushOpen(nbIdx);
     }
 
-    void PushOpen(int idx)
+    internal void PushOpen(int idx)
     {
         ref var n = ref _nodes[idx];
         _open.Enqueue(idx, (uint)(n.G + n.H));
     }
 
-    static int Heuristic(int nx,int ny,int gx,int gy)=>
+    internal static int Heuristic(int nx,int ny,int gx,int gy)=>
         BaseHeuristic(nx,ny,gx,gy);
 
     static int BaseHeuristic(int nx, int ny, int gx, int gy)
@@ -452,13 +352,13 @@ public sealed class CLrPathingSys
         return max;
     }
 
-    static uint DistSq(int ax, int ay, int bx, int by)
+    internal static uint DistSq(int ax, int ay, int bx, int by)
     {
         int dx = ax - bx, dy = ay - by;
         return (uint)(dx * dx + dy * dy);
     }
 
-    int GetOrCreateNode(int cx, int cy)
+    internal int GetOrCreateNode(int cx, int cy)
     {
         if (cx < 0 || cx >= _width || cy < 0 || cy >= _height) return -1;
         int cell = cy * _width + cx;
@@ -489,7 +389,7 @@ public sealed class CLrPathingSys
         return target;
     }
 
-    PathResult Reconstruct(int endIdx, bool reached, int budget, bool exhausted = false,
+    internal PathResult Reconstruct(int endIdx, bool reached, int budget, bool exhausted = false,
         bool snapToGoal = true,List<Vec2> resultBuffer = null)
     {
         List<int> pathNodes = _reconstructNodes;
