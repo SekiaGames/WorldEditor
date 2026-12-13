@@ -71,40 +71,36 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSoulBurnBuff : Buff
 {
-    internal float _damageAmount;
-    internal float _damagePeriod;
-    float _damagePenalty;
-    float _moveReduction;
-    float _attackSpeedReduction;
+    readonly float _damageAmount;
+    readonly float _damagePeriod;
+    readonly float _damagePenalty;
+    readonly float _moveReduction;
+    readonly float _attackSpeedReduction;
     public RuntimeSoulBurnBuff(float damageAmount,float damagePeriod,
-    float damagePenalty,float moveReduction=0,float attackSpeedReduction=0) { _damageAmount=damageAmount; _damagePeriod=damagePeriod; _damagePenalty=damagePenalty; _moveReduction=moveReduction; _attackSpeedReduction=attackSpeedReduction; _positive=false; }
+    float damagePenalty,float moveReduction=0,float attackSpeedReduction=0)
+    {
+        _damageAmount=damageAmount;
+        _damagePeriod=damagePeriod;
+        _damagePenalty=damagePenalty;
+        _moveReduction=moveReduction;
+        _attackSpeedReduction=attackSpeedReduction;
+        _positive=false;
+    }
 
-    internal double _nextDamageAt,_damageEndsAt;
-    float _appliedMove,_appliedAttack;
+    internal float DamageAmount=>_damageAmount;
+    internal float DamagePeriod=>_damagePeriod;
+    internal float MoveReduction=>_moveReduction;
+    internal float AttackSpeedReduction=>_attackSpeedReduction;
+
     public override string Name=>ObjectData?.GetString("Bufftip","Soul Burn")
         ??"Soul Burn";
-    protected override void OnBuffAdd()
-    {
-        double start=Owner.World.Tick*(double)World.TickSeconds;
-        // 5cb107 schedules the initial d01c1 after .01 seconds. Subsequent
-        // 5d2590 events read DataB before submitting a full DataA Fire packet.
-        _nextDamageAt=start+.01;
-        _damageEndsAt=Permanent?double.PositiveInfinity:start+Math.Max(0,Duration);
-        _appliedMove=Owner.MoveSpeedBase*_moveReduction;_appliedAttack=_attackSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;Owner.AttackSpeedBonusPct-=_appliedAttack;
-        Owner.AddState(StateModType.Silence);
-    }
+    protected override void OnBuffAdd()=>SoulBurnBuffSystem.OnBuffAdd(this);
     public override void OnAdd()
     {
         base.OnAdd();
         RefreshExpiration(roundUp:true);
     }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=_appliedAttack=0;
-        Owner.RemoveState(StateModType.Silence);
-    }
+    protected override void OnBuffRemove()=>SoulBurnBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)
     {
         if(damage.IsAttack)damage.DamageMultiplier*=Math.Max(0,1-_damagePenalty);
