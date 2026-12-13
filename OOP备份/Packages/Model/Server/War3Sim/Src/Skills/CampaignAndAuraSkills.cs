@@ -155,18 +155,8 @@ public sealed class SoulPreservation : Ability
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
         => target?.Alive == true && !target.Removed && CheckConfiguredTarget(target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        if (target?.Alive != true || target.Removed) return;
-        float duration=GetLevelFloat(target.UsesHeroSpellRules?"HeroDur":"Dur");
-        var existing=target.Abilities.OfType<SoulPreservationBuff>().FirstOrDefault();
-        if(existing!=null){existing.RefreshPreservation(duration);return;}
-        var buff=new SoulPreservationBuff { MagicImmunityCleanup=MagicImmunityCleanup };
-        buff.BindBuffObjectData("BNsl",PreservationBuffData??ObjectData,Math.Max(1,Level),Owner,this);
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.SoulPreservation(this,target,point);
 
-        buff.Duration=Math.Max(0,duration);buff.Permanent=duration<=0;
-        target.AddAbility(buff);
-    }
 }
 
 
@@ -214,29 +204,8 @@ public sealed class DarkConversion : Ability
                 StringComparison.OrdinalIgnoreCase);
     }
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)
-    {
-        if (!CheckCanTarget(target, point)) return;
-        string resultId = GetLevelString("UnitID");
-        if (string.IsNullOrWhiteSpace(resultId) || resultId == "-") return;
-        foreach (var existing in target.Abilities.OfType<DarkConversionBuff>().ToArray())
-            target.RemoveAbility(existing);
+    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.DarkConversion(this,target,point);
 
-
-
-
-
-
-
-        var buff = new DarkConversionBuff(resultId)
-        {
-            Caster = Owner, SourceAbility = this,
-
-            Duration = Math.Max(0, GetLevelFloat("Dur")),
-            Rawcode = BuffRawcodes.FirstOrDefault() ?? "",
-        };
-        target.AddAbility(buff);
-    }
 }
 
 
