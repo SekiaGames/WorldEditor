@@ -82,12 +82,12 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 44,320 行**（Round 366）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**351 个文件 / 44,324 行**（Round 368）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 16,070 |
-| 视图层（ModelView/Client/GameView） | 54 | 13,892 |
+| 视图层（ModelView/Client/GameView） | 54 | 13,896 |
 | 路径镜像（Src/Core/Pathing） | 35 | 7,652 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
@@ -145,7 +145,7 @@ PY
 
 按"状态进 `[ComponentOf(typeof(Scene))]` 组件、行为进系统、`Control` 只留节点接线"的顺序，先做两个文件：
 
-1. `UI/AllianceDialogFrame.cs`（493 行）：现有实例态只有 `_ready/_open/_victoryState`、`_fontScale` 与 `SlotCount=12` 的槽位数据（`AllyState/VisionState/UnitsState/GoldPending/LumberPending/Enabled/Original`）。新建 `War3AllianceDialogState`（`Scene` 组件）承接槽位与开关，`AllianceDialogFrame` 只保留控件树、布局常量与 `UiContainer` 生命周期转发；对外 `IsOpen => state.Open`。
+1. `UI/AllianceDialogFrame.cs`（已完成）：`_open`/`_victoryState`/`_snapshot` 与 12 个槽位的 `AllyState/VisionState/UnitsState/GoldPending/LumberPending/Enabled/Original` 已迁入 `War3AllianceDialogState`（`Scene` 组件，`Slots` 固定 12 槽），`Control` 只留控件树、布局常量、生命周期与转发；`IsOpen => State.Open`。类行数 493→496（`ref` 槽位访问器与 `State` 转发带来的少量行），该类仍是 `Control` 子类不会消失，收益是"散落可变字段归零 + 状态可被系统读写"。
 2. `Camera/War3Camera.cs`（1,004 行）：`War3CameraState` 已承接平移/插入键/朝向/软跟随，剩余的是把 `War3Camera` 里仍在类内的逐帧计算（缩放到目标值、边界夹取、观察者插值）搬进 `War3CameraSystem`，类里只剩 Godot 节点引用与转发。
 
 验收同前：`dotnet build` 0 Error + BootyBay 冒烟（`EXIT=0`、`冒烟结束`×2、异常 0），并确认 `OOP备份` 中对应文件行数下降。
