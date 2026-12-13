@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Game;
+using ET.StandalonePathing.Core;
 namespace ET.OpenWC3.Pathing;
 
 
@@ -94,7 +95,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         _ => 0,
     };
 
-    static uint QueryMaskOf(MovementType mt, UnitLegacy self) =>
+    internal static uint QueryMaskOf(MovementType mt, UnitLegacy self) =>
         self?.PathingQueryMask ?? DefaultQueryMaskOf(mt);
 
     // 托管静态查询 (基础地形 + 建筑 PathTex overlay)
@@ -1165,5 +1166,23 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
     public bool TryResolveProducedUnitPlacement(UnitLegacy unit,UnitLegacy producer,out Vec2 position) =>
         CProximityPlacementSystem.TryResolveProducedUnitPlacement(this, unit, producer, out position);
+
+    internal bool HarvestTargetRecordInRing(int cx,int cy,int ring,int span,
+        CPathingFootprint footprint,UnitLegacy target,int overlayHandle=0) =>
+        CProximityPresenceProbeSystem.HarvestTargetRecordInRing(this, cx, cy, ring, span, footprint, target, overlayHandle);
+
+    internal bool TryProbeNativePresenceCell(int cx, int cy, MovementType movement,
+        UnitLegacy self, UnitLegacy focus, bool inclusive, out NativeCellQueryResult result) =>
+        CProximityPresenceProbeSystem.TryProbeNativePresenceCell(this, cx, cy, movement, self, focus, inclusive, out result);
+
+    internal bool TryProbeNativePathTexCell(int cx, int cy, MovementType movement,
+        UnitLegacy self, int focusOverlayHandle, out NativeCellQueryResult result) =>
+        CProximityPresenceProbeSystem.TryProbeNativePathTexCell(this, cx, cy, movement, self, focusOverlayHandle, out result);
+
+    internal bool TryProbeNativePathTexCell(int cx, int cy, MovementType movement,
+        UnitLegacy self, int focusOverlayHandle, UnitLegacy focusUnit,
+        out NativeCellQueryResult result, bool inclusive = false, bool targetIdentityOnly = false) =>
+        CProximityPresenceProbeSystem.TryProbeNativePathTexCell(this, cx, cy, movement, self,
+            focusOverlayHandle, focusUnit, out result, inclusive, targetIdentityOnly);
 
 }
