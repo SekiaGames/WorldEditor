@@ -486,110 +486,11 @@ public sealed class PathCursor
         _requestFineSlots?.ResetFrontier();
         SyncNativeFineCursor();
     }
-    private bool RunCoarseSearch()
-    {
-        return RunCoarseSearchBody();
-    }
+    private bool RunCoarseSearch() => PathCursorCoarseSearchSystem.RunCoarseSearch(this);
 
-    private bool CoarseThrottleTryStart()
-        => SearchThrottleTryStart(ref RefreshStampA, NativeConstants.SearchIntervalCoarse);
+    private bool SearchThrottleTryStart(ref long stamp, uint interval) =>
+        PathCursorCoarseSearchSystem.SearchThrottleTryStart(this, ref stamp, interval);
 
-    private bool SearchThrottleTryStart(ref long stamp, uint interval)
-    {
-        uint now = unchecked((uint)Tick);
-        uint last = unchecked((uint)stamp);
-        if (last > now)
-        {
-            last = unchecked(now - interval); // 115060@115074 回绕 refill
-            stamp = last;
-        }
-        if (unchecked(now - last) < interval) return false;
-        stamp = now;
-        return true;
-    }
-
-    private bool RunCoarseSearchBody()
-    {
-        if (CoarseEngine == null) return false;
-        if (!CoarseThrottleTryStart()) return false;   // 6f115060 mode 0
-        Status |= NativeConstants.CurBit25Coarse;
-        var selfPresence = SelfPresenceA0;
-        var targetPresence = Record;
-        if (selfPresence != null) selfPresence.State40 = unchecked(selfPresence.State40 + 1);
-        if (targetPresence != null) targetPresence.State40 = unchecked(targetPresence.State40 + 1);
-        try
-        {
-        bool ok = false;
-        var coarseTarget = LocalRecords != null ? CurrentTarget : SharedTarget;
-        int gridScale = CoarseCellsPerWorldUnit;
-        if (gridScale != 1 && gridScale != 2) throw new InvalidOperationException("Unsupported coarse grid scale");
-        var from = new WorldPt(PosNow.X * gridScale, PosNow.Y * gridScale).FloorCell();
-        var to = new WorldPt(coarseTarget.X * gridScale, coarseTarget.Y * gridScale).FloorCell();
-        if (CoarseEngine.ArcQuery != null)
-        {
-            CoarseEngine.ArcQuery.SelfRecord = Record;
-            CoarseEngine.ArcQuery.NativeCoarseQuery = true;
-        }
-        int r = CoarseEngine.Begin(from, to, 1 << 0, (int)Tick);
-        if (r == 1)
-        {
-            // 0f4860@0f48a0→0f4500：平凡同格仍把精确目标追加成 1 个粗航点。
-            CoarseWaypoints = new[] { coarseTarget };
-            CoarseCapacity = 1; CoarseCursor = 0;
-            ok = true;
-        }
-        if (r == 2)
-        {
-            CoarseEngine.ArcClass = Execution.PathingSingleton.ClassifySize(SizeB4);
-            CoarseEngine.ExpandBudget = 700;
-            int done = -1;
-            for (int i = 0; i < 100000; i++)
-            {
-                done = CoarseEngine.Pump();
-                if (done >= 0) { ok = true; break; }
-                if (done == -1 && (CoarseEngine._open.Count == 0
-                    || CoarseEngine.Expanded > CoarseEngine.ExpandBudget)) break;
-            }
-            int cell = done >= 0 ? done : CoarseEngine.BestCell;
-            if (cell >= 0)
-            {
-                // 0f4860：无进展仅追加精确起点；partial 将 best 格心作假目标，
-                // 其余沿 0f4520 父链重建，并由末端量化判决定首槽是否吸附。
-                WorldPt[] wps;
-                if (done < 0 && cell == CoarseEngine.CellStart)
-                    wps = new[] { PosNow };
-                else
-                {
-                    var rec = CoarseEngine.Records[cell];
-                    var nativeTarget = done >= 0
-                        ? new WorldPt(coarseTarget.X * gridScale, coarseTarget.Y * gridScale)
-                        : new WorldPt(rec.X + 0.5f, rec.Y + 0.5f);
-                    var nativeSlots = CoarseEngine.BuildNativeCoarseSlots(cell,
-                        new WorldPt(PosNow.X * gridScale, PosNow.Y * gridScale), nativeTarget);
-                    wps = nativeSlots.ConvertAll(p => new WorldPt(p.X / gridScale, p.Y / gridScale)).ToArray();
-                }
-                CoarseWaypoints = wps;
-                CoarseCapacity = wps.Length;
-                // 1135e0@113735 → 114fc0(level=0): count-1，非零再减一。
-                // 0f4520 的槽 0 在终点侧，末槽是精确起点；从倒数第二槽走向终点。
-                CoarseCursor = wps.Length > 1 ? wps.Length - 2 : 0;
-                ok = wps.Length > 0;
-            }
-        }
-        StatBuckets[3] += CoarseEngine.Expanded;
-        if (StatBuckets[3] < 0x40) RefreshStampA = 0;
-        bool endAtTarget = CoarseWaypoints.Length > 0
-            && CoarseWaypoints[0].X == coarseTarget.X && CoarseWaypoints[0].Y == coarseTarget.Y;
-        if (endAtTarget) Status &= ~NativeConstants.CurBit28CoarseOff;
-        else Status |= NativeConstants.CurBit28CoarseOff;
-        return ok;
-        }
-        finally
-        {
-            if (targetPresence != null) targetPresence.State40 = unchecked(targetPresence.State40 - 1);
-            if (selfPresence != null) selfPresence.State40 = unchecked(selfPresence.State40 - 1);
-        }
-    }
     // 扁平消费层仅供不挂生产记录链的组件夹具；生产链使用上方原生槽游标。
     private int _fineIndex;
     public int FineDebugIndex => _fineIndex;               // 诊断：消费游标位置
