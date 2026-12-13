@@ -123,47 +123,21 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeBloodlustBuff(
     float attackSpeedFactor,float moveSpeedFactor,float scaleFactor) : Buff
 {
-    float _appliedAttack;
-    float _appliedMove;
-    float _scaleMultiplier=1;
+    internal float InitialAttackFactor=>attackSpeedFactor;
+    internal float InitialMoveFactor=>moveSpeedFactor;
 
     public override string Name=>
         ObjectData?.GetString("Bufftip","Bloodlust")??"Bloodlust";
-    float _attackFactor=attackSpeedFactor,_moveFactor=moveSpeedFactor;
-    public float AttackSpeedFactor=>_attackFactor;
-    public float MoveSpeedFactor=>_moveFactor;
+    public float AttackSpeedFactor=>BloodlustSystem.AttackSpeedFactor(this);
+    public float MoveSpeedFactor=>BloodlustSystem.MoveSpeedFactor(this);
     public float ScaleFactor=>scaleFactor;
 
-    protected override void OnBuffAdd()
-    {
-        _appliedAttack=_attackFactor;
-        _appliedMove=Owner.MoveSpeedBase*_moveFactor;
-        _scaleMultiplier=Math.Max(.01f,1f+scaleFactor);
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.VisualScale*=_scaleMultiplier;
-    }
+    protected override void OnBuffAdd()=>BloodlustSystem.OnBuffAdd(this);
 
-    /// <summary>514840 refreshes duration and speed fields; it does not replace scale.</summary>
-    public void Refresh(float attack,float move,float duration)
-    {
-        Owner.AttackSpeedBonusPct-=_appliedAttack;Owner.SpeedBonus-=_appliedMove;
-        _attackFactor=attack;_moveFactor=move;
-        _appliedAttack=attack;_appliedMove=Owner.MoveSpeedBase*move;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;Owner.SpeedBonus+=_appliedMove;
-        if(duration<=0)
-        {Permanent=true;Duration=0;RefreshExpiration();}
-        else if(Permanent||duration>RemainingSeconds)
-        {Permanent=false;Duration=duration;RefreshExpiration();}
-    }
+    public void Refresh(float attack,float move,float duration)=>
+        BloodlustSystem.Refresh(this,attack,move,duration);
 
-    protected override void OnBuffRemove()
-    {
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.VisualScale/=_scaleMultiplier;
-        _appliedAttack=0;
-        _appliedMove=0;
-        _scaleMultiplier=1;
-    }
+    protected override void OnBuffRemove()=>BloodlustSystem.OnBuffRemove(this);
+
+    internal void RefreshBloodlustExpiration()=>RefreshExpiration();
 }
