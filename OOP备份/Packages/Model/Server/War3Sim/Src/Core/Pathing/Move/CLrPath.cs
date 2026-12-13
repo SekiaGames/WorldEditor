@@ -32,9 +32,9 @@ public sealed class CLrPath
     internal IReadOnlyList<Vec2> CoarseWaypoints { get => Cursor.CoarseWaypoints; set => Cursor.CoarseWaypoints = value; }
     // Search into the inactive private buffer: a rejected reroute must not
     // overwrite the installed route. Never reuse a caller's SetPath list.
-    List<Vec2> CoarseSearchBufferA { get => Cursor.CoarseSearchBufferA; set => Cursor.CoarseSearchBufferA = value; }
-    List<Vec2> CoarseSearchBufferB { get => Cursor.CoarseSearchBufferB; set => Cursor.CoarseSearchBufferB = value; }
-    const int MaxRetainedCoarseSearchPoints=512;
+    internal List<Vec2> CoarseSearchBufferA { get => Cursor.CoarseSearchBufferA; set => Cursor.CoarseSearchBufferA = value; }
+    internal List<Vec2> CoarseSearchBufferB { get => Cursor.CoarseSearchBufferB; set => Cursor.CoarseSearchBufferB = value; }
+    internal const int MaxRetainedCoarseSearchPoints=512;
     internal IReadOnlyList<PathSpecialEdge> CoarseSpecialEdges { get => Cursor.CoarseSpecialEdges; set => Cursor.CoarseSpecialEdges = value; }
     internal IReadOnlyList<PathSpecialEdge> FineSpecialEdges { get => Cursor.FineSpecialEdges; set => Cursor.FineSpecialEdges = value; }
     internal List<Vec2> FineSpecialEdgePoints { get => Cursor.FineSpecialEdgePoints; set => Cursor.FineSpecialEdgePoints = value; }
@@ -812,34 +812,7 @@ public sealed class CLrPath
         => CLrPathBehaviorSystem.TryAcquireCoarseBudget(this, out searchBudget);
 
     internal PathResult RunCoarseSearch(Vec2 curPos, int searchBudget)
-    {
-        Vec2 searchGoal = NativeNormalContactDispatch
-            ? this.SelectNativeCoarseTarget(FineWaypoints, FineCursor, GoalPoint) : GoalPoint;
-        // Do not retain exceptional long-path capacities after their route is
-        // replaced. The installed list itself remains valid until replacement.
-        if(CoarseSearchBufferA?.Capacity>MaxRetainedCoarseSearchPoints)CoarseSearchBufferA=null;
-        if(CoarseSearchBufferB?.Capacity>MaxRetainedCoarseSearchPoints)CoarseSearchBufferB=null;
-        var resultBuffer=CoarseSearchBufferA??=new List<Vec2>();
-        if(ReferenceEquals(resultBuffer,CoarseWaypoints))
-            resultBuffer=CoarseSearchBufferB??=new List<Vec2>();
-        PathResult r = Coarse.FindPath(curPos, searchGoal, MoveType, CollisionSize, Self,
-            searchBudget, Ignore, ContactTarget, PathingTarget,
-            physicalContactEdge: PhysicalContactEdge,
-            forceOccupancy: ContactBlocker,
-            goalRadius: Vec2.Dist(searchGoal, GoalPoint) <= .001f ? SearchGoalRadius : 0f,
-            resultBuffer:resultBuffer);
-        if (SearchGoalRadius > 0f && r.ReachedGoal && r.Points is { Count: > 0 })
-            AdaptiveGoal = r.Points[^1];
-        if (ContactBlocker != null && ContactBlocker.Count > 0 && Self?.World != null)
-            {}
-        Self?.World?.PathingWork.CompleteSearch(r.ExpandedNodes);
-        RouteGenerationState++;
-        // 1135e0 compares the subtable's cumulative charge with 64.
-        int coarseCharge = Self?.World?.PathingWork.CompletedSearchQuotaUsed ?? r.ExpandedNodes;
-    CoarseStamp= coarseCharge < 0x40 ? 0u : (uint)FrameCounter;
-        
-        return r;
-    }
+        => CLrPathBehaviorSystem.RunCoarseSearch(this, curPos, searchBudget);
 
 
 
