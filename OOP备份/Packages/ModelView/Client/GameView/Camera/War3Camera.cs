@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using ET.Client;
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ public sealed class War3Camera
             return _camState.Entity;
         }
     }
-    EntityRef<CinematicModelCamera> _modelCamera;
+    internal EntityRef<CinematicModelCamera> _modelCamera;
     Node3D _cinematicRoot;
 
     public bool SetCinematicModel(Node3D modelRoot)
@@ -129,12 +129,12 @@ public sealed class War3Camera
     public Preset[] Presets { get; }
     public Rates CameraRates { get; }
     public int CurrentPreset { get => Cam.CurrentPreset; private set => Cam.CurrentPreset = value; }
-    public Vector3 Target { get => Cam.Target; private set => Cam.Target = value; }
-    public Vector3 Position { get => Cam.Position; private set => Cam.Position = value; }
+    public Vector3 Target { get => Cam.Target; internal set => Cam.Target = value; }
+    public Vector3 Position { get => Cam.Position; internal set => Cam.Position = value; }
     public Vector3 ViewTarget => Cam.SmoothedTarget + ToWorldOffset(_targetNoise.Offset);
-    public float FieldOfView { get => Cam.FieldOfView; private set => Cam.FieldOfView = value; }
-    public float NearZ { get => Cam.NearZ; private set => Cam.NearZ = value; }
-    public float FarZ { get => Cam.FarZ; private set => Cam.FarZ = value; }
+    public float FieldOfView { get => Cam.FieldOfView; internal set => Cam.FieldOfView = value; }
+    public float NearZ { get => Cam.NearZ; internal set => Cam.NearZ = value; }
+    public float FarZ { get => Cam.FarZ; internal set => Cam.FarZ = value; }
     public float ProjectionNearZ => HasScriptedField(7) ? NearZ : NearZ * GameplayProjectionScale;
     public float ProjectionFarZ => MathF.Max(ProjectionNearZ + 1f,
         FarZ * (HasScriptedField(1) ? 1f : GameplayProjectionScale));
@@ -207,36 +207,36 @@ public sealed class War3Camera
 
     public Camera3D Camera { get; }
 
-    Dictionary<int, War3CameraFieldTransition> _fieldTransitions => Cam.FieldTransitions;
-    CameraNoise _sourceNoise = new();
-    CameraNoise _targetNoise = new();
-    float _horizontalAngle { get => Cam.HorizontalAngle; set => Cam.HorizontalAngle = value; }
-    float _verticalAngle { get => Cam.VerticalAngle; set => Cam.VerticalAngle = value; }
-    float _rollAngle { get => Cam.RollAngle; set => Cam.RollAngle = value; }
-    float _distance { get => Cam.Distance; set => Cam.Distance = value; }
+    internal Dictionary<int, War3CameraFieldTransition> _fieldTransitions => Cam.FieldTransitions;
+    internal CameraNoise _sourceNoise = new();
+    internal CameraNoise _targetNoise = new();
+    internal float _horizontalAngle { get => Cam.HorizontalAngle; set => Cam.HorizontalAngle = value; }
+    internal float _verticalAngle { get => Cam.VerticalAngle; set => Cam.VerticalAngle = value; }
+    internal float _rollAngle { get => Cam.RollAngle; set => Cam.RollAngle = value; }
+    internal float _distance { get => Cam.Distance; set => Cam.Distance = value; }
     float _distanceScale { get => Cam.PlayerDistanceScale; set => Cam.PlayerDistanceScale = value; }
-    float _zOffset { get => Cam.ZOffset; set => Cam.ZOffset = value; }
+    internal float _zOffset { get => Cam.ZOffset; set => Cam.ZOffset = value; }
     float _smoothingFactor { get => Cam.Smoothing; set => Cam.Smoothing = value; }
     float _shakeMagnitude, _shakeRemaining, _shakeDuration, _shakeElapsed;
-    Vector3 _smoothedTarget { get => Cam.SmoothedTarget; set => Cam.SmoothedTarget = value; }
-    Vector2 _panStart, _panTarget;
-    float _panDuration, _panElapsed;
-    bool Panning { get => Cam.Panning; set => Cam.Panning = value; }
-    bool InsertDown { get => Cam.InsertDown; set => Cam.InsertDown = value; }
-    bool DeleteDown { get => Cam.DeleteDown; set => Cam.DeleteDown = value; }
-    Unit _targetController;
-    Vector3? _presentationControllerPosition;
-    Vector2 TargetControllerOffset { get => Cam.TargetControllerOffset; set => Cam.TargetControllerOffset = value; }
+    internal Vector3 _smoothedTarget { get => Cam.SmoothedTarget; set => Cam.SmoothedTarget = value; }
+    internal Vector2 _panStart, _panTarget;
+    internal float _panDuration, _panElapsed;
+    internal bool Panning { get => Cam.Panning; set => Cam.Panning = value; }
+    internal bool InsertDown { get => Cam.InsertDown; set => Cam.InsertDown = value; }
+    internal bool DeleteDown { get => Cam.DeleteDown; set => Cam.DeleteDown = value; }
+    internal Unit _targetController;
+    internal Vector3? _presentationControllerPosition;
+    internal Vector2 TargetControllerOffset { get => Cam.TargetControllerOffset; set => Cam.TargetControllerOffset = value; }
     bool InheritOrientation { get => Cam.InheritOrientation; set => Cam.InheritOrientation = value; }
-    Unit _orientController;
-    Vector2 OrientControllerOffset { get => Cam.OrientControllerOffset; set => Cam.OrientControllerOffset = value; }
+    internal Unit _orientController;
+    internal Vector2 OrientControllerOffset { get => Cam.OrientControllerOffset; set => Cam.OrientControllerOffset = value; }
     Vector3 OrientEye { get => Cam.OrientEye; set => Cam.OrientEye = value; }
-    Unit _softFollowController;
-    Vector3? _softFollowPresentation;
-    Vector3 SoftFollowGlideFrom { get => Cam.SoftFollowGlideFrom; set => Cam.SoftFollowGlideFrom = value; }
-    float SoftFollowGlideElapsed { get => Cam.SoftFollowGlideElapsed; set => Cam.SoftFollowGlideElapsed = value; }
-    float SoftFollowGlideDuration { get => Cam.SoftFollowGlideDuration; set => Cam.SoftFollowGlideDuration = value; }
-    bool SoftFollowGliding;
+    internal Unit _softFollowController;
+    internal Vector3? _softFollowPresentation;
+    internal Vector3 SoftFollowGlideFrom { get => Cam.SoftFollowGlideFrom; set => Cam.SoftFollowGlideFrom = value; }
+    internal float SoftFollowGlideElapsed { get => Cam.SoftFollowGlideElapsed; set => Cam.SoftFollowGlideElapsed = value; }
+    internal float SoftFollowGlideDuration { get => Cam.SoftFollowGlideDuration; set => Cam.SoftFollowGlideDuration = value; }
+    internal bool SoftFollowGliding;
 
     public War3Camera(War3SceneStateView view, Node parent, Func<float, float, float> terrainHeight, MapSource map = null)
     {
@@ -562,148 +562,7 @@ public sealed class War3Camera
         _shakeElapsed = 0f;
     }
 
-    public void Update(float deltaTime, bool up, bool down, bool left, bool right,
-        float panSensitivity = 1f)
-    {
-        if (_modelCamera.Entity != null)
-        {
-            (Vector3 eye, Vector3 look, float modelFov, float near, float far, float roll) = _modelCamera.Entity.Step(deltaTime);
-            Position = eye;
-            Target = look;
-            _smoothedTarget = look;
-            _rollAngle = roll;
-            FieldOfView = DegreesToRadians(modelFov) * 0.5f;
-            NearZ = MathF.Max(0.1f, near);
-            FarZ = MathF.Max(NearZ + 1f, far);
-            _distance = Position.DistanceTo(_smoothedTarget);
-            UpdatePose();
-            return;
-        }
 
-        if (_targetController != null && !_targetController.Alive) ClearTargetController();
-        if (_orientController != null && !_orientController.Alive) ClearOrientController();
-        if (_softFollowController != null && !_softFollowController.Alive)
-            ClearSoftFollowController();
-
-        // 方向键/边缘滚屏走玩家设置的「滑动镜头灵敏度」；=1 时与旧行为逐字一致。
-        float sensitivity = ClampScale(panSensitivity);
-        float velocityZ = (up == down ? 0f : (up ? CameraRates.Forward : -CameraRates.Forward))
-            * sensitivity;
-        float velocityX = (left == right ? 0f : (right ? CameraRates.Strafe : -CameraRates.Strafe))
-            * sensitivity;
-        bool scriptedFollow = _targetController != null || _orientController != null;
-        if ((velocityX != 0f || velocityZ != 0f) && !scriptedFollow
-            && _softFollowController == null)
-        {
-            Vector2 screenRight = new(-MathF.Cos(_horizontalAngle), MathF.Sin(_horizontalAngle));
-            Vector2 screenUp = new(MathF.Sin(_horizontalAngle), MathF.Cos(_horizontalAngle));
-            Vector2 world = screenRight * velocityX + screenUp * velocityZ;
-            Pan(world.X * deltaTime, world.Y * deltaTime);
-        }
-        else if (scriptedFollow)
-        {
-            Unit controlled = _targetController ?? _orientController;
-            Vector2 offset = _targetController != null
-                ? TargetControllerOffset : OrientControllerOffset;
-            Vector3? presentation = _targetController != null
-                ? _presentationControllerPosition : null;
-            Vector3 sample = presentation ?? controlled.Position;
-            Target = new Vector3(sample.X, Target.Y, sample.Z);
-            ClampTarget();
-            Target += new Vector3(offset.X, 0f, offset.Y);
-        }
-        else if (Panning)
-        {
-            _panElapsed = Math.Min(_panDuration, _panElapsed + Math.Max(0f, deltaTime));
-            float ratio = _panDuration <= 0f ? 1f : _panElapsed / _panDuration;
-            Vector2 value = _panStart.Lerp(_panTarget, ratio);
-            Target = new Vector3(value.X, Target.Y, value.Y);
-            ClampTarget();
-            if (ratio >= 1f) Panning = false;
-        }
-        else if (_softFollowController != null)
-        {
-            Vector3 desired = _softFollowPresentation ?? _softFollowController.Position;
-            if (SoftFollowGliding)
-            {
-                SoftFollowGlideElapsed = Math.Min(SoftFollowGlideDuration,
-                    SoftFollowGlideElapsed + deltaTime);
-                float ratio = SoftFollowGlideDuration <= 0f
-                    ? 1f : SoftFollowGlideElapsed / SoftFollowGlideDuration;
-                float ease = ratio * ratio * (3f - 2f * ratio);
-                Target = new Vector3(
-                    SoftFollowGlideFrom.X + (desired.X - SoftFollowGlideFrom.X) * ease,
-                    Target.Y,
-                    SoftFollowGlideFrom.Z + (desired.Z - SoftFollowGlideFrom.Z) * ease);
-                if (ratio >= 1f) SoftFollowGliding = false;
-            }
-            else
-            {
-                Target = new Vector3(desired.X, Target.Y, desired.Z);
-            }
-            ClampTarget();
-        }
-
-        Preset preset = Presets[CurrentPreset];
-        float presetRotation = InsertDown == DeleteDown
-            ? preset.Rotation
-            : (InsertDown ? preset.RotationInsert : preset.RotationDelete);
-        bool rotationTransition = _fieldTransitions.ContainsKey(5);
-        bool aoaTransition = _fieldTransitions.ContainsKey(2);
-        bool distanceTransition = _fieldTransitions.ContainsKey(0);
-        bool fovTransition = _fieldTransitions.ContainsKey(3);
-        float rotation = ResolveField(5, presetRotation, deltaTime);
-        _rollAngle = DegreesToRadians(ResolveField(4, 0f, deltaTime));
-        float aoa = ResolveField(2, preset.Aoa, deltaTime);
-        float distance = MathF.Max(1f, ResolveField(0,
-            preset.Distance * ClampedDistanceScale, deltaTime));
-        float fov = ResolveField(3, preset.Fov, deltaTime);
-        float nearZ = ResolveField(7, preset.NearZ, deltaTime);
-        float farZ = ResolveField(1, preset.FarZ, deltaTime);
-        _zOffset = ResolveField(6, 0f, deltaTime);
-        _localPitch = ResolveField(8, _localPitch, deltaTime);
-        _localYaw = DegreesToRadians(ResolveField(9,
-            RadiansToDegrees(_localYaw), deltaTime));
-        float targetHorizontal = DegreesToRadians(rotation - 90f);
-        float targetVertical = DegreesToRadians(aoa - 270f);
-        _horizontalAngle = rotationTransition
-            ? targetHorizontal
-            : ApplyAtRateAngle(_horizontalAngle, targetHorizontal,
-                DegreesToRadians(CameraRates.Rotation), deltaTime);
-        _verticalAngle = aoaTransition
-            ? targetVertical
-            : ApplyAtRateAngle(_verticalAngle, targetVertical,
-                DegreesToRadians(CameraRates.Aoa), deltaTime);
-        _distance = distanceTransition
-            ? distance
-            : ApplyAtRate(_distance, distance, CameraRates.Distance, deltaTime);
-        float targetFov = DegreesToRadians(fov * 0.5f);
-        FieldOfView = fovTransition
-            ? targetFov
-            : ApplyAtRate(FieldOfView, targetFov, DegreesToRadians(CameraRates.Fov), deltaTime);
-        NearZ = MathF.Max(0.1f, nearZ);
-        FarZ = MathF.Max(NearZ + 1f, farZ);
-
-        if (!scriptedFollow) ClampTarget();
-        if (scriptedFollow)
-        {
-            Unit controlled = _targetController ?? _orientController;
-            Vector3 sample = (_targetController != null ? _presentationControllerPosition : null)
-                ?? controlled.Position;
-            Target = new Vector3(Target.X, sample.Y + _zOffset, Target.Z);
-        }
-        else UpdateTargetHeight();
-        bool presentationReady = (_targetController != null
-                && _presentationControllerPosition.HasValue)
-            || (_softFollowController != null && _softFollowPresentation.HasValue);
-        _smoothedTarget = presentationReady && SmoothingFactor <= 0f
-            ? Target
-            : SmoothTarget(_smoothedTarget, Target, SmoothingFactor, deltaTime);
-        UpdateShake(deltaTime);
-        _sourceNoise.Step(deltaTime);
-        _targetNoise.Step(deltaTime);
-        UpdatePose();
-    }
 
     void SnapToPreset()
     {
@@ -747,7 +606,7 @@ public sealed class War3Camera
         _fieldTransitions[field] = transition;
     }
 
-    float ResolveField(int field, float fallback, float deltaTime)
+    internal float ResolveField(int field, float fallback, float deltaTime)
     {
         if (!_fieldTransitions.TryGetValue(field, out War3CameraFieldTransition transition))
             return fallback;
@@ -777,7 +636,7 @@ public sealed class War3Camera
         return start + delta * ratio;
     }
 
-    void ClampTarget()
+    internal void ClampTarget()
     {
         if (Bounds.Z <= Bounds.X || Bounds.W <= Bounds.Y) return;
         Target = new Vector3(
@@ -791,7 +650,7 @@ public sealed class War3Camera
         => Math.Clamp(value, min - MathF.Max(0f, negativeMargin),
             max + MathF.Max(0f, positiveMargin));
 
-    void UpdateTargetHeight()
+    internal void UpdateTargetHeight()
     {
         float ground = _terrainHeight(Target.X, Target.Z);
         if (!float.IsFinite(ground)) return;
@@ -799,7 +658,7 @@ public sealed class War3Camera
             Target.Z);
     }
 
-    void UpdateShake(float deltaTime)
+    internal void UpdateShake(float deltaTime)
     {
         if (_shakeRemaining <= 0f)
         {
@@ -815,7 +674,7 @@ public sealed class War3Camera
         if (_shakeRemaining <= 0f) ShakeOffset = new Vector3();
     }
 
-    void UpdatePose()
+    internal void UpdatePose()
     {
         float sinVertical = MathF.Sin(_verticalAngle);
         float horizontal = _horizontalAngle
@@ -864,7 +723,7 @@ public sealed class War3Camera
         return target * blend + previous * (1f - blend);
     }
 
-    static float ApplyAtRate(float oldValue, float newValue, float rate, float deltaTime)
+    internal static float ApplyAtRate(float oldValue, float newValue, float rate, float deltaTime)
     {
         float maxDelta = rate * deltaTime;
         float delta = newValue - oldValue;
@@ -872,7 +731,7 @@ public sealed class War3Camera
             : oldValue + MathF.CopySign(maxDelta, delta);
     }
 
-    static float ApplyAtRateAngle(float oldValue, float newValue, float rate, float deltaTime)
+    internal static float ApplyAtRateAngle(float oldValue, float newValue, float rate, float deltaTime)
     {
         const float twoPi = MathF.PI * 2f;
         float delta = MathF.IEEERemainder(newValue - oldValue, twoPi);
@@ -885,8 +744,8 @@ public sealed class War3Camera
     const float ImmediateDurationEpsilon = 0.001f;
     const float NoiseMagnitudeFloor = 2.0000000233721948e-07f;
     const float TerrainCollisionClearance = 32f;
-    float _localPitch { get => Cam.LocalPitch; set => Cam.LocalPitch = value; }
-    float _localYaw { get => Cam.LocalYaw; set => Cam.LocalYaw = value; }
+    internal float _localPitch { get => Cam.LocalPitch; set => Cam.LocalPitch = value; }
+    internal float _localYaw { get => Cam.LocalYaw; set => Cam.LocalYaw = value; }
 
     static float ScriptDuration(float duration)
     {
@@ -895,8 +754,8 @@ public sealed class War3Camera
         return magnitude < ImmediateDurationEpsilon ? 0f : magnitude;
     }
 
-    static float DegreesToRadians(float degrees) => degrees * (MathF.PI / 180f);
-    static float RadiansToDegrees(float radians) => radians * (180f / MathF.PI);
+    internal static float DegreesToRadians(float degrees) => degrees * (MathF.PI / 180f);
+    internal static float RadiansToDegrees(float radians) => radians * (180f / MathF.PI);
 
     // 取值顺序：地图覆盖层（若有）→ 构建期生成的 UIMiscData 表（基础库→War3x→War3Patch 的合并结果）。
     static string RawText(string generatedKey, Dictionary<string, string> section, string key)
@@ -980,7 +839,7 @@ public sealed class War3Camera
         => index >= 0 && index < values.Length && float.IsFinite(values[index])
             ? values[index] : fallback;
 
-struct CameraNoise
+internal struct CameraNoise
     {
         public float Magnitude, Velocity, Phase;
         public bool VerticalOnly;
