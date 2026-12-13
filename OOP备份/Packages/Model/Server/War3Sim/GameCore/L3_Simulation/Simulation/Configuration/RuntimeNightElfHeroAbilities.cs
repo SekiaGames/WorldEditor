@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -46,6 +46,7 @@ public sealed class RuntimeManaBurnAbility : Ability
 
 public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int MaximumTrees { get; private set; }
     public float SummonedDuration { get; private set; }
@@ -73,17 +74,6 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
         &&MaximumTrees>0
         &&SummonedUnitRawcode.Length==4;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||MaximumTrees<=0)return;
-        // Native 5b9a70 enumerates the whole area through 5bd1a0, killing
-        // every eligible tree before applying min(tree count, DataA).
-        // Its creation call uses the cursor coordinates, not tree positions.
-        IReadOnlyList<Vec2> consumed=world.SceneJass?.ConsumeTreesInRange(point,
-            Math.Max(0,ConfiguredAreaOfEffect),int.MaxValue)??System.Array.Empty<Vec2>();
-        for(int i=0;i<Math.Min(consumed.Count,MaximumTrees);i++)
-            RuntimeAbilityFactory.SpawnSummoned(objects,Owner,SummonedUnitRawcode,
-                point,SummonedDuration,SummonedBuffRawcode,resolveCreationPlacement:true);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ForceOfNatureAbilitySystem.OnEffect(this,target,point);
+
 }

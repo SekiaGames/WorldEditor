@@ -9,6 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumCorpses { get; private set; }
     public float RaisedDuration { get; private set; }
@@ -40,28 +41,12 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
         return RuntimeSpatialUnitQuery.CorpsesAround(owner.World,owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Count(unit=>IsEligibleCorpse(owner,unit));
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        UnitLegacy owner=Owner;
-        if(owner?.World==null||MaximumCorpses<=0)return;
-        int level=Math.Max(1,Level);
-        UnitLegacy[] corpses=RuntimeSpatialUnitQuery.CorpsesAround(owner.World,owner.Pos,Math.Max(0,ConfiguredAreaOfEffect))
-            .Where(unit=>IsEligibleCorpse(owner,unit))
-            // 4d21f0 records effective unit level, squared distance and unit id;
-            // 49db70 sorts higher levels first, then direct before cargo,
-            // then nearer, then newer ids.
-            .OrderByDescending(unit=>Math.Clamp(unit.TypeLevel,0,owner.World.GameplayConfigOrNull?.MaxUnitLevel??20))
-            .ThenBy(unit=>unit.CorpseCarrier!=null)
-            .ThenBy(unit=>SquaredDistance(owner.Pos,CorpsePoint(unit)))
-            .ThenByDescending(unit=>unit.SimulationId)
-            .Take(MaximumCorpses).ToArray();
-        foreach(UnitLegacy corpse in corpses)
-            ReviveCorpse(owner,corpse,level);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>AnimateDeadAbilitySystem.OnEffect(this,target,point);
+
 
     /// <summary>真正复活阵亡单位本身：满血、类型初始魔法、恢复空间占用，
     /// 归属施法者，并赋予限时生命(到期永久死亡)。</summary>
-    void ReviveCorpse(UnitLegacy owner,UnitLegacy corpse,int level)
+    internal void ReviveCorpse(UnitLegacy owner,UnitLegacy corpse,int level)
     {
         if(corpse.CorpseCarrier is UnitLegacy carrier
             &&carrier.GetAbility<RuntimeMeatCargoAbility>()?.ReleaseForRevival(corpse)!=true)return;
@@ -101,7 +86,7 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
     }
 
     // Same native 4d21f0 dead-bit gate as Resurrection, including dying models.
-    bool IsEligibleCorpse(UnitLegacy owner,UnitLegacy unit)=>!unit.Removed&&!unit.Alive
+    internal bool IsEligibleCorpse(UnitLegacy owner,UnitLegacy unit)=>!unit.Removed&&!unit.Alive
         &&!unit.IsIllusion&&!unit.Death.RevivalForbidden
         &&!unit.IsHero&&!unit.IsBuilding
         &&(unit.CorpseCarrier==null||unit.CorpseCarrier.Alive&&!unit.CorpseCarrier.Removed
@@ -109,9 +94,9 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
             &&unit.CorpseCarrier.GetAbility<RuntimeMeatCargoAbility>()?.Corpses.Contains(unit)==true)
         &&Vec2.Dist(owner.Pos,CorpsePoint(unit))<=Math.Max(0,ConfiguredAreaOfEffect);
 
-    static Vec2 CorpsePoint(UnitLegacy unit)=>unit.CorpseCarrier?.Pos??unit.Pos;
+    internal static Vec2 CorpsePoint(UnitLegacy unit)=>unit.CorpseCarrier?.Pos??unit.Pos;
 
-    static float SquaredDistance(Vec2 a,Vec2 b)
+    internal static float SquaredDistance(Vec2 a,Vec2 b)
     {
         float dx=ET.StandalonePathing.Core.NativeSoftFloat.Add(a.X,-b.X);
         float dy=ET.StandalonePathing.Core.NativeSoftFloat.Add(a.Y,-b.Y);

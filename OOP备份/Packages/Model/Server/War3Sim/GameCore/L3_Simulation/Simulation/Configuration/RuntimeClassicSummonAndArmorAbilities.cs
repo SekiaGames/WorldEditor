@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
-
-
 public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
     string[] _unitIds=Array.Empty<string>();
@@ -53,14 +51,14 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
         }
     }
 
-
 }
 
 public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     private string InfernoAbilityId{get;set;}="";
-    RuntimeInfernoAbility _inferno;
-    EntityRef<War3RainOfChaos> _activeRain;
+    internal RuntimeInfernoAbility _inferno;
+    internal EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
@@ -110,19 +108,11 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshRainOfChaosData();
     public override void OnLevelDown()=>RefreshRainOfChaosData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(_inferno==null||InfernalCount<=0||Owner?.World==null)return;
-        ClearRain();
-        _activeRain=War3RainOfChaosOps.Begin(Owner.World,this,Owner,
-            point,Math.Max(0,ConfiguredAreaOfEffect),InfernalCount,ImpactInterval,
-            ImpactEffectArts);
-        _endAt=Owner.World.Tick*(double)World.TickSeconds+ChannelDuration;
-        if(IsCasting)Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>RainOfChaosAbilitySystem.OnEffect(this,target,point);
+
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    void ClearRain()
+    internal void ClearRain()
     {
         if(_activeRain.Entity!=null)War3RainOfChaosOps.Cancel(_activeRain.Entity);
         _activeRain=default;
@@ -132,9 +122,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     public override void OnRemove(){CancelCast();ClearRain();base.OnRemove();}
 }
 
-
 /// <summary>CAbilitySpiritOfVengeance（AEsv）：召唤携带 Avng 的复仇天神。</summary>
-
 
 public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 {
@@ -163,16 +151,15 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>VengeanceAbilitySystem.OnEffect(this,target,point);
 
-
     static string NormalizeRawcode(string value)=>string.IsNullOrWhiteSpace(value)
         ||value=="-"?"":value.Length>4?value[..4]:value;
 }
-
 
 /// <summary>CAbilityVengeance（Avng）：每具尸体生成两组召唤物，按来源限制魂数。</summary>
 
 public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public int SummonCount { get; private set; }
@@ -209,6 +196,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     public override void OnLevelDown()=>RefreshSpiritOfVengeanceData();
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
     bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritOfVengeanceAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.World!=null&&HasCapacity&&EligibleCorpses().Any();
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
@@ -218,33 +206,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         return AutoCastActive&&Owner?.Alive==true&&CheckCanUse(null,point);
     }
     public int CountEligibleCorpses()=>EligibleCorpses().Count();
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        UnitLegacy corpse=EligibleCorpses().FirstOrDefault();if(corpse==null)return;
-        float duration=corpse.UsesHeroSpellRules?HeroDuration:SummonedUnitDuration;
-        SpawnGroup(SummonedUnitRawcode,SummonCount,corpse.Pos,duration);
-        SpawnGroup(SecondaryUnitRawcode,SecondarySummonCount,corpse.Pos,duration);
-        // 530cb0 retires one corpse after both groups, even if creation failed.
-        Owner.World.RemoveUnitSilent(corpse);
-    }
-    void SpawnGroup(string id,int count,Vec2 position,float duration)
-    {
-        if(id.Length<4||objects?.Get(id[..4])==null)return;
-        for(int i=0;i<count;i++)
-            RuntimeAbilityFactory.SpawnSummoned(objects,Owner,id,position,0,null,null,unit=>
-            {
-                string rawcode=string.IsNullOrWhiteSpace(BuffRawcode)?"Bvng":BuffRawcode;
-                War3UnitBridge.ApplyTimedLife(unit,rawcode,duration,
-                    Owner?.SimulationId??0);
-                var marker=new AbilityDisplayBuff(false,magic:false,
-                    timedLife:true,stealable:false);
-                var data=objects?.GetBuff(rawcode);
-                if(data!=null)marker.BindBuffObjectData(rawcode,data,Math.Max(1,Level),Owner,this);
-                else marker.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
-                marker.Duration=duration;marker.Permanent=duration<=0;unit.AddAbility(marker);
-            },true,false,null,null,null);
-    }
+
     IEnumerable<UnitLegacy> OwnedSpirits()=>Owner?.World==null?Enumerable.Empty<UnitLegacy>():
         Owner.World.Units.Where(unit=>unit.Alive&&!unit.Removed
             &&War3UnitBridge.FindTimedLife(unit) is { CasterId: var casterId }
@@ -256,14 +218,13 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     }
     public override void OnDeath(){if(KillOnSourceDeath)KillSpirits();base.OnDeath();}
     public override void OnRemove(){CancelCast();KillSpirits();base.OnRemove();}
-    IEnumerable<UnitLegacy> EligibleCorpses()=>Owner?.World==null
+    internal IEnumerable<UnitLegacy> EligibleCorpses()=>Owner?.World==null
         ?Enumerable.Empty<UnitLegacy>():RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect))
             .Where(unit=>!unit.Removed&&unit.IsCorpse
                 &&Vec2.Dist(Owner.Pos,unit.Pos)<=Math.Max(0,ConfiguredAreaOfEffect))
             .OrderBy(unit=>Vec2.Dist(Owner.Pos,unit.Pos))
             .ThenBy(unit=>unit.SimulationId);
 }
-
 
 public sealed class RuntimeFrostArmorAbility : Ability
 {
@@ -323,7 +284,6 @@ public sealed class RuntimeFrostArmorAbility : Ability
     public override void OnEffect(UnitLegacy target,Vec2 point)=>FrostArmorAbilitySystem.OnEffect(this,target,point);
 
 }
-
 
 public sealed class RuntimeFrostArmorBuff(float armor,float slowDuration,string slowRawcode,
     War3ObjectData objects) : Buff
