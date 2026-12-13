@@ -43,11 +43,11 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 39,889 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 39,870 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
+| 运行时技能装配（Simulation/Configuration） | 187 | 15,502 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,353 |
 | 路径镜像（Src/Core/Pathing） | 32 | 4,259 |
 | Jass 门面（JassEconomy） | 3 | 809 |
@@ -122,7 +122,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - `Pyramid` 的烘焙/基础探针（`ProbeBlocked`/`ProbeBasePassable`/`BakeL0`/`BakeAggregate`）已外迁到 `PyramidBakeSystem`。
 - `CLrPathingAcc.MeasureWidgetDistance` 已外迁到 `CLrPathingAccEntrySystem`（该类不在 `OOP备份` 清单内，代码行数下降不计入快照）。
 - `World` 的主工人列表与外部单位状态应用（`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`/`ApplyExternalUnitStates`）已外迁到 `WorldUnitStateSystem`。
-- `RuntimeDispelMagicAbility` 的刷新/自动施放/目标判定（`RefreshDispelData`/`WorthDispelling`/`TryAcquireComputerPoint`/`TryAcquireAutoCastTarget`）已外迁到 `DispelMagicAbilitySystem`。
+- `RuntimeDispelMagicAbility` 的刷新/自动施放/目标判定（`RefreshDispelData`/`WorthDispelling`/`TryAcquireComputerPoint`/`TryAcquireAutoCastTarget`）已外迁到 `DispelMagicAbilitySystem`；`RuntimeControlMagicAbility` 的刷新/代价/目标判定（`RefreshControlMagicData`/`DynamicCost`/`IsLegalTarget`/`ChargeControlMagicCost`）已外迁到 `ControlMagicAbilitySystem`。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 

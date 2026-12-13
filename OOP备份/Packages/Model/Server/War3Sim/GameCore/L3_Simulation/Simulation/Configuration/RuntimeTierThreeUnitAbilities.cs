@@ -221,7 +221,7 @@ public sealed class RuntimePossessionAbility : Ability
     internal bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumLevel { get; private set; }
+    public int MaximumLevel { get; internal set; }
     public float ChannelDuration { get; private set; }
     // Pos2 is Damage Amplification, not a channel rate. Original 49aec0
     // multiplies both damage amounts while the channel flag is set.
@@ -307,38 +307,19 @@ public sealed class RuntimeControlMagicAbility : Ability
     internal TargetFlags CastTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumLevel { get; private set; }
-    public float ManaPerHitPoint { get; private set; }
-    public bool UsesCurrentLife { get; private set; }
-    public void RefreshControlMagicData()
-    {
-        MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        ManaPerHitPoint=Math.Max(0,GetLevelFloat("DataB",0,0));
-        UsesCurrentLife=GetLevelInt("DataC",0,1)!=0;
-        CastTargets=GetLevelTargets();
-        CastTargets|=TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    float DynamicCost(UnitLegacy target)=>Math.Max(0,target==null?0:
-        UsesCurrentLife?target.Life:target.MaxLife)*ManaPerHitPoint;
+    public int MaximumLevel { get; internal set; }
+    public float ManaPerHitPoint { get; internal set; }
+    public bool UsesCurrentLife { get; internal set; }
+    public void RefreshControlMagicData() => ControlMagicAbilitySystem.RefreshControlMagicData(this);
     public override void OnLevelUp()=>RefreshControlMagicData();
     public override void OnLevelDown()=>RefreshControlMagicData();
-    internal bool IsLegalTarget(UnitLegacy target)=>Owner!=null&&target?.Alive==true&&!target.Removed
-        &&!target.MagicImmune
-        &&target.Identity.Is(Classification.Summoned)&&target.TypeLevel<=MaximumLevel
-        &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>IsLegalTarget(target)
-        &&Owner.Mana>=ManaCost+DynamicCost(target);
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
-    public bool ChargeControlMagicCost()
-    {
-        // Recompute the complete native cost at the effect boundary. Charging
-        // only the base cost allows a windup mana drain to steal for free.
-        if(!IsLegalTarget(CastTarget))return false;
-        float cost=ManaCost+DynamicCost(CastTarget);
-        if(Owner.Mana<cost)return false;
-        Owner.Mana-=cost;
-        return true;
-    }
+    internal bool IsLegalTarget(UnitLegacy target) => ControlMagicAbilitySystem.IsLegalTarget(this, target);
+    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
+        ControlMagicAbilitySystem.CheckCanTarget(this, target, point);
+    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point) =>
+        ControlMagicAbilitySystem.CheckBeforeQueue(this, target, point);
+    public bool ChargeControlMagicCost() => ControlMagicAbilitySystem.ChargeControlMagicCost(this);
+
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ControlMagicAbilitySystem.OnEffect(this,target,point);
 
 }
