@@ -30,6 +30,8 @@ public partial class COrder
     // 69bc60/6a0740: identity of the command context, null = (-1,-1).
     // Shared by one dispatch, independently of spatial MovementRequest IDs.
     public int CommandIdentity { get; set; }
+    internal bool GroupRetained;
+    internal EntityRef<Scene> GroupRetainScene;
     internal UnitLegacy QueueOwner => _ownerLink.QueueUnit;
 
 

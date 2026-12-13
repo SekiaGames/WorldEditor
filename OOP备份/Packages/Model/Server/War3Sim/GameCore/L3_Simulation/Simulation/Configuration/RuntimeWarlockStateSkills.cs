@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -55,13 +55,13 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
     {
         int level=Math.Max(1,Level);
         TransferredDamageFraction=Math.Clamp(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0),0f,1f);
+            GetLevelFloat("DataA",0,0),0f,1f);
         // 物编 Aspl 实测 DataB=4(链接单位数上限, 非零) -> 中性化行为不变。
         // 计数语义用 1: 0 会让"可链接目标数为 0", 技能直接无效果且难归因;
         // 1 是最小可用值, 且伴随 [物编缺字段] 日志指出真实问题。
-        MaxLinkedUnits=Math.Max(1,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,1));
-        LinkDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroLinkDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,0));
+        MaxLinkedUnits=Math.Max(1,GetLevelInt("DataB",0,1));
+        LinkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroLinkDuration=Math.Max(0,GetLevelFloat("HeroDur",0,0));
         string buff=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
         LinkBuffRawcode=string.IsNullOrWhiteSpace(buff)||buff=="-"
             ?"":buff.Length>4?buff[..4]:buff;
@@ -207,8 +207,7 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
     public void RefreshSubmergeData()
     {
         int level=Math.Max(1,Level);
-        TransformDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         string art=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
         SubmergedArtRawcode=string.IsNullOrWhiteSpace(art)||art=="-"
             ?"":art.Length>4?art[..4]:art;
@@ -270,12 +269,9 @@ public sealed class RuntimeShadowMeldAbility : Ability
         // independent night-fade effect. Native 4f9f60 caches DataA/B/C;
         // 4e9080 uses DataA normally and DataB for a night transition;
         // 4eba40 rearms the action-interruption timer with DataC.
-        StationarySeconds=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DayNightTransitionSeconds=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        ActionRetrySeconds=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
+        StationarySeconds=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DayNightTransitionSeconds=Math.Max(0,GetLevelFloat("DataB",0,0));
+        ActionRetrySeconds=Math.Max(0,GetLevelFloat("DataC",0,0));
     }
     public override void OnAdd()
     {

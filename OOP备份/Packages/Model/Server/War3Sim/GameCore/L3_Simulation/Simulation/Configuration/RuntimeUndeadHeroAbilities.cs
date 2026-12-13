@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -19,8 +19,7 @@ public sealed class RuntimeDeathCoilAbility : Ability
     public void RefreshDeathCoilData()
     {
         int level=Math.Max(1,Level);
-        HealAmount=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        HealAmount=Math.Max(0,GetLevelFloat("DataA",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
     }
@@ -53,11 +52,11 @@ public sealed class RuntimeDeathPactAbility : Ability
     public void RefreshDeathPactData()
     {
         int level=Math.Max(1,Level);
-        LifeConversionFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        ManaConversionFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        AbsoluteManaConversion=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0)!=0;
-        AbsoluteLifeConversion=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0)!=0;
-        KeepTarget=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0)!=0;
+        LifeConversionFactor=GetLevelFloat("DataB",0,0);
+        ManaConversionFactor=GetLevelFloat("DataA",0,0);
+        AbsoluteManaConversion=GetLevelFloat("DataC",0,0)!=0;
+        AbsoluteLifeConversion=GetLevelFloat("DataD",0,0)!=0;
+        KeepTarget=GetLevelFloat("DataE",0,0)!=0;
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
     }
@@ -142,11 +141,11 @@ public sealed class RuntimeDarkRitualAbility : Ability
     public void RefreshDarkRitualData()
     {
         int level=Math.Max(1,Level);
-        ManaConversionFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        LifeConversionFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        AbsoluteManaConversion=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0)!=0;
-        AbsoluteLifeConversion=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0)!=0;
-        KeepTarget=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0)!=0;
+        ManaConversionFactor=GetLevelFloat("DataA",0,0);
+        LifeConversionFactor=GetLevelFloat("DataB",0,0);
+        AbsoluteManaConversion=GetLevelFloat("DataC",0,0)!=0;
+        AbsoluteLifeConversion=GetLevelFloat("DataD",0,0)!=0;
+        KeepTarget=GetLevelFloat("DataE",0,0)!=0;
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
     }
@@ -189,18 +188,12 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
     public void RefreshImpaleData()
     {
         int level=Math.Max(1,Level);
-        WaveDistance=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        WaveDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        Damage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        AirTime=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        WaveDistance=Math.Max(0,GetLevelFloat("DataA",0,0));
+        WaveDuration=Math.Max(0,GetLevelFloat("DataB",0,0));
+        Damage=Math.Max(0,GetLevelFloat("DataC",0,0));
+        AirTime=Math.Max(0,GetLevelFloat("DataD",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         StunBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];

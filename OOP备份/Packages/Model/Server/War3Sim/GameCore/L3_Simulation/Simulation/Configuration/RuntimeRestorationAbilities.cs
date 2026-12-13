@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -19,11 +19,11 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
     public void RefreshRejuvenationData()
     {
         int level=Math.Max(1,Level);
-        TotalLifeRestored=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        TotalManaRestored=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        FullRestorationFlags=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0);
-        RestorationDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0);
-        HeroRestorationDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,0);
+        TotalLifeRestored=GetLevelFloat("DataA",0,0);
+        TotalManaRestored=GetLevelFloat("DataB",0,0);
+        FullRestorationFlags=GetLevelInt("DataC",0,0);
+        RestorationDuration=GetLevelFloat("Dur",0,0);
+        HeroRestorationDuration=GetLevelFloat("HeroDur",0,0);
     }
 
     public override void OnLevelUp()=>RefreshRejuvenationData();
@@ -67,12 +67,9 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
     {
         int level=Math.Max(1,Level);
         // AbilityMetaData.slk: Mbt1=Mana Gained, Mbt2=Hit Points Gained.
-        TargetManaPerWellMana=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        LifePerWellMana=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        MinimumWellMana=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
+        TargetManaPerWellMana=Math.Max(0,GetLevelFloat("DataA",0,0));
+        LifePerWellMana=Math.Max(0,GetLevelFloat("DataB",0,0));
+        MinimumWellMana=Math.Max(0,GetLevelFloat("DataC",0,0));
         AutoCastRange=Math.Max(0,ConfiguredAreaOfEffect);
     }
 
@@ -133,8 +130,7 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         int level=Math.Max(1,Level);
         Amount=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,
             restoresMana?"DataB":"DataA",level,0));
-        MaximumTargets=Math.Max(1,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataE",level,int.MaxValue));
+        MaximumTargets=Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
     }
 
     public override void OnLevelUp()=>RefreshStatueData();

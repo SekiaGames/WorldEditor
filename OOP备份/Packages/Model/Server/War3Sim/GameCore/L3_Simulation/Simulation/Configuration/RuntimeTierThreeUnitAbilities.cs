@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,8 +19,8 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
     public void RefreshFreezingBreathData()
     {
         int level=Math.Max(1,Level);
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",level,0));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
         BuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
@@ -128,13 +128,12 @@ public sealed class RuntimePulverizeAbility : Ability
     public void RefreshPulverizeData()
     {
         int level=Math.Max(1,Level);
-        float percent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        float percent=GetLevelFloat("DataA",0,0);
         Chance=Math.Clamp(percent/100f,0,1);
         ProcBaseChance=ProcCoefficients[Math.Clamp((int)(percent*.2f+.5f),0,20)];
-        Damage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        FullRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        HalfRadius=Math.Max(FullRadius,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,FullRadius));
+        Damage=Math.Max(0,GetLevelFloat("DataB",0,0));
+        FullRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
+        HalfRadius=Math.Max(FullRadius,GetLevelFloat("DataD",0,FullRadius));
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         CastTargets|=TargetFlags.Alive;
@@ -158,8 +157,8 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public void RefreshCorrosiveBreathData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshCorrosiveBreathData();
     public override void OnLevelDown()=>RefreshCorrosiveBreathData();
@@ -203,8 +202,8 @@ public sealed class RuntimeDispelMagicAbility : Ability
             "Adis",StringComparison.OrdinalIgnoreCase);
         if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
             OrderId="disenchant";
-        SummonedDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Area",level,0));
+        SummonedDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
+        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         // Relationship defaults and authored sets belong to the shared mask
@@ -350,11 +349,11 @@ public sealed class RuntimePossessionAbility : Ability
     public void RefreshPossessionData()
     {
         int level=Math.Max(1,Level);
-        MaximumLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        DamageAmplification=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,1));
-        ChannelDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        TargetInvulnerable=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0)!=0;
-        TargetMagicImmune=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0)!=0;
+        MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
+        DamageAmplification=Math.Max(0,GetLevelFloat("DataB",0,1));
+        ChannelDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        TargetInvulnerable=GetLevelInt("DataC",0,0)!=0;
+        TargetMagicImmune=GetLevelInt("DataD",0,0)!=0;
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         CastTargets|=TargetFlags.Enemy|TargetFlags.NonHero|TargetFlags.Alive|TargetFlags.Vulnerable;
@@ -433,9 +432,9 @@ public sealed class RuntimeControlMagicAbility : Ability
     public void RefreshControlMagicData()
     {
         int level=Math.Max(1,Level);
-        MaximumLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        ManaPerHitPoint=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        UsesCurrentLife=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,1)!=0;
+        MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
+        ManaPerHitPoint=Math.Max(0,GetLevelFloat("DataB",0,0));
+        UsesCurrentLife=GetLevelInt("DataC",0,1)!=0;
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         CastTargets|=TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;

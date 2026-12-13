@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -29,22 +29,14 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
     public void RefreshPurgeData()
     {
         int level=Math.Max(1,Level);
-        UnitPauseDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        HeroPauseDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        SummonedUnitDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        MoveSpeedFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        AttackSpeedFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        ManaLoss=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        UnitPauseDuration=Math.Max(0,GetLevelFloat("DataD",0,0));
+        HeroPauseDuration=Math.Max(0,GetLevelFloat("DataE",0,0));
+        SummonedUnitDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
+        MoveSpeedFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
+        AttackSpeedFactor=Math.Max(0,GetLevelFloat("DataB",0,0));
+        ManaLoss=Math.Max(0,GetLevelFloat("DataF",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         PurgeBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(PurgeBuffRawcode.Length>4)PurgeBuffRawcode=PurgeBuffRawcode[..4];

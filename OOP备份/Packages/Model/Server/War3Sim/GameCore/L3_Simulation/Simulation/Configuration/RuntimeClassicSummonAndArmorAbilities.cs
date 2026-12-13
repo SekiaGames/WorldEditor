@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -19,11 +19,10 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
         MinimumSummonCount=Math.Max(0,
-            RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,0));
+            GetLevelInt("DataB",0,0));
         MaximumSummonCount=Math.Max(MinimumSummonCount,
-            RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,
-                MinimumSummonCount));
-        SummonDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+            GetLevelInt("DataC",0,MinimumSummonCount));
+        SummonDelay=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshDarkPortalData();
     public override void OnLevelDown()=>RefreshDarkPortalData();
@@ -73,8 +72,8 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         InfernoAbilityId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
         if(InfernoAbilityId.Length>4)InfernoAbilityId=InfernoAbilityId[..4];
         InfernalCount=Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,1)));
-        ImpactInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+            GetLevelFloat("DataB",0,1)));
+        ImpactInterval=Math.Max(0,GetLevelFloat("Dur",0,0));
         // 4d29f0 stores trunc(DataB) * Dur + .01 in the channel duration.
         ChannelDuration=ET.StandalonePathing.Core.NativeSoftFloat.Add(
             ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(InfernalCount,ImpactInterval),.01f);
@@ -137,9 +136,9 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
     {
         int level=Math.Max(1,Level);
         SummonCount=Math.Max(0,
-            RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,1));
+            GetLevelInt("DataA",0,1));
         SummonedUnitDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+            GetLevelFloat("Dur",0,0));
         SummonedUnitRawcode=NormalizeRawcode(
             RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level));
         BuffRawcode=NormalizeRawcode(
@@ -178,10 +177,10 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         SummonCount=Math.Max(0,ReadCount("DataA",level));
         SecondarySummonCount=Math.Max(0,ReadCount("DataB",level));
         MaximumSpirits=ReadCount("DataE",level);
-        KillOnSourceDeath=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0)!=0;
+        KillOnSourceDeath=GetLevelFloat("DataF",0,0)!=0;
         SummonedUnitDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,SummonedUnitDuration));
+            GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,SummonedUnitDuration));
         // Avng 的产物 rawcode 位于 DataC；AEsv 的第一层产物才使用 UnitID。
         SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"DataC",level);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
@@ -191,7 +190,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
     }
     int ReadCount(string field,int level)=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-        RuntimeAbilityNumbers.ReadFloat(ObjectData,field,level,0));
+        GetLevelFloat(field,0,0));
     public override void OnLevelUp()=>RefreshSpiritOfVengeanceData();
     public override void OnLevelDown()=>RefreshSpiritOfVengeanceData();
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
@@ -243,11 +242,10 @@ public sealed class RuntimeFrostArmorAbility : Ability
     public void RefreshFrostArmorData()
     {
         int level=Math.Max(1,Level);
-        ArmorDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        ArmorBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        NormalSlowDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
-        HeroSlowDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalSlowDuration));
+        ArmorDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
+        ArmorBonus=GetLevelFloat("DataB",0,0);
+        NormalSlowDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroSlowDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
         BuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
         if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
         _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

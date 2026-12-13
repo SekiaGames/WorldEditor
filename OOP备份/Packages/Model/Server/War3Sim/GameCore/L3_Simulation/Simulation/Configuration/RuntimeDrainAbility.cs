@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -44,28 +44,17 @@ public sealed class RuntimeDrainAbility : Ability
     public void RefreshDrainData()
     {
         int level=Math.Max(1,Level);
-        HitPointsDrained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        ManaPointsDrained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        DrainInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,1));
-        LifeTransferred=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        ManaTransferred=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        BonusLifeFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataF",level,0));
-        BonusLifeDecay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataG",level,0));
-        BonusManaFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataH",level,0));
-        BonusManaDecay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataI",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        HitPointsDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
+        ManaPointsDrained=Math.Max(0,GetLevelFloat("DataB",0,0));
+        DrainInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,1));
+        LifeTransferred=Math.Max(0,GetLevelFloat("DataD",0,0));
+        ManaTransferred=Math.Max(0,GetLevelFloat("DataE",0,0));
+        BonusLifeFactor=Math.Max(0,GetLevelFloat("DataF",0,0));
+        BonusLifeDecay=Math.Max(0,GetLevelFloat("DataG",0,0));
+        BonusManaFactor=Math.Max(0,GetLevelFloat("DataH",0,0));
+        BonusManaDecay=Math.Max(0,GetLevelFloat("DataI",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         MaximumRange=Math.Max(CastRange,ConfiguredAreaOfEffect);
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

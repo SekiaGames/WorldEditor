@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -29,19 +29,18 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
     public void RefreshRoarData()
     {
         int level=Math.Max(1,Level);
-        DamageIncreaseFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
+        DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
         // 4e6db0 checks the attack ability pointer, not enabled weapons or
         // DataA. Armor/regeneration can make attackless recipients eligible.
-        ArmorBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        LifeRegeneration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        ManaRegeneration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
+        ArmorBonus=GetLevelFloat("DataB",0,0);
+        LifeRegeneration=GetLevelFloat("DataC",0,0);
+        ManaRegeneration=GetLevelFloat("DataD",0,0);
         AllowsRecipientsWithoutAttack=ArmorBonus!=0
             ||LifeRegeneration!=0;
-        TargetLimit=(int)RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataG",level,0);
-        PreferSharedSpellRecipients=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0)!=0;
-        NormalDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0);
-        HeroDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration);
+        TargetLimit=(int)GetLevelFloat("DataG",0,0);
+        PreferSharedSpellRecipients=GetLevelFloat("DataF",0,0)!=0;
+        NormalDuration=GetLevelFloat("Dur",0,0);
+        HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
         RoarBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(RoarBuffRawcode.Length>4)RoarBuffRawcode=RoarBuffRawcode[..4];
