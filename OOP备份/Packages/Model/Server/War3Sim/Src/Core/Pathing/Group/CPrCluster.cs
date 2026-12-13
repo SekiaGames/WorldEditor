@@ -350,64 +350,9 @@ public sealed class CPrCluster
 
 
 
-    internal bool IndependentAdvanceDue(War3IndependentRequestHost host, int tick)
-    {
-        if (!host.Route.HasTarget || host.Route.IsFinalTarget) return false;
-        Vec2 published = host.Route.CurrentTarget;
-        bool anyCompleted = false;
-        bool anyFar = false;
-        for (int index = 0; index < host.Members.Count; index++)
-        {
-            UnitLegacy member = host.Members[index];
-            if (member == null || !member.Alive || member.Removed) continue;
-            Vec2 delta = this.PredictedObjectPoint(member) - published;
-            float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
-            bool pointCompleted = host.PointCompletionGenerations.TryGetValue(
-                    member, out int completedGeneration)
-                    && completedGeneration == host.Route.Generation;
-            bool completed = pointCompleted
-                || distanceSquared <= MovementExecution.NativeMovementArrivalRadius
-                    * MovementExecution.NativeMovementArrivalRadius;
-            if (completed) anyCompleted = true;
-            else if (!(distanceSquared < 256f)) anyFar = true;
-        }
-        bool advance = anyCompleted && (!anyFar || host.AdvanceWaitCount > 99);
-        host.AdvanceWaitCount = anyCompleted && !advance
-            ? host.AdvanceWaitCount + 1 : host.AdvanceWaitCount;
-        host.AdvanceEvaluated++;
-        if (advance) host.AdvanceFired++;
-        return advance;
-    }
 
-    internal UnitLegacy SelectHostAnchor(War3IndependentRequestHost host)
-    {
-        UnitLegacy capable = null;
-        UnitLegacy fallback = null;
-        float capableDistanceSquared = float.PositiveInfinity;
-        float fallbackDistanceSquared = float.PositiveInfinity;
-        for (int index = 0; index < host.Members.Count; index++)
-        {
-            UnitLegacy member = host.Members[index];
-            if (member == null || !member.Alive || member.Removed) continue;
-            MovementExecution order = host.Order ?? MoveReqPolicy.MoverOf(member);
-            if (order == null || !order.IsActive) continue;
-            Vec2 delta = member.Pos - host.CommandTarget;
-            float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
-            if (order.NativeRouteCapable)
-            {
-                if (!(distanceSquared < capableDistanceSquared)) continue;
-                capable = member;
-                capableDistanceSquared = distanceSquared;
-            }
-            else
-            {
-                if (!(distanceSquared < fallbackDistanceSquared)) continue;
-                fallback = member;
-                fallbackDistanceSquared = distanceSquared;
-            }
-        }
-        return capable ?? fallback;
-    }
+
+
 
     // 宿主存在性的只读读数 (诊断用): 该单位此刻是否挂在独立点订单的请求宿主上。
 
@@ -500,48 +445,7 @@ public sealed class CPrCluster
 
 
 
-    internal void CommitUndrivenInstalledForHostCore(CPrCluster host)
-    {
-        object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
-            ? groupKey.Item1
-            : this.TryHostOfNode(host, out War3IndependentRequestHost request)
-                ? request.Order : null;
-        // 118cc0 loops only over this request's records. Empty requests need
-        // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
-        // its callback may cancel/reinstall entries but cannot change that ref.
-        if (owner == null || _storage.InstalledByOwner == null
-            || !_storage.InstalledByOwner.TryGetValue(owner, out var candidates)
-            || candidates.Count == 0) return;
-        int firstIndex=0;
-        InstalledVelocity firstInstalled=default;
-        for(;firstIndex<candidates.Count;firstIndex++)
-            if(TryGetUndrivenInstalledCandidate(host,candidates[firstIndex],ref firstInstalled))break;
-        if(firstIndex==candidates.Count)return;
-        UnitLegacy first=candidates[firstIndex];
-        if (firstIndex == candidates.Count-1)
-        {
-         this.SettleUndrivenInstalled(first,firstInstalled);
-            return;
-        }
-        // Multi-member callbacks can mutate the ordered owner list. Freeze
-        // the candidate order, then retain the live eligibility checks below.
-        List<UnitLegacy> snapshot = _installedSnapshots.Count != 0
-            ? _installedSnapshots.Pop() : new();
-        // Nothing before the first eligible entry invokes a callback. Freeze
-        // only the remaining tail before the first settlement can mutate it.
-        for(int index=firstIndex+1;index<candidates.Count;index++)snapshot.Add(candidates[index]);
-        try
-        {
-         this.SettleUndrivenInstalled(first,firstInstalled);
-            foreach (UnitLegacy unit in snapshot)
-                SettleUndrivenInstalledCandidate(host, unit);
-        }
-        finally
-        {
-            snapshot.Clear();
-            _installedSnapshots.Push(snapshot);
-        }
-    }
+
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     void SettleUndrivenInstalledCandidate(CPrCluster host, UnitLegacy unit)
@@ -572,48 +476,24 @@ public sealed class CPrCluster
 
     // Include the unit event's control gate and disabled movement ownership.
     // A restriction after collection must not let a stale intent restore motion.
-    internal static bool MovementControlDisabled(UnitLegacy unit) => unit.State.Stunned
-        || unit.State.Paused || unit.State.Sleeping || unit.State.Is(StateModType.Phased)
-        || unit.TransportUnit != null || unit.Abilities.Move?.IsDisabled == true;
-
-    internal static bool CurrentMovementIntent(War3CClMember member) =>
-        member.UnitIntentVersion == member.UnitLegacy.Transform.MovementIntentVersion
-        && member.MoverIntentVersion == member.Mover.IntentVersion;
 
 
 
-    [StaticField]
-    internal static bool NativeMemberTurnGateEnabled =>
-        Transform.NativeMemberExecutionEnabled;
 
+
+
+    
     // Per-member experiment switch; read once like the other pathing toggles.
-    [StaticField]
-    static readonly bool NativePredictedMemberOriginOverride =
-        Environment.GetEnvironmentVariable("OPENWC3_NATIVE_PREDICTED_MEMBER_ORIGIN") == "1";
-
+    
     // 116ee0 -> 10d790 -> 03ebf0 evaluates the cursor direction at the
     // position predicted by the velocity installed before this request.
-    internal Vec2? NativePredictedMemberOrigin(UnitLegacy unit, float dt)
-    {
-        if (!NativeMemberTurnGateEnabled
-            && !NativePredictedMemberOriginOverride)
-            return null;
-        float interval = unit.World == null ? dt : MathF.Min(dt, World.TickSeconds);
-        interval = unit.Transform.NativeMemberPredictionInterval(interval);
-        return NativeMemberVelocityCommit.Settle(unit.Pos,
-            this.InstalledMovementVelocity(unit),
-            unit.Transform.NativeMemberReadout(interval));
-    }
 
 
 
-    bool SoloZeroBroadcast(UnitLegacy unit) => ConsumeGatedVelocity
-        && unit != null
-        && this.TryHostOfUnit(unit, out War3IndependentRequestHost host)
-        && host != null && !host.RefreshSucceeded;
 
-    internal bool RequestZeroBroadcast(UnitLegacy unit, MovementExecution mover) => SoloZeroBroadcast(unit)
-        || (ConsumeGatedVelocity && mover.Group?.SharedMovementRefreshFailed(unit) == true);
+
+
+
 
 
 
@@ -635,12 +515,7 @@ public sealed class CPrCluster
 
     // EP71: 11cfd0 zeros translation on a nonzero cursor result, but still
     // updates heading. Waiting is not a collision or an exhausted retry.
-    internal static MovementVelocityPlan PlanCursorWaitingMovement(UnitLegacy unit, Vec2 target, float dt)
-    {
-        unit.Transform.TurnToward(target, dt);
-        return new(default, CLrPath.NativeContactEnabled
-            ? MovementResult.CursorHeld : MovementResult.CursorWaiting);
-    }
+
 
 
 
@@ -654,18 +529,7 @@ public sealed class CPrCluster
 
 
 
-    internal void AddInstalledOwner(UnitLegacy unit,object owner)
-    {
-        if(!_installedByOwner.TryGetValue(owner,out var units))
-        {
-            units=_installedOwnerLists.Count!=0?_installedOwnerLists.Pop():new();
-            _installedByOwner.Add(owner,units);
-        }
-        long ordinal=InstalledOrdinals[unit];
-        int index=units.Count;
-        while(index>0&&InstalledOrdinals[units[index-1]]>ordinal)index--;
-        units.Insert(index,unit);
-    }
+
 
 
 
@@ -747,5 +611,48 @@ public sealed class CPrCluster
             }
         }
         System.Buffers.ArrayPool<ProjectionEntry>.Shared.Return(entries);
+    }
+
+    internal void CommitUndrivenInstalledForHostCore(CPrCluster host)
+    {
+        object owner=host.BucketKey is ValueTuple<MovementGroup,int> groupKey
+            ? groupKey.Item1
+            : this.TryHostOfNode(host, out War3IndependentRequestHost request)
+                ? request.Order : null;
+        // 118cc0 loops only over this request's records. Empty requests need
+        // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
+        // its callback may cancel/reinstall entries but cannot change that ref.
+        if (owner == null || _storage.InstalledByOwner == null
+            || !_storage.InstalledByOwner.TryGetValue(owner, out var candidates)
+            || candidates.Count == 0) return;
+        int firstIndex=0;
+        InstalledVelocity firstInstalled=default;
+        for(;firstIndex<candidates.Count;firstIndex++)
+            if(TryGetUndrivenInstalledCandidate(host,candidates[firstIndex],ref firstInstalled))break;
+        if(firstIndex==candidates.Count)return;
+        UnitLegacy first=candidates[firstIndex];
+        if (firstIndex == candidates.Count-1)
+        {
+         this.SettleUndrivenInstalled(first,firstInstalled);
+            return;
+        }
+        // Multi-member callbacks can mutate the ordered owner list. Freeze
+        // the candidate order, then retain the live eligibility checks below.
+        List<UnitLegacy> snapshot = _installedSnapshots.Count != 0
+            ? _installedSnapshots.Pop() : new();
+        // Nothing before the first eligible entry invokes a callback. Freeze
+        // only the remaining tail before the first settlement can mutate it.
+        for(int index=firstIndex+1;index<candidates.Count;index++)snapshot.Add(candidates[index]);
+        try
+        {
+         this.SettleUndrivenInstalled(first,firstInstalled);
+            foreach (UnitLegacy unit in snapshot)
+                SettleUndrivenInstalledCandidate(host, unit);
+        }
+        finally
+        {
+            snapshot.Clear();
+            _installedSnapshots.Push(snapshot);
+        }
     }
 }

@@ -55,25 +55,11 @@ public abstract class Buff : Ability
         get => Member.Entity is { } m ? m.ExpireTick : ExpireTickFallback;
         set { if (Member.Entity is { } m) m.ExpireTick = value; else ExpireTickFallback = value; }
     }
-    protected void RefreshExpiration(bool roundUp=false)
-    {
-        if(Owner?.World==null)return;
-        float ticks=Duration/World.TickSeconds;
-        ExpireTick=Permanent?int.MaxValue:Owner.World.Tick+(int)(roundUp?MathF.Ceiling(ticks):ticks);
-    }
+    protected void RefreshExpiration(bool roundUp=false)=>BuffLifecycleSystem.RefreshExpiration(this,roundUp);
 
-    public void ApplyDuration(float normalDuration, float heroDuration)
-    {
-        float duration = Owner?.UsesHeroSpellRules == true ? heroDuration : normalDuration;
-        if (duration <= 0f)
-        {
-            Permanent = true;   // Dur=0 -> 永久
-            Duration = 0f;
-            return;
-        }
-        Permanent = false;
-        Duration = duration;
-    }
+
+    public void ApplyDuration(float normalDuration, float heroDuration)=>BuffLifecycleSystem.ApplyDuration(this,normalDuration,heroDuration);
+
 
     protected abstract void OnBuffAdd();
     protected abstract void OnBuffRemove();
@@ -136,15 +122,8 @@ public abstract class Buff : Ability
 
     public override void OnRemove() => OnBuffRemove();
 
-    public void TickExpiration()
-    {
-        if (Permanent) return;   // 永久 buff 不走到期判定
-        if (Owner.World.Tick >= ExpireTick)
-        {
-            {}
-            Owner.RemoveAbility(this);
-        }
-    }
+    public void TickExpiration()=>BuffLifecycleSystem.TickExpiration(this);
+
 
     public override void OnDeath() => Owner.RemoveAbility(this);
     public override bool CheckCanUse(UnitLegacy target, Vec2 point) => false;   // Buff 非主动
