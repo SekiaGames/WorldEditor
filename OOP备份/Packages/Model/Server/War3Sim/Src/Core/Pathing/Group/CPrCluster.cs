@@ -67,7 +67,7 @@ public sealed class CPrCluster
         public Dictionary<int, float> SharedSpeedCaps;
         public HashSet<int> RequestsWithoutSharedSpeed;
         public HashSet<MovementExecution> Suppressed;
-        public Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost;
+     public Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost;
         public HashSet<UnitLegacy> Renewed;
         public HashSet<UnitLegacy> FallbackSettled;
         public Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> PreparedSuppression;
@@ -75,8 +75,8 @@ public sealed class CPrCluster
         public List<List<UnitLegacy>> IndependentRequestLists;
         public Stack<List<EntityRef<War3CClMember>>> CommitMemberLists;
         public Stack<List<UnitLegacy>> InstalledSnapshots;
-        public Dictionary<SettlementKey, CPrCluster> PerRequestBuckets;
-        public List<CPrCluster> PerRequestOrder;
+     public Dictionary<SettlementKey, CPrCluster> PerRequestBuckets;
+     public List<CPrCluster> PerRequestOrder;
         public HashSet<CPrCluster> ActiveRequestBuckets;
         public Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts;
         public Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> GroupRequestOrders;
@@ -128,8 +128,8 @@ public sealed class CPrCluster
     long _nextInstalledOrdinal;
     Dictionary<int, float> SharedSpeedCaps => _storage.SharedSpeedCaps ??= new();
     HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
-    HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
-    Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
+    internal HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
+    internal Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
     internal HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
     internal HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
     Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
@@ -274,9 +274,9 @@ public sealed class CPrCluster
             _cellX, _cellY, (int)_movementType);
     }
 
-    Dictionary<SettlementKey, CPrCluster> PerRequestBuckets => _storage.PerRequestBuckets ??= new();
-    List<CPrCluster> PerRequestOrder => _storage.PerRequestOrder ??= new();
-    HashSet<CPrCluster> _activeRequestBuckets => _storage.ActiveRequestBuckets ??= new();
+    internal Dictionary<SettlementKey, CPrCluster> PerRequestBuckets => _storage.PerRequestBuckets ??= new();
+    internal List<CPrCluster> PerRequestOrder => _storage.PerRequestOrder ??= new();
+    internal HashSet<CPrCluster> _activeRequestBuckets => _storage.ActiveRequestBuckets ??= new();
     internal List<int> LastCommittedRequestUnitIds => _state.LastCommittedRequestUnitIds ??= new();
     internal List<int> LastDrivenSoloHostUnitIds => _state.LastDrivenSoloHostUnitIds ??= new();
     internal Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
@@ -386,29 +386,7 @@ public sealed class CPrCluster
 
 
 
-    internal List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChainCore()
-    {
-        var result = _requestChainSnapshots?.Count > 0
-            ? _requestChainSnapshots.Pop() : new List<(CPrCluster,List<UnitLegacy>)>();
-        for (CPrCluster node = Next; node != null; node = node.Next)
-        {
-            List<UnitLegacy> members = _requestMemberSnapshots?.Count > 0
-                ? _requestMemberSnapshots.Pop() : new();
-            if (node.BucketKey is ValueTuple<MovementGroup, int> key)
-            {
-                foreach (UnitLegacy unit in key.Item1.Members)
-                    if (!unit.Removed && unit.MoveReqId == key.Item2) members.Add(unit);
-            }
-            else if (TryHostOfNode(node, out War3IndependentRequestHost solo))
-                foreach (UnitLegacy unit in solo.Members)
-                    if (!unit.Removed) members.Add(unit);
-            // 1071d0@107234 calls 1188a0 for every linked host. A paused
-            // strategic member may expose its solo chase request id here;
-            // omitting that host leaves its shared search FIFO seat silent.
-            result.Add((node, members));
-        }
-        return result;
-    }
+
 
 
 
@@ -656,62 +634,18 @@ public sealed class CPrCluster
 
 
 
-    internal void CommitCollectedRequestCore(CPrCluster host)
-    {
-        // 空快速路径: 无成员且无已装速度时, 分区/结算/undriven 扫描均为空操作
-        // (7.17M 次/局调用大多落此)。租借两个工作表与快照拷贝纯属浪费。
-        if (_members.Count == 0 && InstalledOrder.Count == 0) return;
-        List<EntityRef<War3CClMember>> original;
-        var selected = RentCommitMembers();
-        var pending = RentCommitMembers();
-        
-        try
-        {
-            original = _members;
-            foreach (EntityRef<War3CClMember> entry in _members)
-            {
-                War3CClMember member = entry.Entity;
-                bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
-                    ? ReferenceEquals(member.Mover.Group, key.Item1)
-                        && member.UnitLegacy.MoveReqId == key.Item2
-                    : TryHostOfNode(host, out War3IndependentRequestHost solo)
-                        && ReferenceEquals(solo.Order, member.Mover)
-                        && solo.Members.Contains(member.UnitLegacy);
-                (belongs ? selected : pending).Add(member);
-            }
-        }
-        finally {  }
-        if (selected.Count != 0)
-        {
-            _members = selected;
-            
-            try { CommitPerRequest(final: false); }
-            finally
-            {
-                
-                _members = pending;
-                ReturnCommitMembers(selected);
-                ReturnCommitMembers(original);
-            }
-        }
-        else
-        {
-            ReturnCommitMembers(selected);
-            ReturnCommitMembers(pending);
-        }
-        CommitUndrivenInstalledForHost(host);
-    }
 
-    List<EntityRef<War3CClMember>> RentCommitMembers() => _commitMemberLists.Count != 0
+
+    internal List<EntityRef<War3CClMember>> RentCommitMembers() => _commitMemberLists.Count != 0
         ? _commitMemberLists.Pop() : new();
 
-    void ReturnCommitMembers(List<EntityRef<War3CClMember>> members)
+    internal void ReturnCommitMembers(List<EntityRef<War3CClMember>> members)
     {
         members.Clear();
         _commitMemberLists.Push(members);
     }
 
-    void CommitUndrivenInstalledForHost(CPrCluster host)
+    internal void CommitUndrivenInstalledForHost(CPrCluster host)
     {
         
         try
@@ -741,7 +675,7 @@ public sealed class CPrCluster
         UnitLegacy first=candidates[firstIndex];
         if (firstIndex == candidates.Count-1)
         {
-            SettleUndrivenInstalled(first,firstInstalled);
+         SettleUndrivenInstalled(first,firstInstalled);
             return;
         }
         // Multi-member callbacks can mutate the ordered owner list. Freeze
@@ -753,7 +687,7 @@ public sealed class CPrCluster
         for(int index=firstIndex+1;index<candidates.Count;index++)snapshot.Add(candidates[index]);
         try
         {
-            SettleUndrivenInstalled(first,firstInstalled);
+         SettleUndrivenInstalled(first,firstInstalled);
             foreach (UnitLegacy unit in snapshot)
                 SettleUndrivenInstalledCandidate(host, unit);
         }
@@ -769,7 +703,7 @@ public sealed class CPrCluster
     {
         InstalledVelocity installed=default;
         if(TryGetUndrivenInstalledCandidate(host,unit,ref installed))
-            SettleUndrivenInstalled(unit,installed);
+         SettleUndrivenInstalled(unit,installed);
     }
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -787,7 +721,7 @@ public sealed class CPrCluster
         return belongs;
     }
 
-    void BuildSharedSpeedCaps()
+    internal void BuildSharedSpeedCaps()
     {
         SharedSpeedCaps.Clear();
         _requestsWithoutSharedSpeed.Clear();
@@ -810,10 +744,10 @@ public sealed class CPrCluster
         }
     }
 
-    void PlanMemberVelocity(War3CClMember member)
+    internal void PlanMemberVelocity(War3CClMember member)
     {
         UnitLegacy unit = member.UnitLegacy;
-        if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) return;
+     if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) return;
         // A restriction may arrive after this tick's intent was collected. Native
         // move deactivation removes the live movement entry; an already
         // collected host intent must not reinstall its velocity at commit.
@@ -841,7 +775,7 @@ public sealed class CPrCluster
         || unit.State.Paused || unit.State.Sleeping || unit.State.Is(StateModType.Phased)
         || unit.TransportUnit != null || unit.Abilities.Move?.IsDisabled == true;
 
-    static bool CurrentMovementIntent(War3CClMember member) =>
+    internal static bool CurrentMovementIntent(War3CClMember member) =>
         member.UnitIntentVersion == member.UnitLegacy.Transform.MovementIntentVersion
         && member.MoverIntentVersion == member.Mover.IntentVersion;
 
@@ -929,230 +863,9 @@ public sealed class CPrCluster
         ConsumeGateZeroBroadcasts++;
     }
 
-    internal void CommitPerRequest(bool final)
-    {
-        
-        SelectSuppressedMembers(_members, _suppressed);
-        BuildSharedSpeedCaps();
-        PerRequestBuckets.Clear();
-        PerRequestOrder.Clear();
-        SoloCommitByRequestHost.Clear();
-        foreach (CPrCluster host in GroupRequestHosts.Values)
-            host.Members.Clear();
-        
-        
-        foreach (War3CClMember member in _members)
-        {
-            if (!member.Mover.IsActive) continue;
-            UnitLegacy unit = member.UnitLegacy;
-            MovementGroup group = member.Mover.Group;
-            SettlementKey key;
-            List<UnitLegacy> filterScope;
-            if (group != null && unit.MoveReqId >= 0)
-            {
-                key = new(group, unit.MoveReqId, null, 0, 0, default);
-                filterScope = null;
-            }
-            else
-            {
-                (int CellX, int CellY, MovementType Mt) indep =
-                    (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
-                key = SoloNoMerge
-                    ? new(null, 0, unit, 0, 0, default)
-                    : new(null, 0, null, indep.CellX, indep.CellY, indep.Mt);
-                filterScope = SoloNoMerge ? null : IndependentFilterScope(indep);
-            }
-            if (!PerRequestBuckets.TryGetValue(key, out CPrCluster cluster))
-            {
-                if (group != null && unit.MoveReqId >= 0)
-                {
-                    // Orders created during this world tick may arrive after
-                    // the frame's existing host snapshot.
-                    this.RegisterGroupedOrder(group, unit.MoveReqId, member.Mover);
-                    cluster = GroupRequestHosts[(group, unit.MoveReqId)];
-                }
-                else
-                {
-                    int poolCount = _storage.SettlementBucketPool?.Count ?? 0;
-                    if (poolCount != 0)
-                    {
-                        cluster = _storage.SettlementBucketPool[poolCount - 1];
-                        _storage.SettlementBucketPool.RemoveAt(poolCount - 1);
-                    }
-                    else
-                    {
-                        cluster = new CPrCluster(_world);
-                        cluster._state.TransientSettlementBucket = true;
-                    }
-                    cluster.BucketKey = SoloNoMerge ? unit
-                        : (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
-                    cluster.FilterScope = filterScope;
-                    // Keep the transient settlement bucket separate from the
-                    // request host. 115f90/118fd0 already linked that host
-                    // at order creation; 1071d0 visits that persistent chain.
-                    // Linking this bucket at intent-collection time would put
-                    // later World.Units entries ahead of a fresh command.
-                    if (SoloNoMerge
-                        && TryHostOfUnit(unit, out War3IndependentRequestHost soloHost)
-                        && ReferenceEquals(soloHost.Order, member.Mover)
-                        && soloHost.Node != null)
-                        SoloCommitByRequestHost[soloHost.Node] = cluster;
-                    else
-                        cluster.LinkInto(this);
-                }
-                PerRequestBuckets[key] = cluster;
-                PerRequestOrder.Add(cluster);
-            }
-            cluster.Members.Add(member);
-        }
-        
 
-        
-        _activeRequestBuckets.Clear();
-        CPrCluster singleBucket = PerRequestOrder.Count == 1 ? PerRequestOrder[0] : null;
-        if (singleBucket == null)
-            foreach (CPrCluster cluster in PerRequestOrder)
-                _activeRequestBuckets.Add(cluster);
-        PerRequestOrder.Clear();
-        if (singleBucket != null || _activeRequestBuckets.Count == 1)
-        {
-            // 单桶快路径: 全链遍历的结果只可能是 [桶] (桶在链上) 或 [] (已摘链)。
-            // 直接按链上标志判定, 与遍历输出逐语义一致, 免 O(链长) 扫描。
-            CPrCluster only = singleBucket;
-            if (only == null)
-                foreach (CPrCluster cluster in _activeRequestBuckets) only = cluster;
-            bool findable = only.Prev != null || only.Next != null;
-            if (!findable && SoloCommitByRequestHost.Count == 1)
-                foreach (var pair in SoloCommitByRequestHost)
-                    if (ReferenceEquals(pair.Value, only))
-                    {
-                        CPrCluster hostNode = pair.Key;
-                        findable = hostNode.Prev != null || hostNode.Next != null;
-                    }
-            if (findable) PerRequestOrder.Add(only);
-        }
-        else
-        {
-            for (CPrCluster node = Next; node != null; node = node.Next)
-            {
-                if (_activeRequestBuckets.Contains(node))
-                    PerRequestOrder.Add(node);
-                else if (SoloCommitByRequestHost.TryGetValue(node,
-                    out CPrCluster soloCommit))
-                    PerRequestOrder.Add(soloCommit);
-            }
-        }
-        _activeRequestBuckets.Clear();
-        SoloCommitByRequestHost.Clear();
-        
-        
 
-        if (_groups.Count != 0)
-            foreach (CPrCluster cluster in PerRequestOrder)
-            {
-                if (cluster.GroupCluster() == null) continue;
-                foreach (War3CClMember member in cluster.Members)
-                    cluster.GroupCluster().AccumulateMax(
-                        MathF.Max(member.UnitLegacy.CollisionSize, 1f) / 32f);
-            }
-
-        // Compatibility fallback for active installed entries without an intent.
-        // EP71 now explicitly submits cursor waits; the other missing-intent
-        // paths still need native lifecycle tracing before this can be removed.
-        for (int index = 0; final && index < InstalledOrder.Count; index++)
-        {
-            UnitLegacy unit = InstalledOrder[index];
-            if (_intentUnits.Contains(unit) || _fallbackSettled.Contains(unit)) continue;
-            if (!Installed.TryGetValue(unit, out InstalledVelocity installed)) continue;
-            if (!unit.Alive || unit.Removed || !installed.Order.IsActive) continue;
-            SettleUndrivenInstalled(unit, installed);
-        }
-        foreach (CPrCluster cluster in PerRequestOrder)
-        {
-            LastCommittedRequestUnitIds.Add(cluster.Members[0].Entity.UnitLegacy.SimulationId);
-            foreach (EntityRef<War3CClMember> entry in cluster.Members)
-            {
-                War3CClMember member = entry.Entity;
-                UnitLegacy unit = member.UnitLegacy;
-                if (!unit.Alive || unit.Removed || !member.Mover.IsActive) continue;
-                PlanMemberVelocity(member);
-            }
-            // 豁免位在方向求值完成后、提交前清除 (原生时序)。
-            if (cluster.FilterScope != null) Unfilter(cluster.FilterScope);
-            else
-                foreach (War3CClMember member in cluster.Members)
-                    UnfilterMember(member.UnitLegacy);
-            foreach (EntityRef<War3CClMember> entry in cluster.Members)
-            {
-                War3CClMember member = entry.Entity;
-                UnitLegacy unit = member.UnitLegacy;
-                if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) continue;
-                if (MovementControlDisabled(unit) || member.Mover.BehaviorSuspended)
-                {
-                    this.Cancel(unit, member.Mover);
-                    continue;
-                }
-                if (member.PlanResult != MovementResult.Moved)
-                {
-                    // EP70: 11c570 -> 10bf30 settles the old interval even
-                    // when the requested speed is zero, before clearing it.
-                    if (Installed.TryGetValue(unit, out InstalledVelocity stopping))
-                    {
-                        Vec2 stopStart = unit.Pos;
-                        Vec2 stopVelocity = member.SettlementVelocity ?? stopping.Velocity;
-                        MovementResult stopSettle = member.SettlementPosition is Vec2 stopPosition
-                            ? unit.Transform.SettlePathingPosition(stopPosition)
-                            : unit.Transform.SettlePathingVelocity(stopVelocity, member.Dt);
-                        ReportSettlement(unit, stopping.Order, stopping.Target,
-                            member.Dt, stopVelocity, stopSettle, stopStart);
-                    }
-                    if (member.NativeFacingAfterCommit is float heldFacing)
-                        unit.Transform.CommitNativeMemberFacing(heldFacing);
-                    this.Cancel(unit, member.Mover);
-                    member.Mover.CommitMovement(unit, member.Operand,
-                        member.PlanResult, _state.Tick, member.BlockingUnit);
-                    continue;
-                }
-                // Each native event settles its old interval before installing
-                // velocity. A .05s host sample can contain two such events;
-                // use their integrated displacement, not the final velocity.
-                Vec2 previousVelocity = member.SettlementVelocity ?? (Installed.TryGetValue(unit,
-                    out InstalledVelocity installed) ? installed.Velocity : default);
-                Vec2 movementStart = unit.Pos;
-                MovementResult settle = member.SettlementPosition is Vec2 settlementPosition
-                    ? unit.Transform.SettlePathingPosition(settlementPosition)
-                    : unit.Transform.SettlePathingVelocity(previousVelocity, member.Dt);
-                if (member.NativeFacingAfterCommit is float facing)
-                    unit.Transform.CommitNativeMemberFacing(facing);
-                SettleAndCommit(unit, member.Mover, member.Operand, member.Dt,
-                    previousVelocity, member.Result, settle, movementStart);
-            }
-            if (cluster.GroupCluster() == null) cluster.Unlink();
-            if (cluster._state.TransientSettlementBucket)
-            {
-                cluster._members.Clear();
-                cluster.BucketKey = null;
-                cluster.FilterScope = null;
-                (_storage.SettlementBucketPool ??= new()).Add(cluster);
-            }
-        }
-        for (int index = InstalledOrder.Count - 1; final && index >= 0; index--)
-        {
-            UnitLegacy unit = InstalledOrder[index];
-            if (_renewed.Contains(unit)) continue;
-            RemoveInstalledOwner(unit,Installed[unit].Order);
-            Installed.Remove(unit);
-            InstalledOrder.RemoveAt(index);
-            unit.MovingPresenceFilteredForPlanning = false;
-        }
-        if (final) this.ClearPresencePlanningFilters();
-        _members.Clear();
-        PerRequestBuckets.Clear();
-        PerRequestOrder.Clear();
-        
-    }
-
-    void SettleUndrivenInstalled(UnitLegacy unit, InstalledVelocity installed)
+    internal void SettleUndrivenInstalled(UnitLegacy unit, InstalledVelocity installed)
     {
         if (MovementControlDisabled(unit) || installed.Order.BehaviorSuspended)
         {
@@ -1168,18 +881,18 @@ public sealed class CPrCluster
         Vec2 movementStart = unit.Pos;
         MovementResult settle = unit.Transform.SettlePathingVelocity(
             installed.Velocity, _world?.InMovementEvent == true ? _world.MovementEventDelta : installed.Dt);
-        SettleAndCommit(unit, installed.Order, installed.Target,
+     SettleAndCommit(unit, installed.Order, installed.Target,
             _world?.InMovementEvent == true ? _world.MovementEventDelta : installed.Dt,
             installed.Velocity, failedRequest ? default : installed.Velocity,
             settle, movementStart);
         _fallbackSettled.Add(unit);
     }
 
-    void SettleAndCommit(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
+    internal void SettleAndCommit(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
         Vec2 settleVelocity, Vec2 installVelocity,
         MovementResult settle, Vec2 movementStart)
     {
-        ReportSettlement(unit, order, target, dt, settleVelocity, settle, movementStart);
+     ReportSettlement(unit, order, target, dt, settleVelocity, settle, movementStart);
         // 10bf30 calls 10ce30 even when integrating zero old velocity (EP69).
         if (settle is MovementResult.Moved or MovementResult.NoOp)
         {
@@ -1192,7 +905,7 @@ public sealed class CPrCluster
         }
     }
 
-    void ReportSettlement(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
+    internal void ReportSettlement(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
         Vec2 settleVelocity, MovementResult settle, Vec2 movementStart)
     {
         unit.MovingPresenceFilteredForPlanning = settle == MovementResult.Moved;
@@ -1203,13 +916,13 @@ public sealed class CPrCluster
         order.CommitMovement(unit, target, settle, _state.Tick, blocker);
     }
 
-    void Unfilter(List<UnitLegacy> units)
+    internal void Unfilter(List<UnitLegacy> units)
     {
         foreach (UnitLegacy unit in units)
-            UnfilterMember(unit);
+      UnfilterMember(unit);
     }
 
-    void UnfilterMember(UnitLegacy unit)
+    internal void UnfilterMember(UnitLegacy unit)
     {
         if (unit != null && _presenceFiltered.Remove(unit))
             unit.RequestPresenceFilteredForPlanning = false;
@@ -1217,7 +930,7 @@ public sealed class CPrCluster
 
     // 独立点订单桶的过滤范围 = 该 (目标格, 移动类型) 下全部 12 上限子请求的成员
     // (含持单静止者 —— 它们正是堵住通道的那批)。
-    List<UnitLegacy> IndependentFilterScope(
+    internal List<UnitLegacy> IndependentFilterScope(
         (int CellX, int CellY, MovementType Mt) key)
     {
         if (!_independentRequests.TryGetValue(key, out List<List<UnitLegacy>> requests))
@@ -1327,7 +1040,7 @@ public sealed class CPrCluster
         members.Add(unit);
     }
 
-    void SelectSuppressedMembers(IReadOnlyList<EntityRef<War3CClMember>> members,
+    internal void SelectSuppressedMembers(IReadOnlyList<EntityRef<War3CClMember>> members,
         HashSet<MovementExecution> result)
     {
         result.Clear();
