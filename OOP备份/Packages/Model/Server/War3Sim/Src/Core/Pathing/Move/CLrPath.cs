@@ -319,80 +319,7 @@ public sealed class CLrPath
 
     // 细路径推进: 自动跳过已抵达的航点 + 视线拉绳 + 段细化
     internal CursorState AdvanceFine(Vec2 curPos, out Vec2 nextWaypoint)
-    {
-        nextWaypoint = curPos;
-        var previousFine = FineWaypoints;
-        int previousFineCursor = FineCursor;
-        if (NativeNormalContactDispatch && FineWaypoints is { Count: 1 }
-            && FineCursor == 0)
-            return CursorState.Arrived;
-        // 112660 returns zero for a one-slot partial even after the member
-        // moves away from its origin. Rechecking distance here pulled it back
-        // from the coarse heading on alternating frames (EP525 corridor).
-        if (!NativeNormalContactDispatch && FineResultPartial
-            && FineWaypoints is { Count: 1 }
-            && CoarseCursor < CoarseWaypoints.Count)
-            return AdvanceNormalContact(curPos, out nextWaypoint);
-        // 自动推进已抵达的细航点 (只看到达容差)。原生的推进只有 112460 的
-        // 收绳重锚, 路径里没有"同格即跳过"的判定 —— 同格的航点照样要交给
-        // 执行层走过去, 否则 partial 终点与单位同格时游标会直接跳空,
-        // 落回 RefineSegment 反复重细化而锁死在 Refining。
-        while (!NativeNormalContactDispatch && FineWaypoints != null && FineCursor < FineWaypoints.Count
-               && Vec2.Dist(curPos, FineWaypoints[FineCursor]) <= ArrivalThreshold)
-        {
-            FineCursor++;
-        }
-        if (FineWaypoints == null || FineCursor >= FineWaypoints.Count)
-        {
-            var refine = RefineSegment(curPos, 1);
-            if (refine == RefineResult.Throttled || refine == RefineResult.Deferred)
-            {
-                // EP777 executes 112230 -> 1122b0 -> 113380: either denied
-                // gate returns native 2 and skips 1123b0 entirely this frame.
-                // Existing coarse storage is not permission to advance it.
-                nextWaypoint = DeferredWaypoint(curPos);
-                return CursorState.Refining;
-            }
-            if (refine == RefineResult.Failed)
-            {
-                nextWaypoint = curPos;
-                return CursorState.Refining;
-            }
-            if (FineWaypoints is { Count: 1 }
-                && (NativeNormalContactDispatch
-                    || (FineResultPartial && CoarseCursor < CoarseWaypoints.Count)))
-            {
-                if (!NativeNormalContactDispatch)
-                    return AdvanceNormalContact(curPos, out nextWaypoint);
-                return CursorState.Arrived;
-            }
-        }
-
-        if (FineWaypoints != null && FineCursor < FineWaypoints.Count)
-        {
-            // 112660(0): only advance when near the current fine point.
-            int farthest = !NativeNormalContactDispatch
-                || Vec2.Dist(curPos, FineWaypoints[FineCursor]) <= NativeFineArrivalThreshold
-                ? ArcLengthScanFine(curPos) : FineCursor;
-    FineCursor= Math.Max(FineCursor, farthest);
-            if (FineCursor < FineWaypoints.Count)
-            {
-                // 112660 invalidates +74 after successful ordinary fine
-                // advancement. The existing coarse route targets the old
-                // fine point; retain its storage but require a new cursor.
-                if (NativeNormalContactDispatch && previousFineCursor >= 0
-                    && ReferenceEquals(previousFine, FineWaypoints)
-                    && FineCursor != previousFineCursor)
-                    CoarseCursor = CoarseWaypoints?.Count ?? 0;
-                nextWaypoint = FineWaypoints[FineCursor];
-                return CursorState.Stepping;
-            }
-        }
-
-        // 细路径刚耗尽, 落入 AdvanceCoarse
-        nextWaypoint = curPos;
-        return CursorState.Arrived;  // 信号: 让 AdvanceCoarse 接手
-    }
+        => CLrPathBehaviorSystem.AdvanceFine(this, curPos, out nextWaypoint);
 
     internal bool SamePathingCell(Vec2 first, Vec2 second)
         => CLrPathBehaviorSystem.SamePathingCell(this, first, second);
@@ -407,46 +334,12 @@ public sealed class CLrPath
 
     // 粗路径推进: 取下一粗航点, 触发重算/重寻
     internal CursorState AdvanceCoarse(Vec2 curPos, out Vec2 nextWaypoint)
-    {
-        nextWaypoint = curPos;
-        if (CoarseCursor < CoarseWaypoints.Count)
-        {
-            // 还有粗航点, 细化下一段 (RefineSegment 在 AdvanceFine 已尝试, 这里重试)
-            RefineResult refine = RefineSegment(curPos, 2);
-            if (refine == RefineResult.Ok
-                && FineWaypoints != null && FineCursor < FineWaypoints.Count)
-            {
-                nextWaypoint = FineWaypoints[FineCursor];
-                return CursorState.Stepping;
-            }
-            if (refine == RefineResult.Deferred)
-            {
-                nextWaypoint = DeferredWaypoint(curPos);
-                return CursorState.Refining;
-            }
-            return LocalCollisionThenReroute(curPos, out nextWaypoint);
-        }
-        // 粗路径耗尽: 检查是否到达 goal
-        if (Vec2.Dist(curPos, GoalPoint) <= ArrivalThreshold)
-            return CursorState.Arrived;
-        return LocalCollisionThenReroute(curPos, out nextWaypoint);
-    }
+        => CLrPathBehaviorSystem.AdvanceCoarse(this, curPos, out nextWaypoint);
 
     // 原生 1123b0: 1137c0 (粗层推进) 返回 0 之后才 CALL 112890 (本地碰撞);
     // 收集器非空 ⇒ 走 1139e0 有限重试阶梯, 否则做普通重寻/重算。
-    CursorState LocalCollisionThenReroute(Vec2 curPos, out Vec2 nextWaypoint)
-    {
-        nextWaypoint = CoarseWaypoints != null && CoarseCursor >= 0
-            && CoarseCursor < CoarseWaypoints.Count
-            ? CoarseWaypoints[CoarseCursor]
-            : GoalPoint;
-        if (MapRef.LocalCollisionEnabled && Self != null)
-        {
-            CursorState blocked = CheckLocalCollision(curPos, ref nextWaypoint);
-            if (blocked != CursorState.Stepping) return blocked;
-        }
-        return this.RequestReroute(curPos, out nextWaypoint);
-    }
+    internal CursorState LocalCollisionThenReroute(Vec2 curPos, out Vec2 nextWaypoint)
+        => CLrPathBehaviorSystem.LocalCollisionThenReroute(this, curPos, out nextWaypoint);
 
     internal enum WaygateConsumeResult { None,Consumed,Blocked }
 
