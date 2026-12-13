@@ -99,77 +99,15 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         self?.PathingQueryMask ?? DefaultQueryMaskOf(mt);
 
     // 托管静态查询 (基础地形 + 建筑 PathTex overlay)
-    public bool IsStaticPathable(int cx, int cy, MovementType mt,UnitLegacy self=null)
-    {
-        if (!InBounds(cx, cy)) return false;
-        if(self?.NativePathingQueryMask is uint mask)return _terrain.IsNativePathable(cx,cy,mask);
-        return _terrain.IsPathable(cx, cy, mt);
-    }
-
-    internal bool IsBasePathable(int cx,int cy,MovementType mt,UnitLegacy self)=>
-        self?.NativePathingQueryMask is uint mask?_terrain.IsNativePathable(cx,cy,mask,false)
-            :_terrain.IsBasePathable(cx,cy,mt);
-
-    // Opt-in navigation trace: report the actual cell chain and baked/static
-    // result at one frame without changing query stamps or occupancy state.
-    internal object TraceCell(int cx, int cy, MovementType mt, UnitLegacy requester)
-    {
-        var records = new List<object>();
-        if (InBounds(cx, cy))
-            for (int node = Cells[IndexOf(cx, cy)].ChainHead;
-                 node != -1; node = _nodes[node].Next)
-            {
-                var entry = _nodes[node];
-                records.Add(new {
-                    id = entry.UnitLegacy?.SimulationId,
-                    mask = entry.PresenceMask,
-                    alive = entry.UnitLegacy?.Alive,
-                    pathing = entry.UnitLegacy?.PathingEnabled,
-                    movingFiltered = entry.UnitLegacy?.MovingPresenceFilteredForPlanning,
-                    requestFiltered = entry.UnitLegacy?.RequestPresenceFilteredForPlanning,
-                    blocksRequester = entry.UnitLegacy != requester
-                        && (entry.PresenceMask & QueryMaskOf(mt, requester)) != 0
-                        && requester?.State.Is(StateModType.DisableUnitCollision) != true
-                        && UnitBlocksPathing(entry.UnitLegacy, requester),
-                });
-            }
-        return new { x = cx, y = cy,
-                     staticPathable = IsStaticPathable(cx, cy, mt,requester),
-                     records };
-    }
-
+    public bool IsStaticPathable(int cx, int cy, MovementType mt,UnitLegacy self=null) =>
+        CProximityQuerySystem.IsStaticPathable(this, cx, cy, mt, self);
+    internal bool IsBasePathable(int cx,int cy,MovementType mt,UnitLegacy self) =>
+        CProximityQuerySystem.IsBasePathable(this, cx, cy, mt, self);
+    internal object TraceCell(int cx, int cy, MovementType mt, UnitLegacy requester) =>
+        CProximityQuerySystem.TraceCell(this, cx, cy, mt, requester);
     public bool IsBlocked(int cx, int cy, MovementType mt, UnitLegacy self,
-        IReadOnlySet<UnitLegacy> ignore = null, IReadOnlySet<UnitLegacy> forceOccupancy = null)
-    {
-        if (!InBounds(cx, cy)) return true;
-        if (mt == MovementType.Foot && ignore == null && forceOccupancy == null
-            && TryProbeNativePathTexCell(cx,cy,mt,self,0,out var native))
-            return native.Blocked;
-        if (mt == MovementType.Foot && ignore == null && forceOccupancy == null
-            && self?.State.Is(StateModType.DisableUnitCollision) != true
-            && TryProbeNativePresenceCell(cx,cy,mt,self,null,false,
-                out native))
-            return native.Blocked;
-        if (!IsStaticPathable(cx, cy, mt,self)) return true;
-        uint searcher = QueryMaskOf(mt, self);
-        if (searcher == 0) return false;
-        if (self?.State.Is(StateModType.DisableUnitCollision) == true) return false;
-        int node = Cells[IndexOf(cx, cy)].ChainHead;
-        while (node != -1)
-        {
-            var n = _nodes[node];
-            // forceOccupancy: 物理 AABB 挡住过自己的单位无视 moving 过滤直接
-            // 视为占用——量化格与连续 AABB 的缝隙会让 A* 反复装回"格不占、
-            // 物理挡"的直线, 重寻烧光预算(硬碰撞架构的绕行必须绕开它)。
-            if (n.UnitLegacy != self && (ignore == null || !ignore.Contains(n.UnitLegacy))
-                && (n.PresenceMask & searcher) != 0
-                && (forceOccupancy != null && forceOccupancy.Contains(n.UnitLegacy)
-                    || UnitBlocksPathing(n.UnitLegacy, self)))
-                return true;
-            node = n.Next;
-        }
-        return false;
-    }
+        IReadOnlySet<UnitLegacy> ignore = null, IReadOnlySet<UnitLegacy> forceOccupancy = null) =>
+        CProximityQuerySystem.IsBlocked(this, cx, cy, mt, self, ignore, forceOccupancy);
 
     internal static bool UnitBlocksPathing(UnitLegacy u, UnitLegacy self) => u != null && u.Alive
         && u.PathingEnabled
@@ -177,108 +115,17 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         && !u.State.Is(StateModType.DisableUnitCollision);
 
     public bool IsFootprintBlockedInclusive(Vec2 position, MovementType mt,
-        float collisionSize, UnitLegacy self, Func<UnitLegacy, bool> ignoreUnit = null)
-    {
-        int cells = Footprint.PathingCells(collisionSize);
-        Vec2 offset = Footprint.CenterOffset(cells);
-        float half = cells * CellSize * 0.5f;
-        // Use the same cell-anchored footprint as TerrainGrid.Clearance.
-        // Anchoring at the raw subcell coordinate shifts the sampled square
-        // into the previous cells and can omit the unit's own blocked cell.
-        // PoSeparate then approves a push into terrain that A* cannot leave.
-        int minX = CellX(WorldX(CellX(position.X)) + offset.X - half);
-        int minY = CellY(WorldY(CellY(position.Y)) + offset.Y - half);
-        for (int y = 0; y < cells; y++)
-        for (int x = 0; x < cells; x++)
-        {
-            int cellX = minX + x, cellY = minY + y;
-            if (!IsStaticPathable(cellX, cellY, mt,self)) return true;
-            uint searcher = QueryMaskOf(mt, self);
-            if (searcher != 0
-                && self?.State.Is(StateModType.DisableUnitCollision) != true
-                && InBounds(cellX, cellY))
-            {
-                int node = Cells[cellY * Width + cellX].ChainHead;
-                while (node != -1)
-                {
-                    var n = _nodes[node];
-                    if (n.UnitLegacy != self && (n.PresenceMask & searcher) != 0
-                        && n.UnitLegacy is { Alive: true, PathingEnabled: true }
-                        && !n.UnitLegacy.State.Is(StateModType.DisableUnitCollision)
-                        && (ignoreUnit == null || !ignoreUnit(n.UnitLegacy)))
-                        return true;
-                    node = n.Next;
-                }
-            }
-        }
-        return false;
-    }
-
+        float collisionSize, UnitLegacy self, Func<UnitLegacy, bool> ignoreUnit = null) =>
+        CProximityQuerySystem.IsFootprintBlockedInclusive(this, position, mt, collisionSize, self, ignoreUnit);
     public Vec2 FindNearestLegalPointInclusive(UnitLegacy self, Vec2 desired, int maxRings,
-        Func<Vec2, bool> extraCheck = null, Func<UnitLegacy, bool> ignoreUnit = null)
-    {
-        return TryFindNearestLegalPointInclusive(self, desired, maxRings,
-            out Vec2 resolved, extraCheck, ignoreUnit) ? resolved : desired;
-    }
-
-    // Unlike the legacy position-only API, false cannot be mistaken for a
-    // successful exact-point match. Position submission must consume this bit.
+        Func<Vec2, bool> extraCheck = null, Func<UnitLegacy, bool> ignoreUnit = null) =>
+        CProximityQuerySystem.FindNearestLegalPointInclusive(this, self, desired, maxRings, extraCheck, ignoreUnit);
     public bool TryFindNearestLegalPointInclusive(UnitLegacy self, Vec2 desired, int maxRings,
         out Vec2 resolved, Func<Vec2, bool> extraCheck = null,
-        Func<UnitLegacy, bool> ignoreUnit = null)
-    {
-        resolved = desired;
-        MovementType mt = self.MovementType;
-        float collisionSize = self.CollisionSize;
-        if (!IsFootprintBlockedInclusive(desired, mt, collisionSize, self, ignoreUnit)
-            && (extraCheck?.Invoke(desired) ?? true))
-            return true;
-        int baseX = CellX(desired.X), baseY = CellY(desired.Y);
-        for (int ring = 1; ring <= maxRings; ring++)
-        {
-            for (int side = 0; side < 4; side++)
-            for (int step = 1; step <= 2 * ring; step++)
-            {
-                int cellX = side switch
-                {
-                    0 => baseX - ring + step,
-                    1 => baseX + ring,
-                    2 => baseX + ring - step,
-                    _ => baseX - ring,
-                };
-                int cellY = side switch
-                {
-                    0 => baseY - ring,
-                    1 => baseY - ring + step,
-                    2 => baseY + ring,
-                    _ => baseY + ring - step,
-                };
-                Vec2 candidate = new(WorldX(cellX), WorldY(cellY));
-                if (!IsFootprintBlockedInclusive(candidate, mt, collisionSize, self, ignoreUnit)
-                    && (extraCheck?.Invoke(candidate) ?? true))
-                {
-                    resolved = candidate;
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    // footprint 覆盖格是否任一被动态单位阻挡 (供 A* 邻居合法性检查)
-    public bool IsFootprintBlocked(int cx, int cy, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null)
-    {
-        int cells = Footprint.PathingCells(collisionSize);
-        var offset = Footprint.CenterOffset(cells);
-        float centerX = WorldX(cx) + offset.X;
-        float centerY = WorldY(cy) + offset.Y;
-        float half = cells * CellSize * 0.5f;
-        int cx0 = CellX(centerX - half), cy0 = CellY(centerY - half);
-        for (int dy = 0; dy < cells; dy++)
-        for (int dx = 0; dx < cells; dx++)
-            if (IsBlocked(cx0 + dx, cy0 + dy, mt, self, ignore)) return true;
-        return false;
-    }
+        Func<UnitLegacy, bool> ignoreUnit = null) =>
+        CProximityQuerySystem.TryFindNearestLegalPointInclusive(this, self, desired, maxRings, out resolved, extraCheck, ignoreUnit);
+    public bool IsFootprintBlocked(int cx, int cy, MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null) =>
+        CProximityQuerySystem.IsFootprintBlocked(this, cx, cy, mt, collisionSize, self, ignore);
 
     internal uint BlockMaskRing(int cx, int cy, int ring, int span, MovementType mt,
         UnitLegacy self, IReadOnlySet<UnitLegacy> ignore, IReadOnlySet<UnitLegacy> forceOccupancy = null) =>
