@@ -8,6 +8,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
+    internal TargetFlags AllowedTargets=>_allowedTargets;
+    internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     public int AttacksPrevented { get; private set; }
@@ -46,34 +48,8 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshSilenceData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        Vec2 center=target?.Pos??point;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.Around(world,center,radius).Where(unit=>unit.Alive
-                    &&!unit.Removed
-                    &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-                    &&Vec2.Dist(center,unit.Pos)<=radius)
-                .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            foreach(RuntimeSilenceBuff existing in candidate.Abilities
-                        .OfType<RuntimeSilenceBuff>()
-                        .Where(buff=>buff.Rawcode.Equals(SilenceBuffRawcode,
-                            StringComparison.OrdinalIgnoreCase)).ToArray())
-                candidate.RemoveAbility(existing);
-            var buff=new RuntimeSilenceBuff(AttacksPrevented,MissChance,MoveSpeedFactor,AttackSpeedFactor)
-            {Caster=Owner,SourceAbility=this};
-            BuffTypeData data=objects?.GetBuff(SilenceBuffRawcode);
-            if(data!=null)buff.BindBuffObjectData(SilenceBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else buff.BindObjectData(SilenceBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            buff.Duration=candidate.UsesHeroSpellRules?HeroDuration:NormalDuration;
-            candidate.AddAbility(buff);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SilenceAbilitySystem.OnEffect(this,target,point);
+
 }
 
 
