@@ -14,6 +14,7 @@
 
 - 每 10 轮执行一次：同步 `OOP备份`、执行 `测试流程.md` 的 BootyBay 冒烟。
 - 其余 9 轮只要求 `dotnet build Launcher.csproj` 为 0 error，不跑冒烟、不刷新 `OOP备份`。
+- 构建验证看汇总行的 `0 Error(s)`，不能只用 `grep "error CS"`：`ET0111` 等分析器错误不带该前缀，会漏判。
 - 冒烟检查点必须覆盖自上次成功冒烟以来的全部改动。
 
 
