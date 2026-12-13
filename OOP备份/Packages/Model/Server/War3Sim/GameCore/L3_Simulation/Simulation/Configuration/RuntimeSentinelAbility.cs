@@ -25,7 +25,7 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
         SightRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
         Height=Math.Max(0,GetLevelFloat("DataC",0,0));
         DetectionType=GetLevelInt("DataD",0,0);
-        EffectRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level);
+        EffectRawcode=GetLevelString("EfctID",0);
         if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
         EffectArt=ResolveEffectArt(EffectRawcode);
         // XEsn 只保存视野/遮挡效果参数，树上的可见猫头鹰来自能力 Missileart。

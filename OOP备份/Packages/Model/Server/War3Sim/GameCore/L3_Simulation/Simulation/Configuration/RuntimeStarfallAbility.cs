@@ -36,7 +36,7 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
         _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
             |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        string effectId=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level).Split(',')[0].Trim();
+        string effectId=GetLevelString("EfctID",0).Split(',')[0].Trim();
         RainArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
     }
     public override void OnLevelUp()=>RefreshStarfallData();

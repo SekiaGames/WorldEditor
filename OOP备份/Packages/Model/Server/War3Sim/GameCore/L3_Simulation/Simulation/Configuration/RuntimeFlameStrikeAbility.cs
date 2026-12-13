@@ -33,7 +33,7 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
         int level=Math.Max(1,Level);
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
-        string effectId=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level)
+        string effectId=GetLevelString("EfctID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??"";
         EmberArt=objects?.GetBuff(effectId)?.GetString("EffectArt","")

@@ -40,8 +40,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
         StackingType=GetLevelInt("DataD",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        VenomBuffRawcodes=RuntimeAbilityNumbers.ReadString(
-                ObjectData,"BuffID",level)
+        VenomBuffRawcodes=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries)
             .Where(value=>value.Length>=4).Select(value=>value[..4])

@@ -28,7 +28,7 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
         ManaLoss=Math.Max(0,GetLevelFloat("DataD",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
+        var buffs=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
         // Original 6112f0 selects buff index 1 when DataC supplies an absorb pool.
         ShellBuffRawcode=Normalize(buffs.ElementAtOrDefault(ShieldLife>0&&buffs.Length>1?1:0));

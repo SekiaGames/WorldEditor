@@ -33,8 +33,7 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        var buffs=RuntimeAbilityNumbers.ReadString(
-                ObjectData,"BuffID",level).SplitConfig(',',
+        var buffs=GetLevelString("BuffID",0).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries);
         CasterBuffRawcode=buffs.ElementAtOrDefault(0)??"";

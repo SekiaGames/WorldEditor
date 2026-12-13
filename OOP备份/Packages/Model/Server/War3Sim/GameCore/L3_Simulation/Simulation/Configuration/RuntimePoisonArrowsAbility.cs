@@ -28,8 +28,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public void RefreshPoisonArrowsData()
     {
         int level=Math.Max(1,Level);
-        PoisonBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        PoisonBuffRawcode=GetLevelString("BuffID",0);
         if(PoisonBuffRawcode.Length>4)
             PoisonBuffRawcode=PoisonBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level))

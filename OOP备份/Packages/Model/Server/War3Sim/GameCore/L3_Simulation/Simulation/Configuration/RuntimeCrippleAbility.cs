@@ -32,8 +32,7 @@ public sealed class RuntimeCrippleAbility : Ability
             "Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat(
             "HeroDur",0,NormalDuration));
-        CrippleBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        CrippleBuffRawcode=GetLevelString("BuffID",0);
         if(CrippleBuffRawcode.Length>4)CrippleBuffRawcode=CrippleBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

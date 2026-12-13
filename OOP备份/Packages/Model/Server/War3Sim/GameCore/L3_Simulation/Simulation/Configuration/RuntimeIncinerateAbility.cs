@@ -41,7 +41,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     public void RefreshIncinerateData()
     {
         int level=Math.Max(1,Level);
-        IncinerateBuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
+        IncinerateBuffRawcode=GetLevelString("BuffID",0);
         if(IncinerateBuffRawcode.Length>4)IncinerateBuffRawcode=IncinerateBuffRawcode[..4];
         if(IncinerateBuffRawcode.Length==0)IncinerateBuffRawcode="BNic";
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

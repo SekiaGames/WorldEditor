@@ -33,8 +33,7 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
         FullFlags=GetLevelInt("DataC",0,0);
         NoTargetRequired=GetLevelInt("DataD",0,0)!=0;
         DispelOnAttack=GetLevelInt("DataE",0,0)!=0;
-        RegenerationBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level).SplitConfig(',',
+        RegenerationBuffRawcode=Normalize(GetLevelString("BuffID",0).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .FirstOrDefault());
     }

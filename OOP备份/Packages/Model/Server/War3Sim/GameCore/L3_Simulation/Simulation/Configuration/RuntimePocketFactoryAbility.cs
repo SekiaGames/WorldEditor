@@ -19,8 +19,8 @@ public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Abilit
     {
         int level=Math.Max(1,Level);
         SpawnInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataA",0,0));
-        SpawnUnitId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataB",level);
-        FactoryUnitId=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
+        SpawnUnitId=GetLevelString("DataB",0);
+        FactoryUnitId=GetLevelString("UnitID",0);
         SpawnDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
         SpawnOffset=Math.Max(0,GetLevelFloat("DataD",0,0));
         LeashRange=Math.Max(0,GetLevelFloat("DataE",0,0));

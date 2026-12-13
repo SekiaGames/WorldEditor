@@ -53,8 +53,7 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
         var pairs=new List<(string,string)>();
         foreach(string field in new[]{"DataC","DataD","DataE","DataF"})
         {
-            var ids=RuntimeAbilityNumbers.ReadString(
-                    ObjectData,field,level).SplitConfig(',',
+            var ids=GetLevelString(field,0).SplitConfig(',',
                     StringSplitOptions.RemoveEmptyEntries
                     |StringSplitOptions.TrimEntries);
             if(ids.Length>=2&&ids[0].Length>=4&&ids[1].Length>=4)

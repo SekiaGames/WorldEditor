@@ -18,8 +18,7 @@ public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
         int level=Math.Max(1,Level);
         WardCount=Math.Max(0,GetLevelInt("DataA",0,1));
         WardDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        WardUnitRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        WardUnitRawcode=GetLevelString("UnitID",0);
         if(WardUnitRawcode.Length>4)WardUnitRawcode=WardUnitRawcode[..4];
     }
     public override void OnLevelUp()=>RefreshWardData();

@@ -23,7 +23,7 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
         InvulnerabilityDuration=GetLevelFloat("DataA",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
+        var buffs=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries);
         SleepBuffRawcode=Normalize(buffs.ElementAtOrDefault(0));
         ProtectionBuffRawcode=Normalize(buffs.ElementAtOrDefault(1));

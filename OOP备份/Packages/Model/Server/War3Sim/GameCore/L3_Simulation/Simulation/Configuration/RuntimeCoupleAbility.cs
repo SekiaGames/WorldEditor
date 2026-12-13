@@ -32,8 +32,8 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public void RefreshCoupleData()=>OrderId="coupleinstant";
     public override void OnLevelUp()=>RefreshCoupleData();
     public override void OnLevelDown()=>RefreshCoupleData();
-    public string PartnerType=>RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",Math.Max(1,Level)).Trim();
-    public string ResultType=>RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",Math.Max(1,Level)).Trim();
+    public string PartnerType=>GetLevelString("DataA",0).Trim();
+    public string ResultType=>GetLevelString("UnitID",0).Trim();
     public bool MovingMember=>GetLevelInt("DataB",0,0)!=0;
     public bool WaitForOrderCompletion=>!MovingMember&&Partner!=null;
     public void OnCastOrderEnded(bool interrupted){if(Partner!=null)Release();}

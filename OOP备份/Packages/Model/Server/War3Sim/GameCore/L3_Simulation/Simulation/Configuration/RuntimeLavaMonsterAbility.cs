@@ -34,8 +34,7 @@ public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
         SplitDurationBonus=Math.Max(0,GetLevelFloat("DataE",0,0));
         SplitGenerationLimit=Math.Max(0,GetLevelInt("DataF",0,0));
         SummonedUnitDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        SummonedUnitRawcode=GetLevelString("UnitID",0);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
     }
     public override void OnLevelUp()=>RefreshLavaMonsterData();

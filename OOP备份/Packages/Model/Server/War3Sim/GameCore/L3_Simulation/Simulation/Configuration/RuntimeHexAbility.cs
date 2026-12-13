@@ -67,7 +67,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
             MovementType.Fly=>"DataC",MovementType.Float=>"DataE",
             MovementType.Amphibious=>"DataD",_=>"DataB"
         };
-        string configured=RuntimeAbilityNumbers.ReadString(ObjectData,field,Math.Max(1,Level));
+        string configured=GetLevelString(field,0);
         if(!string.IsNullOrEmpty(configured))
             return CollectTransformationPool(objects,ObjectData,Math.Max(1,Level),field);
         string fallback=field switch {"DataC"=>"nshf","DataD"=>"nsha","DataE"=>"nshw",_=>"nshe"};

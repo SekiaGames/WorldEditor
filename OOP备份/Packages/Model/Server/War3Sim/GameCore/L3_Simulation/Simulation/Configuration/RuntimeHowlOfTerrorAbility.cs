@@ -30,8 +30,7 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
             "Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat(
             "HeroDur",0,NormalDuration));
-        HowlBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        HowlBuffRawcode=GetLevelString("BuffID",0);
         if(HowlBuffRawcode.Length>4)HowlBuffRawcode=HowlBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

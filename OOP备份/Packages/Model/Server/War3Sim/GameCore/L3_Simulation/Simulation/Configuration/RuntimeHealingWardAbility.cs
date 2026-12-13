@@ -16,12 +16,10 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
     public void RefreshHealingWardData()
     {
         int level=Math.Max(1,Level);
-        WardUnitRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        WardUnitRawcode=GetLevelString("UnitID",0);
         if(WardUnitRawcode.Length>4)WardUnitRawcode=WardUnitRawcode[..4];
         // Preserve the authored ward lifetime buff; aura Boar belongs to Aoar.
-        TimedLifeBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        TimedLifeBuffRawcode=GetLevelString("BuffID",0);
         if(TimedLifeBuffRawcode.Length>4)
             TimedLifeBuffRawcode=TimedLifeBuffRawcode[..4];
         WardDuration=Math.Max(0,GetLevelFloat("Dur",0,0));

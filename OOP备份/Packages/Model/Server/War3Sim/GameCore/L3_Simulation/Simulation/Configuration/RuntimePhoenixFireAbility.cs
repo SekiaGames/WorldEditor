@@ -29,8 +29,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
-        PhoenixFireBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        PhoenixFireBuffRawcode=GetLevelString("BuffID",0);
         if(PhoenixFireBuffRawcode.Length>4)
             PhoenixFireBuffRawcode=PhoenixFireBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(

@@ -38,8 +38,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         MissChance=Math.Clamp(GetLevelFloat("DataD",0,0)/100f,0,1);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        BashBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        BashBuffRawcode=GetLevelString("BuffID",0);
         if(BashBuffRawcode.Length>4)BashBuffRawcode=BashBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

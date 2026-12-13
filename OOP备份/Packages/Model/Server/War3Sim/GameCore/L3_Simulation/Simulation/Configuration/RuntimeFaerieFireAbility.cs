@@ -25,8 +25,7 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
         AlwaysAutocast=GetLevelFloat("DataB",0,0)!=0;
         NormalDuration=GetLevelFloat("Dur",0,0);
         HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
-        FaerieFireBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
+        FaerieFireBuffRawcode=Normalize(GetLevelString("BuffID",0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Relations)==0)

@@ -37,8 +37,7 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
         ManaLoss=Math.Max(0,GetLevelFloat("DataF",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        PurgeBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        PurgeBuffRawcode=GetLevelString("BuffID",0);
         if(PurgeBuffRawcode.Length>4)PurgeBuffRawcode=PurgeBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

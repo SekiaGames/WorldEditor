@@ -16,8 +16,7 @@ public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
     {
         RefreshCarrionSwarmData();
         int level=Math.Max(1,Level);
-        FrostBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        FrostBuffRawcode=GetLevelString("BuffID",0);
         if(FrostBuffRawcode.Length>4)FrostBuffRawcode=FrostBuffRawcode[..4];
         AppliesOnZeroDamage=DamagePerSecond>0;
     }

@@ -28,7 +28,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         LifeRegeneration=GetLevelFloat("DataD",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        InnerFireBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
+        InnerFireBuffRawcode=Normalize(GetLevelString("BuffID",0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Relations)==0)

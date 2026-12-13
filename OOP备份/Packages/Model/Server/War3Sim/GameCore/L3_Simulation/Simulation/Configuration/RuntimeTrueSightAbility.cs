@@ -21,8 +21,7 @@ public sealed class RuntimeTrueSightAbility(War3ObjectData objects) : Ability
         int level=Math.Max(1,Level);
         DetectionType=GetLevelInt("DataA",0,0);
         RevealDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        RevealBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        RevealBuffRawcode=GetLevelString("BuffID",0);
         if(RevealBuffRawcode.Length>4)RevealBuffRawcode=RevealBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

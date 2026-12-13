@@ -29,13 +29,12 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
         ImpactDelay=Math.Max(0,GetLevelFloat("DataC",0,0));
         NormalStunDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroStunDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
-        SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        SummonedUnitRawcode=GetLevelString("UnitID",0);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
         // 62f1e0 queries CBuffPause (511f10 = BPSE). BNin describes
         // the infernal's own progress/lifetime buff, not the victim's stun.
         StunBuffRawcode="BPSE";
-        SummonBuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
+        SummonBuffRawcode=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries).FirstOrDefault()??"";
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

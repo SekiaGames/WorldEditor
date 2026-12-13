@@ -27,8 +27,7 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
         EnabledAttackIndex=GetLevelInt("DataD",0,0);
         MaximumAttacks=Math.Max(0,GetLevelInt("DataE",0,0));
         OrderId="grabtree";
-        GrabTreeBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        GrabTreeBuffRawcode=GetLevelString("BuffID",0);
         if(GrabTreeBuffRawcode.Length>4)
             GrabTreeBuffRawcode=GrabTreeBuffRawcode[..4];
     }

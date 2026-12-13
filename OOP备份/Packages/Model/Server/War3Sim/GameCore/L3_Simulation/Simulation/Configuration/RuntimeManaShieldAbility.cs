@@ -44,8 +44,7 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
         int level=Math.Max(1,Level);
         DamagePerMana=Math.Max(0,GetLevelFloat("DataA",0,0));
         DamageAbsorbedFactor=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
-        ShieldBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level).SplitConfig(',',
+        ShieldBuffRawcode=GetLevelString("BuffID",0).SplitConfig(',',
             StringSplitOptions.RemoveEmptyEntries
             |StringSplitOptions.TrimEntries).FirstOrDefault()??"";
         if(ShieldBuffRawcode.Length>4)

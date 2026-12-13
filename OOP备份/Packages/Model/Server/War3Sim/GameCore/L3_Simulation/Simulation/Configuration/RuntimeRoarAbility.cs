@@ -41,8 +41,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
         PreferSharedSpellRecipients=GetLevelFloat("DataF",0,0)!=0;
         NormalDuration=GetLevelFloat("Dur",0,0);
         HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
-        RoarBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        RoarBuffRawcode=GetLevelString("BuffID",0);
         if(RoarBuffRawcode.Length>4)RoarBuffRawcode=RoarBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

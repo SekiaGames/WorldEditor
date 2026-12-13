@@ -21,8 +21,7 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
         NormalDuration=GetLevelFloat("Dur",0,0);
         HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
         AlternateModeAllowed=GetLevelFloat("DataA",0,0)!=0;
-        CycloneBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level).SplitConfig(',',
+        CycloneBuffRawcode=GetLevelString("BuffID",0).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .FirstOrDefault()??"";
         if(CycloneBuffRawcode.Length>4)CycloneBuffRawcode=CycloneBuffRawcode[..4];

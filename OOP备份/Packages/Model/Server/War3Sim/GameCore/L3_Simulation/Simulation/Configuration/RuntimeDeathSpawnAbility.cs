@@ -19,7 +19,7 @@ public sealed class RuntimeDeathSpawnAbility : Ability
         if(state==null)return;
         if(state.Done||IsDisabled||Level<=0||Owner?.World==null||Owner.Removed)return;
         state.Done=true;
-        string id=RuntimeAbilityNumbers.ReadString(ObjectData,"DataB",Math.Max(1,Level));
+        string id=GetLevelString("DataB",0);
         if(id.Length!=4||_objects.Get(id)==null)return;
         int count=Math.Max(0,GetLevelInt("DataA",0,0));
         for(int i=0;i<count;i++)

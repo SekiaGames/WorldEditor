@@ -269,7 +269,7 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
         DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
         CloudDuration=GetLevelFloat("DataC",0,0);
         Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
-        string unit=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
+        string unit=GetLevelString("UnitID",0);
         PlagueUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
             ?"":unit.Length>4?unit[..4]:unit;
         _targets=RuntimeConfigCache.ReadTargets(

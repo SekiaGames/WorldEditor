@@ -27,12 +27,12 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
     public void RefreshMetamorphosisData()
     {
         int level=Math.Max(1,Level);
-        NormalFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level));
-        AlternateFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level));
+        NormalFormUnitId=Normalize(GetLevelString("DataA",0));
+        AlternateFormUnitId=Normalize(GetLevelString("UnitID",0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         LifeBonus=Math.Max(0,GetLevelFloat("DataE",0,0));
-        MorphBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
+        MorphBuffRawcode=Normalize(GetLevelString("BuffID",0));
     }
 
     public override void OnLevelUp()=>RefreshMetamorphosisData();

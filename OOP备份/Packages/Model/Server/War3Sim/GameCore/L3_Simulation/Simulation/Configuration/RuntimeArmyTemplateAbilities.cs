@@ -28,8 +28,7 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
             GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,
             GetLevelFloat("HeroDur",0,NormalDuration));
-        FrenzyBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
+        FrenzyBuffRawcode=Normalize(GetLevelString("BuffID",0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

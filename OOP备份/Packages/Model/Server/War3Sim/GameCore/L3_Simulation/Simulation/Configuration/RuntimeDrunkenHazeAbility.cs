@@ -25,8 +25,7 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
         MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        HazeBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        HazeBuffRawcode=GetLevelString("BuffID",0);
         if(HazeBuffRawcode.Length>4)HazeBuffRawcode=HazeBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

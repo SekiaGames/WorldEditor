@@ -25,8 +25,7 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
         HeroChance=ReadChance("DataC",level);
         SummonedChance=ReadChance("DataD",level);
         EnabledAttackIndex=Math.Max(0,GetLevelInt("DataE",0,0));
-        EffectAbilityRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        EffectAbilityRawcode=GetLevelString("UnitID",0);
         if(EffectAbilityRawcode.Length>4)
             EffectAbilityRawcode=EffectAbilityRawcode[..4];
     }

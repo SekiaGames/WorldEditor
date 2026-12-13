@@ -15,8 +15,7 @@ public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Abilit
     public void RefreshPlaceMineData()
     {
         int level=Math.Max(1,Level);
-        MineUnitRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level);
+        MineUnitRawcode=GetLevelString("UnitID",0);
         if(MineUnitRawcode.Length>4)MineUnitRawcode=MineUnitRawcode[..4];
         PlacementRadius=Math.Max(0,GetLevelFloat("Area",0,0));
     }

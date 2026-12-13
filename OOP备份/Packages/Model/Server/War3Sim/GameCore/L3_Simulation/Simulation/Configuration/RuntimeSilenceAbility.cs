@@ -31,8 +31,7 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
         AttackSpeedFactor=GetLevelFloat("DataD",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SilenceBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        SilenceBuffRawcode=GetLevelString("BuffID",0);
         if(SilenceBuffRawcode.Length>4)
             SilenceBuffRawcode=SilenceBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(

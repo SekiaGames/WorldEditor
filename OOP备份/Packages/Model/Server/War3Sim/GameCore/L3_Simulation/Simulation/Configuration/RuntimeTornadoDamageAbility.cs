@@ -29,8 +29,7 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
         DataE=GetLevelFloat("DataE",0,0);
         Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
 
-        DamageBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        DamageBuffRawcode=GetLevelString("BuffID",0);
         if(DamageBuffRawcode.Length>4)
             DamageBuffRawcode=DamageBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(

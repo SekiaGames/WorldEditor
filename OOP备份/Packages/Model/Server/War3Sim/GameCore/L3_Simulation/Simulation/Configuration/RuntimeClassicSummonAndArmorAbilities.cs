@@ -15,7 +15,7 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public void RefreshDarkPortalData()
     {
         int level=Math.Max(1,Level);
-        _unitIds=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level)
+        _unitIds=GetLevelString("DataA",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
             .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
         MinimumSummonCount=Math.Max(0,
@@ -69,7 +69,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     public void RefreshRainOfChaosData()
     {
         int level=Math.Max(1,Level);
-        InfernoAbilityId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
+        InfernoAbilityId=GetLevelString("DataA",0);
         if(InfernoAbilityId.Length>4)InfernoAbilityId=InfernoAbilityId[..4];
         InfernalCount=Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
             GetLevelFloat("DataB",0,1)));
@@ -140,9 +140,9 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
         SummonedUnitDuration=Math.Max(0,
             GetLevelFloat("Dur",0,0));
         SummonedUnitRawcode=NormalizeRawcode(
-            RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level));
+            GetLevelString("UnitID",0));
         BuffRawcode=NormalizeRawcode(
-            RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
+            GetLevelString("BuffID",0));
     }
 
     public override void OnLevelUp()=>RefreshVengeanceData();
@@ -182,11 +182,11 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
             GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,SummonedUnitDuration));
         // Avng 的产物 rawcode 位于 DataC；AEsv 的第一层产物才使用 UnitID。
-        SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"DataC",level);
+        SummonedUnitRawcode=GetLevelString("DataC",0);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
-        SecondaryUnitRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"DataD",level);
+        SecondaryUnitRawcode=GetLevelString("DataD",0);
         if(SecondaryUnitRawcode.Length>4)SecondaryUnitRawcode=SecondaryUnitRawcode[..4];
-        BuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
+        BuffRawcode=GetLevelString("BuffID",0);
         if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
     }
     int ReadCount(string field,int level)=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(
@@ -246,7 +246,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
         ArmorBonus=GetLevelFloat("DataB",0,0);
         NormalSlowDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroSlowDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
-        BuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
+        BuffRawcode=GetLevelString("BuffID",0);
         if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
         _targets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air

@@ -31,7 +31,7 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
             AllowedTargets|=TargetFlags.Enemy;
         if((AllowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)AllowedTargets|=TargetFlags.Alive;
         if((AllowedTargets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)AllowedTargets|=TargetFlags.Vulnerable;
-        CasterBuffRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level,"BNpi").SplitConfig(',', StringSplitOptions.TrimEntries)[0];
+        CasterBuffRawcode=GetLevelString("BuffID",0,"BNpi").SplitConfig(',', StringSplitOptions.TrimEntries)[0];
     }
     public override void OnLevelUp()=>RefreshPermanentImmolationData();
     public override void OnLevelDown()=>RefreshPermanentImmolationData();

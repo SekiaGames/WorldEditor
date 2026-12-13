@@ -27,8 +27,7 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
         AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataD",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SlowBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        SlowBuffRawcode=GetLevelString("BuffID",0);
         if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

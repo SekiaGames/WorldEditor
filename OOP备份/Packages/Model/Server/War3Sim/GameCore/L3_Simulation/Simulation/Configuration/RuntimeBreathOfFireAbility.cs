@@ -22,8 +22,7 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
         BurnDamagePerSecond=Math.Max(0,GetLevelFloat("DataE",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        BurnBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        BurnBuffRawcode=GetLevelString("BuffID",0);
         if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];
     }
 

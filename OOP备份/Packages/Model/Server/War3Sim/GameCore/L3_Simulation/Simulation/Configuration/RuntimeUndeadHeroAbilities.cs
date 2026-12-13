@@ -194,8 +194,7 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
         AirTime=Math.Max(0,GetLevelFloat("DataD",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        StunBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        StunBuffRawcode=GetLevelString("BuffID",0);
         if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

@@ -21,7 +21,7 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
         int level=Math.Max(1,Level);
         Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
         Radius=Math.Max(0,GetLevelFloat("Area",0,0));
-        BuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level));
+        BuffRawcode=Normalize(GetLevelString("BuffID",0));
         CastTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         CastTargets|=TargetFlags.Structure|TargetFlags.Enemy|TargetFlags.Alive

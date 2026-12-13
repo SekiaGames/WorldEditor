@@ -28,8 +28,7 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
     public void RefreshShadowStrikeData()
     {
         int level=Math.Max(1,Level);
-        ShadowStrikeBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
+        ShadowStrikeBuffRawcode=Normalize(GetLevelString("BuffID",0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if((_allowedTargets&TargetRules.Relations)==0)

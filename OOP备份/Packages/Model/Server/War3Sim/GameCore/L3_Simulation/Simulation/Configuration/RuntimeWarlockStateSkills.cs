@@ -62,7 +62,7 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
         MaxLinkedUnits=Math.Max(1,GetLevelInt("DataB",0,1));
         LinkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroLinkDuration=Math.Max(0,GetLevelFloat("HeroDur",0,0));
-        string buff=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level);
+        string buff=GetLevelString("BuffID",0);
         LinkBuffRawcode=string.IsNullOrWhiteSpace(buff)||buff=="-"
             ?"":buff.Length>4?buff[..4]:buff;
         _allowedTargets=RuntimeConfigCache.ReadTargets(
@@ -208,10 +208,10 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
     {
         int level=Math.Max(1,Level);
         TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        string art=RuntimeAbilityNumbers.ReadString(ObjectData,"DataA",level);
+        string art=GetLevelString("DataA",0);
         SubmergedArtRawcode=string.IsNullOrWhiteSpace(art)||art=="-"
             ?"":art.Length>4?art[..4]:art;
-        string unit=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
+        string unit=GetLevelString("UnitID",0);
         SubmergedUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
             ?"":unit.Length>4?unit[..4]:unit;
     }

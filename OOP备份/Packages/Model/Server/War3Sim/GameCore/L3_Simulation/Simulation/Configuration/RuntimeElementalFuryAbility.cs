@@ -24,8 +24,7 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     public void RefreshElementalFuryData()
     {
         int level=Math.Max(1,Level);
-        ElementUnitRawcodes=RuntimeAbilityNumbers.ReadString(
-                ObjectData,"DataA",level)
+        ElementUnitRawcodes=GetLevelString("DataA",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries)
             .Where(rawcode=>rawcode.Length>=4).Select(rawcode=>rawcode[..4])
@@ -33,8 +32,7 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
             .ToArray();
         // 5b8b0b reads Dur (3f78b0), not the caster's HeroDur.
         TransformationDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        ElementBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        ElementBuffRawcode=GetLevelString("BuffID",0);
         if(ElementBuffRawcode.Length>4)ElementBuffRawcode=ElementBuffRawcode[..4];
     }
 

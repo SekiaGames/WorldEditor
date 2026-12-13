@@ -35,8 +35,7 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
             "Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat(
             "HeroDur",0,NormalDuration));
-        BloodlustBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        BloodlustBuffRawcode=GetLevelString("BuffID",0);
         if(BloodlustBuffRawcode.Length>4)
             BloodlustBuffRawcode=BloodlustBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(

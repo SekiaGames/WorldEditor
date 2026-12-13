@@ -34,10 +34,8 @@ public sealed class RuntimeChemicalRageAbility : Ability
     public void RefreshChemicalRageData()
     {
         int level=Math.Max(1,Level);
-        NormalFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"DataA",level));
-        AlternateFormUnitId=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level));
+        NormalFormUnitId=Normalize(GetLevelString("DataA",0));
+        AlternateFormUnitId=Normalize(GetLevelString("UnitID",0));
         MorphingFlags=GetLevelInt("DataB",0,0);
         DataC=GetLevelFloat("DataC",0,0);
         DataD=GetLevelFloat("DataD",0,0);
@@ -45,8 +43,7 @@ public sealed class RuntimeChemicalRageAbility : Ability
         DataF=GetLevelFloat("DataF",0,0);
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        MorphBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
+        MorphBuffRawcode=Normalize(GetLevelString("BuffID",0));
     }
 
     public override void OnLevelUp()=>RefreshChemicalRageData();

@@ -121,18 +121,15 @@ public class RuntimeAlternateFormAbility(
     public void RefreshAlternateFormData()
     {
         int level=Math.Max(1,Level);
-        NormalFormId=NormalizeRawcode(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"DataA",level));
-        AlternateFormId=NormalizeRawcode(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level));
+        NormalFormId=NormalizeRawcode(GetLevelString("DataA",0));
+        AlternateFormId=NormalizeRawcode(GetLevelString("UnitID",0));
         // ★ UnitID 缺失时回退 DataB。
         //   物编实测这一族把"变身后单位 rawcode"写在两处:
         //     复仇者形态 Aave DataA=uobs / DataB=31 / UnitID=ubsp (有 UnitID)
         //     民兵 Amil     DataA=hpea / DataB=hmil / UnitID=空   (只有 DataB)
         //   基线只读 UnitID -> 民兵点"变形成民兵"时目标形态为空, 毫无变化。
         if(string.IsNullOrWhiteSpace(AlternateFormId))
-            AlternateFormId=NormalizeRawcode(RuntimeAbilityNumbers.ReadString(
-                ObjectData,"DataB",level));
+            AlternateFormId=NormalizeRawcode(GetLevelString("DataB",0));
         TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";
     }

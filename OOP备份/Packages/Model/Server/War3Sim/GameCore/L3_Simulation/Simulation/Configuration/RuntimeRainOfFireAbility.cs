@@ -29,12 +29,12 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     public void RefreshRainOfFireData()
     {
         int level=Math.Max(1,Level);
-        var buffs=RuntimeAbilityNumbers.ReadString(ObjectData,"BuffID",level)
+        var buffs=GetLevelString("BuffID",0)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                 |StringSplitOptions.TrimEntries);
         BurnBuffRawcode=buffs.FirstOrDefault()??"";
         if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];
-        EffectRawcode=RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level);
+        EffectRawcode=GetLevelString("EfctID",0);
         if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));

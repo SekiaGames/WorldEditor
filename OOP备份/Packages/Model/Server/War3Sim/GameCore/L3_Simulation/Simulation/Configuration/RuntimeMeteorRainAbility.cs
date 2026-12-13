@@ -77,8 +77,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     {
         foreach(string field in new[]{"EfctID","EffectID","aeff"})
         {
-            string value=RuntimeAbilityNumbers.ReadString(
-                ObjectData,field,level);
+            string value=GetLevelString(field,0);
             if(!string.IsNullOrWhiteSpace(value)&&value!="-")
                 return value.Length>=4?value[..4]:value;
         }

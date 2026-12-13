@@ -30,13 +30,11 @@ public sealed class RuntimeDoomAbility : Ability
         MaximumCreepLevel=Math.Max(0,GetLevelInt("DataD",0,0));
         NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SummonedUnitRawcode=TrimRawcode(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"UnitID",level));
+        SummonedUnitRawcode=TrimRawcode(GetLevelString("UnitID",0));
         // 5b7da0 converts DataB to the death callback's count (+110).
         // The ANdo rawcode has no separate zero-count fallback.
         SummonCount=string.IsNullOrWhiteSpace(SummonedUnitRawcode)?0:configuredSummonCount;
-        DoomBuffRawcode=TrimRawcode(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
+        DoomBuffRawcode=TrimRawcode(GetLevelString("BuffID",0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

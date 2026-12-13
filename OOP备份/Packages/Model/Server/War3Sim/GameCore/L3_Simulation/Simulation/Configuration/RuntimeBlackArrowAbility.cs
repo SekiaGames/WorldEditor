@@ -75,7 +75,7 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
         // only the selected attack's bonus/model are launch snapshots here.
         int level=Math.Max(1,Level);
         var mark=new RuntimeBlackArrowMarkBuff(objects,Owner,
-            RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level),
+            GetLevelString("UnitID",0),
             SummonedUnitCount,SummonedUnitDuration){Caster=Owner,SourceAbility=this};
         string rawcode=BuffRawcodes.FirstOrDefault()??"BNba";
         var data=objects?.GetBuff(rawcode);

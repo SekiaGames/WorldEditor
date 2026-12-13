@@ -33,8 +33,7 @@ public sealed class RuntimeBattleRoarAbility : Ability
             "Dur",0,0));
         HeroDuration=Math.Max(0,GetLevelFloat(
             "HeroDur",0,NormalDuration));
-        BattleRoarBuffRawcode=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level);
+        BattleRoarBuffRawcode=GetLevelString("BuffID",0);
         if(BattleRoarBuffRawcode.Length>4)
             BattleRoarBuffRawcode=BattleRoarBuffRawcode[..4];
         _allowedTargets=RuntimeConfigCache.ReadTargets(

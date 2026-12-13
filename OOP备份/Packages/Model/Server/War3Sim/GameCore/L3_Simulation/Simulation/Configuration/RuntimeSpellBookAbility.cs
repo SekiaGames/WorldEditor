@@ -29,8 +29,7 @@ public sealed class RuntimeSpellBookAbility : Ability
     public void RefreshSpellBookData()
     {
         int level=Math.Max(1,Level);
-        SpellRawcodes=ParseRawcodes(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"DataA",level));
+        SpellRawcodes=ParseRawcodes(GetLevelString("DataA",0));
         SharedCooldown=GetLevelInt("DataB",0,0)!=0;
         MinimumSpells=Math.Max(0,GetLevelInt("DataC",0,SpellRawcodes.Count));
         MaximumSpells=Math.Clamp(GetLevelInt("DataD",0,SpellRawcodes.Count),0,11);

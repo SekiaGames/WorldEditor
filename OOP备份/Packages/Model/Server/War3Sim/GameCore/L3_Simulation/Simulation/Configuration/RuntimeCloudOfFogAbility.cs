@@ -42,9 +42,8 @@ public sealed class RuntimeCloudOfFogAbility : Ability
             "Dur",0,0));
         Radius=Math.Max(0,GetLevelFloat(
             "Area",0,ConfiguredAreaOfEffect));
-        CloudBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
-            ObjectData,"BuffID",level));
-        string effectId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level));
+        CloudBuffRawcode=Normalize(GetLevelString("BuffID",0));
+        string effectId=Normalize(GetLevelString("EfctID",0));
         CloudEffectArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
