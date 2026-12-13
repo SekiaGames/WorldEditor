@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -67,16 +67,14 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
         int level=Math.Max(1,Level);
         // Native 3fdf00: DataA -> chop amount, DataB -> lumber capacity;
         // 3fde40 adds Ahar's DataC -> gold load.
-        Interval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,1f));
+        Interval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,1f));
         // 物编实测(Static/MpqOut/War3Patch/Units/AbilityData.slk):
         //   Ahar/Ahrl/Ahr2 的 Area1 = 900(非零)  -> 读得到, fallback 不生效;
         //   Aaha(侍僧采金)的 Area 为空-> fallback 生效。
         // 因此这里保留 900 并**显式留痕**: 走通用告警通道只会说"缺字段",
         // 排查者无法判断"这个 900 是有据的缺省还是遗漏"。这里额外说明来源。
         int radiusLevel=Math.Max(1,Level);
-        float harvestedRadius=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",radiusLevel,900);
+        float harvestedRadius=GetLevelFloat("Area",0,900);
         // 保留 900(见上)。这里额外打一条**独立 key** 的说明日志: 通用告警用的
         // key 是 "rawcode|Area|level", 已经被ReadString 内部占用并去重,
         // 若沿用同一个 key 这条说明会被静默吞掉。改用带语义后缀的 key 区分。
@@ -117,8 +115,8 @@ public sealed class RuntimeReturnResourceAbility : Ability
     public void RefreshReturnResourceData()
     {
         int level=Math.Max(1,Level);
-        GoldAmount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
-        LumberAmount=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataB",level,0));
+        GoldAmount=Math.Max(0,GetLevelInt("DataA",0,0));
+        LumberAmount=Math.Max(0,GetLevelInt("DataB",0,0));
     }
     public override void OnLevelUp()=>RefreshReturnResourceData();
     public override void OnLevelDown()=>RefreshReturnResourceData();
@@ -168,8 +166,8 @@ public sealed class RuntimeDetectAbility : Ability
     public void RefreshDetectData()
     {
         int level=Math.Max(1,Level);
-        DetectionLevel=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Rng",level,0));
+        DetectionLevel=GetLevelInt("DataA",0,0);
+        Radius=Math.Max(0,GetLevelFloat("Rng",0,0));
         RefreshDetection();
     }
     public override void OnAdd()=>RefreshDetectData();
@@ -221,7 +219,7 @@ public sealed class RuntimeTauntAbility : Ability
     public void RefreshTauntData()
     {
         int level=Math.Max(1,Level);
-        MaximumTargets=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0));
+        MaximumTargets=Math.Max(0,GetLevelInt("DataA",0,0));
         OrderId="taunt";
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
@@ -267,12 +265,10 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
     public void RefreshPlagueAuraData()
     {
         int level=Math.Max(1,Level);
-        InfectionDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        CloudDuration=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
+        InfectionDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
+        CloudDuration=GetLevelFloat("DataC",0,0);
+        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
         string unit=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
         PlagueUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
             ?"":unit.Length>4?unit[..4]:unit;
@@ -336,8 +332,8 @@ public sealed class RuntimeDetonateAbility : Ability
     public void RefreshDetonateData()
     {
         int level=Math.Max(1,Level);
-        Damage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        DispelAmount=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
+        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DispelAmount=Math.Max(0,GetLevelFloat("DataB",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

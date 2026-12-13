@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -31,17 +31,13 @@ public sealed class RuntimeDevourMagicAbility : Ability
         // -> 全部改中性值, 行为不变; 物编缺字段时退化为"0 效果" + [物编缺字段] 日志。
         // 旧 fallback 把物编实测值原样抄进代码, 地图作者调整数值后代码不会跟随,
         // 而现象只是"技能数值不随地图变", 没有任何线索指向是fallback 在起作用。
-        HealthPerUnit=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        ManaPerUnit=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        HealthPerBuff=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        ManaPerBuff=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        SummonDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
+        HealthPerUnit=Math.Max(0,GetLevelFloat("DataA",0,0));
+        ManaPerUnit=Math.Max(0,GetLevelFloat("DataB",0,0));
+        HealthPerBuff=Math.Max(0,GetLevelFloat("DataC",0,0));
+        ManaPerBuff=Math.Max(0,GetLevelFloat("DataD",0,0));
+        SummonDamage=Math.Max(0,GetLevelFloat("DataE",0,0));
         // WESTRING_AEVAL_DVM6: ignore friendly positive magic effects.
-        IgnoreFriendlyPositiveBuffs=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataF",level,0)!=0;
+        IgnoreFriendlyPositiveBuffs=GetLevelInt("DataF",0,0)!=0;
     }
     public override void OnLevelUp()=>RefreshDevourMagicData();
     public override void OnLevelDown()=>RefreshDevourMagicData();
@@ -109,7 +105,7 @@ public sealed class RuntimeAbsorbManaAbility : Ability
         // Original CAbilityAbsorb +308 returns 852529 (absorb).
         OrderId="absorb";
         int drainLevel=Math.Max(1,Level);
-        float drain=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",drainLevel,99999);
+        float drain=GetLevelFloat("DataB",0,99999);
         // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
         // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
         if(drain>=99999f)
@@ -155,16 +151,12 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
         OrderId="flamingattacktarg";
         // WESTRING_AEVAL_FAK1..5: attack bonus, medium/small factors,
         // full/medium radii. Area supplies the outer radius.
-        DamageBonus=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MediumDamageFactor=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0),0,1);
-        SmallDamageFactor=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0),0,1);
-        SplashRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,0));
-        FullRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        MediumRadius=Math.Max(FullRadius,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
+        DamageBonus=Math.Max(0,GetLevelFloat("DataA",0,0));
+        MediumDamageFactor=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+        SmallDamageFactor=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
+        SplashRadius=Math.Max(0,GetLevelFloat("Area",0,0));
+        FullRadius=Math.Max(0,GetLevelFloat("DataD",0,0));
+        MediumRadius=Math.Max(FullRadius,GetLevelFloat("DataE",0,0));
     }
     public override void OnLevelUp()=>RefreshOrbOfAnnihilationData();
     public override void OnLevelDown()=>RefreshOrbOfAnnihilationData();

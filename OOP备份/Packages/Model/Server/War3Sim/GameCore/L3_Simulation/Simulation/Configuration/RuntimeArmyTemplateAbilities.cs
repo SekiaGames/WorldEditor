@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -21,13 +21,13 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
     public void RefreshUnholyFrenzyData()
     {
         int level=Math.Max(1,Level);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        AttackSpeedFactor=GetLevelFloat("DataA",0,0);
         DamagePerSecond=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
+            GetLevelFloat("DataB",0,0));
         NormalDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+            GetLevelFloat("Dur",0,0));
         HeroDuration=Math.Max(0,
-            RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",level,NormalDuration));
+            GetLevelFloat("HeroDur",0,NormalDuration));
         FrenzyBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
@@ -100,12 +100,12 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
     public void RefreshUnstableConcoctionData()
     {
         int level=Math.Max(1,Level);
-        FullDamageRadius=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        TargetDamage=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        PartialDamageRadius=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        PartialDamage=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        MaximumSplashDamage=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
-        MovementSpeedBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataF",level,0);
+        FullDamageRadius=GetLevelFloat("DataA",0,0);
+        TargetDamage=GetLevelFloat("DataB",0,0);
+        PartialDamageRadius=GetLevelFloat("DataC",0,0);
+        PartialDamage=GetLevelFloat("DataD",0,0);
+        MaximumSplashDamage=GetLevelFloat("DataE",0,0);
+        MovementSpeedBonus=GetLevelFloat("DataF",0,0);
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Air|TargetFlags.Enemy;
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
