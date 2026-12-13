@@ -11,8 +11,12 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     readonly bool _exactCellGeometry;
     readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
         new(64,ReferenceEqualityComparer.Instance);
-    int _freeList = -1;                     // 空闲节点链头 (回收)
-    int _jobId;                             // JobId 懒清理 (每次 A* 扫描 ++)
+    struct MapQueryState
+    {
+        public int FreeList;                // 空闲节点链头 (回收)
+        public int JobId;                   // JobId 懒清理 (每次 A* 扫描 ++)
+    }
+    MapQueryState _queryState = new() { FreeList = -1 };
 
     struct PresenceNode
     {
@@ -474,10 +478,10 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     {
         if(!InBounds(cx,cy))return true;
         int index=IndexOf(cx,cy);
-        if(Cells[index].QueryJob==_jobId)return Cells[index].QueryBlocked;
+        if(Cells[index].QueryJob==_queryState.JobId)return Cells[index].QueryBlocked;
         bool blocked=IsBlockedCore(cx,cy,mt,searcher,self,ignore,selfIgnoresUnits,
             forceOccupancy);
-        Cells[index].QueryJob=_jobId;
+        Cells[index].QueryJob=_queryState.JobId;
         Cells[index].QueryBlocked=blocked;
         return blocked;
     }
@@ -1085,10 +1089,10 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
 
     int AllocNode()
     {
-        if (_freeList != -1)
+        if (_queryState.FreeList != -1)
         {
-            int idx = _freeList;
-            _freeList = _nodes[idx].Next;
+            int idx = _queryState.FreeList;
+            _queryState.FreeList = _nodes[idx].Next;
             return idx;
         }
         _nodes.Add(default);
@@ -1116,22 +1120,22 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
         // 入空闲链
         n.Prev = -1;
-        n.Next = _freeList;
+        n.Next = _queryState.FreeList;
         n.CellIdx = -1;
         n.UnitLegacy = null;
         _nodes[idx] = n;
-        _freeList = idx;
+        _queryState.FreeList = idx;
     }
 
-    public int JobId => _jobId;
+    public int JobId => _queryState.JobId;
     public void NewJob()
     {
-        if(_jobId==int.MaxValue)
+        if(_queryState.JobId==int.MaxValue)
         {
             for(int index=0;index<Cells.Length;index++)Cells[index].QueryJob=0;
-            _jobId=1;
+            _queryState.JobId=1;
         }
-        else _jobId++;
+        else _queryState.JobId++;
     }
     public int NodeCount => _nodes.Count;
     public int TrackedUnitCount => _unitNodes.Count;

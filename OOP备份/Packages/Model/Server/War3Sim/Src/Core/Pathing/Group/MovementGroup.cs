@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -13,8 +13,13 @@ public sealed class MovementGroup
     static readonly bool FormationLogEnabled =
         Environment.GetEnvironmentVariable("OPENWC3_FORMATION_LOG") == "1";
 
-    int _nextId;
-    int _nextRequestId;
+    [StaticField]
+    static int NextGroupId;
+    struct GroupSequences
+    {
+        public int NextRequestId;
+    }
+    GroupSequences _sequences;
     readonly HashSet<UnitLegacy> _completed = new();
     readonly Dictionary<UnitLegacy, bool> _routeCapable = new();
     readonly Dictionary<UnitLegacy, int> _requestIds = new();
@@ -47,8 +52,12 @@ public sealed class MovementGroup
     readonly List<CPrCluster.SuppressionCandidate>
         _suppressionCandidatesScratch = new();
     readonly Stack<List<UnitLegacy>> _formationOrderLists = new();
-    int _groupExtentTick = int.MinValue;
-    float _groupExtent;
+    struct GroupExtentCache
+    {
+        public int Tick;
+        public float Value;
+    }
+    GroupExtentCache _extentCache = new() { Tick = int.MinValue };
 
     public int Id { get; }
     public Vec2 GroupTarget { get; private set; }
@@ -63,7 +72,7 @@ public sealed class MovementGroup
         UnitLegacy targetObject = null, bool captainWideRequest = false,
         bool suppressMemberOffsets = false)
     {
-        Id = ++_nextId;
+        Id = ++NextGroupId;
         GroupTarget = target;
         FormationEnabled = formationEnabled;
         SuppressMemberOffsets = suppressMemberOffsets;
@@ -88,7 +97,7 @@ public sealed class MovementGroup
 
     internal void BuildSpatialRequests()
     {
-        _groupExtentTick = int.MinValue;
+        _extentCache.Tick = int.MinValue;
         _requestIds.Clear();
         // 请求成员关系在此重建, 共享忽略集合必须失效。
         _requestIgnoreCache.Clear();
@@ -122,7 +131,7 @@ public sealed class MovementGroup
             foreach (UnitLegacy seed in remaining)
             {
                 if (!unassigned.Remove(seed)) continue;
-                int requestId = ++_nextRequestId;
+                int requestId = ++_sequences.NextRequestId;
                 RequestCount++;
                 AssignNearby(seed, requestId, remaining, unassigned);
                 _requestRoutes[requestId] = new MovementRequest(Id, requestId);
@@ -519,17 +528,17 @@ public sealed class MovementGroup
 
     float GroupExtentForTick(int tick)
     {
-        if (_groupExtentTick == tick) return _groupExtent;
-        _groupExtentTick = tick;
-        _groupExtent = 0f;
+        if (_extentCache.Tick == tick) return _extentCache.Value;
+        _extentCache.Tick = tick;
+        _extentCache.Value = 0f;
         foreach (UnitLegacy member in Members)
             if (member?.Alive == true && !member.Removed
                 && _requestIds.ContainsKey(member)
                 && _activeOrders.TryGetValue(member, out MovementExecution order)
                 && order.IsActive)
-                _groupExtent = MathF.Max(_groupExtent,
+                _extentCache.Value = MathF.Max(_extentCache.Value,
                     MathF.Max(member.CollisionSize, 1f));
-        return _groupExtent;
+        return _extentCache.Value;
     }
 
     bool CanAdvanceSharedTarget(int requestId, MovementRequest route,

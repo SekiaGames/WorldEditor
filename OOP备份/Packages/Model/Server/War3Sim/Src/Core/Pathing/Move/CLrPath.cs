@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Pathing;
 
@@ -250,7 +250,7 @@ public sealed class CLrPath
     MoveType= mt;
     CollisionSize= collisionSize;
     Self= self;
-        _pathingQueryVersion=self?.PathingQueryVersion??0;
+        _queryCache.Version=self?.PathingQueryVersion??0;
         CompletionRadius = completionRadius;
     Ignore= ignore;
         HierarchicalIgnore = MergeIgnoreSets(ignore, hierarchicalIgnore);
@@ -417,12 +417,16 @@ public sealed class CLrPath
         CoarseSlotHeld = false;
     }
 
-    int _pathingQueryVersion;
+    struct PathingQueryCache
+    {
+        public int Version;
+    }
+    PathingQueryCache _queryCache;
     public CursorState Update(Vec2 curPos, int frame, out Vec2 nextWaypoint)
     {
-        if(Self!=null&&_pathingQueryVersion!=Self.PathingQueryVersion)
+        if(Self!=null&&_queryCache.Version!=Self.PathingQueryVersion)
         {
-            _pathingQueryVersion=Self.PathingQueryVersion;
+            _queryCache.Version=Self.PathingQueryVersion;
     FineWaypoints=null;
     FineCursor=-1;
     NeedsRepath=true;

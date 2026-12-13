@@ -1,4 +1,4 @@
-﻿using War3CombatTooltipStrings = ET.OpenWC3.Game.War3CombatTooltipStrings;
+using War3CombatTooltipStrings = ET.OpenWC3.Game.War3CombatTooltipStrings;
 using UiCommand = ET.Fdf.UiCommand;
 using UiCommandKind = ET.Fdf.UiCommandKind;
 using IUiCommandListener = ET.Fdf.IUiCommandListener;
@@ -204,10 +204,10 @@ private AboutDialogFrame _aboutDialog;
         _minimap = new MinimapFrame(resolver, skin, misc, Scene.Entity.MinimapState());
         _heroBar = new HeroBarFrame(resolver);
         _portrait = new PortraitFrame();
-        _selectionGroup = new SelectionGroupFrame(resolver);
-        _idlePeon = new IdlePeonFrame(resolver, skin);
+        _selectionGroup = new SelectionGroupFrame(resolver, Scene.Entity.SelectionGroupState());
+        _idlePeon = new IdlePeonFrame(resolver, skin, Scene.Entity.IdlePeonState());
         _inventory = new InventoryFrame(resolver);
-        _queue = new QueueIconRowFrame(resolver, skin);
+        _queue = new QueueIconRowFrame(resolver, skin, Scene.Entity.QueueIconState());
         _queue.SlotClicked = slot => QueueSlotClicked?.Invoke(slot);
         _queue.ConstructionClicked = () => QueueConstructionClicked?.Invoke();
         _tooltip = new TooltipFrame(resolver, skin)

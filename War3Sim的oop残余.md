@@ -82,35 +82,37 @@ PY
 
 ## 3. 剩余 OOP 规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 53,499 行**（Round 142）。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**361 个文件 / 53,578 行**（Round 160）。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 18,535 |
-| 视图层（ModelView/Client/GameView） | 54 | 15,015 |
-| 路径镜像（Src/Core/Pathing） | 42 | 12,651 |
+| 视图层（ModelView/Client/GameView） | 54 | 15,020 |
+| 路径镜像（Src/Core/Pathing） | 42 | 12,699 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 29 | 1,735 |
-| 能力（Src/Abilities） | 18 | 1,920 |
+| 能力（Src/Abilities） | 18 | 1,937 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 620 |
-| 订单族（Src/Orders） | 9 | 614 |
+| 订单族（Src/Orders） | 9 | 623 |
 | 其它 | 5 | 211 |
 
 最大文件：`CPrCluster.cs` 2,019、`CLrPath.cs` 1,346、`War3GameScene/Lifecycle.cs` 1,345、`GameHudScreen.cs` 1,228、`MovementExecution.cs` 1,187、`CProximityMap.cs` 1,138。
 
 ### 下一步候补
 
-- 运行时技能装配（`Simulation/Configuration`）的字段级扫描保持清零；`Src/Skills` 的旧角色技能与光环也已清空，只剩 `Hero`/`AuraAbility` 的转发属性。
-- `Src` 全量扫描还剩 16 个类，基本都在 P3/基础层：路径镜像 11 个（`CPrCluster`、`CLrPath`、`CLrPathingAcc`、`CLrPathingSys`、`CProximityMap`、`MovementGroup`、`MovementRequest`、`CPriorityQ`、`CPathingFootprint` 等）、订单族 2 个（`COrder`、`CastOrder`）、`Ability`/`Buff` 基类的缓存字段、`PointAttackExecution`、`RuntimeConfigCache`、`War3ResourceManager`。
-- P4 剩余是结构性的：`Ability` 基类约 460 行，`Runtime*Ability`/`Buff` 内仍保留 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 等行为方法与继承链，按族收进 `AbilityDispatch*` 或对应系统；`RuntimeAbilityFactory`/`RuntimeAbilityConstructorTable` 随模板化收缩。
-- 注意：类内状态搬进组件后，类本身会多出转发属性，`OOP备份` 行数可能小幅上升；判断进度看「类内可变字段」与组件/系统数量，不只看行数。
-- 更大存量在视图层（15,015 行）与路径镜像（12,651 行），按第 4 节 P3/P5 推进。
+- 字段级扫描已基本清零：`Src` 只剩 2 个命中，1 个是 `War3ResourceManager._disposed`（IDisposable 边界，保留），1 个是 `RuntimeConfigCache` 内嵌 `Tokens.Enumerator` 的游标（struct 误报）。`ModelView` 只剩控件设置与 Godot 节点引用（见第 5 节）。
+- P3 值域层面的第一步已完成：`CPriorityQSlim` 已是 struct；`PointAttackExecution` 的运行时状态进 `UnitPointAttackState`；`MovementGroup`/`MovementRequest`/`CPathingFootprint`/`CProximityMap`/`CLrPath`/`CLrPathingSys`/`CLrPathingAcc`/`CPrCluster` 的散落簿记已收拢为内部数据载体结构；`COrder`/`CastOrder` 的订单载荷、`Ability` 的挂载前状态也收拢为结构。
+- 剩余是结构性 OOP，不再是字段级：路径引擎类本身仍是 `[EnableClass]` 普通类且带行为（`CPrCluster`、`CLrPath`、`MovementGroup`、`MovementRequest` 等），订单族仍是带虚方法的类，视图 `*Frame` 与 `War3GameScene` 生命周期分片仍在。下一步把这些行为按系统拆分或随 P3 引擎重写整体替换。
+- P4 剩余同样是结构性的：`Ability` 基类约 460 行、`Runtime*Ability`/`Buff` 的 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链，按族收进系统；`RuntimeAbilityFactory`/`RuntimeAbilityConstructorTable` 随模板化收缩。
+- 注意：类内状态搬进组件/结构后，类本身会多出转发属性与结构声明，`OOP备份` 行数可能上升；判断进度看「类内散落可变字段」、组件/系统数量与冒烟结果，不只看行数。
 
 ## 4. 长期路线
 
 **P3 门面收缩**
+
+- 路径引擎的形状改造从纯算法容器开始：`CPriorityQSlim` 已是 struct；下一步把 `PointAttackExecution` 的运行时状态与 `MovementRequest`/`MovementGroup` 的请求/分组状态划归 Entity/组件，再处理 `CPrCluster`/`CLrPath` 的脱镜像。
 
 - `World`、`JassGameNatives` 已完成门面收缩，后续只做收尾。
 - 路径镜像：`CPathingFootprint` 已无 `CAgentWar3` 继承；`CTask`、`CAbility`、`CUnit`、`COrder` 已依次脱基类并内联代理字段，`CAgentWar3` 空壳已删除，当前工程没有 `CAgentWar3` 类型。
@@ -129,6 +131,7 @@ PY
 
 - 场景状态、HUD 菜单/脚本面板/帧状态、相机状态、地图选择已组件化。
 - `TopBarFrame`/`MinimapFrame`/`UnitInfoPanelFrame` 的实例状态已分别进 `War3HudFrameState`/`War3MinimapState`/`War3UnitInfoPanelState`。剩余 `AboutDialogFrame` 的设置为控件状态，随 FDF 插件整体搬出游戏程序集；`GameHudScreen` 的控件缓存属于渲染层，不组件化。
+- `SelectionGroupFrame` 的高亮槽、`QueueIconRowFrame` 的建造标志、`IdlePeonFrame` 的轮换索引/点击时间/缓存数已进 `War3SelectionGroupState`/`War3QueueIconState`/`War3IdlePeonState`（`[ComponentOf(typeof(Scene))]`）。
 - `War3GameScene` 的 `Lifecycle`/`Players` 分片属场景生命周期胶水，最后收。
 
 ## 5. 保留项
@@ -142,6 +145,9 @@ PY
 | `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | 原生订单布局 | 数据镜像，待 P3 重写 |
 | Godot `Control`/`Node` 子类（`GameHudScreen`、`*Frame`） | 节点生命周期由引擎驱动 | 视图层，随 FDF 插件迁出 |
 | `War3GameScene.Smoke.cs` | 冒烟测试驱动，不是游戏规则 | 测试胶水 |
+| `Ability` 的 `_rawcode`/`_levelFallback` 等 | 能力挂到 `AbilityAspect` 之前必须可读的身份/等级回退值 | 能力装配边界 |
+| `CPriorityQSlim`、`CProximityMap`、`CPathingFootprint` 的 freelist/jobId/reach cache | 路径引擎内部算法容器与惰性缓存，不承载单位/世界规则 | P3 引擎重写时整体替换 |
+| `*Frame` 的字体缩放/标题文本/打开标志 | 纯控件设置，随 FDF 插件迁出 | 视图层 |
 
 ## 6. 验收
 

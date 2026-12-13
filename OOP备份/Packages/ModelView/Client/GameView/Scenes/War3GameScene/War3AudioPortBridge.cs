@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace ET.WorldEditor.Game
 {
     public partial class War3GameScene
     {
-        float _audioStateClock;
+        float AudioStateClock { get => State.Settings.AudioStateClock; set => State.Settings.AudioStateClock = value; }
 
         internal void HandleServerAudioOp(M2C_War3AudioOp message)
         {
@@ -119,9 +119,9 @@ namespace ET.WorldEditor.Game
             ET.Scene server = world?.ServerScene.Entity;
             ET.ProcessInnerSender sender = client?.GetComponent<ET.ProcessInnerSender>();
             if (port == null || server == null || sender == null) return;
-            _audioStateClock += delta;
-            if (_audioStateClock < 0.5f) return;
-            _audioStateClock = 0f;
+            AudioStateClock += delta;
+            if (AudioStateClock < 0.5f) return;
+            AudioStateClock = 0f;
             List<uint> handles = new();
             List<bool> playing = new();
             List<float> durations = new();

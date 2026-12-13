@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using ET.OpenWC3.War3Formats;
 
 namespace ET.OpenWC3.Pathing;
@@ -34,34 +34,38 @@ public sealed class CPathingFootprint
     // 到达格集合对目标是纯静态的 (中心/纹理/射程固定), 按"相对格坐标"预计算
     // 成位图, 供世界坐标版与地图格版共用 O(1) 查表, 替代每次 3x3+ 纹理位扫描。
     // A* 展开 (每节点 8 邻域) 与 CLrPath 每帧到达检查都压在这里。
-    bool[] _reachCache;
-    bool _cacheAttempted;
+    struct ReachCache
+    {
+        public bool[] Cells;
+        public bool Attempted;
+        public int OffsetX, OffsetY, Width, Height;
+    }
+    ReachCache _reach;
     const int MaxCachedCells=256*1024;
-    int _cacheOffsetX,_cacheOffsetY,_cacheWidth,_cacheHeight;
 
     bool IsRelativeCellReachable(int relativeX,int relativeY)
     {
-        int x=relativeX+_cacheOffsetX,y=relativeY+_cacheOffsetY;
-        return (uint)x<(uint)_cacheWidth&&(uint)y<(uint)_cacheHeight
-            &&_reachCache[y*_cacheWidth+x];
+        int x=relativeX+_reach.OffsetX,y=relativeY+_reach.OffsetY;
+        return (uint)x<(uint)_reach.Width&&(uint)y<(uint)_reach.Height
+            &&_reach.Cells[y*_reach.Width+x];
     }
 
     void BuildReachCache()
     {
-        _cacheAttempted=true;
+        _reach.Attempted=true;
         double width=_width+2*_rangeInCells,height=_height+2*_rangeInCells;
         // This is only an acceleration cache. Large ranges use the same
         // pixel predicate on demand, never a range-squared allocation.
         if(width*height>MaxCachedCells)return;
         int range=(int)_rangeInCells;
-        _cacheOffsetX=range;
-        _cacheOffsetY=range;
-        _cacheWidth=(int)width;
-        _cacheHeight=(int)height;
-        _reachCache=new bool[_cacheWidth*_cacheHeight];
+        _reach.OffsetX=range;
+        _reach.OffsetY=range;
+        _reach.Width=(int)width;
+        _reach.Height=(int)height;
+        _reach.Cells=new bool[_reach.Width*_reach.Height];
         for(int y=-range;y<_height+range;y++)
         for(int x=-range;x<_width+range;x++)
-            _reachCache[(y+range)*_cacheWidth+x+range]=EvaluateCell(x,y);
+            _reach.Cells[(y+range)*_reach.Width+x+range]=EvaluateCell(x,y);
     }
 
     bool EvaluateCell(double relativeX,double relativeY)
@@ -88,10 +92,10 @@ public sealed class CPathingFootprint
         if(!float.IsFinite(position.X)||!float.IsFinite(position.Y))return false;
         double relativeX=RelativeCell(position.X,Center.X,_width/2);
         double relativeY=RelativeCell(position.Y,Center.Y,_height/2);
-        if(!_cacheAttempted)BuildReachCache();
-        if(_reachCache==null)return EvaluateCell(relativeX,relativeY);
-        if(relativeX < -_cacheOffsetX||relativeX>=_cacheWidth-_cacheOffsetX
-            ||relativeY < -_cacheOffsetY||relativeY>=_cacheHeight-_cacheOffsetY)return false;
+        if(!_reach.Attempted)BuildReachCache();
+        if(_reach.Cells==null)return EvaluateCell(relativeX,relativeY);
+        if(relativeX < -_reach.OffsetX||relativeX>=_reach.Width-_reach.OffsetX
+            ||relativeY < -_reach.OffsetY||relativeY>=_reach.Height-_reach.OffsetY)return false;
         return IsRelativeCellReachable((int)relativeX,(int)relativeY);
     }
 

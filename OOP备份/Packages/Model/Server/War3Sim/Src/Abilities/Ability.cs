@@ -11,11 +11,10 @@ public abstract class Ability
 {
     public UnitLegacy Owner;
     public virtual string Name => ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    string _rawcode="";
     public string Rawcode
     {
-        get=>_rawcode;
-        set {if(_rawcode==value)return;string old=_rawcode;_rawcode=value;Owner?.World?.OnAbilityMembershipKeyChanged(this,old);}
+        get=>_unattached.Rawcode??"";
+        set {string old=_unattached.Rawcode??"";if(old==value)return;_unattached.Rawcode=value;Owner?.World?.OnAbilityMembershipKeyChanged(this,old);}
     }
     // Opt-in membership family; ordinary abilities do not populate this index.
     public Type MembershipFamily { get; protected set; }
@@ -29,13 +28,20 @@ public abstract class Ability
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member;
-    int _commandInstanceIdFallback;
+    struct UnattachedState
+    {
+        public int CommandInstanceId;
+        public int ScriptHideCount;
+        public int Level;
+        public string Rawcode;
+    }
+    UnattachedState _unattached = new() { Level = 1 };
     long _attachmentVersionFallback, _initializedAttachmentVersionFallback, _lastTickStepFallback;
 
     public int CommandInstanceId
     {
-        get => Member.Entity is { } m1 ? m1.CommandInstanceId : _commandInstanceIdFallback;
-        internal set { if (Member.Entity is { } m1) m1.CommandInstanceId = value; else _commandInstanceIdFallback = value; }
+        get => Member.Entity is { } m1 ? m1.CommandInstanceId : _unattached.CommandInstanceId;
+        internal set { if (Member.Entity is { } m1) m1.CommandInstanceId = value; else _unattached.CommandInstanceId = value; }
     }
     // Registration is independent of command-card identity. Removal cancels
     // pending dispatch; reattaching the same object creates a new registration.
@@ -56,11 +62,10 @@ public abstract class Ability
         set { if (Member.Entity is { } m4) m4.LastTickStep = value; else _lastTickStepFallback = value; }
     }
     internal AbilityContainer.CombatAlarmLink CombatAlarmNext;
-    int _scriptHideCountFallback;
     internal int ScriptHideCount
     {
-        get => Member.Entity is { } hide ? hide.ScriptHideCount : _scriptHideCountFallback;
-        set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _scriptHideCountFallback = value; }
+        get => Member.Entity is { } hide ? hide.ScriptHideCount : _unattached.ScriptHideCount;
+        set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _unattached.ScriptHideCount = value; }
     }
     public bool HiddenFromCommandCard => ScriptHideCount > 0;
     public virtual bool NativeCommandProviderEmpty { get; protected set; }
@@ -158,11 +163,14 @@ public abstract class Ability
 
     internal void StashMemberState(AbilityAspect member)
     {
-        _levelFallback = member.Level;
+        _unattached.Level = member.Level;
         _sourceItemFallback = member.SourceItem;
         _cooldownFallback = member.Cooldown;
         _cdRemainingFallback = member.CooldownRemaining;
         _manaCostFallback = member.ManaCost;
+        AutoCastActiveFallback = member.AutoCastActive;
+        NextAutoCastScanFallback = member.NextAutoCastScan;
+        if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
     internal void ClearLevelNumbers()
@@ -170,11 +178,10 @@ public abstract class Ability
         if (Member.Entity is { } aspect) aspect.LevelNumbers.Clear();
     }
 
-    int _levelFallback = 1;
     public int Level
     {
-        get => Member.Entity is { } lv ? lv.Level : _levelFallback;
-        set { if (Member.Entity is { } lv) lv.Level = value; else _levelFallback = value; }
+        get => Member.Entity is { } lv ? lv.Level : _unattached.Level;
+        set { if (Member.Entity is { } lv) lv.Level = value; else _unattached.Level = value; }
     }
     public int ReactionNextTick;
     public int MaxLevel = 1;
@@ -182,18 +189,24 @@ public abstract class Ability
     // DOO 预放单位可以指定自动施法默认开启。具体自动施法行为仍由支持该模式的
     // 技能消费此状态；普通技能保留该值但不会因此自行施放。
     // 打开开关等价于 Game.dll OnAutoCastOn 踢 0xd01c2: 立即排一次扫描。
-    bool _autoCastActive;
+    bool AutoCastActiveFallback { get; set; }
+    float NextAutoCastScanFallback { get; set; }
     public bool AutoCastActive
     {
-        get=>_autoCastActive;
+        get => Member.Entity is { } m ? m.AutoCastActive : AutoCastActiveFallback;
         set
         {
-            if(_autoCastActive==value)return;
-            _autoCastActive=value;
-            if(value)NextAutoCastScan=0f;
+            if (AutoCastActive == value) return;
+            if (Member.Entity is { } m) m.AutoCastActive = value;
+            else AutoCastActiveFallback = value;
+            if (value) NextAutoCastScan = 0f;
         }
     }
-    internal float NextAutoCastScan;
+    internal float NextAutoCastScan
+    {
+        get => Member.Entity is { } m ? m.NextAutoCastScan : NextAutoCastScanFallback;
+        set { if (Member.Entity is { } m) m.NextAutoCastScan = value; else NextAutoCastScanFallback = value; }
+    }
     internal const float AutoCastIdleRetrySeconds=3f;
     internal const float AutoCastPostCastMinSeconds=1f;
     public virtual bool SupportsAutoCast => false;

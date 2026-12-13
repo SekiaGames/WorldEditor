@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using ET.Client;
 using System;
 using System.Collections.Generic;
@@ -38,7 +38,7 @@ public sealed class War3Camera
         ReleaseCinematicModel();
         modelRoot.Visible = false;
         Camera.GetParent()?.AddChild(modelRoot);
-        _panning = false;
+        Panning = false;
         ClearTargetController();
         ClearOrientController();
         ClearSoftFollowController();
@@ -221,22 +221,22 @@ public sealed class War3Camera
     Vector3 _smoothedTarget { get => Cam.SmoothedTarget; set => Cam.SmoothedTarget = value; }
     Vector2 _panStart, _panTarget;
     float _panDuration, _panElapsed;
-    bool _panning;
-    bool _insertDown;
-    bool _deleteDown;
+    bool Panning { get => Cam.Panning; set => Cam.Panning = value; }
+    bool InsertDown { get => Cam.InsertDown; set => Cam.InsertDown = value; }
+    bool DeleteDown { get => Cam.DeleteDown; set => Cam.DeleteDown = value; }
     Unit _targetController;
     Vector3? _presentationControllerPosition;
-    Vector2 _targetControllerOffset;
-    bool _inheritOrientation;
+    Vector2 TargetControllerOffset { get => Cam.TargetControllerOffset; set => Cam.TargetControllerOffset = value; }
+    bool InheritOrientation { get => Cam.InheritOrientation; set => Cam.InheritOrientation = value; }
     Unit _orientController;
-    Vector2 _orientControllerOffset;
-    Vector3 _orientEye;
+    Vector2 OrientControllerOffset { get => Cam.OrientControllerOffset; set => Cam.OrientControllerOffset = value; }
+    Vector3 OrientEye { get => Cam.OrientEye; set => Cam.OrientEye = value; }
     Unit _softFollowController;
     Vector3? _softFollowPresentation;
-    Vector3 _softFollowGlideFrom;
-    float _softFollowGlideElapsed;
-    float _softFollowGlideDuration;
-    bool _softFollowGliding;
+    Vector3 SoftFollowGlideFrom { get => Cam.SoftFollowGlideFrom; set => Cam.SoftFollowGlideFrom = value; }
+    float SoftFollowGlideElapsed { get => Cam.SoftFollowGlideElapsed; set => Cam.SoftFollowGlideElapsed = value; }
+    float SoftFollowGlideDuration { get => Cam.SoftFollowGlideDuration; set => Cam.SoftFollowGlideDuration = value; }
+    bool SoftFollowGliding;
 
     public War3Camera(War3SceneStateView view, Node parent, Func<float, float, float> terrainHeight, MapSource map = null)
     {
@@ -332,11 +332,11 @@ public sealed class War3Camera
     public void SetTarget(float x, float z)
     {
         ReleaseCinematicModel();
-        _panning = false;
+        Panning = false;
         _targetController = null;
         _orientController = null;
         _softFollowController = null;
-        _inheritOrientation = false;
+        InheritOrientation = false;
         Target = new Vector3(x, Target.Y, z);
         ClampTarget();
         UpdateTargetHeight();
@@ -347,10 +347,10 @@ public sealed class War3Camera
     public void PanTo(float x, float z, float duration)
     {
         ReleaseCinematicModel();
-        _panning = false;
+        Panning = false;
         _targetController = null;
         _orientController = null;
-        _inheritOrientation = false;
+        InheritOrientation = false;
         float seconds = ScriptDuration(duration);
         if (seconds <= 0f)
         {
@@ -361,13 +361,13 @@ public sealed class War3Camera
         _panTarget = new Vector2(x, z);
         _panDuration = seconds;
         _panElapsed = 0f;
-        _panning = true;
+        Panning = true;
     }
 
     public void Stop()
     {
         ReleaseCinematicModel();
-        _panning = false;
+        Panning = false;
         int[] fields = System.Linq.Enumerable.ToArray(_fieldTransitions.Keys);
         foreach (int field in fields)
         {
@@ -384,20 +384,20 @@ public sealed class War3Camera
     {
         if (unit == null || !unit.SimAlive) return;
         ReleaseCinematicModel();
-        _panning = false;
+        Panning = false;
         _softFollowController = null;
         _orientController = null;
         _targetController = unit;
         _presentationControllerPosition = null;
-        _targetControllerOffset = new Vector2(xOffset, zOffset);
-        _inheritOrientation = inheritOrientation;
+        TargetControllerOffset = new Vector2(xOffset, zOffset);
+        InheritOrientation = inheritOrientation;
     }
 
     public void ClearTargetController()
     {
         _targetController = null;
         _presentationControllerPosition = null;
-        _inheritOrientation = false;
+        InheritOrientation = false;
     }
 
     /// <summary>
@@ -414,12 +414,12 @@ public sealed class War3Camera
     {
         if (unit == null || !unit.SimAlive) return;
         ReleaseCinematicModel();
-        _panning = false;
+        Panning = false;
         _targetController = null;
-        _inheritOrientation = false;
+        InheritOrientation = false;
         _orientController = unit;
-        _orientControllerOffset = new Vector2(xOffset, zOffset);
-        _orientEye = Position - ToWorldOffset(ShakeOffset)
+        OrientControllerOffset = new Vector2(xOffset, zOffset);
+        OrientEye = Position - ToWorldOffset(ShakeOffset)
             - ToWorldOffset(_sourceNoise.Offset);
     }
 
@@ -438,26 +438,26 @@ public sealed class War3Camera
         _softFollowController = unit;
         _softFollowPresentation = presentationPosition;
         if (!retarget) return;
-        _softFollowGlideFrom = _smoothedTarget;
-        _softFollowGlideElapsed = 0f;
+        SoftFollowGlideFrom = _smoothedTarget;
+        SoftFollowGlideElapsed = 0f;
         Vector3 goal = presentationPosition ?? unit.Position;
-        float glideDistance = new Vector2(_softFollowGlideFrom.X - goal.X,
-            _softFollowGlideFrom.Z - goal.Z).Length();
-        _softFollowGlideDuration = Math.Clamp(glideDistance / 3000f, 0.3f, 0.75f);
-        _softFollowGliding = true;
+        float glideDistance = new Vector2(SoftFollowGlideFrom.X - goal.X,
+            SoftFollowGlideFrom.Z - goal.Z).Length();
+        SoftFollowGlideDuration = Math.Clamp(glideDistance / 3000f, 0.3f, 0.75f);
+        SoftFollowGliding = true;
     }
 
     public void ClearSoftFollowController()
     {
         _softFollowController = null;
         _softFollowPresentation = null;
-        _softFollowGliding = false;
+        SoftFollowGliding = false;
     }
 
     public void SetRotationKeys(bool insertDown, bool deleteDown)
     {
-        _insertDown = insertDown;
-        _deleteDown = deleteDown;
+        InsertDown = insertDown;
+        DeleteDown = deleteDown;
     }
 
     public void SetPreset(int preset)
@@ -481,7 +481,7 @@ public sealed class War3Camera
     {
         if (_targetController != null || _orientController != null
             || _softFollowController != null) return;
-        if (deltaX != 0f || deltaZ != 0f) _panning = false;
+        if (deltaX != 0f || deltaZ != 0f) Panning = false;
         Target += new Vector3(deltaX, 0f, deltaZ);
         ClampTarget();
     }
@@ -604,7 +604,7 @@ public sealed class War3Camera
         {
             Unit controlled = _targetController ?? _orientController;
             Vector2 offset = _targetController != null
-                ? _targetControllerOffset : _orientControllerOffset;
+                ? TargetControllerOffset : OrientControllerOffset;
             Vector3? presentation = _targetController != null
                 ? _presentationControllerPosition : null;
             Vector3 sample = presentation ?? controlled.Position;
@@ -612,30 +612,30 @@ public sealed class War3Camera
             ClampTarget();
             Target += new Vector3(offset.X, 0f, offset.Y);
         }
-        else if (_panning)
+        else if (Panning)
         {
             _panElapsed = Math.Min(_panDuration, _panElapsed + Math.Max(0f, deltaTime));
             float ratio = _panDuration <= 0f ? 1f : _panElapsed / _panDuration;
             Vector2 value = _panStart.Lerp(_panTarget, ratio);
             Target = new Vector3(value.X, Target.Y, value.Y);
             ClampTarget();
-            if (ratio >= 1f) _panning = false;
+            if (ratio >= 1f) Panning = false;
         }
         else if (_softFollowController != null)
         {
             Vector3 desired = _softFollowPresentation ?? _softFollowController.Position;
-            if (_softFollowGliding)
+            if (SoftFollowGliding)
             {
-                _softFollowGlideElapsed = Math.Min(_softFollowGlideDuration,
-                    _softFollowGlideElapsed + deltaTime);
-                float ratio = _softFollowGlideDuration <= 0f
-                    ? 1f : _softFollowGlideElapsed / _softFollowGlideDuration;
+                SoftFollowGlideElapsed = Math.Min(SoftFollowGlideDuration,
+                    SoftFollowGlideElapsed + deltaTime);
+                float ratio = SoftFollowGlideDuration <= 0f
+                    ? 1f : SoftFollowGlideElapsed / SoftFollowGlideDuration;
                 float ease = ratio * ratio * (3f - 2f * ratio);
                 Target = new Vector3(
-                    _softFollowGlideFrom.X + (desired.X - _softFollowGlideFrom.X) * ease,
+                    SoftFollowGlideFrom.X + (desired.X - SoftFollowGlideFrom.X) * ease,
                     Target.Y,
-                    _softFollowGlideFrom.Z + (desired.Z - _softFollowGlideFrom.Z) * ease);
-                if (ratio >= 1f) _softFollowGliding = false;
+                    SoftFollowGlideFrom.Z + (desired.Z - SoftFollowGlideFrom.Z) * ease);
+                if (ratio >= 1f) SoftFollowGliding = false;
             }
             else
             {
@@ -645,9 +645,9 @@ public sealed class War3Camera
         }
 
         Preset preset = Presets[CurrentPreset];
-        float presetRotation = _insertDown == _deleteDown
+        float presetRotation = InsertDown == DeleteDown
             ? preset.Rotation
-            : (_insertDown ? preset.RotationInsert : preset.RotationDelete);
+            : (InsertDown ? preset.RotationInsert : preset.RotationDelete);
         bool rotationTransition = _fieldTransitions.ContainsKey(5);
         bool aoaTransition = _fieldTransitions.ContainsKey(2);
         bool distanceTransition = _fieldTransitions.ContainsKey(0);
@@ -819,13 +819,13 @@ public sealed class War3Camera
     {
         float sinVertical = MathF.Sin(_verticalAngle);
         float horizontal = _horizontalAngle
-            + (_inheritOrientation && _targetController != null ? _targetController.Facing : 0f);
+            + (InheritOrientation && _targetController != null ? _targetController.Facing : 0f);
         var clientOffset = new Vector3(
             _distance * sinVertical * MathF.Sin(horizontal),
             -_distance * sinVertical * MathF.Cos(horizontal),
             _distance * MathF.Cos(_verticalAngle));
         Vector3 offset = ToWorldOffset(clientOffset);
-        Vector3 eye = (_orientController != null ? _orientEye : _smoothedTarget + offset)
+        Vector3 eye = (_orientController != null ? OrientEye : _smoothedTarget + offset)
             + ToWorldOffset(ShakeOffset) + ToWorldOffset(_sourceNoise.Offset);
         float ground = _terrainHeight(eye.X, eye.Z);
         if (_orientController == null && _modelCamera.Entity == null && float.IsFinite(ground)

@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -15,31 +15,43 @@ internal sealed class MovementRequest
     internal MovementRequest(int groupId = 0, int requestId = 0, int tick = 0)
         => ResetForReuse(groupId, requestId, tick);
 
-    bool _hasRouteCapableMember;
-    int _tier = 3;
-    uint _fineStamp;
-    bool _hasObjectAnchor;
-    internal bool HasObjectAnchor => _hasObjectAnchor;
-    int _lastBatchTick = int.MinValue;
-    int _lastRouteTick = int.MinValue;
-    List<Vec2> _waypoints;
-    IReadOnlyList<PathSpecialEdge> _specialEdges;
-    int _waypointCursor = -1;
-    List<Vec2> _fineWaypoints;
-    int _fineCursor = -1;
-    NativeFineSlotCursor? _nativeFineCursor;
-    bool _reachedCommandTarget;
-    Vec2 _activeCommandTarget;
-    int _lastCommandTargetUpdateTick = int.MinValue;
-    CProximityMap _activeMapForPublish;
+    struct RouteState
+    {
+        public bool HasRouteCapableMember;
+        public int Tier;
+        public uint FineStamp;
+        public bool HasObjectAnchor;
+        public int LastBatchTick;
+        public int LastRouteTick;
+        public List<Vec2> Waypoints;
+        public IReadOnlyList<PathSpecialEdge> SpecialEdges;
+        public int WaypointCursor;
+        public List<Vec2> FineWaypoints;
+        public int FineCursor;
+        public NativeFineSlotCursor? NativeFineCursor;
+        public bool ReachedCommandTarget;
+        public Vec2 ActiveCommandTarget;
+        public int LastCommandTargetUpdateTick;
+        public CProximityMap ActiveMapForPublish;
+    }
+    RouteState _route = new()
+    {
+        Tier = 3,
+        LastBatchTick = int.MinValue,
+        LastRouteTick = int.MinValue,
+        WaypointCursor = -1,
+        FineCursor = -1,
+        LastCommandTargetUpdateTick = int.MinValue,
+    };
+    internal bool HasObjectAnchor => _route.HasObjectAnchor;
 
     internal void ReleaseRetainedReferences()
     {
-        _waypoints = null;
-        _specialEdges = null;
-        _fineWaypoints = null;
-        _nativeFineCursor = null;
-        _activeMapForPublish = null;
+        _route.Waypoints = null;
+        _route.SpecialEdges = null;
+        _route.FineWaypoints = null;
+        _route.NativeFineCursor = null;
+        _route.ActiveMapForPublish = null;
         TargetRecord = null;
         ObjectRequestRecord = null;
     }
@@ -47,17 +59,17 @@ internal sealed class MovementRequest
     internal void ResetForReuse(int groupId = 0, int requestId = 0, int tick = 0)
     {
         ReleaseRetainedReferences();
-        _hasRouteCapableMember = false;
-        _tier = 3;
-        _fineStamp = 0;
-        _hasObjectAnchor = false;
-        _lastBatchTick = int.MinValue;
-        _lastRouteTick = int.MinValue;
-        _waypointCursor = -1;
-        _fineCursor = -1;
-        _reachedCommandTarget = false;
-        _activeCommandTarget = default;
-        _lastCommandTargetUpdateTick = int.MinValue;
+        _route.HasRouteCapableMember = false;
+        _route.Tier = 3;
+        _route.FineStamp = 0;
+        _route.HasObjectAnchor = false;
+        _route.LastBatchTick = int.MinValue;
+        _route.LastRouteTick = int.MinValue;
+        _route.WaypointCursor = -1;
+        _route.FineCursor = -1;
+        _route.ReachedCommandTarget = false;
+        _route.ActiveCommandTarget = default;
+        _route.LastCommandTargetUpdateTick = int.MinValue;
         Age = 0;
         Protected = false;
         Generation = 0;
@@ -96,8 +108,8 @@ internal sealed class MovementRequest
 
     // 诊断: 配额门 owner 身份的溯源标签, 不参与任何判定 (等价于匿名 object 键)。
 
-    internal bool RouteCapable => _hasRouteCapableMember;
-    internal int Tier => _tier;
+    internal bool RouteCapable => _route.HasRouteCapableMember;
+    internal int Tier => _route.Tier;
     internal CPathingFootprint TargetRecord { get; private set; }
     // 03d3e0 -> 11a240: object-specific request payload, separate from
     // the independently selected 117710 record supplied to fine search.
@@ -119,26 +131,26 @@ internal sealed class MovementRequest
     // the consumed request fine cursor is zero. Connector routes still use
     // the managed typed-edge path until native landing is wired through.
     internal bool LastNotifyEndpoint => LastRefreshEligible
-        && (_nativeFineCursor?.Cursor == 0 ||
-            (_nativeFineCursor == null && IsFinalTarget));
-    internal int NativeFineCursorIndex => _nativeFineCursor?.Cursor ?? -1;
-    internal int NativeFineSlotCount => _nativeFineCursor?.Slots.Count ?? 0;
-    internal bool HasInteriorNativeFineCursor => _nativeFineCursor is { } nativeFineCursor
+        && (_route.NativeFineCursor?.Cursor == 0 ||
+            (_route.NativeFineCursor == null && IsFinalTarget));
+    internal int NativeFineCursorIndex => _route.NativeFineCursor?.Cursor ?? -1;
+    internal int NativeFineSlotCount => _route.NativeFineCursor?.Slots.Count ?? 0;
+    internal bool HasInteriorNativeFineCursor => _route.NativeFineCursor is { } nativeFineCursor
         && nativeFineCursor.Cursor > 0
         && nativeFineCursor.Cursor < nativeFineCursor.Slots.Count;
-    internal Vec2 ActiveCommandTarget => _activeCommandTarget;
+    internal Vec2 ActiveCommandTarget => _route.ActiveCommandTarget;
     internal string DebugState => $"capable={RouteCapable} age={Age} protected={Protected} "
         + $"generation={Generation} target={(HasTarget ? CurrentTarget : null)} "
-        + $"final={IsFinalTarget} coarse={_waypointCursor}/{_waypoints?.Count ?? _nativeFineCursor?.Slots.Count ?? 0} "
-        + $"fine={_fineCursor}/{_fineWaypoints?.Count ?? 0} "
-        + $"nativeFine={_nativeFineCursor?.Cursor ?? -1}/{_nativeFineCursor?.Slots.Count ?? 0} "
-        + $"lastRouteTick={_lastRouteTick}";
+        + $"final={IsFinalTarget} coarse={_route.WaypointCursor}/{_route.Waypoints?.Count ?? _route.NativeFineCursor?.Slots.Count ?? 0} "
+        + $"fine={_route.FineCursor}/{_route.FineWaypoints?.Count ?? 0} "
+        + $"nativeFine={_route.NativeFineCursor?.Cursor ?? -1}/{_route.NativeFineCursor?.Slots.Count ?? 0} "
+        + $"lastRouteTick={_route.LastRouteTick}";
 
     internal string DebugNativeFineWindow
     {
         get
         {
-            if (_nativeFineCursor is not { } nativeFineCursor) return "<none>";
+            if (_route.NativeFineCursor is not { } nativeFineCursor) return "<none>";
             int cursor = nativeFineCursor.Cursor;
             int first = Math.Max(0, cursor - 2);
             int last = Math.Min(nativeFineCursor.Slots.Count - 1, cursor + 2);
@@ -153,17 +165,17 @@ internal sealed class MovementRequest
     internal void Register(bool routeCapable, int tier)
     {
         if (!routeCapable) return;
-        _hasRouteCapableMember = true;
+        _route.HasRouteCapableMember = true;
         tier = Math.Clamp(tier, 0, 3);
-        if (tier < _tier) _tier = tier;
+        if (tier < _route.Tier) _route.Tier = tier;
     }
 
     internal void SetTargetRecord(CPathingFootprint record) => TargetRecord = record;
 
     internal void BeginBatch(int tick)
     {
-        if (_lastBatchTick == tick) return;
-        _lastBatchTick = tick;
+        if (_route.LastBatchTick == tick) return;
+        _route.LastBatchTick = tick;
         Age = unchecked(Age + 1u);
     }
 
@@ -179,25 +191,25 @@ internal sealed class MovementRequest
         float groupCollisionSize = 0f, UnitLegacy targetObject = null)
     {
         LastUpdateReusedRoute = false;
-        if (_lastRouteTick == tick || !_hasRouteCapableMember
+        if (_route.LastRouteTick == tick || !_route.HasRouteCapableMember
             || world == null || anchor == null) return false;
-        _lastRouteTick = tick;
+        _route.LastRouteTick = tick;
         // 119560 -> 1185b0 -> 115200 runs even when the fine buffer is reused.
         // Managed references are not recycled handles; Removed invalidates the
         // object. Death/IsBuilding and PathTex are separate from handle validity.
         bool hasObjectAnchor = targetObject != null && !targetObject.Removed
             && !targetObject.FullyRemoved;
-        if (_hasObjectAnchor != hasObjectAnchor)
+        if (_route.HasObjectAnchor != hasObjectAnchor)
         {
             if (Identity != null) world.PathingWork.Release(Identity);
-            _hasObjectAnchor = hasObjectAnchor;
+            _route.HasObjectAnchor = hasObjectAnchor;
             // 115200 preserves Route+80; changing pools cannot bypass its slot.
         }
         if (!PrepareCommandTarget(world, commandTarget, tick)) return false;
-        commandTarget = _activeCommandTarget;
+        commandTarget = _route.ActiveCommandTarget;
 
-        bool needsRoute = _waypointCursor < 0
-            || (_waypoints == null && _nativeFineCursor == null);
+        bool needsRoute = _route.WaypointCursor < 0
+            || (_route.Waypoints == null && _route.NativeFineCursor == null);
         War3MovementReservation identity = EnsureIdentity(world);
         identity.NeedsRoute = needsRoute;
         identity.LastDriveTick = tick;
@@ -247,33 +259,33 @@ internal sealed class MovementRequest
 
     bool PrepareCommandTarget(World world, Vec2 commandTarget, int tick)
     {
-        bool commandChanged = _activeMapForPublish != null
+        bool commandChanged = _route.ActiveMapForPublish != null
             && !SameNativeTargetCoordinate(world.PathingMap,
-                commandTarget, _activeCommandTarget);
+                commandTarget, _route.ActiveCommandTarget);
         LastRefreshEligible = !commandChanged;
         if (commandChanged)
         {
-            if (tick - _lastCommandTargetUpdateTick <= 9)
+            if (tick - _route.LastCommandTargetUpdateTick <= 9)
                 return !LastRefreshFailed;
             LastRefreshEligible = true;
-            _waypoints = null;
-            _specialEdges = null;
-            _waypointCursor = -1;
-            _fineWaypoints = null;
-            _fineCursor = -1;
-            _nativeFineCursor = null;
-            _reachedCommandTarget = false;
+            _route.Waypoints = null;
+            _route.SpecialEdges = null;
+            _route.WaypointCursor = -1;
+            _route.FineWaypoints = null;
+            _route.FineCursor = -1;
+            _route.NativeFineCursor = null;
+            _route.ReachedCommandTarget = false;
             HasTarget = false;
             IsFinalTarget = false;
             CurrentTargetIsConnector = false;
             LastRefreshFailed = false;
             Protected = false;
         }
-        if (commandChanged || _activeMapForPublish == null)
-            _activeCommandTarget = commandTarget;
-        if (commandChanged || _activeMapForPublish == null)
-            _lastCommandTargetUpdateTick = tick;
-        _activeMapForPublish = world.PathingMap;
+        if (commandChanged || _route.ActiveMapForPublish == null)
+            _route.ActiveCommandTarget = commandTarget;
+        if (commandChanged || _route.ActiveMapForPublish == null)
+            _route.LastCommandTargetUpdateTick = tick;
+        _route.ActiveMapForPublish = world.PathingMap;
         return !LastRefreshFailed;
     }
 
@@ -291,8 +303,8 @@ internal sealed class MovementRequest
     internal bool RearmPendingFrontier(World world)
     {
         if (!HasInteriorNativeFineCursor || world == null) return false;
-        if (_nativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
-        return PublishNativeFineTarget(world, _activeCommandTarget,
+        if (_route.NativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
+        return PublishNativeFineTarget(world, _route.ActiveCommandTarget,
             protect: false);
     }
 
@@ -303,18 +315,18 @@ internal sealed class MovementRequest
     bool TryAdvancePublishedTarget(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members)
     {
-        if (_nativeFineCursor != null)
+        if (_route.NativeFineCursor != null)
         {
-            if (_nativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
+            if (_route.NativeFineCursor is { } nativeFineCursor) nativeFineCursor.ResetFrontier();
             return PublishNativeFineTarget(world, commandTarget, protect: false);
         }
         if (CurrentTargetIsConnector
-            && ConnectorEndingAt(_waypointCursor) != null)
+            && ConnectorEndingAt(_route.WaypointCursor) != null)
         {
-            _waypointCursor++;
+            _route.WaypointCursor++;
             CurrentTargetIsConnector = false;
-            _fineWaypoints = null;
-            _fineCursor = -1;
+            _route.FineWaypoints = null;
+            _route.FineCursor = -1;
         }
         if (TryPublishFine(anchor.Pos, commandTarget, protect: false)) return true;
         return TryRefineAndPublish(world, anchor, commandTarget, members,
@@ -325,17 +337,17 @@ internal sealed class MovementRequest
     PathResult? RunCoarseSearch(World world, UnitLegacy anchor,
         Vec2 commandTarget, float collisionSize, int tick)
     {
-        if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _fineStamp,
+        if (!War3PathingWorkSystem.TryEnterSearchSlot(ref _route.FineStamp,
                 unchecked((uint)tick)))
             return null;
         if (!world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
-                hasObjectAnchor: _hasObjectAnchor)
+                hasObjectAnchor: _route.HasObjectAnchor)
             && (!anchor.IsHero || !world.PathingWork.TryAcquire(EnsureIdentity(world), RequestFineBudget,
                 PathingWorkKind.Fine, anchor.PlayerId & 0xf,
-                quotaGated: false, hasObjectAnchor: _hasObjectAnchor)))
+                quotaGated: false, hasObjectAnchor: _route.HasObjectAnchor)))
         {
-            _fineStamp = 0;
+            _route.FineStamp = 0;
             return null;
         }
         int grantedBudget = world.PathingWork.CurrentSearchBudget;
@@ -363,7 +375,7 @@ internal sealed class MovementRequest
             acc.MovementBigExpanded += result.ExpandedNodes;
         }
         world.PathingWork.CompleteSearch(result.ExpandedNodes);
-        if (result.ExpandedNodes < 0x20) _fineStamp = 0;
+        if (result.ExpandedNodes < 0x20) _route.FineStamp = 0;
         LastBudgetExhausted |= result.BudgetExhausted;
         return result;
     }
@@ -371,42 +383,42 @@ internal sealed class MovementRequest
     bool InstallRouteAndPublish(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members, PathResult result)
     {
-        _waypoints = result.Points;
+        _route.Waypoints = result.Points;
 
-        _specialEdges = result.SpecialEdges;
-        _reachedCommandTarget = result.ReachedGoal;
+        _route.SpecialEdges = result.SpecialEdges;
+        _route.ReachedCommandTarget = result.ReachedGoal;
         // Native 113380 installs the goal->start table via 114fc0. The first
         // 115ef0 rewinds it through 112580, then 1144c0 selects the point.
         // Keep typed connector routes on the existing landing path for now.
         if (result.NativeFineSlots is { Count: > 0 }
             && result.SpecialEdges is not { Count: > 0 })
         {
-            _waypointCursor = 0;
+            _route.WaypointCursor = 0;
             NativeFineSlotCursor cursor = new(result.NativeFineSlots);
             cursor.InstallSearchResult();
             cursor.ResetFrontier();
-            _nativeFineCursor = cursor;
+            _route.NativeFineCursor = cursor;
             // This cursor owns all subsequent reads. The ordinary point list is
             // not consumed by this branch; needsRoute also accepts the cursor.
-            _waypoints = null;
+            _route.Waypoints = null;
             return PublishNativeFineTarget(world, commandTarget, protect: true);
         }
-        _nativeFineCursor = null;
+        _route.NativeFineCursor = null;
         int first = 0;
-        while (first < _waypoints.Count
-            && (Vec2.Dist(anchor.Pos, _waypoints[first]) <= CLrPath.GoalTolerance
-                || SamePathingCell(world.PathingMap, anchor.Pos, _waypoints[first])))
+        while (first < _route.Waypoints.Count
+            && (Vec2.Dist(anchor.Pos, _route.Waypoints[first]) <= CLrPath.GoalTolerance
+                || SamePathingCell(world.PathingMap, anchor.Pos, _route.Waypoints[first])))
             first++;
-        if (first >= _waypoints.Count)
+        if (first >= _route.Waypoints.Count)
         {
-            _waypointCursor = _waypoints.Count;
-            return Publish(result.ReachedGoal ? commandTarget : _waypoints[^1],
+            _route.WaypointCursor = _route.Waypoints.Count;
+            return Publish(result.ReachedGoal ? commandTarget : _route.Waypoints[^1],
                 result.ReachedGoal, protect: true);
         }
 
-        _waypointCursor = first;
-        _fineWaypoints = null;
-        _fineCursor = -1;
+        _route.WaypointCursor = first;
+        _route.FineWaypoints = null;
+        _route.FineCursor = -1;
         if (TryRefineAndPublish(world, anchor, commandTarget, members,
                 protect: true)) return true;
         ResetFailedRefresh(world, anchor, commandTarget,
@@ -418,24 +430,24 @@ internal sealed class MovementRequest
     bool TryRefineAndPublish(World world, UnitLegacy anchor, Vec2 commandTarget,
         IReadOnlyList<UnitLegacy> members, bool protect)
     {
-        if (_waypoints == null || _waypointCursor < 0) return false;
+        if (_route.Waypoints == null || _route.WaypointCursor < 0) return false;
         // The request publisher is consumed by CAbilityMove's native 0.8-cell
         // movement-arrival radius, not by CLrPath's internal 0.49-cell node
         // tolerance. Once a published coarse frontier is inside that request
         // radius it must not be refined and published again.
-        while (_waypointCursor < _waypoints.Count
-            && (Vec2.Dist(anchor.Pos, _waypoints[_waypointCursor])
+        while (_route.WaypointCursor < _route.Waypoints.Count
+            && (Vec2.Dist(anchor.Pos, _route.Waypoints[_route.WaypointCursor])
                     <= MovementExecution.NativeMovementArrivalRadius
                 || SamePathingCell(world.PathingMap, anchor.Pos,
-                    _waypoints[_waypointCursor])))
-            _waypointCursor++;
-        if (_waypointCursor >= _waypoints.Count)
+                    _route.Waypoints[_route.WaypointCursor])))
+            _route.WaypointCursor++;
+        if (_route.WaypointCursor >= _route.Waypoints.Count)
         {
-            if (!_reachedCommandTarget) return false;
+            if (!_route.ReachedCommandTarget) return false;
             return Publish(commandTarget, finalTarget: true, protect);
         }
 
-        PathSpecialEdge? connector = ConnectorEndingAt(_waypointCursor);
+        PathSpecialEdge? connector = ConnectorEndingAt(_route.WaypointCursor);
         if (connector is PathSpecialEdge special)
         {
             if (!world.PathingMap.TryGetActiveConnector(
@@ -449,15 +461,15 @@ internal sealed class MovementRequest
                     "connector-no-longer-active", PathResult.Empty);
                 return false;
             }
-            return Publish(_waypoints[_waypointCursor], finalTarget: false,
+            return Publish(_route.Waypoints[_route.WaypointCursor], finalTarget: false,
                 protect: protect, connectorTarget: true);
         }
 
         int segmentCursor = CLrPathSystem.SelectArcLengthWaypoint(
-            _waypoints, _waypointCursor, anchor.Pos);
+            _route.Waypoints, _route.WaypointCursor, anchor.Pos);
 
-        segmentCursor = ClampBeforeConnector(_waypointCursor, segmentCursor);
-        Vec2 segmentGoal = _waypoints[segmentCursor];
+        segmentCursor = ClampBeforeConnector(_route.WaypointCursor, segmentCursor);
+        Vec2 segmentGoal = _route.Waypoints[segmentCursor];
         var fine = new PathResult(new List<Vec2> { segmentGoal }, true, 0, false);
 
         LastBudgetExhausted |= fine.BudgetExhausted;
@@ -474,27 +486,27 @@ internal sealed class MovementRequest
                 || SamePathingCell(world.PathingMap, anchor.Pos,
                     fine.Points[^1])))
         {
-            _fineWaypoints = null;
-            _fineCursor = -1;
+            _route.FineWaypoints = null;
+            _route.FineCursor = -1;
             return Publish(commandTarget, finalTarget: true, protect);
         }
 
-        _fineWaypoints = fine.Points;
-        _fineCursor = 0;
-        while (_fineCursor < _fineWaypoints.Count
-            && (Vec2.Dist(anchor.Pos, _fineWaypoints[_fineCursor])
+        _route.FineWaypoints = fine.Points;
+        _route.FineCursor = 0;
+        while (_route.FineCursor < _route.FineWaypoints.Count
+            && (Vec2.Dist(anchor.Pos, _route.FineWaypoints[_route.FineCursor])
                     <= CLrPath.GoalTolerance
                 || SamePathingCell(world.PathingMap, anchor.Pos,
-                    _fineWaypoints[_fineCursor])))
-            _fineCursor++;
+                    _route.FineWaypoints[_route.FineCursor])))
+            _route.FineCursor++;
 
-        if (fine.ReachedGoal) _waypointCursor = segmentCursor + 1;
+        if (fine.ReachedGoal) _route.WaypointCursor = segmentCursor + 1;
         return TryPublishFine(anchor.Pos, commandTarget, protect);
     }
 
     bool PublishNativeFineTarget(World world, Vec2 commandTarget, bool protect)
     {
-        if (_nativeFineCursor is not { } nativeFineCursor) return false;
+        if (_route.NativeFineCursor is not { } nativeFineCursor) return false;
         Vec2 target = nativeFineCursor.SelectWorldTarget(commandTarget,
             new Vec2(world.Terrain.OriginX, world.Terrain.OriginY), 64f);
         return Publish(target, finalTarget: nativeFineCursor.Cursor == 0,
@@ -503,8 +515,8 @@ internal sealed class MovementRequest
 
     PathSpecialEdge? ConnectorEndingAt(int pointIndex)
     {
-        if (_specialEdges == null) return null;
-        foreach (PathSpecialEdge edge in _specialEdges)
+        if (_route.SpecialEdges == null) return null;
+        foreach (PathSpecialEdge edge in _route.SpecialEdges)
             if (edge.DestinationPointIndex == pointIndex)
                 return edge;
         return null;
@@ -512,9 +524,9 @@ internal sealed class MovementRequest
 
     int ClampBeforeConnector(int firstPointIndex, int selectedPointIndex)
     {
-        if (_specialEdges == null) return selectedPointIndex;
+        if (_route.SpecialEdges == null) return selectedPointIndex;
         int clamped = selectedPointIndex;
-        foreach (PathSpecialEdge edge in _specialEdges)
+        foreach (PathSpecialEdge edge in _route.SpecialEdges)
         {
             if (edge.SourcePointIndex >= firstPointIndex
                 && edge.SourcePointIndex < clamped
@@ -526,25 +538,25 @@ internal sealed class MovementRequest
 
     bool TryPublishFine(Vec2 anchorPos, Vec2 commandTarget, bool protect)
     {
-        while (_fineWaypoints != null && _fineCursor < _fineWaypoints.Count
-            && Vec2.Dist(anchorPos, _fineWaypoints[_fineCursor])
+        while (_route.FineWaypoints != null && _route.FineCursor < _route.FineWaypoints.Count
+            && Vec2.Dist(anchorPos, _route.FineWaypoints[_route.FineCursor])
                 <= MovementExecution.NativeMovementArrivalRadius)
-            _fineCursor++;
-        if (_fineWaypoints == null || _fineCursor >= _fineWaypoints.Count)
+            _route.FineCursor++;
+        if (_route.FineWaypoints == null || _route.FineCursor >= _route.FineWaypoints.Count)
         {
-            _fineWaypoints = null;
-            _fineCursor = -1;
+            _route.FineWaypoints = null;
+            _route.FineCursor = -1;
             return false;
         }
 
-        _fineCursor = CLrPathSystem.SelectArcLengthWaypoint(_fineWaypoints, _fineCursor);
-        Vec2 target = _fineWaypoints[_fineCursor];
-        bool final = _reachedCommandTarget
-            && _waypointCursor >= (_waypoints?.Count ?? 0)
-            && _fineCursor == _fineWaypoints.Count - 1;
+        _route.FineCursor = CLrPathSystem.SelectArcLengthWaypoint(_route.FineWaypoints, _route.FineCursor);
+        Vec2 target = _route.FineWaypoints[_route.FineCursor];
+        bool final = _route.ReachedCommandTarget
+            && _route.WaypointCursor >= (_route.Waypoints?.Count ?? 0)
+            && _route.FineCursor == _route.FineWaypoints.Count - 1;
         if (!Publish(final ? commandTarget : target, final, protect))
             return false;
-        _fineCursor++;
+        _route.FineCursor++;
         return true;
     }
 
@@ -572,12 +584,12 @@ internal sealed class MovementRequest
         string previousText = HasTarget ? CurrentTarget.ToString() : "<none>";
         string endpointText = endpoint.HasValue ? endpoint.Value.ToString() : "<none>";
         {}
-        _waypoints = null;
-        _specialEdges = null;
-        _waypointCursor = -1;
-        _fineWaypoints = null;
-        _fineCursor = -1;
-        _nativeFineCursor = null;
+        _route.Waypoints = null;
+        _route.SpecialEdges = null;
+        _route.WaypointCursor = -1;
+        _route.FineWaypoints = null;
+        _route.FineCursor = -1;
+        _route.NativeFineCursor = null;
         if (!preservePublishedTarget)
         {
             HasTarget = false;

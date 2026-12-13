@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Pathing;
@@ -49,9 +49,59 @@ public sealed class CPrCluster
     // ---- 逐帧计数 (EP14 §3 P9) ----
     public int FrameCount { get; private set; }
 
-    List<EntityRef<War3CClMember>> _memberRecordsStorage;
-    List<EntityRef<War3CClMember>> _memberRecords => _memberRecordsStorage ??= new();
-    int _memberRecordCursor;
+    struct ClusterStorage
+    {
+        public List<EntityRef<War3CClMember>> MemberRecords;
+        public HashSet<UnitLegacy> PresenceFiltered;
+        public Dictionary<UnitLegacy, InstalledVelocity> Installed;
+        public List<UnitLegacy> InstalledOrder;
+        public Dictionary<object,List<UnitLegacy>> InstalledByOwner;
+        public Dictionary<UnitLegacy,long> InstalledOrdinals;
+        public Stack<List<UnitLegacy>> InstalledOwnerLists;
+        public Dictionary<int, float> SharedSpeedCaps;
+        public HashSet<int> RequestsWithoutSharedSpeed;
+        public HashSet<MovementExecution> Suppressed;
+        public Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost;
+        public HashSet<UnitLegacy> Renewed;
+        public HashSet<UnitLegacy> FallbackSettled;
+        public Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> PreparedSuppression;
+        public Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> IndependentRequests;
+        public List<List<UnitLegacy>> IndependentRequestLists;
+        public Stack<List<EntityRef<War3CClMember>>> CommitMemberLists;
+        public Stack<List<UnitLegacy>> InstalledSnapshots;
+        public Dictionary<SettlementKey, CPrCluster> PerRequestBuckets;
+        public List<CPrCluster> PerRequestOrder;
+        public HashSet<CPrCluster> ActiveRequestBuckets;
+        public Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts;
+        public Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> GroupRequestOrders;
+        public HashSet<UnitLegacy> IntentUnits;
+        public Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> Groups;
+        public List<MovementGroup> GroupScratch;
+        public Dictionary<(int CellX, int CellY, MovementType Mt), List<EntityRef<War3IndependentRequestHost>>> IndependentHosts;
+        public List<EntityRef<War3IndependentRequestHost>> IndependentHostOrder;
+        public Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> IndependentHostByNode;
+        public Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> IndependentHostOfUnit;
+        public Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> IndependentHostByOrder;
+        public List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch;
+        public List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch;
+        public List<CPrCluster> SettlementBucketPool;
+    }
+    ClusterStorage _storage;
+    struct ClusterState
+    {
+        public int MemberRecordCursor;
+        public int Tick;
+        public bool TransientSettlementBucket;
+        public List<int> LastCommittedRequestUnitIds;
+        public List<int> LastDrivenSoloHostUnitIds;
+        public int IndependentHostSerial;
+        public int RequestChainDepth;
+        public List<MovementExecution> MovementRetired;
+        public bool MemberRecordsDirty;
+    }
+    ClusterState _state;
+
+    List<EntityRef<War3CClMember>> _memberRecords => _storage.MemberRecords ??= new();
     List<EntityRef<War3CClMember>> _members = new();
     internal List<EntityRef<War3CClMember>> Members => _members;
     internal const int NativeMemberCapacity = 12;
@@ -61,50 +111,30 @@ public sealed class CPrCluster
     internal object BucketKey;          // 请求桶键
     internal List<UnitLegacy> FilterScope;    // 独立点请求的 Presence 过滤范围
 
-    HashSet<UnitLegacy> _presenceFilteredStorage;
-    HashSet<UnitLegacy> _presenceFiltered => _presenceFilteredStorage ??= new();
-    Dictionary<UnitLegacy, InstalledVelocity> _installedStorage;
-    Dictionary<UnitLegacy, InstalledVelocity> _installed => _installedStorage ??= new();
-    List<UnitLegacy> _installedOrderStorage;
-    List<UnitLegacy> _installedOrder => _installedOrderStorage ??= new();
+    HashSet<UnitLegacy> _presenceFiltered => _storage.PresenceFiltered ??= new();
+    Dictionary<UnitLegacy, InstalledVelocity> Installed => _storage.Installed ??= new();
+    List<UnitLegacy> InstalledOrder => _storage.InstalledOrder ??= new();
     // 118cc0 traverses the current request, not every installed mover. Group
     // identity is immutable on CAbilityMove; MoveReqId remains a live filter.
-    Dictionary<object,List<UnitLegacy>> _installedByOwnerStorage;
-    Dictionary<object,List<UnitLegacy>> _installedByOwner => _installedByOwnerStorage??=new();
-    Dictionary<UnitLegacy,long> _installedOrdinalsStorage;
-    Dictionary<UnitLegacy,long> _installedOrdinals => _installedOrdinalsStorage??=new();
-    Stack<List<UnitLegacy>> _installedOwnerListsStorage;
-    Stack<List<UnitLegacy>> _installedOwnerLists => _installedOwnerListsStorage??=new();
+    Dictionary<object,List<UnitLegacy>> _installedByOwner => _storage.InstalledByOwner??=new();
+    Dictionary<UnitLegacy,long> InstalledOrdinals => _storage.InstalledOrdinals??=new();
+    Stack<List<UnitLegacy>> _installedOwnerLists => _storage.InstalledOwnerLists??=new();
     long _nextInstalledOrdinal;
-    Dictionary<int, float> _sharedSpeedCapsStorage;
-    Dictionary<int, float> _sharedSpeedCaps => _sharedSpeedCapsStorage ??= new();
-    HashSet<int> _requestsWithoutSharedSpeedStorage;
-    HashSet<int> _requestsWithoutSharedSpeed => _requestsWithoutSharedSpeedStorage ??= new();
-    HashSet<MovementExecution> _suppressedStorage;
-    HashSet<MovementExecution> _suppressed => _suppressedStorage ??= new();
-    Dictionary<CPrCluster, CPrCluster> _soloCommitByRequestHostStorage;
-    Dictionary<CPrCluster, CPrCluster> _soloCommitByRequestHost => _soloCommitByRequestHostStorage ??= new();
-    HashSet<UnitLegacy> _renewedStorage;
-    HashSet<UnitLegacy> _renewed => _renewedStorage ??= new();
-    HashSet<UnitLegacy> _fallbackSettledStorage;
-    HashSet<UnitLegacy> _fallbackSettled => _fallbackSettledStorage ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppressionStorage;
+    Dictionary<int, float> SharedSpeedCaps => _storage.SharedSpeedCaps ??= new();
+    HashSet<int> _requestsWithoutSharedSpeed => _storage.RequestsWithoutSharedSpeed ??= new();
+    HashSet<MovementExecution> _suppressed => _storage.Suppressed ??= new();
+    Dictionary<CPrCluster, CPrCluster> SoloCommitByRequestHost => _storage.SoloCommitByRequestHost ??= new();
+    HashSet<UnitLegacy> _renewed => _storage.Renewed ??= new();
+    HashSet<UnitLegacy> _fallbackSettled => _storage.FallbackSettled ??= new();
     Dictionary<(MovementGroup Group, int RequestId), IReadOnlySet<UnitLegacy>> _preparedSuppression
-        => _preparedSuppressionStorage ??= new();
-    Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequestsStorage;
-    Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _independentRequestsStorage ??= new();
-    List<List<UnitLegacy>> _independentRequestListsStorage;
-    List<List<UnitLegacy>> _independentRequestLists => _independentRequestListsStorage ??= new();
+        => _storage.PreparedSuppression ??= new();
+    Dictionary<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> _independentRequests => _storage.IndependentRequests ??= new();
+    List<List<UnitLegacy>> _independentRequestLists => _storage.IndependentRequestLists ??= new();
     readonly World _world;
-    int _tick;
     // Settlement buckets are adapters, not the persistent 1071d0 request hosts.
     // Reuse them only after unlinking and clearing their member references.
-    List<CPrCluster> _settlementBucketPool;
-    bool _transientSettlementBucket;
-    Stack<List<EntityRef<War3CClMember>>> _commitMemberListsStorage;
-    Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _commitMemberListsStorage ??= new();
-    Stack<List<UnitLegacy>> _installedSnapshotsStorage;
-    Stack<List<UnitLegacy>> _installedSnapshots => _installedSnapshotsStorage ??= new();
+    Stack<List<EntityRef<War3CClMember>>> _commitMemberLists => _storage.CommitMemberLists ??= new();
+    Stack<List<UnitLegacy>> _installedSnapshots => _storage.InstalledSnapshots ??= new();
     Stack<List<(CPrCluster Host,List<UnitLegacy> Members)>> _requestChainSnapshots;
     Stack<List<UnitLegacy>> _requestMemberSnapshots;
 
@@ -164,12 +194,12 @@ public sealed class CPrCluster
     }
 
     public bool Collecting { get; private set; }
-    internal int InstalledVelocityCount => _installed.Count;
+    internal int InstalledVelocityCount => Installed.Count;
     internal bool HasInstalledVelocity(UnitLegacy unit) =>
-        unit != null && _installed.ContainsKey(unit);
+        unit != null && Installed.ContainsKey(unit);
 
     internal Vec2 InstalledMovementVelocity(UnitLegacy unit) =>
-        unit != null && _installed.TryGetValue(unit, out var installed)
+        unit != null && Installed.TryGetValue(unit, out var installed)
             ? installed.Velocity : default;
 
     // 118440→1186c0 reads the target object's 10d790/03ebf0 projection
@@ -185,7 +215,7 @@ public sealed class CPrCluster
     }
 
     internal MovementExecution InstalledMover(UnitLegacy unit) =>
-        unit != null && _installed.TryGetValue(unit, out var installed)
+        unit != null && Installed.TryGetValue(unit, out var installed)
             && installed.Order.IsActive ? installed.Order : null;
 
     // 11c9f0 resolves the candidate's existing request before 5dd3d0
@@ -255,26 +285,16 @@ public sealed class CPrCluster
             _cellX, _cellY, (int)_movementType);
     }
 
-    Dictionary<SettlementKey, CPrCluster> _perRequestBucketsStorage;
-    Dictionary<SettlementKey, CPrCluster> _perRequestBuckets => _perRequestBucketsStorage ??= new();
-    List<CPrCluster> _perRequestOrderStorage;
-    List<CPrCluster> _perRequestOrder => _perRequestOrderStorage ??= new();
-    HashSet<CPrCluster> _activeRequestBucketsStorage;
-    HashSet<CPrCluster> _activeRequestBuckets => _activeRequestBucketsStorage ??= new();
-    List<int> _LastCommittedRequestUnitIds;
-    internal List<int> LastCommittedRequestUnitIds => _LastCommittedRequestUnitIds ??= new();
-    List<int> _LastDrivenSoloHostUnitIds;
-    internal List<int> LastDrivenSoloHostUnitIds => _LastDrivenSoloHostUnitIds ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), CPrCluster> _groupRequestHostsStorage;
-    Dictionary<(MovementGroup Group, int RequestId), CPrCluster> _groupRequestHosts => _groupRequestHostsStorage ??= new();
-    Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrdersStorage;
-    Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _groupRequestOrdersStorage ??= new();
-    HashSet<UnitLegacy> _intentUnitsStorage;
-    HashSet<UnitLegacy> _intentUnits => _intentUnitsStorage ??= new();
-    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groupsStorage;
-    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _groupsStorage ??= new();
-    List<MovementGroup> _groupScratchStorage;
-    List<MovementGroup> _groupScratch => _groupScratchStorage ??= new();
+    Dictionary<SettlementKey, CPrCluster> PerRequestBuckets => _storage.PerRequestBuckets ??= new();
+    List<CPrCluster> PerRequestOrder => _storage.PerRequestOrder ??= new();
+    HashSet<CPrCluster> _activeRequestBuckets => _storage.ActiveRequestBuckets ??= new();
+    internal List<int> LastCommittedRequestUnitIds => _state.LastCommittedRequestUnitIds ??= new();
+    internal List<int> LastDrivenSoloHostUnitIds => _state.LastDrivenSoloHostUnitIds ??= new();
+    Dictionary<(MovementGroup Group, int RequestId), CPrCluster> GroupRequestHosts => _storage.GroupRequestHosts ??= new();
+    Dictionary<(MovementGroup Group, int RequestId), HashSet<MovementExecution>> _groupRequestOrders => _storage.GroupRequestOrders ??= new();
+    HashSet<UnitLegacy> _intentUnits => _storage.IntentUnits ??= new();
+    Dictionary<MovementGroup, EntityRef<War3CPrClusterGroup>> _groups => _storage.Groups ??= new();
+    List<MovementGroup> GroupScratch => _storage.GroupScratch ??= new();
 
     [StaticField]
     public static bool DefaultIndependentRequestHosts { get; } = CLrPath.NativeContactEnabled;
@@ -293,30 +313,18 @@ public sealed class CPrCluster
         DefaultNativeRequestPumpEnabled;
 
 
-Dictionary<(int CellX, int CellY, MovementType Mt),
-        List<EntityRef<War3IndependentRequestHost>>> _independentHostsStorage;
     Dictionary<(int CellX, int CellY, MovementType Mt),
-        List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _independentHostsStorage ??= new();
-    List<EntityRef<War3IndependentRequestHost>> _independentHostOrderStorage;
-    List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _independentHostOrderStorage ??= new();
-    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNodeStorage;
-    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _independentHostByNodeStorage ??= new();
-    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnitStorage;
-    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _independentHostOfUnitStorage ??= new();
-    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrderStorage;
-    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _independentHostByOrderStorage ??= new();
-    List<(int CellX, int CellY, MovementType Mt)> _hostKeyScratchStorage;
-    List<(int CellX, int CellY, MovementType Mt)> _hostKeyScratch => _hostKeyScratchStorage ??= new();
-    List<(int CellX, int CellY, MovementType Mt)> _hostStaleScratchStorage;
-    List<(int CellX, int CellY, MovementType Mt)> _hostStaleScratch => _hostStaleScratchStorage ??= new();
-    int _independentHostSerial;
+        List<EntityRef<War3IndependentRequestHost>>> _independentHosts => _storage.IndependentHosts ??= new();
+    List<EntityRef<War3IndependentRequestHost>> _independentHostOrder => _storage.IndependentHostOrder ??= new();
+    Dictionary<CPrCluster, EntityRef<War3IndependentRequestHost>> _independentHostByNode => _storage.IndependentHostByNode ??= new();
+    Dictionary<UnitLegacy, EntityRef<War3IndependentRequestHost>> _independentHostOfUnit => _storage.IndependentHostOfUnit ??= new();
+    Dictionary<(UnitLegacy UnitLegacy, MovementExecution Order), EntityRef<War3IndependentRequestHost>> _independentHostByOrder => _storage.IndependentHostByOrder ??= new();
+    List<(int CellX, int CellY, MovementType Mt)> HostKeyScratch => _storage.HostKeyScratch ??= new();
+    List<(int CellX, int CellY, MovementType Mt)> HostStaleScratch => _storage.HostStaleScratch ??= new();
     const int IndependentHostPoolLimit = 256;
     List<EntityRef<War3IndependentRequestHost>> _independentHostRetired;
-    int _requestChainDepth;
     const int MovementPoolLimit = 256;
     Stack<MovementExecution> _movementFree;
-    List<MovementExecution> _movementRetired;
-    bool _memberRecordsDirty;
 
     bool TryHostOfUnit(UnitLegacy unit, out War3IndependentRequestHost host)
     {
@@ -339,13 +347,13 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
 
     void ResetMemberRecords()
     {
-        for(int i=0;i<_memberRecordCursor;i++)
+        for(int i=0;i<_state.MemberRecordCursor;i++)
         {
             War3CClMember member=_memberRecords[i];
             member.UnitLegacy=null;member.Mover=null;member.BlockingUnit=null;
         }
-        _memberRecordCursor=0;
-        _memberRecordsDirty = false;
+        _state.MemberRecordCursor=0;
+        _state.MemberRecordsDirty = false;
         PromoteMovementForReuse();
     }
 
@@ -355,11 +363,11 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         if (_world?.NativeMovementEventsEnabled != true)
         {
             Chain1();
-            foreach (CPrCluster host in _groupRequestHosts.Values) host.FrameCount++;
+            foreach (CPrCluster host in GroupRequestHosts.Values) host.FrameCount++;
             FrameCount++;
         }
         ClearPresencePlanningFilters();
-        _tick = tick;
+        _state.Tick = tick;
         _members.Clear();
         _renewed.Clear();
         _fallbackSettled.Clear();
@@ -389,7 +397,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     {
         ResetMemberRecords();
         Chain1();FrameCount++;
-        foreach (CPrCluster host in _groupRequestHosts.Values) host.FrameCount++;
+        foreach (CPrCluster host in GroupRequestHosts.Values) host.FrameCount++;
         ClearPresencePlanningFilters();
         _members.Clear();_renewed.Clear();_fallbackSettled.Clear();_intentUnits.Clear();
         Collecting = true;
@@ -403,8 +411,8 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     internal void SettleMovementSampleTail(float dt)
     {
         if (dt <= 0f) return;
-        foreach (UnitLegacy unit in _installedOrder)
-            if (_installed.TryGetValue(unit, out InstalledVelocity installed)
+        foreach (UnitLegacy unit in InstalledOrder)
+            if (Installed.TryGetValue(unit, out InstalledVelocity installed)
                 && unit.Alive && !unit.Removed && installed.Order.IsActive
                 && !MovementControlDisabled(unit) && !installed.Order.BehaviorSuspended)
                 unit.Transform.SettlePathingVelocity(installed.Velocity, dt);
@@ -499,28 +507,28 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     // 旧目标格归并兼容路径：从逐帧扫描结果同步宿主；默认单成员路径走订单事件。
     void SyncIndependentRequestHosts()
     {
-        _hostKeyScratch.Clear();
+        HostKeyScratch.Clear();
         foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt), List<List<UnitLegacy>>> entry
             in _independentRequests)
-            _hostKeyScratch.Add(entry.Key);
+            HostKeyScratch.Add(entry.Key);
 
-        _hostStaleScratch.Clear();
+        HostStaleScratch.Clear();
         foreach (KeyValuePair<(int CellX, int CellY, MovementType Mt),
             List<EntityRef<War3IndependentRequestHost>>> entry in _independentHosts)
-            if (!_hostKeyScratch.Contains(entry.Key)) _hostStaleScratch.Add(entry.Key);
-        for (int index = 0; index < _hostStaleScratch.Count; index++)
+            if (!HostKeyScratch.Contains(entry.Key)) HostStaleScratch.Add(entry.Key);
+        for (int index = 0; index < HostStaleScratch.Count; index++)
         {
-            foreach (War3IndependentRequestHost host in _independentHosts[_hostStaleScratch[index]])
+            foreach (War3IndependentRequestHost host in _independentHosts[HostStaleScratch[index]])
                 DestroyIndependentHost(host);
-            _independentHosts.Remove(_hostStaleScratch[index]);
+            _independentHosts.Remove(HostStaleScratch[index]);
         }
 
         _independentHostOrder.Clear();
         _independentHostOfUnit.Clear();
         _independentHostByOrder.Clear();
-        for (int keyIndex = 0; keyIndex < _hostKeyScratch.Count; keyIndex++)
+        for (int keyIndex = 0; keyIndex < HostKeyScratch.Count; keyIndex++)
         {
-            (int CellX, int CellY, MovementType Mt) key = _hostKeyScratch[keyIndex];
+            (int CellX, int CellY, MovementType Mt) key = HostKeyScratch[keyIndex];
             List<List<UnitLegacy>> requests = _independentRequests[key];
             if (!_independentHosts.TryGetValue(key, out List<EntityRef<War3IndependentRequestHost>> hosts))
             {
@@ -569,8 +577,8 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         host.Key = key;
         // The request object may be reused, but its scheduler Reservation is
         // always fresh and all retained route state is replaced.
-        if (host.Route == null) host.Route = new MovementRequest(0, ++_independentHostSerial);
-        else host.Route.ResetForReuse(0, ++_independentHostSerial);
+        if (host.Route == null) host.Route = new MovementRequest(0, ++_state.IndependentHostSerial);
+        else host.Route.ResetForReuse(0, ++_state.IndependentHostSerial);
         host.Order = null;
         host.CommandTarget = default;
         host.HasCommandTarget = false;
@@ -609,29 +617,29 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         // A request snapshot retains node references. Reusing one now could map
         // an old snapshot to a new order during EndMove -> BeginMove in the same
         // pass, so only the outermost ReleaseRequestChain may dispose it.
-        if (_requestChainDepth == 0) host.Dispose();
+        if (_state.RequestChainDepth == 0) host.Dispose();
         else (_independentHostRetired ??= new()).Add(host);
     }
 
     internal void RetireMovementForReuse(MovementExecution order)
     {
         if (order == null || order.IsActive) return;
-        if (_requestChainDepth == 0 && !_memberRecordsDirty)
+        if (_state.RequestChainDepth == 0 && !_state.MemberRecordsDirty)
         {
             if ((_movementFree ??= new()).Count < MovementPoolLimit)
                 _movementFree.Push(order);
         }
-        else (_movementRetired ??= new()).Add(order);
+        else (_state.MovementRetired ??= new()).Add(order);
     }
 
     void PromoteMovementForReuse()
     {
-        if (_requestChainDepth != 0 || _memberRecordsDirty
-            || _movementRetired is not { Count: > 0 }) return;
-        foreach (MovementExecution order in _movementRetired)
+        if (_state.RequestChainDepth != 0 || _state.MemberRecordsDirty
+            || _state.MovementRetired is not { Count: > 0 }) return;
+        foreach (MovementExecution order in _state.MovementRetired)
             if ((_movementFree ??= new()).Count < MovementPoolLimit)
                 _movementFree.Push(order);
-        _movementRetired.Clear();
+        _state.MovementRetired.Clear();
     }
 
     internal MovementExecution RentMovementForReuse(Vec2 target,
@@ -680,7 +688,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             // unlink this host while the remaining chain must still run.
             CPrCluster next = node.Next;
             if (node.BucketKey is ValueTuple<MovementGroup, int> key
-                && _groupRequestHosts.TryGetValue(key, out CPrCluster grouped)
+                && GroupRequestHosts.TryGetValue(key, out CPrCluster grouped)
                 && ReferenceEquals(grouped, node))
             {
                 key.Item1.DriveUndrivenRequest(key.Item2, tick);
@@ -695,7 +703,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     internal List<(CPrCluster Host, List<UnitLegacy> Members)> SnapshotRequestChain()
     {
         
-        _requestChainDepth++;
+        _state.RequestChainDepth++;
         try
         {
             return SnapshotRequestChainCore();
@@ -747,8 +755,8 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
 
     void EndRequestChainSnapshot()
     {
-        if (_requestChainDepth > 0) _requestChainDepth--;
-        if (_requestChainDepth != 0 || _independentHostRetired is not { Count: > 0 })
+        if (_state.RequestChainDepth > 0) _state.RequestChainDepth--;
+        if (_state.RequestChainDepth != 0 || _independentHostRetired is not { Count: > 0 })
             return;
         foreach (EntityRef<War3IndependentRequestHost> host in _independentHostRetired)
             host.Entity?.Dispose();
@@ -772,7 +780,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     void DriveRequestHostCore(CPrCluster node, int tick)
     {
         if (node.BucketKey is ValueTuple<MovementGroup, int> key
-            && _groupRequestHosts.TryGetValue(key, out CPrCluster grouped)
+            && GroupRequestHosts.TryGetValue(key, out CPrCluster grouped)
             && ReferenceEquals(grouped, node))
             key.Item1.DriveUndrivenRequest(key.Item2, tick);
         else if (IndependentRequestHosts && TryHostOfNode(node, out War3IndependentRequestHost solo))
@@ -785,7 +793,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     {
         for (CPrCluster node = Next; node != null; node = node.Next)
             if (node.BucketKey is ValueTuple<MovementGroup, int> key
-                && _groupRequestHosts.TryGetValue(key, out CPrCluster host)
+                && GroupRequestHosts.TryGetValue(key, out CPrCluster host)
                 && ReferenceEquals(host, node))
                 key.Item1.DriveUndrivenRequest(key.Item2, tick);
     }
@@ -1015,11 +1023,11 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     void Chain1()
     {
         if (_groups.Count == 0) return;
-        _groupScratch.Clear();
+        GroupScratch.Clear();
         foreach (KeyValuePair<MovementGroup, EntityRef<War3CPrClusterGroup>> entry in _groups)
-            if (entry.Value.Entity == null || !entry.Value.Entity.BeginFrame()) _groupScratch.Add(entry.Key);
-        for (int index = 0; index < _groupScratch.Count; index++)
-            _groups.Remove(_groupScratch[index]);
+            if (entry.Value.Entity == null || !entry.Value.Entity.BeginFrame()) GroupScratch.Add(entry.Key);
+        for (int index = 0; index < GroupScratch.Count; index++)
+            _groups.Remove(GroupScratch[index]);
     }
 
     War3CPrClusterGroup GroupOf(MovementGroup group)
@@ -1035,7 +1043,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     // detaches it only when its final member order is gone. Keep that host
     // across frames rather than rebuilding a group reference in every Commit.
     public string DescribeGroupedHost(MovementGroup group, int requestId)
-        => _groupRequestHosts.TryGetValue((group, requestId), out var host)
+        => GroupRequestHosts.TryGetValue((group, requestId), out var host)
             ? $"host=registered linked={host.Prev != null} refs={host.GroupCluster()?.RefCount} "
                 + $"orders={_groupRequestOrders.GetValueOrDefault((group, requestId))?.Count}"
             : "host=missing";
@@ -1052,7 +1060,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             var host = new CPrCluster(_world) { BucketKey = key };
             host.LinkInto(this);
             host.SetGroup(GroupOf(group));
-            _groupRequestHosts.Add(key, host);
+            GroupRequestHosts.Add(key, host);
         }
         orders.Add(order);
     }
@@ -1066,24 +1074,24 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             || !orders.Remove(order) || orders.Count != 0) return;
         _groupRequestOrders.Remove(key);
         group.CancelRequestPathingWork(_world, requestId);
-        CPrCluster host = _groupRequestHosts[key];
+        CPrCluster host = GroupRequestHosts[key];
         host.Unlink();
         host.SetGroup(null);
-        _groupRequestHosts.Remove(key);
+        GroupRequestHosts.Remove(key);
     }
 
     public void Enqueue(UnitLegacy unit, MovementExecution order, Vec2 target, float dt,
         bool stopTranslation = false)
     {
         if (!Collecting || unit == null || order == null || !order.IsActive || order.BehaviorSuspended) return;
-        _memberRecordsDirty = true;
-        order.LastEnqueueTick = _tick;
+        _state.MemberRecordsDirty = true;
+        order.LastEnqueueTick = _state.Tick;
         _intentUnits.Add(unit);
         // Retain records through partial request passes; recycle after final commit.
         War3CClMember member;
-        if(_memberRecordCursor<_memberRecords.Count)member=_memberRecords[_memberRecordCursor].Entity;
+        if(_state.MemberRecordCursor<_memberRecords.Count)member=_memberRecords[_state.MemberRecordCursor].Entity;
         else { member=_world.Scene.AddChild<War3CClMember>();_memberRecords.Add(member); }
-        _memberRecordCursor++;
+        _state.MemberRecordCursor++;
         member.UnitLegacy=unit;member.Mover=order;member.Operand=target;member.Dt=dt;
         member.UnitIntentVersion=unit.Transform.MovementIntentVersion;
         member.MoverIntentVersion=order.IntentVersion;
@@ -1131,7 +1139,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     {
         // 空快速路径: 无成员且无已装速度时, 分区/结算/undriven 扫描均为空操作
         // (7.17M 次/局调用大多落此)。租借两个工作表与快照拷贝纯属浪费。
-        if (_members.Count == 0 && _installedOrder.Count == 0) return;
+        if (_members.Count == 0 && InstalledOrder.Count == 0) return;
         List<EntityRef<War3CClMember>> original;
         var selected = RentCommitMembers();
         var pending = RentCommitMembers();
@@ -1201,8 +1209,8 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         // 118cc0 loops only over this request's records. Empty requests need
         // no snapshot. One captured UnitLegacy is already a mutation-safe snapshot:
         // its callback may cancel/reinstall entries but cannot change that ref.
-        if (owner == null || _installedByOwnerStorage == null
-            || !_installedByOwnerStorage.TryGetValue(owner, out var candidates)
+        if (owner == null || _storage.InstalledByOwner == null
+            || !_storage.InstalledByOwner.TryGetValue(owner, out var candidates)
             || candidates.Count == 0) return;
         int firstIndex=0;
         InstalledVelocity firstInstalled=default;
@@ -1247,7 +1255,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     bool TryGetUndrivenInstalledCandidate(CPrCluster host,UnitLegacy unit,ref InstalledVelocity installed)
     {
         if (_intentUnits.Contains(unit) || _fallbackSettled.Contains(unit)
-            || !_installed.TryGetValue(unit, out installed)
+            || !Installed.TryGetValue(unit, out installed)
             || !unit.Alive || unit.Removed || !installed.Order.IsActive) return false;
         bool belongs = host.BucketKey is ValueTuple<MovementGroup, int> key
             ? ReferenceEquals(installed.Order.Group, key.Item1)
@@ -1260,7 +1268,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
 
     void BuildSharedSpeedCaps()
     {
-        _sharedSpeedCaps.Clear();
+        SharedSpeedCaps.Clear();
         _requestsWithoutSharedSpeed.Clear();
         foreach (War3CClMember member in _members)
             if (member.UnitLegacy.MoveReqId >= 0
@@ -1275,9 +1283,9 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                 || unit.MoveReqId < 0
                 || _requestsWithoutSharedSpeed.Contains(unit.MoveReqId)) continue;
             float speed = MathF.Max(0f, unit.MoveSpeed);
-            if (!_sharedSpeedCaps.TryGetValue(unit.MoveReqId, out float current)
+            if (!SharedSpeedCaps.TryGetValue(unit.MoveReqId, out float current)
                 || speed < current)
-                _sharedSpeedCaps[unit.MoveReqId] = speed;
+                SharedSpeedCaps[unit.MoveReqId] = speed;
         }
     }
 
@@ -1296,7 +1304,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             return;
         }
         Vec2 planTarget = member.Operand;
-        float speedCap = _sharedSpeedCaps.GetValueOrDefault(
+        float speedCap = SharedSpeedCaps.GetValueOrDefault(
             unit.MoveReqId, float.PositiveInfinity);
         bool zeroBroadcast = RequestZeroBroadcast(unit, member.Mover);
         Vec2 gateTarget = planTarget;
@@ -1405,10 +1413,10 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         
         SelectSuppressedMembers(_members, _suppressed);
         BuildSharedSpeedCaps();
-        _perRequestBuckets.Clear();
-        _perRequestOrder.Clear();
-        _soloCommitByRequestHost.Clear();
-        foreach (CPrCluster host in _groupRequestHosts.Values)
+        PerRequestBuckets.Clear();
+        PerRequestOrder.Clear();
+        SoloCommitByRequestHost.Clear();
+        foreach (CPrCluster host in GroupRequestHosts.Values)
             host.Members.Clear();
         
         
@@ -1433,26 +1441,28 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                     : new(null, 0, null, indep.CellX, indep.CellY, indep.Mt);
                 filterScope = SoloNoMerge ? null : IndependentFilterScope(indep);
             }
-            if (!_perRequestBuckets.TryGetValue(key, out CPrCluster cluster))
+            if (!PerRequestBuckets.TryGetValue(key, out CPrCluster cluster))
             {
                 if (group != null && unit.MoveReqId >= 0)
                 {
                     // Orders created during this world tick may arrive after
                     // the frame's existing host snapshot.
                     RegisterGroupedOrder(group, unit.MoveReqId, member.Mover);
-                    cluster = _groupRequestHosts[(group, unit.MoveReqId)];
+                    cluster = GroupRequestHosts[(group, unit.MoveReqId)];
                 }
                 else
                 {
-                    int poolCount = _settlementBucketPool?.Count ?? 0;
+                    int poolCount = _storage.SettlementBucketPool?.Count ?? 0;
                     if (poolCount != 0)
                     {
-                        cluster = _settlementBucketPool[poolCount - 1];
-                        _settlementBucketPool.RemoveAt(poolCount - 1);
+                        cluster = _storage.SettlementBucketPool[poolCount - 1];
+                        _storage.SettlementBucketPool.RemoveAt(poolCount - 1);
                     }
                     else
-                        cluster = new CPrCluster(_world)
-                        { _transientSettlementBucket = true };
+                    {
+                        cluster = new CPrCluster(_world);
+                        cluster._state.TransientSettlementBucket = true;
+                    }
                     cluster.BucketKey = SoloNoMerge ? unit
                         : (unit.MoveReqCellX, unit.MoveReqCellY, unit.MovementType);
                     cluster.FilterScope = filterScope;
@@ -1465,12 +1475,12 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                         && TryHostOfUnit(unit, out War3IndependentRequestHost soloHost)
                         && ReferenceEquals(soloHost.Order, member.Mover)
                         && soloHost.Node != null)
-                        _soloCommitByRequestHost[soloHost.Node] = cluster;
+                        SoloCommitByRequestHost[soloHost.Node] = cluster;
                     else
                         cluster.LinkInto(this);
                 }
-                _perRequestBuckets[key] = cluster;
-                _perRequestOrder.Add(cluster);
+                PerRequestBuckets[key] = cluster;
+                PerRequestOrder.Add(cluster);
             }
             cluster.Members.Add(member);
         }
@@ -1478,11 +1488,11 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
 
         
         _activeRequestBuckets.Clear();
-        CPrCluster singleBucket = _perRequestOrder.Count == 1 ? _perRequestOrder[0] : null;
+        CPrCluster singleBucket = PerRequestOrder.Count == 1 ? PerRequestOrder[0] : null;
         if (singleBucket == null)
-            foreach (CPrCluster cluster in _perRequestOrder)
+            foreach (CPrCluster cluster in PerRequestOrder)
                 _activeRequestBuckets.Add(cluster);
-        _perRequestOrder.Clear();
+        PerRequestOrder.Clear();
         if (singleBucket != null || _activeRequestBuckets.Count == 1)
         {
             // 单桶快路径: 全链遍历的结果只可能是 [桶] (桶在链上) 或 [] (已摘链)。
@@ -1491,33 +1501,33 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             if (only == null)
                 foreach (CPrCluster cluster in _activeRequestBuckets) only = cluster;
             bool findable = only.Prev != null || only.Next != null;
-            if (!findable && _soloCommitByRequestHost.Count == 1)
-                foreach (var pair in _soloCommitByRequestHost)
+            if (!findable && SoloCommitByRequestHost.Count == 1)
+                foreach (var pair in SoloCommitByRequestHost)
                     if (ReferenceEquals(pair.Value, only))
                     {
                         CPrCluster hostNode = pair.Key;
                         findable = hostNode.Prev != null || hostNode.Next != null;
                     }
-            if (findable) _perRequestOrder.Add(only);
+            if (findable) PerRequestOrder.Add(only);
         }
         else
         {
             for (CPrCluster node = Next; node != null; node = node.Next)
             {
                 if (_activeRequestBuckets.Contains(node))
-                    _perRequestOrder.Add(node);
-                else if (_soloCommitByRequestHost.TryGetValue(node,
+                    PerRequestOrder.Add(node);
+                else if (SoloCommitByRequestHost.TryGetValue(node,
                     out CPrCluster soloCommit))
-                    _perRequestOrder.Add(soloCommit);
+                    PerRequestOrder.Add(soloCommit);
             }
         }
         _activeRequestBuckets.Clear();
-        _soloCommitByRequestHost.Clear();
+        SoloCommitByRequestHost.Clear();
         
         
 
         if (_groups.Count != 0)
-            foreach (CPrCluster cluster in _perRequestOrder)
+            foreach (CPrCluster cluster in PerRequestOrder)
             {
                 if (cluster.GroupCluster() == null) continue;
                 foreach (War3CClMember member in cluster.Members)
@@ -1528,15 +1538,15 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
         // Compatibility fallback for active installed entries without an intent.
         // EP71 now explicitly submits cursor waits; the other missing-intent
         // paths still need native lifecycle tracing before this can be removed.
-        for (int index = 0; final && index < _installedOrder.Count; index++)
+        for (int index = 0; final && index < InstalledOrder.Count; index++)
         {
-            UnitLegacy unit = _installedOrder[index];
+            UnitLegacy unit = InstalledOrder[index];
             if (_intentUnits.Contains(unit) || _fallbackSettled.Contains(unit)) continue;
-            if (!_installed.TryGetValue(unit, out InstalledVelocity installed)) continue;
+            if (!Installed.TryGetValue(unit, out InstalledVelocity installed)) continue;
             if (!unit.Alive || unit.Removed || !installed.Order.IsActive) continue;
             SettleUndrivenInstalled(unit, installed);
         }
-        foreach (CPrCluster cluster in _perRequestOrder)
+        foreach (CPrCluster cluster in PerRequestOrder)
         {
             LastCommittedRequestUnitIds.Add(cluster.Members[0].Entity.UnitLegacy.SimulationId);
             foreach (EntityRef<War3CClMember> entry in cluster.Members)
@@ -1565,7 +1575,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                 {
                     // EP70: 11c570 -> 10bf30 settles the old interval even
                     // when the requested speed is zero, before clearing it.
-                    if (_installed.TryGetValue(unit, out InstalledVelocity stopping))
+                    if (Installed.TryGetValue(unit, out InstalledVelocity stopping))
                     {
                         Vec2 stopStart = unit.Pos;
                         Vec2 stopVelocity = member.SettlementVelocity ?? stopping.Velocity;
@@ -1579,13 +1589,13 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                         unit.Transform.CommitNativeMemberFacing(heldFacing);
                     Cancel(unit, member.Mover);
                     member.Mover.CommitMovement(unit, member.Operand,
-                        member.PlanResult, _tick, member.BlockingUnit);
+                        member.PlanResult, _state.Tick, member.BlockingUnit);
                     continue;
                 }
                 // Each native event settles its old interval before installing
                 // velocity. A .05s host sample can contain two such events;
                 // use their integrated displacement, not the final velocity.
-                Vec2 previousVelocity = member.SettlementVelocity ?? (_installed.TryGetValue(unit,
+                Vec2 previousVelocity = member.SettlementVelocity ?? (Installed.TryGetValue(unit,
                     out InstalledVelocity installed) ? installed.Velocity : default);
                 Vec2 movementStart = unit.Pos;
                 MovementResult settle = member.SettlementPosition is Vec2 settlementPosition
@@ -1597,27 +1607,27 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
                     previousVelocity, member.Result, settle, movementStart);
             }
             if (cluster.GroupCluster() == null) cluster.Unlink();
-            if (cluster._transientSettlementBucket)
+            if (cluster._state.TransientSettlementBucket)
             {
                 cluster._members.Clear();
                 cluster.BucketKey = null;
                 cluster.FilterScope = null;
-                (_settlementBucketPool ??= new()).Add(cluster);
+                (_storage.SettlementBucketPool ??= new()).Add(cluster);
             }
         }
-        for (int index = _installedOrder.Count - 1; final && index >= 0; index--)
+        for (int index = InstalledOrder.Count - 1; final && index >= 0; index--)
         {
-            UnitLegacy unit = _installedOrder[index];
+            UnitLegacy unit = InstalledOrder[index];
             if (_renewed.Contains(unit)) continue;
-            RemoveInstalledOwner(unit,_installed[unit].Order);
-            _installed.Remove(unit);
-            _installedOrder.RemoveAt(index);
+            RemoveInstalledOwner(unit,Installed[unit].Order);
+            Installed.Remove(unit);
+            InstalledOrder.RemoveAt(index);
             unit.MovingPresenceFilteredForPlanning = false;
         }
         if (final) ClearPresencePlanningFilters();
         _members.Clear();
-        _perRequestBuckets.Clear();
-        _perRequestOrder.Clear();
+        PerRequestBuckets.Clear();
+        PerRequestOrder.Clear();
         
     }
 
@@ -1669,7 +1679,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             ? unit.World?.CollisionState()?.BlockingUnitAlong(unit, movementStart,
                 movementStart + settleVelocity * dt,
                 unit.CollisionSize) : null;
-        order.CommitMovement(unit, target, settle, _tick, blocker);
+        order.CommitMovement(unit, target, settle, _state.Tick, blocker);
     }
 
     void Unfilter(List<UnitLegacy> units)
@@ -1716,10 +1726,10 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     void Install(UnitLegacy unit, MovementExecution order, Vec2 target, Vec2 velocity, float dt)
     {
         object owner=(object)order.Group??order;
-        if (!_installed.TryGetValue(unit,out var previous))
+        if (!Installed.TryGetValue(unit,out var previous))
         {
-            _installedOrder.Add(unit);
-            _installedOrdinals[unit]=++_nextInstalledOrdinal;
+            InstalledOrder.Add(unit);
+            InstalledOrdinals[unit]=++_nextInstalledOrdinal;
             AddInstalledOwner(unit,owner);
         }
         else if(!ReferenceEquals((object)previous.Order.Group??previous.Order,owner))
@@ -1727,7 +1737,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             RemoveInstalledOwner(unit,previous.Order,removeOrdinal:false);
             AddInstalledOwner(unit,owner);
         }
-        _installed[unit] = new InstalledVelocity(order, target, velocity, dt);
+        Installed[unit] = new InstalledVelocity(order, target, velocity, dt);
         unit.MovingPresenceFilteredForPlanning = velocity.Length > 0.0001f;
     }
 
@@ -1737,15 +1747,15 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
     // End that execution too, so its registered request cannot restart on revive.
     internal void RetireUnitOnDeath(UnitLegacy unit)
     {
-        if (_installed.TryGetValue(unit, out InstalledVelocity installed))
+        if (Installed.TryGetValue(unit, out InstalledVelocity installed))
             COrderDispatch.OnEnd(installed.Order, unit, true);
         // An executor killed before its first velocity commit is not reachable
-        // through _installed, but its solo request is still linked. If death and
+        // through Installed, but its solo request is still linked. If death and
         // revival happen in one tick, the dead-frame prune (PruneEndedSoloOrders)
         // never sees it, so the preserved request drives the revived unit at move
         // speed toward the old destination. End every registered solo executor
         // for this unit, not only the one with an installed velocity.
-        var soloOrders = _independentHostByOrderStorage;
+        var soloOrders = _storage.IndependentHostByOrder;
         if (soloOrders != null && soloOrders.Count != 0)
         {
             List<MovementExecution> stale = null;
@@ -1771,11 +1781,11 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             unit.MovingPresenceFilteredForPlanning = false;
         }
         else order.IntentVersion++;
-        if (!_installed.TryGetValue(unit, out InstalledVelocity installed)
+        if (!Installed.TryGetValue(unit, out InstalledVelocity installed)
             || order != null && !ReferenceEquals(installed.Order, order)) return;
         RemoveInstalledOwner(unit,installed.Order);
-        _installed.Remove(unit);
-        _installedOrder.Remove(unit);
+        Installed.Remove(unit);
+        InstalledOrder.Remove(unit);
         unit.MovingPresenceFilteredForPlanning = false;
     }
 
@@ -1786,9 +1796,9 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             units=_installedOwnerLists.Count!=0?_installedOwnerLists.Pop():new();
             _installedByOwner.Add(owner,units);
         }
-        long ordinal=_installedOrdinals[unit];
+        long ordinal=InstalledOrdinals[unit];
         int index=units.Count;
-        while(index>0&&_installedOrdinals[units[index-1]]>ordinal)index--;
+        while(index>0&&InstalledOrdinals[units[index-1]]>ordinal)index--;
         units.Insert(index,unit);
     }
 
@@ -1800,7 +1810,7 @@ Dictionary<(int CellX, int CellY, MovementType Mt),
             units.Remove(unit);
             if(units.Count==0){_installedByOwner.Remove(owner);_installedOwnerLists.Push(units);}
         }
-        if(removeOrdinal)_installedOrdinals.Remove(unit);
+        if(removeOrdinal)InstalledOrdinals.Remove(unit);
     }
 
     void ClearPresencePlanningFilters()

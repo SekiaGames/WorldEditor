@@ -2,19 +2,19 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-同步时间：2026-12-13（Round 142）；文件 361 个、总行数 53,499 行（按 wc -l）。
+同步时间：2026-12-13（Round 160）；文件 361 个、总行数 53,578 行（按 wc -l）。
 
 ## 最大的 12 个文件
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2,019 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1,346 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2,029 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1,350 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 1,345 行
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,228 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1,214 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1,138 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1,142 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,062 行
 - `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 1,004 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 972 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 981 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 970 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 968 行
 - `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/War3ObjectData.cs` — 955 行
@@ -211,7 +211,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxManaBonusAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（54 个，15,015 行）
+### 视图层（ModelView/Client/GameView）（54 个，15,020 行）
 
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Lifecycle.cs` — 1345 行
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1228 行
@@ -223,7 +223,7 @@
 - `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 509 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 493 行
 - `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 470 行
-- `Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs` — 443 行
+- `Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs` — 448 行
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 388 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Commands.cs` — 373 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Players.cs` — 361 行
@@ -268,24 +268,24 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（42 个，12,651 行）
+### 路径镜像（Src/Core/Pathing）（42 个，12,699 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2019 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1346 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/CPrCluster.cs` — 2029 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/CLrPath.cs` — 1350 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 1214 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1138 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 972 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.cs` — 1142 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementGroup.cs` — 981 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/PathCursor.cs` — 686 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 681 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs` — 622 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Group/MovementRequest.cs` — 634 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 611 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 517 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 522 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeAgentSpatialQuery.cs` — 273 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/NativeRelationClock.cs` — 241 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/UnitMotion.cs` — 216 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/PathingWorkScheduler.cs` — 214 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/IpseTypes.cs` — 201 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs` — 200 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs` — 204 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.ProducerPlacement.cs` — 175 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Map/CProximityMap.NativePresenceProbe.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Cursor/NativeFineSlotCursor.cs` — 123 行
@@ -355,12 +355,12 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/VampiricOrb.cs` — 11 行
 
-### 能力（Src/Abilities）（18 个，1,920 行）
+### 能力（Src/Abilities）（18 个，1,937 行）
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 461 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 474 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 378 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 147 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 151 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 99 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 102 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 68 行
@@ -395,10 +395,10 @@
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（9 个，614 行）
+### 订单族（Src/Orders）（9 个，623 行）
 
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 138 行
-- `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 124 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 143 行
+- `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 128 行
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 87 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 52 行

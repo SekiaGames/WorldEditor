@@ -3,7 +3,7 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
-    float _cameraStateClock;
+    float CameraStateClock { get => State.Settings.CameraStateClock; set => State.Settings.CameraStateClock = value; }
 
     void HandleServerCameraOp(ET.M2C_War3CameraOp message)
     {
@@ -68,9 +68,9 @@ public sealed partial class War3GameScene
         ET.Scene server = world?.ServerScene.Entity;
         ET.ProcessInnerSender sender = client?.GetComponent<ET.ProcessInnerSender>();
         if (port == null || server == null || sender == null) return;
-        _cameraStateClock += delta;
-        if (_cameraStateClock < 0.2f) return;
-        _cameraStateClock = 0f;
+        CameraStateClock += delta;
+        if (CameraStateClock < 0.2f) return;
+        CameraStateClock = 0f;
         System.Numerics.Vector3 target = port.Target();
         System.Numerics.Vector3 position = port.Position();
         System.Numerics.Vector4 bounds = port.Bounds();

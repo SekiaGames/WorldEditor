@@ -1,4 +1,4 @@
-﻿using GameUiCommand = ET.OpenWC3.Game.GameUiCommand;
+using GameUiCommand = ET.OpenWC3.Game.GameUiCommand;
 using GameUiCommandKind = ET.OpenWC3.Game.GameUiCommandKind;
 using ET.Client;
 using Godot;
@@ -13,39 +13,44 @@ public sealed partial class War3CommandInteractionComponent
         const float AutoCastDoubleTapWindow = 0.3f;
 
         internal ET.EntityRef<ET.Client.War3SceneStateView> SceneRef;
-        GameUiCommand? _pendingCommand;
-        Unit _buildWorker;
-        string _itemBuildRawcode;
-        int _inventoryMoveSlot = -1;
-        Unit _pendingItemOwner;
-        int _pendingItemSlot = -1;
-        GameUiCommand? _lastAutoCastCommand;
-        long _lastAutoCastClickTime;
-        bool? _shiftOverride;
+
+        War3CommandInteractionState State =>
+            SceneRef.Entity.GetComponent<War3CommandInteractionState>()
+            ?? SceneRef.Entity.AddComponent<War3CommandInteractionState>();
+
+        GameUiCommand? PendingCommand { get => State.PendingCommand; set => State.PendingCommand = value; }
+        Unit BuildWorker { get => State.BuildWorker; set => State.BuildWorker = value; }
+        string ItemBuildRawcode { get => State.ItemBuildRawcode; set => State.ItemBuildRawcode = value; }
+        int InventoryMoveSlot { get => State.InventoryMoveSlot; set => State.InventoryMoveSlot = value; }
+        Unit PendingItemOwner { get => State.PendingItemOwner; set => State.PendingItemOwner = value; }
+        int PendingItemSlot { get => State.PendingItemSlot; set => State.PendingItemSlot = value; }
+        GameUiCommand? LastAutoCastCommand { get => State.LastAutoCastCommand; set => State.LastAutoCastCommand = value; }
+        long LastAutoCastClickTime { get => State.LastAutoCastClickTime; set => State.LastAutoCastClickTime = value; }
+        bool? ShiftOverride { get => State.ShiftOverride; set => State.ShiftOverride = value; }
 
         public War3CommandInteractionComponent(ET.Client.War3SceneStateView scene) => SceneRef = scene;
 
-        public GameUiCommand? Pending => _pendingCommand;
+        public GameUiCommand? Pending => PendingCommand;
 
-        public bool HasPending => _pendingCommand != null;
+        public bool HasPending => PendingCommand != null;
 
-        public bool IsBuildingPlacement => _pendingCommand?.Kind == GameUiCommandKind.Build
-            || (_pendingCommand?.Kind == GameUiCommandKind.UseItem && _itemBuildRawcode != null);
+        public bool IsBuildingPlacement => PendingCommand?.Kind == GameUiCommandKind.Build
+            || (PendingCommand?.Kind == GameUiCommandKind.UseItem && ItemBuildRawcode != null);
 
-        public string PlacementRawcode => _pendingCommand?.Kind == GameUiCommandKind.Build
-            ? _pendingCommand.Value.Payload
-            : _itemBuildRawcode;
+        public string PlacementRawcode => PendingCommand?.Kind == GameUiCommandKind.Build
+            ? PendingCommand.Value.Payload
+            : ItemBuildRawcode;
 
         public void CancelPending()
         {
             SceneRef.Entity.CancelItemDropPending();
-            _pendingItemOwner = null;
-            _pendingItemSlot = -1;
-            _pendingCommand = null;
-            _buildWorker = null;
-            _itemBuildRawcode = null;
-            _lastAutoCastCommand = null;
-            _lastAutoCastClickTime = 0;
+            PendingItemOwner = null;
+            PendingItemSlot = -1;
+            PendingCommand = null;
+            BuildWorker = null;
+            ItemBuildRawcode = null;
+            LastAutoCastCommand = null;
+            LastAutoCastClickTime = 0;
             SceneRef.Entity.ClearBuildPlacementPreview();
             SceneRef.Entity.UpdatePendingHighlight();
         }
@@ -53,7 +58,7 @@ public sealed partial class War3CommandInteractionComponent
         public void Reset()
         {
             CancelPending();
-            _inventoryMoveSlot = -1;
+            InventoryMoveSlot = -1;
         }
 
         public bool Activate(GameUiCommand command)
@@ -203,7 +208,7 @@ public sealed partial class War3CommandInteractionComponent
                     ActivatePurchaseStock(command, selected);
                     return;
                 case GameUiCommandKind.PassiveAbility:
-                    _pendingCommand = null;
+                    PendingCommand = null;
                     return;
                 case GameUiCommandKind.ToggleAutoCast:
                     ActivateToggleAutoCast(command, selected);
@@ -254,15 +259,15 @@ public sealed partial class War3CommandInteractionComponent
 
         bool IssueAtCore(Vector2 screen, bool touch)
         {
-            if (_pendingCommand is not { } command) return false;
-            Unit source = command.Kind == GameUiCommandKind.Build ? _buildWorker : SceneRef.Entity.GetPrimarySelection();
+            if (PendingCommand is not { } command) return false;
+            Unit source = command.Kind == GameUiCommandKind.Build ? BuildWorker : SceneRef.Entity.GetPrimarySelection();
             if (!SceneRef.Entity.CanControl(source, RequiresAdvancedControl(command.Kind)))
             {
                 CancelPending();
                 return true;
             }
             if (command.Kind == GameUiCommandKind.Build) return HandleBuildTap(screen, command);
-            if (command.Kind == GameUiCommandKind.UseItem && _itemBuildRawcode != null)
+            if (command.Kind == GameUiCommandKind.UseItem && ItemBuildRawcode != null)
                 return HandleItemBuildTap(screen, command);
             Unit selected = SceneRef.Entity.GetPrimarySelection();
             if (selected == null) return false;
@@ -277,13 +282,13 @@ public sealed partial class War3CommandInteractionComponent
                 }
                 SceneRef.Entity.SendTargetCommand(GameUiCommandKind.EntangleGoldMine,
                     selected, mine, mine.Position, "", false);
-                _pendingCommand = null;
+                PendingCommand = null;
                 return true;
             }
             if (selected.SimConstructing && command.Kind != GameUiCommandKind.CancelConstruction)
             {
                 ShowCommandError("建筑尚未完成。");
-                _pendingCommand = null;
+                PendingCommand = null;
                 return true;
             }
 
@@ -292,7 +297,7 @@ public sealed partial class War3CommandInteractionComponent
             if (command.Kind == GameUiCommandKind.Rally)
             {
                 if (!SceneRef.Entity.TryIssueRallyAt(screen, out _)) return true;
-                _pendingCommand = null;
+                PendingCommand = null;
                 return true;
             }
 
@@ -303,7 +308,7 @@ public sealed partial class War3CommandInteractionComponent
                 if (target != null)
                 {
                     SceneRef.Entity.IssueAttackOrders(target, queued);
-                    _pendingCommand = null;
+                    PendingCommand = null;
                     return true;
                 }
             }
@@ -312,7 +317,7 @@ public sealed partial class War3CommandInteractionComponent
                 Unit followTarget = SceneRef.Entity.PickUnit(screen, IsMoveFollowCandidate);
                 if (followTarget != null && TryFollowTarget(followTarget, queued))
                 {
-                    _pendingCommand = null;
+                    PendingCommand = null;
                     return true;
                 }
             }
@@ -320,7 +325,7 @@ public sealed partial class War3CommandInteractionComponent
             if (command.Kind == GameUiCommandKind.AttackMove) SceneRef.Entity.IssueAttackMoveOrders(destination, queued);
             else if (command.Kind == GameUiCommandKind.Move) SceneRef.Entity.IssueMoveOrders(destination, queued);
             else if (command.Kind == GameUiCommandKind.Patrol) SceneRef.Entity.IssuePatrolOrders(destination, queued);
-            _pendingCommand = null;
+            PendingCommand = null;
             return true;
         }
 
@@ -339,12 +344,12 @@ public sealed partial class War3CommandInteractionComponent
 
         public bool TryIssueUnitTarget(Unit target)
         {
-            GameUiCommand? command = _pendingCommand;
+            GameUiCommand? command = PendingCommand;
             if (command?.Kind == GameUiCommandKind.AttackMove && target?.SimAlive == true && !target.Removed)
             {
                 if (SceneRef.Entity.CanControl(SceneRef.Entity.GetPrimarySelection()))
                     SceneRef.Entity.IssueAttackOrders(target, IsShiftPressed());
-                _pendingCommand = null;
+                PendingCommand = null;
                 return true;
             }
             if (command?.Kind != GameUiCommandKind.Ability || target?.SimAlive != true) return false;
@@ -360,28 +365,28 @@ public sealed partial class War3CommandInteractionComponent
             if (!SceneRef.Entity.SendTargetCommand(GameUiCommandKind.Ability, selected, target,
                     target.Position, ability.Rawcode, IsShiftPressed()))
                 ShowCommandError($"施放 {ability.Name}：无法下达命令");
-            _pendingCommand = null;
+            PendingCommand = null;
             return true;
         }
 
         public void UpdatePointer(Vector2 screen)
         {
-            if (_pendingCommand?.Kind == GameUiCommandKind.Build)
+            if (PendingCommand?.Kind == GameUiCommandKind.Build)
             {
                 if (!ValidatePending()) return;
-                SceneRef.Entity.UpdateBuildPlacementPreview(_pendingCommand.Value.Payload, screen, _buildWorker, false, false);
+                SceneRef.Entity.UpdateBuildPlacementPreview(PendingCommand.Value.Payload, screen, BuildWorker, false, false);
             }
-            else if (_pendingCommand?.Kind == GameUiCommandKind.UseItem && _itemBuildRawcode != null)
+            else if (PendingCommand?.Kind == GameUiCommandKind.UseItem && ItemBuildRawcode != null)
             {
-                SceneRef.Entity.UpdateBuildPlacementPreview(_itemBuildRawcode, screen,
+                SceneRef.Entity.UpdateBuildPlacementPreview(ItemBuildRawcode, screen,
                     SceneRef.Entity.GetPrimarySelection(), false, true);
             }
         }
 
         public bool ValidatePending()
         {
-            if (_pendingCommand?.Kind != GameUiCommandKind.Build) return true;
-            if (IsUsableBuildWorker(_buildWorker)) return true;
+            if (PendingCommand?.Kind != GameUiCommandKind.Build) return true;
+            if (IsUsableBuildWorker(BuildWorker)) return true;
             CancelPending();
             return false;
         }
@@ -391,7 +396,7 @@ public sealed partial class War3CommandInteractionComponent
             if (!ValidatePending()) return true;
             if (!SceneRef.Entity.IsBuildPlacementPreviewHit(screen))
             {
-                SceneRef.Entity.RequestBuildTap(command.Payload, screen, _buildWorker);
+                SceneRef.Entity.RequestBuildTap(command.Payload, screen, BuildWorker);
                 return true;
             }
             if (!SceneRef.Entity.IsBuildPlacementValid())
@@ -400,7 +405,7 @@ public sealed partial class War3CommandInteractionComponent
                 return true;
             }
             bool queued = IsShiftPressed();
-            SceneRef.Entity.SendTargetCommand(GameUiCommandKind.Build, _buildWorker, null,
+            SceneRef.Entity.SendTargetCommand(GameUiCommandKind.Build, BuildWorker, null,
                 SceneRef.Entity.GetBuildPlacementPoint(), command.Payload, queued);
             if (queued) SceneRef.Entity.InvalidateBuildPlacementPreview();
             else CancelPending();
@@ -410,14 +415,14 @@ public sealed partial class War3CommandInteractionComponent
         bool HandleItemBuildTap(Vector2 screen, GameUiCommand command)
         {
             Unit hero = SceneRef.Entity.GetPrimarySelection();
-            if (hero?.SimAlive != true || _itemBuildRawcode == null)
+            if (hero?.SimAlive != true || ItemBuildRawcode == null)
             {
                 CancelPending();
                 return true;
             }
             if (!SceneRef.Entity.IsBuildPlacementPreviewHit(screen))
             {
-                SceneRef.Entity.UpdateBuildPlacementPreview(_itemBuildRawcode, screen, hero, false, true);
+                SceneRef.Entity.UpdateBuildPlacementPreview(ItemBuildRawcode, screen, hero, false, true);
                 return true;
             }
             if (!SceneRef.Entity.IsBuildPlacementValid())
@@ -435,9 +440,9 @@ public sealed partial class War3CommandInteractionComponent
         bool IsUsableBuildWorker(Unit worker) => worker != null && worker.SimAlive
             && !worker.Removed && SceneRef.Entity.CanControl(worker, true) && worker.CanMove;
 
-        bool IsShiftPressed() => _shiftOverride ?? Input.IsKeyPressed(Key.Shift);
+        bool IsShiftPressed() => ShiftOverride ?? Input.IsKeyPressed(Key.Shift);
 
-        public void OverrideShift(bool? value) => _shiftOverride = value;
+        public void OverrideShift(bool? value) => ShiftOverride = value;
 
         void ShowCommandError(string text) => SceneRef.Entity.GetHud()?.SetHint(text);
 }

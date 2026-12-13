@@ -9,12 +9,17 @@ namespace ET.OpenWC3;
 public partial class COrder
 {
 
-    internal void ClearTargetChanged()=>_ownerQueueUnit=null;
-    UnitLegacy _ownerQueueUnit;
-    internal void BindOwnerQueue(UnitLegacy unit)=>_ownerQueueUnit=unit;
+    struct OwnerLink
+    {
+        public UnitLegacy QueueUnit;
+    }
+    OwnerLink _ownerLink;
+    internal void ClearTargetChanged()=>_ownerLink.QueueUnit=null;
+    internal void BindOwnerQueue(UnitLegacy unit)=>_ownerLink.QueueUnit=unit;
     internal void NotifyTargetChanged()
     {
-        if(_ownerQueueUnit!=null&&_ownerQueueUnit.HasOrders)_ownerQueueUnit.Orders.OnOrderTargetChanged();
+        if(_ownerLink.QueueUnit!=null&&_ownerLink.QueueUnit.HasOrders)
+            _ownerLink.QueueUnit.Orders.OnOrderTargetChanged();
     }
     // JASS 下令时保留原始 Warcraft order id，供 GetUnitCurrentOrder/GetIssuedOrderId 使用。
     public int JassOrderId { get => Field24; set => Field24 = value; }

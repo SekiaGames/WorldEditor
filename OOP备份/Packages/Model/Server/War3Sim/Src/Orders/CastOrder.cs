@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -11,15 +11,19 @@ public sealed class CastOrder : COrder
 {
     public Ability Ability;
     public bool Automatic;
-    UnitLegacy _target;
+    struct CastState
+    {
+        public UnitLegacy Target;
+        public bool CheckedBeforeQueue;
+    }
+    CastState _castState;
     public UnitLegacy Target
     {
-        get=>_target;
-        set {if(ReferenceEquals(_target,value))return;_target=value;NotifyTargetChanged();}
+        get=>_castState.Target;
+        set {if(ReferenceEquals(_castState.Target,value))return;_castState.Target=value;NotifyTargetChanged();}
     }
     public object DestructableTarget;
     public Vec2 Point;
-    bool _checkedBeforeQueue;
     internal bool _castStarted;
     internal bool _effectCommitted;
     internal bool _waitingForCastReady;
@@ -69,13 +73,13 @@ public sealed class CastOrder : COrder
 
     internal bool PrepareForQueue()
     {
-        if (_checkedBeforeQueue) return true;
+        if (_castState.CheckedBeforeQueue) return true;
         if (Ability != null) JassOrderId = Ability.ResolveCastOrderId(JassOrderId);
         bool accepted = Ability != null && !Ability.IsDisabled
             && !Ability.Owner.IsIllusion
             && Ability.CheckCastOrder(JassOrderId)
             && Ability.CheckBeforeQueue(Target, Point, JassOrderId);
-        _checkedBeforeQueue = accepted;
+        _castState.CheckedBeforeQueue = accepted;
         return accepted;
     }
 

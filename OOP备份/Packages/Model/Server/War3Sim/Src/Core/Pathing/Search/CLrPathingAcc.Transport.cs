@@ -1,4 +1,4 @@
-﻿namespace ET.OpenWC3.Pathing;
+namespace ET.OpenWC3.Pathing;
 
 
 [EnableClass]
@@ -10,8 +10,8 @@ public sealed partial class CLrPathingAcc
     {
         EnsurePyramid(movement);
         ResetSearchState(movement,0,null,null,null,false,start,false);
-        _ordinaryPresenceUnbaked=true;
-        _channelShift=0;_footprintStep=1;_connectorsPresent=false;
+        _fine.OrdinaryPresenceUnbaked=true;
+        _fine.ChannelShift=0;_fine.FootprintStep=1;_fine.ConnectorsPresent=false;
         _goalPoint=goal;
         if(!ResolveSearchBounds(start,goal,true,out PathResult trivial,true))return trivial;
         return FindPathCore(start,goal,movement,0,null,0x800,null,false,false,null,
