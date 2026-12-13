@@ -10,7 +10,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     internal readonly List<PresenceNode> _nodes;     // 节点池
     readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
 
-    readonly bool _exactCellGeometry;
+    internal readonly bool _exactCellGeometry;
     readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
         new(64,ReferenceEqualityComparer.Instance);
     internal ET.EntityRef<War3PathingQueryState> QueryStateRef;
@@ -528,57 +528,18 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
     // 只检查动态 Presence，供已由静态分层金字塔判定可走性的边界节点使用。
     // 静态阻挡格不能通过 IsBlocked 的合并结果反推 Presence，因此先跳过它们。
     internal bool IsDynamicFootprintBlocked(int cx, int cy, MovementType mt,
-        float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null)
-    {
-        int cells = Footprint.PathingCells(collisionSize);
-        Vec2 offset = Footprint.CenterOffset(cells);
-        float centerX = WorldX(cx) + offset.X;
-        float centerY = WorldY(cy) + offset.Y;
-        float half = cells * CellSize * 0.5f;
-        int minX = CellX(centerX - half), minY = CellY(centerY - half);
-        for (int y = 0; y < cells; y++)
-        for (int x = 0; x < cells; x++)
-        {
-            int cellX = minX + x, cellY = minY + y;
-            if (IsStaticPathable(cellX, cellY, mt,self)
-                && IsBlocked(cellX, cellY, mt, self, ignore))
-                return true;
-        }
-        return false;
-    }
+        float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null) =>
+        CProximityFootprintSystem.IsDynamicFootprintBlocked(this, cx, cy, mt, collisionSize, self, ignore);
+
 
     internal bool IsStaticAnchorFootprintBlocked(int cx, int cy,
-        MovementType mt, int cells)
-    {
-        for (int y = 0; y < cells; y++)
-        for (int x = 0; x < cells; x++)
-            if (!IsStaticPathable(cx + x, cy + y, mt))
-                return true;
-        return false;
-    }
+        MovementType mt, int cells) =>
+        CProximityFootprintSystem.IsStaticAnchorFootprintBlocked(this, cx, cy, mt, cells);
 
-    public bool FootprintTouchesUnit(int cx, int cy, float collisionSize, UnitLegacy target)
-    {
-        if (target == null) return false;
-        int cells = Footprint.PathingCells(collisionSize);
-        var offset = Footprint.CenterOffset(cells);
-        float half = cells * CellSize * 0.5f;
-        int cx0 = CellX(WorldX(cx) + offset.X - half), cy0 = CellY(WorldY(cy) + offset.Y - half);
-        for (int dy = 0; dy < cells; dy++)
-        for (int dx = 0; dx < cells; dx++)
-        {
-            int x = cx0 + dx, y = cy0 + dy;
-            if (!InBounds(x, y)) continue;
-            int node = Cells[y * Width + x].ChainHead;
-            while (node != -1)
-            {
-                var n = _nodes[node];
-                if (ReferenceEquals(n.UnitLegacy, target)) return true;
-                node = n.Next;
-            }
-        }
-        return false;
-    }
+
+    public bool FootprintTouchesUnit(int cx, int cy, float collisionSize, UnitLegacy target) =>
+        CProximityFootprintSystem.FootprintTouchesUnit(this, cx, cy, collisionSize, target);
+
 
     public bool IsBlockedAlong(float startX, float startY, float endX, float endY,
         MovementType mt, float collisionSize, UnitLegacy self, IReadOnlySet<UnitLegacy> ignore = null)
@@ -835,11 +796,9 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
     }
 
-    internal bool IsStaticFootprintBlocked(int cx, int cy, MovementType mt, float collisionSize,UnitLegacy self=null)
-    {
-        var profile=CreateStaticFootprintProfile(collisionSize);
-        return IsStaticFootprintBlocked(cx,cy,mt,profile,self);
-    }
+    internal bool IsStaticFootprintBlocked(int cx, int cy, MovementType mt, float collisionSize,UnitLegacy self=null) =>
+        CProximityFootprintSystem.IsStaticFootprintBlocked(this, cx, cy, mt, collisionSize, self);
+
 
     internal readonly struct StaticFootprintProfile
     {
@@ -854,32 +813,14 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
             this.Half = Half;
         }
     }
-    internal StaticFootprintProfile CreateStaticFootprintProfile(float collisionSize)
-    {
-        int cells=Footprint.PathingCells(collisionSize);
-        return new(cells,Footprint.CenterOffset(cells),cells*CellSize*.5f);
-    }
+    internal StaticFootprintProfile CreateStaticFootprintProfile(float collisionSize) =>
+        CProximityFootprintSystem.CreateStaticFootprintProfile(this, collisionSize);
+
 
     internal bool IsStaticFootprintBlocked(int cx,int cy,MovementType mt,
-        in StaticFootprintProfile profile,UnitLegacy self=null)
-    {
-        int cells=profile.Cells;
-        int minX,minY;
-        if(_exactCellGeometry&&(uint)(cx+65536)<=131072u&&(uint)(cy+65536)<=131072u)
-        {minX=cx-cells/2;minY=cy-cells/2;}
-        else
-        {
-            Vec2 offset=profile.Offset;
-            float centerX = WorldX(cx) + offset.X;
-            float centerY = WorldY(cy) + offset.Y;
-            float half = profile.Half;
-            minX=CellX(centerX-half);minY=CellY(centerY-half);
-        }
-        for (int y = 0; y < cells; y++)
-        for (int x = 0; x < cells; x++)
-            if (!IsStaticPathable(minX + x, minY + y, mt,self)) return true;
-        return false;
-    }
+        in StaticFootprintProfile profile,UnitLegacy self=null) =>
+        CProximityFootprintSystem.IsStaticFootprintBlocked(this, cx, cy, mt, in profile, self);
+
 
     // 动态层维护 ----------------------------------------------------------
 
