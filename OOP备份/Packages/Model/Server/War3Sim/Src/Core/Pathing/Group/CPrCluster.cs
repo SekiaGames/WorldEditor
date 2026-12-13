@@ -24,33 +24,15 @@ public sealed class CPrCluster
         unit.RequestPresenceFilteredForPlanning = true;
         _presenceFiltered.Add(unit);
     }
-    public void LinkInto(CPrCluster head)
-    {
-        Prev = head;
-        Next = head.Next;
-        if (head.Next != null) head.Next.Prev = this;
-        head.Next = this;
-    }
 
-    public void Unlink()
-    {
-        if (Prev != null) Prev.Next = Next;
-        if (Next != null) Next.Prev = Prev;
-        Prev = null;
-        Next = null;
-    }
+
+
 
     // ---- 组回指 + 引用计数 (EP14 §3 P5) ----
-    EntityRef<War3CPrClusterGroup> _group;
+    internal EntityRef<War3CPrClusterGroup> _group;
     internal War3CPrClusterGroup GroupCluster() => _group.Entity;
 
-    public void SetGroup(War3CPrClusterGroup group)
-    {
-        War3CPrClusterGroup current = _group.Entity;
-        if (current != null) current.RefCount--;
-        if (group != null) group.RefCount++;
-        _group = group;
-    }
+
 
     // ---- 逐帧计数 (EP14 §3 P9) ----
     public int FrameCount { get; set; }
