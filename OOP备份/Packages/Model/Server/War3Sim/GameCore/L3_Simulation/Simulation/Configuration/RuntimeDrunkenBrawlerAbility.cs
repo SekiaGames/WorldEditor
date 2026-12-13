@@ -18,15 +18,14 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 
     public void RefreshDrunkenBrawlerData()
     {
-        int level=Math.Max(1,Level);
-        CriticalPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        CriticalPercent=GetLevelFloat("DataA",0,0);
         CriticalChance=Math.Clamp(CriticalPercent/100f,0,1);
-        CriticalMultiplier=Math.Max(1,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,1));
-        DataC=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        EvasionChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0),0,1);
-        DataE=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
+        CriticalMultiplier=Math.Max(1,GetLevelFloat(
+            "DataB",0,1));
+        DataC=GetLevelFloat("DataC",0,0);
+        EvasionChance=Math.Clamp(GetLevelFloat(
+            "DataD",0,0),0,1);
+        DataE=GetLevelFloat("DataE",0,0);
         RefreshAppliedEvasion();
     }
 

@@ -24,15 +24,15 @@ public sealed class RuntimeBattleRoarAbility : Ability
     {
         int level=Math.Max(1,Level);
         // DataA=10/20/30/40 是固定攻击点数, **不除 100**(D-02)。
-        AttackDamageBonus=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        ArmorBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        LifeRegeneration=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        AttackDamageBonus=GetLevelFloat(
+            "DataA",0,0);
+        ArmorBonus=GetLevelFloat("DataB",0,0);
+        LifeRegeneration=GetLevelFloat(
+            "DataC",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat(
+            "Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat(
+            "HeroDur",0,NormalDuration));
         BattleRoarBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(BattleRoarBuffRawcode.Length>4)

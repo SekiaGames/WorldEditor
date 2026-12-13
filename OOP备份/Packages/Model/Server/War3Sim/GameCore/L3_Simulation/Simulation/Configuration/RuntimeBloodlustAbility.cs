@@ -25,16 +25,16 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
     public void RefreshBloodlustData()
     {
         int level=Math.Max(1,Level);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0);
-        ScaleFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        AttackSpeedFactor=GetLevelFloat(
+            "DataA",0,0);
+        MoveSpeedFactor=GetLevelFloat(
+            "DataB",0,0);
+        ScaleFactor=GetLevelFloat(
+            "DataC",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat(
+            "Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat(
+            "HeroDur",0,NormalDuration));
         BloodlustBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(BloodlustBuffRawcode.Length>4)

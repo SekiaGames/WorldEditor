@@ -32,16 +32,16 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public void RefreshCloudOfFogData()
     {
         int level=Math.Max(1,Level);
-        AttacksPrevented=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataA",level,0);
-        MissChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0),0,1);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        ZoneDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
+        AttacksPrevented=GetLevelInt(
+            "DataA",0,0);
+        MissChance=Math.Clamp(GetLevelFloat(
+            "DataB",0,0),0,1);
+        AttackSpeedFactor=GetLevelFloat(
+            "DataC",0,0);
+        ZoneDuration=Math.Max(0,GetLevelFloat(
+            "Dur",0,0));
+        Radius=Math.Max(0,GetLevelFloat(
+            "Area",0,ConfiguredAreaOfEffect));
         CloudBuffRawcode=Normalize(RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level));
         string effectId=Normalize(RuntimeAbilityNumbers.ReadString(ObjectData,"EfctID",level));

@@ -22,16 +22,16 @@ public sealed class RuntimeCrippleAbility : Ability
     public void RefreshCrippleData()
     {
         int level=Math.Max(1,Level);
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        DamageReduction=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0),0,1);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        MoveSpeedReduction=Math.Max(0,GetLevelFloat(
+            "DataA",0,0));
+        AttackSpeedReduction=Math.Max(0,GetLevelFloat(
+            "DataB",0,0));
+        DamageReduction=Math.Clamp(GetLevelFloat(
+            "DataC",0,0),0,1);
+        NormalDuration=Math.Max(0,GetLevelFloat(
+            "Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat(
+            "HeroDur",0,NormalDuration));
         CrippleBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(CrippleBuffRawcode.Length>4)CrippleBuffRawcode=CrippleBuffRawcode[..4];

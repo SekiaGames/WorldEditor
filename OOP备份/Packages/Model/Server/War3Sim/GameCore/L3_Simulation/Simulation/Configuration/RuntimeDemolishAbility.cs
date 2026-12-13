@@ -16,14 +16,13 @@ public sealed class RuntimeDemolishAbility : Ability
 
     public void RefreshDemolishData()
     {
-        int level=Math.Max(1,Level);
-        ProcPercent=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
+        ProcPercent=GetLevelFloat("DataA",0,0);
         ProcChance=Math.Clamp(ProcPercent/100f,0,1);
-        DamageFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        BonusDamage=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0);
-        DataD=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
+        DamageFactor=Math.Max(0,GetLevelFloat(
+            "DataB",0,0));
+        BonusDamage=GetLevelFloat(
+            "DataC",0,0);
+        DataD=GetLevelFloat("DataD",0,0);
     }
 
     public override void OnLevelUp()=>RefreshDemolishData();

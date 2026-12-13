@@ -15,10 +15,10 @@ public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
     public void RefreshTransmuteData()
     {
         int level=Math.Max(1,Level);
-        GoldCostFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        LumberCostFactor=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        MaximumCreepLevel=Math.Max(0,RuntimeAbilityNumbers.ReadInt(ObjectData,"DataC",level,0));
-        AllowBounty=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0)!=0;
+        GoldCostFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
+        LumberCostFactor=Math.Max(0,GetLevelFloat("DataB",0,0));
+        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataC",0,0));
+        AllowBounty=GetLevelInt("DataD",0,0)!=0;
         _allowedTargets=RuntimeConfigCache.ReadTargets(RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.NonHero;
     }
