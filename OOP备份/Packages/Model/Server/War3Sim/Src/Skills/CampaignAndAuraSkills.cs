@@ -173,11 +173,13 @@ public sealed class SoulPreservation : Ability
 public sealed class SoulPreservationBuff : Buff
 {
 public SoulPreservationBuff() { _magic=false; }
-    bool Protected
+    internal bool Protected
     {
         get => ET.OpenWC3.Game.SoulPreservationStateSystem.Protected(this);
         set => ET.OpenWC3.Game.SoulPreservationStateSystem.SetProtected(this, value);
     }
+    protected override void OnBuffAdd()=>SoulPreservationBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>SoulPreservationBuffSystem.OnBuffRemove(this);
     public override string Name=>"灵魂保存";
     public Action<UnitLegacy> MagicImmunityCleanup { get; init; }
     public void RefreshPreservation(float duration)
@@ -185,56 +187,8 @@ public SoulPreservationBuff() { _magic=false; }
         if(Permanent || (duration>0 && RemainingSeconds>=duration))return;
         Duration=Math.Max(0,duration);Permanent=duration<=0;RefreshExpiration();
     }
-    protected override void OnBuffAdd()
-    {
-        Protected=true;
-        Owner.AddState(StateModType.Invulnerable);
-        Owner.AddState(StateModType.MagicImmune);
-        if(MagicImmunityCleanup!=null)MagicImmunityCleanup(Owner);
-        else foreach(var buff in Owner.Abilities.OfType<Buff>()
-            .Where(buff=>buff.Magic&&!buff.Aura&&!buff.TimedLife).ToArray())
-            if(Owner.Abilities.Contains(buff))Owner.RemoveAbility(buff);
-    }
-    protected override void OnBuffRemove()
-    {
-        if(!Protected)return;
-        Protected=false;
-        Owner.RemoveState(StateModType.Invulnerable);
-        Owner.RemoveState(StateModType.MagicImmune);
-        if(!Owner.Alive||Owner.Removed)return;
-        UnitLegacy caster=Caster?.Removed==false&&Caster.World==Owner.World?Caster:null;
-        int previousOwner=Owner.PlayerId;
-        Owner.PlayerId=caster?.PlayerId??13;
-        if(caster!=null)
-        {
-            Owner.Team=caster.Team;
-            Owner.TeamColorIndex=Owner.TypeTeamColorIndex>=0?Owner.TypeTeamColorIndex:caster.TeamColorIndex;
-            Owner.HasCustomTeamColor=false;
-        }
-        EventBus.Fire(Owner.World, new EventContext
-        {
-            Event=GameEvent.UnitChangedOwner,Source=Owner,Target=Owner,TriggerUnit=Owner,
-            TriggerPlayerId=previousOwner,PreviousOwnerId=previousOwner,
-        });
-        // Direct death, not damage: shields, resistance and other invulnerability
-        // sources cannot prevent the native 65c480 transition.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-        if(Owner.Alive&&!Owner.Removed)Owner.Death.Die(caster);
-
-    }
 }
 
 // ---------- ANdc: 黑暗转换 (Malganis - Dark Conversion) ----------
