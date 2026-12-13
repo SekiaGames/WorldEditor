@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -9,11 +9,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _allowedTargets;
-    RuntimeMagicLeashBuff _casterBuff;
+    internal RuntimeMagicLeashBuff _casterBuff;
     internal RuntimeMagicLeashBuff _targetBuff;
     internal UnitLegacy _leashedTarget;
-    EntityRef<War3ChainLightningBeam> _beam;
+    internal EntityRef<War3ChainLightningBeam> _beam;
     internal double _remaining;
     internal double _damageTimer;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -65,25 +66,10 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        RemoveRuntimeBuffs();
-        _leashedTarget=target;
-        bool heroDuration=target.UsesHeroSpellRules
-            ||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
-        _remaining=heroDuration?HeroDuration:NormalDuration;
-        _damageTimer=.01f;
-        _casterBuff=CreateBuff(Owner,CasterBuffRawcode,false);
-        _targetBuff=CreateBuff(target,TargetBuffRawcode,true);
-        Owner.AddAbility(_casterBuff);
-        target.AddAbility(_targetBuff);
-        _beam=SpellLightningVisuals.CreateBeam(Owner.World,Owner,target,
-            LightningEffects,lifeSpan:float.MaxValue,fadeOut:false);
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MagicLeashAbilitySystem.OnEffect(this,target,point);
 
-    RuntimeMagicLeashBuff CreateBuff(UnitLegacy target,string rawcode,bool immobilizes)
+
+    internal RuntimeMagicLeashBuff CreateBuff(UnitLegacy target,string rawcode,bool immobilizes)
     {
         var buff=new RuntimeMagicLeashBuff(immobilizes)
         {
@@ -112,7 +98,7 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         base.OnRemove();
     }
 
-    void RemoveRuntimeBuffs()
+    internal void RemoveRuntimeBuffs()
     {
         if(_beam.Entity is { } beam)War3ChainLightningBeamSystem.Cancel(beam);_beam=default;
         if(_casterBuff?.Owner!=null

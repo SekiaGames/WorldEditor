@@ -45,14 +45,15 @@ public sealed class RuntimeDevourMagicAbility : Ability
     }
     public override void OnLevelUp()=>RefreshDevourMagicData();
     public override void OnLevelDown()=>RefreshDevourMagicData();
+    internal void SpawnDevourMagicArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
+    internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&unit.CanBeTargetedBy(Owner,ConfiguredTargets,ignoreVisibility:true,useHeroSpellRules:true);
-    bool Summon(UnitLegacy unit)=>(unit.IsIllusion||unit.Is(Classification.Summoned))&&Owner.World.AreEnemies(Owner,unit);
-    bool Removable(UnitLegacy unit,Buff buff)=>buff.AutoDispel&&buff.Magic&&!buff.Aura&&!buff.TimedLife
+    internal bool Summon(UnitLegacy unit)=>(unit.IsIllusion||unit.Is(Classification.Summoned))&&Owner.World.AreEnemies(Owner,unit);
+    internal bool Removable(UnitLegacy unit,Buff buff)=>buff.AutoDispel&&buff.Magic&&!buff.Aura&&!buff.TimedLife
         &&!(IgnoreFriendlyPositiveBuffs&&Owner.World.AreAllied(Owner,unit)&&buff.Positive);
-    bool IsCandidate(UnitLegacy unit)=>Summon(unit)||unit.Abilities.OfType<Buff>()
+    internal bool IsCandidate(UnitLegacy unit)=>Summon(unit)||unit.Abilities.OfType<Buff>()
         .Any(buff=>buff.AutoDispel&&buff.Magic&&!buff.Aura&&!buff.TimedLife);
     bool Worth(UnitLegacy unit)
     {
@@ -90,57 +91,8 @@ public sealed class RuntimeDevourMagicAbility : Ability
         return selected!=null&&CheckCanUse(null,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        int dispelled=0;
-        foreach(UnitLegacy affected in RuntimeSpatialUnitQuery.Around(world,point,radius).Where(candidate=>
-                    Eligible(candidate)
-                    &&IsCandidate(candidate)
-                    &&Vec2.Dist(candidate.Pos,point)<=radius).ToArray())
-        {
-            int count=0;
-            foreach(Buff buff in affected.Abilities.Snapshot().OfType<Buff>().ToArray())
-            {
-                if(!Removable(affected,buff))continue;
-                affected.RemoveAbility(buff);
-                count++;
-            }
-            if(Summon(affected))
-            {
-                affected.TakeDamage(new DamageData
-                {
-                    Source=Owner,Amount=SummonDamage,
-                    AttackType=AttackType.Spells,DamageType=DamageType.Magic,
-                });
-                count++;
-            }
-            if(count==0)
-            {
-                // 5b79dd branches to 417f20 for a zero-count candidate.
-                if(affected!=Owner)
-                    foreach(string art in SpecialArts)
-                        SpawnAttachedArt(art,affected,SpecialAttachments,ObjectDataArtLifeSpan);
-                continue;
-            }
-            dispelled++;
-            float life=HealthPerUnit+HealthPerBuff*count;
-            float mana=ManaPerUnit+ManaPerBuff*count;
-            UnitLegacy recipient=Owner;
-            void Arrive(World _,UnitLegacy unit)
-            {
-                if(unit?.Alive!=true||unit.Removed)return;
-                unit.Heal(life);unit.Mana=Math.Min(unit.MaxMana,unit.Mana+mana);
-            }
-            if(affected!=recipient&&MissileSpeed>0&&!string.IsNullOrWhiteSpace(MissileArt))
-                War3AbilityMissileOps.Create(world, affected,recipient,MissileArt,MissileSpeed,MissileArc,
-                    (w,unit)=>{if(unit?.Invulnerable!=true)Arrive(w,unit);},homing:MissileHoming);
-            else Arrive(world,recipient);
-        }
-        {}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DevourMagicAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>吸取魔法: 把友方目标单位的法力全部转移到自己身上(上限 DataB)。</summary>

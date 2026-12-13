@@ -7,7 +7,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemIllusionAbility : Ability
 {
-    War3ObjectData _objects;
+    internal War3ObjectData Objects=>_objects;
+    internal War3ObjectData _objects;
     public RuntimeItemIllusionAbility(War3ObjectData objects) { _objects = objects; _incomingDamagePriority = 3; }
     TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -17,7 +18,7 @@ public sealed class RuntimeItemIllusionAbility : Ability
     public float HeroDuration { get; private set; }
     public string IllusionBuffRawcode { get; private set; }="";
     public TargetFlags AllowedTargets=>_allowedTargets;
-    public UnitLegacy LastCreatedIllusion { get; private set; }
+    public UnitLegacy LastCreatedIllusion { get; internal set; }
 
     public void RefreshItemIllusionData()
     {
@@ -45,54 +46,8 @@ public sealed class RuntimeItemIllusionAbility : Ability
         target?.Alive==true&&!target.IsBuilding
         &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null||target?.Alive!=true||string.IsNullOrWhiteSpace(target.TypeId))
-            return;
-        int heroLevel=target.Abilities.Get<Hero>()?.HeroLevel??0;
-        UnitLegacy illusion=UnitFactory.Create(_objects,target.TypeId,Owner.Team,
-            target.Pos+new Vec2(MathF.Cos(target.Facing),MathF.Sin(target.Facing))
-                *MathF.Max(48,target.CollisionSize*2+8),target.Facing,heroLevel:heroLevel,bind:world.BindCreatedUnit);
-        illusion.PlayerId=Owner.PlayerId;
-        illusion.TeamColorIndex=Owner.TeamColorIndex;
-        illusion.IsIllusion=true;
-        UnitFactory.CopyIllusionHeroAttributes(target,illusion);
-        illusion.Classifications=(illusion.Classifications&~Classification.Summoned)
-            |(target.Classifications&Classification.Summoned);
-        illusion.VertexColorRgba=target.VertexColorRgba;
-        illusion.VisualScale=target.VisualScale;
-        illusion.VisualScaleX=target.VisualScaleX;
-        illusion.VisualScaleY=target.VisualScaleY;
-        illusion.VisualScaleZ=target.VisualScaleZ;
-        world.SpawnViaCreateUnit(illusion);
-        UnitFactory.CompleteIllusionCopy(target,illusion);
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemIllusionAbilitySystem.OnEffect(this,target,point);
 
-        float duration=target.IsHero?HeroDuration:NormalDuration;
-        if(duration>0)
-            RuntimeAbilityFactory.ApplyTimedLife(_objects,illusion,"BTLF",duration);
-        var modifier=new RuntimeIllusionModifierBuff(
-            DamageDealtFactor,DamageReceivedFactor);
-        BuffTypeData data=_objects?.GetBuff(IllusionBuffRawcode);
-        if(data!=null)modifier.BindBuffObjectData(IllusionBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else modifier.BindObjectData(IllusionBuffRawcode,ObjectData,
-            Math.Max(1,Level));
-        // Buff 使用 int 绝对 tick，不能用 float.MaxValue（转换会溢出）。
-        modifier.Duration=duration>0?duration:1_000_000f;
-        illusion.AddAbility(modifier);
-        LastCreatedIllusion=illusion;
-        EventBus.Fire(world, new EventContext
-        {
-            Event=GameEvent.UnitSummoned,
-            Source=Owner,
-            Target=illusion,
-            TriggerUnit=Owner,
-            TriggerPlayerId=Owner.PlayerId,
-            SummoningUnit=Owner,
-            SummonedUnit=illusion,
-        });
-    }
 }
 
 

@@ -7,9 +7,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBattleRoarAbility : Ability
 {
+    internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeBattleRoarAbility(War3ObjectData objects) { this.objects = objects;  }
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     /// <summary>DataA: **固定**攻击加成点数(10/20/30/40), 非百分比(差异 D-02 已纠错)。</summary>
     public float AttackDamageBonus { get; private set; }
@@ -46,33 +47,8 @@ public sealed class RuntimeBattleRoarAbility : Ability
     public override void OnLevelUp()=>RefreshBattleRoarData();
     public override void OnLevelDown()=>RefreshBattleRoarData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        foreach(UnitLegacy candidate in RuntimeSpatialUnitQuery.Around(world,Owner.Pos,radius).Where(unit=>unit.Alive
-                    &&!unit.Removed
-                    &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
-                    &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius)
-                .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            foreach(RuntimeBattleRoarBuff existing in candidate.Abilities
-                        .OfType<RuntimeBattleRoarBuff>()
-                        .Where(buff=>buff.Rawcode.Equals(BattleRoarBuffRawcode,
-                            StringComparison.OrdinalIgnoreCase)).ToArray())
-                candidate.RemoveAbility(existing);
-            var buff=new RuntimeBattleRoarBuff(AttackDamageBonus,
-                ArmorBonus,LifeRegeneration);
-            BuffTypeData data=objects?.GetBuff(BattleRoarBuffRawcode);
-            if(data!=null)buff.BindBuffObjectData(BattleRoarBuffRawcode,data,
-                Math.Max(1,Level),Owner,this);
-            else buff.BindObjectData(BattleRoarBuffRawcode,ObjectData,
-                Math.Max(1,Level));
-            buff.ApplyDuration(NormalDuration,HeroDuration);
-            candidate.AddAbility(buff);
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>BattleRoarAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

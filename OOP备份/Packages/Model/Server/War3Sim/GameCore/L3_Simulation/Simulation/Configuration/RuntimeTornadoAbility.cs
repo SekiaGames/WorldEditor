@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -9,8 +9,9 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     internal float _remaining;
-    UnitLegacy _summoned;
+    internal UnitLegacy _summoned;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
     public string SummonedUnitRawcode { get; private set; }="";
@@ -31,13 +32,8 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshTornadoData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        _summoned=RuntimeAbilityFactory.SpawnSummoned(objects,Owner,SummonedUnitRawcode,point,ChannelDuration,null,null,null,true,false,null,null,null);
-        _remaining=ChannelDuration;
-        if(_summoned!=null&&ChannelDuration>0)
-            Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>TornadoAbilitySystem.OnEffect(this,target,point);
+
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
         _remaining=0;

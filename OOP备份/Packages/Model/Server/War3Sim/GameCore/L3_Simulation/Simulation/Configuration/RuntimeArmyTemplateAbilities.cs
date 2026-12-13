@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -86,10 +86,10 @@ public sealed class RuntimeUnholyFrenzyBuff(
 
 public sealed class RuntimeUnstableConcoctionAbility : Ability
 {
-    TargetFlags _allowedTargets;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     protected override bool SpawnSpecialArtsOnCast=>false;
-    public bool InFlight { get; private set; }
+    public bool InFlight { get; internal set; }
     public float TargetDamage { get; private set; }
     public float FullDamageRadius { get; private set; }
     public float FullDamage=>TargetDamage;
@@ -130,14 +130,8 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
             .OrderBy(unit=>Owner.DistanceTo(unit)).ThenBy(unit=>unit.SimulationId).FirstOrDefault();
         point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.Alive!=true||Owner.World==null||!CheckTarget(target,point))return;
-        InFlight=true;
-        War3UnstableConcoctionOps.Begin(Owner.World,this,target,_allowedTargets,TargetDamage,
-            FullDamageRadius,PartialDamageRadius,PartialDamage,MaximumSplashDamage,
-            Math.Max(1,Owner.MoveSpeed+MovementSpeedBonus),SpecialArts.ToArray());
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnstableConcoctionAbilitySystem.OnEffect(this,target,point);
+
     public static float LimitSplash(float damage,float maximum,int candidates)
         =>maximum!=0&&candidates>0&&damage*candidates>maximum?maximum/candidates:damage;
 }

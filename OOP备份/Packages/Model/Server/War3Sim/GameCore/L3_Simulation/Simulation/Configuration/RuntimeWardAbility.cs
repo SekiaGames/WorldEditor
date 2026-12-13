@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int WardCount { get; private set; }
     public float WardDuration { get; private set; }
@@ -26,28 +27,6 @@ public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshWardData();
     public override void OnLevelDown()=>RefreshWardData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||WardCount<=0)return;
-        float facing=RuntimeAbilityFactory.WardCreationFacing(Owner.World);
-        string buffRawcode=BuffRawcodes.FirstOrDefault()??"BOwd";
-        for(int index=0;index<WardCount;index++)
-        {
-            RuntimeAbilityFactory.SpawnSummoned(objects,Owner,
-                // 56e890→65a140 creates every ward at the same request;
-                // CUnit +1ac/+d8/+dc resolves placement before presence.
-                WardUnitRawcode,point,0,facing:facing,resolveCreationPlacement:true,initialize:ward=>
-                {
-                    // 562140 defaults to BOwd; 3cdc00/515320 bind the first level BuffID.
-                    // 5126f0 registers expiration only for positive duration.
-                    var life=WardDuration>0?new RuntimeTimedLifeAbility(WardDuration)
-                        :new RuntimeTimedLifeAbility();
-                    life.BindBuffObjectData(buffRawcode,objects.GetBuff(buffRawcode),
-                        Math.Max(1,Level),Owner,this);
-                    life.ApplyDuration(WardDuration,WardDuration);
-                    ward.TimedLifeBuffRawcode=buffRawcode;
-                    ward.AddAbility(life);
-                });
-        }
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>WardAbilitySystem.OnEffect(this,target,point);
+
 }
