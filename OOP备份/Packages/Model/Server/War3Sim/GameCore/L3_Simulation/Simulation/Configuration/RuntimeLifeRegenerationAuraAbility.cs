@@ -21,47 +21,25 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
 public sealed class RuntimeLifeRegenerationAuraBuff(
     float lifeRegeneration,bool percentOfMaximumLife) : AuraBuff
 {
-    float _applied;
-    float _regeneration=lifeRegeneration;
-    float _remaining=4;
-    internal float Remaining { get => _remaining; set => _remaining = value; }
+    internal float InitialLifeRegeneration=>lifeRegeneration;
+    public bool PercentOfMaximumLife=>percentOfMaximumLife;
+    internal float Remaining
+    {
+        get => LifeRegenerationAuraSystem.Remaining(this);
+        set => LifeRegenerationAuraSystem.SetRemaining(this,value);
+    }
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Life Regeneration Aura")??"Life Regeneration Aura";
-    public float LifeRegeneration=>_regeneration;
-    public bool PercentOfMaximumLife=>percentOfMaximumLife;
+    public float LifeRegeneration=>LifeRegenerationAuraSystem.LifeRegeneration(this);
     public override bool VisualAllowedWhileAirborne=>true;
 
-    protected override void OnBuffAdd()
-    {
-        RefreshRegeneration();
-    }
+    protected override void OnBuffAdd()=>LifeRegenerationAuraSystem.OnBuffAdd(this);
 
-    internal void RefreshRegeneration()
-    {
-        float amount=percentOfMaximumLife
-            ?Owner.MaxLife*_regeneration:_regeneration;
-        Owner.AlwaysLifeRegenBonus+=amount-_applied;
-        _applied=amount;
-    }
+    internal void RefreshRegeneration()=>LifeRegenerationAuraSystem.RefreshRegeneration(this);
 
+    public bool RefreshFrom(RuntimeLifeRegenerationAuraAbility aura,int level)=>
+        LifeRegenerationAuraSystem.RefreshFrom(this,aura,level);
 
-    public bool RefreshFrom(RuntimeLifeRegenerationAuraAbility aura,int level)
-    {
-        const float epsilon=.001f; // Original DAT_6fb59398.
-        float incoming=aura.LifeRegeneration;
-        if(incoming<_regeneration&&Math.Abs(incoming-_regeneration)>=epsilon)return false;
-        _remaining=4;
-        Source=aura.Owner;SourceAura=aura;AuraLevel=level;
-        // Original 41db10 updates the value, retaining the existing fixed/% bit.
-        if(incoming>_regeneration&&Math.Abs(incoming-_regeneration)>=epsilon)
-        {_regeneration=incoming;RefreshRegeneration();}
-        return true;
-    }
-
-    protected override void OnBuffRemove()
-    {
-        Owner.AlwaysLifeRegenBonus-=_applied;
-        _applied=0;
-    }
+    protected override void OnBuffRemove()=>LifeRegenerationAuraSystem.OnBuffRemove(this);
 }
