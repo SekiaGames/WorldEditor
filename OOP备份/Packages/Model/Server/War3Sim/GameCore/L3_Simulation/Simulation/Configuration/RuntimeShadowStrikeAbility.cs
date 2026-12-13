@@ -135,44 +135,32 @@ readonly struct Shot
 public sealed class RuntimeShadowStrikeBuff
     : Buff
 {
-    internal float _decayingDamage;
-    internal float _damageInterval;
-    internal float _moveSpeedReduction;
-    internal float _attackSpeedReduction;
-    internal float _recoveryPower;
+    readonly float _decayingDamage;
+    readonly float _damageInterval;
+    readonly float _moveSpeedReduction;
+    readonly float _attackSpeedReduction;
+    readonly float _recoveryPower;
     public RuntimeShadowStrikeBuff(float decayingDamage,
-    float damageInterval,float moveSpeedReduction,float attackSpeedReduction,float recoveryPower=1) { _decayingDamage=decayingDamage; _damageInterval=damageInterval; _moveSpeedReduction=moveSpeedReduction; _attackSpeedReduction=attackSpeedReduction; _recoveryPower=recoveryPower; _positive=false; }
+    float damageInterval,float moveSpeedReduction,float attackSpeedReduction,float recoveryPower=1)
+    {
+        _decayingDamage=decayingDamage;
+        _damageInterval=damageInterval;
+        _moveSpeedReduction=moveSpeedReduction;
+        _attackSpeedReduction=attackSpeedReduction;
+        _recoveryPower=recoveryPower;
+        _positive=false;
+    }
 
-    internal double _startedAt,_endsAt,_nextDamageAt,_nextRecoveryAt;
-    internal float _fullMove;
-    internal float _appliedMove;
-    internal float _appliedAttack;
+    internal float DecayingDamage=>_decayingDamage;
+    internal float DamageInterval=>_damageInterval;
+    internal float MoveSpeedReduction=>_moveSpeedReduction;
+    internal float AttackSpeedReduction=>_attackSpeedReduction;
+    internal float RecoveryPower=>_recoveryPower;
 
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Shadow Strike")??"Shadow Strike";
 
-    protected override void OnBuffAdd()
-    {
-        _fullMove=Owner.MoveSpeedBase*_moveSpeedReduction;
-        _appliedMove=_fullMove;
-        _appliedAttack=_attackSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;
-        Owner.AttackSpeedBonusPct-=_appliedAttack;
-        _startedAt=Owner.World.Tick*(double)World.TickSeconds;
-        _endsAt=Permanent?double.PositiveInfinity:_startedAt+Math.Max(0,Duration);
-        _nextDamageAt=_startedAt+Math.Max(World.TickSeconds,_damageInterval);
-        _nextRecoveryAt=_startedAt+1;
-    }
-
+    protected override void OnBuffAdd()=>ShadowStrikeBuffSystem.OnBuffAdd(this);
     public override void OnAdd(){base.OnAdd();RefreshExpiration(roundUp:true);}
-
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        Owner.AttackSpeedBonusPct+=_appliedAttack;
-        _appliedMove=0;
-        _appliedAttack=0;
-    }
-
-
+    protected override void OnBuffRemove()=>ShadowStrikeBuffSystem.OnBuffRemove(this);
 }
