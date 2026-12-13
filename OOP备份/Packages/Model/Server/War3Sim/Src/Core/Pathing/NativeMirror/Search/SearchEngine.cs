@@ -144,7 +144,7 @@ public sealed class SearchEngine
         if (!NativeFineMode) Connections.AddRange(source.Connections);
         foreach (var pair in source._connCells) _connCells.Add(pair.Key, pair.Value);
     }
-    private byte ConnIndexOf(int id) => _connCells.TryGetValue(id, out var v) ? v : (byte)0;
+    internal byte ConnIndexOf(int id) => _connCells.TryGetValue(id, out var v) ? v : (byte)0;
 
     public int Width => NativeFineMode ? Pyramid.Levels[0].Width : Pyramid.BaseWidth;
 
@@ -238,18 +238,7 @@ public sealed class SearchEngine
         return -1;
     }
 
-    private void UnbindFromChain(int id)
-    {
-        ref SearchRecord rec = ref Records[id];
-        int next = rec.Link10;
-        int prev = rec.State;                     // [+0xc] = prev
-        rec.VisitCount++;
-        rec.State = -1;
-        rec.Link10 = -1;
-        if (next == -1) ChainTail94 = prev;       // 尾被解绑 → 链尾前移
-        else Records[next].State = prev;          // next.prev = prev
-        if (prev != ChainSentinel) Records[prev].Link10 = next;   // prev.next = next（头哨兵跳过）
-    }
+    private void UnbindFromChain(int id) => SearchRelaxSystem.UnbindFromChain(this, id);
 
     internal int Ed40(int tier, int x, int y)
     {
@@ -295,39 +284,8 @@ public sealed class SearchEngine
         SearchExpandSystem.ExpandBlock(this, idx, tier, x, y);
     internal bool _flagScratch;   // DAT_6fbc5fe0：递归层 out7 写入槽（native 全局单槽）
 
-    internal void TryEnterRecord(int parentId, int childId, int? connectionCost = null)
-    {
-        var parent = Records[parentId];
-        var child = Records[childId];
-        int dx = child.X - parent.X, dy = child.Y - parent.Y;
-        int newG = parent.G + (connectionCost ?? NativeConstants.StepCost(dx, dy));
-        int dxg = child.X - GoalX, dyg = child.Y - GoalY;
-        int h = NativeConstants.Heuristic(dxg, dyg);
-        if (child.State != -1)
-        {
-            if (newG >= child.G) return;
-            if (child.State == -2) child.VisitCount++;
-            else UnbindFromChain(childId);
-        }
-        else
-        {
-            int d2 = dxg * dxg + dyg * dyg;
-            if (d2 < BestD2) { BestD2 = d2; BestCell = childId; }
-        }
-        if (childId < CellRecordCount)
-        {
-            child.ConnIndex20 = ConnIndexOf(childId);
-            child.X = childId % Width; child.Y = childId / Width;   // 格记录坐标恒由 id 派生（6f0f3cf0 对位）
-        }
-        child.Parent = parentId;
-        child.G = newG;
-        child.H = h;
-        child.Flag23 = connectionCost.HasValue ? parent.ConnIndex20 : (byte)0;
-        child.VisitCount++;
-        child.State = -2;
-        child.Link10 = -1;
-        Pushes++; _open.Push(newG + h, childId, child.VisitCount);
-    }
+    internal void TryEnterRecord(int parentId, int childId, int? connectionCost = null) =>
+        SearchRelaxSystem.TryEnterRecord(this, parentId, childId, connectionCost);
 
     private void Expand(int id)
     {
@@ -373,56 +331,12 @@ public sealed class SearchEngine
     }
 
     // ── tier0 正交/对角探针（ed40(0) + mode-2 走廊门 + 770；-1 = 不可走）──────────────
-    private bool Probe0N(int idx, int nx, int ny)
-    {
-        int st = Ed40(0, nx, ny);
-        if (st == -1) return false;
-        if (Scale90 == 2)
-        {
-            if (!CellFree(nx + 1, ny)) return false;                       // 6f1102b0
-            if ((nx & 1) != 0 && Records[st].Tier22 != 0 && !Leaf110490(nx, ny)) return false;
-        }
-        TryEnterRecord(idx, st);
-        return true;
-    }
-    private bool Probe0E(int idx, int nx, int ny)
-    {
-        int st = Ed40(0, nx, ny);
-        if (st == -1) return false;
-        if (Scale90 == 2 && !(CellFree(nx + 1, ny) && CellFree(nx + 1, ny + 1))) return false;   // 6f10f930
-        TryEnterRecord(idx, st);
-        return true;
-    }
-    private bool Probe0S(int idx, int nx, int ny)
-    {
-        int st = Ed40(0, nx, ny);
-        if (st == -1) return false;
-        if (Scale90 == 2 && !(CellFree(nx, ny + 1) && CellFree(nx + 1, ny + 1))) return false;   // 6f110fc0
-        TryEnterRecord(idx, st);
-        return true;
-    }
-    private bool Probe0W(int idx, int nx, int ny)
-    {
-        int st = Ed40(0, nx, ny);
-        if (st == -1) return false;
-        if (Scale90 == 2)
-        {
-            if (!CellFree(nx, ny + 1)) return false;                       // 6f1116e0 内联
-            if ((ny & 1) != 0 && Records[st].Tier22 != 0 && !Leaf111b30(nx, ny)) return false;
-        }
-        TryEnterRecord(idx, st);
-        return true;
-    }
-    private bool Probe0Diag(int idx, int nx, int ny, Func<int, int, bool>? gate)
-    {
-        int st = Ed40(0, nx, ny);
-        if (st == -1) return false;
-        if (Scale90 == 2 && gate != null && !gate(nx, ny)) return false;
-        TryEnterRecord(idx, st);
-        return true;
-    }
-    private bool Leaf110490(int x, int y) => CellFree(x + 1, y - 2) || CellFree(x - 1, y);   // 6f110490
-    private bool Leaf111b30(int x, int y) => CellFree(x - 2, y + 1) || CellFree(x, y - 1);   // 6f111b30
+    private bool Probe0N(int idx, int nx, int ny) => SearchRelaxSystem.Probe0N(this, idx, nx, ny);
+    private bool Probe0E(int idx, int nx, int ny) => SearchRelaxSystem.Probe0E(this, idx, nx, ny);
+    private bool Probe0S(int idx, int nx, int ny) => SearchRelaxSystem.Probe0S(this, idx, nx, ny);
+    private bool Probe0W(int idx, int nx, int ny) => SearchRelaxSystem.Probe0W(this, idx, nx, ny);
+    private bool Probe0Diag(int idx, int nx, int ny, Func<int, int, bool>? gate) =>
+        SearchRelaxSystem.Probe0Diag(this, idx, nx, ny, gate);
 
     internal void ConnTailHook(int id, int x, int y)
     {
