@@ -1015,7 +1015,7 @@ public sealed class CPrCluster
         // collected host intent must not reinstall its velocity at commit.
         if(MovementControlDisabled(unit) || member.Mover.BehaviorSuspended)
         {
-            Cancel(unit, member.Mover);
+            this.Cancel(unit, member.Mover);
             member.Result=default;
             member.PlanResult=MovementResult.NoOp;
             return;
@@ -1285,7 +1285,7 @@ public sealed class CPrCluster
                 if (!unit.Alive || unit.Removed || !member.Mover.IsActive || !CurrentMovementIntent(member)) continue;
                 if (MovementControlDisabled(unit) || member.Mover.BehaviorSuspended)
                 {
-                    Cancel(unit, member.Mover);
+                    this.Cancel(unit, member.Mover);
                     continue;
                 }
                 if (member.PlanResult != MovementResult.Moved)
@@ -1304,7 +1304,7 @@ public sealed class CPrCluster
                     }
                     if (member.NativeFacingAfterCommit is float heldFacing)
                         unit.Transform.CommitNativeMemberFacing(heldFacing);
-                    Cancel(unit, member.Mover);
+                    this.Cancel(unit, member.Mover);
                     member.Mover.CommitMovement(unit, member.Operand,
                         member.PlanResult, _state.Tick, member.BlockingUnit);
                     continue;
@@ -1341,7 +1341,7 @@ public sealed class CPrCluster
             InstalledOrder.RemoveAt(index);
             unit.MovingPresenceFilteredForPlanning = false;
         }
-        if (final) ClearPresencePlanningFilters();
+        if (final) this.ClearPresencePlanningFilters();
         _members.Clear();
         PerRequestBuckets.Clear();
         PerRequestOrder.Clear();
@@ -1352,7 +1352,7 @@ public sealed class CPrCluster
     {
         if (MovementControlDisabled(unit) || installed.Order.BehaviorSuspended)
         {
-            Cancel(unit, installed.Order);
+            this.Cancel(unit, installed.Order);
             return;
         }
         bool failedRequest = RequestZeroBroadcast(unit, installed.Order);
@@ -1384,7 +1384,7 @@ public sealed class CPrCluster
         }
         else
         {
-            Cancel(unit, order);
+            this.Cancel(unit, order);
         }
     }
 
@@ -1464,24 +1464,7 @@ public sealed class CPrCluster
     // End that execution too, so its registered request cannot restart on revive.
 
 
-    public void Cancel(UnitLegacy unit, MovementExecution order)
-    {
-        if (unit == null) return;
-        // Cancellation also retires collected intents, even before a velocity
-        // exists. A same-frame resume may enqueue fresh work, never revive it.
-        if (order == null)
-        {
-            unit.Transform.MovementIntentVersion++;
-            unit.MovingPresenceFilteredForPlanning = false;
-        }
-        else order.IntentVersion++;
-        if (!Installed.TryGetValue(unit, out InstalledVelocity installed)
-            || order != null && !ReferenceEquals(installed.Order, order)) return;
-        RemoveInstalledOwner(unit,installed.Order);
-        Installed.Remove(unit);
-        InstalledOrder.Remove(unit);
-        unit.MovingPresenceFilteredForPlanning = false;
-    }
+
 
     void AddInstalledOwner(UnitLegacy unit,object owner)
     {
@@ -1496,7 +1479,7 @@ public sealed class CPrCluster
         units.Insert(index,unit);
     }
 
-    void RemoveInstalledOwner(UnitLegacy unit,MovementExecution order,bool removeOrdinal=true)
+    internal void RemoveInstalledOwner(UnitLegacy unit,MovementExecution order,bool removeOrdinal=true)
     {
         object owner=(object)order.Group??order;
         if(_installedByOwner.TryGetValue(owner,out var units))
@@ -1507,12 +1490,7 @@ public sealed class CPrCluster
         if(removeOrdinal)InstalledOrdinals.Remove(unit);
     }
 
-    internal void ClearPresencePlanningFilters()
-    {
-        foreach (UnitLegacy unit in _presenceFiltered)
-            if (unit != null) unit.RequestPresenceFilteredForPlanning = false;
-        _presenceFiltered.Clear();
-    }
+
 
     internal void GroupIndependentRequests()
     {
