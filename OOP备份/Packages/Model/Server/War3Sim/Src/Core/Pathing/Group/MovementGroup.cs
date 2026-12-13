@@ -92,50 +92,6 @@ public sealed class MovementGroup
                 ?? TargetObject.Pos
             : GroupTarget;
 
-
-
-    internal void AssignNearby(UnitLegacy source, int requestId, UnitLegacy[] slots, HashSet<UnitLegacy> unassigned)
-    {
-        _requestIds[source] = requestId;
-        foreach (UnitLegacy candidate in slots)
-        {
-            uint candidateDistance = MovementRequestDistance.Measure(source, candidate, CaptainWideRequest);
-            if (!unassigned.Contains(candidate)
-                || candidateDistance > (CaptainWideRequest
-                        ? MovementRequestDistance.CaptainThreshold
-                        : MovementRequestDistance.PlayerThreshold)) continue;
-            unassigned.Remove(candidate);
-            AssignNearby(candidate, requestId, slots, unassigned);
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         internal void CompleteSharedMovementRefresh(UnitLegacy unit)
     {
         if (unit == null || !_requestIds.TryGetValue(unit, out int requestId)
@@ -145,134 +101,9 @@ public sealed class MovementGroup
         _postProcessCounts[requestId] = 0;
     }
 
-
-
-    internal bool AgePendingSharedRequest(int requestId, MovementRequest route,
-        IReadOnlyList<UnitLegacy> activeMembers)
-    {
-        int arrived = 0;
-        int close = 0;
-        float nearSquared = CaptainWideRequest ? 16f : 256f;
-        foreach (UnitLegacy member in Members)
-        {
-            if (member == null || _requestIds.GetValueOrDefault(member) != requestId)
-                continue;
-            if (_pointCompletionGenerations.TryGetValue(member, out int generation)
-                && generation == route.Generation)
-            {
-                arrived++;
-                continue;
-            }
-            if (!activeMembers.Contains(member)) continue;
-            Vec2 target = route.CurrentTarget
-                + _memberOffsets.GetValueOrDefault(member);
-            Vec2 predicted = member.World?.MovementBatch
-                ?.PredictedObjectPoint(member) ?? member.Pos;
-            Vec2 delta = predicted - target;
-            if (delta.X * delta.X + delta.Y * delta.Y < nearSquared)
-                close++;
-        }
-        if (arrived == 0) return true;
-        int eligible = this.RequestMemberCount(requestId) - arrived - close;
-        if (_suppressionCooldowns.GetValueOrDefault(requestId) > 0)
-            eligible = 0;
-        int limit = !CaptainWideRequest ? 99 : route.Protected ? 396 : 198;
-        int count = _postProcessCounts.GetValueOrDefault(requestId);
-        if (eligible == 0 || count > limit) return false;
-        _postProcessCounts[requestId] = count + 1;
-        return true;
-    }
-
     // The world request chain visits a live cluster even when none of its
     // members executed an order in this frame. Drive such a request once;
     // member execution remains the earlier path when it did occur.
-
-
-    internal float GroupExtentForTick(int tick)
-    {
-        if (_extentCache.Tick == tick) return _extentCache.Value;
-        _extentCache.Tick = tick;
-        _extentCache.Value = 0f;
-        foreach (UnitLegacy member in Members)
-            if (member?.Alive == true && !member.Removed
-                && _requestIds.ContainsKey(member)
-                && _activeOrders.TryGetValue(member, out MovementExecution order)
-                && order.IsActive)
-                _extentCache.Value = MathF.Max(_extentCache.Value,
-                    MathF.Max(member.CollisionSize, 1f));
-        return _extentCache.Value;
-    }
-
-    internal bool CanAdvanceSharedTarget(int requestId, MovementRequest route,
-        IReadOnlyList<UnitLegacy> members, int tick)
-    {
-        if (route == null || !route.HasTarget || route.IsFinalTarget
-            || members == null || members.Count == 0) return false;
-        if (_sharedRouteWaitTicks.GetValueOrDefault(requestId, int.MinValue) == tick)
-            return _sharedRouteAdvance.GetValueOrDefault(requestId);
-        bool anyCompleted = false;
-        bool anyFar = false;
-        for (int index = 0; index < members.Count; index++)
-        {
-            UnitLegacy member = members[index];
-            Vec2 target = route.CurrentTarget
-                + _memberOffsets.GetValueOrDefault(member);
-            Vec2 predicted = member.World?.MovementBatch
-                ?.PredictedObjectPoint(member) ?? member.Pos;
-            Vec2 delta = predicted - target;
-            float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
-            bool pointCompleted = _pointCompletionGenerations.TryGetValue(
-                    member, out int completedGeneration)
-                    && completedGeneration == route.Generation;
-            bool completed = pointCompleted
-                    || (distanceSquared <= MovementExecution.NativeMovementArrivalRadius
-                        * MovementExecution.NativeMovementArrivalRadius
-                        && member.Transform.IsFacingToward(target,
-                            MovementExecution.NativeMovementArrivalAngle));
-            if (completed) anyCompleted = true;
-            else if (!(distanceSquared < (CaptainWideRequest ? 16f : 256f)))
-                anyFar = true;
-        }
-        int waitCount = _sharedRouteWaitCounts.GetValueOrDefault(requestId);
-        bool advance = anyCompleted
-            && (FormationEnabled || !anyFar || waitCount > 99);
-        int nextWait = anyCompleted && !advance ? waitCount + 1 : waitCount;
-        _sharedRouteWaitTicks[requestId] = tick;
-        _sharedRouteWaitCounts[requestId] = nextWait;
-        _sharedRouteAdvance[requestId] = advance;
-        return advance;
-    }
-
-    internal static (bool Advance, int NextWait) EvaluateFormationAdvance(
-        bool formationEnabled,
-        IReadOnlyList<(bool Completed, float Distance)> members,
-        int waitCount)
-    {
-        if (members == null || members.Count == 0) return (false, waitCount);
-        bool anyCompleted = false;
-        bool anyFar = false;
-        foreach ((bool completed, float distance) in members)
-        {
-            if (completed)
-            {
-                anyCompleted = true;
-                continue;
-            }
-            if (!(distance * distance < 256f)) anyFar = true;
-        }
-        if (!anyCompleted) return (false, waitCount);
-        if (formationEnabled || !anyFar || waitCount > 99)
-            return (true, waitCount);
-        return (false, waitCount + 1);
-    }
-
-
-
-
-
-
-
-
 
     internal static UnitLegacy SelectNativeAnchor(IReadOnlyList<UnitLegacy> members,
         Func<UnitLegacy, Vec2> reference, Func<UnitLegacy, bool> routeCapable)
@@ -304,19 +135,9 @@ public sealed class MovementGroup
         return capableAnchor ?? fallbackAnchor;
     }
 
-
-
     static MovementGroup()
     {
     }
-
-
-
-
-
-
-
-
 
     internal void RebuildRequestTargets(int requestId, Vec2 sharedTarget,
         IReadOnlyList<UnitLegacy> members)
@@ -358,8 +179,6 @@ public sealed class MovementGroup
         if (_adjustedTargetRequests.Contains(requestId))
             _suppressionCooldowns[requestId] = 0x42;
     }
-
-
 
     internal void PrepareTargetObjectLifecycle(UnitLegacy unit, int requestId, int tick)
     {
@@ -405,14 +224,6 @@ public sealed class MovementGroup
         }
         return members > 1;
     }
-
-
-
-
-
-
-
-
 
         internal string DescribeRequestLifetime(int requestId)
     {

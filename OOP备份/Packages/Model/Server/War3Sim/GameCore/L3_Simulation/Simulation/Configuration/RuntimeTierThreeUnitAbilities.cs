@@ -9,7 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Ability
 {
     public int AttackEffectPriority=>0x18; // 586fe0 / 586d70.
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Duration { get; private set; }
@@ -111,12 +111,12 @@ public sealed class RuntimePulverizeAbility : Ability
         0x3e159b3du,0x3e39db23u,0x3e5fa440u,0x3e832ca5u,0x3e973190u,0x3eaaa64cu,0x3ec19653u,
         0x3ed73190u,0x3eebe0dfu,0x3f000000u,0x3f147454u,0x3f2aa64cu,0x3f45460bu,0x3f800000u,
     }.Select(BitConverter.UInt32BitsToSingle).ToArray();
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Chance { get; private set; }
     public float ProcBaseChance { get; private set; }
     public int ProcAttempts=>ProcState()?.Attempts??1;
-    UnitPulverizeProc ProcState()
+    internal UnitPulverizeProc ProcState()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitPulverizeProc>() ?? unit?.AddComponent<UnitPulverizeProc>();
@@ -142,45 +142,9 @@ public sealed class RuntimePulverizeAbility : Ability
     public override void OnLevelUp()=>RefreshPulverizeData();
     public override void OnLevelDown()=>RefreshPulverizeData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public void TryLaunchPulverize(UnitLegacy target)
-    {
-        if(IsDisabled||Owner?.World==null||target?.Alive!=true)return;
-        // 5866d0 resets the failure counter only on a proc; 562e80 releases
-        // the area effect independently of the ordinary attack's final damage.
-        UnitPulverizeProc proc=ProcState();
-        if(proc==null)return;
-        if(Owner.World.Rng.NextSingle()>ProcBaseChance*proc.Attempts)
-        {proc.Attempts++;return;}
-        proc.Attempts=1;
-        if(Owner.IsIllusion)return; // 592d80 rejects the illusion source.
-        Vec2 center=Owner.Pos;
-        foreach(UnitLegacy victim in RuntimeSpatialUnitQuery.Around(Owner.World,center,HalfRadius).Where(unit=>unit.Alive&&!unit.Removed
-                    &&!ReferenceEquals(unit,Owner)&&CanAffect(unit)
-                    &&Vec2.Dist(unit.Pos,center)<=HalfRadius)
-                .OrderBy(unit=>unit.SimulationId).ToArray())
-        {
-            float amount=Vec2.Dist(victim.Pos,center)<=FullRadius?Damage:Damage*.5f;
-            victim.TakeDamage(new DamageData { Source=Owner,Amount=amount,
-                AttackType=AttackType.Spells,DamageType=DamageType.Enhanced });
-        }
-        foreach(string art in SpecialArts)
-            Owner.World.AddSpecialEffect(art,center,lifeSpan:1.2f);
-        foreach(string art in AreaEffectArts)
-            Owner.World.AddSpecialEffect(art,center,lifeSpan:1.2f);
-        foreach(string art in EffectArts)
-            Owner.World.AddSpecialEffect(art,center,lifeSpan:1.2f);
-        foreach(string art in CasterArts)
-            SpawnAttachedArt(art,Owner,CasterAttachments,1.2f);
-    }
-    bool CanAffect(UnitLegacy target)
-    {
-        // A player-issued attack can ignore factions for its primary target;
-        // that order flag must not broaden the passive area effect's targets.
-        var relations=CastTargets&(TargetFlags.Enemy|TargetFlags.Ally);
-        bool allied=Owner.World.AreAllied(Owner,target);
-        if((relations==TargetFlags.Enemy&&allied)||(relations==TargetFlags.Ally&&!allied))return false;
-        return target.CanBeTargetedBy(Owner,CastTargets,ignoreVisibility:true,useHeroSpellRules:true);
-    }
+    public void TryLaunchPulverize(UnitLegacy target)=>PulverizeSystem.TryLaunchPulverize(this,target);
+    internal void SpawnPulverizeCasterArt(string art)=>SpawnAttachedArt(art,Owner,CasterAttachments,1.2f);
+
 }
 
 /// <summary>Corrosive Breath（Acor）：攻击建筑后按 DataA 每秒造成 Dur 秒伤害。</summary>
@@ -218,7 +182,7 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
 
 public sealed class RuntimeDispelMagicAbility : Ability
 {
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     readonly bool Area;
     private bool RemoveBothPolarities{get;set;}
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
@@ -387,7 +351,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
 
 public sealed class RuntimePossessionAbility : Ability
 {
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     UnitPossession State()=>Owner?.EcsUnit?.GetComponent<UnitPossession>();
     UnitPossession Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitPossession>()??u.AddComponent<UnitPossession>();}return s;}
     internal UnitLegacy CastTarget{get=>State()?.Target;set{var s=Ensure();if(s!=null)s.Target=value;}}
@@ -495,7 +459,7 @@ public sealed class RuntimeControlMagicAbility : Ability
     War3ObjectData _objects;
     public RuntimeControlMagicAbility() { }
     public RuntimeControlMagicAbility(War3ObjectData objects) { _objects=objects; }
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumLevel { get; private set; }
@@ -563,7 +527,7 @@ public sealed class RuntimeControlMagicAbility : Ability
 
 public sealed class RuntimeSpellStealAbility : Ability
 {
-    TargetFlags CastTargets;
+    internal TargetFlags CastTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;

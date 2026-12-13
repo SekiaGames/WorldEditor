@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerMana { get; private set; }
@@ -28,7 +29,7 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
         if(CheckCanUse(target,point,orderId))Deactivate();
         return false; // 3e0e30 skips the ordinary cast predicate for this direction.
     }
-    void Deactivate()
+    internal void Deactivate()
     {
         if(Owner==null)return;
         War3UnitBridge.RemoveManaShield(Owner);
@@ -61,29 +62,8 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>RefreshManaShieldData();
     public override void OnLevelDown()=>RefreshManaShieldData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Active)
-        {
-            Deactivate();
-            return;
-        }
-        float duration=Owner.UsesHeroSpellRules
-            ?RuntimeAbilityNumbers.ReadFloat(ObjectData,"HeroDur",Math.Max(1,Level),0)
-            :RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",Math.Max(1,Level),0);
-        War3UnitBridge.ApplyManaShield(Owner,DamagePerMana,DamageAbsorbedFactor,duration);
-        var display=new AbilityDisplayBuff(true);
-        BuffTypeData data=objects?.GetBuff(ShieldBuffRawcode);
-        if(data!=null)display.BindBuffObjectData(ShieldBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else
-        {
-            display.BindObjectData(ShieldBuffRawcode,ObjectData,Math.Max(1,Level));
-            display.SourceAbility=this;
-        }
-        display.Duration=duration;display.Permanent=duration<=0;
-        Owner.AddAbility(display);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaShieldAbilitySystem.OnEffect(this,target,point);
+
     public override void OnRemove()=>Deactivate();
 
 
