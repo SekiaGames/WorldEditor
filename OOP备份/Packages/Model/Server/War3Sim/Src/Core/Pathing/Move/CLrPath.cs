@@ -122,7 +122,7 @@ public sealed class CLrPath
     static readonly bool ReleaseNativeContactEnabled =
         Environment.GetEnvironmentVariable("OPENWC3_NATIVE_CONTACT_DISPATCH") != "0";
     [StaticField]
-    static readonly bool PartialNativeHandoffEnabled =
+    internal static readonly bool PartialNativeHandoffEnabled =
         Environment.GetEnvironmentVariable("OPENWC3_PARTIAL_NATIVE_HANDOFF") != "0";
     internal bool NativeNormalContactDispatch
     {
@@ -216,76 +216,7 @@ public sealed class CLrPath
 
 
     internal CursorState UpdateCore(Vec2 curPos, int frame, out Vec2 nextWaypoint)
-    {
-        LastNativeEarlyReturnWithoutWaypointWrite = false;
-        nextWaypoint = curPos;
-    FrameCounter= frame;
-        if (Closed)
-        {
-            nextWaypoint = curPos;
-            LastNativeEarlyReturnWithoutWaypointWrite = true;
-            return CursorState.GivenUp;
-        }
-        if (SuspendCount > 0)
-        {
-            // 112230 returns Suspended even when this decrement reaches zero;
-            // setup resumes on the next invocation (contact_order_resume.json).
-    SuspendCount--;
-            nextWaypoint = DeferredWaypoint(curPos);
-            LastNativeEarlyReturnWithoutWaypointWrite = true;
-            return CursorState.Suspended;
-        }
-        Vec2 arrivalPosition = ContactTarget != null && Self != null
-            ? Self.Pos : curPos;
-        if (Vec2.Dist(arrivalPosition, ArrivalGoal) <= Math.Max(CompletionRadius, GoalTolerance))
-            return CursorState.Arrived;
-
-        if (NeedsRepath)
-        {
-    NeedsRepath= false;
-            return this.RequestReroute(curPos, out nextWaypoint);
-        }
-        if (CoarseWaypoints == null) return CursorState.GivenUp;
-        // The point before the destination is represented by a typed sentinel
-        // edge.  Consume it before AdvanceFine attempts to interpret the remote
-        // endpoint as an ordinary world-space segment.
-        WaygateConsumeResult waygate=TryConsumeWaygate(curPos);
-        if(waygate==WaygateConsumeResult.Consumed)return CursorState.Waygate;
-        if(waygate==WaygateConsumeResult.Blocked)
-        {
-            // 112660 and 1137c0 both latch +94 to at least 0x14 after
-            // 112460 reports a failed connector landing.
-        SuspendCount = Math.Max(SuspendCount, SuspendFrames);
-            nextWaypoint=DeferredWaypoint(curPos);
-            return CursorState.Refining;
-        }
-
-        if (PartialNativeHandoffEnabled
-            && !CoarseReachedGoal && CoarseWaypoints.Count > 1
-            && Vec2.Dist(AdaptiveGoal, GoalPoint) > 0.001f
-            && CoarseCursor >= CoarseWaypoints.Count
-            && FineWaypoints != null && FineCursor >= FineWaypoints.Count)
-        {
-            
-            NativeNormalContactDispatch = true;
-        }
-        CursorState r = AdvanceFine(curPos, out nextWaypoint);
-        if (r == CursorState.Stepping)
-        {
-            if (!NativeNormalContactDispatch) return r;
-            return AdvanceNormalContact(curPos, out nextWaypoint);
-        }
-        if (r == CursorState.Refining) return r;   // 细搜等待或失败，本帧不进粗层
-        // The fine layer returns zero only when its current step is complete;
-        // a failed 113380 search returns 2 and stops before coarse dispatch.
-        // Native 1123b0 fetches/rebuilds the coarse slot (114430) before
-        // probing the local frontier (112890). Falling through the legacy
-        // AdvanceCoarse/LocalCollisionThenReroute path reversed that order:
-        // a stale contact could repeatedly return 4 without ever rebuilding.
-        return NativeNormalContactDispatch
-            ? AdvanceNormalContact(curPos, out nextWaypoint)
-            : AdvanceCoarse(curPos, out nextWaypoint);
-    }
+        => CLrPathBehaviorSystem.UpdateCore(this, curPos, frame, out nextWaypoint);
 
     internal enum NativeCoarseAction { Rebuild, Contact, Reselect, FineHandoff, Terminal }
 
@@ -387,7 +318,7 @@ public sealed class CLrPath
         => CLrPathBehaviorSystem.TryAheadCoarse(this, curPos, out target);
 
     // 细路径推进: 自动跳过已抵达的航点 + 视线拉绳 + 段细化
-    CursorState AdvanceFine(Vec2 curPos, out Vec2 nextWaypoint)
+    internal CursorState AdvanceFine(Vec2 curPos, out Vec2 nextWaypoint)
     {
         nextWaypoint = curPos;
         var previousFine = FineWaypoints;
@@ -475,7 +406,7 @@ public sealed class CLrPath
         => CLrPathBehaviorSystem.SkipInitialCoarseCell(this, curPos);
 
     // 粗路径推进: 取下一粗航点, 触发重算/重寻
-    CursorState AdvanceCoarse(Vec2 curPos, out Vec2 nextWaypoint)
+    internal CursorState AdvanceCoarse(Vec2 curPos, out Vec2 nextWaypoint)
     {
         nextWaypoint = curPos;
         if (CoarseCursor < CoarseWaypoints.Count)
@@ -517,9 +448,9 @@ public sealed class CLrPath
         return this.RequestReroute(curPos, out nextWaypoint);
     }
 
-    enum WaygateConsumeResult { None,Consumed,Blocked }
+    internal enum WaygateConsumeResult { None,Consumed,Blocked }
 
-    WaygateConsumeResult TryConsumeWaygate(Vec2 curPos)
+    internal WaygateConsumeResult TryConsumeWaygate(Vec2 curPos)
     {
         // 112780 reads the sentinel from the fine (+60/+78) table. The
         // managed buffer omits the sentinel slot and retains its typed edge.
