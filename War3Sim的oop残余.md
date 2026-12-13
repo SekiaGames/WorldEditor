@@ -88,7 +88,7 @@ PY
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 18,535 |
 | 视图层（ModelView/Client/GameView） | 54 | 15,020 |
-| 路径镜像（Src/Core/Pathing） | 42 | 12,149 |
+| 路径镜像（Src/Core/Pathing） | 42 | 11,994 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,640 |
 | 能力（Src/Abilities） | 18 | 1,937 |
