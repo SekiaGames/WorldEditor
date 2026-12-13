@@ -101,22 +101,14 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeDrunkenHazeBuff(
     float missChance,float moveSpeedReduction,float fireDamageIncrease) : Buff
 {
-    float _appliedMove;
+    internal float MoveSpeedReduction=>moveSpeedReduction;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Drunken Haze")??"Drunken Haze";
     public float MissChance=>missChance;
     public float FireDamageIncrease=>fireDamageIncrease;
 
-    protected override void OnBuffAdd()
-    {
-        _appliedMove=Owner.MoveSpeedBase*moveSpeedReduction;
-        Owner.SpeedBonus-=_appliedMove;
-    }
-    protected override void OnBuffRemove()
-    {
-        Owner.SpeedBonus+=_appliedMove;
-        _appliedMove=0;
-    }
+    protected override void OnBuffAdd()=>DrunkenHazeBuffSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>DrunkenHazeBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData d)
     {
         if(d.IsAttack&&!d.CannotMiss&&Owner.World.Rng.NextSingle()<missChance)
