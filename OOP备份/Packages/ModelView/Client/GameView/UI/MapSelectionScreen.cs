@@ -31,7 +31,6 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
     const float RowPitch = RowHeight + RowGap;
     const int PageSize = 8;
 
-    readonly List<string> _maps;
     readonly List<MapRowButton> _rows = new();
     readonly ListViewport _listViewport;
     readonly StringFrame _pageStatus;
@@ -50,8 +49,13 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
     EntityRef<ET.Client.UIMapSelectComponent> _stateRef;
 
     ET.Client.UIMapSelectComponent _state => _stateRef;
+    List<string> Maps => _state?.Maps;
 
-    public void AttachState(EntityRef<ET.Client.UIMapSelectComponent> state) => _stateRef = state;
+    public void AttachState(EntityRef<ET.Client.UIMapSelectComponent> state)
+    {
+        _stateRef = state;
+        InitializeMapList();
+    }
 
     int _pageIndex
     {
@@ -94,9 +98,6 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
             MouseTransparent = true,
         };
         Root.AddChild(_panel);
-        _maps = new List<string>(ListGmapsFullPaths());
-        _maps.Sort(CompareBySize);
-
         _glue = new GlueModelLayer(Node, GlueModelLayer.SkirmishBackground);
 
         var title = Text("MapSelectionTitle", 28, new NVector4(1f, .86f, .42f, 1f));
@@ -118,7 +119,6 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         _listViewport = new ListViewport("MapListViewport");
         listPanel.AddChild(_listViewport);
         Place(_listViewport, 356, 390, listPanel, 20, 58);
-        BuildRows();
         _previousPage = Button("PreviousMapPageButton", "上一页",
             button => ChangePage(-1, button));
         listPanel.AddChild(_previousPage);
@@ -183,8 +183,18 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         };
         _raceSelection.Cancelled += () => RaceSelectionCancelled?.Invoke();
         Root.AddChild(_raceSelection);
+    }
 
-        if (_maps.Count > 0) Select(_maps[0]);
+    void InitializeMapList()
+    {
+        if (_state == null) return;
+        if (Maps.Count == 0)
+        {
+            Maps.AddRange(ListGmapsFullPaths());
+            Maps.Sort(CompareBySize);
+        }
+        if (_rows.Count == 0 && Maps.Count > 0) BuildRows();
+        if (Maps.Count > 0) Select(Maps[0]);
         else
         {
             _play.Disabled = true;
@@ -233,9 +243,9 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
 
     void BuildRows()
     {
-        for (int i = 0; i < _maps.Count; i++)
+        for (int i = 0; i < Maps.Count; i++)
         {
-            string path = _maps[i];
+            string path = Maps[i];
             var row = new MapRowButton($"MapRow{i}", path);
             row.Clicked += _ => Select(path);
             StringFrame label = Text(row.Name + "Text", 15, new NVector4(.94f, .94f, .9f, 1f));
@@ -387,7 +397,7 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         int next = Math.Clamp(_pageIndex + delta, 0, PageCount - 1);
         if (next == _pageIndex) return;
         _pageIndex = next;
-        Select(_maps[_pageIndex * PageSize]);
+        Select(Maps[_pageIndex * PageSize]);
         UpdatePageLayout();
     }
 
