@@ -72,9 +72,9 @@ public sealed class FarSight : Ability
 
 public sealed class FarSightRevealBuff : Buff
 {
-    readonly Vec2 _center;
-    readonly float _radius;
-    readonly int _detectionMode;
+    internal readonly Vec2 _center;
+    internal readonly float _radius;
+    internal readonly int _detectionMode;
     public FarSightRevealBuff(Vec2 center, float radius, float duration,int detectionMode=0)
     {
         _center = center;
@@ -83,13 +83,8 @@ public sealed class FarSightRevealBuff : Buff
         _detectionMode=detectionMode;
     }
     public override string Name => "远视揭示";
-    protected override void OnBuffAdd()
-    {
-        if(Owner.World is World world)
-            War3FarSightRevealOps.Begin(world,
-                new PlayerReveal(_center.X,_center.Y,_radius,Owner.PlayerId),
-                Duration,_detectionMode);
-    }
+    protected override void OnBuffAdd()=>CampaignAndAuraBuffSystem.FarSightReveal_OnBuffAdd(this);
+
     protected override void OnBuffRemove() { }
 
 
@@ -296,28 +291,15 @@ sealed class DarkConversionBuff : Buff
     string resultId;
     internal string ResultId => resultId;
     public DarkConversionBuff(string resultId) {_magic=false; this.resultId = resultId; _positive = false; }
-    bool ControlApplied
+    internal bool ControlApplied
     {
         get => ET.OpenWC3.Game.DarkConversionStateSystem.ControlApplied(this);
         set => ET.OpenWC3.Game.DarkConversionStateSystem.SetControlApplied(this, value);
     }
+    protected override void OnBuffAdd()=>DarkConversionBuffStateSystem.OnBuffAdd(this);
+    protected override void OnBuffRemove()=>DarkConversionBuffStateSystem.OnBuffRemove(this);
     public override string Name => "黑暗转换";
     public override bool TickRunsWhilePaused => true;
-    protected override void OnBuffAdd()
-    {
-        // 4fa8c0 -> 4fab50 increments the same +ec/+54 counters as Sleep.
-        // Conversion has its own damage handler, so damage does not wake it.
-        Owner.AddState(StateModType.Sleep);
-        Owner.Orders.InterruptCurrentCast();
-        Owner.Abilities.CancelChannel();
-        Owner.AddState(StateModType.InternalPause);
-        ControlApplied=true;
-    }
-    protected override void OnBuffRemove()
-    {
-        if(!ControlApplied)return;
-        Owner.RemoveState(StateModType.Sleep);
-        Owner.RemoveState(StateModType.InternalPause);
-        ControlApplied=false;
-    }
+
+
 }
