@@ -24,9 +24,6 @@ enum RefineResult { Ok, Throttled, Deferred, Failed }
 [EnableClass]
 public sealed class CLrPath
 {
-    readonly CLrPathingSys _createdCoarse;
-    readonly CLrPathingAcc _createdFine;
-    readonly object _createdWorkOwner;
     internal CLrPathingSys Coarse { get => Cursor.Coarse; set => Cursor.Coarse = value; }
     CLrPathingAcc Fine { get => Cursor.Fine; set => Cursor.Fine = value; }
     internal CProximityMap MapRef { get => Cursor.Map; set => Cursor.Map = value; }
@@ -172,14 +169,11 @@ public sealed class CLrPath
     public CLrPath(CLrPathingSys coarse, CLrPathingAcc fine,
         object pathingWorkOwner = null)
     {
-        _createdCoarse = coarse;
-        _createdFine = fine;
-        _createdWorkOwner = pathingWorkOwner ?? this;
         _stagingCursor = PathCursorState.CreateDefault(NativeContactEnabled);
         _stagingCursor.Coarse = coarse;
         _stagingCursor.Fine = fine;
         _stagingCursor.Map = coarse?.Map;
-        _stagingCursor.PathingWorkOwner = _createdWorkOwner;
+        _stagingCursor.PathingWorkOwner = pathingWorkOwner ?? this;
     }
 
     // Clear only the state that SetPath does not already replace. The caller
