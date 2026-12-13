@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -109,22 +109,8 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
         return CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        float lifeCost=LifePerWellMana>0
-            ?Math.Max(0,target.MaxLife-target.Life)/LifePerWellMana:0;
-        float manaCost=TargetManaPerWellMana>0
-            ?Math.Max(0,target.MaxMana-target.Mana)/TargetManaPerWellMana:0;
-        float requested=lifeCost+manaCost;
-        if(requested<=0)return;
-        float spent=Math.Min(Owner.Mana,requested);
-        float scale=spent/requested;
-        if(lifeCost>0)target.Heal(lifeCost*scale*LifePerWellMana);
-        if(manaCost>0)target.Mana=Math.Min(target.MaxMana,
-            target.Mana+manaCost*scale*TargetManaPerWellMana);
-        Owner.Mana=Math.Max(0,Owner.Mana-spent);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>MoonWellReplenishAbilitySystem.OnEffect(this,target,point);
+
 }
 
 /// <summary>十胜石雕像生命/魔法脉冲（Arpl/Arpm）。</summary>
@@ -132,6 +118,7 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
 
 public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
 {
+    internal bool RestoresMana=>restoresMana;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public float Amount { get; private set; }
@@ -152,7 +139,7 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
 
     public override void OnLevelUp()=>RefreshStatueData();
     public override void OnLevelDown()=>RefreshStatueData();
-    bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
+    internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&Owner.World.AreAllied(Owner,unit)
         &&Vec2.Dist(unit.Pos,Owner.Pos)<=ConfiguredAreaOfEffect
         &&(restoresMana?unit.Mana<unit.MaxMana-.01f:unit.Life<unit.MaxLife-.01f)
@@ -171,18 +158,6 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         return any&&CheckCanUse(null,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||Amount<=0)return;
-        List<UnitLegacy> candidates=Owner.World.RentUnitList();
-        Owner.World.CollectNearbyUnits(Owner.Pos,ConfiguredAreaOfEffect,candidates);
-        foreach(UnitLegacy unit in candidates.Where(Eligible)
-                    .OrderBy(unit=>Vec2.Dist(unit.Pos,Owner.Pos))
-                    .ThenBy(unit=>unit.SimulationId).Take(MaximumTargets))
-        {
-            if(restoresMana)unit.Mana=Math.Min(unit.MaxMana,unit.Mana+Amount);
-            else unit.Heal(Amount);
-        }
-        Owner.World.ReturnUnitList(candidates);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>StatueReplenishAbilitySystem.OnEffect(this,target,point);
+
 }

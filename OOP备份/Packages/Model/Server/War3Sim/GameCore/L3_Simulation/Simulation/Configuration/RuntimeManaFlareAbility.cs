@@ -10,9 +10,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
 {
-    RuntimeManaFlareBuff _buff;
+    internal War3ObjectData Objects=>objects;
+    internal RuntimeManaFlareBuff _buff;
     UnitManaFlare State()=>Owner?.EcsUnit?.GetComponent<UnitManaFlare>();
-    UnitManaFlare Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitManaFlare>()??u.AddComponent<UnitManaFlare>();}return s;}
+    internal UnitManaFlare Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitManaFlare>()??u.AddComponent<UnitManaFlare>();}return s;}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>_buff!=null&&Owner?.Alive==true&&!Owner.Removed;
     public float Remaining=>_buff?.RemainingSeconds??0;
@@ -39,27 +40,13 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     public override float ExpectedChannelDuration=>Math.Max(0,GetLevelFloat("Dur"));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.Alive==true&&!Owner.Removed&&!Active&&!Owner.State.Channeling;
-    void RegisterReactions()
+    internal void RegisterReactions()
     {
         if(Owner?.World?.Scene is { } scene)
             ET.EventSystem.Instance.Publish(scene,new War3ManaFlareReactionRegistered{Ability=this,Registered=true});
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        RegisterReactions();
-        string id=BuffRawcodes.FirstOrDefault()??"Bmfl";
-        var buff=new RuntimeManaFlareBuff(Math.Max(0,GetLevelFloat("DataE")))
-            {Caster=Owner,SourceAbility=this};
-        var data=objects?.GetBuff(id);
-        if(data!=null)buff.BindBuffObjectData(id,data,Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(id,ObjectData,Math.Max(1,Level));
-        buff.Duration=ExpectedChannelDuration;
-        buff.Permanent=buff.Duration<=0;
-        _buff=buff;var s=Ensure();if(s!=null)s.ReactionReadyAt=Owner.World.Now;
-        Owner.AddAbility(buff);
-        Owner.Flags|=UnitFlags.Channeling;
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaFlareAbilitySystem.OnEffect(this,target,point);
+
     public void NotifyBuffEnded(RuntimeManaFlareBuff buff)
     {
         if(!ReferenceEquals(_buff,buff))return;

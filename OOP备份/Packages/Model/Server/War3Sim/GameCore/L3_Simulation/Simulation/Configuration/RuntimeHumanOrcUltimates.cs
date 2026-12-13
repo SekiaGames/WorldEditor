@@ -13,7 +13,7 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     internal float ScanRemaining{get=>State()?.ScanRemaining??0;set{var s=Ensure();if(s!=null)s.ScanRemaining=value;}}
     internal float RefreshRemaining{get=>State()?.RefreshRemaining??0;set{var s=Ensure();if(s!=null)s.RefreshRemaining=value;}}
-    HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
+    internal HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
     public float Duration { get; private set; }
@@ -28,16 +28,8 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        Remaining=Duration;
-        ScanRemaining=.25f;
-        RefreshRemaining=.5f;
-        RangeMembers.Clear();
-        Owner.Flags|=UnitFlags.Channeling;
-        // RangeListener registration schedules its first query at now + .25;
-        // it does not synchronously grant protection during SpellEffect.
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>VoodooAbilitySystem.OnEffect(this,target,point);
+
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {

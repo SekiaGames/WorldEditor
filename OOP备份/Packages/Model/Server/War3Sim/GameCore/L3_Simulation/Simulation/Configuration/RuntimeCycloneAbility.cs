@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _targets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float NormalDuration { get; private set; }
@@ -38,29 +39,8 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
         target?.Alive==true&&!target.IsBuilding&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
         &&target.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        // 49ca10 calls 4713d0 for physical then magic, with both signs enabled.
-        // Aura and timed-life buffs are excluded; AutoDispel is not a restriction.
-        foreach(Buff old in target.Abilities.OfType<Buff>()
-                    .Where(buff=>buff.Physical&&!buff.Aura&&!buff.TimedLife).ToArray())
-            target.RemoveAbility(old);
-        foreach(Buff old in target.Abilities.OfType<Buff>()
-                    .Where(buff=>buff.Magic&&!buff.Aura&&!buff.TimedLife).ToArray())
-            target.RemoveAbility(old);
-        bool alternate=AlternateModeAllowed&&!(Owner?.World?.GameplayConfigOrNull?.CycloneStasis??false);
-        var buff=new RuntimeCycloneBuff(alternate);
-        BuffTypeData data=objects?.GetBuff(CycloneBuffRawcode);
-        if(data!=null)buff.BindBuffObjectData(CycloneBuffRawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(CycloneBuffRawcode,ObjectData,Math.Max(1,Level));
-        buff.Caster=Owner;buff.SourceAbility=this;
-        // Original 4acda0 retains signed duration; 4bd330 forwards it to 5126f0.
-        buff.Duration=target.UsesHeroSpellRules?HeroDuration:NormalDuration;
-        buff.Permanent=buff.Duration<=0;
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>CycloneAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

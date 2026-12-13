@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -6,8 +6,9 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    RuntimeDivineShieldBuff _shield;
+    internal RuntimeDivineShieldBuff _shield;
     public bool Active => _shield != null && Owner?.Abilities.Contains(_shield) == true;
     public bool CanDeactivate => RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0)!=0
         && Owner?.World?.GameplayConfigOrNull?.CanDeactivateDivineShield == true;
@@ -54,33 +55,8 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public override void OnLevelDown()=>RefreshDivineShieldData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner==null)return;
-        foreach(ObjectDataBuff purge in Owner.Abilities.OfType<ObjectDataBuff>()
-                    .Where(buff=>buff.Rawcode.Equals("Bprg",
-                        StringComparison.OrdinalIgnoreCase)).ToArray())
-            Owner.RemoveAbility(purge);
-        string buffId=DivineShieldBuffRawcode is {Length:>=4} id?id[..4]:"BHds";
-        var existing=Owner.Abilities.OfType<RuntimeDivineShieldBuff>()
-            .FirstOrDefault(buff=>buff.Rawcode.Equals(buffId,
-                StringComparison.OrdinalIgnoreCase));
-        if(existing!=null)
-        {
-            existing.RefreshShield(Owner.UsesHeroSpellRules
-                ?HeroDuration:NormalDuration);
-            return;
-        }
-        var buff=new RuntimeDivineShieldBuff();
-        BuffTypeData data=objects?.GetBuff(buffId);
-        if(data!=null)buff.BindBuffObjectData(buffId,data,
-            Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(buffId,ObjectData,
-            Math.Max(1,Level));
-        buff.ApplyDuration(NormalDuration,HeroDuration);
-        _shield=buff;
-        Owner.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DivineShieldAbilitySystem.OnEffect(this,target,point);
+
 }
 
 

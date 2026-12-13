@@ -5,20 +5,13 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSentryWardAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public string WardUnitRawcode=>GetLevelString("UnitID").SplitConfig(',')[0];
     public float WardDuration=>Math.Max(0,GetLevelFloat("Dur"));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null||objects.Get(WardUnitRawcode)==null)return;
-        var ward=RuntimeAbilityFactory.SpawnSummoned(objects,Owner,WardUnitRawcode,point,0,
-            facing:WardFacing.Of(Owner.World),resolveCreationPlacement:true);
-        var buff=new RuntimeSentryWardBuff();
-        buff.BindBuffObjectData("Beye",objects.GetBuff("Beye"),Math.Max(1,Level),Owner,this);
-        buff.Duration=WardDuration;buff.Permanent=WardDuration<=0;
-        ward.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SentryWardAbilitySystem.OnEffect(this,target,point);
+
 }
 
 public sealed class RuntimeSentryWardBuff : Buff

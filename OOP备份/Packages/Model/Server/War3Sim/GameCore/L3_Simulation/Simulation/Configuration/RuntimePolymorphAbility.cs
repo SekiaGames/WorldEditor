@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
 {
+    internal War3ObjectData Objects=>objects;
     TargetFlags _targets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -40,20 +41,8 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
             .Where(id=>id.Length==4&&objects?.Get(id)!=null).ToArray();
         return pool.Length==0?"":pool[Owner.World.Rng.Next(pool.Length)];
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;
-        foreach(var old in target.Abilities.OfType<RuntimePolymorphBuff>().ToArray())target.RemoveAbility(old);
-        string transformation=TransformationFor(target);
-        var form=objects?.Get(transformation);
-        var buff=new RuntimePolymorphBuff(transformation,form==null?null:form.GetInt("cargosize",0),form);
-        string id=BuffRawcodes.FirstOrDefault()??"Bply";
-        var data=objects?.GetBuff(id);
-        if(data!=null)buff.BindBuffObjectData(id,data,Math.Max(1,Level),Owner,this);
-        else buff.BindObjectData(id,ObjectData,Math.Max(1,Level));
-        buff.Caster=Owner;buff.SourceAbility=this;buff.ApplyDuration(Duration,Duration);
-        target.AddAbility(buff);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PolymorphAbilitySystem.OnEffect(this,target,point);
+
 }
 
 
