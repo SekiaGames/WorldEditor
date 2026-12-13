@@ -110,17 +110,6 @@ public sealed class PathCursor
     internal void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots) =>
         PathCursorFineSearchSystem.InstallRequestFineSlots(this, slots);
 
-    internal bool ConnectorEnabled(byte id)
-        => FineEngine != null && id < FineEngine.Connections.Count
-            && (FineEngine.Connections[id].flag & 1) != 0;
-
-    internal bool TryConnectorLanding(WorldPt landing)
-    {
-        if (Host == null) return false;
-        Host.PosX = landing.X;
-        Host.PosY = landing.Y;
-        return true;
-    }
     public SearchEngine CoarseEngine;
     public int CoarseCellsPerWorldUnit = 1;
     public float SizeB4;
@@ -131,82 +120,23 @@ public sealed class PathCursor
     public int? DiagnosticFineScale90Override;         // Isolated probe only; null preserves native sizing.
     public Execution.PathingSingleton Sys;             // 6f113870 入口更新 DAT_6fbc5fe8
 
-    public bool NeedsTargetRefresh(WorldPt target, long now, out bool refreshSignal)
-    {
-        // 独立构造的游标首次请求前以入世点初始化；后续只由 1152d0 模型更新。
-        if (RefreshComparePoint == null) RefreshComparePoint = PosNow;
-        var pos = RefreshComparePoint.Value;
-        // 114590 floors base-cell coordinates before shifting by one.
-        // Native Rig stores points in half-resolution fine coordinates.
-        int Quantize(float value) => (int)MathF.Floor(value * CoarseCellsPerWorldUnit) >> 1;
-        bool sameCell = Quantize(pos.X) == Quantize(target.X)
-                     && Quantize(pos.Y) == Quantize(target.Y);
-        if (sameCell) { refreshSignal = true; return false; }
-        refreshSignal = unchecked((uint)(now - RefreshStampA)) >= 10u
-                     && unchecked((uint)(now - RefreshStampB)) >= 10u;
-        return true;
-    }
-
-    // 行为级强制重搜桩；无目标参数的调用只重置节流戳。
-    public void RequestReSearch() { RefreshStampA = 0; RefreshStampB = 0; }
-    public void RequestReSearch(WorldPt target)
-    {
-        CoarseWaypoints = Array.Empty<WorldPt>(); CoarseCapacity = 0; CoarseCursor = -1;
-        ClearFineBuffer();
-        Status &= ~(NativeConstants.CurBit20Closed | NativeConstants.CurBit28CoarseOff
-                  | NativeConstants.CurBit29FineOff);
-        WaitCounter = 0; LadderDepth = 0;
-        AdaptiveTarget = target;
-        RefreshComparePoint = target;     // 6f1152d0@6f1152f5..6f1152fd
-        RequestTargetMirror = target;     // 6f1152d0@6f115302..6f11530a
-    }
-
-    // 119df0 calls 114e90(-1,1,0,1) for each member: discard both route
-    // buffers, clear the wait state and bit28/29, but keep bit30/31 and target fields
-    // and the quota node (arg10=0, so 114f50 is not called).
-    public void ResetForClusterRearm()
-    {
-        CoarseWaypoints = Array.Empty<WorldPt>(); CoarseCapacity = 0; CoarseCursor = -1;
-        ClearFineBuffer();
-        Status &= ~(NativeConstants.CurBit20Closed | NativeConstants.CurBit28CoarseOff
-                  | NativeConstants.CurBit29FineOff);
-        WaitCounter = 0; LadderDepth = 0;
-    }
-
-    public int SelectStatBucket()
-    {
-        if ((Status & NativeConstants.CurBit25Coarse) != 0) return 3;
-        if (Budget86 <= StatThresholdU16) return 2;
-        if ((Status & NativeConstants.CurBit26) != 0) return 1;
-        return 0;
-    }
+    internal bool ConnectorEnabled(byte id) => PathCursorRequestSystem.ConnectorEnabled(this, id);
+    internal bool TryConnectorLanding(WorldPt landing) => PathCursorRequestSystem.TryConnectorLanding(this, landing);
+    public bool NeedsTargetRefresh(WorldPt target, long now, out bool refreshSignal) =>
+        PathCursorRequestSystem.NeedsTargetRefresh(this, target, now, out refreshSignal);
+    public void RequestReSearch() => PathCursorRequestSystem.RequestReSearch(this);
+    public void RequestReSearch(WorldPt target) => PathCursorRequestSystem.RequestReSearch(this, target);
+    public void ResetForClusterRearm() => PathCursorRequestSystem.ResetForClusterRearm(this);
+    public int SelectStatBucket() => PathCursorRequestSystem.SelectStatBucket(this);
 
     public bool FinePending => _requestFineSlots != null
         ? (uint)_requestFineSlots.Cursor < (uint)_requestFineSlots.Slots.Count
         : (uint)FineSlotCursor < (uint)FineSlotCount; // 6f1195ab..b1
 
-    public bool RunRequestSearch(WorldPt selectedMemberPosition, bool allowConnectors = true)
-    {
-        Sys?.UpdateSizeClass(SizeB4);
-        var goal = AdaptiveTarget;
-        bool ok;
-        if ((Status & NativeConstants.CurBit21Fine) == 0)
-        {
-            // 113870@113969..113970 将变换后的 float 点对直接追加；不做 CellPos 截断。
-            FineWaypoints = new List<WorldPt> { goal };
-            _fineIndex = 0; FineCount = 2; FineSlotCount = 1; FineSlotCursor = 0;
-            InstallRequestFineSlots(new List<WorldPt> { goal });
-            ok = true;
-        }
-        else ok = RunFineSearch(selectedMemberPosition, goal, allowConnectors);
-        if (ok) ResetRequestFrontier(); // 115ef0→112580
-        return ok;
-    }
-    public void ResetRequestFrontier()
-    {
-        _requestFineSlots?.ResetFrontier();
-        SyncNativeFineCursor();
-    }
+    public bool RunRequestSearch(WorldPt selectedMemberPosition, bool allowConnectors = true) =>
+        PathCursorRequestSystem.RunRequestSearch(this, selectedMemberPosition, allowConnectors);
+    public void ResetRequestFrontier() => PathCursorRequestSystem.ResetRequestFrontier(this);
+
     internal bool RunCoarseSearch() => PathCursorCoarseSearchSystem.RunCoarseSearch(this);
 
     private bool SearchThrottleTryStart(ref long stamp, uint interval) =>
