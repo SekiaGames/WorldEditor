@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -18,13 +18,13 @@ public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Abilit
     public void RefreshPocketFactoryData()
     {
         int level=Math.Max(1,Level);
-        SpawnInterval=Math.Max(World.TickSeconds,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
+        SpawnInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataA",0,0));
         SpawnUnitId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataB",level);
         FactoryUnitId=RuntimeAbilityNumbers.ReadString(ObjectData,"UnitID",level);
-        SpawnDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        SpawnOffset=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
-        LeashRange=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0));
-        FactoryDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"Dur",level,0));
+        SpawnDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
+        SpawnOffset=Math.Max(0,GetLevelFloat("DataD",0,0));
+        LeashRange=Math.Max(0,GetLevelFloat("DataE",0,0));
+        FactoryDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
     }
     public override void OnLevelUp()=>RefreshPocketFactoryData();
     public override void OnLevelDown()=>RefreshPocketFactoryData();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityFeedback（Afbk）：命中时抽取目标魔法并按抽取量附加伤害。</summary>
@@ -19,16 +19,11 @@ public sealed class RuntimeFeedbackAbility : Ability
     public void RefreshFeedbackData()
     {
         int level=Math.Max(1,Level);
-        MaximumManaDrained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DamageRatio=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        MaximumHeroManaDrained=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,MaximumManaDrained));
-        HeroDamageRatio=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,DamageRatio));
-        SummonedDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
+        MaximumManaDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DamageRatio=Math.Max(0,GetLevelFloat("DataB",0,0));
+        MaximumHeroManaDrained=Math.Max(0,GetLevelFloat("DataC",0,MaximumManaDrained));
+        HeroDamageRatio=Math.Max(0,GetLevelFloat("DataD",0,DamageRatio));
+        SummonedDamage=Math.Max(0,GetLevelFloat("DataE",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

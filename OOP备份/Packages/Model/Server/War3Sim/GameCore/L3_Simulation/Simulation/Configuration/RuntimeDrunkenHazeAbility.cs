@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -20,16 +20,11 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
     public void RefreshDrunkenHazeData()
     {
         int level=Math.Max(1,Level);
-        FireDamageIncrease=RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0);
-        MissChance=Math.Clamp(RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0),0,1);
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        FireDamageIncrease=GetLevelFloat("DataA",0,0);
+        MissChance=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         HazeBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(HazeBuffRawcode.Length>4)HazeBuffRawcode=HazeBuffRawcode[..4];

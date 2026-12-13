@@ -275,7 +275,7 @@ private AboutDialogFrame _aboutDialog;
         _root.AddChild(_inventory);
         _root.AddChild(_queue);
         _root.AddChild(_tooltip);
-_chat = new ChatFrame(Node, UiToScreen);
+_chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         _chat.MessageSubmitted = (text, alliesOnly) => Submitted?.Invoke(text, alliesOnly);
         _controlGroups = new ControlGroupFrame(resolver);
         _controlGroups.CheatClicked = ToggleCheatDialog;

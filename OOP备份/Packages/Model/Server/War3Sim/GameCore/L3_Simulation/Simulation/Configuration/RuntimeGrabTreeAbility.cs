@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -21,12 +21,11 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
     public void RefreshGrabTreeData()
     {
         int level=Math.Max(1,Level);
-        AttackSpeedBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0);
-        DamageBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
-        TreeDamageBonus=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        EnabledAttackIndex=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataD",level,0);
-        MaximumAttacks=Math.Max(0,RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataE",level,0));
+        AttackSpeedBonus=GetLevelFloat("DataA",0,0);
+        DamageBonus=GetLevelFloat("DataB",0,0);
+        TreeDamageBonus=GetLevelFloat("DataC",0,0);
+        EnabledAttackIndex=GetLevelInt("DataD",0,0);
+        MaximumAttacks=Math.Max(0,GetLevelInt("DataE",0,0));
         OrderId="grabtree";
         GrabTreeBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);

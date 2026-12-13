@@ -24,16 +24,11 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
     public void RefreshInfernoData()
     {
         int level=Math.Max(1,Level);
-        ImpactDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        SummonedUnitDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        ImpactDelay=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        NormalStunDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroStunDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalStunDuration));
+        ImpactDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataB",0,0));
+        ImpactDelay=Math.Max(0,GetLevelFloat("DataC",0,0));
+        NormalStunDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroStunDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
         SummonedUnitRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"UnitID",level);
         if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];

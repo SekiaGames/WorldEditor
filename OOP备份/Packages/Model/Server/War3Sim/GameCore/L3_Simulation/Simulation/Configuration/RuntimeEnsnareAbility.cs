@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,16 +27,11 @@ public sealed class RuntimeEnsnareAbility : Ability
     public void RefreshEnsnareData()
     {
         int level=Math.Max(1,Level);
-        AirUnitLowerDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        AirUnitHeight=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        MeleeRange=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        AirUnitLowerDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
+        AirUnitHeight=Math.Max(0,GetLevelFloat("DataB",0,0));
+        MeleeRange=Math.Max(0,GetLevelFloat("DataC",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         var buffs=RuntimeAbilityNumbers.ReadString(
                 ObjectData,"BuffID",level).SplitConfig(',',
                 StringSplitOptions.RemoveEmptyEntries

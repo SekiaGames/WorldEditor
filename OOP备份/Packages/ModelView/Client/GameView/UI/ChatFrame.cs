@@ -34,17 +34,19 @@ private struct ChatLine
     private readonly Node _inputHost;
     private readonly Func<System.Numerics.Vector2, Vector2> _uiToScreen;
     private IUiRenderDevice _device;
-    private bool _inputActive;
-    private bool _alliesOnly;
-    private int _createdRows;
+    private readonly EntityRef<War3ChatFrameState> _stateRef;
+
+    private War3ChatFrameState State => _stateRef.Entity;
     private double _now;
 
-    public bool InputActive => _inputActive;
+    public bool InputActive => State.InputActive;
 
     public Action<string, bool> MessageSubmitted;
 
-    public ChatFrame(Node inputHost, Func<System.Numerics.Vector2, Vector2> uiToScreen) : base("Chat")
+    public ChatFrame(Node inputHost, Func<System.Numerics.Vector2, Vector2> uiToScreen,
+        War3ChatFrameState state) : base("Chat")
     {
+        _stateRef = state;
         MouseTransparent = true;
         _uiToScreen = uiToScreen;
         _inputHost = inputHost;
@@ -103,8 +105,8 @@ private struct ChatLine
 
     public void BeginInput(bool alliesOnly = false)
     {
-        _inputActive = true;
-        _alliesOnly = alliesOnly;
+        State.InputActive = true;
+        State.AlliesOnly = alliesOnly;
         _input.Text = "";
         _input.GrabFocus();
         PositionInputRow();
@@ -112,8 +114,8 @@ private struct ChatLine
 
     public void CancelInput()
     {
-        _inputActive = false;
-        _alliesOnly = false;
+        State.InputActive = false;
+        State.AlliesOnly = false;
         _input.ReleaseFocus();
         _input.Text = "";
     }
@@ -137,7 +139,7 @@ private struct ChatLine
             }
         }
 
-        Visible = _messages.Count > 0 || _inputActive;
+        Visible = _messages.Count > 0 || State.InputActive;
         Layout();
     }
 
@@ -182,9 +184,9 @@ private struct ChatLine
             HideExtraFrames(entry, rows);
         }
 
-        _inputBg.Visible = _inputActive;
-        _inputText.Visible = _inputActive;
-        if (!_inputActive) return;
+        _inputBg.Visible = State.InputActive;
+        _inputText.Visible = State.InputActive;
+        if (!State.InputActive) return;
         _inputBg.RenderBounds = new UiRect(M.ChatLeft, M.ChatBottom, InputWidth, InputHeight);
         _inputText.RenderBounds = new UiRect(M.ChatLeft + 8f, M.ChatBottom + 3f, InputWidth - 16f, step);
         _inputText.Text = "聊天: " + (_input.Text ?? "") + "_";
@@ -257,7 +259,7 @@ private struct ChatLine
 
     private StringFrame NewRow()
     {
-        var frame = new StringFrame($"ChatHistory{_createdRows++}")
+        var frame = new StringFrame($"ChatHistory{State.CreatedRows++}")
         {
             Color = new NVector4(0.9f, 0.9f, 0.9f, 1f),
             Alignment = TextAlignment.Left,
@@ -286,8 +288,8 @@ private struct ChatLine
     {
         string body = (text ?? "").Trim();
         if (body.Length == 0) return;
-        MessageSubmitted?.Invoke(body, _alliesOnly);
-        _alliesOnly = false;
+        MessageSubmitted?.Invoke(body, State.AlliesOnly);
+        State.AlliesOnly = false;
     }
 
     private static double Now() => Time.GetTicksMsec() / 1000.0;

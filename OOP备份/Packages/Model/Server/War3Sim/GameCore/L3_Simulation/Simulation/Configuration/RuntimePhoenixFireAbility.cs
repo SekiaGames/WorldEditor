@@ -24,16 +24,11 @@ public sealed class RuntimePhoenixFireAbility : Ability
     public void RefreshPhoenixFireData()
     {
         int level=Math.Max(1,Level);
-        InitialDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
+        InitialDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
         PhoenixFireBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(PhoenixFireBuffRawcode.Length>4)

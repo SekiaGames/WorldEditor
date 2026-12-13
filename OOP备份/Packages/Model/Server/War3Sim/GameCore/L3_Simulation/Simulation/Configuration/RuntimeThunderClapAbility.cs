@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -22,16 +22,11 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
     public void RefreshThunderClapData()
     {
         int level=Math.Max(1,Level);
-        Damage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
+        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
+        AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataD",0,0));
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         SlowBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];

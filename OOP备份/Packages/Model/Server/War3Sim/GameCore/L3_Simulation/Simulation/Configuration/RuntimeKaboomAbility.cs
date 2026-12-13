@@ -21,12 +21,12 @@ public sealed class RuntimeKaboomAbility : Ability
     public void RefreshKaboomData()
     {
         int level=Math.Max(1,Level);
-        FullDamageRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataA",level,0));
-        FullDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0));
-        PartialDamageRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0));
-        PartialDamage=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0));
+        FullDamageRadius=Math.Max(0,GetLevelFloat("DataA",0,0));
+        FullDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
+        PartialDamageRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
+        PartialDamage=Math.Max(0,GetLevelFloat("DataD",0,0));
         // DataE 是建筑趟的伤害倍率；缺列(空/"-")按 1 处理而不是 0，否则建筑会免疫。
-        float multiplier=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
+        float multiplier=GetLevelFloat("DataE",0,0);
         StructureDamageMultiplier=multiplier>0?multiplier:1f;
         // 半径必须递增：内圈半径 > 外圈时按外圈半径当内圈，避免出现"永远取不到外圈伤害"。
         if(PartialDamageRadius<FullDamageRadius)
