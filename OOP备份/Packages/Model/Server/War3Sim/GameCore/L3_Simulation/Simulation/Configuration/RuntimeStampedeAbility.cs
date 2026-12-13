@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -25,19 +25,13 @@ public sealed class RuntimeStampedeAbility : Ability
     public void RefreshStampedeData()
     {
         int level=Math.Max(1,Level);
-        BeastsPerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        BeastsPerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
         MissileCount=(int)BeastsPerSecond;
-        MissileCollisionRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        DamagePerMissile=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        CollisionRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataD",level,0));
-        DamageInterval=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataE",level,0));
-        Duration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
+        MissileCollisionRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
+        DamagePerMissile=Math.Max(0,GetLevelFloat("DataC",0,0));
+        CollisionRadius=Math.Max(0,GetLevelFloat("DataD",0,0));
+        DamageInterval=Math.Max(0,GetLevelFloat("DataE",0,0));
+        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
         _allowedTargets=RuntimeConfigCache.ReadTargets(
             RuntimeAbilityNumbers.ReadTargetRules(ObjectData,level));
         if(_allowedTargets==TargetFlags.None)

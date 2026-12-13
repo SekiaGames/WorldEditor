@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -23,16 +23,14 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
     public void RefreshSilenceData()
     {
         int level=Math.Max(1,Level);
-        AttacksPrevented=RuntimeAbilityNumbers.ReadInt(ObjectData,"DataA",level,0);
-        MissChance=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataB",level,0);
+        AttacksPrevented=GetLevelInt("DataA",0,0);
+        MissChance=GetLevelFloat("DataB",0,0);
         // 4e36d0 -> 4fab00/512d90 forwards DataC/DataD unchanged.
         // These are signed modifiers, not positive reduction magnitudes.
-        MoveSpeedFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataC",level,0);
-        AttackSpeedFactor=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        MoveSpeedFactor=GetLevelFloat("DataC",0,0);
+        AttackSpeedFactor=GetLevelFloat("DataD",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         SilenceBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);
         if(SilenceBuffRawcode.Length>4)

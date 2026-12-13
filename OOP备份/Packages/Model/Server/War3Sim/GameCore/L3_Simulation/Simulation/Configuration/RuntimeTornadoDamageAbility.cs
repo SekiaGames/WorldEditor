@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -21,17 +21,13 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
     public void RefreshTornadoDamageData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
 
-        InnerRadius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        InnerDamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        DataD=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataD",level,0);
-        DataE=RuntimeAbilityNumbers.ReadFloat(ObjectData,"DataE",level,0);
-        Radius=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Area",level,ConfiguredAreaOfEffect));
+        InnerRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
+        InnerDamagePerSecond=Math.Max(0,GetLevelFloat("DataC",0,0));
+        DataD=GetLevelFloat("DataD",0,0);
+        DataE=GetLevelFloat("DataE",0,0);
+        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
 
         DamageBuffRawcode=RuntimeAbilityNumbers.ReadString(
             ObjectData,"BuffID",level);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -34,18 +34,12 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
     public void RefreshVenomSpearData()
     {
         int level=Math.Max(1,Level);
-        DamagePerSecond=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataA",level,0));
-        MoveSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataB",level,0));
-        AttackSpeedReduction=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"DataC",level,0));
-        StackingType=RuntimeAbilityNumbers.ReadInt(
-            ObjectData,"DataD",level,0);
-        NormalDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"Dur",level,0));
-        HeroDuration=Math.Max(0,RuntimeAbilityNumbers.ReadFloat(
-            ObjectData,"HeroDur",level,NormalDuration));
+        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
+        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataB",0,0));
+        AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
+        StackingType=GetLevelInt("DataD",0,0);
+        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
         VenomBuffRawcodes=RuntimeAbilityNumbers.ReadString(
                 ObjectData,"BuffID",level)
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
