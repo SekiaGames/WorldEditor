@@ -8,9 +8,10 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     UnitElementalFury State()=>Owner?.EcsUnit?.GetComponent<UnitElementalFury>();
-    UnitElementalFury Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitElementalFury>()??u.AddComponent<UnitElementalFury>();}return s;}
-    List<UnitLegacy> Elements=>Ensure()?.Elements;
+    internal UnitElementalFury Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitElementalFury>()??u.AddComponent<UnitElementalFury>();}return s;}
+    internal List<UnitLegacy> Elements=>Ensure()?.Elements;
     internal int ExpireTick => State()?.ExpireTick ?? 0;
     internal bool FuryActive => State()?.Active == true;
     internal bool Survivor => HasSurvivor;
@@ -42,41 +43,10 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     public override void OnLevelDown()=>RefreshElementalFuryData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        if(FuryActive)FinishTransformation(HasSurvivor);
-        if(!Owner.Alive||ElementUnitRawcodes.Count==0)return;
-        UnitElementalFury state=Ensure();
-        if(state==null)return;
-        Elements.Clear();
-        state.SavedCapabilities=Owner.Capabilities;
-        state.SavedUntargetable=Owner.Untargetable;
-        state.SavedPathing=Owner.PathingEnabled;
-        Owner.Capabilities&=~(UnitCapabilities.Movement|UnitCapabilities.Attack
-            |UnitCapabilities.Orders|UnitCapabilities.Ai|UnitCapabilities.Pathing
-            |UnitCapabilities.Selectable|UnitCapabilities.Renderable);
-        Owner.Untargetable=true;
-        Owner.World.SetUnitPathing(Owner,false);
-        Owner.AddState(StateModType.Invulnerable);
-        state.ExpireTick=Owner.World.Tick+(int)MathF.Ceiling(TransformationDuration/World.TickSeconds);
-        state.Active=true;
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>ElementalFuryAbilitySystem.OnEffect(this,target,point);
 
-        for(int index=0;index<ElementUnitRawcodes.Count;index++)
-        {
-            float angle=Owner.Facing+MathF.PI*2*index/ElementUnitRawcodes.Count;
-            Vec2 position=Owner.Pos+new Vec2(MathF.Cos(angle),MathF.Sin(angle))*64;
-            UnitLegacy element=RuntimeAbilityFactory.SpawnSummoned(objects,Owner,
-                ElementUnitRawcodes[index],position,TransformationDuration,
-                ElementBuffRawcode);
-            if(element!=null)Elements.Add(element);
-        }
-        // Native 5b9069 installs its active count only if creation succeeded.
-        // Missing object data must not kill the original hero.
-        if(Elements.Count==0)FinishTransformation(true);
-    }
 
-    bool HasSurvivor=>Elements.Any(unit=>unit?.Alive==true&&!unit.Removed);
+    internal bool HasSurvivor=>Elements.Any(unit=>unit?.Alive==true&&!unit.Removed);
 
     public override void OnDeath()
     {

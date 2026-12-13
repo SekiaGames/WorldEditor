@@ -11,7 +11,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
 {
     TargetFlags _allowedTargets;
-    UnitLegacy _prepaidTarget;
+    internal UnitLegacy _prepaidTarget;
     public int AttackEffectPriority=>_prepaidTarget!=null?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -51,21 +51,8 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
         Owner.Attack?.CommitAttackCooldown(new(cooldown,point,cooldown-point));
         return(point,cooldown-point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(!CheckTarget(target,point))return;var weapon=Owner.SelectWeapon(target);if(!weapon.Present)return;
-        // Manual descriptor flags=4 uses normal cast payment. +424=4eded0
-        // submits a weapon packet with bit80, skipping the release commit.
-        _prepaidTarget=target;
-        try
-        {
-            int rolled=weapon.Roll(Owner.World.Rng);
-            if(weapon.WeaponType==WeaponType.Missile)War3ProjectileOps.Create(Owner.World,Owner,target,weapon,rolled);
-            else if(Owner.TryGetAttackMissile(weapon,target,out var profile))War3ProjectileOps.Create(Owner.World,Owner,target,weapon,rolled,profile);
-            else Owner.DeliverAttack(target,weapon,rolled);
-        }
-        finally{_prepaidTarget=null;}
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PoisonArrowsAbilitySystem.OnEffect(this,target,point);
+
     public void PrepareAttack(UnitLegacy target)
     {
         bool prepaid=ReferenceEquals(_prepaidTarget,target)&&target!=null;

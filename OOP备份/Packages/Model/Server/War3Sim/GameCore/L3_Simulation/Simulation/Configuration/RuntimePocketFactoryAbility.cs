@@ -6,6 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float SpawnInterval { get; private set; }
     public string SpawnUnitId { get; private set; }="";
@@ -28,21 +29,11 @@ public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Abilit
     public override void OnLevelUp()=>RefreshPocketFactoryData();
     public override void OnLevelDown()=>RefreshPocketFactoryData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.World==null)return;
-        // 56de00 launches CMissileSummonFactory; only its 56b520 arrival
-        // creates the unit and installs the factory production effect.
-        var delivery=new Delivery(objects,Owner,Owner.PlayerId,Owner.Team,
-            FactoryUnitId,FactoryDuration,SpawnUnitId,SpawnInterval,SpawnDuration,
-            SpawnOffset,LeashRange,point);
-        War3PocketFactoryMissileOps.Create(Owner.World,Owner.Pos,point,
-            MissileArt,MissileSpeed>0?MissileSpeed:1000,MissileArc,Owner.Team,
-            delivery.Arrive);
-    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>PocketFactoryAbilitySystem.OnEffect(this,target,point);
 
 
-struct Delivery(War3ObjectData objects,UnitLegacy source,int player,int team,
+
+internal struct Delivery(War3ObjectData objects,UnitLegacy source,int player,int team,
         string factoryId,float factoryDuration,string childId,float interval,
         float childDuration,float offset,float leash,Vec2 point)
     {

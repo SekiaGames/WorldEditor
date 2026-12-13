@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Drunken Haze（ANdh）：目标区域内单位获得未命中率和移动减速。</summary>
 
-
 public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     public float FireDamageIncrease { get; private set; }
     public float MissChance { get; private set; }
@@ -42,59 +42,9 @@ public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 
     public override void OnLevelUp()=>RefreshDrunkenHazeData();
     public override void OnLevelDown()=>RefreshDrunkenHazeData();
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>DrunkenHazeAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target==null||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
-
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        float miss=MissChance,move=MoveSpeedReduction,extra=FireDamageIncrease;
-        float normal=NormalDuration,hero=HeroDuration;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        string rawcode=HazeBuffRawcode;
-        int level=Math.Max(1,Level);
-        IRuntimeObjectData abilityData=ObjectData;
-        TargetFlags targets=_allowedTargets;
-        Vec2 launchPoint=target?.Pos??point;
-        bool homing=MissileHoming;
-        if(MissileSpeed>0)
-        {
-            if(target!=null)War3AbilityMissileOps.Create(world, Owner,target,
-                MissileArt,MissileSpeed,MissileArc,(w,hit)=>ApplyHaze(w,homing?hit.Pos:launchPoint,hit,
-                    miss,move,extra,normal,hero,radius,rawcode,level,abilityData,targets));
-            else War3AbilityMissileOps.Create(world, Owner,point,
-                MissileArt,MissileSpeed,MissileArc,w=>ApplyHaze(w,point,null,
-                    miss,move,extra,normal,hero,radius,rawcode,level,abilityData,targets));
-        }
-        else ApplyHaze(world,launchPoint,target,miss,move,extra,normal,hero,radius,rawcode,level,abilityData,targets);
-    }
-    void ApplyHaze(World world,Vec2 center,UnitLegacy primary,
-        float miss,float move,float extra,float normalDuration,float heroDuration,float radius,
-        string rawcode,int level,IRuntimeObjectData abilityData,TargetFlags targets)
-    {
-        IEnumerable<UnitLegacy> area=radius<=0&&primary!=null?new[]{primary}
-            :RuntimeSpatialUnitQuery.Around(world,center,radius);
-        var candidates=area.Where(unit=>unit.Alive&&!unit.Removed
-            &&unit.CanBeTargetedBy(Owner,targets,useHeroSpellRules:true)
-            &&Vec2.Dist(center,unit.Pos)<=radius)
-            .OrderBy(unit=>unit.SimulationId);
-        foreach(UnitLegacy candidate in candidates.ToArray())
-        {
-            foreach(RuntimeDrunkenHazeBuff existing in candidate.Abilities
-                    .OfType<RuntimeDrunkenHazeBuff>()
-                    .Where(buff=>buff.Rawcode.Equals(rawcode,StringComparison.OrdinalIgnoreCase)).ToArray())
-                candidate.RemoveAbility(existing);
-            UnitLegacy caster=Owner.Removed?null:Owner;
-            var buff=new RuntimeDrunkenHazeBuff(miss,move,extra)
-            {Caster=caster,SourceAbility=this};
-            BuffTypeData data=objects?.GetBuff(rawcode);
-            if(data!=null)buff.BindBuffObjectData(rawcode,data,level,caster,this);
-            else buff.BindObjectData(rawcode,abilityData,level);
-            buff.Duration=candidate.UsesHeroSpellRules?heroDuration:normalDuration;
-            candidate.AddAbility(buff);
-        }
-    }
 
 }
 
