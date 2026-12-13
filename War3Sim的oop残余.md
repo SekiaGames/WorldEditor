@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 40,219 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 40,180 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 187 | 15,631 |
 | 视图层（ModelView/Client/GameView） | 54 | 13,353 |
-| 路径镜像（Src/Core/Pathing） | 32 | 4,449 |
+| 路径镜像（Src/Core/Pathing） | 32 | 4,410 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,368 |
 | 能力（Src/Abilities） | 18 | 1,883 |
@@ -116,6 +116,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - `SearchEngine` 的单元格自由判定与叶子门控（`CellFree`/`Leaf420`/`Leaf1118f0`/`Leaf10f2d0`/`Leaf10fac0`/`Leaf520`/`Leaf111bc0`/`Leaf10fd00`/`Leaf1115a0`）已外迁到 `SearchCellGateSystem`；扩展下钻（`ExpandBlock`/`EdgeWalk`/`Corner`）已外迁到 `SearchExpandSystem`；松弛/正交探针/链解绑（`TryEnterRecord`/`Probe0N/E/S/W`/`Probe0Diag`/`UnbindFromChain`）已外迁到 `SearchRelaxSystem`；主循环（`Begin`/`Pump`/`Expand`/`TryEnter`）已外迁到 `SearchMainLoopSystem`。
 - `Pyramid` 的层级解析（`ClimbCoarsest`/`ResolveCell`/`ResolveNativeTier`）已外迁到 `PyramidTierSystem`，金字塔数据仍留在 `Pyramid`。
 - `CLrPathingSys.FindPath` 主搜索已外迁到 `CLrPathingSysSearchSystem`，搜索节点表/开放堆/结果缓冲仍由 `CLrPathingSys` 持有。
+- `CLrPathingAcc` 的搜索入口（`FindPath`/`FindMovementPath`/`CanReach`）已外迁到 `CLrPathingAccEntrySystem`，细搜节点/金字塔/开放堆仍由 `CLrPathingAcc` 持有。
 - `_finishAfterCommit` 是单条执行适配器的结束标志，不迁入单位组件：同一单位可并存多条执行（移动/施法接近），共用会误停其它路线。
 - 剩余：路径算法本体（`MovementExecution`、`CProximityMap`）按系统拆分，订单族虚方法收进 `*System`。
 
