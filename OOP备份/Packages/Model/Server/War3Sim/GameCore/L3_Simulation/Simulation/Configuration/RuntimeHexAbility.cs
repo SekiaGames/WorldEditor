@@ -54,7 +54,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 
 
 
-    public override bool CheckConfiguredTarget(UnitLegacy target)=>
+    public bool ChecksConfiguredTarget(UnitLegacy target)=>
         target==null||NativeSpellTargetRules.Matches(this,target)&&CanTargetUsingRules(target,Owner,AllowedTargets);
 
     internal static bool CanTargetUsingRules(UnitLegacy target,UnitLegacy source,

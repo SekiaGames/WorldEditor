@@ -32,7 +32,7 @@ public sealed class RuntimeCannibalizeAbility : Ability
         }
         return best;
     }
-    public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
+    public UnitLegacy ResolvesApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
 
 
 }

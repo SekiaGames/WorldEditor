@@ -28,7 +28,7 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
             Life:>0,
         };
 
-    public override void OnEffectDestructable(object target,Vec2 point)
+    public void NotifyEffectDestructable(object target,Vec2 point)
     {
         if(target is not JassGameNatives.DestructableRef tree
             ||tree.Removed||tree.Life<=0||Owner?.World==null)return;

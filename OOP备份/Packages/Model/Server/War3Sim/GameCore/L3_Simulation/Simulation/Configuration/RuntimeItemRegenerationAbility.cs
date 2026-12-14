@@ -64,7 +64,7 @@ public sealed class RuntimeItemRegenerationBuff(float lifePerSecond,
     internal float ManaPerSecond => manaPerSecond;
     protected override void OnBuffAdd()=>ItemRegenerationBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ItemRegenerationBuffSystem.OnBuffRemove(this);
-    public override void OnDamaged(ref DamageData damage,float dealt)
+    public void NotifyDamaged(ref DamageData damage,float dealt)
     {
         // Healing Salve / Clarity Potion use the shared Game.dll regeneration
         // buff contract: any actual incoming damage dispels the effect.

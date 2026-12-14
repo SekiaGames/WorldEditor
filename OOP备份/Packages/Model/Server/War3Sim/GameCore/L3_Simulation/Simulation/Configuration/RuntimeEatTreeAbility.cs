@@ -26,7 +26,7 @@ public sealed class RuntimeEatTreeAbility : Ability
             ||data?.GetString("category","").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
     }
 
-    public override void OnEffectDestructable(object target,Vec2 point)
+    public void NotifyEffectDestructable(object target,Vec2 point)
     {
         if(Owner?.Alive!=true||Owner.Removed||!CheckCanTargetDestructable(target,point))return;
         Owner.World.SceneJass?.ConsumeTree(target,()=>

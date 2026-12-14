@@ -23,9 +23,9 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
     public RuntimeAncestralSpiritAbility() => OrderId = "ancestralspirit";
     public override string Name => ObjectData?.GetString("Name", Rawcode) ?? Rawcode;
     public override AbilityTargetMode TargetMode => AbilityTargetMode.None;
-    public override bool CheckConfiguredTarget(UnitLegacy target)
+    public bool ChecksConfiguredTarget(UnitLegacy target)
     {
-        if(target==null||target.Alive||!HasConfiguredTargets)return base.CheckConfiguredTarget(target);
+        if(target==null||target.Alive||!HasConfiguredTargets)return AbilityOrderDispatch.CheckConfiguredTargetDefault(this,target);
         return (ConfiguredTargets&TargetFlags.Dead)!=0
             &&target.CanBeTargetedBy(Owner,ConfiguredTargets,ignoreLifeState:true,useHeroSpellRules:true);
     }
@@ -51,7 +51,7 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
     }
     // Targetless admission: the ability must be able to find a corpse itself.
 
-    public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>target??ChooseCorpse();
+    public UnitLegacy ResolvesApproachTarget(UnitLegacy target,Vec2 point)=>target??ChooseCorpse();
     // 6f3df6e0 resolves the corpse at order time and reports 0xdd when the
     // range search found nothing, so the JASS order must fail up front.
     public bool AllowsImmediateOrder(int orderId)

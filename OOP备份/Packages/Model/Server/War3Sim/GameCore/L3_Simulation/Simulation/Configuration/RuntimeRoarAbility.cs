@@ -28,7 +28,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
+    public void NotifyCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
         => RuntimeDruidSpellAi.React(this, attacker, protectedUnit);
 
 

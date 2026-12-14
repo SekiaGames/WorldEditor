@@ -35,7 +35,7 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
             ||data?.GetString("category").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
     }
 
-    public override void OnEffectDestructable(object target,Vec2 point)
+    public void NotifyEffectDestructable(object target,Vec2 point)
     {
         if(Owner?.Alive!=true||Owner.Removed||IsDisabled||!CheckCanTargetDestructable(target,point))return;
         Owner.World.SceneJass?.ConsumeTree(target,()=>GrantTree());

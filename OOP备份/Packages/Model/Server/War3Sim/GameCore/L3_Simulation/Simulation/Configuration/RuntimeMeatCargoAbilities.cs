@@ -103,7 +103,7 @@ public sealed class RuntimeMeatLoadAbility : Ability
         finally {world.ReturnUnitList(candidates);}
     }
 
-    public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
+    public UnitLegacy ResolvesApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
     public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {target=null;point=default;return !IsDisabled&&Owner?.Alive==true&&FindCorpse()!=null;}
 

@@ -19,7 +19,7 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     public bool IsMilitia=>Owner?.TypeId==MilitiaForm;
 
 
-    public override void OnSetUnitType()=>MilitiaSystem.SyncOrder(this);
+    public void NotifySetUnitType()=>MilitiaSystem.SyncOrder(this);
     public bool AcceptsCastOrder(int order)=>order is 852071 or 852072
         ?IsPeasant:order is 852073 or 852651&&IsMilitia;
     public UnitLegacy FindHall()=>MilitiaSystem.FindHall(this);

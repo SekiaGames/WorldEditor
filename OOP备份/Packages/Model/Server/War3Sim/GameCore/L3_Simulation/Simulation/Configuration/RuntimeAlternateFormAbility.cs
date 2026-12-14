@@ -69,7 +69,7 @@ public class RuntimeAlternateFormAbility(
         || (orderId == ForwardOrderId && !IsAlternate && AlternateFormId.Length == 4)
         || (orderId == ReverseOrderId && IsAlternate && !Permanent && NormalFormId.Length == 4);
 
-    public override void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
+    public void NotifyCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
     {
         if(baseCode.Equals("Acpf",StringComparison.OrdinalIgnoreCase))
         {
@@ -132,7 +132,7 @@ public class RuntimeAlternateFormAbility(
     }
 
 
-    public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
+    public void NotifySetUnitType(){InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
 
     public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
 

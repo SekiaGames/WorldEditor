@@ -23,7 +23,7 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
     public float ArmorBonus=>ArmorValue;
 
 
-    public override void OnSetUnitType(){base.OnSetUnitType();SyncStats();SyncDemolish();}
+    public void NotifySetUnitType(){SyncStats();SyncDemolish();}
 
 
     void SyncDemolish()

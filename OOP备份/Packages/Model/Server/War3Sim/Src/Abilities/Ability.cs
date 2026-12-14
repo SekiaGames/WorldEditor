@@ -312,10 +312,8 @@ public abstract class Ability
     // Use this shared admission entry for UI, orders and AI. Skill overrides
     // remain responsible for their specific health, class and target-mode rules.
 
-    public virtual bool CheckConfiguredTarget(UnitLegacy target)
-        => target == null
-            || NativeSpellTargetRules.Matches(this,target)
-                &&TargetRules.Matches(Owner, target, ConfiguredTargets, useHeroSpellRules:true);
+    public bool CheckConfiguredTarget(UnitLegacy target)
+        => AbilityOrderDispatch.CheckConfiguredTarget(this, target);
     // Immediate (no-target) order admission, applied before the order is queued.
     // Native targetless abilities resolve their own target at order time and
     // reject the order when nothing eligible exists (Aast 6f3df6e0 -> 0xdd).
@@ -323,7 +321,8 @@ public abstract class Ability
     public virtual AbilityTargetMode TargetMode => AbilityTargetMode.Any;
     // Some immediate orders (Cannibalize) search their own internal target.
     // Approach that unit without changing the spell's public/event target kind.
-    public virtual UnitLegacy ResolveCastApproachTarget(UnitLegacy target, Vec2 point) => target;
+    public UnitLegacy ResolveCastApproachTarget(UnitLegacy target, Vec2 point)
+        => AbilityOrderDispatch.ResolveCastApproachTarget(this, target, point);
     // Widget spells can approach the target's body without changing the order/event point.
     public Vec2 ResolveCastApproachPoint(object destructable, Vec2 point, Vec2 source) => point;
     public float ExpectedChannelDuration => AbilityValueDispatch.ExpectedChannelDuration(this);
@@ -395,8 +394,9 @@ public abstract class Ability
     internal void SpawnPointArts(IReadOnlyList<string> arts, Vec2 point, IReadOnlyList<string> exclude = null)
         => AbilitySystem.SpawnPointArts(this, arts, point, exclude);
     public void OnChannel(UnitLegacy target, Vec2 point) { }
-    public virtual void OnEffectDestructable(object target, Vec2 point)
-        => AbilityDispatchSystem.OnEffect(this,null,point);
+    public void OnEffectDestructable(object target, Vec2 point)
+        => AbilityDispatchSystem.OnEffectDestructable(this, target, point);
+    internal void OnEffectDestructableDefault(Vec2 point) => AbilityDispatchSystem.OnEffect(this, null, point);
 
 
 
@@ -415,7 +415,7 @@ public abstract class Ability
 
     internal void InvokeOnCastFinished(bool interrupted, bool successful) => AbilityDispatchSystem.OnCastFinished(this, interrupted, successful);
     public void OnCancelFromQueue() { }   // 从订单队列取消(引导中断退蓝等)
-    public virtual void OnSetUnitType() { }        // 单位变形后技能重挂(德鲁伊变身)
+    public void OnSetUnitType() => AbilityDispatchSystem.OnSetUnitType(this);        // 单位变形后技能重挂(德鲁伊变身)
     public bool CheckBeforeQueue(UnitLegacy target, Vec2 point, int orderId)
         => AbilityOrderDispatch.CheckBeforeQueue(this, target, point, orderId);
     public bool CheckBeforeQueue(UnitLegacy target, Vec2 point)
@@ -428,8 +428,9 @@ public abstract class Ability
     { AbilityDispatchSystem.ModifyIncomingDamage(this, ref d);return false; }
     public void ModifyNativeDamagePacket(ref DamageData d) { } // before type/ethereal amplification
     public float ModifyFinalDamage(float trueDamage, ref DamageData d) => trueDamage; // 5d 终伤修改
-    public virtual void OnDamaged(ref DamageData d, float dealt) { }                        // 5e 受击(荆棘/冰甲)
-    public virtual void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit) { }
+    public void OnDamaged(ref DamageData d, float dealt) => AbilityDispatchSystem.OnDamaged(this, ref d, dealt);                        // 5e 受击(荆棘/冰甲)
+    public void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
+        => AbilityDispatchSystem.OnCombatAlarm(this, attacker, protectedUnit);
     public virtual bool ReceivesPlayerCombatAlarm => false;
     // Native Web +450 rejects ability traits +18c or +19c, not all stuns.
     public virtual bool BlocksWebAutoCast => false;

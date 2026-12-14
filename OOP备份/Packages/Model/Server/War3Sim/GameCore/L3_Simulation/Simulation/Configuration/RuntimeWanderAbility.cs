@@ -30,8 +30,8 @@ public sealed class RuntimeWanderAbility : Ability
         CantPathSearchPoint.NativeAdd(center,CantPathSearchPoint.NativeAdd(
             CantPathSearchPoint.NativeMultiply(fraction,half*2),-half));
 
-    public override void OnDamaged(ref DamageData damage,float dealt)=>FleeFrom(damage.Source);
-    public override void OnCombatAlarm(UnitLegacy attacker,UnitLegacy protectedUnit)=>FleeFrom(attacker);
+    public void NotifyDamaged(ref DamageData damage,float dealt)=>FleeFrom(damage.Source);
+    public void NotifyCombatAlarm(UnitLegacy attacker,UnitLegacy protectedUnit)=>FleeFrom(attacker);
 
     void FleeFrom(UnitLegacy attacker)
     {

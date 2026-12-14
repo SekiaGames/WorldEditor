@@ -13,7 +13,7 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float PhaseDuration=>Math.Max(0,GetLevelFloat("Dur"));
 
-    public override void OnDamaged(ref DamageData damage,float dealt)
+    public void NotifyDamaged(ref DamageData damage,float dealt)
     {
         // Game.dll 6043f0 -> 66e630: source must resolve and be hostile.
         if(dealt<=0||!AutoCastActive||Owner?.Life<=0||Owner?.Alive!=true

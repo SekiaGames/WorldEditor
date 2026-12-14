@@ -58,7 +58,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
 
     public bool AllowsQueue(UnitLegacy target,Vec2 point)=>AbilityDispatch.CheckCanUse(this, target,point);
-    public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)
+    public UnitLegacy ResolvesApproachTarget(UnitLegacy target,Vec2 point)
     {
         UnitLegacy partner=target??FindPartner();
         if(!Legal(partner))return null;
