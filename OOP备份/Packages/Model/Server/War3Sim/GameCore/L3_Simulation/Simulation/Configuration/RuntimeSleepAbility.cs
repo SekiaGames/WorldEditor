@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Sleep（AUsl）：单位睡眠；DataA 秒内无敌，之后受伤会唤醒。</summary>
@@ -61,14 +61,6 @@ public sealed class RuntimeSleepBuff : Buff
         RefreshExpiration();
     }
 
-    public override void ModifyIncomingDamage(ref DamageData damage)
-    {
-        // Native 4e3170 tests the nonzero incoming packet, before armor/final
-        // reduction. Remove this buff's state only; other state owners survive.
-        if(Owner.GetAbility<RuntimeSleepProtectionBuff>()==null
-            &&(damage.Amount+damage.BonusAmount)*damage.DamageMultiplier!=0)
-            Owner.RemoveAbility(this);
-    }
 
     protected override void OnBuffAdd()=>SleepBuffSystem.OnSleepAdd(this);
 

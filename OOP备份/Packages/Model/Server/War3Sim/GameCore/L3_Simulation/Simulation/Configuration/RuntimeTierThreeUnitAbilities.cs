@@ -163,11 +163,6 @@ public sealed class RuntimePossessionAbility : Ability
     internal bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&Owner?.World!=null&&Owner.World.AreEnemies(Owner,target);
-    public override void ModifyIncomingDamage(ref DamageData damage)
-    {
-        if(!IsChanneling||CastTarget==null)return;
-        damage.Amount*=DamageAmplification;damage.BonusAmount*=DamageAmplification;
-    }
     protected override void OnCastFinished(bool interrupted,bool successful)
     {
         UnitLegacy possessed=CastTarget;

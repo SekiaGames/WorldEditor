@@ -152,29 +152,6 @@ public sealed class RuntimeSpiritLinkBuff : Buff
         return false;
     }
 
-    public override void ModifyIncomingDamage(ref DamageData damage)
-    {
-        if(damage.IsSpiritLinkTransfer||damage.DamageType==DamageType.Universal
-            ||damage.Source==null||Owner?.World==null
-            ||!Owner.World.AreEnemies(Owner,damage.Source))return;
-        var world=Owner.World;var recipients=world.RentUnitList();
-        try
-        {
-            foreach(UnitLegacy unit in world.AbilityMembers(typeof(RuntimeSpiritLinkBuff),Rawcode))
-                if(unit.Alive&&!unit.Removed&&world.AreAllied(Owner,unit)&&IsMember(unit,Rawcode))recipients.Add(unit);
-            world.SortUnitsBySimulationId(recipients);
-            if(recipients.Count==0)return;
-            float transferred=Math.Max(0,(damage.Amount+damage.BonusAmount)
-                *damage.DamageMultiplier)*TransferredFraction;
-            if(transferred<=0)return;
-            damage.DamageMultiplier*=1-TransferredFraction;
-            foreach(UnitLegacy recipient in recipients)
-                recipient.TakeDamage(new DamageData {Source=damage.Source,
-                    Amount=transferred/recipients.Count,AttackType=AttackType.Spells,
-                    DamageType=DamageType.Universal,IsSpiritLinkTransfer=true});
-        }
-        finally {world.ReturnUnitList(recipients);}
-    }
 }
 
 public sealed class MeldOrder : COrder

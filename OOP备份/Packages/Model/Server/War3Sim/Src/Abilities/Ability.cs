@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3;
@@ -438,9 +438,8 @@ public abstract class Ability
     // 67dc40: immediate observers (1), then fixed priority buckets (2..8).
     // Custom host observers retain the immediate callback by default.
     public virtual int IncomingDamagePriority=>_incomingDamagePriority;
-    public virtual bool ApplyIncomingDamage(ref DamageData d)
-    { ModifyIncomingDamage(ref d);return false; }
-    public virtual void ModifyIncomingDamage(ref DamageData d) { }                         // 5a 入伤修改
+    public bool ApplyIncomingDamage(ref DamageData d)
+    { AbilityDispatchSystem.ModifyIncomingDamage(this, ref d);return false; }
     public virtual void ModifyNativeDamagePacket(ref DamageData d) { } // before type/ethereal amplification
     public virtual float ModifyFinalDamage(float trueDamage, ref DamageData d) => trueDamage; // 5d 终伤修改
     public virtual void OnDamaged(ref DamageData d, float dealt) { }                        // 5e 受击(荆棘/冰甲)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.StandalonePathing.Abilities;
@@ -55,7 +55,6 @@ public class CAbilitySleepAlways : Ability
     public override void OnLevelUp()=>OnDisabledStateChanged();
     public override void OnLevelDown()=>OnDisabledStateChanged();
     public override void OnOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
-    public override void ModifyIncomingDamage(ref DamageData damage)=>CAbilitySleepSystem.ModifyIncomingDamage(this,ref damage);
     public override void OnDeath(){CAbilitySleepSystem.Cleanup(this);base.OnDeath();}
     public override void OnRemove()=>CAbilitySleepSystem.Cleanup(this);
 }

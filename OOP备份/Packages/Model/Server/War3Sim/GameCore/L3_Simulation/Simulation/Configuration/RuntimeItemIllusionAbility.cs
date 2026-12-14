@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -60,8 +60,6 @@ public class RuntimeIllusionModifierBuff : Buff
     public float DamageReceivedFactor=>damageReceivedFactor;
     internal float ArtLifeSpan=>ObjectDataArtLifeSpan;
 
-    public override void ModifyIncomingDamage(ref DamageData damage)
-        => damage.DamageMultiplier*=DamageReceivedFactor;
     // Native timed-life traits: ordinary dispels cannot strip damage factors
     // from an image that survives their separate summon-damage packet.
     public override bool AutoDispel=>false;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -139,17 +139,6 @@ public sealed class RuntimeIncinerateBuff : Buff
     public override string Name=>ObjectData?.GetString("Bufftip","Incinerate")??"Incinerate";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void ModifyIncomingDamage(ref DamageData damage)
-    {
-        if(!damage.IsAttack||damage.Source==null)return;
-        var abilities=damage.Source.Abilities.OfType<RuntimeIncinerateAbility>();
-        var passive=abilities.FirstOrDefault(a=>!a.SupportsAutoCast);
-        var arrow=abilities.FirstOrDefault(a=>a.SupportsAutoCast);
-        if(passive==null&&arrow==null)return;
-        if(passive!=null&&(passive.Level<1||passive.IsDisabled))return;
-        if(arrow!=null&&(arrow.Level<1||arrow.IsDisabled))return;
-        damage.BonusAmount+=_stats.Bonus*_stacks;
-    }
     public override void OnDeath()
     {
         IncinerateBuffSystem.OnDeath(this);
