@@ -27,7 +27,6 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
         return value.Length>4?value[..4]:value; } }
     public bool Active=>State()?.Active == true;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 

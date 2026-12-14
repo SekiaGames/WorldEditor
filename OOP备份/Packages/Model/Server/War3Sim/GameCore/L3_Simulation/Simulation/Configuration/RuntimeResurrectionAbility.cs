@@ -16,8 +16,6 @@ public sealed class RuntimeResurrectionAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumCorpses=>Math.Max(0,GetLevelInt("DataA",0,1));
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target==null&&Owner?.World!=null&&CountEligibleCorpses()>0;
 
     public int CountEligibleCorpses()=>EligibleCorpses().Take(MaximumCorpses).Count();
 

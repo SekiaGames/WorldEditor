@@ -19,7 +19,6 @@ public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public bool CanAffect(UnitLegacy target)=>Owner!=null&&target?.Alive==true&&!target.Removed
         &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target,"AOws")

@@ -28,9 +28,6 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
     public TargetFlags AllowedTargets { get {
         return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed&&Owner!=null
-            &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         // +424=4eded0 requests one shot from the ordinary weapon module.

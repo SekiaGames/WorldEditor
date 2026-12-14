@@ -56,8 +56,7 @@ public class RuntimeCargoHoldAbility : Ability
     public override bool CheckCastOrder(int id)=>id is 0 or 852047;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>!IsDisabled&&Owner?.Alive==true
         &&CheckTarget(target,point);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target!=null
-        &&Transport?.Passengers.Contains(target)==true;
+
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)=>
         new TransportUnloadOrder(Transport,target,Owner.Pos);
 
@@ -90,10 +89,10 @@ public sealed class RuntimeCargoLoadAbility : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool IsPassive=>false;
-    UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
+    internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public override bool CheckCastOrder(int id)=>id is 0 or 851971 or 852046;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>!IsDisabled&&Hold!=null&&UnitCargoHoldOps.CanAccept(Hold,target);
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>new TransportLoadOrder(Hold,target,false,u=>UnitCargoHoldOps.RequestPickup(Hold,u));
 }
@@ -114,7 +113,7 @@ public sealed class RuntimeCargoDropAbility(bool instant=false) : Ability
 
     public override bool CheckConfiguredTarget(UnitLegacy target)=>true;
     public override bool CheckCastOrder(int id)=>id==0||id==(instant?852049:852048);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>!IsDisabled&&Owner?.Alive==true
         &&target==null&&Hold?.Passengers.Count>0;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>new TransportUnloadOrder(Hold,null,

@@ -41,7 +41,7 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
     }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
     internal void UpdateRecipients()=>StarfallAbilitySystem.UpdateRecipients(this);
     internal void ClearRecipients()=>StarfallAbilitySystem.ClearRecipients(this);

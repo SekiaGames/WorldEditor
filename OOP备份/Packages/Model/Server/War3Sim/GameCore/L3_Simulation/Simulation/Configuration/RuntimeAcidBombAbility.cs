@@ -17,8 +17,6 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
     public TargetFlags AllowedTargets { get {
         return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
 }

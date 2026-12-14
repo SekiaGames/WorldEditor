@@ -6,7 +6,7 @@
 public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true&&!target.Removed&&CheckConfiguredTarget(target);
+
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;World world=Owner?.World;

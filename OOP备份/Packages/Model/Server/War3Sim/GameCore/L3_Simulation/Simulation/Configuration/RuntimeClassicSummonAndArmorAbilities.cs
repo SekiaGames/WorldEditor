@@ -17,7 +17,7 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public int MinimumSummonCount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public int MaximumSummonCount=>Math.Max(MinimumSummonCount,GetLevelInt("DataC",0,MinimumSummonCount));
     public float SummonDelay=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
     internal void DeliverSummons(World world,Vec2 point)=>DarkPortalAbilitySystem.DeliverSummons(this,world,point);
 
@@ -63,9 +63,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 
 
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-
-
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     internal void ClearRain()=>RainOfChaosAbilitySystem.ClearRain(this);
@@ -84,7 +81,7 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public string SummonedUnitRawcode=>NormalizeRawcode(GetLevelString("UnitID",0));
     public string BuffRawcode=>NormalizeRawcode(GetLevelString("BuffID",0));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     static string NormalizeRawcode(string value)=>string.IsNullOrWhiteSpace(value)
@@ -114,10 +111,8 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     int ReadCount(string field)=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(GetLevelFloat(field,0,0));
     static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
-    bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
+    internal bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&Owner?.World!=null&&HasCapacity&&EligibleCorpses().Any();
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;
@@ -150,7 +145,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeFrostArmorAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    TargetFlags Targets
+    internal TargetFlags Targets
     {
         get
         {
@@ -169,9 +164,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
     static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("AUfu",StringComparison.OrdinalIgnoreCase);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>Owner?.World!=null
-        &&target?.Alive==true&&!target.Removed&&target.World==Owner.World
-        &&target.CanBeTargetedBy(Owner,Targets,useHeroSpellRules:true);
+
     public bool CanAutoCastOn(UnitLegacy target,bool combatContext=true)=>combatContext
         &&CheckCanUse(target,target?.Pos??default)
         &&Owner.World.SharedSpellsQuery(Owner,target)

@@ -33,18 +33,6 @@ public sealed class RuntimeChannelAbility : Ability
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        bool validUnit=target!=null&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-        return TargetMode switch
-        {
-            AbilityTargetMode.None=>target==null,
-            AbilityTargetMode.Unit=>validUnit,
-            AbilityTargetMode.Point=>target==null,
-            AbilityTargetMode.UnitOrPoint=>target==null||validUnit,
-            _=>false,
-        };
-    }
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
@@ -68,7 +56,7 @@ public sealed class RuntimeFanOfKnivesAbility : Ability
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
     internal void SpawnFanArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 }
 
@@ -114,7 +102,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
         return unchecked((int)((bits&0x80000000)!=0?0u-magnitude:magnitude));
     }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
@@ -177,8 +164,6 @@ public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
             ||config.MagicImmunesResistUltimates==0&&RequiredHeroLevel(1)>1;
     }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        CanAffect(target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
     internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)

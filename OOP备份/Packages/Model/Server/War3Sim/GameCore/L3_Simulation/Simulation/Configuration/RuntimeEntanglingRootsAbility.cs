@@ -17,8 +17,6 @@ public sealed class RuntimeEntanglingRootsAbility(War3ObjectData objects) : Abil
     }
     public string RootsBuffRawcode=>EntanglingRootsAbilitySystem.BuffRawcode(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        EntanglingRootsAbilitySystem.CheckCanTarget(this,target,point);
 
 }
 

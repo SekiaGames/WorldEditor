@@ -28,10 +28,7 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
             return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Owner?.World!=null&&target?.Alive==true&&!target.Removed
-        &&target.World==Owner.World&&NativeSpellTargetRules.Matches(this,target)
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)

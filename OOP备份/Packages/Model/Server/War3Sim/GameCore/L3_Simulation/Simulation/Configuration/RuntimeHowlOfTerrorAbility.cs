@@ -24,7 +24,6 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
         return targets; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

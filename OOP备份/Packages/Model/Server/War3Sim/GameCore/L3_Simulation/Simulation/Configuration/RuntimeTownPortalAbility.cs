@@ -21,11 +21,6 @@ public sealed class RuntimeTownPortalAbility(
     }
 
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed&&target.IsBuilding
-            &&target.PlayerId==Owner.PlayerId
-            &&target.Abilities.Get<ConstructionProgress>()==null;
-
 
 
 

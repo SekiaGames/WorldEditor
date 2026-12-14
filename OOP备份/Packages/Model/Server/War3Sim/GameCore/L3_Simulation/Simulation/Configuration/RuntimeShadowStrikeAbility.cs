@@ -35,8 +35,7 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
             return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
 

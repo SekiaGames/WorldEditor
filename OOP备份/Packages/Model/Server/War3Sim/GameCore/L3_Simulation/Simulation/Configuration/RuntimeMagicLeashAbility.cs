@@ -54,13 +54,7 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
                     |TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.Removed&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
-        &&!target.Abilities.Any(ability=>ability is RuntimeMagicLeashBuff {Immobilizes:true}
-            ||ability.Rawcode=="Bmlt")
-        &&((AllowedTargets&TargetRules.Relations)!=TargetFlags.Enemy
-            ||(Owner?.World?.AreEnemies(Owner,target)??Owner?.Team!=target.Team))
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 
 

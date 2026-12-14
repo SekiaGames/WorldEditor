@@ -21,7 +21,6 @@ public sealed class RuntimeTrueSightAbility(War3ObjectData objects) : Ability
         if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
         return targets; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

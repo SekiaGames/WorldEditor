@@ -34,9 +34,7 @@ public sealed class RuntimeCannibalizeAbility : Ability
         return best;
     }
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&Owner?.Alive==true&&Owner.Life<Owner.MaxLife&&HealingPerSecond>0
-        &&ConsumptionDuration>0&&FindCorpse()!=null;
+
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>_remaining=0;

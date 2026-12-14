@@ -10,12 +10,8 @@ public sealed class RuntimeRepairAbility : Ability
     public override bool SupportsAutoCast=>true;
     public RuntimeRepairAbility(){ AutoCastPreemptsOrders = false; }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>CanRepairTarget(target,1f)
-        ||Level>0&&!IsDisabled&&target?.State.RepairDisabled!=true
-            &&Owner?.World?.SceneJass?.CanPlayerResumeConstruction(Owner,target)==true
-            &&CheckConfiguredTarget(target);
     internal bool CanContinueRepairTarget(UnitLegacy target)=>CanRepairTarget(target,.01f);
-    bool CanRepairTarget(UnitLegacy target,float minimumMissingLife)=>
+    internal bool CanRepairTarget(UnitLegacy target,float minimumMissingLife)=>
         Level>0&&!IsDisabled&&Owner?.Alive==true&&target?.Alive==true
         &&(target.IsBuilding||target.Identity.Is(Classification.Mechanical))
         &&!target.Removed&&Owner.World?.AreAllied(Owner,target)==true

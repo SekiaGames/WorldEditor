@@ -56,7 +56,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     string DrainRawcode=>BoltRawcode;
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     // 6f5f0fb0 (+100): react to combat, never search the map from idle.
     // 5e5710/5e5850 count non-magic-immune enemies around the attacker;
     // subtract those whose decoded installed motion speed exceeds 1 world unit/s.

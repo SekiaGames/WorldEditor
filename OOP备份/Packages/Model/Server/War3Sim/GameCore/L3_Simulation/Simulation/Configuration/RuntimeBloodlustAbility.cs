@@ -26,8 +26,6 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;

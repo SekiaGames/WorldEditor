@@ -17,8 +17,7 @@ public sealed class RuntimeForkedLightningAbility : Ability
     public int TargetCount=>(int)GetLevelFloat("DataB",0,1);
     public float MaximumDistance=>Math.Max(0,GetLevelFloat("DataC",0,CastRange));
     public float FinalArea=>Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
 }

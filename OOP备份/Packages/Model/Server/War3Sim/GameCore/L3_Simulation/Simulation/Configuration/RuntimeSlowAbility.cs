@@ -22,8 +22,6 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
     public string SlowBuffRawcode=>SlowAbilitySystem.BuffRawcode(this);
     public TargetFlags AllowedTargets=>SlowAbilitySystem.AllowedTargets(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&NativeSpellTargetRules.Matches(this,target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

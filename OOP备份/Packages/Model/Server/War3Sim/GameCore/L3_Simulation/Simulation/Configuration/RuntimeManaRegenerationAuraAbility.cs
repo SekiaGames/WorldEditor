@@ -20,7 +20,7 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
     }
     internal War3ObjectData Objects;
     public RuntimeManaRegenerationAuraAbility(War3ObjectData objects) { Objects = objects; }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
+
     public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);
     public bool PercentOfMaximumMana => GetLevelFloat("DataB", 0, 0f) != 0;
 

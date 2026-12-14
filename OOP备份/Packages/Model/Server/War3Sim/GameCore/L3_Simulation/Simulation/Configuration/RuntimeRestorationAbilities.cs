@@ -15,20 +15,7 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
     public float RestorationDuration=>GetLevelFloat("Dur",0,0);
     public float HeroRestorationDuration=>GetLevelFloat("HeroDur",0,0);
     public int FullRestorationFlags=>GetLevelInt("DataC",0,0);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true||target.Removed||Owner?.World==null||!CheckConfiguredTarget(target))return false;
-        bool life=TotalLifeRestored!=0,mana=TotalManaRestored!=0;
-        if(!life&&!mana)return false;
-        var config=Owner.World.GameplayConfig;
-        // 529400 checks the recipient's illusion flag, then each configured
-        // restoration permission, before testing life/mana deficits.
-        if(target.IsIllusion&&((life&&config.IllusionsCanRestoreLife!=true)
-            ||(mana&&config.IllusionsCanRestoreMana!=true)))return false;
-        if(!life&&target.MaxMana==0)return false;
-        return (life&&((FullRestorationFlags&1)!=0||target.Life<target.MaxLife))
-            ||(mana&&((FullRestorationFlags&2)!=0||target.Mana<target.MaxMana));
-    }
+
 
 
 }
@@ -49,13 +36,6 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
     public float LifePerWellMana=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float MinimumWellMana=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public float AutoCastRange=>Math.Max(0,ConfiguredAreaOfEffect);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        // The authored friend mask consumes live directional player alliances.
-        // A second Team comparison both rejects new allies and admits no extra valid target.
-        =>target?.Alive==true&&!target.Removed
-            &&target!=Owner&&Vec2.Dist(Owner.Pos,target.Pos)<=AutoCastRange
-            &&(target.Life<target.MaxLife-.01f||target.Mana<target.MaxMana-.01f)
-            &&Owner.Mana>=MinimumWellMana&&CheckConfiguredTarget(target);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

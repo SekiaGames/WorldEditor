@@ -16,8 +16,6 @@ public sealed class RuntimeCurseAbility(War3ObjectData objects) : Ability
     public float HeroDuration=>CurseAbilitySystem.HeroDuration(this);
     public string CurseBuffRawcode=>CurseAbilitySystem.BuffRawcode(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>CurseAbilitySystem.CheckCanTarget(this,target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;

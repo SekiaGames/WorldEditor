@@ -39,7 +39,7 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
         }
     }
     public UnitLegacy LastCreatedUnit { get; internal set; }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     internal void QueueImpact(UnitLegacy source,Vec2 point)

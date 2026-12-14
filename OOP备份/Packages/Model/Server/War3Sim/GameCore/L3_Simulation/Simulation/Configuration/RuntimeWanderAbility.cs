@@ -12,7 +12,7 @@ public sealed class RuntimeWanderAbility : Ability
 
         internal bool Armed;
     internal float Remaining;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
+
     public override bool TickRunsWhilePaused=>true;
 
 

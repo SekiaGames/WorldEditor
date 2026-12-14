@@ -13,7 +13,7 @@ public sealed class RuntimeEatTreeAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
     public float TotalHealing=>Math.Max(0,GetLevelFloat("DataC"));
     public float HealingDuration=>Math.Max(0,GetLevelFloat(Owner?.IsHero==true?"HeroDur":"Dur"));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     public override bool CheckCanTargetDestructable(object target,Vec2 point)
     {
         if(target is not JassGameNatives.DestructableRef { Removed:false,Invulnerable:false,Life:>0,DeathProcessed:false } tree)

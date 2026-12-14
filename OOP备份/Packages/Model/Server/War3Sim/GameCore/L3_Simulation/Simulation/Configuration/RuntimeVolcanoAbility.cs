@@ -25,7 +25,7 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     protected override void OnCastFinished(bool interrupted,bool successful){if(_volcano.Entity!=null)War3VolcanoOps.Stop(_volcano.Entity);}

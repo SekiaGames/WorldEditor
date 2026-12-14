@@ -23,7 +23,6 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
         if(targets==TargetFlags.None)targets=TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
         return TargetRules.ForEnemyArea(targets); } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public bool CanAffect(UnitLegacy target)
     {

@@ -43,8 +43,7 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
             return targets;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {

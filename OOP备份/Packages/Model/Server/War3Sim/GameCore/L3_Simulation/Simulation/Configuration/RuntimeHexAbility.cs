@@ -56,11 +56,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 
     public override bool CheckConfiguredTarget(UnitLegacy target)=>
         target==null||NativeSpellTargetRules.Matches(this,target)&&CanTargetUsingRules(target,Owner,AllowedTargets);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.Removed&&NativeSpellTargetRules.Matches(this,target)&&!target.State.Is(StateModType.MorphImmune)
-            &&(MaximumTargetLevel==0||objects?.Get(target.TypeId)?.GetString("race")!="creeps"
-                ||target.TypeLevel<=MaximumTargetLevel)
-            &&CanTargetUsingRules(target,Owner,AllowedTargets);
+
     internal static bool CanTargetUsingRules(UnitLegacy target,UnitLegacy source,
         TargetFlags rules,bool ignoreVisibility=false)
         =>target?.CanBeTargetedBy(source,rules,ignoreVisibility:ignoreVisibility,

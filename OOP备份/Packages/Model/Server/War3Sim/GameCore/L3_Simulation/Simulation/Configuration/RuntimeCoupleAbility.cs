@@ -57,7 +57,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public UnitLegacy FindPartner()=>Partner!=null?(Legal(Partner)?Partner:null):RuntimeSpatialUnitQuery.Around(Owner?.World,Owner?.Pos??default,GetLevelFloat("Area",fallback:900))
         .Where(Legal).Where(u=>Vec2.Dist(Owner.Pos,u.Pos)<=GetLevelFloat("Area",fallback:900))
         .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null?FindPartner()!=null:Legal(target);
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
         &&(target==null?FindPartner()!=null:Legal(target));
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckCanUse(target,point);

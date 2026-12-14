@@ -13,8 +13,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     public override bool IsPassive=>!SupportsAutoCast;
     protected override bool EffectEventBeforePayment=>true;
     public override AbilityTargetMode TargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>SupportsAutoCast&&target?.Alive==true
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)&&Owner.SelectWeapon(target).Present;
+
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
     {

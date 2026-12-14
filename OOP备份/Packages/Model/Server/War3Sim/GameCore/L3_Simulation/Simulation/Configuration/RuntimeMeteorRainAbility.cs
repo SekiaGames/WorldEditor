@@ -36,7 +36,6 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
         return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public int CompletedWaves=>MeteorRainSystem.CompletedWaves(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 

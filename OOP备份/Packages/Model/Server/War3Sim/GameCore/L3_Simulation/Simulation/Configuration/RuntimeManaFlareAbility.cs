@@ -46,8 +46,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         TryDeactivate();return false;
     }
     public override float ExpectedChannelDuration=>Math.Max(0,GetLevelFloat("Dur"));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&Owner?.Alive==true&&!Owner.Removed&&!Active&&!Owner.State.Channeling;
+
     internal void RegisterReactions()
     {
         if(Owner?.World?.Scene is { } scene)

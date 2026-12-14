@@ -35,7 +35,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
         return targets|TargetFlags.Alive; } }
     public bool ZoneActive=>CloudOfFogSystem.ZoneActive(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>

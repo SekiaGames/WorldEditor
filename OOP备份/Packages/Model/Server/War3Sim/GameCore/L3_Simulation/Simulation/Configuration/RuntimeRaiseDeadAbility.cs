@@ -26,8 +26,6 @@ public sealed class RuntimeRaiseDeadAbility(War3ObjectData objects) : Ability
     }
     public float CorpseSearchRadius=>RaiseDeadSystem.CorpseSearchRadius(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        RaiseDeadSystem.CheckCanTarget(this,target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         RaiseDeadSystem.TryAcquireAutoCastTarget(this,out target,out point);
 

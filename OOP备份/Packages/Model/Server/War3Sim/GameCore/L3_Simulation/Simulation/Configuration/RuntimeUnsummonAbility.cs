@@ -23,11 +23,6 @@ public sealed class RuntimeUnsummonAbility : Ability
         return race()==3?0:0x30;
     }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed
-            &&NativeTargetError(target.Abilities.Get<ConstructionProgress>()!=null,false,
-                ()=>target.Abilities.Get<RuntimeGoldMineDepletion>()!=null,
-                ()=>target.RaceId)==0;
 
 
 }

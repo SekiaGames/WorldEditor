@@ -11,7 +11,7 @@ public sealed class RuntimeItemChangeTimeOfDayAbility : Ability
     public int Minute=>GetLevelInt("DataB",0,0);
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public double ChangedTimeOfDay=>((Hour%24)+24)%24+Math.Clamp(Minute,0,59)/60d;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 }

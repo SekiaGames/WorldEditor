@@ -71,8 +71,6 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
         }
     }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.Removed&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
         =>SpiritLinkAbilitySystem.TryAcquireComputerTarget(this,out target,out point);
@@ -151,7 +149,7 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
                 ?"":art.Length>4?art[..4]:art;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 }

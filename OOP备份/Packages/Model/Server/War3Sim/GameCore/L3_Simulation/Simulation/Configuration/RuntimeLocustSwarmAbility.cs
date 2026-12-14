@@ -38,7 +38,6 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
     }
     public string SwarmUnitRawcode=>LocustSwarmSystem.SwarmUnitRawcode(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
     public override void OnDeath()

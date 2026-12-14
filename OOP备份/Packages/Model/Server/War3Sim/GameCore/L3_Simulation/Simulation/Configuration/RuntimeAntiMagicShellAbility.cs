@@ -26,10 +26,6 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-        &&(target.Identity.Is(Classification.Summoned)
-            ||War3UnitBridge.FindAntiMagicShell(target)==null);
 
 
 

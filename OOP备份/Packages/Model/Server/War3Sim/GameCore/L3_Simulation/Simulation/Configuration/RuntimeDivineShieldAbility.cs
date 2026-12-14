@@ -41,7 +41,6 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public string DivineShieldBuffRawcode { get { string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

@@ -25,8 +25,6 @@ public sealed class RuntimeParasiteAbility(War3ObjectData objects) : Ability
     public string SpawnUnitRawcode=>ParasiteAbilitySystem.SpawnUnitRawcode(this);
     public string ParasiteBuffRawcode=>ParasiteAbilitySystem.BuffRawcode(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        ParasiteAbilitySystem.CheckCanTarget(this,target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         ParasiteAbilitySystem.TryAcquireAutoCastTarget(this,out target,out point);
 

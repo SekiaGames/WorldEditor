@@ -67,9 +67,6 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
     public void RefreshHarvestData()=>HarvestAbilitySystem.RefreshHarvestData(this);
 
 
-
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-
     /// <summary>当前携带金币数(满载后由订单层交付)。</summary>
     public int CarriedGold=>Owner?.HarvestCargoGold==true?Owner.HarvestCargo:0;
     /// <summary>当前携带木材数(满载后由订单层交付)。</summary>
@@ -91,7 +88,7 @@ public sealed class RuntimeReturnResourceAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int GoldAmount=>Math.Max(0,GetLevelInt("DataA",0,0));
     public int LumberAmount=>Math.Max(0,GetLevelInt("DataB",0,0));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     /// <summary>
@@ -174,7 +171,6 @@ public sealed class RuntimeTauntAbility : Ability
         }
     }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool IsEligibleTarget(UnitLegacy unit)=>TauntAbilitySystem.IsEligibleTarget(this,unit);
     public bool TryAcquireComputerPoint(out Vec2 point)=>TauntAbilitySystem.TryAcquireComputerPoint(this,out point);
 
@@ -273,7 +269,7 @@ public sealed class RuntimeDetonateAbility : Ability
                 :targets;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 }

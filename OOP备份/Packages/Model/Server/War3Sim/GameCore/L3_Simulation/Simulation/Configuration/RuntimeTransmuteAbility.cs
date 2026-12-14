@@ -12,10 +12,7 @@ public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
     public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataC",0,0));
     public bool AllowBounty=>GetLevelInt("DataD",0,0)!=0;
     public TargetFlags AllowedTargets=>GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.NonHero;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>Owner?.World!=null&&target?.Alive==true&&!target.IsHero&&!target.IsBuilding
-            &&!target.Invulnerable&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-            &&(target.PlayerId!=12||target.TypeLevel<=MaximumCreepLevel);
+
     public int ConversionGold(UnitLegacy target)
     {
         var data=objects?.Get(target.TypeId);

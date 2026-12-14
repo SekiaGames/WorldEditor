@@ -13,7 +13,6 @@ public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Abilit
     public UnitLegacy LastPlacedMine { get; internal set; }
     internal War3ObjectData Objects=>objects;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

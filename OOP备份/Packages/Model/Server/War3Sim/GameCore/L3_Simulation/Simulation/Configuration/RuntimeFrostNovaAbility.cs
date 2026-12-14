@@ -20,10 +20,6 @@ public sealed class RuntimeFrostNovaAbility : Ability
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public int NextComputerReactionTick;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Owner?.World!=null&&target?.Alive==true&&!target.Removed
-        &&target.World==Owner.World&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 }
 

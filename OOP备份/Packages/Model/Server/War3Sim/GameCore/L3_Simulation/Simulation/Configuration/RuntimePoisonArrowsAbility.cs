@@ -27,9 +27,6 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public TargetFlags AllowedTargets { get {
         return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&Owner?.SelectWeapon(target)!=null
-            &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)

@@ -854,11 +854,18 @@ public sealed partial class War3GameScene
                 center.DistanceSquaredTo(_smokeMine.Position), totalHp));
         }
         if (groups.Count == 0) return;
-        int mineIndex = 0;
-        for (int i = 1; i < groups.Count; i++)
-            if (groups[i].HallDistance < groups[mineIndex].HallDistance
-                || groups[i].HallDistance == groups[mineIndex].HallDistance
-                    && groups[i].MineDistance < groups[mineIndex].MineDistance) mineIndex = i;
+        int mineIndex = -1;
+        const float reachableHallDistance = 4500f * 4500f;
+        for (int i = 0; i < groups.Count; i++)
+            if (groups[i].HallDistance <= reachableHallDistance
+                && (mineIndex < 0 || groups[i].HallDistance < groups[mineIndex].HallDistance))
+                mineIndex = i;
+        if (mineIndex < 0)
+        {
+            mineIndex = 0;
+            for (int i = 1; i < groups.Count; i++)
+                if (groups[i].HallDistance < groups[mineIndex].HallDistance) mineIndex = i;
+        }
         _smokeRoute.Add(groups[mineIndex].Center);
         Log.Info($"[SMOKE] 练级路线 1站 金矿点=({groups[mineIndex].Center.X:0},{groups[mineIndex].Center.Z:0}) 离大厅={MathF.Sqrt(groups[mineIndex].HallDistance):0}");
     }

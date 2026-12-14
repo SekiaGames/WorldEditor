@@ -24,8 +24,6 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"

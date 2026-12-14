@@ -15,9 +15,6 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
     public float DataB=>GetLevelFloat("DataB",0,0);
     public float DataC=>GetLevelFloat("DataC",0,0);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed&&Owner!=null
-            &&!(Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team);
 
     // Temporary attack-command bridge; one-shot request state belongs to the
     // ability. Native +424 submits a weapon request, not an order subclass.

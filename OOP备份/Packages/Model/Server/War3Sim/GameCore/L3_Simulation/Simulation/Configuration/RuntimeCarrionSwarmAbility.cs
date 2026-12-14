@@ -22,8 +22,6 @@ public class RuntimeCarrionSwarmAbility : Ability
         return targets; } }
     public virtual bool AppliesOnZeroDamage=>false;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target==null||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
     public string LogTagName { get; init; } = "carrion-swarm";

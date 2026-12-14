@@ -43,16 +43,16 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 37,560 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 37,263 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 191 | 13,245 |
-| 视图层（ModelView/Client/GameView） | 54 | 13,280 |
+| 运行时技能装配（Simulation/Configuration） | 191 | 12,969 |
+| 视图层（ModelView/Client/GameView） | 54 | 13,287 |
 | 路径镜像（Src/Core/Pathing） | 32 | 4,265 |
 | Jass 门面（JassEconomy） | 3 | 809 |
-| 技能与 Buff（Src/Skills） | 26 | 1,369 |
-| 能力（Src/Abilities） | 18 | 1,899 |
+| 技能与 Buff（Src/Skills） | 26 | 1,342 |
+| 能力（Src/Abilities） | 18 | 1,898 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 590 |
@@ -61,7 +61,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 最大文件：`GameHudScreen.cs` 1,210、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 972、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`War3LoadingScreenRenderer.cs` 536、`MapSelectionScreen.cs` 518、`AllianceDialogFrame.cs` 497。
 
-剩余是结构性 OOP，不再是字段级：`Ability` 的 `CheckCanTarget`/`CheckCanUse`/`OnDeath`/`OnCastFinished`/`OnDisabledStateChanged` 虚方法族（`OnEffect`/`OnSpawn`/`OnLevelUp`/`OnLevelDown`/`OnAdd`/`OnRemove`/`ModifyIncomingDamage` 已改类型分派）、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
+剩余是结构性 OOP，不再是字段级：`Ability` 的 `CheckCanUse`/`OnDeath`/`OnCastFinished`/`OnDisabledStateChanged` 虚方法族（`OnEffect`/`OnSpawn`/`OnLevelUp`/`OnLevelDown`/`OnAdd`/`OnRemove`/`CheckCanTarget`/`ModifyIncomingDamage` 已改类型分派）、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
 ## 4. 剩余路线与优先级
 

@@ -60,7 +60,6 @@ public sealed class FarSight : Ability
 
     public FarSight() { OrderId = "farsight"; Learnable = true; MaxLevel = 3; Level = 0; }
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => true;
 
 
 }
@@ -106,11 +105,6 @@ public sealed class FingerOfDeath : Ability
 
     public FingerOfDeath() { OrderId = "fingerofdeath"; Learnable = true; MaxLevel = 1; Level = 0; }
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
-    {
-        if (target?.Alive != true) return false;
-        return CheckConfiguredTarget(target);
-    }
 
 
 }
@@ -126,8 +120,6 @@ public sealed class SoulPreservation : Ability
     public IRuntimeObjectData PreservationBuffData { get; set; }
     public Action<UnitLegacy> MagicImmunityCleanup { get; set; }
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
-        => target?.Alive == true && !target.Removed && CheckConfiguredTarget(target);
 
 
 }
@@ -167,15 +159,6 @@ public sealed class DarkConversion : Ability
     public override (float Point, float Recovery) PrepareCastTiming(UnitLegacy target)
         => (Math.Max(0, GetLevelFloat("Cast")), Owner.CastBackswingSeconds);
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
-    {
-        if (target?.Alive != true || target.Removed) return false;
-        string source = GetLevelString("DataA");
-        return string.IsNullOrWhiteSpace(source)
-            || source == "-"
-            || string.Equals(target.ObjectDataRace, source,
-                StringComparison.OrdinalIgnoreCase);
-    }
 
 
 }

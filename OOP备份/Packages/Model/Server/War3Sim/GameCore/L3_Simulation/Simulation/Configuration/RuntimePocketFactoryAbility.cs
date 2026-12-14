@@ -15,7 +15,7 @@ public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Abilit
     public float SpawnOffset=>Math.Max(0,GetLevelFloat("DataD",0,0));
     public float LeashRange=>Math.Max(0,GetLevelFloat("DataE",0,0));
     public float FactoryDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 

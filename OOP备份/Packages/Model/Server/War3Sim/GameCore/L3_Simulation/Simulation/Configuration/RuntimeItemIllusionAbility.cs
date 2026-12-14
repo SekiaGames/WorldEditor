@@ -22,9 +22,6 @@ public sealed class RuntimeItemIllusionAbility : Ability
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public UnitLegacy LastCreatedIllusion { get; internal set; }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.IsBuilding
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
 }

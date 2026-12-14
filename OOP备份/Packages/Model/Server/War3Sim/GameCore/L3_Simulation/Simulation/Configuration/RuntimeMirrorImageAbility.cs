@@ -25,7 +25,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
     public string IllusionBuffRawcode=>RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,Math.Max(1,Level));
     public override bool TickRunsWhilePaused=>MirrorImageSystem.CreationPending(this);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnDeath(){base.OnDeath();MirrorImageSystem.Clear(this);}
 

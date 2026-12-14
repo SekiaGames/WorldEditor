@@ -136,8 +136,6 @@ public class RuntimeAlternateFormAbility(
 
     public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
 
-
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)
     {

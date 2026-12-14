@@ -19,7 +19,7 @@ public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
             return rawcode.Length>4?rawcode[..4]:rawcode;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 }

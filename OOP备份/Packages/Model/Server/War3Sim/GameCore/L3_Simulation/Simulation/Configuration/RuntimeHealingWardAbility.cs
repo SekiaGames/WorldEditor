@@ -15,7 +15,6 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
     public UnitLegacy LastCreatedWard { get; internal set; }
     internal War3ObjectData Objects=>objects;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool TryAcquireComputerPoint(out Vec2 point)
     {
         point=Owner?.Pos??default;

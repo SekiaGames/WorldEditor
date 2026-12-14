@@ -73,7 +73,7 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
         }
     }
     public override void OnDisabledStateChanged()=>EarthquakeAbilitySystem.OnDisabledStateChanged(this);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
 
@@ -121,11 +121,7 @@ public sealed class RuntimeMassTeleportAbility : Ability
 
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed&&!ReferenceEquals(target,Owner)
-            // AHmt 3E1900 rejects target +60 bit 200 (channel occupancy).
-            &&!target.State.Channeling
-            &&(Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team);
+
 
 
 

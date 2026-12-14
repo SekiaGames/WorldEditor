@@ -38,7 +38,7 @@ public sealed class RuntimeStampedeAbility : Ability
     }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>

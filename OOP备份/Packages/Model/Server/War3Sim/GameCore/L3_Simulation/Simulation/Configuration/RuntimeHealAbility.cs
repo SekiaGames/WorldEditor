@@ -12,14 +12,6 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
     public override bool SupportsAutoCast=>true;
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target?.Alive==true&&!target.Removed&&Owner.World.AreAllied(Owner,target)
-            &&(!target.IsIllusion||(Owner.World.GameplayConfig)
-                .IllusionsCanRestoreLife)
-            // 529200: missing life must be >= 1, including manual casts.
-            &&target.MaxLife-target.Life>=1f&&CheckConfiguredTarget(target)
-            // 529200 / 540af0: BhEa reserves the recipient for its caster.
-            &&!target.Abilities.OfType<RuntimeHealBuff>().Any(buff=>buff.Caster!=Owner);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

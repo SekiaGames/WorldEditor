@@ -24,16 +24,6 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
     protected override bool SpawnTargetArtsOnCast=>false;
 
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.Alive!=true)return false;
-        // Original area variants inherit the generic +304 admission. Only the
-        // single-recipient variants add a missing-life/mana check. Area runes
-        // are still used and consumed when every eligible recipient is full.
-        if(area)return true;
-        return CanBenefit(Owner);
-    }
-
 
 
     internal IEnumerable<UnitLegacy> EligibleTargets()
@@ -46,7 +36,7 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
             .OrderBy(unit=>unit.SimulationId);
     }
 
-    bool CanBenefit(UnitLegacy unit)=>unit?.Alive==true
+    internal bool CanBenefit(UnitLegacy unit)=>unit?.Alive==true
         &&(LifeRestored>0&&unit.Life<unit.MaxLife
             ||ManaRestored>0&&unit.Mana<unit.MaxMana);
 

@@ -31,7 +31,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 

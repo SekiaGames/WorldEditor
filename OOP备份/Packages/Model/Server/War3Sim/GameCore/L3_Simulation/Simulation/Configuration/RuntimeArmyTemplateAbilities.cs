@@ -21,8 +21,6 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {target=null;point=default;return false;}
@@ -82,11 +80,9 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
 
     internal static bool Matches(UnitLegacy source,UnitLegacy target,TargetFlags targets)=>MatchesTarget(source,target,targets);
     internal void ClearInFlight()=>InFlight=false;
-    static bool MatchesTarget(UnitLegacy source,UnitLegacy target,TargetFlags targets)
+    internal static bool MatchesTarget(UnitLegacy source,UnitLegacy target,TargetFlags targets)
         =>target.CanBeTargetedBy(source,targets,ignoreVisibility:true,useHeroSpellRules:true);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>!InFlight&&target?.Alive==true
-        &&!target.Removed&&!target.Ethereal&&MatchesTarget(Owner,target,AllowedTargets);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
         =>TryAcquireComputerTarget(out target,out point);
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)

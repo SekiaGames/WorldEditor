@@ -22,13 +22,6 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
     public string RegenerationBuffRawcode=>Normalize(GetLevelString("BuffID",0).SplitConfig(',',
         StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).FirstOrDefault());
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        if(Owner?.Alive!=true)return false;
-        if(NoTargetRequired&&ConfiguredAreaOfEffect>0)return Recipients().Any(CanBenefit);
-        UnitLegacy recipient=NoTargetRequired?Owner:target;
-        return recipient?.Alive==true&&CheckConfiguredTarget(recipient)&&CanBenefit(recipient);
-    }
     internal bool CanBenefit(UnitLegacy unit)=>unit?.Alive==true
         &&(LifeRegenerationPerSecond>0&&(unit.Life<unit.MaxLife||(FullFlags&1)!=0)
             ||ManaRegenerationPerSecond>0&&(unit.Mana<unit.MaxMana||(FullFlags&2)!=0));

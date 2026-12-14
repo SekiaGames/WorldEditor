@@ -25,8 +25,7 @@ public sealed class RuntimeManaBurnAbility : Ability
             return targets;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
 }
@@ -57,9 +56,7 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
                 ?"BEfn":buff.Length>4?buff[..4]:buff;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&MaximumTrees>0
-        &&SummonedUnitRawcode.Length==4;
+
 
 
 }

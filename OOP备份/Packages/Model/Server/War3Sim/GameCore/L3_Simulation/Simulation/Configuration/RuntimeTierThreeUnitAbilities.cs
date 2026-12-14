@@ -119,8 +119,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
     public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
-        DispelMagicAbilitySystem.CheckCanTarget(this, target, point);
+
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         DispelMagicAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
 
@@ -153,9 +152,7 @@ public sealed class RuntimePossessionAbility : Ability
     public bool TargetInvulnerable=>GetLevelInt("DataC",0,0)!=0;
     public bool TargetMagicImmune=>GetLevelInt("DataD",0,0)!=0;
     public override float ExpectedChannelDuration=>CastRemaining>0?CastRemaining:ChannelDuration;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&!target.IsHero&&target.TypeLevel<=MaximumLevel
-        &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
+
 
 
     internal bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
@@ -213,8 +210,7 @@ public sealed class RuntimeControlMagicAbility : Ability
     public float ManaPerHitPoint=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public bool UsesCurrentLife=>GetLevelInt("DataC",0,1)!=0;
     internal bool IsLegalTarget(UnitLegacy target) => ControlMagicAbilitySystem.IsLegalTarget(this, target);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
-        ControlMagicAbilitySystem.CheckCanTarget(this, target, point);
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point) =>
         ControlMagicAbilitySystem.CheckBeforeQueue(this, target, point);
     public bool ChargeControlMagicCost() => ControlMagicAbilitySystem.ChargeControlMagicCost(this);
@@ -231,8 +227,7 @@ public sealed class RuntimeSpellStealAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
     public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
-        SpellStealAbilitySystem.CheckCanTarget(this, target, point);
+
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         SpellStealAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
     internal UnitLegacy FindRecipient(UnitLegacy target) => SpellStealAbilitySystem.FindRecipient(this, target);

@@ -26,12 +26,7 @@ public sealed class RuntimeDoomAbility : Ability
 
     static string TrimRawcode(string value)=>
         value?.Length>4?value[..4]:value??"";
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true
-        &&!target.IsHero
-        &&(target.PlayerId is >=0 and <12||MaximumCreepLevel<=0
-            ||target.TypeLevel<=MaximumCreepLevel)
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
 }

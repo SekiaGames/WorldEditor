@@ -50,8 +50,7 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
             .FirstOrDefault();
     }
     // Targetless admission: the ability must be able to find a corpse itself.
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>target==null?ChooseCorpse()!=null:CanRevive(target);
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
         &&(target!=null?CanRevive(target)
             :ChooseCorpse()!=null);

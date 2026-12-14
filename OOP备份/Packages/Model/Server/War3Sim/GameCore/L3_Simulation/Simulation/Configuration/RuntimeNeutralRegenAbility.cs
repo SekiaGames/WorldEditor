@@ -24,7 +24,7 @@ public sealed class RuntimeNeutralRegenAbility : AuraAbility
     }
     internal War3ObjectData Objects;
     public RuntimeNeutralRegenAbility(War3ObjectData objects) { Objects = objects; _isPassiveOverride = true; }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
+
     public float LifeRegenerationFactor => GetLevelFloat("DataA", 0, 0f);
     public float ManaRegenerationFactor => GetLevelFloat("DataB", 0, 0f);
 

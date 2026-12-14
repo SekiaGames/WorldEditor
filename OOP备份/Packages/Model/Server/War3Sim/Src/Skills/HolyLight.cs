@@ -28,7 +28,6 @@ public sealed class HolyLight : Ability
                 |TargetFlags.NonAncient|TargetFlags.Vulnerable|TargetFlags.Invulnerable,ability:this);
     }
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
 
 

@@ -20,9 +20,6 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.IsBuilding&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 
 }

@@ -18,7 +18,7 @@ public sealed class RuntimeHideAbility : Ability
 
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:852131;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852131;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>target==null&&Level>0
         &&Owner?.Alive==true&&!Owner.Removed&&!Owner.Stunned&&!IsDisabled&&!IsRuntimeLocked;
     internal void SetActiveInternal(bool active)

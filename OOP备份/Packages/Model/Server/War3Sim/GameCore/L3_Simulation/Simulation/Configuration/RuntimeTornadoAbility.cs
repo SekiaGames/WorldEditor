@@ -24,7 +24,7 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     }
     public float ChannelDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public UnitLegacy LastCreatedUnit=>_summoned;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)

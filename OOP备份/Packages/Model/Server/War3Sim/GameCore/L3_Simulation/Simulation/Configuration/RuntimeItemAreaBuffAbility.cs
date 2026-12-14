@@ -22,7 +22,6 @@ public sealed class RuntimeItemAreaBuffAbility(
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

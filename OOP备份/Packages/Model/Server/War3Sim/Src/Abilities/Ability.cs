@@ -323,7 +323,6 @@ public abstract class Ability
         => target == null
             || NativeSpellTargetRules.Matches(this,target)
                 &&TargetRules.Matches(Owner, target, ConfiguredTargets, useHeroSpellRules:true);
-    public virtual bool CheckCanTarget(UnitLegacy target, Vec2 point) => true;
     // Immediate (no-target) order admission, applied before the order is queued.
     // Native targetless abilities resolve their own target at order time and
     // reject the order when nothing eligible exists (Aast 6f3df6e0 -> 0xdd).

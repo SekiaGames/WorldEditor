@@ -27,12 +27,6 @@ public sealed class RuntimeDevourAbility : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.NonHero|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        if(IsPassive||State()?.Devoured?.Alive==true||target==null||target.IsHero||target.IsBuilding
-            ||target.TypeLevel>MaximumUnitLevel)return false;
-        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    }
 
 
 

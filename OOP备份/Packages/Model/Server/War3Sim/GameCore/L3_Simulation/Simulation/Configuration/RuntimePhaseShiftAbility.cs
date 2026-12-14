@@ -13,9 +13,7 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public float PhaseDuration=>Math.Max(0,GetLevelFloat("Dur"));
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&Owner?.Alive==true&&!Owner.Removed&&!Owner.State.Channeling
-        &&!Owner.State.Is(StateModType.Phased)&&PhaseDuration>0;
+
     public override void OnDamaged(ref DamageData damage,float dealt)
     {
         // Game.dll 6043f0 -> 66e630: source must resolve and be hostile.

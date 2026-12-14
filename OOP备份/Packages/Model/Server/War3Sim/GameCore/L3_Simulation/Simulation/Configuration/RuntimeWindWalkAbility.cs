@@ -13,7 +13,6 @@ public sealed class RuntimeWindWalkAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override IReadOnlyList<string> RuntimePreloadArts=>WindWalkAbilitySystem.PreloadArts(this,objects);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 }
 

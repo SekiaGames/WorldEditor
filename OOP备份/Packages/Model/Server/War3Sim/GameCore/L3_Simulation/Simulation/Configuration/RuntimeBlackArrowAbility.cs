@@ -20,8 +20,7 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
     public TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&!target.Removed&&Owner!=null&&target.CanBeTargetedBy(Owner,AllowedTargets);
+
 
     // Native +424=4eded0 submits a one-shot request to the ordinary weapon
     // module. Keep the request scoped to its attack command, as for AHfa.

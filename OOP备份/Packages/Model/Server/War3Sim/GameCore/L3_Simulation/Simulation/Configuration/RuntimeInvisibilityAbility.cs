@@ -6,8 +6,6 @@ public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        InvisibilityAbilitySystem.CheckCanTarget(this,target,point);
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 

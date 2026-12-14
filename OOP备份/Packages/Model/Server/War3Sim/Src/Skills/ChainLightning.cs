@@ -51,10 +51,6 @@ public sealed class ChainLightning : Ability
         return GetLevelFloat(field);
     }
 
-
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
-        => target != null && target.Alive && NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,
-            ChainTargets,useHeroSpellRules:true);
     public TargetFlags ChainTargets => HasConfiguredTargets
         ? ConfiguredTargets
         : AllowedTargets;

@@ -28,8 +28,7 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
             return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

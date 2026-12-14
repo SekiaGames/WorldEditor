@@ -15,15 +15,6 @@ public sealed class RuntimeDeathCoilAbility : Ability
     public TargetFlags AllowedTargets=>GetLevelTargets();
 
 
-
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        return Owner?.World!=null&&DualEffectTargetRules.Matches(Owner,target,
-            HasConfiguredTargets?ConfiguredTargets:AllowedTargets!=TargetFlags.None?AllowedTargets
-                :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Organic|TargetFlags.NotSelf
-                    |TargetFlags.Vulnerable|TargetFlags.Invulnerable,deathCoil:true,ability:this);
-    }
-
 }
 
 /// <summary>死亡契约（AUdp）：牺牲目标，DataA/B转换资源，DataC/D选择绝对值。</summary>
@@ -49,15 +40,7 @@ public sealed class RuntimeDeathPactAbility : Ability
         if(!keep&&life&&!mana&&owner.Life==owner.MaxLife)return false;
         return !(mana&&life&&owner.Mana==owner.MaxMana&&owner.Life==owner.MaxLife);
     }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Owner?.World!=null&&target?.Alive==true&&!target.Removed
-        &&!ReferenceEquals(target,Owner)&&!target.IsHero
-        // Death Pact +42c (5dc6f0) enables 5aca50's mandatory undead gate
-        // (CUnit +248 bit 2) before the configurable target-mask check.
-        &&target.Is(Classification.Undead)
-        &&Owner.World.AreAllied(Owner,target)
-        &&(AllowedTargets==TargetFlags.None
-            ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
+
 
 
     internal static void ApplyConversion(UnitLegacy owner,UnitLegacy target,float manaFactor,float lifeFactor,
@@ -116,14 +99,7 @@ public sealed class RuntimeDarkRitualAbility : Ability
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>RuntimeDeathPactAbility.HasResourceNeed(Owner,
         ManaConversionFactor,LifeConversionFactor,KeepTarget)&&base.CheckCanUse(target,point);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Owner?.World!=null&&target?.Alive==true&&!target.Removed
-        &&!ReferenceEquals(target,Owner)&&!target.IsHero
-        // Shares Death Pact's native 5aca50 / +42c undead admission gate.
-        &&target.Is(Classification.Undead)
-        &&Owner.World.AreAllied(Owner,target)
-        &&(AllowedTargets==TargetFlags.None
-            ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
+
 
 
 }
@@ -152,7 +128,6 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Organic; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 

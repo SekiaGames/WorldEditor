@@ -31,7 +31,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
     public bool IgnoreFriendlyPositiveBuffs=>GetLevelInt("DataF",0,0)!=0;
 
     internal void SpawnDevourMagicArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
     internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&unit.CanBeTargetedBy(Owner,ConfiguredTargets,ignoreVisibility:true,useHeroSpellRules:true);
@@ -92,10 +92,6 @@ public sealed class RuntimeAbsorbManaAbility : Ability
     // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
     public float MaximumDrain=>Math.Max(0,GetLevelFloat("DataB",0,99999));
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.Removed&&target.MaxMana>0&&target.Mana>0
-        &&target.PlayerId==Owner.PlayerId
-        &&!ReferenceEquals(target,Owner);
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>
         Owner!=null&&Owner.Mana<Owner.MaxMana&&MaximumDrain>0&&base.CheckCanUse(target,point);
@@ -127,9 +123,6 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
     public float FullRadius=>Math.Max(0,GetLevelFloat("DataD",0,0));
     public float MediumRadius=>Math.Max(FullRadius,GetLevelFloat("DataE",0,0));
 
-
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&Owner?.SelectWeapon(target)!=null&&CheckConfiguredTarget(target);
     // CAbilityRangerArrow +424 (4eded0) submits a weapon attack, not a spell.
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;

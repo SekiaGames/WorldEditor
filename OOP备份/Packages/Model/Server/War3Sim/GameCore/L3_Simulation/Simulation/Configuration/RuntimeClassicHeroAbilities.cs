@@ -16,7 +16,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>CanHealTarget(Owner,target,AllowedTargets);
+
     internal static bool CanHealTarget(UnitLegacy caster,UnitLegacy target,TargetFlags targets)
     {
         if(target?.Alive!=true||target.Removed||target.Life>=target.MaxLife)return false;
@@ -57,7 +57,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
     internal void UpdateMembership()=>DeathAndDecayAbilitySystem.UpdateMembership(this);
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {

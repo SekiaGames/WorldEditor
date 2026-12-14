@@ -24,7 +24,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
 
 
     internal int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(WaveInterval/World.TickSeconds));

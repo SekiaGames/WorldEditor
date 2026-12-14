@@ -14,13 +14,7 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public TargetFlags AllowedTargets { get {
         return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>Owner?.World!=null
-        &&target?.Alive==true&&!target.Removed&&!target.IsHero&&NativeSpellTargetRules.Matches(this,target)
-        &&!target.Identity.Is(Classification.Summoned)
-        &&!target.State.Is(StateModType.MorphImmune)
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-        &&(MaximumCreepLevel==0||objects?.Get(target.TypeId)?.GetString("race")!="creeps"
-            ||target.TypeLevel<=MaximumCreepLevel);
+
     public string TransformationFor(UnitLegacy target)
     {
         string field=target.MovementType switch

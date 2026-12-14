@@ -22,7 +22,7 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
     }
     internal War3ObjectData Objects;
     public RuntimeLifeRegenerationAuraAbility(War3ObjectData objects) { Objects = objects; }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
+
     public float LifeRegeneration => GetLevelFloat("DataA", 0, 0f);
     public bool PercentOfMaximumLife => GetLevelInt("DataB", 0, 0) != 0;
 

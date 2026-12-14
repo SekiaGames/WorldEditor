@@ -31,8 +31,6 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
     public override void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
         => RuntimeDruidSpellAi.React(this, attacker, protectedUnit);
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        &&(TargetLimit==0||EligibleRecipients().Any());
 
     internal IEnumerable<UnitLegacy> EligibleRecipients()
     {

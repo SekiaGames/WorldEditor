@@ -17,7 +17,6 @@ public sealed class Charm : Ability
         return true;   // 简化: 不查 creep level(无 unitType.level)
     }
 
-    public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
 
 }

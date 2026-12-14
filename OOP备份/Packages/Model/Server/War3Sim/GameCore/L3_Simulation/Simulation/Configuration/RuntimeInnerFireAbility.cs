@@ -23,8 +23,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

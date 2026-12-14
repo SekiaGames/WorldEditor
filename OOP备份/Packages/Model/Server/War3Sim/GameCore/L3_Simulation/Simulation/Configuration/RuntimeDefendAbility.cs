@@ -27,7 +27,7 @@ public sealed class RuntimeDefendAbility : Ability
     public float DeflectedMagicFactor=>Math.Max(0,GetLevelFloat("DataH",0,1));
 
     internal void SyncOrder()=>OrderId=Active?DeactivateOrder:ActivateOrder;
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852056:852055;
     public override bool CheckCastOrder(int orderId)=>orderId==852055&&!Active
         ||orderId==852056&&Active;

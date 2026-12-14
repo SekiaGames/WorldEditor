@@ -60,8 +60,6 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     }
 
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-
 
 
 }

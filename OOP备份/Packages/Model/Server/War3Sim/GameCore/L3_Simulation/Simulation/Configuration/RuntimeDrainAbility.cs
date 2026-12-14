@@ -48,8 +48,7 @@ public sealed class RuntimeDrainAbility : Ability
 
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-        =>DrainAbilitySystem.CheckCanTarget(this,target,point);
+
 
 
     internal void DrainOnce()=>DrainAbilitySystem.DrainOnce(this);

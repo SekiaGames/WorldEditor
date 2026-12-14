@@ -17,10 +17,5 @@ public sealed class RuntimeCharmAbility : Ability
         return targets; } }
 
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true
-        &&target.TypeLevel<=MaximumCreepLevel
-        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-
 
 }

@@ -21,8 +21,7 @@ public sealed class RuntimeFireBoltAbility : Ability
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
     public string StunBuffRawcode { get { string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
+
 
 
     internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)

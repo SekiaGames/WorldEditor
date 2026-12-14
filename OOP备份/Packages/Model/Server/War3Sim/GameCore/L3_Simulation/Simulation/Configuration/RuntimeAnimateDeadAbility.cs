@@ -15,8 +15,6 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
     public float RaisedDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public bool RaisedInvulnerable=>GetLevelInt("DataB",0,0)!=0;
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null&&Owner?.World!=null
-        &&CountEligibleCorpses()>0;
 
     public int CountEligibleCorpses()
     {

@@ -25,7 +25,6 @@ public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
     public string SummonedUnitRawcode { get { string value=GetLevelString("UnitID",0);
         return value.Length>4?value[..4]:value; } }
 
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 
 }

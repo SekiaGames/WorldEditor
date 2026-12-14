@@ -15,7 +15,7 @@ public sealed class RuntimeItemHealAreaAbility : Ability
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
+
     internal void SpawnItemHealAreaArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
 
 
