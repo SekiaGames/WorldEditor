@@ -8,8 +8,6 @@ using ET.StandalonePathing.Orders;
 
 public partial class COrderPoint : COrder
 {
-    public override uint VtableVa => 0x6fa4b0c0;
-
     public float X48;
     public float Y50;
     public OrderPointData? Point54;
@@ -31,8 +29,6 @@ public partial class COrderPoint : COrder
 
 public partial class COrderTarget : COrder
 {
-    public override uint VtableVa => 0x6fa4b1e8;   // 槽 31=0x6f66e570
-
     internal COrderPoint PointData = new();
     public bool IsRallyMove { get; set; }
     public float X48 { get => PointData.X48; set => PointData.X48 = value; }
@@ -81,7 +77,5 @@ public partial class COrderTarget : COrder
 
 public class COrderTarget2 : COrderTarget
 {
-    public override uint VtableVa => 0x6fa4b27c;
-
     public NativeListHead TargetIds2 = NativeListHead.Empty;
 }

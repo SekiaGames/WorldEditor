@@ -20,8 +20,6 @@ public class RuntimeCarrionSwarmAbility : Ability
         if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
         if((targets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)targets|=TargetFlags.Vulnerable;
         return targets; } }
-    public virtual bool AppliesOnZeroDamage=>false;
-
 
 
     public string LogTagName { get; init; } = "carrion-swarm";

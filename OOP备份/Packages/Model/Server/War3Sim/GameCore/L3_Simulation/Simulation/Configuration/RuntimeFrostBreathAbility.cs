@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -12,7 +12,6 @@ public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
     public string FrostBuffRawcode { get { string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }
-    public override bool AppliesOnZeroDamage=>DamagePerSecond>0;
 
     public void ApplyFrostBreathOnHit(UnitLegacy target)
     {
