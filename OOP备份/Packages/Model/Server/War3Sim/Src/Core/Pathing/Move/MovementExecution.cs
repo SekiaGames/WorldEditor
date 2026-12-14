@@ -15,7 +15,171 @@ namespace ET.OpenWC3.Pathing;
 [EnableClass]
 public sealed class MovementExecution
 {
-    internal readonly COrderPoint Order = new();
+    internal EntityRef<MovementExecutionStorage> Storage;
+    private DetachedState _detached = DetachedState.Create();
+    private MovementExecutionStorage Store => Storage.Entity;
+
+    private struct DetachedState
+    {
+        public COrderPoint Order;
+        public Vec2 Target;
+        public MovementGroup? Group;
+        public HashSet<UnitLegacy> IgnoredUnits;
+        public float CompletionRadius;
+        public UnitLegacy ContactTarget;
+        public CPathingFootprint PathingTarget;
+        public CPathingFootprint RequestPathingRecord;
+        public CLrPath Cursor;
+        public bool Initialized;
+        public UnitLegacy MoveReqOwner;
+        public bool FinishAfterCommit;
+        public bool NativeSpecialTerminal;
+        public bool MemberFineHasConnectors;
+        public bool NativeMoverDa;
+        public float SearchGoalRadius;
+        public bool IsActive;
+        public bool BehaviorSuspended;
+        public uint IntentVersion;
+        public int LastExecuteTick;
+        public int LastCommitTick;
+        public bool LastPlanSuppressed;
+        public int LastEnqueueTick;
+        public int LastStartTick;
+        public int LastEndTick;
+        public bool AbandonedByFriendlyBlock;
+        public bool AbandonedByUnitBlock;
+        public UnitLegacy BlockingUnit;
+        public string TerminalCursorDebug;
+        public string TerminalSharedMovementDebug;
+        public CursorState LastCursorState;
+        public bool HasSustainedNoProgress;
+        public bool TerrainGiveUp;
+        public bool RetriedInitialStaticRoute;
+        public int InitialCoarseBudgetUsed;
+        public UnitLegacy RequestTargetObject;
+        public bool CursorFailureObserved;
+
+        public static DetachedState Create() => new()
+        {
+            Order = new COrderPoint(),
+            IsActive = true,
+            LastExecuteTick = -1,
+            LastCommitTick = -1,
+            LastEnqueueTick = -1,
+            LastStartTick = -1,
+            LastEndTick = -1,
+            TerminalCursorDebug = "<not-ended>",
+            TerminalSharedMovementDebug = "<not-ended>",
+            InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget,
+        };
+
+        public void CopyTo(MovementExecutionStorage storage)
+        {
+            storage.Order = Order;
+            storage.Target = Target;
+            storage.Group = Group;
+            storage.IgnoredUnits = IgnoredUnits;
+            storage.CompletionRadius = CompletionRadius;
+            storage.ContactTarget = ContactTarget;
+            storage.PathingTarget = PathingTarget;
+            storage.RequestPathingRecord = RequestPathingRecord;
+            storage.Cursor = Cursor;
+            storage.Initialized = Initialized;
+            storage.MoveReqOwner = MoveReqOwner;
+            storage.FinishAfterCommit = FinishAfterCommit;
+            storage.NativeSpecialTerminal = NativeSpecialTerminal;
+            storage.MemberFineHasConnectors = MemberFineHasConnectors;
+            storage.NativeMoverDa = NativeMoverDa;
+            storage.SearchGoalRadius = SearchGoalRadius;
+            storage.IsActive = IsActive;
+            storage.BehaviorSuspended = BehaviorSuspended;
+            storage.IntentVersion = IntentVersion;
+            storage.LastExecuteTick = LastExecuteTick;
+            storage.LastCommitTick = LastCommitTick;
+            storage.LastPlanSuppressed = LastPlanSuppressed;
+            storage.LastEnqueueTick = LastEnqueueTick;
+            storage.LastStartTick = LastStartTick;
+            storage.LastEndTick = LastEndTick;
+            storage.AbandonedByFriendlyBlock = AbandonedByFriendlyBlock;
+            storage.AbandonedByUnitBlock = AbandonedByUnitBlock;
+            storage.BlockingUnit = BlockingUnit;
+            storage.TerminalCursorDebug = TerminalCursorDebug;
+            storage.TerminalSharedMovementDebug = TerminalSharedMovementDebug;
+            storage.LastCursorState = LastCursorState;
+            storage.HasSustainedNoProgress = HasSustainedNoProgress;
+            storage.TerrainGiveUp = TerrainGiveUp;
+            storage.RetriedInitialStaticRoute = RetriedInitialStaticRoute;
+            storage.InitialCoarseBudgetUsed = InitialCoarseBudgetUsed;
+            storage.RequestTargetObject = RequestTargetObject;
+            storage.CursorFailureObserved = CursorFailureObserved;
+        }
+
+        public void CopyFrom(MovementExecutionStorage storage)
+        {
+            Order = storage.Order;
+            Target = storage.Target;
+            Group = storage.Group;
+            IgnoredUnits = storage.IgnoredUnits;
+            CompletionRadius = storage.CompletionRadius;
+            ContactTarget = storage.ContactTarget;
+            PathingTarget = storage.PathingTarget;
+            RequestPathingRecord = storage.RequestPathingRecord;
+            Cursor = storage.Cursor;
+            Initialized = storage.Initialized;
+            MoveReqOwner = storage.MoveReqOwner;
+            FinishAfterCommit = storage.FinishAfterCommit;
+            NativeSpecialTerminal = storage.NativeSpecialTerminal;
+            MemberFineHasConnectors = storage.MemberFineHasConnectors;
+            NativeMoverDa = storage.NativeMoverDa;
+            SearchGoalRadius = storage.SearchGoalRadius;
+            IsActive = storage.IsActive;
+            BehaviorSuspended = storage.BehaviorSuspended;
+            IntentVersion = storage.IntentVersion;
+            LastExecuteTick = storage.LastExecuteTick;
+            LastCommitTick = storage.LastCommitTick;
+            LastPlanSuppressed = storage.LastPlanSuppressed;
+            LastEnqueueTick = storage.LastEnqueueTick;
+            LastStartTick = storage.LastStartTick;
+            LastEndTick = storage.LastEndTick;
+            AbandonedByFriendlyBlock = storage.AbandonedByFriendlyBlock;
+            AbandonedByUnitBlock = storage.AbandonedByUnitBlock;
+            BlockingUnit = storage.BlockingUnit;
+            TerminalCursorDebug = storage.TerminalCursorDebug;
+            TerminalSharedMovementDebug = storage.TerminalSharedMovementDebug;
+            LastCursorState = storage.LastCursorState;
+            HasSustainedNoProgress = storage.HasSustainedNoProgress;
+            TerrainGiveUp = storage.TerrainGiveUp;
+            RetriedInitialStaticRoute = storage.RetriedInitialStaticRoute;
+            InitialCoarseBudgetUsed = storage.InitialCoarseBudgetUsed;
+            RequestTargetObject = storage.RequestTargetObject;
+            CursorFailureObserved = storage.CursorFailureObserved;
+        }
+    }
+
+    internal void AttachState(World world)
+    {
+        if (Storage.Entity != null) return;
+        Scene scene = world?.Scene;
+        if (scene == null) return;
+        MovementExecutionStorage storage = scene.AddChild<MovementExecutionStorage>();
+        _detached.CopyTo(storage);
+        Storage = storage;
+    }
+
+    internal void DetachState()
+    {
+        MovementExecutionStorage storage = Storage.Entity;
+        if (storage == null) return;
+        _detached.CopyFrom(storage);
+        Storage = default;
+        storage.Dispose();
+    }
+    internal COrderPoint Order
+    {
+        get => Store is { } s ? s.Order : _detached.Order;
+        set { if (Store is { } s) s.Order = value; else _detached.Order = value; }
+    }
+
     public int FieldC { get => Order.FieldC; set => Order.FieldC = value; }
     public int Field10 { get => Order.Field10; set => Order.Field10 = value; }
     public int ReferenceCount4 { get => Order.ReferenceCount4; set => Order.ReferenceCount4 = value; }
@@ -34,15 +198,60 @@ public sealed class MovementExecution
     public bool HasPoint => Order.HasPoint;
     public Vec2 Point { get => Order.Point; set => Order.Point = value; }
     public static implicit operator COrderPoint(MovementExecution self) => self?.Order;
-    internal Vec2 _target;
-    internal MovementGroup? _group;
-    internal HashSet<UnitLegacy> _ignoredUnits;
-    internal float _completionRadius;
-    internal UnitLegacy _contactTarget;   // 环扫触及即算抵达 (攻击目标)
-    internal CPathingFootprint _pathingTarget; // 建筑/树木 PathTex 接触
-    internal CPathingFootprint _requestPathingRecord;
-    internal CLrPath _cursor;
-    internal bool _initialized;
+    internal Vec2 _target
+    {
+        get => Store is { } s ? s.Target : _detached.Target;
+        set { if (Store is { } s) s.Target = value; else _detached.Target = value; }
+    }
+
+    internal MovementGroup? _group
+    {
+        get => Store is { } s ? s.Group : _detached.Group;
+        set { if (Store is { } s) s.Group = value; else _detached.Group = value; }
+    }
+
+    internal HashSet<UnitLegacy> _ignoredUnits
+    {
+        get => Store is { } s ? s.IgnoredUnits : _detached.IgnoredUnits;
+        set { if (Store is { } s) s.IgnoredUnits = value; else _detached.IgnoredUnits = value; }
+    }
+
+    internal float _completionRadius
+    {
+        get => Store is { } s ? s.CompletionRadius : _detached.CompletionRadius;
+        set { if (Store is { } s) s.CompletionRadius = value; else _detached.CompletionRadius = value; }
+    }
+
+    internal UnitLegacy _contactTarget
+    {
+        get => Store is { } s ? s.ContactTarget : _detached.ContactTarget;
+        set { if (Store is { } s) s.ContactTarget = value; else _detached.ContactTarget = value; }
+    }
+
+    internal CPathingFootprint _pathingTarget
+    {
+        get => Store is { } s ? s.PathingTarget : _detached.PathingTarget;
+        set { if (Store is { } s) s.PathingTarget = value; else _detached.PathingTarget = value; }
+    }
+
+    internal CPathingFootprint _requestPathingRecord
+    {
+        get => Store is { } s ? s.RequestPathingRecord : _detached.RequestPathingRecord;
+        set { if (Store is { } s) s.RequestPathingRecord = value; else _detached.RequestPathingRecord = value; }
+    }
+
+    internal CLrPath _cursor
+    {
+        get => Store is { } s ? s.Cursor : _detached.Cursor;
+        set { if (Store is { } s) s.Cursor = value; else _detached.Cursor = value; }
+    }
+
+    internal bool _initialized
+    {
+        get => Store is { } s ? s.Initialized : _detached.Initialized;
+        set { if (Store is { } s) s.Initialized = value; else _detached.Initialized = value; }
+    }
+
     internal static War3PathVisitStamps VisitStamps(World world)
     {
         Scene scene = world?.Scene;
@@ -51,11 +260,31 @@ public sealed class MovementExecution
         if (state == null) state = scene.AddComponent<War3PathVisitStamps>();
         return state;
     }
-    internal UnitLegacy _moveReqOwner;
-    internal bool _finishAfterCommit;
-    internal bool NativeSpecialTerminal;
+    internal UnitLegacy _moveReqOwner
+    {
+        get => Store is { } s ? s.MoveReqOwner : _detached.MoveReqOwner;
+        set { if (Store is { } s) s.MoveReqOwner = value; else _detached.MoveReqOwner = value; }
+    }
+
+    internal bool _finishAfterCommit
+    {
+        get => Store is { } s ? s.FinishAfterCommit : _detached.FinishAfterCommit;
+        set { if (Store is { } s) s.FinishAfterCommit = value; else _detached.FinishAfterCommit = value; }
+    }
+
+    internal bool NativeSpecialTerminal
+    {
+        get => Store is { } s ? s.NativeSpecialTerminal : _detached.NativeSpecialTerminal;
+        set { if (Store is { } s) s.NativeSpecialTerminal = value; else _detached.NativeSpecialTerminal = value; }
+    }
+
     // Member bit19 is sampled from Route bit24 at the end of 116ee0.
-    internal bool _memberFineHasConnectors;
+    internal bool _memberFineHasConnectors
+    {
+        get => Store is { } s ? s.MemberFineHasConnectors : _detached.MemberFineHasConnectors;
+        set { if (Store is { } s) s.MemberFineHasConnectors = value; else _detached.MemberFineHasConnectors = value; }
+    }
+
     // 116250 rejects member bits17/18/19 and route bits28/29; bit18 is
     // represented separately by MovementGroup's adjusted-target gate.
     internal bool BlocksGroupSuppression => NativeSpecialTerminal
@@ -65,7 +294,12 @@ public sealed class MovementExecution
     internal bool SuppressionSpecialTerminal => NativeSpecialTerminal;
     internal bool SuppressionFinePartial => _cursor != null && _cursor.FineResultPartial;
     internal bool SuppressionFineHasConnectors => _memberFineHasConnectors;
-    internal bool _nativeMoverDa;
+    internal bool _nativeMoverDa
+    {
+        get => Store is { } s ? s.NativeMoverDa : _detached.NativeMoverDa;
+        set { if (Store is { } s) s.NativeMoverDa = value; else _detached.NativeMoverDa = value; }
+    }
+
 
     internal bool NativeRouteCapable => true;
     internal int NativeRouteTier => 0;
@@ -107,19 +341,32 @@ public sealed class MovementExecution
         IReadOnlySet<UnitLegacy> ignoredUnits = null, float completionRadius = 0f,
         UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
         UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
-        CPathingFootprint requestPathingRecord = null) =>
+        CPathingFootprint requestPathingRecord = null)
+    {
+        _detached = DetachedState.Create();
         MovementTargetSystem.ResetForReuse(this, target, group, ignoredUnits, completionRadius,
             contactTarget, pathingTarget, requestTargetObject, searchGoalRadius, requestPathingRecord);
+    }
 
     public Vec2 FinalTarget => Point;
-    internal float _searchGoalRadius;
+    internal float _searchGoalRadius
+    {
+        get => Store is { } s ? s.SearchGoalRadius : _detached.SearchGoalRadius;
+        set { if (Store is { } s) s.SearchGoalRadius = value; else _detached.SearchGoalRadius = value; }
+    }
+
     public Vec2 MovementTarget => _target;
     public MovementGroup? Group => _group;
     // 11a240 writes request+f4; 117710 selects member+a4 independently
     // from request+78 or target-mover+98. These roles must not be aliased.
     internal CPathingFootprint PathingTargetRecord => _pathingTarget;
     internal CPathingFootprint RequestPathingRecord => _requestPathingRecord;
-    internal UnitLegacy RequestTargetObject { get; set; }
+    internal UnitLegacy RequestTargetObject
+    {
+        get => Store is { } s ? s.RequestTargetObject : _detached.RequestTargetObject;
+        set { if (Store is { } s) s.RequestTargetObject = value; else _detached.RequestTargetObject = value; }
+    }
+
 
 
 
@@ -133,22 +380,82 @@ public sealed class MovementExecution
 
     // 被同组移动请求选中: 只重算该候选自己的路径，不推开单位，也不让整组同时重寻。
     internal bool RequestMoveReqReroute() => MovementPathingWorkSystem.RequestMoveReqReroute(this);
-    public bool IsActive { get; internal set; } = true;
-    internal bool _behaviorSuspended;
+    public bool IsActive
+    {
+        get => Store is { } s ? s.IsActive : _detached.IsActive;
+        internal set { if (Store is { } s) s.IsActive = value; else _detached.IsActive = value; }
+    }
+
+    internal bool _behaviorSuspended
+    {
+        get => Store is { } s ? s.BehaviorSuspended : _detached.BehaviorSuspended;
+        set { if (Store is { } s) s.BehaviorSuspended = value; else _detached.BehaviorSuspended = value; }
+    }
+
     internal bool BehaviorSuspended => _behaviorSuspended;
-    internal uint IntentVersion;
+    internal uint IntentVersion
+    {
+        get => Store is { } s ? s.IntentVersion : _detached.IntentVersion;
+        set { if (Store is { } s) s.IntentVersion = value; else _detached.IntentVersion = value; }
+    }
+
     internal void SuspendBehavior(UnitLegacy unit) => MovementPathingWorkSystem.SuspendBehavior(this, unit);
     internal void ResumeBehavior() => MovementPathingWorkSystem.ResumeBehavior(this);
-    public int LastExecuteTick { get; internal set; } = -1;
-    public int LastCommitTick { get; internal set; } = -1;
+    public int LastExecuteTick
+    {
+        get => Store is { } s ? s.LastExecuteTick : _detached.LastExecuteTick;
+        internal set { if (Store is { } s) s.LastExecuteTick = value; else _detached.LastExecuteTick = value; }
+    }
+
+    public int LastCommitTick
+    {
+        get => Store is { } s ? s.LastCommitTick : _detached.LastCommitTick;
+        internal set { if (Store is { } s) s.LastCommitTick = value; else _detached.LastCommitTick = value; }
+    }
+
     // EP-W2 诊断: 本拍求值是否落在成员抑制支 (0x42 冷却, 轻量消费对位)。
-    public bool LastPlanSuppressed { get; internal set; }
-    public int LastEnqueueTick { get; internal set; } = -1;
-    public int LastStartTick { get; internal set; } = -1;
-    public int LastEndTick { get; internal set; } = -1;
-    public bool AbandonedByFriendlyBlock { get; internal set; }
-    public bool AbandonedByUnitBlock { get; internal set; }
-    public UnitLegacy BlockingUnit { get; internal set; }
+    public bool LastPlanSuppressed
+    {
+        get => Store is { } s ? s.LastPlanSuppressed : _detached.LastPlanSuppressed;
+        internal set { if (Store is { } s) s.LastPlanSuppressed = value; else _detached.LastPlanSuppressed = value; }
+    }
+
+    public int LastEnqueueTick
+    {
+        get => Store is { } s ? s.LastEnqueueTick : _detached.LastEnqueueTick;
+        internal set { if (Store is { } s) s.LastEnqueueTick = value; else _detached.LastEnqueueTick = value; }
+    }
+
+    public int LastStartTick
+    {
+        get => Store is { } s ? s.LastStartTick : _detached.LastStartTick;
+        internal set { if (Store is { } s) s.LastStartTick = value; else _detached.LastStartTick = value; }
+    }
+
+    public int LastEndTick
+    {
+        get => Store is { } s ? s.LastEndTick : _detached.LastEndTick;
+        internal set { if (Store is { } s) s.LastEndTick = value; else _detached.LastEndTick = value; }
+    }
+
+    public bool AbandonedByFriendlyBlock
+    {
+        get => Store is { } s ? s.AbandonedByFriendlyBlock : _detached.AbandonedByFriendlyBlock;
+        internal set { if (Store is { } s) s.AbandonedByFriendlyBlock = value; else _detached.AbandonedByFriendlyBlock = value; }
+    }
+
+    public bool AbandonedByUnitBlock
+    {
+        get => Store is { } s ? s.AbandonedByUnitBlock : _detached.AbandonedByUnitBlock;
+        internal set { if (Store is { } s) s.AbandonedByUnitBlock = value; else _detached.AbandonedByUnitBlock = value; }
+    }
+
+    public UnitLegacy BlockingUnit
+    {
+        get => Store is { } s ? s.BlockingUnit : _detached.BlockingUnit;
+        internal set { if (Store is { } s) s.BlockingUnit = value; else _detached.BlockingUnit = value; }
+    }
+
     /// <summary>诊断: 转发给 CLrPath 的配额门 owner 身份。</summary>
     public object WorkOwner => _cursor == null ? null : _cursor.WorkOwner;
     public string DescribeOwner()=> $"move:u={_moveReqOwner?.SimulationId}/{_moveReqOwner?.TypeId} "
@@ -165,8 +472,18 @@ public sealed class MovementExecution
         $"initial={InitialCoarseReachedGoal}/{InitialCoarseBudgetExhausted} "
         +$"active={IsActive} owner={_moveReqOwner?.SimulationId} "
         +$"attempts={InitialBuildAttempts} refused={InitialBuildRefusals}";
-    public string TerminalCursorDebug { get; internal set; } = "<not-ended>";
-    public string TerminalSharedMovementDebug { get; internal set; } = "<not-ended>";
+    public string TerminalCursorDebug
+    {
+        get => Store is { } s ? s.TerminalCursorDebug : _detached.TerminalCursorDebug;
+        internal set { if (Store is { } s) s.TerminalCursorDebug = value; else _detached.TerminalCursorDebug = value; }
+    }
+
+    public string TerminalSharedMovementDebug
+    {
+        get => Store is { } s ? s.TerminalSharedMovementDebug : _detached.TerminalSharedMovementDebug;
+        internal set { if (Store is { } s) s.TerminalSharedMovementDebug = value; else _detached.TerminalSharedMovementDebug = value; }
+    }
+
     internal int RouteGeneration => _cursor == null ? -1 : _cursor.RouteGeneration;
     internal CLrPath? DebugCursor => _cursor == null ? null : _cursor;
     internal object SharedMovementIdentity =>
@@ -187,24 +504,49 @@ public sealed class MovementExecution
     internal UnitPathState PathState => _moveReqOwner?.BoundPathState;
     public Vec2 LastWaypoint => PathState?.LastWaypoint ?? default;
     public MovementResult LastMovementResult => PathState?.LastMovementResult ?? MovementResult.NoOp;
-    public CursorState LastCursorState { get; internal set; }
+    public CursorState LastCursorState
+    {
+        get => Store is { } s ? s.LastCursorState : _detached.LastCursorState;
+        internal set { if (Store is { } s) s.LastCursorState = value; else _detached.LastCursorState = value; }
+    }
+
     public bool InitialCoarseReachedGoal => PathState?.InitialCoarseReachedGoal == true;
     public bool InitialCoarseBudgetExhausted => PathState?.InitialCoarseBudgetExhausted == true;
     public Vec2 InitialCoarseEndpoint => PathState?.InitialCoarseEndpoint ?? default;
     public int InitialCoarsePointCount => PathState?.InitialCoarsePointCount ?? 0;
     public int TerrainBlockedCount => PathState?.TerrainBlockedCount ?? 0;
-    public bool HasSustainedNoProgress { get; internal set; }
-    public bool TerrainGiveUp { get; internal set; }
+    public bool HasSustainedNoProgress
+    {
+        get => Store is { } s ? s.HasSustainedNoProgress : _detached.HasSustainedNoProgress;
+        internal set { if (Store is { } s) s.HasSustainedNoProgress = value; else _detached.HasSustainedNoProgress = value; }
+    }
+
+    public bool TerrainGiveUp
+    {
+        get => Store is { } s ? s.TerrainGiveUp : _detached.TerrainGiveUp;
+        internal set { if (Store is { } s) s.TerrainGiveUp = value; else _detached.TerrainGiveUp = value; }
+    }
+
     public Vec2 LastTerrainBlockedPosition => PathState?.LastTerrainBlockedPosition ?? default;
     public Vec2 LastTerrainBlockedWaypoint => PathState?.LastTerrainBlockedWaypoint ?? default;
-    public bool RetriedInitialStaticRoute { get; internal set; }
+    public bool RetriedInitialStaticRoute
+    {
+        get => Store is { } s ? s.RetriedInitialStaticRoute : _detached.RetriedInitialStaticRoute;
+        internal set { if (Store is { } s) s.RetriedInitialStaticRoute = value; else _detached.RetriedInitialStaticRoute = value; }
+    }
+
     public bool HasRemainingPath => _cursor != null && _cursor.HasPath;
     internal bool WaitingForPath => _cursor == null;
 
     public List<Vec2> RemainingCoarsePath() => new List<Vec2>();
     public List<Vec2> RemainingFinePath() => new List<Vec2>();
 
-    public int InitialCoarseBudgetUsed { get; internal set; } = CLrPathingSys.DefaultBudget;
+    public int InitialCoarseBudgetUsed
+    {
+        get => Store is { } s ? s.InitialCoarseBudgetUsed : _detached.InitialCoarseBudgetUsed;
+        internal set { if (Store is { } s) s.InitialCoarseBudgetUsed = value; else _detached.InitialCoarseBudgetUsed = value; }
+    }
+
     public int InitialCoarseContinuationCount => PathState?.InitialCoarseContinuationCount ?? 0;
     // 诊断: 初建路径的尝试/配额门拒签次数 (判"游标永远拿不到"是饿死还是搜不出)
     public int InitialBuildAttempts => PathState?.InitialBuildAttempts ?? 0;
@@ -236,7 +578,12 @@ public sealed class MovementExecution
     internal COrder EvaluateCursor(UnitLegacy u, World world, float dt) =>
         MovementDriveSystem.EvaluateCursor(this, u, world, dt);
 
-    internal bool CursorFailureObserved { get; set; }
+    internal bool CursorFailureObserved
+    {
+        get => Store is { } s ? s.CursorFailureObserved : _detached.CursorFailureObserved;
+        set { if (Store is { } s) s.CursorFailureObserved = value; else _detached.CursorFailureObserved = value; }
+    }
+
 
     internal static Vec2 NativeMemberWaypointAfterCursor(CLrPath cursor,
         Vec2 target, CursorState state, Vec2 next, Vec2 evaluationPosition)
