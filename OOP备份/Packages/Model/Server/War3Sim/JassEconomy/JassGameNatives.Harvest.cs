@@ -79,18 +79,18 @@ public sealed partial class JassGameNatives
 
         public bool Gold => ReturnOnly ? _returnGold : _mine != null;
 
-        public override string WorkAnimation => Current == Phase.Harvesting && _goldChannel ? "Stand"
+        public string HarvestWorkAnimation => Current == Phase.Harvesting && _goldChannel ? "Stand"
             : Current == Phase.Harvesting && !_wispLumberChannel && !_goldChannel ? "Attack"
             : null;
 
-        public override int WorkAnimationRestartVersion => _workAnimationVersion;
+        public int WorkAnimationRestartVersion => _workAnimationVersion;
 
-        public override string WorkAnimationFollowup => WorkAnimation == "Attack" ? "Stand" : null;
+        public string WorkAnimationFollowup => HarvestWorkAnimation == "Attack" ? "Stand" : null;
 
         [StaticField]
         static readonly string[] AcolyteGoldAnimationTags = { "Work", "Gold" };
 
-        public override IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
+        public IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
             Current == Phase.Harvesting && _acolyteChannel
                 ? AcolyteGoldAnimationTags
                 : Array.Empty<string>();

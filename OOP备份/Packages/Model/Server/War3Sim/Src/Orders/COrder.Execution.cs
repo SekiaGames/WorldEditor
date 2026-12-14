@@ -41,15 +41,6 @@ public partial class COrder
     public void OnStart(UnitLegacy u)=>COrderBehaviorSystem.OnStart(this,u);
     public void OnEnd(UnitLegacy u, bool interrupted)=>COrderBehaviorSystem.OnEnd(this,u,interrupted);
     public COrder Execute(UnitLegacy u, float dt)=>COrderBehaviorSystem.Execute(this,u,dt);
-    public virtual string WorkAnimation => null;
-    // A work cycle can restart while retaining the same animation tag (harvest).
-    public virtual int WorkAnimationRestartVersion => 0;
-    // A single work stroke may queue an idle clip until the next simulation cycle.
-    public virtual string WorkAnimationFollowup => null;
-    // Widget attacks share the unit attack presentation without masquerading as
-    // looping work (which cannot align a swing to its damage point).
-    public virtual IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
-        Array.Empty<string>();
     public override string ToString()
     {
         COrderPoint pointOrder = this.AsPointOrder();

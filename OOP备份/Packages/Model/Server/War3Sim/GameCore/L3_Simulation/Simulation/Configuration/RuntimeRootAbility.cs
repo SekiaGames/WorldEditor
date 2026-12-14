@@ -95,5 +95,4 @@ public sealed class RootOrder : COrder
     }
 
     internal bool Root => orderId == 852165;
-    public override string WorkAnimation => _begun ? "Morph" : null;
 }
