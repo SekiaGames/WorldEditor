@@ -222,6 +222,15 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 2. `CPrCluster` 把 `MovementExecution` 存进 `Dictionary<UnitLegacy, MovementExecution>` 后，取出的副本被当作“同一个执行体”继续调用，写 Storage 虽共享，但读回的状态可能来自不同副本（需确认是否有“先读出、再整体写回”的用法）；
 3. 速度提交链（`InstalledMovementVelocity` / `NativeMemberVelocityCommit`）是否依赖 `MovementExecution` 的引用身份（`ReferenceEquals` 已禁止用于 struct）。
 
+### 9.3.1 寻路/移动修复（已提交 a80c0fb8）
+
+- **客户端选中回执延迟**：`SelectPresented`/`SelectPresentedRect`/`SelectPresentedSingle`/`SelectPresentedFromGroup` 改为乐观写 `SelectedIds`。此前选中后立刻右键时 `UI.Selected` 仍为空，指令被 `ExecuteOrderAt` 丢弃，表现为“第一条命令无效、下一条才生效”。
+- **solo 结算桶不入链**：`CPrClusterCoreSystem` 单桶快路径里 `findable` 只看宿主节点 `Prev/Next`，而普通点移动的 solo 宿主往往不在节点链上，导致临时结算桶从不进 `PerRequestOrder`、`PlanMemberVelocity` 永不执行，速度不安装、单位不动且订单一直挂着。
+- 实测：同帧选中+点地面后 `selAfter=1`、`[PLANDBG] speed=5.9375 worldSpeed=190`，单位坐标开始变化；A/B/全选/C 四条命令的选中数为 1/1/5/1（此前为 0/1/1/5）；到达的单位 `cur=-`（恢复空闲）。
+- 冒烟：`[SMOKE] 英雄到2级` → `[SMOKE] 冒烟结束`，0 exception / 0 `[ERROR]`。
+
+**残留（下次继续）**：部分单位长距离移动极慢——`inst=(190,0)` 已装速，但 120 tick 只前进约 17 单位，说明每个 movement event 的提交/结算频率异常（疑似 `scratch.MovementEventUnits` 去重或 `PerRequestOrder` 漏桶）。定位入口：`CPrClusterCoreSystem.CommitPerRequest` 中 `PlanMemberVelocity` 的调用次数，以及 `War3MovementEventSystem` 的 `added/pumped` 日志。
+
 ### 9.4 重新尝试 struct 化的推荐步骤
 
 1. 先只切“执行体内核”：保留 `MovementExecution` 为 class，但把所有 `MovementExecutionSystem` 入口改成 `ref MovementExecution`（`Execute/OnStart/OnEnd/Detach/Release/ResetState`），跑一次冒烟——这一步不改变语义，只是把“按值传参”的隐患显式化；

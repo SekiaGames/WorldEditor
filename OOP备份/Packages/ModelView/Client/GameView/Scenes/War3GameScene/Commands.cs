@@ -55,11 +55,16 @@ public sealed partial class War3GameScene
     internal void SelectPresented(Unit unit, bool additive, bool mouseChannel = false)
     {
         if (unit == null) return;
+        if (!additive) State.SelectionClear();
+        State.SelectionAppend(unit);
         SendSelection(ET.War3SelectionKind.Clicked, new[] { unit }, additive, mouseChannel);
     }
 
     internal void SelectPresentedRect(IReadOnlyList<Unit> units, bool additive)
     {
+        if (!additive) State.SelectionClear();
+        if (units != null)
+            for (int index = 0; index < units.Count; index++) State.SelectionAppend(units[index]);
         SendSelection(ET.War3SelectionKind.Rect, units, additive);
     }
 
