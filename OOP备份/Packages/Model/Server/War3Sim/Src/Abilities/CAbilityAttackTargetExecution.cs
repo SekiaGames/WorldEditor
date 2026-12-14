@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -175,7 +175,7 @@ internal sealed class TargetAttackExecution
                     // 47cb10 -> 5def20 -> 03d3e0 creates a request and adds
                     // this attacker's mover only (03b250/115d70). Combat pursuit
                     // must not inherit the selection's point-movement speed cap.
-                    attack.Chase = new MovementExecution(Target.Pos, null,
+                    attack.Chase = MovementExecution.Create(Target.World, Target.Pos, null,
                         attack.IgnoredChaseTarget,
                         completionRadius: completionRadius,
                         contactTarget: Target,requestPathingRecord:targetRecord);

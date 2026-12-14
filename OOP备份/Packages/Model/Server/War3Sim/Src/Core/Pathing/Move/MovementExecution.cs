@@ -18,7 +18,6 @@ public sealed class MovementExecution
     internal EntityRef<MovementExecutionStorage> Storage;
     internal MovementExecutionDetachedState _detached = MovementExecutionDetachedState.Create();
     private MovementExecutionStorage Store => Storage.Entity;
-
     internal COrderPoint Order
     {
         get => Store is { } s ? s.Order : _detached.Order;
@@ -179,6 +178,18 @@ public sealed class MovementExecution
         _searchGoalRadius = MathF.Max(0f, searchGoalRadius);
     }
 
+    public static MovementExecution Create(World world, Vec2 target, MovementGroup? group = null,
+        IReadOnlySet<UnitLegacy> ignoredUnits = null, float completionRadius = 0f,
+        UnitLegacy contactTarget = null, CPathingFootprint pathingTarget = null,
+        UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
+        CPathingFootprint requestPathingRecord = null)
+    {
+        MovementExecution execution = new(target, group, ignoredUnits, completionRadius, contactTarget,
+            pathingTarget, requestTargetObject, searchGoalRadius, requestPathingRecord);
+        MovementExecutionStorageSystem.Attach(execution, world);
+        return execution;
+    }
+
     // Reinitialize a retired harvest executor to the same state as a fresh
     // constructor. The caller must have detached all live requests and member
     // records before invoking this method; SetRecycledCursor is applied later.
@@ -188,7 +199,7 @@ public sealed class MovementExecution
         UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
         CPathingFootprint requestPathingRecord = null)
     {
-        MovementExecutionStorageSystem.ResetDetached(this);
+        MovementExecutionStorageSystem.ResetState(this);
         MovementTargetSystem.ResetForReuse(this, target, group, ignoredUnits, completionRadius,
             contactTarget, pathingTarget, requestTargetObject, searchGoalRadius, requestPathingRecord);
     }
