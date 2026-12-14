@@ -229,7 +229,13 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 - 实测：同帧选中+点地面后 `selAfter=1`、`[PLANDBG] speed=5.9375 worldSpeed=190`，单位坐标开始变化；A/B/全选/C 四条命令的选中数为 1/1/5/1（此前为 0/1/1/5）；到达的单位 `cur=-`（恢复空闲）。
 - 冒烟：`[SMOKE] 英雄到2级` → `[SMOKE] 冒烟结束`，0 exception / 0 `[ERROR]`。
 
-**残留（下次继续）**：部分单位长距离移动极慢——`inst=(190,0)` 已装速，但 120 tick 只前进约 17 单位，说明每个 movement event 的提交/结算频率异常（疑似 `scratch.MovementEventUnits` 去重或 `PerRequestOrder` 漏桶）。定位入口：`CPrClusterCoreSystem.CommitPerRequest` 中 `PlanMemberVelocity` 的调用次数，以及 `War3MovementEventSystem` 的 `added/pumped` 日志。
+**残留（下次继续）**：部分单位长距离移动极慢。本轮探针结论：
+
+- `[PC]`/`[STEP]` 逐 tick 追踪显示命令刚落地的前 10 多 tick 是正常的（190 速度、每 tick 前进约 5.5 单位、`settle=Moved`），所以提交频率不是主因。
+- 变慢发生在单位被后续命令重新定向之后：`res=Moved` 但 `vel=(0,0)`，同时 `[ZERODBG] prevSpeed=0.000 heading=3.760 desired=5.825 turnCap=0.600 cmd=5.94 cap=5.9375`、`[FACEDBG] before=3.160 set=3.160`（朝向写入与读回一致，但朝向角与路径方向差约 2 rad 后不再变化）。
+- 由此排除“桶漏提交/去重”，指向 `NativeMemberTurnGate` + 朝向写入链：要么 `desired` 与实际航向的坐标系不一致（朝向 3.16 vs 航点方向约 -0.46），要么 `speed` 被 `cap` 归零（`speedCap`/`Owner.Stats.MoveSpeed` 在某次重定向后为 0）。
+
+下次直接在这两处加一次性日志：`PlanNativeMemberVelocity` 打印 `maxSpeed / Owner.Stats.MoveSpeed / speedCap / desired / heading`，以及 `NativeMemberWaypointDelta.FromWorldPoints` 的入参与输出，确认是坐标系还是限速。
 
 ### 9.4 重新尝试 struct 化的推荐步骤
 
