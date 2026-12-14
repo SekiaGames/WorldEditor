@@ -37,7 +37,7 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSleepBuff : Buff
 {
-    public RuntimeSleepBuff() {_magic=false;  ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; }
+    public RuntimeSleepBuff() {_magic=false;  ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; _visualAttachmentPoint="overhead"; }
 
     public override bool BlocksWebAutoCast=>true;
     internal bool SleepApplied => SleepBuffSystem.SleepApplied(this);
@@ -45,7 +45,6 @@ public sealed class RuntimeSleepBuff : Buff
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Sleep")??"Sleep";
     // 睡眠 Zzz 应挂在头顶(overhead), 而非默认 origin(脚下)。
-    public override string VisualAttachmentPoint=>"overhead";
 
     public void RefreshFrom(RuntimeSleepAbility source,float duration)
     {

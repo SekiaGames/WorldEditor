@@ -31,9 +31,16 @@ public sealed class RuntimeLifeRegenerationAuraAbility : AuraAbility
 }
 
 
-public sealed class RuntimeLifeRegenerationAuraBuff(
-    float lifeRegeneration,bool percentOfMaximumLife) : AuraBuff
+public sealed class RuntimeLifeRegenerationAuraBuff : AuraBuff
 {
+    readonly float lifeRegeneration;
+    readonly bool percentOfMaximumLife;
+    public RuntimeLifeRegenerationAuraBuff(float lifeRegeneration,bool percentOfMaximumLife)
+    {
+        this.lifeRegeneration=lifeRegeneration;
+        this.percentOfMaximumLife=percentOfMaximumLife;
+        _visualWhileAirborne=true;
+    }
     internal float InitialLifeRegeneration=>lifeRegeneration;
     public bool PercentOfMaximumLife=>percentOfMaximumLife;
     internal float Remaining
@@ -45,7 +52,6 @@ public sealed class RuntimeLifeRegenerationAuraBuff(
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Life Regeneration Aura")??"Life Regeneration Aura";
     public float LifeRegeneration=>LifeRegenerationAuraSystem.LifeRegeneration(this);
-    public override bool VisualAllowedWhileAirborne=>true;
 
     protected override void OnBuffAdd()=>LifeRegenerationAuraSystem.OnBuffAdd(this);
 

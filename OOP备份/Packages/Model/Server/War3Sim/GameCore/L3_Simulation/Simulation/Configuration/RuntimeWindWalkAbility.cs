@@ -17,10 +17,23 @@ public sealed class RuntimeWindWalkAbility(War3ObjectData objects) : Ability
 }
 
 
-public sealed class RuntimeWindWalkBuff(
-    float fadeDuration,float moveSpeedFactor,float backstabDamage,
-    string windWalkArt=null,bool cannotMiss=false) : Buff
+public sealed class RuntimeWindWalkBuff : Buff
 {
+    readonly float fadeDuration;
+    readonly float moveSpeedFactor;
+    readonly float backstabDamage;
+    readonly string windWalkArt;
+    readonly bool cannotMiss;
+    public RuntimeWindWalkBuff(float fadeDuration,float moveSpeedFactor,float backstabDamage,
+        string windWalkArt=null,bool cannotMiss=false)
+    {
+        this.fadeDuration=fadeDuration;
+        this.moveSpeedFactor=moveSpeedFactor;
+        this.backstabDamage=backstabDamage;
+        this.windWalkArt=windWalkArt;
+        this.cannotMiss=cannotMiss;
+        if(!string.IsNullOrWhiteSpace(windWalkArt))_visualModelPath=windWalkArt;
+    }
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false;
     public override string Name=>
@@ -29,8 +42,6 @@ public sealed class RuntimeWindWalkBuff(
     public float MoveSpeedFactor=>moveSpeedFactor;
     public float BackstabDamage=>backstabDamage;
     public bool BackstabCannotMiss=>cannotMiss;
-    public override string VisualModelPath=>
-        !string.IsNullOrWhiteSpace(windWalkArt)?windWalkArt:base.VisualModelPath;
 
     protected override void OnBuffAdd()=>WindWalkBuffSystem.OnAdd(this);
 

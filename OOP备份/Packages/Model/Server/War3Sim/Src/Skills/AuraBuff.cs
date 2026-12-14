@@ -19,20 +19,18 @@ public abstract class AuraBuff : Buff
 
 
 
-    protected AuraBuff() { Aura = true; }
+    protected AuraBuff() { Aura = true; VisualAgeElapsed = 0f; }
     public override bool TickRunsWhilePaused=>true;
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)
     public Ability SourceAura;
     public int AuraLevel;
     internal float _outOfRangeTimer;
-    internal float _visualAge;
     internal const float DecayTime = 2f;
 
     // 光环 buff 不走到期 tick(Duration/RemainingSeconds 恒为 0), 基类的
     // "Duration - RemainingSeconds" 会固定返回 0, 让物编 TargetArt 永远停在第
     // 0 帧。生命之泉(ANrl)/魔法之泉(ANrm)的回复特效正是靠 buff TargetArt 表现,
     // 因此这里按真实存活时间推进动画。
-    public override float VisualAgeSeconds => _visualAge;
 
     public void Refresh() { _outOfRangeTimer = 0; }   // 续命(仍在范围内)
 

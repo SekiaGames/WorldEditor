@@ -32,9 +32,16 @@ public sealed class RuntimeManaRegenerationAuraAbility : AuraAbility
 
 /// <summary>CBuffAuraRegenMana (Barm): fixed or maximum-mana regeneration.</summary>
 
-public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
-    bool percentOfMaximumMana) : AuraBuff
+public sealed class RuntimeManaRegenerationAuraBuff : AuraBuff
 {
+    readonly float manaRegeneration;
+    readonly bool percentOfMaximumMana;
+    public RuntimeManaRegenerationAuraBuff(float manaRegeneration,bool percentOfMaximumMana)
+    {
+        this.manaRegeneration=manaRegeneration;
+        this.percentOfMaximumMana=percentOfMaximumMana;
+        _visualWhileAirborne=true;
+    }
     internal float InitialManaRegeneration=>manaRegeneration;
     public bool PercentOfMaximumMana=>percentOfMaximumMana;
     internal float Remaining
@@ -44,7 +51,6 @@ public sealed class RuntimeManaRegenerationAuraBuff(float manaRegeneration,
     }
 
     public float ManaRegeneration=>ManaRegenerationAuraSystem.ManaRegeneration(this);
-    public override bool VisualAllowedWhileAirborne=>true;
     public override string Name=>ObjectData?.GetString("Bufftip","Mana Regeneration Aura")
         ??"Mana Regeneration Aura";
 

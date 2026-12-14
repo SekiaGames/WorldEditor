@@ -91,14 +91,23 @@ public abstract class Buff : Ability
     IRuntimeObjectData _visualDataSource;
     int VisualDataLevel { get; set; }
     BuffVisualDataCache.VisualData _visualData;
-    public virtual string VisualModelPath => GetVisualData().ModelPath;
-    public virtual string VisualAttachmentPoint => GetVisualData().AttachmentPoint;
-    public virtual bool VisualAllowedWhileAirborne=>!Aura;
+    public string VisualModelPath => BuffState.VisualModelPath ?? GetVisualData().ModelPath;
+    public string VisualAttachmentPoint => BuffState.VisualAttachmentPoint ?? GetVisualData().AttachmentPoint;
+    public bool VisualAllowedWhileAirborne => BuffState.VisualAllowedWhileAirborne || !Aura;
+    protected string _visualModelPath { set => BuffState.VisualModelPath = value; }
+    protected string _visualAttachmentPoint { set => BuffState.VisualAttachmentPoint = value; }
+    protected bool _visualWhileAirborne { set => BuffState.VisualAllowedWhileAirborne = value; }
+    internal float VisualAgeElapsed
+    {
+        get => BuffState.VisualAgeSeconds;
+        set { BuffState.VisualAgeSeconds = value; BuffState.HasVisualAgeSeconds = true; }
+    }
     int VisualStartTick { get; set; } = int.MinValue;
-    public virtual float VisualAgeSeconds
+    public float VisualAgeSeconds
     {
         get
         {
+            if (BuffState.HasVisualAgeSeconds) return BuffState.VisualAgeSeconds;
             World ownerWorld = Owner?.World;
             if (ownerWorld == null) return 0f;
             if (VisualStartTick == int.MinValue)

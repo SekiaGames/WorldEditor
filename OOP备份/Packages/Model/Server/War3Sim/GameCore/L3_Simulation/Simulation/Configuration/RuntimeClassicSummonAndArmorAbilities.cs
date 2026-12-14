@@ -186,11 +186,21 @@ public sealed class RuntimeFrostArmorAbility : Ability
 
 }
 
-public sealed class RuntimeFrostArmorBuff(float armor,float slowDuration,string slowRawcode,
-    War3ObjectData objects) : Buff
+public sealed class RuntimeFrostArmorBuff : Buff
 {
+    float armor;
+    float slowDuration;
+    string slowRawcode;
+    readonly War3ObjectData objects;
+    public RuntimeFrostArmorBuff(float armor,float slowDuration,string slowRawcode,War3ObjectData objects)
+    {
+        this.armor=armor;
+        this.slowDuration=slowDuration;
+        this.slowRawcode=slowRawcode;
+        this.objects=objects;
+        _visualAttachmentPoint="chest";
+    }
     public override string Name=>ObjectData?.GetString("Bufftip","Frost Armor")??"Frost Armor";
-    public override string VisualAttachmentPoint=>"chest";
     public float ArmorValue=>armor;
     public float SlowDuration=>slowDuration;
     public string SlowRawcode=>slowRawcode;
