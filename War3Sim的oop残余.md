@@ -236,6 +236,13 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 - 由此排除“桶漏提交/去重”，指向 `NativeMemberTurnGate` + 朝向写入链：要么 `desired` 与实际航向的坐标系不一致（朝向 3.16 vs 航点方向约 -0.46），要么 `speed` 被 `cap` 归零（`speedCap`/`Owner.Stats.MoveSpeed` 在某次重定向后为 0）。
 
 下次直接在这两处加一次性日志：`PlanNativeMemberVelocity` 打印 `maxSpeed / Owner.Stats.MoveSpeed / speedCap / desired / heading`，以及 `NativeMemberWaypointDelta.FromWorldPoints` 的入参与输出，确认是坐标系还是限速。
+进一步（本轮新增证据，已排除提交/朝向/限速）：
+
+- `[CORE]`（世界 tick 口径）显示卡住时仍走 `branch=evaluate`、`cursor=True`、`st=Stepping`，说明执行与游标都活着；
+- `[BEL2]`/`[EVT2]` 显示 tick ≤240 时单位在请求链里（`inFrame=True`、`belongs=True`），**tick 240 之后 EVT2 完全消失**，即该单位从 solo 请求宿主的 `Members` 里消失，而订单仍 `cur=COrderTarget`、mover `active=True`；
+- 由此锁定：不是速度规划或提交频率，而是 **solo 请求宿主在运行中被摘链/清成员**（`CPrClusterTickSystem` 每 tick 的 `PruneEndedSoloOrders` 或 `UnregisterSoloOrder` 路径），之后没有任何代码为仍在执行的 mover 重新注册宿主。
+
+下一步（直接可做）：在 `CPrClusterOrderSystem.UnregisterSoloOrder`、`CPrClusterGroupingSystem.PruneEndedSoloOrders`、`MovementExecutionSystem.OnEnd` 三处对 hpea 打一次性日志（谁、什么条件触发、`order.IsActive`、`Members.Count`），定位摘链源；修法是“订单仍活跃时不得销毁宿主”，或在检测到活跃 mover 无宿主时补注册。
 
 ### 9.4 重新尝试 struct 化的推荐步骤
 
