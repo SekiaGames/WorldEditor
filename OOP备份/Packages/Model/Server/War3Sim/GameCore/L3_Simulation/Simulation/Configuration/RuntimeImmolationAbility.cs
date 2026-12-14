@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeImmolationAbility : Ability
 {
     readonly War3ObjectData _objects;
-    TargetFlags _allowedTargets;
     internal War3ObjectData Objects=>_objects;
 
     public RuntimeImmolationAbility(War3ObjectData objects)=>_objects=objects;
@@ -18,35 +17,19 @@ public sealed class RuntimeImmolationAbility : Ability
     public bool Active=>ImmolationSystem.Active(this);
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852178:852177;
     public override bool CheckCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
-    public float DamagePerInterval { get; private set; }
-    public float ManaDrainedPerSecond { get; private set; }
+    public float DamagePerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float ManaDrainedPerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float ManaDrainedPerInterval=>ManaDrainedPerSecond*Interval;
-    public float BufferManaRequired { get; private set; }
-    public float Interval { get; private set; }=1f;
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float BufferManaRequired=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,1));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        return targets; } }
 
-    public void RefreshImmolationData()
-    {
-        DamagePerInterval=Math.Max(0,GetLevelFloat("DataA",0,0));
-        ManaDrainedPerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
-        BufferManaRequired=Math.Max(0,GetLevelFloat("DataC",0,0));
-        Interval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,1));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)
-            _allowedTargets|=TargetFlags.Alive;
-        if((_allowedTargets&(TargetFlags.Vulnerable
-                |TargetFlags.Invulnerable))==0)
-            _allowedTargets|=TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshImmolationData();
     public override void OnLevelDown()
     {
-        RefreshImmolationData();
         if(Level<=0)Deactivate();
     }
 

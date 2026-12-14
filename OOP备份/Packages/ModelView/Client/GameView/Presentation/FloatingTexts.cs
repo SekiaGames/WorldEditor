@@ -24,7 +24,6 @@ public sealed class FloatingText : Entity, IAwake
     public Color Color;
     public float Life = 0.9f, Age;
     public float OffsetX;
-    public Unit VisibilityUnit;
     public War3FloatingTextStyle Style;
     public float WorldHeight = 80f;
 

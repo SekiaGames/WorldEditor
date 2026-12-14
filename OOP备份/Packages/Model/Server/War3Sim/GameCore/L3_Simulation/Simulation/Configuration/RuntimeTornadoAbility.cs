@@ -14,20 +14,16 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     internal UnitLegacy _summoned;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
-    public string SummonedUnitRawcode { get; private set; }="";
-    public float ChannelDuration { get; private set; }
-    public UnitLegacy LastCreatedUnit=>_summoned;
-
-    public void RefreshTornadoData()
+    public string SummonedUnitRawcode
     {
-        int level=Math.Max(1,Level);
-        SummonedUnitRawcode=GetLevelString("UnitID",0);
-        if(SummonedUnitRawcode.Length>4)
-            SummonedUnitRawcode=SummonedUnitRawcode[..4];
-        ChannelDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
+        get
+        {
+            string rawcode=GetLevelString("UnitID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-    public override void OnLevelUp()=>RefreshTornadoData();
-    public override void OnLevelDown()=>RefreshTornadoData();
+    public float ChannelDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public UnitLegacy LastCreatedUnit=>_summoned;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>TornadoAbilitySystem.OnEffect(this,target,point);

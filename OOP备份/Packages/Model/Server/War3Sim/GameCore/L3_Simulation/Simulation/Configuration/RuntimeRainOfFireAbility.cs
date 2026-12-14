@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
     internal Vec2 _targetPoint;
     internal EntityRef<War3RainOfFire> _rain;
     internal War3RainOfFire Rain=>_rain.Entity;
@@ -22,29 +21,38 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     public float BurnDamagePerSecond => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
     public float MaximumDamagePerWave => Math.Max(0, GetLevelFloat("DataF", 0, float.PositiveInfinity));
     public float BurnDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
-    public string BurnBuffRawcode { get; private set; }="";
-    public string EffectRawcode { get; private set; }="";
+    public string BurnBuffRawcode
+    {
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0)
+                .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
+                .FirstOrDefault()??"";
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
+    }
+    public string EffectRawcode
+    {
+        get
+        {
+            string rawcode=GetLevelString("EfctID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
+    }
     public int CompletedWaves=>Rain?.Completed??0;
 
-    public void RefreshRainOfFireData()
+    internal TargetFlags AllowedTargets
     {
-        var buffs=GetLevelString("BuffID",0)
-            .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
-                |StringSplitOptions.TrimEntries);
-        BurnBuffRawcode=buffs.FirstOrDefault()??"";
-        if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];
-        EffectRawcode=GetLevelString("EfctID",0);
-        if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
 
-    public override void OnLevelUp()=>RefreshRainOfFireData();
-    public override void OnLevelDown()=>RefreshRainOfFireData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -67,7 +75,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
             Caster=Owner,SourceAbility=this,Objects=objects,Point=_targetPoint,
             Radius=Math.Max(0,ConfiguredAreaOfEffect),Damage=DamagePerWave,Maximum=MaximumDamagePerWave,
             BuildingFactor=BuildingDamageFactor,BurnDamagePerSecond=BurnDamagePerSecond,
-            BurnDuration=BurnDuration,Targets=_allowedTargets,BurnBuffRawcode=BurnBuffRawcode,
+            BurnDuration=BurnDuration,Targets=AllowedTargets,BurnBuffRawcode=BurnBuffRawcode,
             Level=Math.Max(1,Level),
         });
     }

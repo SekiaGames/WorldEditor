@@ -7,32 +7,19 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     internal Vec2 _center;
     internal int _nextWaveTick;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
-    public float HealingPerWave { get; private set; }
-    public float WaveInterval { get; private set; }
-    public int MissileCount { get; private set; }
-    public float MaximumHealingPerWave { get; private set; }
-    public float BuildingHealingFactor { get; private set; }
-    public int WaveCount { get; private set; }
+    public float HealingPerWave=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
+    public int MissileCount=>Math.Max(0,GetLevelInt("DataC",0,0));
+    public float MaximumHealingPerWave=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float BuildingHealingFactor=>Math.Max(0,GetLevelFloat("DataE",0,1));
+    public int WaveCount=>Math.Max(0,GetLevelInt("DataF",0,0));
+    public TargetFlags AllowedTargets=>GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable;
     public int CompletedWaves { get; internal set; }
 
-    public void RefreshHealingSprayData()
-    {
-        HealingPerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
-        WaveInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
-        MissileCount=Math.Max(0,GetLevelInt("DataC",0,0));
-        MaximumHealingPerWave=Math.Max(0,GetLevelFloat("DataD",0,0));
-        BuildingHealingFactor=Math.Max(0,GetLevelFloat("DataE",0,1));
-        WaveCount=Math.Max(0,GetLevelInt("DataF",0,0));
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshHealingSprayData();
-    public override void OnLevelDown()=>RefreshHealingSprayData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -49,7 +36,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
             UnitLegacy unit=targets[i];
             if(unit.Alive&&!unit.Removed&&unit.Life<unit.MaxLife
                 &&Vec2.Dist(unit.Pos,_center)<=ConfiguredAreaOfEffect
-                &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))targets[count++]=unit;
+                &&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))targets[count++]=unit;
         }
         targets.RemoveRange(count,targets.Count-count);world.SortUnitsBySimulationId(targets);
         if(targets.Count==0)return;

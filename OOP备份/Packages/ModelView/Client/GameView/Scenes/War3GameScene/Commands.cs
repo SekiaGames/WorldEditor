@@ -33,7 +33,7 @@ public sealed partial class War3GameScene
     {
         if (string.IsNullOrEmpty(State.Visual.World.Entity.GmapPath) || !System.IO.File.Exists(State.Visual.World.Entity.GmapPath))
             return ET.OpenWC3.War3GameplayConfig.Default;
-        return ET.OpenWC3.War3GameplayConfig.Load(GameDataSource());
+        return ET.OpenWC3.War3GameplayConfigSystem.LoadGameplayConfig(GameDataSource());
     }
 
     internal Unit[] PresentedLiveControlled()

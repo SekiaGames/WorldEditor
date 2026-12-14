@@ -65,7 +65,7 @@ public sealed partial class War3GameScene
         projectile.Arc = Mathf.Max(0f, attacker.Type.MissileArc);
         projectile.Speed = Mathf.Max(200f, attacker.Type.MissileSpeed);
         projectile.Length = Mathf.Max(1f, from.DistanceTo(to));
-        projectile.Target = target;
+        projectile.TargetId = target != null ? target.SimulationId : 0;
         projectile.TargetHeight = impactHeight;
         projectile.Player = node.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
         projectile.Ribbon = MdxRibbonViewSystem.Create(ClientScene.Entity, node, attacker.TeamColorIndex, State.Visual.FogConfig);
@@ -139,7 +139,7 @@ public sealed partial class War3GameScene
             Arc = Mathf.Max(0f, missileArc),
             Speed = Mathf.Max(200f, missileSpeed),
             Length = Mathf.Max(1f, from.DistanceTo(to)),
-            Target = target,
+            TargetId = target != null ? target.SimulationId : 0,
             TargetHeight = impactHeight,
             Player = node.FindChild("AnimationPlayer", true, false) as AnimationPlayer,
             Ribbon = MdxRibbonViewSystem.Create(ClientScene.Entity, node, caster.TeamColorIndex, State.Visual.FogConfig),
@@ -204,9 +204,10 @@ public sealed partial class War3GameScene
             projectile.Age += delta;
             if (!projectile.Impacted)
             {
-                if (projectile.Target != null && projectile.Target.Alive)
+                Unit flightTarget = projectile.TargetId != 0 ? PresentationById(projectile.TargetId) : null;
+                if (flightTarget != null && flightTarget.Alive)
                 {
-                    projectile.To = projectile.Target.Position
+                    projectile.To = flightTarget.Position
                         + new Vector3(0f, projectile.TargetHeight, 0f);
                 }
 
@@ -678,7 +679,7 @@ public sealed partial class War3GameScene
     private static bool IsReusable(VisualEffectNode node, in VisualEffectRequest request)
         => node != null && (node.Failed
             || (IsInstanceValid(node.Root)
-                && ReferenceEquals(node.Target, request.Target)
+                && node.TargetId == request.TargetId
                 && string.Equals(node.Attachment, request.Attachment, StringComparison.OrdinalIgnoreCase)));
 
     private void FreeVisualEffectNode(EntityRef<VisualEffectNode> reference)
@@ -718,15 +719,16 @@ public sealed partial class War3GameScene
         VisualEffectNode node = _presentation.Entity.AddChild<VisualEffectNode>();
         node.Root = root;
         node.Player = root.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
-        node.Target = request.Target;
+        node.TargetId = request.TargetId;
         node.Attachment = request.Attachment;
         root.Name = "fx_" + System.IO.Path.GetFileNameWithoutExtension(request.ModelPath);
         if (node.Player != null) node.Player.Autoplay = "";
 
-        if (request.Target != null)
+        Unit attachTarget = request.TargetId != 0 ? PresentationById(request.TargetId) : null;
+        if (attachTarget != null)
         {
-            Node3D host = AttachmentPoints.Find(request.Target.View.Root, request.Attachment)
-                ?? request.Target.View.Root;
+            Node3D host = AttachmentPoints.Find(attachTarget.View.Root, request.Attachment)
+                ?? attachTarget.View.Root;
             host.AddChild(root);
         }
         else
@@ -742,7 +744,7 @@ public sealed partial class War3GameScene
         {
             _presentation.Entity.VisualEffectLoadLogBudget--;
             Log.Info($"[FX] 载入 {path.Replace("res://extract/", "")}"
-                + $"{(request.Target == null ? "" : $" → {request.Target.Type?.Name} 的 {request.Attachment}")}");
+                + $"{(attachTarget == null ? "" : $" → {attachTarget.Type?.Name} 的 {request.Attachment}")}");
         }
         return node;
     }

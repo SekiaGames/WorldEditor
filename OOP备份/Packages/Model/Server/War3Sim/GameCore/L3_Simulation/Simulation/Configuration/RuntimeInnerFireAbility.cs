@@ -9,36 +9,22 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float DamageIncreaseFactor { get; private set; }
-    public float ArmorBonus { get; private set; }
-    public float AutocastRange { get; private set; }
-    public float LifeRegeneration { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string InnerFireBuffRawcode { get; private set; }="";
-    public void RefreshInnerFireData()
-    {
-        DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
-        ArmorBonus=GetLevelFloat("DataB",0,0);
-        AutocastRange=Math.Max(0,GetLevelFloat("DataC",0,0));
-        LifeRegeneration=GetLevelFloat("DataD",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        InnerFireBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshInnerFireData();
-    public override void OnLevelDown()=>RefreshInnerFireData();
+    public float DamageIncreaseFactor=>GetLevelFloat("DataA",0,0);
+    public float ArmorBonus=>GetLevelFloat("DataB",0,0);
+    public float AutocastRange=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float LifeRegeneration=>GetLevelFloat("DataD",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string InnerFireBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

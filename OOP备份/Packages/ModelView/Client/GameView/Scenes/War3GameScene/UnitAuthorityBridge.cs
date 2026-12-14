@@ -26,12 +26,8 @@ public sealed partial class War3GameScene
         {
             ET.Unit mirror = EtUnitWorld?.ClientUnit(id);
             if (mirror == null) return;
-            ET.War3UnitIdentityComponent identity = mirror.GetComponent<ET.War3UnitIdentityComponent>();
-            if (identity == null || string.IsNullOrEmpty(identity.TypeId)) return;
-            view = Spawn(identity.TypeId, identity.Team, mirror.Position.x, mirror.Position.z,
-                YawOf(mirror.Rotation), 0f, 1f);
+            view = Spawn(mirror, id);
             if (view == null) return;
-            view.EtSimulationId = id;
             ApplyInitialIdle(view);
         }
         BindEtMirror(view, id);

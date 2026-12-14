@@ -8,81 +8,24 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public int AttackEffectPriority=>0x18; // 586fe0 / 586d70.
-    internal TargetFlags CastTargets;
     public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float Duration { get; private set; }
-    public float Radius { get; internal set; }
-    public string BuffRawcode { get; private set; }="";
-
-    public void RefreshFreezingBreathData()
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
+    public string BuffRawcode=>FreezingBreathAbilitySystem.Normalize(GetLevelString("BuffID",0));
+    public TargetFlags CastTargets
     {
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
-        BuffRawcode=Normalize(GetLevelString("BuffID",0));
-        CastTargets=GetLevelTargets();
-        CastTargets|=TargetFlags.Structure|TargetFlags.Enemy|TargetFlags.Alive
-            |TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets|TargetFlags.Structure|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
 
-    public override void OnLevelUp()=>RefreshFreezingBreathData();
-    public override void OnLevelDown()=>RefreshFreezingBreathData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public void PrepareAttack(UnitLegacy target)
-    {
-        // 586d70 checks target admission before reserving the primary effect.
-        // A building-only breath cannot suppress the ordinary frost attack
-        // when this missile is aimed at a unit.
-        if(IsDisabled||IsTechTreeLocked||Owner==null||target?.Alive!=true
-            ||!target.IsBuilding||!target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true))return;
-        UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
-        if(execution==null)return;
-        execution.FreezingBreath=true;
-        execution.FreezingCenter=target.Pos;
-        execution.FreezingDuration=Duration;
-        execution.FreezingRadius=Radius;
-        execution.FreezingTargets=CastTargets;
-        execution.FreezingRawcode=BuffRawcode;
-        execution.FreezingBuffData=objects?.GetBuff(BuffRawcode);
-        execution.FreezingAbilityData=ObjectData;
-        execution.FreezingLevel=Math.Max(1,Level);
-        return;
-    }
-
-    public void ApplyFreezingHit(UnitLegacy source,UnitLegacy target,in DamageData damage,Vec2 center,
-        float duration,float radius,TargetFlags targets,string rawcode,ET.OpenWC3.Game.BuffTypeData buffData,
-        ET.OpenWC3.IRuntimeObjectData abilityData,int level,Ability ability)
-    {
-        if(target?.Alive!=true||target.Removed||!target.IsBuilding
-            ||!target.CanBeTargetedBy(source,targets,useHeroSpellRules:true))return;
-        if(damage.IsSecondaryAttack&&!WithinArea(source,target,center,radius))return;
-        foreach(RuntimeFreezingBreathBuff old in target.Abilities
-                .OfType<RuntimeFreezingBreathBuff>().ToArray())
-            target.RemoveAbility(old);
-        var buff=new RuntimeFreezingBreathBuff { Duration=duration };
-        if(buffData!=null)buff.BindBuffObjectData(rawcode,buffData,level,source,ability);
-        else buff.BindObjectData(rawcode,abilityData,level);
-        buff.Duration=duration;
-        target.AddAbility(buff);
-    }
-    static bool WithinArea(UnitLegacy source,UnitLegacy target,Vec2 center,float radius)
-    {
-        float effective=ET.StandalonePathing.Core.NativeSoftFloat.Add(radius/32f,
-            Math.Max(0,target.CollisionSize)/32f);
-        float originX=source.World?.Terrain?.OriginX??0;
-        float originY=source.World?.Terrain?.OriginY??0;
-        float dx=ET.StandalonePathing.Core.NativeSoftFloat.Add(Cell(target.Pos.X,originX),-Cell(center.X,originX));
-        float dy=ET.StandalonePathing.Core.NativeSoftFloat.Add(Cell(target.Pos.Y,originY),-Cell(center.Y,originY));
-        float square=ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(effective,effective);
-        float distance=ET.StandalonePathing.Core.NativeSoftFloat.Add(
-            ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(dx,dx),
-            ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(dy,dy));
-        return square>distance||Math.Abs(ET.StandalonePathing.Core.NativeSoftFloat.Add(distance,-square))<.001f;
-    }
-    static float Cell(float value,float origin)=>ET.StandalonePathing.Core.NativeSoftFloat.Add(value,-origin)/32f;
-    static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
-        ?"":value.Length>4?value[..4]:value;
+    public void PrepareAttack(UnitLegacy target)=>FreezingBreathAbilitySystem.PrepareAttack(this,target);
 }
 
 public sealed class RuntimeFreezingBreathBuff : Buff
@@ -109,33 +52,19 @@ public sealed class RuntimePulverizeAbility : Ability
         0x3e159b3du,0x3e39db23u,0x3e5fa440u,0x3e832ca5u,0x3e973190u,0x3eaaa64cu,0x3ec19653u,
         0x3ed73190u,0x3eebe0dfu,0x3f000000u,0x3f147454u,0x3f2aa64cu,0x3f45460bu,0x3f800000u,
     }.Select(BitConverter.UInt32BitsToSingle).ToArray();
-    internal TargetFlags CastTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float Chance { get; private set; }
-    public float ProcBaseChance { get; private set; }
+    public float Chance=>Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
+    public float ProcBaseChance=>ProcCoefficients[Math.Clamp((int)(GetLevelFloat("DataA",0,0)*.2f+.5f),0,20)];
     public int ProcAttempts=>ProcState()?.Attempts??1;
     internal UnitPulverizeProc ProcState()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitPulverizeProc>() ?? unit?.AddComponent<UnitPulverizeProc>();
     }
-    public float Damage { get; private set; }
-    public float FullRadius { get; private set; }
-    public float HalfRadius { get; private set; }
-
-    public void RefreshPulverizeData()
-    {
-        float percent=GetLevelFloat("DataA",0,0);
-        Chance=Math.Clamp(percent/100f,0,1);
-        ProcBaseChance=ProcCoefficients[Math.Clamp((int)(percent*.2f+.5f),0,20)];
-        Damage=Math.Max(0,GetLevelFloat("DataB",0,0));
-        FullRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
-        HalfRadius=Math.Max(FullRadius,GetLevelFloat("DataD",0,FullRadius));
-        CastTargets=GetLevelTargets();
-        CastTargets|=TargetFlags.Alive;
-    }
-    public override void OnLevelUp()=>RefreshPulverizeData();
-    public override void OnLevelDown()=>RefreshPulverizeData();
+    public float Damage=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float FullRadius=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float HalfRadius=>Math.Max(FullRadius,GetLevelFloat("DataD",0,FullRadius));
+    public TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Alive;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void TryLaunchPulverize(UnitLegacy target)=>PulverizeSystem.TryLaunchPulverize(this,target);
     internal void SpawnPulverizeCasterArt(string art)=>SpawnAttachedArt(art,Owner,CasterAttachments,1.2f);
@@ -148,15 +77,8 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool IsPassive=>true;
-    public float DamagePerSecond { get; private set; }
-    public float Duration { get; private set; }
-    public void RefreshCorrosiveBreathData()
-    {
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-    public override void OnLevelUp()=>RefreshCorrosiveBreathData();
-    public override void OnLevelDown()=>RefreshCorrosiveBreathData();
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public BuffTypeData BuffData(string rawcode)=>objects?.GetBuff(rawcode);
 }
@@ -182,19 +104,23 @@ public sealed class RuntimeDispelMagicAbility : Ability
     internal bool IsAutoDispelPrototype=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Aadm",StringComparison.OrdinalIgnoreCase);
     internal void SpawnDispelArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-    internal TargetFlags CastTargets;
+    internal TargetFlags CastTargets=>GetLevelTargets();
     internal readonly bool Area;
-    internal bool RemoveBothPolarities{get;set;}
+    internal bool RemoveBothPolarities=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
+        .Equals("Adis",StringComparison.OrdinalIgnoreCase);
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
+    public override void OnAdd()
+    {
+        base.OnAdd();
+        if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
+            OrderId="disenchant";
+    }
     protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>!Area;
-    public float SummonedDamage { get; internal set; }
-    public float Radius { get; internal set; }
-    public void RefreshDispelData() => DispelMagicAbilitySystem.RefreshDispelData(this);
-    public override void OnLevelUp()=>RefreshDispelData();
-    public override void OnLevelDown()=>RefreshDispelData();
+    public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
         DispelMagicAbilitySystem.CheckCanTarget(this, target, point);
@@ -221,26 +147,14 @@ public sealed class RuntimePossessionAbility : Ability
     internal bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumLevel { get; internal set; }
-    public float ChannelDuration { get; private set; }
+    public int MaximumLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float ChannelDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     // Pos2 is Damage Amplification, not a channel rate. Original 49aec0
     // multiplies both damage amounts while the channel flag is set.
-    public float DamageAmplification { get; private set; }
-    public bool TargetInvulnerable { get; private set; }
-    public bool TargetMagicImmune { get; private set; }
+    public float DamageAmplification=>Math.Max(0,GetLevelFloat("DataB",0,1));
+    public bool TargetInvulnerable=>GetLevelInt("DataC",0,0)!=0;
+    public bool TargetMagicImmune=>GetLevelInt("DataD",0,0)!=0;
     public override float ExpectedChannelDuration=>CastRemaining>0?CastRemaining:ChannelDuration;
-    public void RefreshPossessionData()
-    {
-        MaximumLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        DamageAmplification=Math.Max(0,GetLevelFloat("DataB",0,1));
-        ChannelDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        TargetInvulnerable=GetLevelInt("DataC",0,0)!=0;
-        TargetMagicImmune=GetLevelInt("DataD",0,0)!=0;
-        CastTargets=GetLevelTargets();
-        CastTargets|=TargetFlags.Enemy|TargetFlags.NonHero|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshPossessionData();
-    public override void OnLevelDown()=>RefreshPossessionData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
@@ -304,15 +218,12 @@ public sealed class RuntimeControlMagicAbility : Ability
     internal War3ObjectData _objects;
     public RuntimeControlMagicAbility() { }
     public RuntimeControlMagicAbility(War3ObjectData objects) { _objects=objects; }
-    internal TargetFlags CastTargets;
+    internal TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumLevel { get; internal set; }
-    public float ManaPerHitPoint { get; internal set; }
-    public bool UsesCurrentLife { get; internal set; }
-    public void RefreshControlMagicData() => ControlMagicAbilitySystem.RefreshControlMagicData(this);
-    public override void OnLevelUp()=>RefreshControlMagicData();
-    public override void OnLevelDown()=>RefreshControlMagicData();
+    public int MaximumLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float ManaPerHitPoint=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public bool UsesCurrentLife=>GetLevelInt("DataC",0,1)!=0;
     internal bool IsLegalTarget(UnitLegacy target) => ControlMagicAbilitySystem.IsLegalTarget(this, target);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
         ControlMagicAbilitySystem.CheckCanTarget(this, target, point);
@@ -328,13 +239,10 @@ public sealed class RuntimeControlMagicAbility : Ability
 
 public sealed class RuntimeSpellStealAbility : Ability
 {
-    internal TargetFlags CastTargets;
+    internal TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Alive;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public void RefreshSpellStealData() => SpellStealAbilitySystem.RefreshSpellStealData(this);
-    public override void OnLevelUp()=>RefreshSpellStealData();
-    public override void OnLevelDown()=>RefreshSpellStealData();
     public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point) =>
         SpellStealAbilitySystem.CheckCanTarget(this, target, point);

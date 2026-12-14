@@ -8,23 +8,15 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHealingWaveAbility : Ability
 {
     protected override bool SpawnTargetArtsOnCast=>false;
-    internal TargetFlags _targets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float InitialHealing { get; private set; }
-    public int TargetCount { get; private set; }
-    public float LossFactor { get; private set; }
-    public void RefreshHealingWaveData()
-    {
-        InitialHealing=Math.Max(0,GetLevelFloat("DataA",0,0));
-        TargetCount=Math.Max(1,GetLevelInt("DataB",0,1));
-        LossFactor=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
-        _targets=GetLevelTargets();
-        if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
-            |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive;
-    }
-    public override void OnLevelUp()=>RefreshHealingWaveData();
-    public override void OnLevelDown()=>RefreshHealingWaveData();
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>CanHealTarget(Owner,target,_targets);
+    public float InitialHealing=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public int TargetCount=>Math.Max(1,GetLevelInt("DataB",0,1));
+    public float LossFactor=>Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive; } }
+    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>CanHealTarget(Owner,target,AllowedTargets);
     internal static bool CanHealTarget(UnitLegacy caster,UnitLegacy target,TargetFlags targets)
     {
         if(target?.Alive!=true||target.Removed||target.Life>=target.MaxLife)return false;
@@ -39,7 +31,6 @@ public sealed class RuntimeHealingWaveAbility : Ability
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _targets;
     UnitDeathAndDecayChannel State()=>Owner?.EcsUnit?.GetComponent<UnitDeathAndDecayChannel>();
     UnitDeathAndDecayChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathAndDecayChannel>()??u.AddComponent<UnitDeathAndDecayChannel>();}return s;}
     internal Vec2 _point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
@@ -53,23 +44,13 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     internal Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=>Ensure()?.Members;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
-    public float LifeFractionPerSecond { get; private set; }
-    public float DamageInterval { get; private set; }
-    public float Duration { get; private set; }
-    public void RefreshDeathAndDecayData()
-    {
-        LifeFractionPerSecond=GetLevelFloat("DataA",0,0);
-        // 5d2170 rearms BUdd with the constant 1.0; AUdd's effect setup
-        // 5b71c0 also passes that constant, without reading DataB.
-        DamageInterval=1f;
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _targets=GetLevelTargets();
-        if((_targets&TargetRules.Shapes)==0)
-            _targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
-        _targets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshDeathAndDecayData();
-    public override void OnLevelDown()=>RefreshDeathAndDecayData();
+    public float LifeFractionPerSecond=>GetLevelFloat("DataA",0,0);
+    public float DamageInterval=>1f;
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
+        return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathAndDecayAbilitySystem.OnEffect(this,target,point);

@@ -9,21 +9,29 @@ namespace ET.OpenWC3.Game;
 public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStacking=false) : Ability
 {
     public int AttackEffectPriority=>0x18; // CAbilitySlowPoison 543660.
-    TargetFlags _allowedTargets;
 
     public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float DamagePerSecond { get; internal set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public int StackingType { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public IReadOnlyList<string> VenomBuffRawcodes { get; private set; }=[];
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float AttackSpeedReduction=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public int StackingType=>GetLevelInt("DataD",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public IReadOnlyList<string> VenomBuffRawcodes=>GetLevelString("BuffID",0)
+        .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
+        .Where(value=>value.Length>=4).Select(value=>value[..4])
+        .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     public string AttackPoisonBuffRawcode=>slowPoisonStacking&&(StackingType&7)!=0
         ?VenomBuffRawcodes.ElementAtOrDefault(1)??"Bssd"
         :VenomBuffRawcodes.FirstOrDefault()??"Bpoi";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if(targets==TargetFlags.None)targets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
+        if((targets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)targets|=TargetFlags.Vulnerable;
+        if((targets&(TargetFlags.Hero|TargetFlags.NonHero))==(TargetFlags.Hero|TargetFlags.NonHero))targets&=~(TargetFlags.Hero|TargetFlags.NonHero);
+        return targets; } }
     public float MoveReduction=>MoveSpeedReduction;
     public float AttackReduction=>AttackSpeedReduction;
     public string PoisonBuffRawcode=>slowPoisonStacking&&(StackingType&7)!=0
@@ -31,39 +39,11 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
         :VenomBuffRawcodes.FirstOrDefault()??"Bspo";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    public void RefreshVenomSpearData()
-    {
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataB",0,0));
-        AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
-        StackingType=GetLevelInt("DataD",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        VenomBuffRawcodes=GetLevelString("BuffID",0)
-            .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
-                |StringSplitOptions.TrimEntries)
-            .Where(value=>value.Length>=4).Select(value=>value[..4])
-            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        if((_allowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)
-            _allowedTargets|=TargetFlags.Alive;
-        if((_allowedTargets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)
-            _allowedTargets|=TargetFlags.Vulnerable;
-        if((_allowedTargets&(TargetFlags.Hero|TargetFlags.NonHero))
-            ==(TargetFlags.Hero|TargetFlags.NonHero))
-            _allowedTargets&=~(TargetFlags.Hero|TargetFlags.NonHero);
-    }
-
-    public override void OnLevelUp()=>RefreshVenomSpearData();
-    public override void OnLevelDown()=>RefreshVenomSpearData();
 
     public void PrepareAttack(UnitLegacy target)
     {
         if(Level<=0||IsDisabled||Owner?.Alive!=true||Owner.World==null||target?.Alive!=true
-            ||!target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))return;
+            ||!target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))return;
         bool illusion=Owner.IsIllusion;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
@@ -76,7 +56,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
         execution.VenomHeroDuration=HeroDuration;
         execution.VenomBuffId=AttackPoisonBuffRawcode;
         execution.VenomLevel=Math.Max(1,Level);
-        execution.VenomTargets=_allowedTargets;
+        execution.VenomTargets=AllowedTargets;
         execution.VenomObjects=objects;
         execution.VenomAbility=this;
         return;

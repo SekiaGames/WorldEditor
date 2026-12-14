@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.OpenWC3.Game;
@@ -118,30 +118,6 @@ public sealed class FingerOfDeath : Ability
 }
 
 // ---------- 召唤/转化类共用: 由装配层注入的 CreateUnitById 生成完整物编单位 ---------
-internal static class SummonBridge
-{
-    public static UnitLegacy SpawnFor(UnitLegacy owner, string typeId, Vec2 position)
-    {
-        if (owner?.World == null || string.IsNullOrWhiteSpace(typeId)
-            || typeId == "-" || typeId.Length < 4) return null;
-        UnitLegacy created = owner.World.CreateUnitById?.Invoke(typeId[..4], owner.Team, position);
-        if (created == null) return null;
-        created.PlayerId = owner.PlayerId;
-        owner.World.Spawn(created);
-        EventBus.Fire(owner.World, new EventContext
-        {
-            Event = GameEvent.UnitSummoned, Source = owner, Target = created,
-            TriggerUnit = created, TriggerPlayerId = owner.PlayerId,
-            SummoningUnit = owner, SummonedUnit = created,
-        });
-        return created;
-    }
-}
-
-
-// ---------- ANsl: 灵魂保存 (Malganis - Soul Preservation) ----------
-// 4adcf0 -> BNsl: protect the target until removal, then transfer ownership and
-// kill it (49adc0). Neither DataA nor UnitID is consumed by these native paths.
 
 public sealed class SoulPreservation : Ability
 {

@@ -48,21 +48,27 @@ public sealed partial class War3GameScene
         return $"攻击 {target.Type.Name}";
     }
 
-    private void SyncSimRally(Unit unit)
+    internal Unit RallyUnitTarget(Unit unit)
     {
         ET.War3UnitVitalsComponent vitals = unit?.EtVitals.Entity;
-        if (vitals == null) return;
-        TreeState tree = vitals.RallyKind == (int)ET.War3RallyKind.Tree
-            ? FindDestructable((int)vitals.RallyTargetId)
-            : null;
+        if (vitals == null || vitals.RallyKind != (int)ET.War3RallyKind.Unit) return null;
+        return PresentationById((int)vitals.RallyTargetId);
+    }
+
+    internal TreeState RallyTreeOf(Unit unit)
+    {
+        ET.War3UnitVitalsComponent vitals = unit?.EtVitals.Entity;
+        if (vitals == null || vitals.RallyKind != (int)ET.War3RallyKind.Tree) return null;
+        return FindDestructable((int)vitals.RallyTargetId);
+    }
+
+    internal Vector3? RallyWorldPoint(Unit unit)
+    {
+        ET.War3UnitVitalsComponent vitals = unit?.EtVitals.Entity;
+        if (vitals == null || vitals.RallyKind == (int)ET.War3RallyKind.None) return null;
+        TreeState tree = RallyTreeOf(unit);
         if (tree != null && !TreeAlive(tree)) tree = null;
-        unit.RallyTree = tree;
-        if (vitals.RallyKind == (int)ET.War3RallyKind.None)
-        {
-            unit.RallyPoint = null;
-            return;
-        }
-        unit.RallyPoint = RallyPointPosition(new ET.OpenWC3.Vec2(vitals.RallyX, vitals.RallyY), tree);
+        return RallyPointPosition(new ET.OpenWC3.Vec2(vitals.RallyX, vitals.RallyY), tree);
     }
 
     [StaticField]

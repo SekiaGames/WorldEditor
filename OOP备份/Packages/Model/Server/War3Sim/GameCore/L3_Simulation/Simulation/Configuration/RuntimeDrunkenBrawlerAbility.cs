@@ -8,32 +8,20 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 {
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
-    internal float CriticalPercent { get; private set; }
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float CriticalChance { get; private set; }
-    public float CriticalMultiplier { get; private set; }
-    public float DataC { get; private set; }
-    public float EvasionChance { get; private set; }
-    public float DataE { get; private set; }
+    public float CriticalPercent=>GetLevelFloat("DataA",0,0);
+    public float CriticalChance=>Math.Clamp(CriticalPercent/100f,0,1);
+    public float CriticalMultiplier=>Math.Max(1,GetLevelFloat("DataB",0,1));
+    public float DataC=>GetLevelFloat("DataC",0,0);
+    public float EvasionChance=>Math.Clamp(GetLevelFloat("DataD",0,0),0,1);
+    public float DataE=>GetLevelFloat("DataE",0,0);
 
-    public void RefreshDrunkenBrawlerData()
-    {
-        CriticalPercent=GetLevelFloat("DataA",0,0);
-        CriticalChance=Math.Clamp(CriticalPercent/100f,0,1);
-        CriticalMultiplier=Math.Max(1,GetLevelFloat(
-            "DataB",0,1));
-        DataC=GetLevelFloat("DataC",0,0);
-        EvasionChance=Math.Clamp(GetLevelFloat(
-            "DataD",0,0),0,1);
-        DataE=GetLevelFloat("DataE",0,0);
-        RefreshAppliedEvasion();
-    }
-
+    internal void RefreshEvasion()=>RefreshAppliedEvasion();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd()=>RefreshAppliedEvasion();
     public override void OnSpawn()=>RefreshAppliedEvasion();
-    public override void OnLevelUp()=>RefreshDrunkenBrawlerData();
-    public override void OnLevelDown()=>RefreshDrunkenBrawlerData();
+    public override void OnLevelUp()=>RefreshAppliedEvasion();
+    public override void OnLevelDown()=>RefreshAppliedEvasion();
     public override void OnDisabledStateChanged()=>RefreshAppliedEvasion();
     public override void OnRemove()=>DrunkenBrawlerSystem.Clear(this);
 

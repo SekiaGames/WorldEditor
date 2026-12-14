@@ -10,16 +10,27 @@ public sealed class Hero : Ability
 {
     public Hero() { _intrinsicMorphPersistence = true; }
     public override string Name => "英雄";
-    public HeroStat Str, Agi, Int;
-    public PrimaryAttr Primary;
-    public int HeroLevel = 1;
-    public int Xp;
-    public int SkillPoints = 1;   // 技能点 (初始1, 每升级+1)
+    private HeroProgression _detached;
+    private ref HeroProgression Live
+    {
+        get
+        {
+            UnitHeroAbilityState state = ET.OpenWC3.Game.HeroAbilityStateSystem.Ensure(this);
+            return ref (state != null ? ref state.Progression : ref _detached);
+        }
+    }
+    public ref HeroStat Str => ref Live.Str;
+    public ref HeroStat Agi => ref Live.Agi;
+    public ref HeroStat Int => ref Live.Int;
+    public PrimaryAttr Primary { get => Live.Primary; set => Live.Primary = value; }
+    public int HeroLevel { get => Live.HeroLevel; set => Live.HeroLevel = value; }
+    public int Xp { get => Live.Xp; set => Live.Xp = value; }
+    public int SkillPoints { get => Live.SkillPoints; set => Live.SkillPoints = value; }   // 技能点 (初始1, 每升级+1)
     public int MaximumLevel=>Owner?.World?.GameplayConfigOrNull?.MaxHeroLevel
         ??War3GameplayConfig.Default.MaxHeroLevel;
-    public bool XpSuspended;
-    public bool AwaitingRevive;
-    public bool Reviving;
+    public bool XpSuspended { get => Live.XpSuspended; set => Live.XpSuspended = value; }
+    public bool AwaitingRevive { get => Live.AwaitingRevive; set => Live.AwaitingRevive = value; }
+    public bool Reviving { get => Live.Reviving; set => Live.Reviving = value; }
     bool ReviveStartNotified
     {
         get => ET.OpenWC3.Game.HeroAbilityStateSystem.ReviveStartNotified(this);
@@ -66,7 +77,7 @@ public sealed class Hero : Ability
         set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedMoveSpeed(this, value);
     }
     public float ReviveLifeFactor => (Owner?.World?.GameplayConfig ?? War3GameplayConfig.Default).HeroReviveLifeFactor;
-    public UnitLegacy Altar;            // 所属祭坛(复活点); 无则原地复活
+    public UnitLegacy Altar { get => Live.Altar; set => Live.Altar = value; }            // 所属祭坛(复活点); 无则原地复活
 
     public float PrimaryAttackDamageBonus=>CachedDamage;
     public float MovementSpeedBonus=>CachedMoveSpeed;
@@ -74,7 +85,27 @@ public sealed class Hero : Ability
     public Hero(PrimaryAttr primary, HeroStat str, HeroStat agi, HeroStat @int)
     { Primary = primary; Str = str; Agi = agi; Int = @int; }
 
-    public override void OnAdd() => Recalculate();   // 属性派生(不依赖 World, Add 时即算)
+    public override void OnAdd()
+    {
+        UnitHeroAbilityState state = ET.OpenWC3.Game.HeroAbilityStateSystem.Ensure(this);
+        if (state != null && !state.Progression.Initialized)
+        {
+            ref HeroProgression progression = ref state.Progression;
+            progression.Str = _detached.Str;
+            progression.Agi = _detached.Agi;
+            progression.Int = _detached.Int;
+            progression.Primary = _detached.Primary;
+            progression.HeroLevel = _detached.HeroLevel;
+            progression.Xp = _detached.Xp;
+            progression.SkillPoints = _detached.SkillPoints;
+            progression.XpSuspended = _detached.XpSuspended;
+            progression.AwaitingRevive = _detached.AwaitingRevive;
+            progression.Reviving = _detached.Reviving;
+            progression.Altar = _detached.Altar;
+            progression.Initialized = true;
+        }
+        Recalculate();   // 属性派生(不依赖 World, Add 时即算)
+    }
 
     public override void OnRemove()
     {

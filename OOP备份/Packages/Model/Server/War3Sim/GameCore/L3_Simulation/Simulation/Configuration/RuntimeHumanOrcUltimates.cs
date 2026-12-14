@@ -16,14 +16,7 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     internal HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
-    public float Duration { get; private set; }
-
-    public void RefreshBigBadVoodooData()
-    {
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-    public override void OnLevelUp()=>RefreshBigBadVoodooData();
-    public override void OnLevelDown()=>RefreshBigBadVoodooData();
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
@@ -113,28 +106,21 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
-    public float Duration { get; private set; }
-    public float ActivationDelay { get; private set; }
-    public float EffectInterval { get; private set; }
-    public float BuildingDamagePerSecond { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float Radius { get; private set; }
-
-    public void RefreshEarthquakeData()
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
+    // Game.dll 5b8950 delays effect creation by DataA; 5b37b0 then
+    // schedules each following effect pulse at one second.
+    public float ActivationDelay=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float EffectInterval=>1;
+    public float BuildingDamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float MoveSpeedReduction=>Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
+    public float Radius
     {
-        int level=Math.Max(1,Level);
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
-        // Game.dll 5b8950 delays effect creation by DataA; 5b37b0 then
-        // schedules each following effect pulse at one second.
-        ActivationDelay=Math.Max(0,GetLevelFloat("DataA",0,0));
-        EffectInterval=1;
-        BuildingDamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
-        MoveSpeedReduction=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
-        Radius=Math.Max(0,ConfiguredAreaOfEffect);
-        if(Radius<=0)Radius=Math.Max(0,GetLevelFloat("DataD",0,0));
+        get
+        {
+            float radius=Math.Max(0,ConfiguredAreaOfEffect);
+            return radius<=0?Math.Max(0,GetLevelFloat("DataD",0,0)):radius;
+        }
     }
-    public override void OnLevelUp()=>RefreshEarthquakeData();
-    public override void OnLevelDown()=>RefreshEarthquakeData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -230,20 +216,10 @@ public sealed class RuntimeMassTeleportAbility : Ability
     internal bool DestinationLocked;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
-    public int NumberOfUnitsTeleported { get; private set; }
-    public float CastingDelay { get; private set; }
-    public bool UseTeleportClustering { get; private set; }
+    public int NumberOfUnitsTeleported=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(GetLevelFloat("DataA",0,0));
+    public float CastingDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public bool UseTeleportClustering=>GetLevelInt("DataC",0,0)!=0;
 
-    public void RefreshMassTeleportData()
-    {
-        int level=Math.Max(1,Level);
-        NumberOfUnitsTeleported=RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-            GetLevelFloat("DataA",0,0));
-        CastingDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
-        UseTeleportClustering=GetLevelInt("DataC",0,0)!=0;
-    }
-    public override void OnLevelUp()=>RefreshMassTeleportData();
-    public override void OnLevelDown()=>RefreshMassTeleportData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)

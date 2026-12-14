@@ -12,46 +12,27 @@ public sealed class RuntimeCloudOfFogAbility : Ability
 {
     readonly War3ObjectData objects;
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }
-    TargetFlags _allowedTargets;
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ZoneActive
         ?CloudOfFogSystem.Remaining(this):ZoneDuration;
-    public int AttacksPrevented { get; private set; }
-    public float MissChance { get; private set; }
-    public float AttackSpeedFactor { get; private set; }
-    public float ZoneDuration { get; private set; }
-    public float Radius { get; private set; }
-    public string CloudBuffRawcode { get; private set; }="";
-    public string CloudEffectArt { get; private set; }="";
+    public int AttacksPrevented=>GetLevelInt("DataA",0,0);
+    public float MissChance=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+    public float AttackSpeedFactor=>GetLevelFloat("DataC",0,0);
+    public float ZoneDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    public string CloudBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public string CloudEffectArt { get {
+        string effectId=Normalize(GetLevelString("EfctID",0));
+        return objects?.GetBuff(effectId)?.GetString("Effectart","")??""; } }
     public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(CloudEffectArt)
         ?Array.Empty<string>():new[]{CloudEffectArt};
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        return targets|TargetFlags.Alive; } }
     public bool ZoneActive=>CloudOfFogSystem.ZoneActive(this);
 
-    public void RefreshCloudOfFogData()
-    {
-        AttacksPrevented=GetLevelInt(
-            "DataA",0,0);
-        MissChance=Math.Clamp(GetLevelFloat(
-            "DataB",0,0),0,1);
-        AttackSpeedFactor=GetLevelFloat(
-            "DataC",0,0);
-        ZoneDuration=Math.Max(0,GetLevelFloat(
-            "Dur",0,0));
-        Radius=Math.Max(0,GetLevelFloat(
-            "Area",0,ConfiguredAreaOfEffect));
-        CloudBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        string effectId=Normalize(GetLevelString("EfctID",0));
-        CloudEffectArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive;
-    }
-
-    public override void OnLevelUp()=>RefreshCloudOfFogData();
-    public override void OnLevelDown()=>RefreshCloudOfFogData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>

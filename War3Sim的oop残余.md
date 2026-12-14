@@ -17,10 +17,10 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 **仿真层**
 
 - `WorldEntity`：41 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜/时钟、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、`CLrPathingSys`/`CLrPathingAcc`、`PathingMap`、`Terrain`、`War3GameplayConfig`、脚本环境、金矿通道等）。
-- `World.cs`：620 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为在 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
+- `World.cs`：590 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为在 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 的 211 个 `[ComponentOf(typeof(Unit))]` 组件里；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
 - 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`、等级数值/目标规则快照，以及光环的 `AuraRadius`/`AuraTargets`。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，`AbilityAspect.Runtime` 直连对应 `Ability`，`Items` 返回按版本缓存的 `Ability[]` 投影；Aspect 销毁时清空 `Runtime`，避免实体池复用串引用。
-- 技能模板化：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 134 个 `*System.cs`。
+- 技能模板化：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 270 个 `*System.cs`。
 - 光环数值统一走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派。
 - 生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，无 `OnTick` 虚方法与覆写表；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
 - 配置：读表仍是 class（`War3ObjectData`/`War3TypeData` 家族），运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”，`LevelTargets` 存“等级 → 目标掩码”；`AbilityDataSystem.GetLevelFloat/GetLevelString/GetLevelTargets` 的读取顺序是运行时改数 → 等级快照 → 配置表。`RuntimeAbilityNumbers.Read*` 直读仍有 **32 处**（数值 20、字符串 8、目标规则 3、helper 1），全部是从其他对象/固定等级读表，不再落在技能自身的运行时装配路径上。
@@ -29,7 +29,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 **客户端**
 
-- 场景：`War3GameScene` 的 36 个 partial 共 8,230 行；核心 `Lifecycle` 只保留 `ClientScene`、`_stateView` 与 `_back` 等生命周期胶水，退出标志在 `War3GameSceneLifecycleState`（Scene 组件），游戏状态都在 `War3SceneStateView`（`Entity`）及其系统里；玩家槽注册表是 `War3SceneStateView.PlayerSlots`，`[ComponentOf(typeof(Scene))]` 组件 132 个。
+- 场景：`War3GameScene` 的 50 个 partial 共 8,367 行；核心 `Lifecycle` 只保留 `ClientScene`、`_stateView` 与 `_back` 等生命周期胶水，退出标志在 `War3GameSceneLifecycleState`（Scene 组件），游戏状态都在 `War3SceneStateView`（`Entity`）及其系统里；玩家槽注册表是 `War3SceneStateView.PlayerSlots`，`[ComponentOf(typeof(Scene))]` 组件 150 个。
 - 单位：`Unit`（视图）与 `EcsUnit`（镜像实体）都是 `Entity`；`UnitVisualComponent`/`UnitAnimationComponent`/`UnitShadowComponent` 按职责拆组件。
 - 相机/HUD/输入/地面物品/浮动文字/特效/建筑放置/拖拽预览：均已实体化为 `Entity` + 组件 + 系统。`War3Camera` 的平移/插入键/朝向/软跟随状态进 `War3CameraState`；`War3CommandInteractionComponent` 的待选命令、物品槽、自动施法点击时间进 `War3CommandInteractionState`；相机/音频状态上报计时进 `War3SceneSettingsComponent`。
 - UI：`GameHudScreen`、`*Frame` 等仍是 `Control` 子类，按 Godot 节点生命周期保留；HUD 菜单、脚本面板、帧状态、相机状态在 Scene 组件，`TopBarFrame` 的 FPS/时钟计数器进 `War3HudFrameState`，`MinimapFrame` 的视口/单位/雾/标记/滤镜/拖拽状态进 `War3MinimapState`，`UnitInfoPanelFrame` 的显示标志/面板位置/buff 缓存进 `War3UnitInfoPanelState`，`AllianceDialogFrame`/`ChatFrame`/`QuestDialogFrame`/`HeroBarFrame`/`CommandErrorFrame`/`PortraitFrame`/`InventoryFrame`/`TimedTextFrame`/`AboutDialogFrame`/`SelectionGroupFrame`/`QueueIconRowFrame`/`IdlePeonFrame` 的实例状态也各有 `War3*State` 组件；`MapSelectionScreen` 的地图列表/当前选择/分页在 `UIMapSelectComponent`。
@@ -43,23 +43,23 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**348 个文件 / 39,767 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 38,120 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 187 | 15,399 |
-| 视图层（ModelView/Client/GameView） | 54 | 13,353 |
-| 路径镜像（Src/Core/Pathing） | 32 | 4,259 |
+| 运行时技能装配（Simulation/Configuration） | 191 | 13,805 |
+| 视图层（ModelView/Client/GameView） | 54 | 13,287 |
+| 路径镜像（Src/Core/Pathing） | 32 | 4,265 |
 | Jass 门面（JassEconomy） | 3 | 809 |
-| 技能与 Buff（Src/Skills） | 26 | 1,368 |
-| 能力（Src/Abilities） | 18 | 1,883 |
+| 技能与 Buff（Src/Skills） | 26 | 1,375 |
+| 能力（Src/Abilities） | 18 | 1,886 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 2 | 659 |
 | 世界门面（World.cs） | 1 | 590 |
 | 订单族（Src/Orders） | 9 | 503 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,228、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 970、`Ui.cs` 968、`War3ObjectData.cs` 955、`World.cs` 590、`JassGameNatives.Models.cs` 613。
+最大文件：`GameHudScreen.cs` 1,210、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 972、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`War3LoadingScreenRenderer.cs` 536、`MapSelectionScreen.cs` 518、`AllianceDialogFrame.cs` 497。
 
 剩余是结构性 OOP，不再是字段级：`Ability` 基类及其 `PrepareAttack`/`OnEffect`/`ModifyIncomingDamage` 行为链、订单族虚方法、视图 `*Frame` 与 `War3GameScene` 生命周期分片、路径引擎算法本体。
 
@@ -67,9 +67,9 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
-| 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,343 行 | `ModelView/Client/GameView/**` |
+| 1 | P5 状态组件化（方案 A） | 视图层 54 / 13,287 行 | `ModelView/Client/GameView/**` |
 | 2 | `MovementExecution`（339 行）/ `CProximityMap`（289 行）继续瘦身 | 路径镜像 | `Src/Core/Pathing/**` |
-| 3 | `War3ObjectData`（955 行）读表类族 | 配置 | `Model/Share/War3Sim/.../Configuration` |
+| 3 | `War3ObjectData`（139 行）数据容器，行为已在 `War3ObjectDataSystem` | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 **P4 能力/Buff**
 

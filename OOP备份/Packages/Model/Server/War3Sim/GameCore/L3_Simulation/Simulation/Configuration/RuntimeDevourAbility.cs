@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDevourAbility : Ability
 {
-    TargetFlags _allowedTargets;
     internal UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
     internal UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}
     internal float DamageClock;
@@ -15,35 +14,22 @@ public sealed class RuntimeDevourAbility : Ability
     // Advc is the cargo/digestion data provider, never a second cast button.
     public override bool IsPassive=>ObjectData?.GetString("code",ObjectData.BaseId)
         .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true||base.IsPassive;
-    public int MaximumUnitLevel { get; private set; }
-    public float DamagePerSecond { get; private set; }
-
-    public void RefreshDevourData()
-    {
-        // 物编 Adev 实测 DataA=5(可吞噬单位等级上限, 非零) -> 计数中性值行为不变。
-        MaximumUnitLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        // Adev's damage is supplied by the caster's Advc cargo ability (DataC),
-        // as its original tooltip states. Adev.DataB is deliberately empty.
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
+    public int MaximumUnitLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float DamagePerSecond { get {
         Ability cargo=Owner?.Abilities.FirstOrDefault(ability=>ability.ObjectData
             ?.GetString("code",ability.ObjectData.BaseId)
             .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true);
-        if(cargo!=null)DamagePerSecond=Math.Max(0,cargo.GetLevelFloat("DataC"));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.NonHero|TargetFlags.Organic|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-    }
+        return cargo!=null?Math.Max(0,cargo.GetLevelFloat("DataC")):Math.Max(0,GetLevelFloat("DataB",0,0)); } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.NonHero|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override void OnLevelUp()=>RefreshDevourData();
-    public override void OnLevelDown()=>RefreshDevourData();
-    public override void OnAdd()=>RefreshDevourData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
         if(IsPassive||State()?.Devoured?.Alive==true||target==null||target.IsHero||target.IsBuilding
             ||target.TypeLevel>MaximumUnitLevel)return false;
-        return target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DevourAbilitySystem.OnEffect(this,target,point);

@@ -7,12 +7,20 @@ namespace ET.OpenWC3.Pathing;
 
 public sealed partial class CProximityMap : CBaseMap<CPmCell>
 {
-    internal readonly List<PresenceNode> _nodes;     // 节点池
-    internal readonly Dictionary<UnitLegacy, PresenceRegistration> _unitNodes;
-
     internal readonly bool _exactCellGeometry;
-    internal readonly HashSet<UnitLegacy> _dynamicAlongCandidates =
-        new(64,ReferenceEqualityComparer.Instance);
+    internal ET.EntityRef<War3PathingState> StateRef;
+    internal War3PathingState PathingState
+    {
+        get
+        {
+            if (StateRef.Entity == null && SceneRef.Entity is { } scene)
+                StateRef = scene.GetComponent<War3PathingState>();
+            return StateRef.Entity;
+        }
+    }
+    internal List<PresenceNode> PresenceNodes => PathingState.PresenceNodes;
+    internal Dictionary<UnitLegacy, PresenceRegistration> UnitPresenceNodes => PathingState.UnitPresenceNodes;
+    internal HashSet<UnitLegacy> DynamicAlongCandidates => PathingState.DynamicAlongCandidates;
     internal ET.EntityRef<War3PathingQueryState> QueryStateRef;
     internal War3PathingQueryState QueryState
     {
@@ -25,7 +33,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         }
     }
 
-    internal struct PresenceNode
+    public struct PresenceNode
     {
         public int Prev;                    // 双向链前驱, -1 = 头
         public int Next;                    // 双向链后继, -1 = 尾
@@ -36,7 +44,7 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         public int JobId;                   // 上次检查的 jobId (-1 = 未初始化)
     }
 
-    internal readonly struct PresenceRegistration
+    public readonly struct PresenceRegistration
     {
         public readonly int[] Nodes;
         public readonly int Count;
@@ -56,8 +64,6 @@ public sealed partial class CProximityMap : CBaseMap<CPmCell>
         _exactCellGeometry=CellSize==32&&MathF.Abs(OriginX)<=1048576f
             &&MathF.Abs(OriginY)<=1048576f&&OriginX%16f==0f&&OriginY%16f==0f;
         Array.Fill(Cells, new CPmCell { ChainHead = -1, ConnectorId = 0 });
-        _nodes = new List<PresenceNode>();
-        _unitNodes = new Dictionary<UnitLegacy, PresenceRegistration>();
     }
 
 

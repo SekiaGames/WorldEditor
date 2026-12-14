@@ -10,30 +10,17 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
-    public float Duration { get; private set; }
-    public float SightRadius { get; private set; }
-    public float Height { get; private set; }
-    public int DetectionType { get; private set; }
-    public string EffectRawcode { get; private set; }="";
-    public string EffectArt { get; private set; }="";
+    public float Duration=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float SightRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float Height=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public int DetectionType=>GetLevelInt("DataD",0,0);
+    public string EffectRawcode { get { string value=GetLevelString("EfctID",0);
+        return value.Length>4?value[..4]:value; } }
+    public string EffectArt { get {
+        string art=ResolveEffectArt(EffectRawcode);
+        return string.IsNullOrWhiteSpace(art)?MissileArt:art; } }
     public EntityRef<War3SpecialEffect> LastSentinelEffect { get; private set; }
 
-    public void RefreshSentinelData()
-    {
-        int level=Math.Max(1,Level);
-        Duration=Math.Max(0,GetLevelFloat("DataA",0,0));
-        SightRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
-        Height=Math.Max(0,GetLevelFloat("DataC",0,0));
-        DetectionType=GetLevelInt("DataD",0,0);
-        EffectRawcode=GetLevelString("EfctID",0);
-        if(EffectRawcode.Length>4)EffectRawcode=EffectRawcode[..4];
-        EffectArt=ResolveEffectArt(EffectRawcode);
-        // XEsn 只保存视野/遮挡效果参数，树上的可见猫头鹰来自能力 Missileart。
-        if(string.IsNullOrWhiteSpace(EffectArt))EffectArt=MissileArt;
-    }
-
-    public override void OnLevelUp()=>RefreshSentinelData();
-    public override void OnLevelDown()=>RefreshSentinelData();
     public override bool CheckCanTargetDestructable(object target,Vec2 point)
         =>target is JassGameNatives.DestructableRef
         {

@@ -6,38 +6,32 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float InvulnerabilityDuration { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SleepBuffRawcode { get; private set; }="";
-    public string ProtectionBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshSleepData()
+    public float InvulnerabilityDuration=>GetLevelFloat("DataA",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    string SleepBuffConfig=>Normalize(GetLevelString("BuffID",0)
+        .SplitConfig(',',StringSplitOptions.TrimEntries).ElementAtOrDefault(0));
+    string ProtectionBuffConfig=>Normalize(GetLevelString("BuffID",0)
+        .SplitConfig(',',StringSplitOptions.TrimEntries).ElementAtOrDefault(1));
+    public string SleepBuffRawcode=>SleepBuffConfig;
+    public string ProtectionBuffRawcode=>ProtectionBuffConfig;
+    public TargetFlags AllowedTargets
     {
-        InvulnerabilityDuration=GetLevelFloat("DataA",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        var buffs=GetLevelString("BuffID",0)
-            .SplitConfig(',',StringSplitOptions.TrimEntries);
-        SleepBuffRawcode=Normalize(buffs.ElementAtOrDefault(0));
-        ProtectionBuffRawcode=Normalize(buffs.ElementAtOrDefault(1));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshSleepData();
-    public override void OnLevelDown()=>RefreshSleepData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         Owner?.World!=null&&target?.Alive==true&&!target.Removed
         &&target.World==Owner.World&&NativeSpellTargetRules.Matches(this,target)
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SleepAbilitySystem.OnEffect(this,target,point);
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)

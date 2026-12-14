@@ -12,11 +12,26 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDrainAbility : Ability
 {
     readonly War3ObjectData objects;
-    TargetFlags _allowedTargets;
     // CAbilityDrain's native order getter is 852487 (drain).
     public RuntimeDrainAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="drain";}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
+    public float HitPointsDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float ManaPointsDrained=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float DrainInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,1));
+    public float LifeTransferred=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float ManaTransferred=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float BonusLifeFactor=>Math.Max(0,GetLevelFloat("DataF",0,0));
+    public float BonusLifeDecay=>Math.Max(0,GetLevelFloat("DataG",0,0));
+    public float BonusManaFactor=>Math.Max(0,GetLevelFloat("DataH",0,0));
+    public float BonusManaDecay=>Math.Max(0,GetLevelFloat("DataI",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public float MaximumRange=>Math.Max(CastRange,ConfiguredAreaOfEffect);
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     internal UnitDrainChannel Channel()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
@@ -27,48 +42,12 @@ public sealed class RuntimeDrainAbility : Ability
     {
         get { UnitDrainChannel c = Channel(); return c != null && c.Remaining > 0 ? c.Remaining : NormalDuration; }
     }
-    public float HitPointsDrained { get; private set; }
-    public float ManaPointsDrained { get; private set; }
-    public float DrainInterval { get; private set; }
-    public float LifeTransferred { get; private set; }
-    public float ManaTransferred { get; private set; }
-    public float BonusLifeFactor { get; private set; }
-    public float BonusLifeDecay { get; private set; }
-    public float BonusManaFactor { get; private set; }
-    public float BonusManaDecay { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public float MaximumRange { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
 
-    public void RefreshDrainData()
-    {
-        HitPointsDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
-        ManaPointsDrained=Math.Max(0,GetLevelFloat("DataB",0,0));
-        DrainInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,1));
-        LifeTransferred=Math.Max(0,GetLevelFloat("DataD",0,0));
-        ManaTransferred=Math.Max(0,GetLevelFloat("DataE",0,0));
-        BonusLifeFactor=Math.Max(0,GetLevelFloat("DataF",0,0));
-        BonusLifeDecay=Math.Max(0,GetLevelFloat("DataG",0,0));
-        BonusManaFactor=Math.Max(0,GetLevelFloat("DataH",0,0));
-        BonusManaDecay=Math.Max(0,GetLevelFloat("DataI",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        MaximumRange=Math.Max(CastRange,ConfiguredAreaOfEffect);
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Organic
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshDrainData();
-    public override void OnLevelDown()=>RefreshDrainData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
-        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))
+        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))
             return false;
         bool allied=Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team;
         float lifeRate=allied?LifeTransferred:HitPointsDrained;

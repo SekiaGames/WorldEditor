@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -8,11 +8,10 @@ namespace ET.OpenWC3.Game;
 
 public abstract class RuntimeItemOrbAbility : Ability
 {
-    public float BonusDamage { get; private set; }
-    internal void SetBonusDamage(float value)=>BonusDamage=value;
+    public float BonusDamage=>MathF.Truncate(GetLevelFloat("DataA",0,0));
     internal Func<int> InventorySlot { get; set; }
     public int AttackEffectPriority=>0x12+Math.Clamp(InventorySlot?.Invoke()??6,0,6); // 543650.
-    protected void RefreshDamageBonus(float value)=>ItemOrbSystem.RefreshDamageBonus(this,value);
+    protected void RefreshDamageBonus()=>ItemOrbSystem.RefreshDamageBonus(this);
     public override void OnAdd()=>ItemOrbSystem.Bind(this);
     public override void OnRemove()=>ItemOrbSystem.Unbind(this);
     bool Eligible(UnitLegacy target)=>!IsRuntimeLocked&&target?.Alive==true

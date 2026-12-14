@@ -7,26 +7,14 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public string WardUnitRawcode { get; private set; }="";
-    public string TimedLifeBuffRawcode { get; private set; }="";
-    public float WardDuration { get; private set; }
+    public string WardUnitRawcode { get { string value=GetLevelString("UnitID",0);
+        return value.Length>4?value[..4]:value; } }
+    public string TimedLifeBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public float WardDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public UnitLegacy LastCreatedWard { get; internal set; }
     internal War3ObjectData Objects=>objects;
 
-    public void RefreshHealingWardData()
-    {
-        int level=Math.Max(1,Level);
-        WardUnitRawcode=GetLevelString("UnitID",0);
-        if(WardUnitRawcode.Length>4)WardUnitRawcode=WardUnitRawcode[..4];
-        // Preserve the authored ward lifetime buff; aura Boar belongs to Aoar.
-        TimedLifeBuffRawcode=GetLevelString("BuffID",0);
-        if(TimedLifeBuffRawcode.Length>4)
-            TimedLifeBuffRawcode=TimedLifeBuffRawcode[..4];
-        WardDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-
-    public override void OnLevelUp()=>RefreshHealingWardData();
-    public override void OnLevelDown()=>RefreshHealingWardData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool TryAcquireComputerPoint(out Vec2 point)
     {

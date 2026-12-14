@@ -113,8 +113,8 @@ public sealed class RuntimeMeatLoadAbility : Ability
 
 public sealed class RuntimeMeatDropAbility : Ability
 {
+    public override void OnAdd()=>OrderId="unloadallcorpses";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public void RefreshMeatDropData()=>OrderId="unloadallcorpses";
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.Abilities.OfType<RuntimeMeatCargoAbility>().FirstOrDefault()?.Corpses.Count>0;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>MeatCargoAbilitySystem.OnEffect(this,target,point);

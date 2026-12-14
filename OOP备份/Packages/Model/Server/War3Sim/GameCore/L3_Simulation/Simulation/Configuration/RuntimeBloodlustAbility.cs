@@ -9,49 +9,24 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
-    IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
-    public float AttackSpeedFactor { get; private set; }
-    public float MoveSpeedFactor { get; private set; }
-    public float ScaleFactor { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string BloodlustBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(BloodlustBuffRawcode)
+        ?Array.Empty<string>():new[]{BloodlustBuffRawcode};
+    public float AttackSpeedFactor=>GetLevelFloat("DataA",0,0);
+    public float MoveSpeedFactor=>GetLevelFloat("DataB",0,0);
+    public float ScaleFactor=>GetLevelFloat("DataC",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string BloodlustBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshBloodlustData()
-    {
-        AttackSpeedFactor=GetLevelFloat(
-            "DataA",0,0);
-        MoveSpeedFactor=GetLevelFloat(
-            "DataB",0,0);
-        ScaleFactor=GetLevelFloat(
-            "DataC",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat(
-            "Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat(
-            "HeroDur",0,NormalDuration));
-        BloodlustBuffRawcode=GetLevelString("BuffID",0);
-        if(BloodlustBuffRawcode.Length>4)
-            BloodlustBuffRawcode=BloodlustBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-        string art=objects?.GetBuff(BloodlustBuffRawcode)?.GetString(
-            "TargetArt","");
-        _runtimePreloadArts=string.IsNullOrWhiteSpace(art)
-            ?Array.Empty<string>():new[]{art.SplitConfig(',', StringSplitOptions.TrimEntries)[0]};
-    }
-
-    public override void OnLevelUp()=>RefreshBloodlustData();
-    public override void OnLevelDown()=>RefreshBloodlustData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -18,44 +18,38 @@ public sealed class RuntimeSpellBookAbility : Ability
     public RuntimeSpellBookAbility(War3ObjectData objects)=>_objects=objects;
 
     public IReadOnlyList<Ability> Children => _createdChildren;
-    public IReadOnlyList<string> SpellRawcodes { get; private set; }
-        =Array.Empty<string>();
-    public bool SharedCooldown { get; private set; }
-    public int MinimumSpells { get; private set; }
-    public int MaximumSpells { get; private set; }
-    public string BaseOrderId { get; private set; }="";
-    public int MenuOrderId { get; private set; }=0xd0280;
-
-    public void RefreshSpellBookData()
+    public IReadOnlyList<string> SpellRawcodes=>ParseRawcodes(GetLevelString("DataA",0));
+    public bool SharedCooldown=>GetLevelInt("DataB",0,0)!=0;
+    public int MinimumSpells=>Math.Max(0,GetLevelInt("DataC",0,SpellRawcodes.Count));
+    public int MaximumSpells=>Math.Clamp(GetLevelInt("DataD",0,SpellRawcodes.Count),0,11);
+    public string BaseOrderId
     {
-        int level=Math.Max(1,Level);
-        SpellRawcodes=ParseRawcodes(GetLevelString("DataA",0));
-        SharedCooldown=GetLevelInt("DataB",0,0)!=0;
-        MinimumSpells=Math.Max(0,GetLevelInt("DataC",0,SpellRawcodes.Count));
-        MaximumSpells=Math.Clamp(GetLevelInt("DataD",0,SpellRawcodes.Count),0,11);
-        BaseOrderId=RuntimeAbilityNumbers.ReadString(
-            ObjectData,"DataE",1,"spellbook");
-        if(string.IsNullOrWhiteSpace(BaseOrderId))BaseOrderId="spellbook";
-        MenuOrderId=OrderIdTable.ByName.TryGetValue(BaseOrderId.Trim().ToLowerInvariant(),out int order)
-            ?order:0xd0280;
-        OrderId=BaseOrderId;
+        get
+        {
+            string orderId=RuntimeAbilityNumbers.ReadString(ObjectData,"DataE",1,"spellbook");
+            return string.IsNullOrWhiteSpace(orderId)?"spellbook":orderId;
+        }
     }
+    public int MenuOrderId=>OrderIdTable.ByName.TryGetValue(
+        BaseOrderId.Trim().ToLowerInvariant(),out int order)?order:0xd0280;
+
+    void SyncSpellBookOrder()=>OrderId=BaseOrderId;
 
     public override void OnAdd()
     {
-        RefreshSpellBookData();
+        SyncSpellBookOrder();
         SynchronizeChildren();
     }
 
     public override void OnLevelUp()
     {
-        RefreshSpellBookData();
+        SyncSpellBookOrder();
         SynchronizeChildren();
     }
 
     public override void OnLevelDown()
     {
-        RefreshSpellBookData();
+        SyncSpellBookOrder();
         SynchronizeChildren();
     }
 

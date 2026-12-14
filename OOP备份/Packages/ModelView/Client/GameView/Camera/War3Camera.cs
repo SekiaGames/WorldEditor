@@ -21,6 +21,8 @@ public sealed class War3Camera
         }
     }
     internal EntityRef<CinematicModelCamera> _modelCamera;
+
+    internal Unit UnitById(int id) => id != 0 ? _view.Entity?.UnitById(id) : null;
     internal Node3D _cinematicRoot;
 
     /// <summary>电影模型镜头是否正在接管（跟随驱动据此让位）。</summary>
@@ -179,14 +181,17 @@ public sealed class War3Camera
     internal bool Panning { get => Cam.Panning; set => Cam.Panning = value; }
     internal bool InsertDown { get => Cam.InsertDown; set => Cam.InsertDown = value; }
     internal bool DeleteDown { get => Cam.DeleteDown; set => Cam.DeleteDown = value; }
-    internal Unit _targetController;
+    internal int _targetControllerId;
+    internal Unit TargetController => UnitById(_targetControllerId);
     internal Vector3? _presentationControllerPosition;
     internal Vector2 TargetControllerOffset { get => Cam.TargetControllerOffset; set => Cam.TargetControllerOffset = value; }
     internal bool InheritOrientation { get => Cam.InheritOrientation; set => Cam.InheritOrientation = value; }
-    internal Unit _orientController;
+    internal int _orientControllerId;
+    internal Unit OrientController => UnitById(_orientControllerId);
     internal Vector2 OrientControllerOffset { get => Cam.OrientControllerOffset; set => Cam.OrientControllerOffset = value; }
     internal Vector3 OrientEye { get => Cam.OrientEye; set => Cam.OrientEye = value; }
-    internal Unit _softFollowController;
+    internal int _softFollowControllerId;
+    internal Unit SoftFollowController => UnitById(_softFollowControllerId);
     internal Vector3? _softFollowPresentation;
     internal Vector3 SoftFollowGlideFrom { get => Cam.SoftFollowGlideFrom; set => Cam.SoftFollowGlideFrom = value; }
     internal float SoftFollowGlideElapsed { get => Cam.SoftFollowGlideElapsed; set => Cam.SoftFollowGlideElapsed = value; }
@@ -276,7 +281,7 @@ public sealed class War3Camera
     /// 与 SetTargetController 同一个字段，只是多了表现层坐标。
     /// </summary>
 
-    public bool HasSoftFollowController => _softFollowController != null;
+    public bool HasSoftFollowController => _softFollowControllerId != 0;
 
     internal static float CurrentFieldValue(int field, War3CameraFieldTransition transition)
     {

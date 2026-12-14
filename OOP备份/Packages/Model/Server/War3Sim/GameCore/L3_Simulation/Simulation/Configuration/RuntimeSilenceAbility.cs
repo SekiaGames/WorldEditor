@@ -7,42 +7,37 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
-    internal TargetFlags AllowedTargets=>_allowedTargets;
+    internal TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Relations)==0)
+                targets|=TargetFlags.Enemy;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
+    }
     internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
-    public int AttacksPrevented { get; private set; }
-    public float MissChance { get; private set; }
-    public float MoveSpeedFactor { get; private set; }
-    public float AttackSpeedFactor { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SilenceBuffRawcode { get; private set; }="";
-
-    public void RefreshSilenceData()
+    public int AttacksPrevented=>GetLevelInt("DataA",0,0);
+    public float MissChance=>GetLevelFloat("DataB",0,0);
+    // 4e36d0 -> 4fab00/512d90 forwards DataC/DataD unchanged.
+    // These are signed modifiers, not positive reduction magnitudes.
+    public float MoveSpeedFactor=>GetLevelFloat("DataC",0,0);
+    public float AttackSpeedFactor=>GetLevelFloat("DataD",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string SilenceBuffRawcode
     {
-        AttacksPrevented=GetLevelInt("DataA",0,0);
-        MissChance=GetLevelFloat("DataB",0,0);
-        // 4e36d0 -> 4fab00/512d90 forwards DataC/DataD unchanged.
-        // These are signed modifiers, not positive reduction magnitudes.
-        MoveSpeedFactor=GetLevelFloat("DataC",0,0);
-        AttackSpeedFactor=GetLevelFloat("DataD",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SilenceBuffRawcode=GetLevelString("BuffID",0);
-        if(SilenceBuffRawcode.Length>4)
-            SilenceBuffRawcode=SilenceBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshSilenceData();
-    public override void OnLevelDown()=>RefreshSilenceData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
-        ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SilenceAbilitySystem.OnEffect(this,target,point);
 
 }

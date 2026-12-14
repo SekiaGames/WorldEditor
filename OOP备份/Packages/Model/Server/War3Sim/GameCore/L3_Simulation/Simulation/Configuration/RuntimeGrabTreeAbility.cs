@@ -11,29 +11,16 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
-    public float AttackSpeedBonus { get; private set; }
-    public float DamageBonus { get; private set; }
-    public float TreeDamageBonus { get; private set; }
-    public int EnabledAttackIndex { get; private set; }
-    public int MaximumAttacks { get; private set; }
-    public string GrabTreeBuffRawcode { get; private set; }="";
+    public override void OnAdd()=>OrderId="grabtree";
+    public float AttackSpeedBonus=>GetLevelFloat("DataA",0,0);
+    public float DamageBonus=>GetLevelFloat("DataB",0,0);
+    public float TreeDamageBonus=>GetLevelFloat("DataC",0,0);
+    public int EnabledAttackIndex=>GetLevelInt("DataD",0,0);
+    public int MaximumAttacks=>Math.Max(0,GetLevelInt("DataE",0,0));
+    public string GrabTreeBuffRawcode { get {
+        string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
 
-    public void RefreshGrabTreeData()
-    {
-        int level=Math.Max(1,Level);
-        AttackSpeedBonus=GetLevelFloat("DataA",0,0);
-        DamageBonus=GetLevelFloat("DataB",0,0);
-        TreeDamageBonus=GetLevelFloat("DataC",0,0);
-        EnabledAttackIndex=GetLevelInt("DataD",0,0);
-        MaximumAttacks=Math.Max(0,GetLevelInt("DataE",0,0));
-        OrderId="grabtree";
-        GrabTreeBuffRawcode=GetLevelString("BuffID",0);
-        if(GrabTreeBuffRawcode.Length>4)
-            GrabTreeBuffRawcode=GrabTreeBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshGrabTreeData();
-    public override void OnLevelDown()=>RefreshGrabTreeData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>Owner?.Alive==true&&!Owner.Removed
         &&base.CheckCanUse(target,point)
         &&(!IsCasting||CheckCanTargetDestructable(CastTargetDestructable,point));

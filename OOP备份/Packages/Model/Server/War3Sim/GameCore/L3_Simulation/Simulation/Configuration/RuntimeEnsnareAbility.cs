@@ -11,44 +11,37 @@ public sealed class RuntimeEnsnareAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeEnsnareAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Aweb",StringComparison.OrdinalIgnoreCase);
-    public float AirUnitLowerDuration { get; private set; }
-    public float AirUnitHeight { get; private set; }
+    public float AirUnitLowerDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float AirUnitHeight=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public override void OnEffect(UnitLegacy target,Vec2 point)=>EnsnareAbilitySystem.OnEffect(this,target,point);
-    public float MeleeRange { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string AirBuffRawcode { get; private set; }="";
-    public string GroundBuffRawcode { get; private set; }="";
-
-    public void RefreshEnsnareData()
+    public float MeleeRange=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    string AirBuffConfig=>Normalize(GetLevelString("BuffID",0).SplitConfig(',',
+        StringSplitOptions.RemoveEmptyEntries
+        |StringSplitOptions.TrimEntries).ElementAtOrDefault(0));
+    string GroundBuffConfig=>Normalize(GetLevelString("BuffID",0).SplitConfig(',',
+        StringSplitOptions.RemoveEmptyEntries
+        |StringSplitOptions.TrimEntries).ElementAtOrDefault(1)??AirBuffConfig);
+    public string AirBuffRawcode=>AirBuffConfig;
+    public string GroundBuffRawcode=>GroundBuffConfig;
+    public TargetFlags AllowedTargets
     {
-        AirUnitLowerDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
-        AirUnitHeight=Math.Max(0,GetLevelFloat("DataB",0,0));
-        MeleeRange=Math.Max(0,GetLevelFloat("DataC",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        var buffs=GetLevelString("BuffID",0).SplitConfig(',',
-                StringSplitOptions.RemoveEmptyEntries
-                |StringSplitOptions.TrimEntries);
-        AirBuffRawcode=Normalize(buffs.ElementAtOrDefault(0));
-        GroundBuffRawcode=Normalize(buffs.ElementAtOrDefault(1)
-            ??AirBuffRawcode);
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Relations)==0)
+                targets|=TargetFlags.Enemy;
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshEnsnareData();
-    public override void OnLevelDown()=>RefreshEnsnareData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

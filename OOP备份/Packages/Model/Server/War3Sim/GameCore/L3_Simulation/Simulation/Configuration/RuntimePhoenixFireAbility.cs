@@ -11,34 +11,20 @@ public sealed class RuntimePhoenixFireAbility : Ability
 {
     readonly War3ObjectData _objects;
     public RuntimePhoenixFireAbility(War3ObjectData objects) { _objects = objects; NativeCommandProviderEmpty = true; }
-    TargetFlags _allowedTargets;
+    internal TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     internal float FireRemaining;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float InitialDamage { get; private set; }
-    public float DamagePerSecond { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public float Radius { get; private set; }
-    public string PhoenixFireBuffRawcode { get; private set; }="";
-
-    public void RefreshPhoenixFireData()
-    {
-        InitialDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
-        PhoenixFireBuffRawcode=GetLevelString("BuffID",0);
-        if(PhoenixFireBuffRawcode.Length>4)
-            PhoenixFireBuffRawcode=PhoenixFireBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        FireRemaining=0;
-    }
-    public override void OnLevelUp()=>RefreshPhoenixFireData();
-    public override void OnLevelDown()=>RefreshPhoenixFireData();
+    public float InitialDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    public string PhoenixFireBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public override void OnLevelUp()=>FireRemaining=0;
+    public override void OnLevelDown()=>FireRemaining=0;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     internal UnitLegacy FindTarget()
@@ -55,7 +41,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
                 // 6264c0 excludes sleeping units and any Phoenix Fire Buff,
                 // regardless of source ability or authored Buff rawcode.
                 if(!unit.Alive||unit.Removed||unit.State.Sleeping
-                    ||!unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+                    ||!unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
                     ||Vec2.Dist(Owner.Pos,unit.Pos)>Radius||HasActiveBuff(unit))continue;
                 candidates[count++]=unit;
             }

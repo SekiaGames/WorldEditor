@@ -9,39 +9,12 @@ public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Abilit
     internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public string NormalFormUnitId { get; private set; }="";
-    public string AlternateFormUnitId { get; private set; }="";
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public float LifeBonus { get; private set; }
-    public string MorphBuffRawcode { get; private set; }="";
-    private string YdweRemovalForm{get;set;}
-    public override void OnRemove()
-    {
-        string form=YdweRemovalForm;
-        YdweRemovalForm=null;
-        if(form!=null&&Owner is { Removed:false, Alive:true })
-            UnitFactory.Transform(objects,Owner,form);
-    }
-
-    public void RefreshMetamorphosisData()
-    {
-        int level=Math.Max(1,Level);
-        NormalFormUnitId=Normalize(GetLevelString("DataA",0));
-        AlternateFormUnitId=Normalize(GetLevelString("UnitID",0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        LifeBonus=Math.Max(0,GetLevelFloat("DataE",0,0));
-        MorphBuffRawcode=Normalize(GetLevelString("BuffID",0));
-    }
-
-    public override void OnLevelUp()=>RefreshMetamorphosisData();
-    public override void OnLevelDown()=>RefreshMetamorphosisData();
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target==null&&Owner!=null&&AlternateFormUnitId.Length==4;
-
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>MetamorphosisAbilitySystem.OnEffect(this,target,point);
-
+    public string NormalFormUnitId=>Normalize(GetLevelString("DataA",0));
+    public string AlternateFormUnitId=>Normalize(GetLevelString("UnitID",0));
+    public float LifeBonus=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string MorphBuffRawcode=>Normalize(GetLevelString("BuffID",0));
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)
         ||value=="-"||value.Length<4?"":value[..4];

@@ -12,57 +12,30 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     const float MeteorMinDelay=.35f, MeteorMaxDelay=1.1f;
     internal const float MeteorWaveDuration=MeteorMaxDelay+.2f;
 
-    TargetFlags _allowedTargets;
-    IReadOnlyList<string> _runtimePreloadArts=Array.Empty<string>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*MeteorWaveDuration;
-    public override IReadOnlyList<string> RuntimePreloadArts=>_runtimePreloadArts;
-    public int WaveCount { get; private set; }        // DataC: 波数
-    public float DamagePerTarget { get; private set; } // DataB
-    public int MeteorCount { get; private set; }       // DataA: 每波流星数
-    public float BuildingReduction { get; private set; } // DataD
-    public float DamagePerSecond { get; private set; } // DataE (未用)
-    public float MaximumDamagePerWave { get; private set; } // DataF
-    public float WaveDelay { get; private set; }       // Cast
-    public string EffectRawcode { get; private set; }="";
-    public string MeteorEffectArt { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
-    public int CompletedWaves=>MeteorRainSystem.CompletedWaves(this);
-
-    public void RefreshMeteorRainData()
-    {
-        int level=Math.Max(1,Level);
-        MeteorCount=Math.Max(0,
-            GetLevelInt("DataA",0,0));
-        DamagePerTarget=Math.Max(0,
-            GetLevelFloat("DataB",0,0));
-        WaveCount=Math.Max(0,
-            GetLevelInt("DataC",0,0));
-        BuildingReduction=Math.Max(0,
-            GetLevelFloat("DataD",0,0));
-        DamagePerSecond=Math.Max(0,
-            GetLevelFloat("DataE",0,0));
-        MaximumDamagePerWave=Math.Max(0,
-            GetLevelFloat("DataF",0,0));
-        WaveDelay=Math.Max(0,
-            GetLevelFloat("Cast",0,0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        EffectRawcode=ReadEffectRawcode(level);
-        MeteorEffectArt=ResolveEffectArt(EffectRawcode);
-        // 回落链: 流星 Buff 美术 -> 区域美术 -> 施法美术 -> 硬编码流星模型
-        if(string.IsNullOrWhiteSpace(MeteorEffectArt))
-            MeteorEffectArt=AreaEffectArts.FirstOrDefault(a=>!string.IsNullOrWhiteSpace(a))
+    public override IReadOnlyList<string> RuntimePreloadArts=>
+        string.IsNullOrWhiteSpace(MeteorEffectArt)?Array.Empty<string>():new[]{MeteorEffectArt};
+    public int WaveCount=>Math.Max(0,GetLevelInt("DataC",0,0));
+    public float DamagePerTarget=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public int MeteorCount=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float BuildingReduction=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float MaximumDamagePerWave=>Math.Max(0,GetLevelFloat("DataF",0,0));
+    public float WaveDelay=>Math.Max(0,GetLevelFloat("Cast",0,0));
+    public string EffectRawcode=>ReadEffectRawcode(Math.Max(1,Level));
+    public string MeteorEffectArt { get {
+        string art=ResolveEffectArt(EffectRawcode);
+        if(string.IsNullOrWhiteSpace(art))
+            art=AreaEffectArts.FirstOrDefault(a=>!string.IsNullOrWhiteSpace(a))
                 ??SpecialArts.FirstOrDefault(a=>!string.IsNullOrWhiteSpace(a))
                 ??@"Abilities\Spells\Other\Meteor\Meteor.mdx";
-        _runtimePreloadArts=string.IsNullOrWhiteSpace(MeteorEffectArt)
-            ?Array.Empty<string>():new[]{MeteorEffectArt};
-    }
+        return art; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
+    public int CompletedWaves=>MeteorRainSystem.CompletedWaves(this);
 
-    public override void OnLevelUp()=>RefreshMeteorRainData();
-    public override void OnLevelDown()=>RefreshMeteorRainData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>

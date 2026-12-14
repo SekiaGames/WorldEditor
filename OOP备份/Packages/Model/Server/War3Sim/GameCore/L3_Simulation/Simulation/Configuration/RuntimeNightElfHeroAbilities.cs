@@ -7,31 +7,26 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaBurnAbility : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float MaximumManaDrained { get; private set; }
-    public float LaunchDelay { get; private set; }
-    public float ArrowLifetime { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshManaBurnData()
+    public float MaximumManaDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    // WE 字段名: DataB=射箭延迟(0.25s), DataC=箭矢生命周期(1s) — 不是伤害比率。
+    public float LaunchDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float ArrowLifetime=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public TargetFlags AllowedTargets
     {
-        MaximumManaDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
-        // WE 字段名: DataB=射箭延迟(0.25s), DataC=箭矢生命周期(1s) — 不是伤害比率。
-        LaunchDelay=Math.Max(0,GetLevelFloat("DataB",0,0));
-        ArrowLifetime=Math.Max(0,GetLevelFloat("DataC",0,0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air;
+            if((targets&TargetRules.Relations)==0)
+                targets|=TargetFlags.Enemy;
+            targets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+            return targets;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshManaBurnData();
-    public override void OnLevelDown()=>RefreshManaBurnData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaBurnAbilitySystem.OnEffect(this,target,point);
 
@@ -43,25 +38,26 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public int MaximumTrees { get; private set; }
-    public float SummonedDuration { get; private set; }
-    public string SummonedUnitRawcode { get; private set; }="";
-    public string SummonedBuffRawcode { get; private set; }="BEfn";
-
-    public void RefreshForceOfNatureData()
+    public int MaximumTrees=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float SummonedDuration=>Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
+    public string SummonedUnitRawcode
     {
-        MaximumTrees=Math.Max(0,GetLevelInt("DataA",0,0));
-        SummonedDuration=Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
-        string rawcode=GetLevelString("UnitID",0);
-        SummonedUnitRawcode=string.IsNullOrWhiteSpace(rawcode)||rawcode=="-"
-            ?"":rawcode.Length>4?rawcode[..4]:rawcode;
-        string buff=GetLevelString("BuffID",0);
-        SummonedBuffRawcode=string.IsNullOrWhiteSpace(buff)||buff=="-"
-            ?"BEfn":buff.Length>4?buff[..4]:buff;
+        get
+        {
+            string rawcode=GetLevelString("UnitID",0);
+            return string.IsNullOrWhiteSpace(rawcode)||rawcode=="-"
+                ?"":rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshForceOfNatureData();
-    public override void OnLevelDown()=>RefreshForceOfNatureData();
+    public string SummonedBuffRawcode
+    {
+        get
+        {
+            string buff=GetLevelString("BuffID",0);
+            return string.IsNullOrWhiteSpace(buff)||buff=="-"
+                ?"BEfn":buff.Length>4?buff[..4]:buff;
+        }
+    }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&MaximumTrees>0
         &&SummonedUnitRawcode.Length==4;

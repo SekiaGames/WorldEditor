@@ -3,6 +3,7 @@ using ET.WorldEditor.Game.Legacy;
 using Godot;
 using System;
 using System.Collections.Generic;
+using ET.Client;
 
 namespace ET.WorldEditor.Game;
 
@@ -148,68 +149,45 @@ public sealed partial class War3GameScene
     }
 
 
-    private Unit Spawn(string id, int player, float worldX, float worldZ, float yaw, float hp, float entryScale, int gold = 0)
+    private Unit Spawn(ET.Unit mirror, int id)
     {
-        War3UnitType type = UnitFactory.Get(id);
+        ET.War3UnitIdentityComponent identity = mirror?.GetComponent<ET.War3UnitIdentityComponent>();
+        War3UnitType type = UnitFactory.Get(identity?.TypeId);
         if (type == null) return null;
 
         PackedScene scene = Assets.LoadScene(type.ModelPath);
         if (scene == null)
         {
-            Log.Warning($"[GAME] 缺模型 {id} -> {type.ModelPath}");
+            Log.Warning($"[GAME] 缺模型 {type.Id} -> {type.ModelPath}");
             return null;
         }
 
+        float worldX = mirror.Position.x;
+        float worldZ = mirror.Position.z;
+        float yaw = YawOf(mirror.Rotation);
         float worldY = SurfaceHeightOf(type, worldX, worldZ);
-        float scale = type.ModelScale * (entryScale > 0f ? entryScale : 1f);
 
-        UnitSceneComponent view = UnitSceneComponent.Create(State.Root(), scene, player, scale, type.IsBuilding, type.ModelPath, State.Visual.SceneLighting.Entity?.Units ?? SceneLight.Fallback, State.Visual.FogConfig);
+        UnitSceneComponent view = UnitSceneComponent.Create(State.Root(), scene, identity.Team, type.ModelScale, type.IsBuilding, type.ModelPath, State.Visual.SceneLighting.Entity?.Units ?? SceneLight.Fallback, State.Visual.FogConfig);
         view.Root.Position = new Vector3(worldX, worldY, worldZ);
         view.Root.Rotation = new Vector3(0f, yaw, 0f);
-        view.Root.Name = $"{id}_{State.Sim.AllUnits.Count}";
+        view.Root.Name = $"{type.Id}_{State.Sim.AllUnits.Count}";
         AddChild(view.Root);
-
-        float maxHp = type.Hp;
-        if (hp > 0f) maxHp = hp <= 100f ? type.Hp * hp / 100f : hp;
 
         var unit = new Unit
         {
             Type = type,
-            Player = player,
             Position = view.Root.Position,
-            Facing = yaw,
-            Hp = maxHp,
-            MaxHp = maxHp,
-            IsBuilding = type.IsBuilding,
-            Gold = IsGoldMineType(type) ? gold : 0,
             Home = view.Root.Position,
             IsHero = type.IsHero,
             SelectionPriority = type.SelectionPriority,
-            Level = 1,
-            Strength = type.Strength,
-            Agility = type.Agility,
-            Intelligence = type.Intelligence,
-            AutoCast = player != State.Sim.ViewPlayer,
+            AutoCast = identity.Team != State.Sim.ViewPlayer,
             View = view,
+            EtSimulationId = id,
         };
 
         view.Owner = unit;
-
-        if (type.IsHero)
-        {
-            unit.MaxHp = GameplayConfig().HeroMaxLife(type.Hp, unit.Strength);
-            unit.Hp = unit.MaxHp;
-            unit.MaxMana = GameplayConfig().HeroMaxMana(unit.Intelligence);
-            unit.Mana = unit.MaxMana;
-            unit.SkillPoints = 1;
-        }
-        else if (type.ManaMax > 0f)
-        {
-            unit.MaxMana = type.ManaMax;
-            unit.Mana = Mathf.Min(type.ManaMax, type.ManaStart);
-        }
-
-        State.Sim.AllUnits.Add(unit);
+        BindEtMirror(unit, id);
+        State.TrackUnit(unit);
         return unit;
     }
 
@@ -250,7 +228,7 @@ public sealed partial class War3GameScene
         }
 
         MorphTransition transition = State.AddChild<MorphTransition>();
-        transition.Unit = unit;
+        transition.UnitId = unit.SimulationId;
         transition.View = unit.View;
         transition.Scene = scene;
         transition.Remaining = seconds;
@@ -263,7 +241,7 @@ public sealed partial class War3GameScene
     /// <summary>连续变形：上一次挂起的重建先结算掉，再按新形态重新起播。</summary>
     private bool FinishMorphTransition(Unit unit, PackedScene scene)
     {
-        int index = State.Visual.MorphTransitions.FindIndex(entry => ReferenceEquals(entry.Entity?.Unit, unit));
+        int index = State.Visual.MorphTransitions.FindIndex(entry => entry.Entity?.UnitId == unit.SimulationId);
         if (index < 0) return false;
         State.Visual.MorphTransitions[index].Entity?.Dispose();
         State.Visual.MorphTransitions.RemoveAt(index);
@@ -275,7 +253,7 @@ public sealed partial class War3GameScene
     {
         for (int index = State.Visual.MorphTransitions.Count - 1; index >= 0; index--)
         {
-            if (!ReferenceEquals(State.Visual.MorphTransitions[index].Entity?.Unit, unit)) continue;
+            if (State.Visual.MorphTransitions[index].Entity?.UnitId != unit.SimulationId) continue;
             State.Visual.MorphTransitions[index].Entity?.Dispose();
             State.Visual.MorphTransitions.RemoveAt(index);
         }
@@ -315,12 +293,12 @@ public sealed partial class War3GameScene
     /// <summary>驻军/载具里的单位不能再被选中：进了地洞就从选中列表里摘掉。</summary>
     private void PruneCargoedSelection()
     {
-        if (State.UI.Selected.Count == 0) return;
-        for (int index = State.UI.Selected.Count - 1; index >= 0; index--)
+        if (State.UI.SelectedIds.Count == 0) return;
+        for (int index = State.UI.SelectedIds.Count - 1; index >= 0; index--)
         {
-            Unit unit = State.UI.Selected[index];
-            if (unit == null) State.UI.Selected.RemoveAt(index);
-            else if (unit.CargoHolder != null) DropFromSelection(unit);
+            Unit unit = State.UnitById(State.UI.SelectedIds[index]);
+            if (unit == null) State.SelectionDropAt(index);
+            else if (unit.CargoHolderId != 0) DropFromSelection(unit);
         }
     }
 
@@ -330,7 +308,7 @@ public sealed partial class War3GameScene
         if (unit == null) return;
 
         DropFromSelection(unit);
-        State.Sim.AllUnits.Remove(unit);
+        State.UntrackUnit(unit);
         DropMorphTransitions(unit);
         unit.View?.Destroy();
         unit.View = null;

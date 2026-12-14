@@ -10,35 +10,19 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeUnholyFrenzyAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float AttackSpeedFactor { get; private set; }
-    public float DamagePerSecond { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string FrenzyBuffRawcode { get; private set; }="";
+    public float AttackSpeedFactor=>GetLevelFloat("DataA",0,0);
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string FrenzyBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshUnholyFrenzyData()
-    {
-        AttackSpeedFactor=GetLevelFloat("DataA",0,0);
-        DamagePerSecond=Math.Max(0,
-            GetLevelFloat("DataB",0,0));
-        NormalDuration=Math.Max(0,
-            GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,
-            GetLevelFloat("HeroDur",0,NormalDuration));
-        FrenzyBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally
-                |TargetFlags.Self|TargetFlags.Organic|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshUnholyFrenzyData();
-    public override void OnLevelDown()=>RefreshUnholyFrenzyData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {target=null;point=default;return false;}
@@ -83,39 +67,27 @@ public sealed class RuntimeUnholyFrenzyBuff(
 
 public sealed class RuntimeUnstableConcoctionAbility : Ability
 {
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     protected override bool SpawnSpecialArtsOnCast=>false;
     public bool InFlight { get; internal set; }
-    public float TargetDamage { get; private set; }
-    public float FullDamageRadius { get; private set; }
+    public float TargetDamage=>GetLevelFloat("DataB",0,0);
+    public float FullDamageRadius=>GetLevelFloat("DataA",0,0);
     public float FullDamage=>TargetDamage;
-    public float PartialDamageRadius { get; private set; }
-    public float PartialDamage { get; private set; }
-    public float MaximumSplashDamage { get; private set; }
-    public float MovementSpeedBonus { get; private set; }
-    public void RefreshUnstableConcoctionData()
-    {
-        FullDamageRadius=GetLevelFloat("DataA",0,0);
-        TargetDamage=GetLevelFloat("DataB",0,0);
-        PartialDamageRadius=GetLevelFloat("DataC",0,0);
-        PartialDamage=GetLevelFloat("DataD",0,0);
-        MaximumSplashDamage=GetLevelFloat("DataE",0,0);
-        MovementSpeedBonus=GetLevelFloat("DataF",0,0);
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Air|TargetFlags.Enemy;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshUnstableConcoctionData();
-    public override void OnLevelDown()=>RefreshUnstableConcoctionData();
+    public float PartialDamageRadius=>GetLevelFloat("DataC",0,0);
+    public float PartialDamage=>GetLevelFloat("DataD",0,0);
+    public float MaximumSplashDamage=>GetLevelFloat("DataE",0,0);
+    public float MovementSpeedBonus=>GetLevelFloat("DataF",0,0);
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets:TargetFlags.Air|TargetFlags.Enemy; } }
+
     internal static bool Matches(UnitLegacy source,UnitLegacy target,TargetFlags targets)=>MatchesTarget(source,target,targets);
-
     internal void ClearInFlight()=>InFlight=false;
-
     static bool MatchesTarget(UnitLegacy source,UnitLegacy target,TargetFlags targets)
         =>target.CanBeTargetedBy(source,targets,ignoreVisibility:true,useHeroSpellRules:true);
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>!InFlight&&target?.Alive==true
-        &&!target.Removed&&!target.Ethereal&&MatchesTarget(Owner,target,_allowedTargets);
+        &&!target.Removed&&!target.Ethereal&&MatchesTarget(Owner,target,AllowedTargets);
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
         =>TryAcquireComputerTarget(out target,out point);
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)

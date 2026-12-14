@@ -34,22 +34,11 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
         if(shield!=null && Owner?.Abilities.Contains(shield)==true)Owner.RemoveAbility(shield);
     }
     public override void OnRemove()=>RemoveShield();
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string DivineShieldBuffRawcode { get; private set; }="";
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string DivineShieldBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
 
-    public void RefreshDivineShieldData()
-    {
-        int level=Math.Max(1,Level);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        DivineShieldBuffRawcode=GetLevelString("BuffID",0);
-        if(DivineShieldBuffRawcode.Length>4)
-            DivineShieldBuffRawcode=DivineShieldBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshDivineShieldData();
-    public override void OnLevelDown()=>RefreshDivineShieldData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DivineShieldAbilitySystem.OnEffect(this,target,point);

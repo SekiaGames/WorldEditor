@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
 {
+    public override void OnAdd()=>OrderId="coupleinstant";
     internal War3ObjectData Objects=>objects;
     internal UnitLegacy Partner
     {
@@ -29,9 +30,6 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         set => CoupleSystem.SetReleasing(this, value);
     }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public void RefreshCoupleData()=>OrderId="coupleinstant";
-    public override void OnLevelUp()=>RefreshCoupleData();
-    public override void OnLevelDown()=>RefreshCoupleData();
     public string PartnerType=>GetLevelString("DataA",0).Trim();
     public string ResultType=>GetLevelString("UnitID",0).Trim();
     public bool MovingMember=>GetLevelInt("DataB",0,0)!=0;

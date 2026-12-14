@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _targets;
     UnitStarfallChannel State()=>Owner?.EcsUnit?.GetComponent<UnitStarfallChannel>();
     UnitStarfallChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitStarfallChannel>()??u.AddComponent<UnitStarfallChannel>();}return s;}
     internal float _remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
@@ -21,25 +20,20 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
     internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
-    public float Damage { get; private set; }
-    public float Interval { get; private set; }
-    public float BuildingDamageFactor { get; private set; }
-    public float Duration { get; private set; }
-    public string RainArt { get; private set; } = "";
-    public void RefreshStarfallData()
+    public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
+    public float BuildingDamageFactor=>Math.Max(0,GetLevelFloat("DataC",0,1));
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public string RainArt=>objects?.GetBuff(GetLevelString("EfctID",0).Split(',')[0].Trim())?.GetString("Effectart","")??"";
+    internal TargetFlags AllowedTargets
     {
-        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        Interval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
-        BuildingDamageFactor=Math.Max(0,GetLevelFloat("DataC",0,1));
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _targets=GetLevelTargets();
-        if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
-            |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        string effectId=GetLevelString("EfctID",0).Split(',')[0].Trim();
-        RainArt=objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets!=TargetFlags.None?targets
+                :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
-    public override void OnLevelUp()=>RefreshStarfallData();
-    public override void OnLevelDown()=>RefreshStarfallData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;

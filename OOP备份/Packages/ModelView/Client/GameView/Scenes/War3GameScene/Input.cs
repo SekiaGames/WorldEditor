@@ -57,7 +57,7 @@ public sealed partial class War3GameScene
         if (primary != null && !State.UI.Selected.Contains(primary))
             primary = State.UI.Selected.Count > 0 ? State.UI.Selected[0] : null;
         IReadOnlyList<Unit> cargo = UI.SelectionGroupFrame.DisplayedCargo(primary, State.UI.Selected,
-            primary != null && CanControl(primary));
+            primary != null && CanControl(primary), id => PresentationById(id));
         State.Visual.World.Entity.Hud?.SetSelection(State.UI.Selected, primary, cargo);
     }
 

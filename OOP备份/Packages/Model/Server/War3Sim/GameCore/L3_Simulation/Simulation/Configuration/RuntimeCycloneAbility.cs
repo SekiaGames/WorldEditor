@@ -8,33 +8,21 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _targets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public bool AlternateModeAllowed { get; private set; }
-    public string CycloneBuffRawcode { get; private set; }="";
+    public float NormalDuration=>GetLevelFloat("Dur",0,0);
+    public float HeroDuration=>GetLevelFloat("HeroDur",0,NormalDuration);
+    public bool AlternateModeAllowed=>GetLevelFloat("DataA",0,0)!=0;
+    public string CycloneBuffRawcode { get { string value=GetLevelString("BuffID",0)
+            .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).FirstOrDefault()??"";
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshCycloneData()
-    {
-        NormalDuration=GetLevelFloat("Dur",0,0);
-        HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
-        AlternateModeAllowed=GetLevelFloat("DataA",0,0)!=0;
-        CycloneBuffRawcode=GetLevelString("BuffID",0).SplitConfig(',',
-                StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
-            .FirstOrDefault()??"";
-        if(CycloneBuffRawcode.Length>4)CycloneBuffRawcode=CycloneBuffRawcode[..4];
-        _targets=GetLevelTargets();
-        if(_targets==TargetFlags.None)
-            _targets=TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Organic
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshCycloneData();
-    public override void OnLevelDown()=>RefreshCycloneData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.IsBuilding&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
-        &&target.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>CycloneAbilitySystem.OnEffect(this,target,point);
 

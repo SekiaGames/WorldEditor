@@ -8,36 +8,22 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float Damage { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string StunBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string StunBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshWarStompData()
-    {
-        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        StunBuffRawcode=GetLevelString("BuffID",0);
-        if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-        // 6fa04514 shares immediate area dispatch 56e410 / 56a7f0 with Clap.
-        _allowedTargets=TargetRules.ForEnemyArea(_allowedTargets);
-    }
-
-    public override void OnLevelUp()=>RefreshWarStompData();
-    public override void OnLevelDown()=>RefreshWarStompData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public bool CanAffect(UnitLegacy target)=>Owner!=null&&target?.Alive==true&&!target.Removed
         &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target,"AOws")
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
         &&Vec2.Dist(Owner.Pos,target.Pos)<=ConfiguredAreaOfEffect;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>WarStompAbilitySystem.OnEffect(this,target,point);

@@ -6,38 +6,29 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeKaboomAbility : Ability
 {
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     /// <summary>内圈伤害（DataB）。</summary>
-    public float FullDamage { get; private set; }
+    public float FullDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     /// <summary>内圈半径（DataA）。</summary>
-    public float FullDamageRadius { get; private set; }
+    public float FullDamageRadius { get {
+        float outer=Math.Max(0,GetLevelFloat("DataC",0,0));
+        float inner=Math.Max(0,GetLevelFloat("DataA",0,0));
+        return Math.Min(inner,outer); } }
     /// <summary>外圈伤害（DataD）。</summary>
-    public float PartialDamage { get; private set; }
+    public float PartialDamage=>Math.Max(0,GetLevelFloat("DataD",0,0));
     /// <summary>外圈半径（DataC）。</summary>
-    public float PartialDamageRadius { get; private set; }
-    public float StructureDamageMultiplier { get; private set; }=1f;
-
-    public void RefreshKaboomData()
-    {
-        FullDamageRadius=Math.Max(0,GetLevelFloat("DataA",0,0));
-        FullDamage=Math.Max(0,GetLevelFloat("DataB",0,0));
-        PartialDamageRadius=Math.Max(0,GetLevelFloat("DataC",0,0));
-        PartialDamage=Math.Max(0,GetLevelFloat("DataD",0,0));
-        // DataE 是建筑趟的伤害倍率；缺列(空/"-")按 1 处理而不是 0，否则建筑会免疫。
+    public float PartialDamageRadius { get {
+        float outer=Math.Max(0,GetLevelFloat("DataC",0,0));
+        float inner=Math.Max(0,GetLevelFloat("DataA",0,0));
+        return Math.Max(inner,outer); } }
+    public float StructureDamageMultiplier { get {
         float multiplier=GetLevelFloat("DataE",0,0);
-        StructureDamageMultiplier=multiplier>0?multiplier:1f;
-        // 半径必须递增：内圈半径 > 外圈时按外圈半径当内圈，避免出现"永远取不到外圈伤害"。
-        if(PartialDamageRadius<FullDamageRadius)
-            (FullDamageRadius,PartialDamageRadius)=(PartialDamageRadius,FullDamageRadius);
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Ground
-                |TargetFlags.Structure|TargetFlags.Air|TargetFlags.Vulnerable;
-    }
+        return multiplier>0?multiplier:1f; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Ground|TargetFlags.Structure|TargetFlags.Air|TargetFlags.Vulnerable; } }
 
-    public override void OnLevelUp()=>RefreshKaboomData();
-    public override void OnLevelDown()=>RefreshKaboomData();
 
     /// <summary>某个目标在当前两圈配置下应吃的伤害（建筑再乘 DataE）。</summary>
     public float DamageFor(UnitLegacy unit,float distance)

@@ -9,32 +9,20 @@ public sealed class RuntimeFireBoltAbility : Ability
 {
     internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
-    TargetFlags _allowedTargets;
+    internal TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     // CAbilityFireBolt's native order getter is 852231 (firebolt).
     public RuntimeFireBoltAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="firebolt";}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float Damage { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string StunBuffRawcode { get; private set; }="";
-
-    public void RefreshFireBoltData()
-    {
-        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        StunBuffRawcode=GetLevelString("BuffID",0);
-        if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshFireBoltData();
-    public override void OnLevelDown()=>RefreshFireBoltData();
+    public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string StunBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>FireBoltAbilitySystem.OnEffect(this,target,point);
 
     internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)

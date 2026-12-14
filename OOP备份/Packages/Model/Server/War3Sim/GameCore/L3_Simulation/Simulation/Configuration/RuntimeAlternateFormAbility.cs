@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Raven/Bear Form（Arav/Abrf）：在 DataA 普通形态和 UnitID 替代形态间切换。</summary>
@@ -13,9 +13,16 @@ public class RuntimeAlternateFormAbility(
     }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string BaseCode=>baseCode;
-    public string NormalFormId { get; private set; }="";
-    public string AlternateFormId { get; private set; }="";
-    public float TransformDuration { get; private set; }
+    public string NormalFormId=>AlternateFormAbilitySystem.NormalizeRawcode(GetLevelString("DataA",0));
+    public string AlternateFormId
+    {
+        get
+        {
+            string id=AlternateFormAbilitySystem.NormalizeRawcode(GetLevelString("UnitID",0));
+            return id.Length>0?id:AlternateFormAbilitySystem.NormalizeRawcode(GetLevelString("DataB",0));
+        }
+    }
+    public float TransformDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public bool Permanent => baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)
         && (GetLevelInt("DataB",0,0)&8)!=0;
     internal double _reverseScanRemaining = 5d;
@@ -104,7 +111,7 @@ public class RuntimeAlternateFormAbility(
             &&IsAlternate&&Owner.AnimationProperties.Add("alternate"))
             Owner.AnimationRequestVersion++;
     }
-    public override void OnAdd(){base.OnAdd();InitializeDruidFormAnimation();}
+    public override void OnAdd(){base.OnAdd();InitializeDruidFormAnimation();if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";}
     public override void OnSpawn(){base.OnSpawn();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
     public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
     public override void OnRemove()
@@ -118,53 +125,22 @@ public class RuntimeAlternateFormAbility(
         _burrowInvisible=_stoneImmune=_restSnared=false;_stoneRegen=0;base.OnRemove();
     }
 
-    public void RefreshAlternateFormData()
-    {
-        int level=Math.Max(1,Level);
-        NormalFormId=NormalizeRawcode(GetLevelString("DataA",0));
-        AlternateFormId=NormalizeRawcode(GetLevelString("UnitID",0));
-        // ★ UnitID 缺失时回退 DataB。
-        //   物编实测这一族把"变身后单位 rawcode"写在两处:
-        //     复仇者形态 Aave DataA=uobs / DataB=31 / UnitID=ubsp (有 UnitID)
-        //     民兵 Amil     DataA=hpea / DataB=hmil / UnitID=空   (只有 DataB)
-        //   基线只读 UnitID -> 民兵点"变形成民兵"时目标形态为空, 毫无变化。
-        if(string.IsNullOrWhiteSpace(AlternateFormId))
-            AlternateFormId=NormalizeRawcode(GetLevelString("DataB",0));
-        TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";
-    }
-
-    public override void OnLevelUp()=>RefreshAlternateFormData();
-    public override void OnLevelDown()=>RefreshAlternateFormData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public (int Gold,int Lumber,int Food) ConversionCost=>MorphCost(IsAlternate?NormalFormId:AlternateFormId);
-    internal (int Gold,int Lumber,int Food) MorphCost(string destination)
-    {
-        var source=objects.Get(Owner.TypeId);var dest=objects.Get(destination);
-        bool pay=(GetLevelInt("DataB",0,0)&16)!=0;
-        bool full=Owner.World?.GameplayConfigOrNull?.RelativeUpgradeCost==true;
-        return (pay?(dest?.GetInt("goldcost",0)??0)-(full?0:source?.GetInt("goldcost",0)??0):0,
-            pay?(dest?.GetInt("lumbercost",0)??0)-(full?0:source?.GetInt("lumbercost",0)??0):0,
-            Owner.UsesFood?Math.Max(0,(dest?.GetInt("fused",0)??0)-(source?.GetInt("fused",0)??0)):0);
-    }
+    public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)
     {
         if(!base.CheckCanUse(target,point))return false;
         if(!baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))return true;
         string destination=IsAlternate?NormalFormId:AlternateFormId;
         if(objects.Get(destination)==null||Owner.World==null)return false;
-        var cost=MorphCost(destination);
+        var cost=AlternateFormAbilitySystem.MorphCost(this,destination);
         return Owner.World?.SceneJass?.CanPayUnitMorph(Owner,cost.Gold,cost.Lumber,cost.Food) ?? false;
     }
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>
-        !baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase)||CheckCanUse(target,point);
+        AlternateFormAbilitySystem.CheckBeforeQueue(this,target,point);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>AlternateFormAbilitySystem.OnEffect(this,target,point);
 
-
-    static string NormalizeRawcode(string value)=>
-        string.IsNullOrWhiteSpace(value)||value=="-"||value.Length<4
-            ?"":value[..4];
 
     internal static float MorphRatioValue(float value,float oldMaximum,float newMaximum,float minimum)
     {

@@ -8,49 +8,29 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float DamageIncreaseFactor { get; private set; }
-    public float ArmorBonus { get; private set; }
-    public float LifeRegeneration { get; private set; }
-    public float ManaRegeneration { get; private set; }
-    public bool AllowsRecipientsWithoutAttack { get; private set; }
-    public int TargetLimit { get; private set; }
-    public bool PreferSharedSpellRecipients { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string RoarBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float DamageIncreaseFactor=>GetLevelFloat("DataA",0,0);
+    // 4e6db0 checks the attack ability pointer, not enabled weapons or
+    // DataA. Armor/regeneration can make attackless recipients eligible.
+    public float ArmorBonus=>GetLevelFloat("DataB",0,0);
+    public float LifeRegeneration=>GetLevelFloat("DataC",0,0);
+    public float ManaRegeneration=>GetLevelFloat("DataD",0,0);
+    public bool AllowsRecipientsWithoutAttack=>ArmorBonus!=0||LifeRegeneration!=0;
+    public int TargetLimit=>(int)GetLevelFloat("DataG",0,0);
+    public bool PreferSharedSpellRecipients=>GetLevelFloat("DataF",0,0)!=0;
+    public float NormalDuration=>GetLevelFloat("Dur",0,0);
+    public float HeroDuration=>GetLevelFloat("HeroDur",0,NormalDuration);
+    public string RoarBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
         => RuntimeDruidSpellAi.React(this, attacker, protectedUnit);
 
-    public void RefreshRoarData()
-    {
-        DamageIncreaseFactor=GetLevelFloat("DataA",0,0);
-        // 4e6db0 checks the attack ability pointer, not enabled weapons or
-        // DataA. Armor/regeneration can make attackless recipients eligible.
-        ArmorBonus=GetLevelFloat("DataB",0,0);
-        LifeRegeneration=GetLevelFloat("DataC",0,0);
-        ManaRegeneration=GetLevelFloat("DataD",0,0);
-        AllowsRecipientsWithoutAttack=ArmorBonus!=0
-            ||LifeRegeneration!=0;
-        TargetLimit=(int)GetLevelFloat("DataG",0,0);
-        PreferSharedSpellRecipients=GetLevelFloat("DataF",0,0)!=0;
-        NormalDuration=GetLevelFloat("Dur",0,0);
-        HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
-        RoarBuffRawcode=GetLevelString("BuffID",0);
-        if(RoarBuffRawcode.Length>4)RoarBuffRawcode=RoarBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshRoarData();
-    public override void OnLevelDown()=>RefreshRoarData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&(TargetLimit==0||EligibleRecipients().Any());
 
@@ -61,7 +41,7 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
         IEnumerable<UnitLegacy> units=radius<=0?new[]{Owner}:RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius);
         return units
             .Where(unit=>unit.Alive&&!unit.Removed
-                &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+                &&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
                 &&(unit.Attack!=null||AllowsRecipientsWithoutAttack)
                 &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius)
             .OrderBy(unit=>unit.SimulationId);

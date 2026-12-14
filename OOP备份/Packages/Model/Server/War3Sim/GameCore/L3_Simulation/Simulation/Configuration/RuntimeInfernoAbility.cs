@@ -7,42 +7,38 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public float ImpactDamage { get; private set; }
-    public float SummonedUnitDuration { get; private set; }
-    public float ImpactDelay { get; private set; }
-    public float NormalStunDuration { get; private set; }
-    public float HeroStunDuration { get; private set; }
-    public string SummonedUnitRawcode { get; private set; }="";
-    public string StunBuffRawcode { get; private set; }="";
-    public string SummonBuffRawcode { get; private set; }="";
-    public War3ObjectData Objects=>objects;
-    public TargetFlags AllowedTargets=>_allowedTargets;
-    public UnitLegacy LastCreatedUnit { get; internal set; }
-
-    public void RefreshInfernoData()
+    public float ImpactDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float ImpactDelay=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float NormalStunDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroStunDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
+    public string SummonedUnitRawcode
     {
-        ImpactDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataB",0,0));
-        ImpactDelay=Math.Max(0,GetLevelFloat("DataC",0,0));
-        NormalStunDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroStunDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
-        SummonedUnitRawcode=GetLevelString("UnitID",0);
-        if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
-        // 62f1e0 queries CBuffPause (511f10 = BPSE). BNin describes
-        // the infernal's own progress/lifetime buff, not the victim's stun.
-        StunBuffRawcode="BPSE";
-        SummonBuffRawcode=GetLevelString("BuffID",0)
-            .SplitConfig(',',StringSplitOptions.TrimEntries).FirstOrDefault()??"";
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            string rawcode=GetLevelString("UnitID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshInfernoData();
-    public override void OnLevelDown()=>RefreshInfernoData();
+    // 62f1e0 queries CBuffPause (511f10 = BPSE). BNin describes
+    // the infernal's own progress/lifetime buff, not the victim's stun.
+    public string StunBuffRawcode=>"BPSE";
+    public string SummonBuffRawcode=>GetLevelString("BuffID",0)
+        .SplitConfig(',',StringSplitOptions.TrimEntries).FirstOrDefault()??"";
+    public War3ObjectData Objects=>objects;
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if(targets==TargetFlags.None)
+                targets=TargetFlags.Ground|TargetFlags.Enemy
+                    |TargetFlags.Alive|TargetFlags.Vulnerable;
+            return targets;
+        }
+    }
+    public UnitLegacy LastCreatedUnit { get; internal set; }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)
         =>QueueImpact(Owner,point);

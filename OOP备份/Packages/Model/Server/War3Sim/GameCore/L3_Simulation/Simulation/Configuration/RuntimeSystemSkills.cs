@@ -109,16 +109,8 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeReturnResourceAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int GoldAmount { get; private set; }
-    public int LumberAmount { get; private set; }
-
-    public void RefreshReturnResourceData()
-    {
-        GoldAmount=Math.Max(0,GetLevelInt("DataA",0,0));
-        LumberAmount=Math.Max(0,GetLevelInt("DataB",0,0));
-    }
-    public override void OnLevelUp()=>RefreshReturnResourceData();
-    public override void OnLevelDown()=>RefreshReturnResourceData();
+    public int GoldAmount=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public int LumberAmount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ReturnResourceAbilitySystem.OnEffect(this,target,point);
@@ -160,18 +152,12 @@ public sealed class RuntimeDetectAbility : Ability
     readonly HashSet<UnitLegacy> _revealed=[];
     private int DetectionPlayer{get;set;}=-1;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int DetectionLevel { get; private set; }
-    public float Radius { get; private set; }
-    public void RefreshDetectData()
-    {
-        DetectionLevel=GetLevelInt("DataA",0,0);
-        Radius=Math.Max(0,GetLevelFloat("Rng",0,0));
-        RefreshDetection();
-    }
-    public override void OnAdd()=>RefreshDetectData();
-    public override void OnSpawn()=>RefreshDetectData();
-    public override void OnLevelUp()=>RefreshDetectData();
-    public override void OnLevelDown()=>RefreshDetectData();
+    public int DetectionLevel=>GetLevelInt("DataA",0,0);
+    public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
+    public override void OnAdd()=>RefreshDetection();
+    public override void OnSpawn()=>RefreshDetection();
+    public override void OnLevelUp()=>RefreshDetection();
+    public override void OnLevelDown()=>RefreshDetection();
     public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
     public override void OnRemove()=>ClearDetection();
@@ -207,27 +193,28 @@ public sealed class RuntimeDetectAbility : Ability
 public sealed class RuntimeTauntAbility : Ability
 {
     public RuntimeTauntAbility() { _isPassiveOverride = false; }
-    TargetFlags _allowedTargets;
     // Native +30c (6f5637e0) returns active instant-command flags 0x300001.
     // Custom maps may use a PassiveButtons texture for this castable ability.
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int MaximumTargets { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshTauntData()
+    public int MaximumTargets=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public TargetFlags AllowedTargets
     {
-        MaximumTargets=Math.Max(0,GetLevelInt("DataA",0,0));
-        OrderId="taunt";
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable
+                :targets;
+        }
     }
-    public override void OnLevelUp()=>RefreshTauntData();
-    public override void OnLevelDown()=>RefreshTauntData();
+    public override void OnAdd()
+    {
+        base.OnAdd();
+        OrderId="taunt";
+    }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool IsEligibleTarget(UnitLegacy unit)=>unit!=null&&unit.Alive&&!unit.Removed&&!unit.Hidden
-        &&!Owner.World.AreAllied(Owner,unit)&&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+        &&!Owner.World.AreAllied(Owner,unit)&&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
         &&unit.Attack!=null&&unit.SelectWeapon(Owner).Present
         &&Vec2.Dist(Owner.Pos,unit.Pos)<=Math.Max(0,ConfiguredAreaOfEffect);
     public bool TryAcquireComputerPoint(out Vec2 point)
@@ -249,31 +236,30 @@ public sealed class RuntimeTauntAbility : Ability
 public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float DamagePerSecond { get; private set; }
-    public float InfectionDuration { get; private set; }
-    public float CloudDuration { get; private set; }
-    public float Radius { get; private set; }
-    public string PlagueUnitRawcode { get; private set; }="";
-    internal War3ObjectData Objects=>objects;
-    internal TargetFlags _targets;
-    internal float _timer;
-
-    public void RefreshPlagueAuraData()
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float InfectionDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float CloudDuration=>GetLevelFloat("DataC",0,0);
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    public string PlagueUnitRawcode
     {
-        InfectionDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataB",0,0));
-        CloudDuration=GetLevelFloat("DataC",0,0);
-        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
-        string unit=GetLevelString("UnitID",0);
-        PlagueUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
-            ?"":unit.Length>4?unit[..4]:unit;
-        _targets=GetLevelTargets();
-        if(_targets==TargetFlags.None)
-            _targets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            string unit=GetLevelString("UnitID",0);
+            return string.IsNullOrWhiteSpace(unit)||unit=="-"?"":unit.Length>4?unit[..4]:unit;
+        }
     }
-    public override void OnLevelUp()=>RefreshPlagueAuraData();
-    public override void OnLevelDown()=>RefreshPlagueAuraData();
+    internal War3ObjectData Objects=>objects;
+    internal TargetFlags Targets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable
+                :targets;
+        }
+    }
+    internal float _timer;
 
     public override void OnDeath()
     {
@@ -317,23 +303,19 @@ public sealed class RuntimePlagueBuff : Buff
 
 public sealed class RuntimeDetonateAbility : Ability
 {
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float Damage { get; private set; }
-    public float DispelAmount { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshDetonateData()
+    public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DispelAmount=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public TargetFlags AllowedTargets
     {
-        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DispelAmount=Math.Max(0,GetLevelFloat("DataB",0,0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable
+                :targets;
+        }
     }
-    public override void OnLevelUp()=>RefreshDetonateData();
-    public override void OnLevelDown()=>RefreshDetonateData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DetonateAbilitySystem.OnEffect(this,target,point);

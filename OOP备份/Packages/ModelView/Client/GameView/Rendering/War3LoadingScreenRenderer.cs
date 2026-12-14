@@ -44,11 +44,13 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
     private War3UiTextureResolver _textures;
     private readonly string _title, _subtitle, _body;
     private string _barLabel;
-    private string _stage;
     private readonly string _backgroundModel;
 
-    private float _progress;
-    private bool _finished;
+    private ET.Client.UILoadingComponent State => _map.Entity != null
+        ? _map.Entity.Scene()?.GetComponent<ET.Client.War3SceneStateView>()?.UI.Loading.Entity
+        : null;
+    private float Progress => State?.Progress ?? 0f;
+    private string Stage => State?.Stage ?? string.Empty;
 
     public War3LoadingScreenRenderer(EntityRef<MapSource> map, int raceId = 0)
     {
@@ -220,36 +222,19 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
         return race switch { 2 => "Orc", 3 => "Undead", 4 => "NightElf", _ => "Human" };
     }
 
-    public bool Finished => _finished;
+    public bool Finished => State?.Finished ?? false;
 
-    public void Report(float progress, string stage)
-    {
-        if (_finished) return;
-        _progress = Mathf.Clamp(progress, 0f, 1f);
-        if (!string.IsNullOrWhiteSpace(stage)) _stage = stage;
-        QueueRedraw();
-    }
+    public void Report(float progress, string stage) => QueueRedraw();
 
-    public void Finish()
-    {
-        if (_finished) return;
-        _progress = 1f;
-        QueueRedraw();
-        _finished = true;
-    }
+    public void Finish() => QueueRedraw();
 
-    public void Fail(string stage)
-    {
-        _stage = string.IsNullOrWhiteSpace(stage) ? "加载失败" : $"加载失败：{stage}";
-        _progress = 0f;
-        QueueRedraw();
-    }
+    public void Fail(string stage) => QueueRedraw();
 
     private void DrawFdfBackground(IUiRenderDevice device)
     {
         SyncViewport();
         if (_debugLayout)
-            Log.Info($"[loading-draw] progress={_progress:0.##} stage='{_stage}'");
+            Log.Info($"[loading-draw] progress={Progress:0.##} stage='{Stage}'");
         DrawBackgroundQuads();
     }
 
@@ -313,7 +298,7 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
             y += height + 10f;
         }
 
-        string status = string.IsNullOrWhiteSpace(_stage) ? _barLabel : _stage;
+        string status = string.IsNullOrWhiteSpace(Stage) ? _barLabel : Stage;
         if (string.IsNullOrWhiteSpace(status)) return;
         Device.DrawText(bar, status, 18f, System.Numerics.Vector4.One,
             TextAlignment.Center, verticalAlign: TextVerticalAlignment.Middle);
@@ -344,9 +329,9 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
 
         if (background != null)
             DrawTiledSegment(channel, background, channel.Height);
-        if (fill != null && _progress > 0f)
+        if (fill != null && Progress > 0f)
             DrawTiledSegment(
-                new UiRect(channel.X, channel.Y, channel.Width * _progress, channel.Height),
+                new UiRect(channel.X, channel.Y, channel.Width * Progress, channel.Height),
                 fill, channel.Height);
         if (glass != null)
             Device.DrawTexturedQuad(outer, glass, new System.Numerics.Vector4(1f, 1f, 1f, 0.72f));
@@ -409,7 +394,7 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
         StringFrame label = _loading.LoadingBarText;
         if (label == null) return;
 
-        string status = string.IsNullOrWhiteSpace(_stage) ? _barLabel : _stage;
+        string status = string.IsNullOrWhiteSpace(Stage) ? _barLabel : Stage;
         label.FontSize = 18f;
         label.Text = Wrap(status, bar.Width - 32f, label.FontSize);
         while (TextHeight(label.Text, label.FontSize) > bar.Height - 12f && label.FontSize > 10f)
@@ -505,7 +490,7 @@ public sealed partial class War3LoadingScreenRenderer : ET.Client.IUILoadingView
             Math.Max(0f, bar.Width - insetX * 2), bar.Height * 0.55f);
         Log.Info($"[loading-layout] bar rect={Rect(bar)}"
             + $" fdf={Rect(_loading.LoadingBar?.RenderBounds ?? default)}");
-        Log.Info($"[loading-layout] channel rect={Rect(channel)} progress={_progress:0.###}");
+        Log.Info($"[loading-layout] channel rect={Rect(channel)} progress={Progress:0.###}");
 
         StringFrame label = _loading.LoadingBarText;
         if (label != null)

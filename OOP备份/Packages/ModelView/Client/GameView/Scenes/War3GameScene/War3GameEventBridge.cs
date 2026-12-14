@@ -1,4 +1,6 @@
 ﻿
+using ET.Client;
+
 namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
@@ -71,10 +73,5 @@ public sealed partial class War3GameScene
 
     private Unit PresentationById(long id) => PresentationBySimulationId(id);
 
-    private Unit PresentationBySimulationId(long id)
-    {
-        foreach (Unit unit in State.Sim.AllUnits)
-            if (unit != null && unit.SimulationId == id) return unit;
-        return null;
-    }
+    private Unit PresentationBySimulationId(long id) => State.UnitById((int)id);
 }

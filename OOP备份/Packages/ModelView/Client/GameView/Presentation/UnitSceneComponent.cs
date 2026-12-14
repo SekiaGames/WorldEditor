@@ -10,8 +10,34 @@ namespace ET.WorldEditor.Game;
 [EnableClass]
 public sealed class UnitSceneComponent
 {
-    public Unit Owner;
+    public int OwnerId;
+    private Unit _owner;
     private EntityRef<UnitVisualComponent> _visualRef;
+
+    public Unit Owner
+    {
+        get
+        {
+            if (_owner != null && _owner.SimulationId == OwnerId) return _owner;
+            _owner = null;
+            ET.Client.War3SceneStateView view = _visualRef.Entity != null ? _visualRef.Entity.Scene()?.GetComponent<ET.Client.War3SceneStateView>() : null;
+            if (view != null && OwnerId != 0)
+            {
+                foreach (Unit unit in view.Sim.AllUnits)
+                {
+                    if (unit == null || unit.SimulationId != OwnerId) continue;
+                    _owner = unit;
+                    break;
+                }
+            }
+            return _owner;
+        }
+        set
+        {
+            _owner = value;
+            OwnerId = value != null ? value.SimulationId : 0;
+        }
+    }
 
     private UnitVisualComponent Visual => _visualRef.Entity;
 

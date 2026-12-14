@@ -9,26 +9,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDeathCoilAbility : Ability
 {
-    TargetFlags _allowedTargets;
-
     public RuntimeDeathCoilAbility() { ChecksSpellBlockOnImpact = true; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float HealAmount { get; private set; }
+    public float HealAmount=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public TargetFlags AllowedTargets=>GetLevelTargets();
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathCoilAbilitySystem.OnEffect(this,target,point);
 
-    public void RefreshDeathCoilData()
-    {
-        HealAmount=Math.Max(0,GetLevelFloat("DataA",0,0));
-        _allowedTargets=GetLevelTargets();
-    }
-
-    public override void OnLevelUp()=>RefreshDeathCoilData();
-    public override void OnLevelDown()=>RefreshDeathCoilData();
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
         return Owner?.World!=null&&DualEffectTargetRules.Matches(Owner,target,
-            HasConfiguredTargets?ConfiguredTargets:_allowedTargets!=TargetFlags.None?_allowedTargets
+            HasConfiguredTargets?ConfiguredTargets:AllowedTargets!=TargetFlags.None?AllowedTargets
                 :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Organic|TargetFlags.NotSelf
                     |TargetFlags.Vulnerable|TargetFlags.Invulnerable,deathCoil:true,ability:this);
     }
@@ -39,25 +30,14 @@ public sealed class RuntimeDeathCoilAbility : Ability
 
 public sealed class RuntimeDeathPactAbility : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float LifeConversionFactor { get; private set; }
-    public float ManaConversionFactor { get; private set; }
-    public bool AbsoluteManaConversion { get; private set; }
-    public bool AbsoluteLifeConversion { get; private set; }
-    public bool KeepTarget { get; private set; }
+    public float LifeConversionFactor=>GetLevelFloat("DataB",0,0);
+    public float ManaConversionFactor=>GetLevelFloat("DataA",0,0);
+    public bool AbsoluteManaConversion=>GetLevelFloat("DataC",0,0)!=0;
+    public bool AbsoluteLifeConversion=>GetLevelFloat("DataD",0,0)!=0;
+    public bool KeepTarget=>GetLevelFloat("DataE",0,0)!=0;
+    public TargetFlags AllowedTargets=>GetLevelTargets();
 
-    public void RefreshDeathPactData()
-    {
-        LifeConversionFactor=GetLevelFloat("DataB",0,0);
-        ManaConversionFactor=GetLevelFloat("DataA",0,0);
-        AbsoluteManaConversion=GetLevelFloat("DataC",0,0)!=0;
-        AbsoluteLifeConversion=GetLevelFloat("DataD",0,0)!=0;
-        KeepTarget=GetLevelFloat("DataE",0,0)!=0;
-        _allowedTargets=GetLevelTargets();
-    }
-    public override void OnLevelUp()=>RefreshDeathPactData();
-    public override void OnLevelDown()=>RefreshDeathPactData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>HasResourceNeed(Owner,
         ManaConversionFactor,LifeConversionFactor,KeepTarget)&&base.CheckCanUse(target,point);
     internal static bool HasResourceNeed(UnitLegacy owner,float manaFactor,float lifeFactor,bool keep)
@@ -76,8 +56,8 @@ public sealed class RuntimeDeathPactAbility : Ability
         // (CUnit +248 bit 2) before the configurable target-mask check.
         &&target.Is(Classification.Undead)
         &&Owner.World.AreAllied(Owner,target)
-        &&(_allowedTargets==TargetFlags.None
-            ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true));
+        &&(AllowedTargets==TargetFlags.None
+            ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathPactAbilitySystem.OnEffect(this,target,point);
 
     internal static void ApplyConversion(UnitLegacy owner,UnitLegacy target,float manaFactor,float lifeFactor,
@@ -126,25 +106,14 @@ public sealed class RuntimeDeathPactAbility : Ability
 
 public sealed class RuntimeDarkRitualAbility : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float ManaConversionFactor { get; private set; }
-    public float LifeConversionFactor { get; private set; }
-    public bool AbsoluteManaConversion { get; private set; }
-    public bool AbsoluteLifeConversion { get; private set; }
-    public bool KeepTarget { get; private set; }
+    public float ManaConversionFactor=>GetLevelFloat("DataA",0,0);
+    public float LifeConversionFactor=>GetLevelFloat("DataB",0,0);
+    public bool AbsoluteManaConversion=>GetLevelFloat("DataC",0,0)!=0;
+    public bool AbsoluteLifeConversion=>GetLevelFloat("DataD",0,0)!=0;
+    public bool KeepTarget=>GetLevelFloat("DataE",0,0)!=0;
+    public TargetFlags AllowedTargets=>GetLevelTargets();
 
-    public void RefreshDarkRitualData()
-    {
-        ManaConversionFactor=GetLevelFloat("DataA",0,0);
-        LifeConversionFactor=GetLevelFloat("DataB",0,0);
-        AbsoluteManaConversion=GetLevelFloat("DataC",0,0)!=0;
-        AbsoluteLifeConversion=GetLevelFloat("DataD",0,0)!=0;
-        KeepTarget=GetLevelFloat("DataE",0,0)!=0;
-        _allowedTargets=GetLevelTargets();
-    }
-    public override void OnLevelUp()=>RefreshDarkRitualData();
-    public override void OnLevelDown()=>RefreshDarkRitualData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>RuntimeDeathPactAbility.HasResourceNeed(Owner,
         ManaConversionFactor,LifeConversionFactor,KeepTarget)&&base.CheckCanUse(target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
@@ -153,8 +122,8 @@ public sealed class RuntimeDarkRitualAbility : Ability
         // Shares Death Pact's native 5aca50 / +42c undead admission gate.
         &&target.Is(Classification.Undead)
         &&Owner.World.AreAllied(Owner,target)
-        &&(_allowedTargets==TargetFlags.None
-            ||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true));
+        &&(AllowedTargets==TargetFlags.None
+            ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkRitualAbilitySystem.OnEffect(this,target,point);
 
 }
@@ -168,35 +137,21 @@ public sealed class RuntimeDarkRitualAbility : Ability
 public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public float WaveDistance { get; private set; }
-    public float WaveDuration { get; private set; }
+    public float WaveDistance=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float WaveDuration=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float WaveRadius=>Math.Max(0,ConfiguredAreaOfEffect)*.5f;
-    public float Damage { get; private set; }
-    public float AirTime { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string StunBuffRawcode { get; private set; }="";
+    public float Damage=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float AirTime=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string StunBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Organic; } }
 
-    public void RefreshImpaleData()
-    {
-        WaveDistance=Math.Max(0,GetLevelFloat("DataA",0,0));
-        WaveDuration=Math.Max(0,GetLevelFloat("DataB",0,0));
-        Damage=Math.Max(0,GetLevelFloat("DataC",0,0));
-        AirTime=Math.Max(0,GetLevelFloat("DataD",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        StunBuffRawcode=GetLevelString("BuffID",0);
-        if(StunBuffRawcode.Length>4)StunBuffRawcode=StunBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Organic;
-    }
-
-    public override void OnLevelUp()=>RefreshImpaleData();
-    public override void OnLevelDown()=>RefreshImpaleData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ImpaleAbilitySystem.OnEffect(this,target,point);
@@ -204,7 +159,7 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 
     public bool CanAffect(UnitLegacy candidate)=>Owner?.World!=null&&candidate?.Alive==true
         &&!candidate.Removed&&!candidate.Hidden&&!candidate.MagicImmune
-        &&candidate.CanBeTargetedBy(Owner,_allowedTargets,ignoreVisibility:true,useHeroSpellRules:true);
+        &&candidate.CanBeTargetedBy(Owner,AllowedTargets,ignoreVisibility:true,useHeroSpellRules:true);
 
 }
 

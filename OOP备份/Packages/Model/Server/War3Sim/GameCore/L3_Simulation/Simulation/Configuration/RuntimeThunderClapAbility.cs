@@ -8,41 +8,27 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float Damage { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SlowBuffRawcode { get; private set; }="";
+    public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float AttackSpeedReduction=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string SlowBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if(targets==TargetFlags.None)targets=TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        return TargetRules.ForEnemyArea(targets); } }
 
-    public void RefreshThunderClapData()
-    {
-        Damage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
-        AttackSpeedReduction=Math.Max(0,GetLevelFloat("DataD",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SlowBuffRawcode=GetLevelString("BuffID",0);
-        if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-        _allowedTargets=TargetRules.ForEnemyArea(_allowedTargets);
-    }
-
-    public override void OnLevelUp()=>RefreshThunderClapData();
-    public override void OnLevelDown()=>RefreshThunderClapData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public bool CanAffect(UnitLegacy target)
     {
         if(Owner==null||target?.Alive!=true||target.Removed
-            ||!target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+            ||!target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
             ||Vec2.Dist(Owner.Pos,target.Pos)>ConfiguredAreaOfEffect)return false;
         // 6547C0 -> +20C=400420 tests the FIRST required hero level,
         // not the learned rank or the number of ranks. Damage immunity is

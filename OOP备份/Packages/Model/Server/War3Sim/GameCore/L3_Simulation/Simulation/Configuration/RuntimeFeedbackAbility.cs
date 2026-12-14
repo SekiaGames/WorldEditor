@@ -7,35 +7,29 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFeedbackAbility : Ability
 {
     public int AttackEffectPriority=>0x18; // 586fb0 / 586bd0.
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public float MaximumManaDrained { get; private set; }
-    public float DamageRatio { get; private set; }
-    public float MaximumHeroManaDrained { get; private set; }
-    public float HeroDamageRatio { get; private set; }
-    public float SummonedDamage { get; private set; }
+    public float MaximumManaDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DamageRatio=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float MaximumHeroManaDrained=>Math.Max(0,GetLevelFloat("DataC",0,MaximumManaDrained));
+    public float HeroDamageRatio=>Math.Max(0,GetLevelFloat("DataD",0,DamageRatio));
+    public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataE",0,0));
     public float LastManaDrained { get; private set; }
-
-    public void RefreshFeedbackData()
+    public TargetFlags AllowedTargets
     {
-        MaximumManaDrained=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DamageRatio=Math.Max(0,GetLevelFloat("DataB",0,0));
-        MaximumHeroManaDrained=Math.Max(0,GetLevelFloat("DataC",0,MaximumManaDrained));
-        HeroDamageRatio=Math.Max(0,GetLevelFloat("DataD",0,DamageRatio));
-        SummonedDamage=Math.Max(0,GetLevelFloat("DataE",0,0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if(targets==TargetFlags.None)
+                targets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy;
+            return targets;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshFeedbackData();
-    public override void OnLevelDown()=>RefreshFeedbackData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     bool Eligible(UnitLegacy source,UnitLegacy target)=>Level>0&&!IsDisabled&&!IsRuntimeLocked
         &&source!=null&&!source.IsIllusion&&target?.Alive==true&&!target.Removed&&!target.MagicImmune
         &&(source.World?.AreEnemies(source,target)??target.Team!=source.Team)
-        &&target.CanBeTargetedBy(source,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(source,AllowedTargets,useHeroSpellRules:true);
     public void PrepareAttack(UnitLegacy target)
     {
         if(!Eligible(Owner,target))return;
@@ -66,7 +60,7 @@ public sealed class RuntimeFeedbackAbility : Ability
         if(!damage.IsAttack||source==null||source.IsIllusion||target?.Alive!=true
             ||target.Removed||target.MagicImmune
             ||!(source.World?.AreEnemies(source,target)??target.Team!=source.Team)
-            ||!target.CanBeTargetedBy(source,_allowedTargets,useHeroSpellRules:true))return;
+            ||!target.CanBeTargetedBy(source,AllowedTargets,useHeroSpellRules:true))return;
         bool specialDamage=(target.Identity.Is(Classification.Summoned)||target.IsIllusion)
             &&summonedDamage>0;
         if(specialDamage)

@@ -34,15 +34,16 @@ public sealed partial class War3GameScene
     void ApplyHarvestWork(Unit worker, ET.War3UnitVitalsComponent vitals)
     {
         string work = vitals.WorkAnimation;
+        int workerId = worker.SimulationId;
         if (string.IsNullOrEmpty(work) || worker.View == null)
         {
-            State.UI.Economy.Entity.HarvestWork.Remove(worker);
+            State.UI.Economy.Entity.HarvestWork.Remove(workerId);
             return;
         }
         string harvest = vitals.HarvestBundle ?? "";
-        if (State.UI.Economy.Entity.HarvestWork.TryGetValue(worker, out var last)
+        if (State.UI.Economy.Entity.HarvestWork.TryGetValue(workerId, out var last)
             && last.Version == vitals.HarvestRestart && last.Harvest == harvest) return;
-        State.UI.Economy.Entity.HarvestWork[worker] = (vitals.HarvestRestart, harvest);
+        State.UI.Economy.Entity.HarvestWork[workerId] = (vitals.HarvestRestart, harvest);
         string animation = work;
         if (!string.IsNullOrEmpty(vitals.HarvestSecondary))
             animation = animation + " " + vitals.HarvestSecondary;
@@ -51,9 +52,10 @@ public sealed partial class War3GameScene
     void ApplyPendingRally(int trainedId, Unit unit)
     {
         if (unit == null) return;
-        if (!State.UI.Economy.Entity.PendingRally.Remove(trainedId, out (Unit Mine, TreeState Tree) rally)) return;
-        if (rally.Mine != null)
-            SendUnitOrder(ET.War3OrderKind.HarvestUnit, rally.Mine.Position, false, rally.Mine,
+        if (!State.UI.Economy.Entity.PendingRally.Remove(trainedId, out (int MineId, TreeState Tree) rally)) return;
+        Unit mine = rally.MineId > 0 ? PresentationById(rally.MineId) : null;
+        if (mine != null)
+            SendUnitOrder(ET.War3OrderKind.HarvestUnit, mine.Position, false, mine,
                 new[] { unit });
         else if (rally.Tree != null)
             SendUnitOrder(ET.War3OrderKind.HarvestTree, rally.Tree.Position, false, null,
@@ -63,7 +65,6 @@ public sealed partial class War3GameScene
     void TickSimEconomy(float delta)
     {
         TickSimTraining();
-        TickSimBuilding(delta);
         TickSimRepair(delta);
         TickSimHarvest(delta);
     }
@@ -94,36 +95,7 @@ public sealed partial class War3GameScene
         {
             if (worker == null || !worker.SimAlive || !worker.IsWorker) continue;
             ET.War3UnitVitalsComponent vitals = worker.EtVitals;
-            Unit target = vitals != null && vitals.RepairTargetId != 0
-                ? PresentationById(vitals.RepairTargetId) : null;
-            if (target != null)
-            {
-                worker.Repairing = true;
-                worker.RepairTarget = target;
-            }
-            else if (worker.Repairing)
-            {
-                worker.Repairing = false;
-                worker.RepairTarget = null;
-            }
-        }
-    }
-
-    void TickSimBuilding(float delta)
-    {
-        foreach (Unit worker in State.Sim.AllUnits)
-        {
-            if (worker == null || !worker.SimAlive || !worker.IsWorker) continue;
-            ET.War3UnitVitalsComponent vitals = worker.EtVitals;
-            Unit site = vitals != null && vitals.BuildSiteId != 0
-                ? PresentationById(vitals.BuildSiteId) : null;
-            if (site != null) worker.BuildSite = site;
-            else if (worker.BuildSite != null) worker.BuildSite = null;
-            bool building = site != null && site.IsUnderConstruction;
-            if (building == worker.BuildingNow) continue;
-            worker.BuildingNow = building;
-            if (worker.View != null && worker.View.MovingHoldSeconds <= 0f)
-                worker.View.Play("Stand");
+            worker.Repairing = vitals != null && vitals.RepairTargetId != 0;
         }
     }
 
@@ -143,7 +115,7 @@ public sealed partial class War3GameScene
                 ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind kind =
                     (ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind)job.Kind;
                 ET.Client.EconomyTrainJob trainJob = State.UI.Economy.Entity.AddChild<ET.Client.EconomyTrainJob>();
-                trainJob.Building = building;
+                trainJob.BuildingId = building.SimulationId;
                 trainJob.Kind = kind switch
                 {
                     ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Research => "research",
@@ -179,23 +151,11 @@ public sealed partial class War3GameScene
         if (view == null)
         {
             ET.Unit mirror = EtUnitWorld?.ClientUnit(replacementId);
-            ET.War3UnitIdentityComponent identity = mirror?.GetComponent<ET.War3UnitIdentityComponent>();
-            string typeId = string.IsNullOrEmpty(identity?.TypeId) ? targetId : identity.TypeId;
-            int team = identity?.Team ?? previousPlayer;
-            view = Spawn(typeId, team, position.X, position.Z, 0f, 0f, 1f);
-            if (view != null)
-            {
-                view.EtSimulationId = replacementId;
-                ApplyInitialIdle(view);
-                BindEtMirror(view, replacementId);
-            }
+            view = Spawn(mirror, replacementId);
+            if (view != null) ApplyInitialIdle(view);
         }
         if (view != null)
         {
-            SyncSimRally(view);
-            ET.War3UnitVitalsComponent vitals = view.EtVitals.Entity;
-            if (vitals != null && vitals.RallyKind == (int)ET.War3RallyKind.Unit)
-                view.RallyTarget = PresentationById(vitals.RallyTargetId);
             if (selected) view.View?.SetSelected(true);
         }
         RefreshSelection();
@@ -213,8 +173,7 @@ public sealed partial class War3GameScene
             ET.War3UnitVitalsComponent vitals = worker.EtVitals;
             if (vitals != null && vitals.Harvesting)
             {
-                SyncHarvestTarget(worker, vitals);
-                if (worker.GoldMine == null && worker.Tree == null) continue;
+                if (!HarvestTargetVisible(vitals)) continue;
                 ApplyHarvestPhase(worker, (ET.OpenWC3.Game.JassGameNatives.PlayerHarvestOrder.Phase)vitals.HarvestPhase,
                     vitals.HarvestGold);
                 ApplyHarvestWork(worker, vitals);
@@ -222,26 +181,17 @@ public sealed partial class War3GameScene
             }
             if (State.UI.Economy.Entity.HarvestPhase.Remove(worker))
             {
-                State.UI.Economy.Entity.HarvestWork.Remove(worker);
-                worker.GoldMine = null;
-                worker.Tree = null;
+                State.UI.Economy.Entity.HarvestWork.Remove(worker.SimulationId);
                 worker.View?.Play("Stand");
             }
         }
     }
 
-    void SyncHarvestTarget(Unit worker, ET.War3UnitVitalsComponent vitals)
+    bool HarvestTargetVisible(ET.War3UnitVitalsComponent vitals)
     {
         if (vitals.HarvestGold)
-        {
-            Unit mine = vitals.HarvestMineId != 0 ? PresentationById(vitals.HarvestMineId) : null;
-            if (mine != null && !ReferenceEquals(mine, worker.GoldMine)) worker.GoldMine = mine;
-            return;
-        }
-        if (vitals.HarvestTreeId < 0) return;
-        if (worker.Tree != null && worker.Tree.CreationNumber == vitals.HarvestTreeId) return;
-        TreeState tree = FindDestructable(vitals.HarvestTreeId);
-        if (tree != null) worker.Tree = tree;
+            return vitals.HarvestMineId != 0 && PresentationById(vitals.HarvestMineId) != null;
+        return vitals.HarvestTreeId >= 0 && FindDestructable(vitals.HarvestTreeId) != null;
     }
 
     void CancelProductionSlot(int index)

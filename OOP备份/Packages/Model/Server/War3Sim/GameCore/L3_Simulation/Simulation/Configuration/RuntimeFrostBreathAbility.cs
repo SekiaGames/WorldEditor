@@ -10,20 +10,9 @@ public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
     public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
     public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
-    public string FrostBuffRawcode { get; private set; }="";
-
-    public void RefreshFrostBreathData()
-    {
-        RefreshCarrionSwarmData();
-        int level=Math.Max(1,Level);
-        FrostBuffRawcode=GetLevelString("BuffID",0);
-        if(FrostBuffRawcode.Length>4)FrostBuffRawcode=FrostBuffRawcode[..4];
-        AppliesOnZeroDamage=DamagePerSecond>0;
-    }
-
-    public override void OnLevelUp()=>RefreshFrostBreathData();
-    public override void OnLevelDown()=>RefreshFrostBreathData();
-
+    public string FrostBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public override bool AppliesOnZeroDamage=>DamagePerSecond>0;
 
     public void ApplyFrostBreathOnHit(UnitLegacy target)
     {

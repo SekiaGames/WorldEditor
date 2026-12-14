@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using ET.OpenWC3.Game;
 namespace ET.OpenWC3;
 
@@ -10,14 +10,14 @@ public abstract class AuraAbility : Ability
     // 41c9b0/3d99a0 aura timer dispatch is independent of owner +54.
     public override bool TickRunsWhilePaused=>true;
     private float RadiusFallbackValue { get; set; } = 300f;
-    public float Radius
+    public virtual float Radius
     {
         get => Member.Entity is { } member ? member.AuraRadius : RadiusFallbackValue;
         set { RadiusFallbackValue = value; if (Member.Entity is { } member) member.AuraRadius = value; }
     }
     internal float RadiusFallback => RadiusFallbackValue;
     private int AllowedTargetsFallbackValue { get; set; }
-    internal TargetFlags AllowedTargets
+    internal virtual TargetFlags AllowedTargets
     {
         get => (TargetFlags)(Member.Entity is { } member ? member.AuraTargets : AllowedTargetsFallbackValue);
         set { if (Member.Entity is { } member) member.AuraTargets = (int)value; else AllowedTargetsFallbackValue = (int)value; }

@@ -10,21 +10,14 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSpikedCarapaceAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float ReturnedDamageFactor { get; internal set; }
-    public float ReceivedDamageFactor { get; internal set; }
-    public float DefenseBonus { get; internal set; }
+    public float ReturnedDamageFactor=>GetLevelFloat("DataA",0,0);
+    public float ReceivedDamageFactor=>GetLevelFloat("DataB",0,1);
+    public float DefenseBonus=>GetLevelFloat("DataC",0,0);
 
-    public void RefreshSpikedCarapaceData()=>SpikedCarapaceSystem.RefreshData(this);
-
-
-    public override void OnAdd()
-    {
-        RefreshSpikedCarapaceData();
-        ApplyArmor();
-    }
+    public override void OnAdd()=>ApplyArmor();
     public override void OnRemove()=>SpikedCarapaceSystem.Clear(this);
-    public override void OnLevelUp()=>RefreshSpikedCarapaceData();
-    public override void OnLevelDown()=>RefreshSpikedCarapaceData();
+    public override void OnLevelUp()=>ApplyArmor();
+    public override void OnLevelDown()=>ApplyArmor();
 
     void ApplyArmor()=>SpikedCarapaceSystem.ApplyArmor(this);
 

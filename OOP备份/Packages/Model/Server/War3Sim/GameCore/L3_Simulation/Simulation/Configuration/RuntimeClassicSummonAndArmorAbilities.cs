@@ -5,26 +5,15 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
-    string[] _unitIds=Array.Empty<string>();
+    string[] UnitIds=>GetLevelString("DataA",0)
+        .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
+        .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
     EntityRef<War3DarkPortalOpening> _opening;
     internal EntityRef<War3DarkPortalOpening> Opening{get=>_opening;set=>_opening=value;}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public int MinimumSummonCount { get; private set; }
-    public int MaximumSummonCount { get; private set; }
-    public float SummonDelay { get; private set; }
-    public void RefreshDarkPortalData()
-    {
-        _unitIds=GetLevelString("DataA",0)
-            .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
-            .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
-        MinimumSummonCount=Math.Max(0,
-            GetLevelInt("DataB",0,0));
-        MaximumSummonCount=Math.Max(MinimumSummonCount,
-            GetLevelInt("DataC",0,MinimumSummonCount));
-        SummonDelay=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-    public override void OnLevelUp()=>RefreshDarkPortalData();
-    public override void OnLevelDown()=>RefreshDarkPortalData();
+    public int MinimumSummonCount=>Math.Max(0,GetLevelInt("DataB",0,0));
+    public int MaximumSummonCount=>Math.Max(MinimumSummonCount,GetLevelInt("DataC",0,MinimumSummonCount));
+    public float SummonDelay=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkPortalAbilitySystem.OnEffect(this,target,point);
 
@@ -35,12 +24,13 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     }
     internal void DeliverSummons(World world,Vec2 point)
     {
-        if(Owner?.World!=world||Owner.Removed||_unitIds.Length==0)return;
+        string[] units=UnitIds;
+        if(Owner?.World!=world||Owner.Removed||units.Length==0)return;
         int count=MinimumSummonCount==MaximumSummonCount?MinimumSummonCount
             :Owner.World.Rng.Next(MinimumSummonCount,MaximumSummonCount+1);
         // 4bb710 reads the current level, pool and source player at delivery.
         // Its player/facing values then remain fixed throughout this batch.
-        string[] units=_unitIds;int player=Owner.PlayerId,team=Owner.Team;
+        int player=Owner.PlayerId,team=Owner.Team;
         float facing=Owner.Facing;
         for(int i=0;i<count;i++)
         {
@@ -54,33 +44,38 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    private string InfernoAbilityId{get;set;}="";
     internal RuntimeInfernoAbility _inferno;
     internal EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>ChannelDuration;
-    public float ChannelDuration { get; private set; }
-    public int InfernalCount { get; private set; }
-    public float ImpactInterval { get; private set; }
+    public int InfernalCount=>Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
+        GetLevelFloat("DataB",0,1)));
+    public float ImpactInterval=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    // 4d29f0 stores trunc(DataB) * Dur + .01 in the channel duration.
+    public float ChannelDuration=>ET.StandalonePathing.Core.NativeSoftFloat.Add(
+        ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(InfernalCount,ImpactInterval),.01f);
     /// <summary>★ D-16: 物编 EfctID(RainOfChaos=XErc) 指定的落点爆炸美术候选路径。</summary>
-    public IReadOnlyList<string> ImpactEffectArts { get; private set; }=Array.Empty<string>();
-    public void RefreshRainOfChaosData()
+    public IReadOnlyList<string> ImpactEffectArts
+    {
+        get
+        {
+            IReadOnlyList<string> arts=War3EffectArtResolver.Candidates(
+                ReadEffectRawcode(ObjectData,Math.Max(1,Level)));
+            return arts.Count==0&&EffectArts.Count>0?EffectArts:arts;
+        }
+    }
+    string InfernoAbilityId
+    {
+        get
+        {
+            string rawcode=GetLevelString("DataA",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
+    }
+    internal void SyncInferno()
     {
         int level=Math.Max(1,Level);
-        InfernoAbilityId=GetLevelString("DataA",0);
-        if(InfernoAbilityId.Length>4)InfernoAbilityId=InfernoAbilityId[..4];
-        InfernalCount=Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-            GetLevelFloat("DataB",0,1)));
-        ImpactInterval=Math.Max(0,GetLevelFloat("Dur",0,0));
-        // 4d29f0 stores trunc(DataB) * Dur + .01 in the channel duration.
-        ChannelDuration=ET.StandalonePathing.Core.NativeSoftFloat.Add(
-            ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(InfernalCount,ImpactInterval),.01f);
-        ImpactEffectArts=War3EffectArtResolver.Candidates(
-            ReadEffectRawcode(ObjectData,level));
-        // 物编显式配置的 EffectArt 优先(自定义地图可能直接配了路径)。
-        if(ImpactEffectArts.Count==0&&EffectArts.Count>0)
-            ImpactEffectArts=EffectArts;
         AbilityTypeData infernoData=objects?.GetAbility(InfernoAbilityId);
         if(infernoData==null)
         {
@@ -91,7 +86,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         _inferno.BindObjectData(InfernoAbilityId,infernoData,
             Math.Clamp(level,1,Math.Max(1,RuntimeAbilityNumbers.ReadInt(
                 infernoData,"levels",1,1))),false);
-        _inferno.RefreshInfernoData();
     }
     static string ReadEffectRawcode(IRuntimeObjectData data,int level)
     {
@@ -103,8 +97,9 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         }
         return "";
     }
-    public override void OnLevelUp()=>RefreshRainOfChaosData();
-    public override void OnLevelDown()=>RefreshRainOfChaosData();
+    public override void OnAdd()=>SyncInferno();
+    public override void OnLevelUp()=>SyncInferno();
+    public override void OnLevelDown()=>SyncInferno();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>RainOfChaosAbilitySystem.OnEffect(this,target,point);
 
@@ -126,25 +121,10 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int SummonCount { get; private set; }
-    public float SummonedUnitDuration { get; private set; }
-    public string SummonedUnitRawcode { get; private set; }="";
-    public string BuffRawcode { get; private set; }="";
-
-    public void RefreshVengeanceData()
-    {
-        SummonCount=Math.Max(0,
-            GetLevelInt("DataA",0,1));
-        SummonedUnitDuration=Math.Max(0,
-            GetLevelFloat("Dur",0,0));
-        SummonedUnitRawcode=NormalizeRawcode(
-            GetLevelString("UnitID",0));
-        BuffRawcode=NormalizeRawcode(
-            GetLevelString("BuffID",0));
-    }
-
-    public override void OnLevelUp()=>RefreshVengeanceData();
-    public override void OnLevelDown()=>RefreshVengeanceData();
+    public int SummonCount=>Math.Max(0,GetLevelInt("DataA",0,1));
+    public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public string SummonedUnitRawcode=>NormalizeRawcode(GetLevelString("UnitID",0));
+    public string BuffRawcode=>NormalizeRawcode(GetLevelString("BuffID",0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>VengeanceAbilitySystem.OnEffect(this,target,point);
 
@@ -159,38 +139,19 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
-    public int SummonCount { get; private set; }
-    public int SecondarySummonCount { get; private set; }
-    public int MaximumSpirits { get; private set; }
-    public bool KillOnSourceDeath { get; private set; }
-    public float SummonedUnitDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SummonedUnitRawcode { get; private set; }="";
-    public string SecondaryUnitRawcode { get; private set; }="";
-    public string BuffRawcode { get; private set; }="";
+    public int SummonCount=>Math.Max(0,ReadCount("DataA"));
+    public int SecondarySummonCount=>Math.Max(0,ReadCount("DataB"));
+    public int MaximumSpirits=>ReadCount("DataE");
+    public bool KillOnSourceDeath=>GetLevelFloat("DataF",0,0)!=0;
+    public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,SummonedUnitDuration));
+    // Avng 的产物 rawcode 位于 DataC；AEsv 的第一层产物才使用 UnitID。
+    public string SummonedUnitRawcode=>TruncateRawcode(GetLevelString("DataC",0));
+    public string SecondaryUnitRawcode=>TruncateRawcode(GetLevelString("DataD",0));
+    public string BuffRawcode=>TruncateRawcode(GetLevelString("BuffID",0));
     public int ActiveSpiritCount=>OwnedSpirits().Count();
-    public void RefreshSpiritOfVengeanceData()
-    {
-        int level=Math.Max(1,Level);
-        SummonCount=Math.Max(0,ReadCount("DataA",level));
-        SecondarySummonCount=Math.Max(0,ReadCount("DataB",level));
-        MaximumSpirits=ReadCount("DataE",level);
-        KillOnSourceDeath=GetLevelFloat("DataF",0,0)!=0;
-        SummonedUnitDuration=Math.Max(0,
-            GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,SummonedUnitDuration));
-        // Avng 的产物 rawcode 位于 DataC；AEsv 的第一层产物才使用 UnitID。
-        SummonedUnitRawcode=GetLevelString("DataC",0);
-        if(SummonedUnitRawcode.Length>4)SummonedUnitRawcode=SummonedUnitRawcode[..4];
-        SecondaryUnitRawcode=GetLevelString("DataD",0);
-        if(SecondaryUnitRawcode.Length>4)SecondaryUnitRawcode=SecondaryUnitRawcode[..4];
-        BuffRawcode=GetLevelString("BuffID",0);
-        if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
-    }
-    int ReadCount(string field,int level)=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(
-        GetLevelFloat(field,0,0));
-    public override void OnLevelUp()=>RefreshSpiritOfVengeanceData();
-    public override void OnLevelDown()=>RefreshSpiritOfVengeanceData();
+    int ReadCount(string field)=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(GetLevelFloat(field,0,0));
+    static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
     bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritOfVengeanceAbilitySystem.OnEffect(this,target,point);
@@ -228,32 +189,28 @@ public sealed class RuntimeFrostArmorAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeFrostArmorAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    TargetFlags _targets;
+    TargetFlags Targets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
+                :targets;
+        }
+    }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float ArmorDuration { get; private set; }
-    public float ArmorBonus { get; private set; }
-    public float NormalSlowDuration { get; private set; }
-    public float HeroSlowDuration { get; private set; }
-    public string BuffRawcode { get; private set; }="";
+    public float ArmorDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float ArmorBonus=>GetLevelFloat("DataB",0,0);
+    public float NormalSlowDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroSlowDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
+    public string BuffRawcode=>TruncateRawcode(GetLevelString("BuffID",0));
+    static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("AUfu",StringComparison.OrdinalIgnoreCase);
-    public void RefreshFrostArmorData()
-    {
-        ArmorDuration=Math.Max(0,GetLevelFloat("DataA",0,0));
-        ArmorBonus=GetLevelFloat("DataB",0,0);
-        NormalSlowDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroSlowDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
-        BuffRawcode=GetLevelString("BuffID",0);
-        if(BuffRawcode.Length>4)BuffRawcode=BuffRawcode[..4];
-        _targets=GetLevelTargets();
-        if(_targets==TargetFlags.None)_targets=TargetFlags.Ground|TargetFlags.Air
-            |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive;
-    }
-    public override void OnLevelUp()=>RefreshFrostArmorData();
-    public override void OnLevelDown()=>RefreshFrostArmorData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>Owner?.World!=null
         &&target?.Alive==true&&!target.Removed&&target.World==Owner.World
-        &&target.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,Targets,useHeroSpellRules:true);
     public bool CanAutoCastOn(UnitLegacy target,bool combatContext=true)=>combatContext
         &&CheckCanUse(target,target?.Pos??default)
         &&Owner.World.SharedSpellsQuery(Owner,target)

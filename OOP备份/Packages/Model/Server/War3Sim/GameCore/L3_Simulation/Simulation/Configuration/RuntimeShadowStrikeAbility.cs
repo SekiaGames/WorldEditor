@@ -11,7 +11,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -23,22 +22,21 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
     public float InitialDamage => Math.Max(0, GetLevelFloat("DataE", 0, 0f));
     public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
-    public string ShadowStrikeBuffRawcode { get; private set; }="";
-
-    public void RefreshShadowStrikeData()
+    public string ShadowStrikeBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public TargetFlags AllowedTargets
     {
-        ShadowStrikeBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Relations)==0)
+                targets|=TargetFlags.Enemy;
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
-    public override void OnLevelUp()=>RefreshShadowStrikeData();
-    public override void OnLevelDown()=>RefreshShadowStrikeData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ShadowStrikeAbilitySystem.OnEffect(this,target,point);
 

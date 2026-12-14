@@ -5,5 +5,8 @@
 
 public sealed class RuntimeGhostAbility : Ability
 {
+    public override void OnAdd()=>this.RefreshGhostData();
+    public override void OnLevelUp()=>this.RefreshGhostData();
+    public override void OnLevelDown()=>this.RefreshGhostData();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 }

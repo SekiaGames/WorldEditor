@@ -9,37 +9,19 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>NoTargetRequired?AbilityTargetMode.None:AbilityTargetMode.Unit;
-    public float LifeRegenerationPerSecond { get; private set; }
-    public float ManaRegenerationPerSecond { get; private set; }
-    public float RegenerationDuration { get; private set; }
-    public int FullFlags { get; private set; }
-    public bool DispelOnAttack { get; private set; }
-    public bool NoTargetRequired { get; private set; }
-    public string RegenerationBuffRawcode { get; private set; }="";
-
-    public void RefreshItemRegenerationData()
-    {
-        int level=Math.Max(1,Level);
-        float totalLife=Math.Max(0,GetLevelFloat("DataA",0,0));
-        float totalMana=Math.Max(0,GetLevelFloat("DataB",0,0));
-        // AbilityMetaData irl3 is fullFlags, irl4 is no target required,
-        // irl5 is dispel on attack. Duration is always the standard Dur field.
-        RegenerationDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        // Game.dll stores the amount restored over the whole buff in DataA/B.
-        // Dividing here keeps the tick integration independent of simulation Hz.
+    public float RegenerationDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float LifeRegenerationPerSecond { get {
         float divisor=RegenerationDuration>0?RegenerationDuration:1f;
-        LifeRegenerationPerSecond=totalLife/divisor;
-        ManaRegenerationPerSecond=totalMana/divisor;
-        FullFlags=GetLevelInt("DataC",0,0);
-        NoTargetRequired=GetLevelInt("DataD",0,0)!=0;
-        DispelOnAttack=GetLevelInt("DataE",0,0)!=0;
-        RegenerationBuffRawcode=Normalize(GetLevelString("BuffID",0).SplitConfig(',',
-                StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
-            .FirstOrDefault());
-    }
+        return Math.Max(0,GetLevelFloat("DataA",0,0))/divisor; } }
+    public float ManaRegenerationPerSecond { get {
+        float divisor=RegenerationDuration>0?RegenerationDuration:1f;
+        return Math.Max(0,GetLevelFloat("DataB",0,0))/divisor; } }
+    public int FullFlags=>GetLevelInt("DataC",0,0);
+    public bool NoTargetRequired=>GetLevelInt("DataD",0,0)!=0;
+    public bool DispelOnAttack=>GetLevelInt("DataE",0,0)!=0;
+    public string RegenerationBuffRawcode=>Normalize(GetLevelString("BuffID",0).SplitConfig(',',
+        StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).FirstOrDefault());
 
-    public override void OnLevelUp()=>RefreshItemRegenerationData();
-    public override void OnLevelDown()=>RefreshItemRegenerationData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
         if(Owner?.Alive!=true)return false;

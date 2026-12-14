@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     internal UnitLegacy _prepaidTarget;
     public int AttackEffectPriority=>_prepaidTarget!=null?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -23,22 +22,14 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public int StackingType => GetLevelInt("DataE", 0, 0);
     public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
-    public string PoisonBuffRawcode { get; private set; }="";
+    public string PoisonBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshPoisonArrowsData()
-    {
-        PoisonBuffRawcode=GetLevelString("BuffID",0);
-        if(PoisonBuffRawcode.Length>4)
-            PoisonBuffRawcode=PoisonBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets()
-            |TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshPoisonArrowsData();
-    public override void OnLevelDown()=>RefreshPoisonArrowsData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&Owner?.SelectWeapon(target)!=null
-            &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+            &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)

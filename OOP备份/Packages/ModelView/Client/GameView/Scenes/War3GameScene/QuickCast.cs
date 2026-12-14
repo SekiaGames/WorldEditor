@@ -23,7 +23,7 @@ public sealed partial class War3GameScene
         => State.UI.CommandInteraction?.ActivateUseItemFor(hero, slot);
 
 
-    internal bool HasPendingItemDrop => State.UI.PendingDropItemHero != null;
+    internal bool HasPendingItemDrop => State.UI.PendingDropItemHeroId != 0;
 
     internal bool BeginItemDropPending(Unit hero, int slot)
     {
@@ -36,7 +36,7 @@ public sealed partial class War3GameScene
             return false;
         }
         if (!CanControl(hero)) return false;
-        State.UI.PendingDropItemHero = hero;
+        State.UI.PendingDropItemHeroId = hero.SimulationId;
         State.UI.PendingDropItemSlot = slot;
         State.Visual.World.Entity.Hud?.SetHint($"左键点击地面放下 {item.Type.Value.Name}，右键取消。");
         return true;
@@ -44,13 +44,13 @@ public sealed partial class War3GameScene
 
     internal void CancelItemDropPending()
     {
-        State.UI.PendingDropItemHero = default;
+        State.UI.PendingDropItemHeroId = 0;
         State.UI.PendingDropItemSlot = -1;
     }
 
     internal bool TryDropPendingItemAt(Vector2 screenPosition)
     {
-        Unit hero = State.UI.PendingDropItemHero;
+        Unit hero = State.UnitById(State.UI.PendingDropItemHeroId);
         int slot = State.UI.PendingDropItemSlot;
         if (hero == null || slot < 0) return false;
         if (!hero.SimAlive || hero.Removed || !CanControl(hero)

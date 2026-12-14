@@ -10,9 +10,18 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float DamagePerMana { get; private set; }
-    public float DamageAbsorbedFactor { get; private set; }
-    public string ShieldBuffRawcode { get; private set; }="";
+    public float DamagePerMana=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DamageAbsorbedFactor=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+    public string ShieldBuffRawcode
+    {
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0).SplitConfig(',',
+                StringSplitOptions.RemoveEmptyEntries
+                |StringSplitOptions.TrimEntries).FirstOrDefault()??"";
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
+    }
     public bool Active=>Owner!=null&&War3UnitBridge.FindManaShield(Owner)!=null;
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852590:852589;
     public override bool CheckCastOrder(int order)=>order==852589&&!Active||order==852590&&Active;
@@ -39,25 +48,16 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
             Owner.RemoveAbility(old);
     }
 
-    public void RefreshManaShieldData()
+    void SyncActiveShield()
     {
-        int level=Math.Max(1,Level);
-        DamagePerMana=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DamageAbsorbedFactor=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
-        ShieldBuffRawcode=GetLevelString("BuffID",0).SplitConfig(',',
-            StringSplitOptions.RemoveEmptyEntries
-            |StringSplitOptions.TrimEntries).FirstOrDefault()??"";
-        if(ShieldBuffRawcode.Length>4)
-            ShieldBuffRawcode=ShieldBuffRawcode[..4];
         if(Active&&War3UnitBridge.FindManaShield(Owner) is{ } shield)
         {
             shield.DamagePerMana=DamagePerMana;
             shield.DamageAbsorbedFactor=DamageAbsorbedFactor;
         }
     }
-
-    public override void OnLevelUp()=>RefreshManaShieldData();
-    public override void OnLevelDown()=>RefreshManaShieldData();
+    public override void OnLevelUp()=>SyncActiveShield();
+    public override void OnLevelDown()=>SyncActiveShield();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaShieldAbilitySystem.OnEffect(this,target,point);
 

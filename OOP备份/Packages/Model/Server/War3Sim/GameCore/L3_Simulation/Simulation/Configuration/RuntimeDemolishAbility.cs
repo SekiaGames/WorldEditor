@@ -6,27 +6,14 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDemolishAbility : Ability
 {
-    private float ProcPercent{get;set;}
     UnitDemolishProc State()=>Owner?.EcsUnit?.GetComponent<UnitDemolishProc>();
     UnitDemolishProc EnsureState(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDemolishProc>()??u.AddComponent<UnitDemolishProc>();}return s;}
-    public float ProcChance { get; private set; }
-    public float DamageFactor { get; private set; }
-    public float BonusDamage { get; private set; }
-    public float DataD { get; private set; }
+    public float ProcPercent=>GetLevelFloat("DataA",0,0);
+    public float ProcChance=>Math.Clamp(ProcPercent/100f,0,1);
+    public float DamageFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float BonusDamage=>GetLevelFloat("DataC",0,0);
+    public float DataD=>GetLevelFloat("DataD",0,0);
 
-    public void RefreshDemolishData()
-    {
-        ProcPercent=GetLevelFloat("DataA",0,0);
-        ProcChance=Math.Clamp(ProcPercent/100f,0,1);
-        DamageFactor=Math.Max(0,GetLevelFloat(
-            "DataB",0,0));
-        BonusDamage=GetLevelFloat(
-            "DataC",0,0);
-        DataD=GetLevelFloat("DataD",0,0);
-    }
-
-    public override void OnLevelUp()=>RefreshDemolishData();
-    public override void OnLevelDown()=>RefreshDemolishData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {

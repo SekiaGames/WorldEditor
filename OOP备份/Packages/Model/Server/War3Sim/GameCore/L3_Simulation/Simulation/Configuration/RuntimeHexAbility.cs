@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,51 +8,58 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumTargetLevel { get; private set; }
-    public float HexMoveSpeed { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string HexBuffRawcode { get; private set; }="";
+    public int MaximumTargetLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float HexMoveSpeed=>100;
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string HexBuffRawcode
+    {
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0);
+            if(rawcode.Length>4)rawcode=rawcode[..4];
+            return rawcode.Length>0?rawcode:"BOhx";
+        }
+    }
     /// <summary>
     /// 全部形态的诊断清单；实际施法按目标移动类别选择其中一组。
     /// </summary>
     private List<string> TransformationPool{get;set;}=[];
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags AllowedTargets=>_allowedTargets;
+    internal TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
+    }
     internal void SetTransformationTypeId(string value)=>TransformationTypeId=value;
     /// <summary>最近一次实际应用的变形形态 rawcode(空=未变形)。</summary>
     public string TransformationTypeId { get; private set; }="";
 
-    public void RefreshHexData()
+    public void RefreshTransformationPool()
     {
         int level=Math.Max(1,Level);
-        // DataA is a target-level cap, not movement speed. Classic Hex uses 100.
-        MaximumTargetLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        HexMoveSpeed=100;
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        HexBuffRawcode=BuffRawcodes.FirstOrDefault()??"BOhx";
         TransformationTypeId="";
         TransformationPool.Clear();
-        TransformationPool.AddRange(
-            CollectTransformationPool(objects,ObjectData,level));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        TransformationPool.AddRange(CollectTransformationPool(objects,ObjectData,level));
     }
-    public override void OnLevelUp()=>RefreshHexData();
-    public override void OnLevelDown()=>RefreshHexData();
+
+    public override void OnAdd()=>RefreshTransformationPool();
+    public override void OnLevelUp()=>RefreshTransformationPool();
+    public override void OnLevelDown()=>RefreshTransformationPool();
     public override bool CheckConfiguredTarget(UnitLegacy target)=>
-        target==null||NativeSpellTargetRules.Matches(this,target)&&CanTargetUsingRules(target,Owner,_allowedTargets);
+        target==null||NativeSpellTargetRules.Matches(this,target)&&CanTargetUsingRules(target,Owner,AllowedTargets);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.Removed&&NativeSpellTargetRules.Matches(this,target)&&!target.State.Is(StateModType.MorphImmune)
             &&(MaximumTargetLevel==0||objects?.Get(target.TypeId)?.GetString("race")!="creeps"
                 ||target.TypeLevel<=MaximumTargetLevel)
-            &&CanTargetUsingRules(target,Owner,_allowedTargets);
+            &&CanTargetUsingRules(target,Owner,AllowedTargets);
     internal static bool CanTargetUsingRules(UnitLegacy target,UnitLegacy source,
         TargetFlags rules,bool ignoreVisibility=false)
         =>target?.CanBeTargetedBy(source,rules,ignoreVisibility:ignoreVisibility,

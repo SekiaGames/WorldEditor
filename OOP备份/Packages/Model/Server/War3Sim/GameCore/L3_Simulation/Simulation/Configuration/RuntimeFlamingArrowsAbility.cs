@@ -9,19 +9,10 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float BonusDamage { get; private set; }
-    public float DataB { get; private set; }
-    public float DataC { get; private set; }
+    public float BonusDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DataB=>GetLevelFloat("DataB",0,0);
+    public float DataC=>GetLevelFloat("DataC",0,0);
 
-    public void RefreshFlamingArrowsData()
-    {
-        BonusDamage=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DataB=GetLevelFloat("DataB",0,0);
-        DataC=GetLevelFloat("DataC",0,0);
-    }
-
-    public override void OnLevelUp()=>RefreshFlamingArrowsData();
-    public override void OnLevelDown()=>RefreshFlamingArrowsData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>target?.Alive==true&&!target.Removed&&Owner!=null
             &&!(Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team);

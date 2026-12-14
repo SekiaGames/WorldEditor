@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -19,24 +18,17 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
     public int StackingType => GetLevelInt("DataD", 0, 0);
     public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
-    public string SlowBuffRawcode { get; private set; }="";
-
-    public void RefreshColdArrowsData()
-    {
+    public string SlowBuffRawcode { get {
         var buffs=GetLevelString("BuffID",0)
-            .SplitConfig(',',StringSplitOptions.TrimEntries
-                |StringSplitOptions.RemoveEmptyEntries);
-        SlowBuffRawcode=buffs.Length>1?buffs[1]:buffs.FirstOrDefault()??"";
-        if(SlowBuffRawcode.Length>4)SlowBuffRawcode=SlowBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
+            .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries);
+        string value=buffs.Length>1?buffs[1]:buffs.FirstOrDefault()??"";
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override void OnLevelUp()=>RefreshColdArrowsData();
-    public override void OnLevelDown()=>RefreshColdArrowsData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>target?.Alive==true&&!target.Removed&&Owner!=null
-            &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+            &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)
     {
         // +424=4eded0 requests one shot from the ordinary weapon module.

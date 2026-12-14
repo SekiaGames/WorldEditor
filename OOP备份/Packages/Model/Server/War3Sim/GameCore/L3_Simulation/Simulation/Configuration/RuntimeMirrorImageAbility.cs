@@ -13,31 +13,16 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public int ImageCount { get; private set; }
-    public float DamageDealtFactor { get; private set; }
-    public float DamageReceivedFactor { get; private set; }
-    public float AnimationDelay { get; private set; }
-    public float PlacementRadius { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string IllusionBuffRawcode { get; private set; }="";
+    public int ImageCount=>Math.Clamp(GetLevelInt("DataA",0,0),0,9);
+    public float DamageDealtFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float DamageReceivedFactor=>Math.Max(0,GetLevelFloat("DataC",0,1));
+    public float AnimationDelay=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float PlacementRadius=>Math.Max(0,GetLevelFloat("Rng",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string IllusionBuffRawcode=>RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,Math.Max(1,Level));
     public override bool TickRunsWhilePaused=>MirrorImageSystem.CreationPending(this);
 
-    public void RefreshMirrorImageData()
-    {
-        int level=Math.Max(1,Level);
-        ImageCount=Math.Clamp(GetLevelInt("DataA",0,0),0,9);
-        DamageDealtFactor=Math.Max(0,GetLevelFloat("DataB",0,0));
-        DamageReceivedFactor=Math.Max(0,GetLevelFloat("DataC",0,1));
-        AnimationDelay=Math.Max(0,GetLevelFloat("DataD",0,0));
-        PlacementRadius=Math.Max(0,GetLevelFloat("Rng",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        IllusionBuffRawcode=RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,level);
-    }
-
-    public override void OnLevelUp()=>RefreshMirrorImageData();
-    public override void OnLevelDown()=>RefreshMirrorImageData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>

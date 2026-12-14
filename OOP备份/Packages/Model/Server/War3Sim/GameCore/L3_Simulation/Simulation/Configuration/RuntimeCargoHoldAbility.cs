@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,23 +7,23 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCargoHoldAbility : Ability
 {
-    TargetFlags _allowedTargets;
-    private int CapacityValue{get;set;}
-    private float LoadRadiusValue{get;set;}
-    private float LoadRangeValue{get;set;}
-    private float UnloadIntervalValue{get;set;}
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     UnitCargoHoldData Data=>Owner?.EcsUnit?.GetComponent<UnitCargoHoldData>();
-    public int Capacity=>Data?.Capacity??CapacityValue;
-    public float LoadRadius=>Data?.LoadRadius??LoadRadiusValue;
-    public float LoadRange=>Data?.LoadRange??LoadRangeValue;
-    public float UnloadInterval=>Data?.UnloadInterval??UnloadIntervalValue;
-    public TargetFlags AllowedTargets=>Data?.AllowedTargets??_allowedTargets;
-    internal int RawCapacity=>CapacityValue;
-    internal float RawLoadRadius=>LoadRadiusValue;
-    internal float RawLoadRange=>LoadRangeValue;
-    internal float RawUnloadInterval=>UnloadIntervalValue;
-    internal TargetFlags RawAllowedTargets=>_allowedTargets;
+    public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float LoadRadius=>Math.Max(0,GetLevelFloat("Area",0,250));
+    public float LoadRange=>Math.Max(0,GetLevelFloat("Rng",0,160));
+    public float UnloadInterval=>Math.Max(0,GetLevelFloat("Dur",0,.5f));
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Ally|TargetFlags.Player|TargetFlags.Alive
+                    |TargetFlags.Vulnerable|TargetFlags.Invulnerable|TargetFlags.NonSapper
+                :targets;
+        }
+    }
     public bool CanLoad(UnitLegacy candidate,int usedCargo)=>UnitCargoHoldOps.Cost(candidate)>=0
         &&usedCargo+UnitCargoHoldOps.Cost(candidate)<=Capacity;
     public UnitCargoHoldData Transport
@@ -58,29 +58,22 @@ public class RuntimeCargoHoldAbility : Ability
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)=>
         new TransportUnloadOrder(Transport,target,Owner.Pos);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>UnitCargoHoldOps.QueueUnload(Transport,target,Owner.Pos);
-    public virtual void RefreshCargoHoldData()
+    public void SyncCargoHoldData()
     {
-        CapacityValue=Math.Max(0,GetLevelInt("DataA",0,0));
-        LoadRadiusValue=Math.Max(0,GetLevelFloat("Area",0,250));
-        LoadRangeValue=Math.Max(0,GetLevelFloat("Rng",0,160));
-        UnloadIntervalValue=Math.Max(0,GetLevelFloat("Dur",0,.5f));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Ally
-            |TargetFlags.Player|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.Invulnerable|TargetFlags.NonSapper;
         Unit unit=Owner?.EcsUnit;
         if(unit!=null)
         {
             UnitCargoHoldData data=unit.GetComponent<UnitCargoHoldData>()??unit.AddComponent<UnitCargoHoldData>();
-            data.Capacity=CapacityValue;data.LoadRadius=LoadRadiusValue;data.LoadRange=LoadRangeValue;
-            data.UnloadInterval=UnloadIntervalValue;data.AllowedTargets=_allowedTargets;
+            data.Capacity=Capacity;data.LoadRadius=LoadRadius;data.LoadRange=LoadRange;
+            data.UnloadInterval=UnloadInterval;data.AllowedTargets=AllowedTargets;
         }
         OrderId="unload";
         if(Owner!=null)_=Transport;
     }
-    public override void OnAdd() { RefreshCargoHoldData(); }
+    public override void OnAdd() { SyncCargoHoldData(); }
     public override void OnRemove() { if(Owner.CargoHold.Entity!=null)UnitCargoHoldOps.ReleaseAll(Owner.CargoHold.Entity,Owner);Owner.CargoHold=default; }
-    public override void OnLevelUp()=>RefreshCargoHoldData();
-    public override void OnLevelDown()=>RefreshCargoHoldData();
+    public override void OnLevelUp()=>SyncCargoHoldData();
+    public override void OnLevelDown()=>SyncCargoHoldData();
 }
 
 /// <summary>Abun is the bunker subclass of CargoHold, not a load/drop spell.</summary>

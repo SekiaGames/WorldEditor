@@ -14,26 +14,17 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
     public override bool IsPassive=>true;
     public override bool TickRunsWhilePaused=>true;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float DamagePerInterval { get; private set; }
-    public float Interval { get; private set; }
-    public TargetFlags AllowedTargets { get; private set; }
-    public string CasterBuffRawcode { get; private set; }
+    public float DamagePerInterval=>GetLevelFloat("DataA",0,10);
+    public float Interval=>GetLevelFloat("Dur",0,1);
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground;
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
+        if((targets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)targets|=TargetFlags.Vulnerable;
+        return targets; } }
+    public string CasterBuffRawcode=>GetLevelString("BuffID",0,"BNpi").SplitConfig(',', StringSplitOptions.TrimEntries)[0];
 
-    public void RefreshPermanentImmolationData()
-    {
-        DamagePerInterval=GetLevelFloat("DataA",0,10);
-        Interval=GetLevelFloat("Dur",0,1);
-        AllowedTargets=GetLevelTargets();
-        if((AllowedTargets&TargetRules.Shapes)==0)
-            AllowedTargets|=TargetFlags.Ground;
-        if((AllowedTargets&TargetRules.Relations)==0)
-            AllowedTargets|=TargetFlags.Enemy;
-        if((AllowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)AllowedTargets|=TargetFlags.Alive;
-        if((AllowedTargets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)AllowedTargets|=TargetFlags.Vulnerable;
-        CasterBuffRawcode=GetLevelString("BuffID",0,"BNpi").SplitConfig(',', StringSplitOptions.TrimEntries)[0];
-    }
-    public override void OnLevelUp()=>RefreshPermanentImmolationData();
-    public override void OnLevelDown()=>RefreshPermanentImmolationData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd()=>PermanentImmolationSystem.OnAdd(this);

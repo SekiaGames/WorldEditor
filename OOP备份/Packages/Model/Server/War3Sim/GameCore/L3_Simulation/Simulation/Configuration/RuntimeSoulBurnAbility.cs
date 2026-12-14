@@ -8,39 +8,24 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float DamageAmount { get; private set; }
-    public float DamagePeriod { get; private set; }
-    public float DamagePenalty { get; private set; }
-    public float MoveReduction { get; private set; }
-    public float AttackSpeedReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SoulBurnBuffRawcode { get; private set; }="";
+    public float DamageAmount=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DamagePeriod=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
+    public float DamagePenalty=>GetLevelFloat("DataC",0,0);
+    public float MoveReduction=>GetLevelFloat("DataD",0,0);
+    public float AttackSpeedReduction=>GetLevelFloat("DataE",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string SoulBurnBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshSoulBurnData()
-    {
-        DamageAmount=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DamagePeriod=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
-        DamagePenalty=GetLevelFloat("DataC",0,0);
-        MoveReduction=GetLevelFloat("DataD",0,0);
-        AttackSpeedReduction=GetLevelFloat("DataE",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SoulBurnBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshSoulBurnData();
-    public override void OnLevelDown()=>RefreshSoulBurnData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SoulBurnAbilitySystem.OnEffect(this,target,point);
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"

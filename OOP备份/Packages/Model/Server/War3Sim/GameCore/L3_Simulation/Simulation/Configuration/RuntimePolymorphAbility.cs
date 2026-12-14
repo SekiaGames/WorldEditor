@@ -8,25 +8,17 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _targets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public int MaximumCreepLevel { get; private set; }
-    public float Duration { get; private set; }
-    public void RefreshPolymorphData()
-    {
-        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataA",0,0));
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _targets=GetLevelTargets();
-        _targets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshPolymorphData();
-    public override void OnLevelDown()=>RefreshPolymorphData();
+    public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public TargetFlags AllowedTargets { get {
+        return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>Owner?.World!=null
         &&target?.Alive==true&&!target.Removed&&!target.IsHero&&NativeSpellTargetRules.Matches(this,target)
         &&!target.Identity.Is(Classification.Summoned)
         &&!target.State.Is(StateModType.MorphImmune)
-        &&target.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true)
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
         &&(MaximumCreepLevel==0||objects?.Get(target.TypeId)?.GetString("race")!="creeps"
             ||target.TypeLevel<=MaximumCreepLevel);
     public string TransformationFor(UnitLegacy target)

@@ -73,15 +73,17 @@ public sealed partial class War3GameScene
 
     private string RallyText(Unit building)
     {
-        if (building.RallyTarget != null)
+        Unit rallyUnit = RallyUnitTarget(building);
+        if (rallyUnit != null)
         {
-            if (building.RallyTarget.Gold > 0) return $"采金 {building.RallyTarget.Type.Name}";
-            return AreAllied(building.RallyTarget.Player, building.Player)
-                ? $"跟随 {building.RallyTarget.Type.Name}"
-                : $"攻击 {building.RallyTarget.Type.Name}";
+            if (rallyUnit.Gold > 0) return $"采金 {rallyUnit.Type.Name}";
+            return AreAllied(rallyUnit.Player, building.Player)
+                ? $"跟随 {rallyUnit.Type.Name}"
+                : $"攻击 {rallyUnit.Type.Name}";
         }
-        if (building.RallyTree != null) return TreeAlive(building.RallyTree) ? "伐木" : "伐木（已倒）";
-        if (building.RallyPoint.HasValue) return $"({building.RallyPoint.Value.X:0}, {building.RallyPoint.Value.Z:0})";
+        TreeState rallyTree = RallyTreeOf(building);
+        if (rallyTree != null) return TreeAlive(rallyTree) ? "伐木" : "伐木（已倒）";
+        if (RallyWorldPoint(building) is { } rallyPoint) return $"({rallyPoint.X:0}, {rallyPoint.Z:0})";
         return "未设";
     }
 
@@ -336,7 +338,7 @@ public sealed partial class War3GameScene
     {
         if (unit == null) return;
         Unit primary = PrimarySelection();
-        if (primary != null && ReferenceEquals(unit.CargoHolder, primary))
+        if (primary != null && unit.CargoHolderId == primary.SimulationId)
         {
             if (!CanControl(primary)) return;
             bool released = ReleaseSimCargo(primary, unit);
@@ -922,7 +924,7 @@ public sealed partial class War3GameScene
     private bool HasProductionOrder(Unit unit)
     {
         foreach (ET.Client.EconomyTrainJob job in State.UI.Economy.Entity.TrainJobs.Select(jobRef => jobRef.Entity))
-            if (ReferenceEquals(job.Building, unit)) return true;
+            if (job.BuildingId == unit.SimulationId) return true;
         return false;
     }
 

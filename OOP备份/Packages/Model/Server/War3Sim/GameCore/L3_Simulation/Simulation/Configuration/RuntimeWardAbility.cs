@@ -9,20 +9,16 @@ public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public int WardCount { get; private set; }
-    public float WardDuration { get; private set; }
-    public string WardUnitRawcode { get; private set; }="";
-
-    public void RefreshWardData()
+    public int WardCount=>Math.Max(0,GetLevelInt("DataA",0,1));
+    public float WardDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public string WardUnitRawcode
     {
-        int level=Math.Max(1,Level);
-        WardCount=Math.Max(0,GetLevelInt("DataA",0,1));
-        WardDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        WardUnitRawcode=GetLevelString("UnitID",0);
-        if(WardUnitRawcode.Length>4)WardUnitRawcode=WardUnitRawcode[..4];
+        get
+        {
+            string rawcode=GetLevelString("UnitID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-    public override void OnLevelUp()=>RefreshWardData();
-    public override void OnLevelDown()=>RefreshWardData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>WardAbilitySystem.OnEffect(this,target,point);
 

@@ -7,47 +7,27 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCarrionSwarmAbility : Ability
 {
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     protected override bool SpawnSpecialArtsOnCast=>false;
-    public float DamagePerTarget { get; private set; }
-    public float MaximumTotalDamage { get; private set; }
-    public float WaveDistance { get; private set; }
-    public float FinalArea { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshCarrionSwarmData()
-    {
-        DamagePerTarget=Math.Max(0,
-            GetLevelFloat("DataA",0,0));
-        MaximumTotalDamage=Math.Max(0,
-            GetLevelFloat("DataB",0,0));
-        WaveDistance=GetLevelFloat("DataC",0,0);
-        FinalArea=Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
-        _allowedTargets=GetLevelTargets();
-
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        if((_allowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)
-            _allowedTargets|=TargetFlags.Alive;
-        if((_allowedTargets&(TargetFlags.Vulnerable
-                |TargetFlags.Invulnerable))==0)
-            _allowedTargets|=TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshCarrionSwarmData();
-    public override void OnLevelDown()=>RefreshCarrionSwarmData();
+    public float DamagePerTarget=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float MaximumTotalDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float WaveDistance=>GetLevelFloat("DataC",0,0);
+    public float FinalArea=>Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
+        if((targets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)targets|=TargetFlags.Vulnerable;
+        return targets; } }
+    public virtual bool AppliesOnZeroDamage=>false;
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target==null||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target==null||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>CarrionSwarmAbilitySystem.OnEffect(this,target,point);
 
-
     public string LogTagName { get; init; } = "carrion-swarm";
-    public bool AppliesOnZeroDamage { get; protected set; }
     // CMissileCarrionSwarm +0C -> 500560 -> 508540 shares the remaining
     // budget across this search and debits actual life lost, including overkill.
     // Derived fire/frost missiles have separate native implementations.

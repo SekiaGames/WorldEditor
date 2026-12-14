@@ -19,14 +19,20 @@ public sealed partial class War3CommandInteractionComponent
             ?? SceneRef.Entity.AddComponent<War3CommandInteractionState>();
 
         GameUiCommand? PendingCommand { get => State.PendingCommand; set => State.PendingCommand = value; }
-        Unit BuildWorker { get => State.BuildWorker; set => State.BuildWorker = value; }
+        Unit BuildWorker { get => PresentationById(State.BuildWorkerId); set => State.BuildWorkerId = value != null ? value.SimulationId : 0; }
         string ItemBuildRawcode { get => State.ItemBuildRawcode; set => State.ItemBuildRawcode = value; }
         int InventoryMoveSlot { get => State.InventoryMoveSlot; set => State.InventoryMoveSlot = value; }
-        Unit PendingItemOwner { get => State.PendingItemOwner; set => State.PendingItemOwner = value; }
+        Unit PendingItemOwner { get => PresentationById(State.PendingItemOwnerId); set => State.PendingItemOwnerId = value != null ? value.SimulationId : 0; }
         int PendingItemSlot { get => State.PendingItemSlot; set => State.PendingItemSlot = value; }
         GameUiCommand? LastAutoCastCommand { get => State.LastAutoCastCommand; set => State.LastAutoCastCommand = value; }
         long LastAutoCastClickTime { get => State.LastAutoCastClickTime; set => State.LastAutoCastClickTime = value; }
         bool? ShiftOverride { get => State.ShiftOverride; set => State.ShiftOverride = value; }
+
+        private Unit PresentationById(int id)
+        {
+            if (id == 0) return null;
+            return SceneRef.Entity?.UnitById(id);
+        }
 
         public War3CommandInteractionComponent(ET.Client.War3SceneStateView scene) => SceneRef = scene;
 

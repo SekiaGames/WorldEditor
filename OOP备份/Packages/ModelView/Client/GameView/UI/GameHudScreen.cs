@@ -71,7 +71,6 @@ public sealed partial class GameHudScreen : ET.Client.IUIGameHudView, ET.Client.
     private IdlePeonFrame _idlePeon;
     private EntityRef<PortraitRenderTarget> _portraitViewport;
     private ET.EntityRef<ET.Client.TimeOfDayView> _timeOfDayViewport;
-    private string _timeOfDayModel;
     public Func<int, CommandEntry> SlotEntryResolver;
     public Func<int, CommandEntry> InventoryEntryResolver;
     public Func<char, CommandEntry> HotkeyEntryResolver;
@@ -106,8 +105,6 @@ private AboutDialogFrame _aboutDialog;
     private IReadOnlyList<TextTagFrame.TagView> _worldText;
     private GodotUiTexture _portraitTexture;
     private GodotUiTexture _timeOfDayTexture;
-    private Unit _selectedUnit;
-    private ItemType? _groundItemType;
     public Action<Unit> SelectionClicked;
     public Action<int> QueueSlotClicked;
     public Action QueueConstructionClicked;
@@ -126,40 +123,38 @@ private AboutDialogFrame _aboutDialog;
     private ET.EntityRef<ET.Client.UIGameHudCommandDataComponent> _commandDataComponent;
     private ET.EntityRef<ET.Client.UIGameHudItemDragComponent> _itemDragComponent;
     private ET.EntityRef<ET.Client.UIGameHudCommandComponent> _commandComponent;
-    private UiRect? _selectionBox;
-    private UiCommandKind? _pendingKind;
-    private GameUiCommand? _pendingCommand;
-
     public IUiCommandListener Listener { get; set; }
+
+    private War3HudScreenState HudState => Scene.Entity.HudScreenState();
+
+    private War3SceneStateView War3SceneView => Scene.Entity?.GetComponent<War3SceneStateView>();
+
+    private Unit SelectedUnit
+        => HudState.SelectedUnitId != 0 ? War3SceneView?.UnitById(HudState.SelectedUnitId) : null;
 
     public int FrameCount => _root?.Children.Count ?? 0;
     public MinimapFrame Minimap => _minimap;
     public HeroBarFrame HeroBar => _heroBar;
-    private string _loadRace;
-    private bool _loadSample;
-    private GameUserSettings _loadSettings;
-    private EntityRef<War3MiscData> _loadMisc;
-    private bool _loaded;
 
     public void Load(string race = "Human", bool sample = true, GameUserSettings settings = null,
         EntityRef<War3MiscData> misc = default)
     {
-        _loadRace = race;
-        _loadSample = sample;
-        _loadSettings = settings;
-        _loadMisc = misc;
+        HudState.LoadRace = race;
+        HudState.LoadSample = sample;
+        HudState.LoadSettings = settings;
+        HudState.LoadMisc = misc;
         Build();
     }
 
     private void Build()
     {
-        if (_loaded || _loadRace == null || !Node.IsInsideTree()) return;
-        _loaded = true;
+        if (HudState.Loaded || HudState.LoadRace == null || !Node.IsInsideTree()) return;
+        HudState.Loaded = true;
 
-        string race = _loadRace;
-        bool sample = _loadSample;
-        GameUserSettings settings = _loadSettings;
-        EntityRef<War3MiscData> misc = _loadMisc;
+        string race = HudState.LoadRace;
+        bool sample = HudState.LoadSample;
+        GameUserSettings settings = HudState.LoadSettings;
+        EntityRef<War3MiscData> misc = HudState.LoadMisc;
 
         Node.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         Node.MouseFilter = Control.MouseFilterEnum.Pass;
@@ -210,7 +205,7 @@ private AboutDialogFrame _aboutDialog;
         _queue = new QueueIconRowFrame(resolver, skin, Scene.Entity.QueueIconState());
         _queue.SlotClicked = slot => QueueSlotClicked?.Invoke(slot);
         _queue.ConstructionClicked = () => QueueConstructionClicked?.Invoke();
-        _tooltip = new TooltipFrame(resolver, skin)
+        _tooltip = new TooltipFrame(resolver, skin, Scene.Entity.TooltipState())
         {
             TextMeasure = (text, size) => _device.MeasureTextLineWidth(text, size),
             TextHeightMeasure = (text, size) => _device.MeasureTextHeight(text, size),
@@ -229,10 +224,10 @@ private AboutDialogFrame _aboutDialog;
         _textTag = new TextTagFrame();
         _portraitViewport = Scene.Entity.AddChild<PortraitRenderTarget, Node>(Node);
         _portraitTexture = new GodotUiTexture(_portraitViewport.Entity.Texture);
-        _timeOfDayModel = skin?.Get("TimeOfDayIndicator", @"UI\Console\Human\HumanUI-TimeIndicator.mdl");
+        HudState.TimeOfDayModel = skin?.Get("TimeOfDayIndicator", @"UI\Console\Human\HumanUI-TimeIndicator.mdl");
         EnsureTimeOfDay();
         _timeOfDayTexture = new GodotUiTexture(_timeOfDayViewport.Entity?.Texture);
-        _portrait.OnStartFollow = () => PortraitFollowStarted?.Invoke(_selectedUnit);
+        _portrait.OnStartFollow = () => PortraitFollowStarted?.Invoke(SelectedUnit);
         _portrait.OnStopFollow = () => PortraitFollowStopped?.Invoke();
         _selectionGroup.OnUnitClick = unit => SelectionClicked?.Invoke(unit);
         _idlePeon.OnIdlePeonClick = unit => IdlePeonClicked?.Invoke(unit);
@@ -362,7 +357,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
 
     public void SetUnitInfo(Unit view = null, Func<int, int> techLevel = null)
     {
-        _selectedUnit = view;
+        HudState.SelectedUnitId = view != null ? view.SimulationId : 0;
         _infoPanel.Visible = view != null;
         Scene.Entity?.SetHudUnitInfoVisible(view != null);
         _infoPanel.Update(view, _skin, techLevel);
@@ -376,7 +371,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     /// </summary>
     public void SetPortraitOnly(Unit primary)
     {
-        _selectedUnit = primary;
+        HudState.SelectedUnitId = primary != null ? primary.SimulationId : 0;
         _infoPanel.Visible = false;
         Scene.Entity?.SetHudUnitInfoVisible(false);
         QueueRedraw();
@@ -440,7 +435,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
                 ShowTip(frame, "状态", "当前单位身上的魔法效果状态。");
                 return;
             case "UnitXpBar":
-                if (_selectedUnit is { IsHero: true } hero)
+                if (SelectedUnit is { IsHero: true } hero)
                 {
                     int need = GameplayConfig.XpToNext(hero.Level);
                     string body = hero.Level >= GameplayConfig.MaxHeroLevel
@@ -495,61 +490,43 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     }
 
     private string DamageTip()
-        => _selectedUnit == null ? "" : _combatText?.DamageTooltip(
+        => SelectedUnit == null ? "" : _combatText?.DamageTooltip(
             ET.OpenWC3.Game.War3CombatTooltipStrings.DamageIndex(
-                (ET.OpenWC3.AttackType)_selectedUnit.PanelAttackType),
-            _selectedUnit.PanelInfoPanelNamed) ?? "";
+                (ET.OpenWC3.AttackType)SelectedUnit.PanelAttackType),
+            SelectedUnit.PanelInfoPanelNamed) ?? "";
 
     private string ArmorTip()
-        => _selectedUnit == null ? "" : _combatText?.ArmorTooltip(
-            _selectedUnit.PanelDefenseType, _selectedUnit.PanelInfoPanelNamed) ?? "";
+        => SelectedUnit == null ? "" : _combatText?.ArmorTooltip(
+            SelectedUnit.PanelDefenseType, SelectedUnit.PanelInfoPanelNamed) ?? "";
 
     private string AttributeTip(string text, string primary)
-        => _selectedUnit?.Type?.Primary == primary && !string.IsNullOrWhiteSpace(text)
+        => SelectedUnit?.Type?.Primary == primary && !string.IsNullOrWhiteSpace(text)
             ? text + "|n作为主属性，每点增加1点攻击力。"
             : text;
 
     private string StrengthAttributeTip()
     {
         string highlight = UiString("STRENGTH_HILIGHT", "");
-        string hp = FillPercent(UiString("BONUS_HITPOINTS", ""), GameplayConfig.HeroStrHitPointBonus);
+        string hp = UiString("BONUS_HITPOINTS", "").FillPercent(GameplayConfig.HeroStrHitPointBonus);
         string regen = UiString("BONUS_HPREGEN", "");
-        return JoinTip(highlight, JoinTip(hp, regen),
-            $"每点力量增加英雄{GameplayConfig.HeroStrHitPointBonus:0.###}点生命、每秒{GameplayConfig.HeroStrRegenBonus:0.###}点生命恢复。");
+        return highlight.JoinTip(hp.JoinTip(regen), $"每点力量增加英雄{GameplayConfig.HeroStrHitPointBonus:0.###}点生命、每秒{GameplayConfig.HeroStrRegenBonus:0.###}点生命恢复。");
     }
 
     private string AgilityAttributeTip()
     {
         string highlight = UiString("AGILITY_HILIGHT", "");
-        string armor = FillPercent(UiString("BONUS_DEFENSE_FIXED", ""),
-            GameplayConfig.HeroAgiDefenseBonus > 0f ? 1f / GameplayConfig.HeroAgiDefenseBonus : 0f);
+        string armor = UiString("BONUS_DEFENSE_FIXED", "")
+            .FillPercent(GameplayConfig.HeroAgiDefenseBonus > 0f ? 1f / GameplayConfig.HeroAgiDefenseBonus : 0f);
         string speed = UiString("BONUS_ATTACK_SPEED", "");
-        return JoinTip(highlight, JoinTip(armor, speed),
-            $"每点敏捷增加英雄{GameplayConfig.HeroAgiDefenseBonus:0.###}点护甲、{GameplayConfig.HeroAgiAttackSpeedBonus * 100:0.###}%攻击速度。");
+        return highlight.JoinTip(armor.JoinTip(speed), $"每点敏捷增加英雄{GameplayConfig.HeroAgiDefenseBonus:0.###}点护甲、{GameplayConfig.HeroAgiAttackSpeedBonus * 100:0.###}%攻击速度。");
     }
 
     private string IntellectAttributeTip()
     {
         string highlight = UiString("INTELLECT_HILIGHT", "");
-        string mana = FillPercent(UiString("BONUS_MANA", ""), GameplayConfig.HeroIntManaBonus);
+        string mana = UiString("BONUS_MANA", "").FillPercent(GameplayConfig.HeroIntManaBonus);
         string regen = UiString("BONUS_MANAREGEN", "");
-        return JoinTip(highlight, JoinTip(mana, regen),
-            $"每点智力增加英雄{GameplayConfig.HeroIntManaBonus:0.###}点魔法值、每秒{GameplayConfig.HeroIntRegenBonus:0.###}点魔法恢复。");
-    }
-
-    private static string FillPercent(string template, float value)
-        => string.IsNullOrWhiteSpace(template) ? "" : template.Replace("%d", value.ToString("0.###"));
-
-    private static string JoinTip(string first, string second)
-    {
-        if (string.IsNullOrWhiteSpace(first)) return string.IsNullOrWhiteSpace(second) ? "" : second;
-        return string.IsNullOrWhiteSpace(second) ? first : $"{first}|n{second}";
-    }
-
-    private static string JoinTip(string first, string second, string fallback)
-    {
-        string joined = JoinTip(first, second);
-        return string.IsNullOrWhiteSpace(joined) ? fallback : joined;
+        return highlight.JoinTip(mana.JoinTip(regen), $"每点智力增加英雄{GameplayConfig.HeroIntManaBonus:0.###}点魔法值、每秒{GameplayConfig.HeroIntRegenBonus:0.###}点魔法恢复。");
     }
 
     /// <summary>
@@ -566,14 +543,14 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     public void SetGroundItem(ItemType? type, int charges)
     {
         _itemDetail.Update(type, charges);
-        _groundItemType = type;
+        HudState.GroundItemType = type;
         if (type != null)
         {
-            _selectedUnit = null;
+            HudState.SelectedUnitId = 0;
             _portrait.UpdateItem(type);
             _portraitViewport.Entity?.ShowItem(type);
         }
-        else if (_selectedUnit == null)
+        else if (SelectedUnit == null)
         {
             _portrait.UpdateItem(null);
             _portraitViewport.Entity?.ShowItem(null);
@@ -581,24 +558,41 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         QueueRedraw();
     }
 
-    public void SetHeroes(IReadOnlyList<Unit> heroes, Unit selected)
+    public void SetHeroes(IReadOnlyList<int> heroIds, Unit selected)
     {
-        _heroBar.Update(heroes, selected);
+        _heroUnits.Clear();
+        if (heroIds.Count > 0)
+        {
+            War3SceneStateView view = War3SceneView;
+            if (view != null)
+            {
+                foreach (int id in heroIds)
+                {
+                    Unit unit = UnitById(view, id);
+                    if (unit != null) _heroUnits.Add(unit);
+                }
+            }
+        }
+        _heroBar.Update(_heroUnits, selected);
         QueueRedraw();
     }
+
+    private readonly List<Unit> _heroUnits = new();
+
+    private static Unit UnitById(War3SceneStateView view, int id) => view?.UnitById(id);
 
     public void SetSelection(Unit selected, IReadOnlyList<Unit> selection,
         IReadOnlyList<Unit> cargo = null)
     {
-        _selectedUnit = selected;
+        HudState.SelectedUnitId = selected != null ? selected.SimulationId : 0;
         _card.UpdateMenuSelection(selected);
         if (selected != null)
         {
-            _groundItemType = null;
+            HudState.GroundItemType = null;
             _portrait.Update(selected);
             _portraitViewport.Entity?.Show(selected);
         }
-        else if (_groundItemType == null)
+        else if (HudState.GroundItemType == null)
         {
             _portrait.Update(null);
             _portraitViewport.Entity?.Show(null);
@@ -817,7 +811,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
                 IconTint: entry.IconTint);
         }
         _commands = new CommandCardView(slots);
-        _card.Build(_commands, _selectedUnit);
+        _card.Build(_commands, SelectedUnit);
         ApplyPendingKind();
         QueueRedraw();
     }
@@ -869,7 +863,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
 
     public void SetPendingCommand(UiCommandKind? kind)
     {
-        _pendingKind = kind;
+        HudState.PendingKind = kind;
         ApplyPendingKind();
         QueueRedraw();
     }
@@ -877,8 +871,8 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     /// <summary>按整条命令高亮待定格（客户端 CommandCardBuilder.UpdatePending）：Kind+Payload+Slot 全等。</summary>
     public void UpdatePending(GameUiCommand? pending)
     {
-        _pendingCommand = pending;
-        _pendingKind = null;
+        HudState.PendingCommand = pending;
+        HudState.PendingKind = null;
         ApplyPendingCommand();
         QueueRedraw();
     }
@@ -922,11 +916,11 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         {
             CommandEntry entry = SlotEntry(slot);
             if (entry == null) return false;
-            if (_pendingCommand is { } pending)
+            if (HudState.PendingCommand is { } pending)
                 return (GameUiCommandKind)(int)entry.Kind == pending.Kind
                     && entry.Payload == pending.Payload
                     && (pending.Slot < 0 || entry.SlotIndex == pending.Slot);
-            return _pendingKind.HasValue && entry.Kind == _pendingKind.Value;
+            return HudState.PendingKind.HasValue && entry.Kind == HudState.PendingKind.Value;
         });
     }
 
@@ -974,7 +968,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     {
         if (!visible || rect.Size.X <= 1f || rect.Size.Y <= 1f)
         {
-            _selectionBox = null;
+            HudState.SelectionBox = null;
             QueueRedraw();
             return;
         }
@@ -984,7 +978,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         int height = Mathf.Max(1, (int)size.Y);
         NVector2 lo = _viewport.WindowToUi(new NVector2(rect.Position.X, rect.Position.Y), width, height);
         NVector2 hi = _viewport.WindowToUi(new NVector2(rect.End.X, rect.End.Y), width, height);
-        _selectionBox = new UiRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y);
+        HudState.SelectionBox = new UiRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y);
         QueueRedraw();
     }
 
@@ -1122,18 +1116,6 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     public bool CommandErrorVisible => _commandError?.Visible ?? false;
     public string CommandErrorMessage => _commandError?.Message ?? "";
 
-    private static UiFrame FindFrame(UiFrame frame, string name)
-    {
-        if (frame == null) return null;
-        if (frame.Name == name) return frame;
-        foreach (UiFrame child in frame.Children)
-        {
-            UiFrame found = FindFrame(child, name);
-            if (found != null) return found;
-        }
-        return null;
-    }
-
     private static CommandCardView SampleCommands()
     {
         var slots = new CommandSlotView?[CommandCardBuilder.SlotCount];
@@ -1159,8 +1141,8 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     private void EnsureTimeOfDay()
     {
         if (_timeOfDayViewport.Entity != null || TimeOfDayCreator == null
-            || Scene.Entity == null || string.IsNullOrEmpty(_timeOfDayModel)) return;
-        _timeOfDayViewport = TimeOfDayCreator(Scene, Node, _timeOfDayModel);
+            || Scene.Entity == null || string.IsNullOrEmpty(HudState.TimeOfDayModel)) return;
+        _timeOfDayViewport = TimeOfDayCreator(Scene, Node, HudState.TimeOfDayModel);
         if (_timeOfDayViewport.Entity is not { } view) return;
         _timeOfDayTexture = new GodotUiTexture(view.Texture);
         TimeOfDayClockSetter?.Invoke(view, Scene.Entity?.HudClock() ?? 0);
@@ -1212,10 +1194,10 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         _chat.Update(War3UiViewport.DesignWidth, War3UiViewport.DesignHeight, _device);
         _textTag.Update(_worldText, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
         if (_textTag.Visible) _textTag.Render(_device);
-        if ((_selectedUnit != null || _groundItemType != null) && _portrait.Visible)
+        if ((SelectedUnit != null || HudState.GroundItemType != null) && _portrait.Visible)
             _device.DrawTexturedQuad(PortraitFrame.ModelArea(War3UiViewport.DesignHeight),
                 _portraitTexture, System.Numerics.Vector4.One);
-        if (_selectionBox is { } box)
+        if (HudState.SelectionBox is { } box)
             _device.DrawTexturedQuad(box, _device.WhiteTexture,
                 new System.Numerics.Vector4(0.35f, 0.85f, 0.35f, 0.16f));
         EnsureTimeOfDay();

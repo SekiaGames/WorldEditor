@@ -16,13 +16,14 @@ public sealed partial class War3GameScene
     internal Unit ShopBuyerOf(Unit shop)
     {
         if (shop?.Type == null) return null;
-        if (State.UI.ShopBuyers.TryGetValue(shop, out Unit buyer))
+        if (State.UI.ShopBuyers.TryGetValue(shop.SimulationId, out int buyerId))
         {
+            Unit buyer = State.UnitById(buyerId);
             if (CanServeShop(shop, buyer)) return buyer;
-            State.UI.ShopBuyers.Remove(shop);
+            State.UI.ShopBuyers.Remove(shop.SimulationId);
         }
         Unit auto = FindShopBuyer(shop);
-        if (auto != null) State.UI.ShopBuyers[shop] = auto;
+        if (auto != null) State.UI.ShopBuyers[shop.SimulationId] = auto.SimulationId;
         return auto;
     }
 
@@ -99,7 +100,7 @@ public sealed partial class War3GameScene
             State.Visual.World.Entity.Hud?.SetHint($"{target.Type.Name} 离 {shop.Type.Name} 太远（{range:0}）");
             return true;
         }
-        State.UI.ShopBuyers[shop] = target;
+        State.UI.ShopBuyers[shop.SimulationId] = target.SimulationId;
         State.Visual.World.Entity.Hud?.SetHint($"{shop.Type.Name} 的购买目标：{target.Type.Name}");
         ShowShopBuyerMarker(target);
         UpdateCommandCard();
@@ -118,7 +119,7 @@ public sealed partial class War3GameScene
         UnitSceneComponent.ApplyTeamColorTo(marker,
             UnitSceneComponent.ColorOf(buyer.TeamColorIndex), buyer.TeamColorIndex);
         State.UI.ShopBuyerMarker = marker;
-        State.UI.ShopBuyerMarked = buyer;
+        State.UI.ShopBuyerMarkedId = buyer != null ? buyer.SimulationId : 0;
         PlaceShopBuyerMarker();
     }
 
@@ -127,13 +128,13 @@ public sealed partial class War3GameScene
         if (State.UI.ShopBuyerMarker != null && GodotObject.IsInstanceValid(State.UI.ShopBuyerMarker))
             State.UI.ShopBuyerMarker.QueueFree();
         State.UI.ShopBuyerMarker = null;
-        State.UI.ShopBuyerMarked = null;
+        State.UI.ShopBuyerMarkedId = 0;
     }
 
     private void PlaceShopBuyerMarker()
     {
         if (State.UI.ShopBuyerMarker == null || !GodotObject.IsInstanceValid(State.UI.ShopBuyerMarker)) return;
-        Unit buyer = State.UI.ShopBuyerMarked;
+        Unit buyer = State.UnitById(State.UI.ShopBuyerMarkedId);
         if (buyer == null || !buyer.SimAlive || buyer.Removed)
         {
             ClearShopBuyerMarker();
@@ -164,7 +165,7 @@ public sealed partial class War3GameScene
             ClearShopBuyerMarker();
             return;
         }
-        if (!ReferenceEquals(buyer, State.UI.ShopBuyerMarked)) ShowShopBuyerMarker(buyer);
+        if (buyer.SimulationId != State.UI.ShopBuyerMarkedId) ShowShopBuyerMarker(buyer);
         else PlaceShopBuyerMarker();
     }
 

@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     internal EntityRef<War3ClusterRockets> _activeEffect;
     internal EntityRef<War3SpecialEffect> _areaArt;
     public War3ObjectData Objects=>objects;
@@ -15,40 +14,21 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     public override float ExpectedChannelDuration=>EffectDuration;
     protected override float ObjectDataArtLifeSpan=>EffectDuration>0
         ?EffectDuration:base.ObjectDataArtLifeSpan;
-    public float DamagePerWave { get; private set; }
-    public float DamageInterval { get; private set; }
-    public int MissileCount { get; private set; }
-    public float MaximumDamagePerWave { get; private set; }
-    public float EffectDuration { get; private set; }
-    public float BuildingDamageFactor { get; private set; }
-    public float NormalStunDuration { get; private set; }
-    public float HeroStunDuration { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float DamagePerWave=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DamageInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
+    public int MissileCount=>Math.Max(0,GetLevelInt("DataC",0,0));
+    public float MaximumDamagePerWave=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float NormalStunDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroStunDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
+    public float EffectDuration { get {
+        float duration=Math.Max(0,GetLevelFloat("DataE",0,NormalStunDuration));
+        return duration<=0?NormalStunDuration:duration; } }
+    public float BuildingDamageFactor=>Math.Max(0,GetLevelFloat("DataF",0,1));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshClusterRocketsData()
-    {
-        DamagePerWave=Math.Max(0,GetLevelFloat("DataA",0,0));
-        // 物编 ANcs/AUfn 实测 DataB=0.25(簇状火箭间隔, 恒定非零),
-        // Anc2/Anc3 的 DataB 同为 0.25 -> 中性化行为不变。
-        // 上游有Math.Max(World.TickSeconds, ...) 兜底, 0 会被抬到一帧,
-        // 不会退化成"每帧都吃一发火箭"的极端情况。
-        DamageInterval=Math.Max(World.TickSeconds,
-            GetLevelFloat("DataB",0,0));
-        MissileCount=Math.Max(0,GetLevelInt("DataC",0,0));
-        MaximumDamagePerWave=Math.Max(0,GetLevelFloat("DataD",0,0));
-        NormalStunDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroStunDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalStunDuration));
-        EffectDuration=Math.Max(0,GetLevelFloat("DataE",0,NormalStunDuration));
-        if(EffectDuration<=0)EffectDuration=NormalStunDuration;
-        BuildingDamageFactor=Math.Max(0,GetLevelFloat("DataF",0,1));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshClusterRocketsData();
-    public override void OnLevelDown()=>RefreshClusterRocketsData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ClusterRocketsAbilitySystem.OnEffect(this,target,point);

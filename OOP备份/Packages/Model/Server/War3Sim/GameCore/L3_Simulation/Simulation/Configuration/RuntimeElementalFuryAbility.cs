@@ -16,28 +16,15 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     internal bool FuryActive => State()?.Active == true;
     internal bool Survivor => HasSurvivor;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public IReadOnlyList<string> ElementUnitRawcodes { get; private set; }=[];
-    public float TransformationDuration { get; private set; }
-    public string ElementBuffRawcode { get; private set; }="";
+    public IReadOnlyList<string> ElementUnitRawcodes=>GetLevelString("DataA",0)
+        .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
+        .Where(rawcode=>rawcode.Length>=4).Select(rawcode=>rawcode[..4])
+        .Where(rawcode=>objects?.Get(rawcode)!=null).ToArray();
+    public float TransformationDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public string ElementBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
     public bool Active=>State()?.Active == true;
 
-    public void RefreshElementalFuryData()
-    {
-        int level=Math.Max(1,Level);
-        ElementUnitRawcodes=GetLevelString("DataA",0)
-            .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
-                |StringSplitOptions.TrimEntries)
-            .Where(rawcode=>rawcode.Length>=4).Select(rawcode=>rawcode[..4])
-            .Where(rawcode=>objects?.Get(rawcode)!=null)
-            .ToArray();
-        // 5b8b0b reads Dur (3f78b0), not the caster's HeroDur.
-        TransformationDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        ElementBuffRawcode=GetLevelString("BuffID",0);
-        if(ElementBuffRawcode.Length>4)ElementBuffRawcode=ElementBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshElementalFuryData();
-    public override void OnLevelDown()=>RefreshElementalFuryData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ElementalFuryAbilitySystem.OnEffect(this,target,point);

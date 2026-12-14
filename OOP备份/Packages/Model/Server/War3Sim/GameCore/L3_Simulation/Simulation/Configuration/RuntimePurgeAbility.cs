@@ -11,44 +11,40 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     /// <summary>DataD：普通单位固定时间。</summary>
-    public float UnitPauseDuration { get; private set; }
+    public float UnitPauseDuration=>Math.Max(0,GetLevelFloat("DataD",0,0));
     /// <summary>DataE：英雄固定时间。</summary>
-    public float HeroPauseDuration { get; private set; }
-    public float SummonedUnitDamage { get; private set; }
-    public float MoveSpeedFactor { get; private set; }
-    public float AttackSpeedFactor { get; private set; }
-    public float ManaLoss { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string PurgeBuffRawcode { get; private set; }="";
-
-    public void RefreshPurgeData()
+    public float HeroPauseDuration=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float SummonedUnitDamage=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float MoveSpeedFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float AttackSpeedFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float ManaLoss=>Math.Max(0,GetLevelFloat("DataF",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string PurgeBuffRawcode
     {
-        UnitPauseDuration=Math.Max(0,GetLevelFloat("DataD",0,0));
-        HeroPauseDuration=Math.Max(0,GetLevelFloat("DataE",0,0));
-        SummonedUnitDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
-        MoveSpeedFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
-        AttackSpeedFactor=Math.Max(0,GetLevelFloat("DataB",0,0));
-        ManaLoss=Math.Max(0,GetLevelFloat("DataF",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        PurgeBuffRawcode=GetLevelString("BuffID",0);
-        if(PurgeBuffRawcode.Length>4)PurgeBuffRawcode=PurgeBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetRules.Relations
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshPurgeData();
-    public override void OnLevelDown()=>RefreshPurgeData();
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if(targets==TargetFlags.None)
+                targets=TargetFlags.Ground|TargetFlags.Air
+                    |TargetRules.Relations
+                    |TargetFlags.Alive|TargetFlags.Vulnerable;
+            return targets;
+        }
+    }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {

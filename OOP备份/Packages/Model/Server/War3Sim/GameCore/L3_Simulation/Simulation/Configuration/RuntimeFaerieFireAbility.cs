@@ -9,34 +9,27 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public bool AlwaysAutocast { get; private set; }
-    public float ArmorReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string FaerieFireBuffRawcode { get; private set; }="";
-
-    public void RefreshFaerieFireData()
+    public bool AlwaysAutocast=>GetLevelFloat("DataB",0,0)!=0;
+    public float ArmorReduction=>GetLevelFloat("DataA",0,0);
+    public float NormalDuration=>GetLevelFloat("Dur",0,0);
+    public float HeroDuration=>GetLevelFloat("HeroDur",0,NormalDuration);
+    public string FaerieFireBuffRawcode=>Normalize(GetLevelString("BuffID",0));
+    public TargetFlags AllowedTargets
     {
-        ArmorReduction=GetLevelFloat("DataA",0,0);
-        AlwaysAutocast=GetLevelFloat("DataB",0,0)!=0;
-        NormalDuration=GetLevelFloat("Dur",0,0);
-        HeroDuration=GetLevelFloat("HeroDur",0,NormalDuration);
-        FaerieFireBuffRawcode=Normalize(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if((targets&TargetRules.Relations)==0)
+                targets|=TargetFlags.Enemy;
+            if((targets&TargetRules.Shapes)==0)
+                targets|=TargetFlags.Ground|TargetFlags.Air;
+            return targets|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshFaerieFireData();
-    public override void OnLevelDown()=>RefreshFaerieFireData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

@@ -5,7 +5,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MoveReduction => GetLevelFloat("DataA", 0, 0f);
     public float AttackReduction => GetLevelFloat("DataB", 0, 0f);
@@ -15,15 +14,11 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
     public float DamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataF", 0, 0f));
     public float NormalDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, NormalDuration));
-    public void RefreshAcidBombData()
-    {
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshAcidBombData();
-    public override void OnLevelDown()=>RefreshAcidBombData();
+    public TargetFlags AllowedTargets { get {
+        return GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable; } }
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override void OnEffect(UnitLegacy target,Vec2 point)=>AcidBombAbilitySystem.OnEffect(this,target,point);
 
 }

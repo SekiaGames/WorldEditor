@@ -10,23 +10,11 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float TotalLifeRestored { get; private set; }
-    public float TotalManaRestored { get; private set; }
-    public float RestorationDuration { get; private set; }
-    public float HeroRestorationDuration { get; private set; }
-    public int FullRestorationFlags { get; private set; }
-
-    public void RefreshRejuvenationData()
-    {
-        TotalLifeRestored=GetLevelFloat("DataA",0,0);
-        TotalManaRestored=GetLevelFloat("DataB",0,0);
-        FullRestorationFlags=GetLevelInt("DataC",0,0);
-        RestorationDuration=GetLevelFloat("Dur",0,0);
-        HeroRestorationDuration=GetLevelFloat("HeroDur",0,0);
-    }
-
-    public override void OnLevelUp()=>RefreshRejuvenationData();
-    public override void OnLevelDown()=>RefreshRejuvenationData();
+    public float TotalLifeRestored=>GetLevelFloat("DataA",0,0);
+    public float TotalManaRestored=>GetLevelFloat("DataB",0,0);
+    public float RestorationDuration=>GetLevelFloat("Dur",0,0);
+    public float HeroRestorationDuration=>GetLevelFloat("HeroDur",0,0);
+    public int FullRestorationFlags=>GetLevelInt("DataC",0,0);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
         if(target?.Alive!=true||target.Removed||Owner?.World==null||!CheckConfiguredTarget(target))return false;
@@ -57,22 +45,11 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float TargetManaPerWellMana { get; private set; }
-    public float LifePerWellMana { get; private set; }
-    public float MinimumWellMana { get; private set; }
-    public float AutoCastRange { get; private set; }
-
-    public void RefreshMoonWellData()
-    {
-        // AbilityMetaData.slk: Mbt1=Mana Gained, Mbt2=Hit Points Gained.
-        TargetManaPerWellMana=Math.Max(0,GetLevelFloat("DataA",0,0));
-        LifePerWellMana=Math.Max(0,GetLevelFloat("DataB",0,0));
-        MinimumWellMana=Math.Max(0,GetLevelFloat("DataC",0,0));
-        AutoCastRange=Math.Max(0,ConfiguredAreaOfEffect);
-    }
-
-    public override void OnLevelUp()=>RefreshMoonWellData();
-    public override void OnLevelDown()=>RefreshMoonWellData();
+    // AbilityMetaData.slk: Mbt1=Mana Gained, Mbt2=Hit Points Gained.
+    public float TargetManaPerWellMana=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float LifePerWellMana=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float MinimumWellMana=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float AutoCastRange=>Math.Max(0,ConfiguredAreaOfEffect);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         // The authored friend mask consumes live directional player alliances.
         // A second Team comparison both rejects new allies and admits no extra valid target.
@@ -116,21 +93,16 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
     internal bool RestoresMana=>restoresMana;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
-    public float Amount { get; private set; }
-    public int MaximumTargets { get; private set; }
-
-    public void RefreshStatueData()
+    public float Amount=>Math.Max(0,GetLevelFloat(restoresMana?"DataB":"DataA",0,0));
+    public int MaximumTargets=>Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
+    public override void OnAdd()
     {
+        base.OnAdd();
         // The localized stock tables contain a translated Arpm Order string.
         // Orders are engine identifiers, so preserve the native command name.
         if(RuntimeAbilityFactory.ResolveBaseCode(ObjectData).Equals("Arpm",
                 StringComparison.OrdinalIgnoreCase))OrderId="replenishmana";
-        Amount=Math.Max(0,GetLevelFloat(restoresMana?"DataB":"DataA",0,0));
-        MaximumTargets=Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
     }
-
-    public override void OnLevelUp()=>RefreshStatueData();
-    public override void OnLevelDown()=>RefreshStatueData();
     internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&Owner.World.AreAllied(Owner,unit)
         &&Vec2.Dist(unit.Pos,Owner.Pos)<=ConfiguredAreaOfEffect

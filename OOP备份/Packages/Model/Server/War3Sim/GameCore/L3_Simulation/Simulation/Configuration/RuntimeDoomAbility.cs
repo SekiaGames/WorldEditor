@@ -10,46 +10,28 @@ public sealed class RuntimeDoomAbility : Ability
     internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeDoomAbility(War3ObjectData objects) { this.objects = objects;  }
-    TargetFlags _allowedTargets;
+    internal TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float DamagePerSecond { get; private set; }
-    public int SummonCount { get; private set; }
-    public float SummonedUnitDuration { get; private set; }
-    public int MaximumCreepLevel { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string SummonedUnitRawcode { get; private set; }="";
-    public string DoomBuffRawcode { get; private set; }="";
-
-    public void RefreshDoomData()
-    {
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-        int configuredSummonCount=Math.Max(0,(int)GetLevelFloat("DataB",0,0));
-        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
-        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataD",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        SummonedUnitRawcode=TrimRawcode(GetLevelString("UnitID",0));
-        // 5b7da0 converts DataB to the death callback's count (+110).
-        // The ANdo rawcode has no separate zero-count fallback.
-        SummonCount=string.IsNullOrWhiteSpace(SummonedUnitRawcode)?0:configuredSummonCount;
-        DoomBuffRawcode=TrimRawcode(GetLevelString("BuffID",0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
+    public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataD",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string SummonedUnitRawcode=>TrimRawcode(GetLevelString("UnitID",0));
+    public int SummonCount { get { string rawcode=SummonedUnitRawcode;
+        return string.IsNullOrWhiteSpace(rawcode)?0:Math.Max(0,(int)GetLevelFloat("DataB",0,0)); } }
+    public string DoomBuffRawcode=>TrimRawcode(GetLevelString("BuffID",0));
 
     static string TrimRawcode(string value)=>
         value?.Length>4?value[..4]:value??"";
-    public override void OnLevelUp()=>RefreshDoomData();
-    public override void OnLevelDown()=>RefreshDoomData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true
         &&!target.IsHero
         &&(target.PlayerId is >=0 and <12||MaximumCreepLevel<=0
             ||target.TypeLevel<=MaximumCreepLevel)
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DoomAbilitySystem.OnEffect(this,target,point);
 

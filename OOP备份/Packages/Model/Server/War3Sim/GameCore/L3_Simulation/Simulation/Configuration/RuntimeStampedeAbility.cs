@@ -10,44 +10,30 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStampedeAbility : Ability
 {
-    TargetFlags _allowedTargets;
-    internal TargetFlags AllowedTargets=>_allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
-    public int MissileCount { get; private set; }
-    public float BeastsPerSecond { get; private set; }
-    public float MissileCollisionRadius { get; private set; }
-    public float DamagePerMissile { get; private set; }
-    public float CollisionRadius { get; private set; }
-    public float DamageInterval { get; private set; }
-    public float Duration { get; private set; }
+    public int MissileCount=>(int)BeastsPerSecond;
+    public float BeastsPerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float MissileCollisionRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float DamagePerMissile=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float CollisionRadius=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float DamageInterval=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
-    public void RefreshStampedeData()
+    internal TargetFlags AllowedTargets
     {
-        BeastsPerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-        MissileCount=(int)BeastsPerSecond;
-        MissileCollisionRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
-        DamagePerMissile=Math.Max(0,GetLevelFloat("DataC",0,0));
-        CollisionRadius=Math.Max(0,GetLevelFloat("DataD",0,0));
-        DamageInterval=Math.Max(0,GetLevelFloat("DataE",0,0));
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Enemy
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-        else
+        get
         {
-            if((_allowedTargets&TargetRules.Relations)==0)
-                _allowedTargets|=TargetFlags.Enemy;
-            if((_allowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)
-                _allowedTargets|=TargetFlags.Alive;
-            if((_allowedTargets&(TargetFlags.Vulnerable
-                    |TargetFlags.Invulnerable))==0)
-                _allowedTargets|=TargetFlags.Vulnerable;
+            TargetFlags targets=GetLevelTargets();
+            if(targets==TargetFlags.None)
+                return TargetFlags.Ground|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+            if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+            if((targets&(TargetFlags.Alive|TargetFlags.Dead))==0)targets|=TargetFlags.Alive;
+            if((targets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)
+                targets|=TargetFlags.Vulnerable;
+            return targets;
         }
     }
-    public override void OnLevelUp()=>RefreshStampedeData();
-    public override void OnLevelDown()=>RefreshStampedeData();
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;

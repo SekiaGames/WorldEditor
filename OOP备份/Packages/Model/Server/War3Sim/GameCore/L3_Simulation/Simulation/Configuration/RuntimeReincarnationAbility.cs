@@ -8,18 +8,11 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeReincarnationAbility : Ability
 {
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public float ReincarnationDelay { get; private set; }
+    public float ReincarnationDelay=>Math.Max(0,GetLevelFloat("DataA",0,0));
     // AIrc（重生十字章）按 DataB 恢复生命；AOre 忽略该字段，满生命复活。
-    public float ReincarnationLife { get; private set; }
+    public float ReincarnationLife=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public Action Triggered { get; set; }
 
-    public void RefreshReincarnationData()
-    {
-        ReincarnationDelay=Math.Max(0,GetLevelFloat("DataA",0,0));
-        ReincarnationLife=Math.Max(0,GetLevelFloat("DataB",0,0));
-    }
-    public override void OnLevelUp()=>RefreshReincarnationData();
-    public override void OnLevelDown()=>RefreshReincarnationData();
     // AIrc 的物品/直接技能挂载在物编里都是 CAbilityItemReincarnation；
     // SourceItem 只表示当前是否由物品栏装配，不能作为唯一判据。
     bool IsItemReincarnation => SourceItem!=null

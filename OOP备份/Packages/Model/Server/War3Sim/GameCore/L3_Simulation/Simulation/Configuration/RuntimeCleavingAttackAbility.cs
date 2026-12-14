@@ -7,30 +7,19 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCleavingAttackAbility : Ability
 {
-    TargetFlags _allowedTargets;
     UnitCleaveProc State()
     {
         Unit unit = Owner == null ? null : Owner.EcsUnit;
         return unit?.GetComponent<UnitCleaveProc>() ?? unit?.AddComponent<UnitCleaveProc>();
     }
-    public float DamageFactor { get; private set; }
-    public float Radius { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float DamageFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground;
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshCleavingAttackData()
-    {
-        DamageFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
-        Radius=Math.Max(0,GetLevelFloat("Area",0,0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground;
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshCleavingAttackData();
-    public override void OnLevelDown()=>RefreshCleavingAttackData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
@@ -53,7 +42,7 @@ public sealed class RuntimeCleavingAttackAbility : Ability
                         &&!ReferenceEquals(unit,target)
                         &&!ReferenceEquals(unit,Owner)
                         &&Vec2.Dist(unit.Pos,center)<=Radius
-                        &&unit.CanBeTargetedBy(Owner,_allowedTargets))
+                        &&unit.CanBeTargetedBy(Owner,AllowedTargets))
                     .OrderBy(unit=>unit.SimulationId).ToArray())
         {
             secondary.TakeDamage(new DamageData

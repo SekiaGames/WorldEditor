@@ -11,12 +11,6 @@ public sealed class RuntimeSpellShieldAbility : Ability
 {
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    public void RefreshSpellShieldData()
-    {
-        // ANss 没有专属 Data 字段；通用 BindObjectData 已读取 Cool/Buff/Art。
-    }
-    public override void OnLevelUp()=>RefreshSpellShieldData();
-    public override void OnLevelDown()=>RefreshSpellShieldData();
 
     public override bool TryBlockIncomingAbility(Ability ability)
     {

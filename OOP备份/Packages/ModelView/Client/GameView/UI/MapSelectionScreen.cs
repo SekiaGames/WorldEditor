@@ -423,13 +423,12 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         Root.InvalidateLayout();
     }
 
-    private bool _escapeHeld;
 
     private void Frame(double delta)
     {
         bool escape = Input.IsKeyPressed(Key.Escape);
-        if (escape && !_escapeHeld && RaceSelectionOpen) RaceSelectionCancelled?.Invoke();
-        _escapeHeld = escape;
+        if (escape && !_state.EscapeHeld && RaceSelectionOpen) RaceSelectionCancelled?.Invoke();
+        _state.EscapeHeld = escape;
         _glue.FollowCameraTarget();
         _glue.ApplyBillboards();
         UpdateLayoutRect();

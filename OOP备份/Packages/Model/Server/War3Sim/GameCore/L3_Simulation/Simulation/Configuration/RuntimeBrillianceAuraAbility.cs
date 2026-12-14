@@ -7,6 +7,17 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeBrillianceAuraAbility
     : AuraAbility
 {
+    public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    internal override TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable
+                :targets;
+        }
+    }
     internal War3ObjectData Objects;
     public RuntimeBrillianceAuraAbility(War3ObjectData objects) { Objects = objects; }
     public float ManaRegeneration => GetLevelFloat("DataA", 0, 0f);

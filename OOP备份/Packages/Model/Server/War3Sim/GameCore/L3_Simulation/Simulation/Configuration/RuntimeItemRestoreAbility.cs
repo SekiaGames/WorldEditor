@@ -11,31 +11,18 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMana,
     bool area) : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float LifeRestored { get; private set; }
-    public float ManaRestored { get; private set; }
+    public float LifeRestored=>restoresLife?Math.Max(0,ReadRestoreField("DataA",Math.Max(1,Level))):0;
+    public float ManaRestored=>Math.Max(0,ReadRestoreField(restoresLife?"DataB":"DataA",Math.Max(1,Level)))
+        *(restoresMana?1:0);
     public bool IsArea=>area;
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        return targets|TargetFlags.Alive; } }
     protected override bool SpawnTargetArtsOnCast=>false;
 
-    public void RefreshRestoreData()
-    {
-        int level=Math.Max(1,Level);
-        float dataA=Math.Max(0,ReadRestoreField("DataA",level));
-        LifeRestored=restoresLife?dataA:0;
-        ManaRestored=restoresMana?(restoresLife
-            ?Math.Max(0,ReadRestoreField("DataB",level))
-            :dataA):0;
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
-        if((_allowedTargets&TargetRules.Shapes)==0)
-            _allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        _allowedTargets|=TargetFlags.Alive;
-    }
-
-    public override void OnLevelUp()=>RefreshRestoreData();
-    public override void OnLevelDown()=>RefreshRestoreData();
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
     {
@@ -56,7 +43,7 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         float radius=Math.Max(0,ConfiguredAreaOfEffect);
         return RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius).Where(unit=>unit.Alive&&!unit.Removed
                 &&Vec2.Dist(Owner.Pos,unit.Pos)<=radius
-                &&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))
+                &&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))
             .OrderBy(unit=>unit.SimulationId);
     }
 

@@ -6,47 +6,46 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
-    public float DamagePerSecond { get; private set; }
+    public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataA", 0, 0));
     /// <summary>第二圈半径DataB；不强制小于Area。</summary>
-    public float InnerRadius { get; private set; }
+    public float InnerRadius => Math.Max(0, GetLevelFloat("DataB", 0, 0));
     /// <summary>第二圈每秒伤害DataC，不与DataA累加。</summary>
-    public float InnerDamagePerSecond { get; private set; }
-    public float DataD { get; private set; }
-    public float DataE { get; private set; }
-    public float Radius { get; private set; }
-    public string DamageBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
-
-    public void RefreshTornadoDamageData()
+    public float InnerDamagePerSecond => Math.Max(0, GetLevelFloat("DataC", 0, 0));
+    public float DataD => GetLevelFloat("DataD", 0, 0);
+    public float DataE => GetLevelFloat("DataE", 0, 0);
+    public float Radius => Math.Max(0, GetLevelFloat("Area", 0, ConfiguredAreaOfEffect));
+    public string DamageBuffRawcode
     {
-        DamagePerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-
-        InnerRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
-        InnerDamagePerSecond=Math.Max(0,GetLevelFloat("DataC",0,0));
-        DataD=GetLevelFloat("DataD",0,0);
-        DataE=GetLevelFloat("DataE",0,0);
-        Radius=Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
-
-        DamageBuffRawcode=GetLevelString("BuffID",0);
-        if(DamageBuffRawcode.Length>4)
-            DamageBuffRawcode=DamageBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        else if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-        if((_allowedTargets&(TargetFlags.Alive|TargetFlags.Dead))==0)
-            _allowedTargets|=TargetFlags.Alive;
-        if((_allowedTargets&(TargetFlags.Vulnerable|TargetFlags.Invulnerable))==0)
-            _allowedTargets|=TargetFlags.Vulnerable;
-        if((_allowedTargets&(TargetFlags.Hero|TargetFlags.NonHero))
-            ==(TargetFlags.Hero|TargetFlags.NonHero))
-            _allowedTargets&=~(TargetFlags.Hero|TargetFlags.NonHero);
-        TornadoDamageSystem.Reset(this);
+        get
+        {
+            string rawcode = GetLevelString("BuffID", 0);
+            return rawcode.Length > 4 ? rawcode[..4] : rawcode;
+        }
+    }
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags allowed = GetLevelTargets();
+            if (allowed == TargetFlags.None)
+                allowed = TargetFlags.Ground | TargetFlags.Air
+                    | TargetFlags.Enemy | TargetFlags.Alive | TargetFlags.Vulnerable;
+            else if ((allowed & TargetRules.Relations) == 0)
+                allowed |= TargetFlags.Enemy;
+            if ((allowed & (TargetFlags.Alive | TargetFlags.Dead)) == 0)
+                allowed |= TargetFlags.Alive;
+            if ((allowed & (TargetFlags.Vulnerable | TargetFlags.Invulnerable)) == 0)
+                allowed |= TargetFlags.Vulnerable;
+            if ((allowed & (TargetFlags.Hero | TargetFlags.NonHero))
+                == (TargetFlags.Hero | TargetFlags.NonHero))
+                allowed &= ~(TargetFlags.Hero | TargetFlags.NonHero);
+            return allowed;
+        }
     }
 
+    public void RefreshTornadoDamageData() => TornadoDamageSystem.Reset(this);
+
+    public override void OnAdd()=>RefreshTornadoDamageData();
     public override void OnLevelUp()=>RefreshTornadoDamageData();
     public override void OnLevelDown()=>RefreshTornadoDamageData();
     // Native +e0 stops the pulse timer; +e4 starts a fresh one-second timer.
@@ -66,7 +65,7 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
         for(int i=0;i<targets.Count;i++)
         {
             UnitLegacy unit=targets[i];
-            if(unit.Alive&&!unit.Removed&&unit.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+            if(unit.Alive&&!unit.Removed&&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
                 &&Vec2.Dist(Owner.Pos,unit.Pos)<=queryRadius)targets[count++]=unit;
         }
         targets.RemoveRange(count,targets.Count-count);world.SortUnitsBySimulationId(targets);

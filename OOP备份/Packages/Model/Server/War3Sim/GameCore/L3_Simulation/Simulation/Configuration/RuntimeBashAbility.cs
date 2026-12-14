@@ -9,7 +9,6 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
 {
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
-    TargetFlags _allowedTargets;
     UnitBashPending State()=>Owner.EcsUnit?.GetComponent<UnitBashPending>();
     // 4C50B0 -> 4B8680 -> 5E3210: rounded five-percent PRD buckets.
     [StaticField]
@@ -21,37 +20,34 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     }.Select(BitConverter.UInt32BitsToSingle).ToArray();
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float BashChance { get; private set; }
-    public float DamageMultiplier { get; private set; }
-    public float BonusDamage { get; private set; }
-    public float MissChance { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string BashBuffRawcode { get; private set; }="";
-
-    public void RefreshBashData()
+    public float BashChance=>Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
+    public float DamageMultiplier=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float BonusDamage=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float MissChance=>Math.Clamp(GetLevelFloat("DataD",0,0)/100f,0,1);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string BashBuffRawcode
     {
-        BashChance=Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
-        DamageMultiplier=Math.Max(0,GetLevelFloat("DataB",0,0));
-        BonusDamage=Math.Max(0,GetLevelFloat("DataC",0,0));
-        MissChance=Math.Clamp(GetLevelFloat("DataD",0,0)/100f,0,1);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        BashBuffRawcode=GetLevelString("BuffID",0);
-        if(BashBuffRawcode.Length>4)BashBuffRawcode=BashBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Enemy|TargetFlags.Alive
-            |TargetFlags.Vulnerable;
+        get
+        {
+            string rawcode=GetLevelString("BuffID",0);
+            return rawcode.Length>4?rawcode[..4]:rawcode;
+        }
     }
-
-    public override void OnLevelUp()=>RefreshBashData();
-    public override void OnLevelDown()=>RefreshBashData();
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        }
+    }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner.Weapons.SelectWeapon(target));
     public void PrepareAttack(UnitLegacy target,Weapon weapon)
     {
         if(State()!=null)State().Pending=false;
-        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,_allowedTargets)||!SelectProc())return;
+        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets)||!SelectProc())return;
         bool ranged=weapon.Present&&weapon.WeaponType==WeaponType.Missile
             ||weapon.Present&&Owner.TryGetAttackMissile(weapon,target,out _);
         bool hero=target.UsesHeroSpellRules||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
@@ -85,7 +81,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
     }
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
-        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,_allowedTargets))
+        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets))
         {State().Pending=false;return;}
         ApplyBashDamage(ref damage);
     }
@@ -109,7 +105,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         if(Level<=0||state?.Pending!=true)return;
         state.Pending=false;
         if(target?.Alive!=true
-            ||!target.CanBeTargetedBy(Owner,_allowedTargets))return;
+            ||!target.CanBeTargetedBy(Owner,AllowedTargets))return;
         // 4B0460 chooses HeroDur through 5E38F0 and queries the BPSE
         // Pause class. Unlike Storm Bolt, zero duration skips this effect.
         bool heroRules=target.UsesHeroSpellRules

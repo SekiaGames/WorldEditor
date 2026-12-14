@@ -95,7 +95,7 @@ public sealed partial class War3GameScene
         {
             if (!unit.Alive || unit.View == null) continue;
             // 进矿的侍僧、装进货舱的尸体与驻军里的苦工都不显示模型
-            if (unit.CargoHolder != null || unit.PresentationHidden || unit.WispMountedOnTree)
+            if (unit.CargoHolderId != 0 || unit.PresentationHidden || unit.WispMountedOnTree)
             {
                 unit.View.Root.Visible = false;
                 continue;

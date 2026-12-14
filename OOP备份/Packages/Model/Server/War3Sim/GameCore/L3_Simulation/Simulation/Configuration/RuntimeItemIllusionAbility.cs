@@ -10,36 +10,21 @@ public sealed class RuntimeItemIllusionAbility : Ability
     internal War3ObjectData Objects=>_objects;
     internal War3ObjectData _objects;
     public RuntimeItemIllusionAbility(War3ObjectData objects) { _objects = objects; _incomingDamagePriority = 3; }
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float DamageDealtFactor { get; private set; }
-    public float DamageReceivedFactor { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string IllusionBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float DamageDealtFactor=>Math.Max(0,GetLevelFloat("DataA",0,1));
+    public float DamageReceivedFactor=>Math.Max(0,GetLevelFloat("DataB",0,1));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string IllusionBuffRawcode=>RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,Math.Max(1,Level));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public UnitLegacy LastCreatedIllusion { get; internal set; }
 
-    public void RefreshItemIllusionData()
-    {
-        int level=Math.Max(1,Level);
-        DamageDealtFactor=Math.Max(0,GetLevelFloat("DataA",0,1));
-        DamageReceivedFactor=Math.Max(0,GetLevelFloat("DataB",0,1));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        IllusionBuffRawcode=RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,level);
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshItemIllusionData();
-    public override void OnLevelDown()=>RefreshItemIllusionData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.IsBuilding
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemIllusionAbilitySystem.OnEffect(this,target,point);
 

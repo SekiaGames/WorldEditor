@@ -20,39 +20,16 @@ public sealed class RuntimeChemicalRageAbility : Ability
     public void ReleaseRageLock()
     {var s=State();if(s!=null&&s.Locks>0&&--s.Locks==0)Enable(AbilityDisableType.Transformation);}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public string NormalFormUnitId { get; private set; }="";
-    public string AlternateFormUnitId { get; private set; }="";
-    public int MorphingFlags { get; private set; }
-    public float DataC { get; private set; }
-    public float DataD { get; private set; }
-    public float DataE { get; private set; }
-    public float DataF { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string MorphBuffRawcode { get; private set; }="";
-
-    public void RefreshChemicalRageData()
-    {
-        int level=Math.Max(1,Level);
-        NormalFormUnitId=Normalize(GetLevelString("DataA",0));
-        AlternateFormUnitId=Normalize(GetLevelString("UnitID",0));
-        MorphingFlags=GetLevelInt("DataB",0,0);
-        DataC=GetLevelFloat("DataC",0,0);
-        DataD=GetLevelFloat("DataD",0,0);
-        DataE=GetLevelFloat("DataE",0,0);
-        DataF=GetLevelFloat("DataF",0,0);
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        MorphBuffRawcode=Normalize(GetLevelString("BuffID",0));
-    }
-
-    public override void OnLevelUp()=>RefreshChemicalRageData();
-    public override void OnLevelDown()=>RefreshChemicalRageData();
-    public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        Owner!=null&&!string.IsNullOrEmpty(AlternateFormUnitId);
-
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ChemicalRageAbilitySystem.OnEffect(this,target,point);
-
+    public string NormalFormUnitId=>Normalize(GetLevelString("DataA",0));
+    public string AlternateFormUnitId=>Normalize(GetLevelString("UnitID",0));
+    public int MorphingFlags=>GetLevelInt("DataB",0,0);
+    public float DataC=>GetLevelFloat("DataC",0,0);
+    public float DataD=>GetLevelFloat("DataD",0,0);
+    public float DataE=>GetLevelFloat("DataE",0,0);
+    public float DataF=>GetLevelFloat("DataF",0,0);
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string MorphBuffRawcode=>Normalize(GetLevelString("BuffID",0));
 
     static string Normalize(string rawcode)
     {

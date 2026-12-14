@@ -10,21 +10,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBlightGrowthAbility : Ability
 {
-    public float GrowthStep { get; private set; }
-    public float GrowthInterval { get; private set; }
-    public float MaximumRadius { get; private set; }
-    public bool CreatesBlight { get; private set; }
-
-    public void RefreshBlightGrowthData()
-    {
-        // 物编 Abgs/Abgl 实测(一等级, 非零): DataA=64 / Dur=0.08 / DataB=1。
-        // -> 改中性值, 行为不变; 物编缺字段时退化为"不生长" + [物编缺字段] 日志。
-        GrowthStep=Math.Max(TerrainGridCellSize,GetLevelFloat("DataA",0,0));
-        GrowthInterval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,0));
-        CreatesBlight=GetLevelFloat("DataB",0,0)!=0;
-        MaximumRadius=Math.Max(GrowthStep,ConfiguredAreaOfEffect>0
-            ?ConfiguredAreaOfEffect:HardcodedFinalRadius());
-    }
+    public float GrowthStep=>Math.Max(TerrainGridCellSize,GetLevelFloat("DataA",0,0));
+    public float GrowthInterval=>Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,0));
+    public bool CreatesBlight=>GetLevelFloat("DataB",0,0)!=0;
+    public float MaximumRadius=>Math.Max(GrowthStep,ConfiguredAreaOfEffect>0
+        ?ConfiguredAreaOfEffect:HardcodedFinalRadius());
 
     // ★ 纠正旧注释"SLK 的 Blight Growth 变体不带 Area, Game.dll 硬编码最终半径":
     //   实测 Static/MpqOut/War3Patch/Units/AbilityData.slk
@@ -47,8 +37,6 @@ public sealed class RuntimeBlightGrowthAbility : Ability
     public override void OnSpawn()=>BlightGrowthSystem.Spawn(this);
 
 
-    public override void OnLevelUp()=>RefreshBlightGrowthData();
-    public override void OnLevelDown()=>RefreshBlightGrowthData();
 
     internal void ApplyBlight()=>BlightGrowthSystem.ApplyBlight(this);
 }

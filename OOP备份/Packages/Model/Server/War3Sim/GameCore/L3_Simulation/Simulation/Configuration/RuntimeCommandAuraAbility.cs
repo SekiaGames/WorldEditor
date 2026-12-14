@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -10,6 +10,17 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCommandAuraAbility : AuraAbility
 {
+    public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    internal override TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable
+                :targets;
+        }
+    }
     internal War3ObjectData Objects;
     public RuntimeCommandAuraAbility(War3ObjectData objects) { Objects = objects; }
     public float DamageFactor => GetLevelFloat("DataA", 0, 0f);

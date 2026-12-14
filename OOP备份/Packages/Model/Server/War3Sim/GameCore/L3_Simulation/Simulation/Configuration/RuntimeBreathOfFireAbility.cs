@@ -10,24 +10,11 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
     : RuntimeCarrionSwarmAbility
 {
-    public float BurnDamagePerSecond { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string BurnBuffRawcode { get; private set; }="";
-
-    public void RefreshBreathOfFireData()
-    {
-        RefreshCarrionSwarmData();
-        int level=Math.Max(1,Level);
-        BurnDamagePerSecond=Math.Max(0,GetLevelFloat("DataE",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        BurnBuffRawcode=GetLevelString("BuffID",0);
-        if(BurnBuffRawcode.Length>4)BurnBuffRawcode=BurnBuffRawcode[..4];
-    }
-
-    public override void OnLevelUp()=>RefreshBreathOfFireData();
-    public override void OnLevelDown()=>RefreshBreathOfFireData();
+    public float BurnDamagePerSecond=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string BurnBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
 
     public Func<UnitLegacy,float> CaptureBreathOfFireDamage()
     {

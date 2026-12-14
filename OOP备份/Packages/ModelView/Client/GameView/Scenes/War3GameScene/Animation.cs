@@ -49,7 +49,7 @@ public sealed partial class War3GameScene
 
     private bool UpdateMorphTransition(Unit unit, float frame)
     {
-        int index = State.Visual.MorphTransitions.FindIndex(entry => ReferenceEquals(entry.Entity?.Unit, unit));
+        int index = State.Visual.MorphTransitions.FindIndex(entry => entry.Entity?.UnitId == unit.SimulationId);
         if (index < 0) return false;
 
         MorphTransition transition = State.Visual.MorphTransitions[index].Entity;
@@ -106,7 +106,7 @@ public sealed partial class War3GameScene
         if (!building.IsBuilding) return;
         foreach (ET.Client.EconomyTrainJob job in State.UI.Economy.Entity.TrainJobs.Select(jobRef => jobRef.Entity))
         {
-            if (job.Kind != "upgrade" || !ReferenceEquals(job.Building, building)) continue;
+            if (job.Kind != "upgrade" || job.BuildingId != building.SimulationId) continue;
             float progress = job.Total <= 0f ? 1f : 1f - job.Remaining / job.Total;
             building.View.SetUpgradeProgress(progress, UnitFactory.Get(job.TargetId)?.AnimationProperties);
             return;

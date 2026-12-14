@@ -9,38 +9,21 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float DamageReductionFactor { get; private set; }
-    public float ArmorReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string HowlBuffRawcode { get; private set; }="";
+    public float DamageReductionFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float ArmorReduction=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string HowlBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if(targets==TargetFlags.None)return TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
+        return targets; } }
 
-    public void RefreshHowlData()
-    {
-        DamageReductionFactor=Math.Max(0,GetLevelFloat(
-            "DataA",0,0));
-        ArmorReduction=Math.Max(0,GetLevelFloat(
-            "DataB",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat(
-            "Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat(
-            "HeroDur",0,NormalDuration));
-        HowlBuffRawcode=GetLevelString("BuffID",0);
-        if(HowlBuffRawcode.Length>4)HowlBuffRawcode=HowlBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-        else if((_allowedTargets&TargetRules.Relations)==0)
-            _allowedTargets|=TargetFlags.Enemy;
-    }
-
-    public override void OnLevelUp()=>RefreshHowlData();
-    public override void OnLevelDown()=>RefreshHowlData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>HowlOfTerrorAbilitySystem.OnEffect(this,target,point);

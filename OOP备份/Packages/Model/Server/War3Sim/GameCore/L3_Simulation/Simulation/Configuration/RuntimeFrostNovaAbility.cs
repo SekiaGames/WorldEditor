@@ -9,39 +9,21 @@ public sealed class RuntimeFrostNovaAbility : Ability
     internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeFrostNovaAbility(War3ObjectData objects) { this.objects = objects;  }
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float AreaDamage { get; private set; }
-    public float TargetDamage { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
+    public float AreaDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float TargetDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public int NextComputerReactionTick;
 
-    public void RefreshFrostNovaData()
-    {
-        AreaDamage=Math.Max(0,GetLevelFloat(
-            "DataA",0,0));
-        TargetDamage=Math.Max(0,GetLevelFloat(
-            "DataB",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat(
-            "Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat(
-            "HeroDur",0,NormalDuration));
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Organic
-                |TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshFrostNovaData();
-    public override void OnLevelDown()=>RefreshFrostNovaData();
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>FrostNovaAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         Owner?.World!=null&&target?.Alive==true&&!target.Removed
         &&target.World==Owner.World&&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 }
 

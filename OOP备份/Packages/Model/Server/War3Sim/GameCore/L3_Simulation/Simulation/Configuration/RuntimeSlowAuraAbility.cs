@@ -9,6 +9,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSlowAuraAbility : AuraAbility
 {
+    public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    internal override TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Self
+                :targets;
+        }
+    }
     internal War3ObjectData Objects;
     public float MoveSpeedFactor => GetLevelFloat("DataA", 0, 0f);
     public float AttackSpeedFactor => GetLevelFloat("DataB", 0, 0f);

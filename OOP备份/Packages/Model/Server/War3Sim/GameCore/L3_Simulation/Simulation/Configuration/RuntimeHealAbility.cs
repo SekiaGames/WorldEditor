@@ -10,15 +10,7 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float HitPointsGained { get; private set; }
-
-    public void RefreshHealData()
-    {
-        HitPointsGained=Math.Max(0,GetLevelFloat("DataA",0,0));
-    }
-
-    public override void OnLevelUp()=>RefreshHealData();
-    public override void OnLevelDown()=>RefreshHealData();
+    public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>target?.Alive==true&&!target.Removed&&Owner.World.AreAllied(Owner,target)

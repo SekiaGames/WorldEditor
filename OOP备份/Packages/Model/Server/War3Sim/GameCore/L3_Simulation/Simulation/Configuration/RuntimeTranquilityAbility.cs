@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
     UnitTranquilityChannel State()=>Owner?.EcsUnit?.GetComponent<UnitTranquilityChannel>();
     UnitTranquilityChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitTranquilityChannel>()??u.AddComponent<UnitTranquilityChannel>();}return s;}
     internal float _remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
@@ -22,22 +21,14 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
-    public float HealingPerInterval { get; private set; }
-    public float Interval { get; private set; }
-    public float Duration { get; private set; }
-    public TargetFlags AllowedTargets=>_allowedTargets;
-    public void RefreshTranquilityData()
-    {
-        HealingPerInterval=Math.Max(0,GetLevelFloat("DataA",0,0));
-        Interval=Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
-        Duration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _allowedTargets=GetLevelTargets();
-        if((_allowedTargets&TargetRules.Shapes)==0)_allowedTargets|=TargetFlags.Ground|TargetFlags.Air;
-        if((_allowedTargets&TargetRules.Relations)==0)_allowedTargets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
-        _allowedTargets|=TargetFlags.Alive;
-    }
-    public override void OnLevelUp()=>RefreshTranquilityData();
-    public override void OnLevelDown()=>RefreshTranquilityData();
+    public float HealingPerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
+    public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
+        if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
+        return targets|TargetFlags.Alive; } }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;

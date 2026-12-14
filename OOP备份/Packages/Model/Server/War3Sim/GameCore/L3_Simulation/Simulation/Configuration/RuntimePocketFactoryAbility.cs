@@ -8,26 +8,13 @@ public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Abilit
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public float SpawnInterval { get; private set; }
-    public string SpawnUnitId { get; private set; }="";
-    public string FactoryUnitId { get; private set; }="";
-    public float SpawnDuration { get; private set; }
-    public float SpawnOffset { get; private set; }
-    public float LeashRange { get; private set; }
-    public float FactoryDuration { get; private set; }
-    public void RefreshPocketFactoryData()
-    {
-        int level=Math.Max(1,Level);
-        SpawnInterval=Math.Max(World.TickSeconds,GetLevelFloat("DataA",0,0));
-        SpawnUnitId=GetLevelString("DataB",0);
-        FactoryUnitId=GetLevelString("UnitID",0);
-        SpawnDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
-        SpawnOffset=Math.Max(0,GetLevelFloat("DataD",0,0));
-        LeashRange=Math.Max(0,GetLevelFloat("DataE",0,0));
-        FactoryDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-    public override void OnLevelUp()=>RefreshPocketFactoryData();
-    public override void OnLevelDown()=>RefreshPocketFactoryData();
+    public float SpawnInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataA",0,0));
+    public string SpawnUnitId=>GetLevelString("DataB",0);
+    public string FactoryUnitId=>GetLevelString("UnitID",0);
+    public float SpawnDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float SpawnOffset=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float LeashRange=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    public float FactoryDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>PocketFactoryAbilitySystem.OnEffect(this,target,point);
 

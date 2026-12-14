@@ -10,17 +10,10 @@ public sealed class RuntimeCannibalizeAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>ConsumptionDuration;
     public override bool RepeatsChannelAnimation=>true;
-    public float HealingPerSecond { get; private set; }
-    public float CorpseSearchRadius { get; private set; }
-    public float ConsumptionDuration { get; private set; }
-    public void RefreshCannibalizeData()
-    {
-        HealingPerSecond=Math.Max(0,GetLevelFloat("DataA",0,0));
-        CorpseSearchRadius=Math.Max(0,GetLevelFloat("DataB",0,0));
-        ConsumptionDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-    }
-    public override void OnLevelUp()=>RefreshCannibalizeData();
-    public override void OnLevelDown()=>RefreshCannibalizeData();
+    public float HealingPerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float CorpseSearchRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float ConsumptionDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+
     public UnitLegacy FindCorpse()
     {
         var world=Owner?.World;if(world==null)return null;

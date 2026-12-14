@@ -11,17 +11,10 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float MoveSpeedFactor { get; private set; }
-    public float DamageBonus { get; private set; }
-
-    public void RefreshEngineeringUpgradeData()
-    {
-        MoveSpeedFactor=GetLevelFloat("DataA",0,0);
-        // 5628f0 converts DataB through 052f30 before updating the attack stat.
-        DamageBonus=ET.StandalonePathing.Core.NativeSoftFloat.Truncate(
-            GetLevelFloat("DataB",0,0));
-        RefreshAppliedStats();
-    }
+    public float MoveSpeedFactor=>GetLevelFloat("DataA",0,0);
+    // 5628f0 converts DataB through 052f30 before updating the attack stat.
+    public float DamageBonus=>ET.StandalonePathing.Core.NativeSoftFloat.Truncate(
+        GetLevelFloat("DataB",0,0));
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd()
@@ -32,13 +25,13 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     public override void OnSpawn()=>RefreshAppliedStats();
     public override void OnLevelUp()
     {
-        RefreshEngineeringUpgradeData();
+        RefreshAppliedStats();
         ApplyPairs(Level,false);
     }
     public override void OnLevelDown()
     {
         ApplyPairs(Level+1,true);
-        RefreshEngineeringUpgradeData();
+        RefreshAppliedStats();
     }
     public override void OnRemove()
     {

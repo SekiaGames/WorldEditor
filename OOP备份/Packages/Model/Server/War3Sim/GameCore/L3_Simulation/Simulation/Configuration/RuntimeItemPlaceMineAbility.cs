@@ -7,21 +7,12 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public string MineUnitRawcode { get; private set; }="";
-    public float PlacementRadius { get; private set; }
+    public string MineUnitRawcode { get { string value=GetLevelString("UnitID",0);
+        return value.Length>4?value[..4]:value; } }
+    public float PlacementRadius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public UnitLegacy LastPlacedMine { get; internal set; }
     internal War3ObjectData Objects=>objects;
 
-    public void RefreshPlaceMineData()
-    {
-        int level=Math.Max(1,Level);
-        MineUnitRawcode=GetLevelString("UnitID",0);
-        if(MineUnitRawcode.Length>4)MineUnitRawcode=MineUnitRawcode[..4];
-        PlacementRadius=Math.Max(0,GetLevelFloat("Area",0,0));
-    }
-
-    public override void OnLevelUp()=>RefreshPlaceMineData();
-    public override void OnLevelDown()=>RefreshPlaceMineData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemPlaceMineAbilitySystem.OnEffect(this,target,point);
 

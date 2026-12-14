@@ -30,7 +30,7 @@ public sealed partial class War3GameScene
 
     private void AddSimArts(IReadOnlyList<string> arts, Unit anchor, Unit target,
         IReadOnlyList<string> attachments, Vector3 point, bool worldPosition, int teamColor,
-        float life = 3f, Unit owner = null)
+        float life = 3f)
     {
         if (arts == null || arts.Count == 0) return;
         for (int index = 0; index < arts.Count; index++)
@@ -43,13 +43,12 @@ public sealed partial class War3GameScene
                 : "origin";
             SimEffectArt simEffect = _presentation.Entity.AddChild<SimEffectArt>();
             simEffect.ModelPath = art;
-            simEffect.Target = anchor;
+            simEffect.TargetId = anchor != null ? anchor.SimulationId : 0;
             simEffect.Attachment = attachment;
             simEffect.Position = target != null ? target.Position : point;
             simEffect.WorldPosition = worldPosition || anchor == null;
             simEffect.TeamColor = teamColor;
             simEffect.Life = life;
-            simEffect.Owner = owner;
             _simEffectArts.Add(simEffect);
         }
     }
@@ -72,8 +71,9 @@ public sealed partial class War3GameScene
                 art.Dispose();
                 continue;
             }
+            Unit anchor = art.TargetId != 0 ? PresentationById(art.TargetId) : null;
             DrawVisualEffect(delta, new VisualEffectRequest(
-                new VisualEffectKey(2, art, 0, 0), art.ModelPath, art.Target, art.Attachment,
+                new VisualEffectKey(2, art, 0, 0), art.ModelPath, anchor, art.Attachment,
                 art.Position, art.WorldPosition, art.Scale, art.Age, false,
                 System.Numerics.Vector4.One, art.TeamColor, false, null, null, 0L));
         }

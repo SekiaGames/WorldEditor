@@ -16,31 +16,21 @@ public sealed class RuntimeDevourMagicAbility : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     protected override bool SpawnSpecialArtsOnCast=>false;
-    public float HealthPerUnit { get; private set; }
-    public float ManaPerUnit { get; private set; }
-    public float HealthPerBuff { get; private set; }
-    public float ManaPerBuff { get; private set; }
-    public float SummonDamage { get; private set; }
-    public bool IgnoreFriendlyPositiveBuffs { get; private set; }
-
-    public void RefreshDevourMagicData()
+    // 物编 Advm 实测(一等级, 非零): DataA=50 / DataB=75 / DataE=180 / DataF=1。
+    // -> 全部改中性值, 行为不变; 物编缺字段时退化为"0 效果" + [物编缺字段] 日志。
+    // 旧 fallback 把物编实测值原样抄进代码, 地图作者调整数值后代码不会跟随,
+    // 而现象只是"技能数值不随地图变", 没有任何线索指向是fallback 在起作用。
+    public float HealthPerUnit=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float ManaPerUnit=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float HealthPerBuff=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float ManaPerBuff=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float SummonDamage=>Math.Max(0,GetLevelFloat("DataE",0,0));
+    // WESTRING_AEVAL_DVM6: ignore friendly positive magic effects.
+    public bool IgnoreFriendlyPositiveBuffs=>GetLevelInt("DataF",0,0)!=0;
+    public override void OnAdd()
     {
-        int level=Math.Max(1,Level);
         OrderId="devourmagic";
-        // 物编 Advm 实测(一等级, 非零): DataA=50 / DataB=75 / DataE=180 / DataF=1。
-        // -> 全部改中性值, 行为不变; 物编缺字段时退化为"0 效果" + [物编缺字段] 日志。
-        // 旧 fallback 把物编实测值原样抄进代码, 地图作者调整数值后代码不会跟随,
-        // 而现象只是"技能数值不随地图变", 没有任何线索指向是fallback 在起作用。
-        HealthPerUnit=Math.Max(0,GetLevelFloat("DataA",0,0));
-        ManaPerUnit=Math.Max(0,GetLevelFloat("DataB",0,0));
-        HealthPerBuff=Math.Max(0,GetLevelFloat("DataC",0,0));
-        ManaPerBuff=Math.Max(0,GetLevelFloat("DataD",0,0));
-        SummonDamage=Math.Max(0,GetLevelFloat("DataE",0,0));
-        // WESTRING_AEVAL_DVM6: ignore friendly positive magic effects.
-        IgnoreFriendlyPositiveBuffs=GetLevelInt("DataF",0,0)!=0;
     }
-    public override void OnLevelUp()=>RefreshDevourMagicData();
-    public override void OnLevelDown()=>RefreshDevourMagicData();
     internal void SpawnDevourMagicArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
@@ -98,22 +88,14 @@ public sealed class RuntimeAbsorbManaAbility : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float MaximumDrain { get; private set; }
-
-    public void RefreshAbsorbManaData()
+    // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
+    // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
+    public float MaximumDrain=>Math.Max(0,GetLevelFloat("DataB",0,99999));
+    public override void OnAdd()
     {
         // Original CAbilityAbsorb +308 returns 852529 (absorb).
         OrderId="absorb";
-        int drainLevel=Math.Max(1,Level);
-        float drain=GetLevelFloat("DataB",0,99999);
-        // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
-        // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
-        if(drain>=99999f)
-            {}
-        MaximumDrain=Math.Max(0,drain);
     }
-    public override void OnLevelUp()=>RefreshAbsorbManaData();
-    public override void OnLevelDown()=>RefreshAbsorbManaData();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.Removed&&target.MaxMana>0&&target.Mana>0
         &&target.PlayerId==Owner.PlayerId
@@ -138,28 +120,18 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
     public override bool SupportsAutoCast=>true;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public RuntimeOrbOfAnnihilationAbility()=>AutoCastActive=true;
-    public float DamageBonus { get; private set; }
-    public float MediumDamageFactor { get; private set; }
-    public float SmallDamageFactor { get; private set; }
-    public float SplashRadius { get; private set; }
-    public float FullRadius { get; private set; }
-    public float MediumRadius { get; private set; }
-
-    public void RefreshOrbOfAnnihilationData()
+    // WESTRING_AEVAL_FAK1..5: attack bonus, medium/small factors,
+    // full/medium radii. Area supplies the outer radius.
+    public float DamageBonus=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float MediumDamageFactor=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+    public float SmallDamageFactor=>Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
+    public float SplashRadius=>Math.Max(0,GetLevelFloat("Area",0,0));
+    public float FullRadius=>Math.Max(0,GetLevelFloat("DataD",0,0));
+    public float MediumRadius=>Math.Max(FullRadius,GetLevelFloat("DataE",0,0));
+    public override void OnAdd()
     {
-        int level=Math.Max(1,Level);
         OrderId="flamingattacktarg";
-        // WESTRING_AEVAL_FAK1..5: attack bonus, medium/small factors,
-        // full/medium radii. Area supplies the outer radius.
-        DamageBonus=Math.Max(0,GetLevelFloat("DataA",0,0));
-        MediumDamageFactor=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
-        SmallDamageFactor=Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
-        SplashRadius=Math.Max(0,GetLevelFloat("Area",0,0));
-        FullRadius=Math.Max(0,GetLevelFloat("DataD",0,0));
-        MediumRadius=Math.Max(FullRadius,GetLevelFloat("DataE",0,0));
     }
-    public override void OnLevelUp()=>RefreshOrbOfAnnihilationData();
-    public override void OnLevelDown()=>RefreshOrbOfAnnihilationData();
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&Owner?.SelectWeapon(target)!=null&&CheckConfiguredTarget(target);

@@ -11,6 +11,17 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeNeutralRegenAbility : AuraAbility
 
 {
+    public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
+    internal override TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            return targets==TargetFlags.None
+                ?TargetFlags.Ground|TargetFlags.Air|TargetFlags.Organic|TargetFlags.Vulnerable|TargetFlags.Invulnerable
+                :targets;
+        }
+    }
     internal War3ObjectData Objects;
     public RuntimeNeutralRegenAbility(War3ObjectData objects) { Objects = objects; _isPassiveOverride = true; }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;

@@ -6,26 +6,15 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float GoldCostFactor { get; private set; }
-    public float LumberCostFactor { get; private set; }
-    public int MaximumCreepLevel { get; private set; }
-    public bool AllowBounty { get; private set; }
-    public void RefreshTransmuteData()
-    {
-        GoldCostFactor=Math.Max(0,GetLevelFloat("DataA",0,0));
-        LumberCostFactor=Math.Max(0,GetLevelFloat("DataB",0,0));
-        MaximumCreepLevel=Math.Max(0,GetLevelInt("DataC",0,0));
-        AllowBounty=GetLevelInt("DataD",0,0)!=0;
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.NonHero;
-    }
-    public override void OnLevelUp()=>RefreshTransmuteData();
-    public override void OnLevelDown()=>RefreshTransmuteData();
+    public float GoldCostFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float LumberCostFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataC",0,0));
+    public bool AllowBounty=>GetLevelInt("DataD",0,0)!=0;
+    public TargetFlags AllowedTargets=>GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable|TargetFlags.NonHero;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>Owner?.World!=null&&target?.Alive==true&&!target.IsHero&&!target.IsBuilding
-            &&!target.Invulnerable&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)
+            &&!target.Invulnerable&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
             &&(target.PlayerId!=12||target.TypeLevel<=MaximumCreepLevel);
     public int ConversionGold(UnitLegacy target)
     {

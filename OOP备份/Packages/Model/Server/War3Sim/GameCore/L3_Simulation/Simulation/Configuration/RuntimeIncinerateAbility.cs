@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
 {
-    TargetFlags _allowedTargets;
     internal UnitLegacy _prepaidTarget;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool SupportsAutoCast=>string.Equals(RuntimeAbilityNumbers.ResolveBaseCode(ObjectData),"ANia",StringComparison.OrdinalIgnoreCase);
@@ -15,7 +14,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     protected override bool EffectEventBeforePayment=>true;
     public override AbilityTargetMode TargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>SupportsAutoCast&&target?.Alive==true
-        &&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true)&&Owner.SelectWeapon(target).Present;
+        &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)&&Owner.SelectWeapon(target).Present;
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
     {
@@ -29,6 +28,13 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     }
     public override void OnEffect(UnitLegacy target,Vec2 point)=>IncinerateAbilitySystem.OnEffect(this,target,point);
 
+    public string IncinerateBuffRawcode { get {
+        string value=GetLevelString("BuffID",0);
+        return value.Length==0?"BNic":value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public float DamageBonusPerStack => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float DeathDamage => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public float DeathRadius => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
@@ -37,20 +43,9 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
     public float DeathDelay => Math.Max(0, GetLevelFloat("DataF", 0, 0f));
     public float BuffDuration => Math.Max(0, GetLevelFloat("Dur", 0, 0f));
     public float HeroBuffDuration => Math.Max(0, GetLevelFloat("HeroDur", 0, BuffDuration));
-    public string IncinerateBuffRawcode { get; private set; }="";
-    public void RefreshIncinerateData()
-    {
-        IncinerateBuffRawcode=GetLevelString("BuffID",0);
-        if(IncinerateBuffRawcode.Length>4)IncinerateBuffRawcode=IncinerateBuffRawcode[..4];
-        if(IncinerateBuffRawcode.Length==0)IncinerateBuffRawcode="BNic";
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)_allowedTargets=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshIncinerateData();
-    public override void OnLevelDown()=>RefreshIncinerateData();
     public void PrepareAttack(UnitLegacy target)
     {
-        if(Level<1||IsDisabled||target?.Alive!=true||!target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true))return;
+        if(Level<1||IsDisabled||target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))return;
         bool prepaid=ReferenceEquals(_prepaidTarget,target);
         bool mark=!SupportsAutoCast||prepaid||(AutoCastActive&&CdRemaining<=0&&Owner.Mana>=ManaCost);
         if(mark&&SupportsAutoCast&&!prepaid)Owner.Mana-=ManaCost;
@@ -61,7 +56,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         execution.IncIllusion=Owner.IsIllusion;
         execution.IncLevel=Level;
         execution.IncRawcode=IncinerateBuffRawcode;
-        execution.IncTargets=_allowedTargets;
+        execution.IncTargets=AllowedTargets;
         execution.IncNormalDuration=BuffDuration;
         execution.IncHeroDuration=HeroBuffDuration;
         execution.IncStats=Snapshot();
@@ -94,7 +89,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         bool mark=!SupportsAutoCast||prepaid||(AutoCastActive&&CdRemaining<=0&&Owner.Mana>=ManaCost);
         if(mark&&SupportsAutoCast&&!prepaid)Owner.Mana-=ManaCost;
         if(mark)ApplyIncinerateHit(target,target,true,Owner.IsIllusion,Level,IncinerateBuffRawcode,
-            Snapshot(),_allowedTargets,BuffDuration,HeroBuffDuration);
+            Snapshot(),AllowedTargets,BuffDuration,HeroBuffDuration);
     }
 
 }

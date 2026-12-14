@@ -40,40 +40,39 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public float TransferredDamageFraction { get; private set; }
-    public int MaxLinkedUnits { get; private set; }
-    public float LinkDuration { get; private set; }
-    public float HeroLinkDuration { get; private set; }
-    public string LinkBuffRawcode { get; private set; }="";
-    public TargetFlags AllowedTargets=>_allowedTargets;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritLinkAbilitySystem.OnEffect(this,target,point);
-
-    public void RefreshSpiritLinkData()
+    public float TransferredDamageFraction=>Math.Clamp(GetLevelFloat("DataA",0,0),0f,1f);
+    // 物编 Aspl 实测 DataB=4(链接单位数上限, 非零) -> 中性化行为不变。
+    // 计数语义用 1: 0 会让"可链接目标数为 0", 技能直接无效果且难归因;
+    // 1 是最小可用值, 且伴随 [物编缺字段] 日志指出真实问题。
+    public int MaxLinkedUnits=>Math.Max(1,GetLevelInt("DataB",0,1));
+    public float LinkDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroLinkDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,0));
+    public string LinkBuffRawcode
     {
-        TransferredDamageFraction=Math.Clamp(
-            GetLevelFloat("DataA",0,0),0f,1f);
-        // 物编 Aspl 实测 DataB=4(链接单位数上限, 非零) -> 中性化行为不变。
-        // 计数语义用 1: 0 会让"可链接目标数为 0", 技能直接无效果且难归因;
-        // 1 是最小可用值, 且伴随 [物编缺字段] 日志指出真实问题。
-        MaxLinkedUnits=Math.Max(1,GetLevelInt("DataB",0,1));
-        LinkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroLinkDuration=Math.Max(0,GetLevelFloat("HeroDur",0,0));
-        string buff=GetLevelString("BuffID",0);
-        LinkBuffRawcode=string.IsNullOrWhiteSpace(buff)||buff=="-"
-            ?"":buff.Length>4?buff[..4]:buff;
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Air|TargetFlags.Ground
-                |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
-                |TargetFlags.Vulnerable;
+        get
+        {
+            string buff=GetLevelString("BuffID",0);
+            return string.IsNullOrWhiteSpace(buff)||buff=="-"
+                ?"":buff.Length>4?buff[..4]:buff;
+        }
     }
-    public override void OnLevelUp()=>RefreshSpiritLinkData();
-    public override void OnLevelDown()=>RefreshSpiritLinkData();
+    public TargetFlags AllowedTargets
+    {
+        get
+        {
+            TargetFlags targets=GetLevelTargets();
+            if(targets==TargetFlags.None)
+                targets=TargetFlags.Air|TargetFlags.Ground
+                    |TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive
+                    |TargetFlags.Vulnerable;
+            return targets;
+        }
+    }
+    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritLinkAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target?.Alive==true&&!target.Removed&&target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target?.Alive==true&&!target.Removed&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {
@@ -198,22 +197,25 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float TransformDuration { get; private set; }
-    public string SubmergedUnitRawcode { get; private set; }="";
-    public string SubmergedArtRawcode { get; private set; }="";
-
-    public void RefreshSubmergeData()
+    public float TransformDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public string SubmergedUnitRawcode
     {
-        TransformDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        string art=GetLevelString("DataA",0);
-        SubmergedArtRawcode=string.IsNullOrWhiteSpace(art)||art=="-"
-            ?"":art.Length>4?art[..4]:art;
-        string unit=GetLevelString("UnitID",0);
-        SubmergedUnitRawcode=string.IsNullOrWhiteSpace(unit)||unit=="-"
-            ?"":unit.Length>4?unit[..4]:unit;
+        get
+        {
+            string unit=GetLevelString("UnitID",0);
+            return string.IsNullOrWhiteSpace(unit)||unit=="-"
+                ?"":unit.Length>4?unit[..4]:unit;
+        }
     }
-    public override void OnLevelUp()=>RefreshSubmergeData();
-    public override void OnLevelDown()=>RefreshSubmergeData();
+    public string SubmergedArtRawcode
+    {
+        get
+        {
+            string art=GetLevelString("DataA",0);
+            return string.IsNullOrWhiteSpace(art)||art=="-"
+                ?"":art.Length>4?art[..4]:art;
+        }
+    }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>SubmergeAbilitySystem.OnEffect(this,target,point);
@@ -245,9 +247,14 @@ public sealed class RuntimeShadowMeldAbility : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float StationarySeconds { get; private set; }
-    public float DayNightTransitionSeconds { get; private set; }
-    public float ActionRetrySeconds { get; private set; }
+    // Ashm uses CAbilityShadowMeld. Ahid has its own physical ambush
+    // handler (RuntimeHideAbility); its object fields must not supply an
+    // independent night-fade effect. Native 4f9f60 caches DataA/B/C;
+    // 4e9080 uses DataA normally and DataB for a night transition;
+    // 4eba40 rearms the action-interruption timer with DataC.
+    public float StationarySeconds=>Math.Max(0,GetLevelFloat("DataA",0,0));
+    public float DayNightTransitionSeconds=>Math.Max(0,GetLevelFloat("DataB",0,0));
+    public float ActionRetrySeconds=>Math.Max(0,GetLevelFloat("DataC",0,0));
     internal UnitShadowMeld State()=>Owner?.EcsUnit?.GetComponent<UnitShadowMeld>();
     UnitShadowMeld Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitShadowMeld>()??u.AddComponent<UnitShadowMeld>();}return s;}
     internal bool Melded{get=>State()?.Melded??false;set{var s=Ensure();if(s!=null)s.Melded=value;}}
@@ -258,24 +265,10 @@ public sealed class RuntimeShadowMeldAbility : Ability
     internal float FadeDue{get=>State()?.FadeDue??float.PositiveInfinity;set{var s=Ensure();if(s!=null)s.FadeDue=value;}}
     internal bool ManualSuppressed{get=>State()?.ManualSuppressed??false;set{var s=Ensure();if(s!=null)s.ManualSuppressed=value;}}
 
-    public void RefreshShadowMeldData()
-    {
-        // Ashm uses CAbilityShadowMeld. Ahid has its own physical ambush
-        // handler (RuntimeHideAbility); its object fields must not supply an
-        // independent night-fade effect. Native 4f9f60 caches DataA/B/C;
-        // 4e9080 uses DataA normally and DataB for a night transition;
-        // 4eba40 rearms the action-interruption timer with DataC.
-        StationarySeconds=Math.Max(0,GetLevelFloat("DataA",0,0));
-        DayNightTransitionSeconds=Math.Max(0,GetLevelFloat("DataB",0,0));
-        ActionRetrySeconds=Math.Max(0,GetLevelFloat("DataC",0,0));
-    }
     public override void OnAdd()
     {
-        RefreshShadowMeldData();
         LastPosition=Owner.Pos;
     }
-    public override void OnLevelUp()=>RefreshShadowMeldData();
-    public override void OnLevelDown()=>RefreshShadowMeldData();
     // 5008e0/4e4d50 register physical ambush (852131). Its stance
     // publishes idle state; the ordinary DataA fade still owns invisibility.
     public override bool IsPassive=>false;

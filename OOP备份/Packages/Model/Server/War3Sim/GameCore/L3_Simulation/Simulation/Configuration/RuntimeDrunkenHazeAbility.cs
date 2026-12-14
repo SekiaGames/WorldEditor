@@ -8,35 +8,22 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    internal TargetFlags _allowedTargets;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
-    public float FireDamageIncrease { get; private set; }
-    public float MissChance { get; private set; }
-    public float MoveSpeedReduction { get; private set; }
-    public float NormalDuration { get; private set; }
-    public float HeroDuration { get; private set; }
-    public string HazeBuffRawcode { get; private set; }="";
+    public float FireDamageIncrease=>GetLevelFloat("DataA",0,0);
+    public float MissChance=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
+    public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
+    public string HazeBuffRawcode { get { string value=GetLevelString("BuffID",0);
+        return value.Length>4?value[..4]:value; } }
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets!=TargetFlags.None?targets
+            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public void RefreshDrunkenHazeData()
-    {
-        FireDamageIncrease=GetLevelFloat("DataA",0,0);
-        MissChance=Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
-        MoveSpeedReduction=Math.Max(0,GetLevelFloat("DataC",0,0));
-        NormalDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        HeroDuration=Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
-        HazeBuffRawcode=GetLevelString("BuffID",0);
-        if(HazeBuffRawcode.Length>4)HazeBuffRawcode=HazeBuffRawcode[..4];
-        _allowedTargets=GetLevelTargets();
-        if(_allowedTargets==TargetFlags.None)
-            _allowedTargets=TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-
-    public override void OnLevelUp()=>RefreshDrunkenHazeData();
-    public override void OnLevelDown()=>RefreshDrunkenHazeData();
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DrunkenHazeAbilitySystem.OnEffect(this,target,point);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
-        target==null||target.CanBeTargetedBy(Owner,_allowedTargets,useHeroSpellRules:true);
+        target==null||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
 }
 

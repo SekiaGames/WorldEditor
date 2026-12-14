@@ -8,27 +8,18 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 {
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
-    TargetFlags _allowedTargets;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
-    public float BonusDamage { get; private set; }
-    public int SummonedUnitCount { get; private set; }
-    public float SummonedUnitDuration { get; private set; }
-    public float MarkDuration { get; private set; }
-    public void RefreshBlackArrowData()
-    {
-        BonusDamage=GetLevelFloat("DataA",0,0);
-        SummonedUnitCount=Math.Max(0,GetLevelInt("DataB",0,1));
-        SummonedUnitDuration=Math.Max(0,GetLevelFloat("DataC",0,0));
-        MarkDuration=Math.Max(0,GetLevelFloat("Dur",0,0));
-        _allowedTargets=GetLevelTargets();
-        _allowedTargets|=TargetFlags.Alive|TargetFlags.Vulnerable;
-    }
-    public override void OnLevelUp()=>RefreshBlackArrowData();
-    public override void OnLevelDown()=>RefreshBlackArrowData();
+    public float BonusDamage=>GetLevelFloat("DataA",0,0);
+    public int SummonedUnitCount=>Math.Max(0,GetLevelInt("DataB",0,1));
+    public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));
+    public float MarkDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
+    public TargetFlags AllowedTargets { get {
+        TargetFlags targets=GetLevelTargets();
+        return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
-        &&!target.Removed&&Owner!=null&&target.CanBeTargetedBy(Owner,_allowedTargets);
+        &&!target.Removed&&Owner!=null&&target.CanBeTargetedBy(Owner,AllowedTargets);
 
     // Native +424=4eded0 submits a one-shot request to the ordinary weapon
     // module. Keep the request scoped to its attack command, as for AHfa.

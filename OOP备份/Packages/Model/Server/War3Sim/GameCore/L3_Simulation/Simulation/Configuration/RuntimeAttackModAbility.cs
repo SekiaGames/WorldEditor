@@ -11,30 +11,16 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeItemOrbAbility
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public float HeroChance { get; private set; }
-    public float UnitChance { get; private set; }
-    public float SummonedChance { get; private set; }
-    public int EnabledAttackIndex { get; private set; }
-    public string EffectAbilityRawcode { get; private set; }="";
-
-    public void RefreshAttackModData()
-    {
-        int level=Math.Max(1,Level);
-        RefreshDamageBonus(GetLevelFloat("DataA",0,0));
-        UnitChance=ReadChance("DataB",level);
-        HeroChance=ReadChance("DataC",level);
-        SummonedChance=ReadChance("DataD",level);
-        EnabledAttackIndex=Math.Max(0,GetLevelInt("DataE",0,0));
-        EffectAbilityRawcode=GetLevelString("UnitID",0);
-        if(EffectAbilityRawcode.Length>4)
-            EffectAbilityRawcode=EffectAbilityRawcode[..4];
-    }
+    public float HeroChance=>ReadChance("DataC",Math.Max(1,Level));
+    public float UnitChance=>ReadChance("DataB",Math.Max(1,Level));
+    public float SummonedChance=>ReadChance("DataD",Math.Max(1,Level));
+    public int EnabledAttackIndex=>Math.Max(0,GetLevelInt("DataE",0,0));
+    public string EffectAbilityRawcode { get { string value=GetLevelString("UnitID",0);
+        return value.Length>4?value[..4]:value; } }
 
     float ReadChance(string field,int level)=>Math.Clamp(
         GetLevelFloat(field,0,0)/100f,0,1);
 
-    public override void OnLevelUp()=>RefreshAttackModData();
-    public override void OnLevelDown()=>RefreshAttackModData();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     protected override void ApplyOrbHit(UnitLegacy source,UnitLegacy target,float dealt)
     {
