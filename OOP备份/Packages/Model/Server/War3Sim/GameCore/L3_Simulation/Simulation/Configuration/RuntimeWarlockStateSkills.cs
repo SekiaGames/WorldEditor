@@ -75,51 +75,9 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
         target?.Alive==true&&!target.Removed&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
-    {
-        target=null;point=default;
-        if(Owner?.World==null)return false;
-        World world=Owner.World;
-        var candidates=world.RentUnitList();
-        var recipients=world.RentUnitList();
-        try
-        {
-            world.CollectNearbyUnits(Owner.Pos,CastRange+Owner.CollisionSize+world.MaximumSpatialCollisionSize(),candidates);
-            float bestDistance=float.PositiveInfinity;
-            foreach(UnitLegacy unit in candidates)
-            {
-                float distance=Owner.DistanceTo(unit);
-                if(distance>CastRange||!CheckCanUse(unit,unit.Pos)
-                    ||unit.Abilities.Get<RuntimeSpiritLinkBuff>()!=null)continue;
-                // A worse-ranked candidate cannot change the answer.
-                if(target!=null&&(target.IsHero&&!unit.IsHero
-                    ||target.IsHero==unit.IsHero&&(distance>bestDistance
-                        ||distance==bestDistance&&unit.SimulationId>=target.SimulationId)))continue;
-                recipients.Clear();this.CollectRecipients(unit,recipients);
-                if(recipients.Count<=1)continue;
-                bool fighting=false;
-                foreach(UnitLegacy ally in recipients)
-                    if(ally.CurrentTarget() is {Alive:true} enemy&&world.AreEnemies(ally,enemy))
-                    {fighting=true;break;}
-                if(!fighting)continue;
-                target=unit;bestDistance=distance;
-            }
-        }
-        finally {world.ReturnUnitList(recipients);world.ReturnUnitList(candidates);}
-        point=target?.Pos??default;
-        return target!=null;
-    }
+        =>SpiritLinkAbilitySystem.TryAcquireComputerTarget(this,out target,out point);
 
-    public int LinkedCount
-    {
-        get
-        {
-            var world=Owner?.World;if(world==null)return 0;int count=0;
-            foreach(UnitLegacy unit in world.AbilityMembers(typeof(RuntimeSpiritLinkBuff),LinkBuffRawcode))
-                if(unit.Alive&&!unit.Removed&&world.AreAllied(Owner,unit)
-                    &&RuntimeSpiritLinkBuff.IsMember(unit,LinkBuffRawcode))count++;
-            return count;
-        }
-    }
+    public int LinkedCount=>SpiritLinkAbilitySystem.LinkedCount(this);
 }
 
 /// <summary>Native 4e31f0/4ed2e0: transfer damage to allied Bspl holders without recursion.</summary>

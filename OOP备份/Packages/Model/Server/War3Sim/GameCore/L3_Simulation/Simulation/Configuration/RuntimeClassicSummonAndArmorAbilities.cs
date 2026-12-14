@@ -5,7 +5,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
-    string[] UnitIds=>GetLevelString("DataA",0)
+    internal War3ObjectData Objects=>objects;
+    internal string[] UnitIds=>GetLevelString("DataA",0)
         .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
         .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
     EntityRef<War3DarkPortalOpening> _opening;
@@ -17,27 +18,8 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkPortalAbilitySystem.OnEffect(this,target,point);
 
-    public override void OnRemove()
-    {
-        War3DarkPortalOpeningOps.Cancel(_opening.Entity);
-        base.OnRemove();
-    }
-    internal void DeliverSummons(World world,Vec2 point)
-    {
-        string[] units=UnitIds;
-        if(Owner?.World!=world||Owner.Removed||units.Length==0)return;
-        int count=MinimumSummonCount==MaximumSummonCount?MinimumSummonCount
-            :Owner.World.Rng.Next(MinimumSummonCount,MaximumSummonCount+1);
-        // 4bb710 reads the current level, pool and source player at delivery.
-        // Its player/facing values then remain fixed throughout this batch.
-        int player=Owner.PlayerId,team=Owner.Team;
-        float facing=Owner.Facing;
-        for(int i=0;i<count;i++)
-        {
-            string unitId=units.Length==1?units[0]:units[world.Rng.Next(units.Length)];
-            if(RuntimeAbilityFactory.SpawnSummoned(objects,Owner,unitId,point,0,null,facing,null,true,false,player,team,null)==null)break;
-        }
-    }
+    public override void OnRemove()=>DarkPortalAbilitySystem.OnRemove(this);
+    internal void DeliverSummons(World world,Vec2 point)=>DarkPortalAbilitySystem.DeliverSummons(this,world,point);
 
 }
 
@@ -61,7 +43,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
         get
         {
             IReadOnlyList<string> arts=War3EffectArtResolver.Candidates(
-                ReadEffectRawcode(ObjectData,Math.Max(1,Level)));
+                RainOfChaosAbilitySystem.ReadEffectRawcode(ObjectData,Math.Max(1,Level)));
             return arts.Count==0&&EffectArts.Count>0?EffectArts:arts;
         }
     }
@@ -73,30 +55,8 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
             return rawcode.Length>4?rawcode[..4]:rawcode;
         }
     }
-    internal void SyncInferno()
-    {
-        int level=Math.Max(1,Level);
-        AbilityTypeData infernoData=objects?.GetAbility(InfernoAbilityId);
-        if(infernoData==null)
-        {
-            _inferno=null;
-            return;
-        }
-        _inferno=new RuntimeInfernoAbility(objects);
-        _inferno.BindObjectData(InfernoAbilityId,infernoData,
-            Math.Clamp(level,1,Math.Max(1,RuntimeAbilityNumbers.ReadInt(
-                infernoData,"levels",1,1))),false);
-    }
-    static string ReadEffectRawcode(IRuntimeObjectData data,int level)
-    {
-        foreach(string field in new[]{"EfctID","EffectID","aeff"})
-        {
-            string value=RuntimeAbilityNumbers.ReadString(data,field,level);
-            if(!string.IsNullOrWhiteSpace(value)&&value!="-")
-                return value.Length>=4?value[..4]:value;
-        }
-        return "";
-    }
+    internal string InfernoAbilityIdValue=>InfernoAbilityId;
+    internal void SyncInferno()=>RainOfChaosAbilitySystem.SyncInferno(this);
     public override void OnAdd()=>SyncInferno();
     public override void OnLevelUp()=>SyncInferno();
     public override void OnLevelDown()=>SyncInferno();
@@ -105,14 +65,10 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    internal void ClearRain()
-    {
-        if(_activeRain.Entity!=null)War3RainOfChaosOps.Cancel(_activeRain.Entity);
-        _activeRain=default;
-    }
-    protected override void OnCastFinished(bool interrupted,bool successful)=>ClearRain();
-    public override void OnDeath(){ClearRain();base.OnDeath();}
-    public override void OnRemove(){CancelCast();ClearRain();base.OnRemove();}
+    internal void ClearRain()=>RainOfChaosAbilitySystem.ClearRain(this);
+    protected override void OnCastFinished(bool interrupted,bool successful)=>RainOfChaosAbilitySystem.ClearRain(this);
+    public override void OnDeath(){RainOfChaosAbilitySystem.ClearRain(this);base.OnDeath();}
+    public override void OnRemove(){CancelCast();RainOfChaosAbilitySystem.ClearRain(this);base.OnRemove();}
 }
 
 /// <summary>CAbilitySpiritOfVengeance（AEsv）：召唤携带 Avng 的复仇天神。</summary>

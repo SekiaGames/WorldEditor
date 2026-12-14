@@ -237,12 +237,8 @@ public sealed partial class War3CommandInteractionComponent
         void ActivateSelectUnit(GameUiCommand command)
         {
             if (!int.TryParse(command.Payload, out int simulationId)) return;
-            foreach (Unit unit in SceneRef.Entity.GetUnits())
-            {
-                if (unit == null || unit.SimulationId != simulationId) continue;
-                SceneRef.Entity.SelectPresentedFromGroup(unit);
-                return;
-            }
+            Unit unit = SceneRef.Entity?.UnitById(simulationId);
+            if (unit != null) SceneRef.Entity.SelectPresentedFromGroup(unit);
         }
 
         void CancelTargeting()

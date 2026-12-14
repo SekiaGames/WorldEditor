@@ -22,14 +22,7 @@ public sealed class UnitSceneComponent
             _owner = null;
             ET.Client.War3SceneStateView view = _visualRef.Entity != null ? _visualRef.Entity.Scene()?.GetComponent<ET.Client.War3SceneStateView>() : null;
             if (view != null && OwnerId != 0)
-            {
-                foreach (Unit unit in view.Sim.AllUnits)
-                {
-                    if (unit == null || unit.SimulationId != OwnerId) continue;
-                    _owner = unit;
-                    break;
-                }
-            }
+                _owner = view.UnitById(OwnerId);
             return _owner;
         }
         set

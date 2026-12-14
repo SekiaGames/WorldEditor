@@ -12,6 +12,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDrainAbility : Ability
 {
     readonly War3ObjectData objects;
+    internal War3ObjectData Objects=>objects;
     // CAbilityDrain's native order getter is 852487 (drain).
     public RuntimeDrainAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="drain";}
@@ -46,106 +47,11 @@ public sealed class RuntimeDrainAbility : Ability
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
-    {
-        if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true))
-            return false;
-        bool allied=Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team;
-        float lifeRate=allied?LifeTransferred:HitPointsDrained;
-        float manaRate=allied?ManaTransferred:ManaPointsDrained;
-        bool hasLifeValue=lifeRate>0&&(allied
-            ?Owner.Life>0&&(target.Life<target.MaxLife||BonusLifeFactor>0)
-            :target.Life>0);
-        bool hasManaValue=manaRate>0&&(allied
-            ?Owner.Mana>0&&target.MaxMana>0
-                &&(target.Mana<target.MaxMana||BonusManaFactor>0)
-            :target.Mana>0);
-        return hasLifeValue||hasManaValue;
-    }
+        =>DrainAbilitySystem.CheckCanTarget(this,target,point);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>DrainAbilitySystem.OnEffect(this,target,point);
 
-
-
-    internal void DrainOnce()
-    {
-        UnitDrainChannel c=Channel();
-        if(c==null||c.Target==null)return;
-        bool allied=Owner.World?.AreAllied(Owner,c.Target)
-            ??c.Target.Team==Owner.Team;
-        UnitLegacy source=allied?Owner:c.Target;
-        UnitLegacy receiver=allied?c.Target:Owner;
-        // ★ D-15: war3mapMisc 的 `DrainTransfersLife` / `DrainTransfersMana`
-        //   开关决定生命/法力是否真的传输给施法者。旧实现无条件传输, 完全没有
-        //   读这两个开关 —— DotA/RPG 地图把它们关掉(只造成伤害不回血/回蓝)时,
-        //   引擎照样全额传输, 生命汲取凭空回血。
-        //   现在按开关决定: 关 -> 只造成伤害, 不做任何传输。
-        War3GameplayConfig? config=Owner?.World?.GameplayConfig;
-        bool transfersLife=config?.DrainTransfersLife??true;
-        bool transfersMana=config?.DrainTransfersMana??true;
-        float lifeAmount=allied?LifeTransferred:HitPointsDrained;
-        if(lifeAmount>0)
-        {
-            float dealt=source.TakeDamage(new DamageData
-            {
-                Source=Owner,
-                Amount=lifeAmount,
-                AttackType=AttackType.Spells,
-                DamageType=DamageType.Magic,
-            });
-            if(transfersLife)TransferLife(receiver,dealt);
-        }
-        float manaAmount=allied?ManaTransferred:ManaPointsDrained;
-        if(manaAmount>0&&source.Mana>0)
-        {
-            float drained=Math.Min(source.Mana,manaAmount);
-            source.Mana-=drained;
-            if(transfersMana)TransferMana(receiver,drained);
-        }
-    }
-
-    void TransferLife(UnitLegacy receiver,float amount)
-    {
-        if(amount<=0)return;
-        float room=Math.Max(0,receiver.MaxLife-receiver.Life);
-        receiver.Heal(Math.Min(room,amount));
-        float bonus=(amount-room)*BonusLifeFactor;
-        if(bonus>0)GetBonusBuff(receiver).AddLifeBonus(bonus);
-    }
-
-    void TransferMana(UnitLegacy receiver,float amount)
-    {
-        if(amount<=0)return;
-        float room=Math.Max(0,receiver.MaxMana-receiver.Mana);
-        float received=Math.Min(room,amount);
-        receiver.Mana+=received;
-        float bonus=(amount-received)*BonusManaFactor;
-        if(bonus>0)GetBonusBuff(receiver).AddManaBonus(bonus);
-    }
-
-    RuntimeDrainBonusBuff GetBonusBuff(UnitLegacy receiver)
-    {
-        UnitDrainChannel c=Channel();
-        if(c==null)return null;
-        if(c.BonusBuff?.Owner==receiver
-            &&receiver.Abilities.Contains(c.BonusBuff))return c.BonusBuff;
-        string[] buffs=BuffRawcodes.ToArray();
-        bool life=BonusLifeFactor>0;
-        c.BonusBuff=new RuntimeDrainBonusBuff(BonusLifeDecay,BonusManaDecay);
-        string rawcode=buffs.ElementAtOrDefault(life?7:8)??"";
-        BuffTypeData data=objects?.GetBuff(rawcode);
-        if(data!=null)c.BonusBuff.BindBuffObjectData(rawcode,data,
-            Math.Max(1,Level),Owner,this);
-        else c.BonusBuff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));
-        float intervals=MathF.Ceiling(Math.Max(0,c.Remaining)/DrainInterval);
-        float lifeTail=BonusLifeDecay>0
-            ?LifeTransferred*intervals*BonusLifeFactor/BonusLifeDecay:0;
-        float manaTail=BonusManaDecay>0
-            ?ManaTransferred*intervals*BonusManaFactor/BonusManaDecay:0;
-        c.BonusBuff.Duration=Math.Max(World.TickSeconds,
-            c.Remaining+Math.Max(lifeTail,manaTail)+World.TickSeconds);
-        receiver.AddAbility(c.BonusBuff);
-        return c.BonusBuff;
-    }
+    internal void DrainOnce()=>DrainAbilitySystem.DrainOnce(this);
 
     internal ObjectDataBuff CreateVisualBuff(UnitLegacy owner,string rawcode)
     {
@@ -156,31 +62,16 @@ public sealed class RuntimeDrainAbility : Ability
     }
 
     protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        UnitDrainChannel c=Channel();
-        if(c!=null){c.Remaining=0;c.IntervalRemaining=0;c.Target=null;}
-        RemoveRuntimeBuffs();
-    }
+        =>DrainAbilitySystem.OnCastFinished(this);
 
     public override void OnRemove()
     {
         if(IsCasting)CancelCast();
-        RemoveRuntimeBuffs();
+        DrainAbilitySystem.RemoveRuntimeBuffs(this);
         base.OnRemove();
     }
 
-    internal void RemoveRuntimeBuffs()
-    {
-        UnitDrainChannel c=Channel();
-        if(c==null)return;
-        if(c.Beam.Entity is { } beam)War3ChainLightningBeamSystem.Cancel(beam);c.Beam=default;
-        if(c.CasterBuff?.Owner?.Abilities.Contains(c.CasterBuff)==true)
-            c.CasterBuff.Owner.RemoveAbility(c.CasterBuff);
-        if(c.TargetBuff?.Owner?.Abilities.Contains(c.TargetBuff)==true)
-            c.TargetBuff.Owner.RemoveAbility(c.TargetBuff);
-        c.CasterBuff=null;
-        c.TargetBuff=null;
-    }
+    internal void RemoveRuntimeBuffs()=>DrainAbilitySystem.RemoveRuntimeBuffs(this);
 }
 
 

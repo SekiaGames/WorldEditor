@@ -2,12 +2,12 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 352 个、总行数 37,840 行（仅 .cs，按行计数）。其中普通类 551 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 352 个、总行数 37,636 行（仅 .cs，按行计数）。其中普通类 551 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,210 行
-- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,062 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,064 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 972 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 970 行
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
@@ -16,21 +16,20 @@
 - `Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs` — 536 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 518 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
-- `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 496 行
+- `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 489 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 484 行
 
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（191 个，13,519 行）
+### 运行时技能装配（Simulation/Configuration）（191 个，13,324 行）
 
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 313 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarlockStateSkills.cs` — 289 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 281 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAbilityFactory.cs` — 270 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 261 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTierThreeUnitAbilities.cs` — 250 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarlockStateSkills.cs` — 247 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 217 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 211 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrainAbility.cs` — 209 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeUndeadHeroAbilities.cs` — 188 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHexAbility.cs` — 183 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDestroyerAbilities.cs` — 179 行
@@ -58,6 +57,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBlackArrowAbility.cs` — 102 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhoenixFireAbility.cs` — 101 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeTownPortalAbility.cs` — 101 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDrainAbility.cs` — 100 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEnsnareAbility.cs` — 100 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRootAbility.cs` — 99 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeManaFlareAbility.cs` — 97 行
@@ -215,18 +215,18 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStaticNameAbility.cs` — 9 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（54 个，13,287 行）
+### 视图层（ModelView/Client/GameView）（54 个，13,278 行）
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,210 行
-- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,062 行
+- `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,064 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 972 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 970 行
 - `Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs` — 536 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 518 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
-- `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 496 行
+- `Packages/ModelView/Client/GameView/Presentation/UnitSceneComponent.cs` — 489 行
 - `Packages/ModelView/Client/GameView/Camera/War3Camera.cs` — 459 行
-- `Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs` — 454 行
+- `Packages/ModelView/Client/GameView/Input/War3CommandInteractionComponent.cs` — 450 行
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 384 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Commands.cs` — 373 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Players.cs` — 360 行

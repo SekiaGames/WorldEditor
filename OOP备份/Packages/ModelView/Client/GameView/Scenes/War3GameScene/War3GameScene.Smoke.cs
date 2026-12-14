@@ -1,4 +1,4 @@
-using GameUiCommandKind = ET.OpenWC3.Game.GameUiCommandKind;
+﻿using GameUiCommandKind = ET.OpenWC3.Game.GameUiCommandKind;
 using MeleeRules = ET.OpenWC3.Game.MeleeRules;
 using ET.Client;
 using Godot;
@@ -685,8 +685,10 @@ public sealed partial class War3GameScene
     private List<Unit> SmokeCompany(Unit hero)
     {
         List<Unit> company = new() { hero };
-        company.AddRange(State.Sim.AllUnits.Where(unit => unit.SimAlive && unit.Player == State.Sim.ViewPlayer && unit.TypeId == "hfoo").Take(3));
-        company.AddRange(State.Sim.AllUnits.Where(unit => unit.SimAlive && unit.Player == State.Sim.ViewPlayer && unit.TypeId == "hrif").Take(3));
+        company.AddRange(State.Sim.AllUnits.Where(unit => unit.SimAlive && unit.Player == State.Sim.ViewPlayer && unit.TypeId == "hfoo")
+            .OrderBy(unit => unit.Position.DistanceTo(hero.Position)).Take(3));
+        company.AddRange(State.Sim.AllUnits.Where(unit => unit.SimAlive && unit.Player == State.Sim.ViewPlayer && unit.TypeId == "hrif")
+            .OrderBy(unit => unit.Position.DistanceTo(hero.Position)).Take(3));
         return company;
     }
 
