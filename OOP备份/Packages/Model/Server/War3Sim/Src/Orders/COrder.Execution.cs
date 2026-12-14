@@ -38,9 +38,9 @@ public partial class COrder
 
 
     // Optional non-combat work animation selected while the order is stationary.
-    public virtual void OnStart(UnitLegacy u)=>COrderBehaviorSystem.OnStart(this,u);
-    public virtual void OnEnd(UnitLegacy u, bool interrupted)=>COrderBehaviorSystem.OnEnd(this,u,interrupted);
-    public virtual COrder Execute(UnitLegacy u, float dt)=>COrderBehaviorSystem.Execute(this,u,dt);
+    public void OnStart(UnitLegacy u)=>COrderBehaviorSystem.OnStart(this,u);
+    public void OnEnd(UnitLegacy u, bool interrupted)=>COrderBehaviorSystem.OnEnd(this,u,interrupted);
+    public COrder Execute(UnitLegacy u, float dt)=>COrderBehaviorSystem.Execute(this,u,dt);
     public virtual string WorkAnimation => null;
     // A work cycle can restart while retaining the same animation tag (harvest).
     public virtual int WorkAnimationRestartVersion => 0;
@@ -50,7 +50,6 @@ public partial class COrder
     // looping work (which cannot align a swing to its damage point).
     public virtual IReadOnlyCollection<string> WorkAnimationSecondaryTags =>
         Array.Empty<string>();
-    public virtual bool Interruptable => true;
     public override string ToString()
     {
         COrderPoint pointOrder = this.AsPointOrder();

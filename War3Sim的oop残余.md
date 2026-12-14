@@ -43,7 +43,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 37,102 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**352 个文件 / 37,099 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -61,7 +61,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 最大文件：`GameHudScreen.cs` 1,210、`War3GameScene.Smoke.cs` 1,062、`Presentation.cs` 972、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`War3LoadingScreenRenderer.cs` 536、`MapSelectionScreen.cs` 518、`AllianceDialogFrame.cs` 497。
 
-剩余是结构性 OOP：`Ability` 的行为虚方法链已全部改类型分派（`OnEffect`/`OnSpawn`/`OnLevelUp`/`OnLevelDown`/`OnAdd`/`OnRemove`/`CheckCanTarget`/`CheckCanUse`/`OnCastFinished`/`OnDisabledStateChanged`/`OnDeath`/`ModifyIncomingDamage`）；剩余为订单族虚方法、`MovementExecution` 的转发壳（执行期状态已进 `MovementExecutionStorage` 实体；`Create(World,…)` 工厂在创建时挂 Storage，28 处 `new` 已切工厂；生命周期改为池化复用保留 Storage、未入池时 `Release`；类上剩转发属性，struct 化需先清理约 130 处 `?.`/`== null` 空语义）、`CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame` 与 `War3GameScene` 生命周期分片；`ConstructionProgress` 的构造期标量（Style/StartLifeFraction/InitialWorker/BaseGold/BaseLumber）已进 `War3ConstructionState`，只剩委托注入留在能力对象上。
+剩余是结构性 OOP：`Ability` 的行为虚方法链已全部改类型分派（`OnEffect`/`OnSpawn`/`OnLevelUp`/`OnLevelDown`/`OnAdd`/`OnRemove`/`CheckCanTarget`/`CheckCanUse`/`OnCastFinished`/`OnDisabledStateChanged`/`OnDeath`/`ModifyIncomingDamage`）；剩余为订单族 `WorkAnimation` 虚属性、`MovementExecution` 的转发壳（执行期状态已进 `MovementExecutionStorage` 实体；`Create(World,…)` 工厂在创建时挂 Storage，28 处 `new` 已切工厂；生命周期改为池化复用保留 Storage、未入池时 `Release`；类上剩转发属性，struct 化需先清理约 130 处 `?.`/`== null` 空语义）、`CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame` 与 `War3GameScene` 生命周期分片；`ConstructionProgress` 的构造期标量（Style/StartLifeFraction/InitialWorker/BaseGold/BaseLumber）已进 `War3ConstructionState`，只剩委托注入留在能力对象上。
 
 ## 4. 剩余路线与优先级
 

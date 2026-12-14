@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -27,6 +27,5 @@ public sealed class LocustReturnOrder : COrder
 {
     internal MovementExecution _move;
     internal UnitLegacy caster;
-    public override bool Interruptable => false;
     public LocustReturnOrder(UnitLegacy caster) { this.caster = caster; }
 }
