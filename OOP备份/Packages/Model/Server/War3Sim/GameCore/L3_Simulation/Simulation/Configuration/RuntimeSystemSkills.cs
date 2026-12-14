@@ -56,35 +56,13 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
     /// <summary>每次伐木量(DataA)。</summary>
     public int LumberPerTrip=>Math.Max(0,GetLevelInt("DataA"));
     /// <summary>采集周期秒(Dur)。</summary>
-    public float Interval { get; private set; }
+    public float Interval { get; internal set; }
     /// <summary>资源点搜索半径(Area)。</summary>
-    public float Radius { get; private set; }
+    public float Radius { get; internal set; }
     /// <summary>是否仅采金；通用 Ahar 支持采金和伐木。</summary>
-    public bool HarvestsGold { get; private set; }
+    public bool HarvestsGold { get; internal set; }
 
-    public void RefreshHarvestData()
-    {
-        int level=Math.Max(1,Level);
-        // Native 3fdf00: DataA -> chop amount, DataB -> lumber capacity;
-        // 3fde40 adds Ahar's DataC -> gold load.
-        Interval=Math.Max(World.TickSeconds,GetLevelFloat("Dur",0,1f));
-        // 物编实测(Static/MpqOut/War3Patch/Units/AbilityData.slk):
-        //   Ahar/Ahrl/Ahr2 的 Area1 = 900(非零)  -> 读得到, fallback 不生效;
-        //   Aaha(侍僧采金)的 Area 为空-> fallback 生效。
-        // 因此这里保留 900 并**显式留痕**: 走通用告警通道只会说"缺字段",
-        // 排查者无法判断"这个 900 是有据的缺省还是遗漏"。这里额外说明来源。
-        int radiusLevel=Math.Max(1,Level);
-        float harvestedRadius=GetLevelFloat("Area",0,900);
-        // 保留 900(见上)。这里额外打一条**独立 key** 的说明日志: 通用告警用的
-        // key 是 "rawcode|Area|level", 已经被ReadString 内部占用并去重,
-        // 若沿用同一个 key 这条说明会被静默吞掉。改用带语义后缀的 key 区分。
-        if(harvestedRadius==900f)
-            {}
-        Radius=Math.Max(0,harvestedRadius);
-        string code=(ObjectData?.GetString("code",ObjectData?.BaseId)??"").ToUpperInvariant();
-        // Aaha=侍僧采金; Ahar=通用采集(兽族/人族)
-        HarvestsGold=code.Equals("AAHA",StringComparison.Ordinal)||LumberPerTrip<=0&&GoldPerTrip>0;
-    }
+    public void RefreshHarvestData()=>HarvestAbilitySystem.RefreshHarvestData(this);
     public override void OnAdd()=>RefreshHarvestData();
     public override void OnLevelUp()=>RefreshHarvestData();
     public override void OnLevelDown()=>RefreshHarvestData();
@@ -149,8 +127,8 @@ public sealed class RuntimeDetectAbility : Ability
     public RuntimeDetectAbility(War3ObjectData objects) { HasPersistentCasterArts = true; }
 
     // Stock Adts uses CasterArt/Casterattach for the tower's persistent sentry eye.
-    readonly HashSet<UnitLegacy> _revealed=[];
-    private int DetectionPlayer{get;set;}=-1;
+    internal readonly HashSet<UnitLegacy> Revealed=[];
+    internal int DetectionPlayer{get;set;}=-1;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
@@ -161,25 +139,8 @@ public sealed class RuntimeDetectAbility : Ability
     public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
     public override void OnRemove()=>ClearDetection();
-    void ClearDetection()
-    {
-        foreach(var unit in _revealed)unit.RemoveAbilityDetection(DetectionPlayer);
-        _revealed.Clear();DetectionPlayer=-1;
-    }
-    bool Eligible(UnitLegacy unit)=>unit.Alive&&!unit.Removed&&!unit.Hidden
-        &&unit.Invisible&&Owner.World.AreEnemies(Owner,unit)
-        &&Vec2.Dist(Owner.Pos,unit.Pos)<=Radius;
-    internal void RefreshDetection()
-    {
-        if(Owner?.World==null||!Owner.Alive||Owner.Removed||Owner.Hidden
-            ||IsDisabled||Level<=0||DetectionLevel<=0||Radius<=0)
-        {ClearDetection();return;}
-        if(DetectionPlayer!=Owner.PlayerId){ClearDetection();DetectionPlayer=Owner.PlayerId;}
-        foreach(var unit in _revealed.ToArray())
-            if(!Eligible(unit)){unit.RemoveAbilityDetection(DetectionPlayer);_revealed.Remove(unit);}
-        foreach(var unit in RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Radius))
-            if(Eligible(unit)&&_revealed.Add(unit))unit.AddAbilityDetection(DetectionPlayer);
-    }
+    internal void RefreshDetection()=>DetectAbilitySystem.RefreshDetection(this);
+    internal void ClearDetection()=>DetectAbilitySystem.ClearDetection(this);
 }
 #endregion
 
@@ -213,12 +174,8 @@ public sealed class RuntimeTauntAbility : Ability
         OrderId="taunt";
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public bool IsEligibleTarget(UnitLegacy unit)=>unit!=null&&unit.Alive&&!unit.Removed&&!unit.Hidden
-        &&!Owner.World.AreAllied(Owner,unit)&&unit.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
-        &&unit.Attack!=null&&unit.SelectWeapon(Owner).Present
-        &&Vec2.Dist(Owner.Pos,unit.Pos)<=Math.Max(0,ConfiguredAreaOfEffect);
-    public bool TryAcquireComputerPoint(out Vec2 point)
-    {point=Owner.Pos;return CheckCanUse(null,point)&&RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Any(IsEligibleTarget);}
+    public bool IsEligibleTarget(UnitLegacy unit)=>TauntAbilitySystem.IsEligibleTarget(this,unit);
+    public bool TryAcquireComputerPoint(out Vec2 point)=>TauntAbilitySystem.TryAcquireComputerPoint(this,out point);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>TauntAbilitySystem.OnEffect(this,target,point);
 

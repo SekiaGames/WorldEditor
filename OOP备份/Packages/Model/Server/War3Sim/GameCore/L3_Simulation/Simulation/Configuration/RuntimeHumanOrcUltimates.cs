@@ -8,6 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     UnitVoodooField State()=>Owner?.EcsUnit?.GetComponent<UnitVoodooField>();
     UnitVoodooField Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitVoodooField>()??u.AddComponent<UnitVoodooField>();}return s;}
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
@@ -17,65 +18,15 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+    public override void OnDisabledStateChanged()=>VoodooAbilitySystem.OnDisabledStateChanged(this);
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>VoodooAbilitySystem.OnEffect(this,target,point);
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        Remaining=0;
-        RangeMembers.Clear();
-    }
+        =>VoodooAbilitySystem.OnCastFinished(this);
 
-    internal void RefreshProtectedUnits(bool force)
-    {
-        if(Owner?.World==null)return;
-        float radius=Math.Max(0,ConfiguredAreaOfEffect);
-        var members=RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,radius+Math.Max(1,Owner.World.MaximumCollisionRadiusForQuery())).Where(unit=>radius>0&&unit.Alive&&!unit.Removed
-            &&InProtectionRange(unit,radius)).ToHashSet();
-        TargetFlags targets=HasConfiguredTargets?ConfiguredTargets:
-            TargetFlags.Self|TargetFlags.Player|TargetFlags.Ally|TargetFlags.Alive|TargetFlags.Ground|TargetFlags.Air
-                |TargetFlags.Vulnerable|TargetFlags.Invulnerable;
-        // 562cb0 uses inherited 3e1080: the configured mask is checked before
-        // the Voodoo-specific unit gate. Stock targs excludes structures;
-        // custom masks may include them or select another relationship.
-        // 5657f0 rejects the state set by 56f210 -> 471800 on a channel source;
-        // 570e70 -> 46e560 clears it. Other channeling heroes are excluded too.
-        var eligible=members.Where(unit=>unit!=Owner&&!unit.State.Channeling
-            &&(force||!RangeMembers.Contains(unit))
-            &&unit.CanBeTargetedBy(Owner,targets,useHeroSpellRules:true))
-            .ToHashSet();
-        foreach(UnitLegacy unit in eligible)
-        {
-            var existing=unit.GetAbility<RuntimeVoodooBuff>();
-            if(existing!=null){existing.Caster=Owner;existing.RefreshProtection();continue;}
-            var buff=new RuntimeVoodooBuff();
-            var data=objects?.GetBuff("BOvd");
-            if(data!=null)buff.BindBuffObjectData("BOvd",data,1,Owner,this);
-            else buff.BindObjectData("BOvd",null,1);
-            buff.Caster=Owner;buff.SourceAbility=this;
-            buff.ApplyDuration(1,1);
-            unit.AddAbility(buff);
-        }
-        RangeMembers.Clear();
-        RangeMembers.UnionWith(members);
-    }
-
-    bool InProtectionRange(UnitLegacy target,float radius)
-    {
-        // 676e70 -> 03f100 -> 10c640 stores max(collision size,1)/32.
-        // RangeListener 10b210 adds that extent to its radius and compares
-        // squared distances strictly, using the engine's software floats.
-        float reach=NativeSpatialMath.NativeAdd(radius/32,
-            Math.Max(1,target.CollisionSize)/32);
-        float dx=NativeSpatialMath.NativeAdd(target.Pos.X/32,-Owner.Pos.X/32);
-        float dy=NativeSpatialMath.NativeAdd(target.Pos.Y/32,-Owner.Pos.Y/32);
-        float squared=NativeSpatialMath.NativeAdd(
-            NativeSpatialMath.NativeMultiply(dx,dx),NativeSpatialMath.NativeMultiply(dy,dy));
-        return NativeSpatialMath.NativeMultiply(reach,reach)>squared;
-    }
+    internal void RefreshProtectedUnits(bool force)=>VoodooAbilitySystem.RefreshProtectedUnits(this,force);
 }
 
 /// <summary>CBuffVoodoo: one shared, one-second protection refreshed by any source.</summary>
@@ -98,9 +49,10 @@ public RuntimeVoodooBuff() { _magic=false; }
 
 public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     UnitEarthquakeChannel State()=>Owner?.EcsUnit?.GetComponent<UnitEarthquakeChannel>();
     UnitEarthquakeChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitEarthquakeChannel>()??u.AddComponent<UnitEarthquakeChannel>();}return s;}
-    Vec2 Point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
+    internal Vec2 Point{get=>State()?.Point??default;set{var s=Ensure();if(s!=null)s.Point=value;}}
     internal Vec2 ChannelPoint{get=>Point;set=>Point=value;}
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
@@ -121,69 +73,16 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
             return radius<=0?Math.Max(0,GetLevelFloat("DataD",0,0)):radius;
         }
     }
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+    public override void OnDisabledStateChanged()=>EarthquakeAbilitySystem.OnDisabledStateChanged(this);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     public override void OnEffect(UnitLegacy target,Vec2 point)=>EarthquakeAbilitySystem.OnEffect(this,target,point);
 
 
-    internal void StepEffect()
-    {
-        World world=Owner?.World;
-        if(world==null)return;
-        string groundArt=AreaEffectArts.FirstOrDefault()
-            ??SpecialArts.FirstOrDefault()
-            ??@"Abilities\Spells\Orc\WarStomp\WarStompCaster.mdx";
-        world.AddSpecialEffect(groundArt,Point,lifeSpan:EffectInterval*2);
-        if(Radius>0)
-            TerrainDeformationTrigger.Crater(world,Point,Radius);
-        using var query=RuntimeSpatialUnitQuery.RentAround(world,Point,Radius);
-        var targets=query.Units;int count=0;
-        for(int i=0;i<targets.Count;i++)
-        {
-            UnitLegacy unit=targets[i];
-            if(unit.Alive&&!unit.Removed&&!unit.Invulnerable&&!unit.Untargetable
-                &&world.AreEnemies(Owner,unit)&&Vec2.Dist(unit.Pos,Point)<=Radius)targets[count++]=unit;
-        }
-        targets.RemoveRange(count,targets.Count-count);
-        foreach(UnitLegacy unit in targets)
-        {
-            if(unit.IsBuilding)
-            {
-                if(BuildingDamagePerSecond>0)unit.TakeDamage(new DamageData
-                {
-                    Source=Owner,Amount=BuildingDamagePerSecond*EffectInterval,
-                    AttackType=AttackType.Spells,DamageType=DamageType.Universal,
-                });
-                continue;
-            }
-            if(unit.MovementType==MovementType.Fly)continue;
-            // 5bb2b0 searches the hardcoded BOeq key across all sources.
-            RuntimeEarthquakeBuff existing=unit.Abilities
-                .OfType<RuntimeEarthquakeBuff>()
-                .FirstOrDefault(buff=>buff.Rawcode=="BOeq");
-            if(existing!=null)
-            {
-                existing.RefreshSlow(MoveSpeedReduction);
-                continue;
-            }
-            var slow=new RuntimeEarthquakeBuff(this,MoveSpeedReduction)
-            {
-                Duration=EffectInterval*2,
-            };
-            slow.BindBuffObjectData("BOeq",objects?.GetBuff("BOeq"),Math.Max(1,Level),Owner,this);
-            slow.Duration=2;slow.Permanent=false;
-            unit.AddAbility(slow);
-        }
-    }
+    internal void StepEffect()=>EarthquakeAbilitySystem.StepEffect(this);
 
     protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        // The timed BOeq recipient outlives the region until its last
-        // two-second refresh expires; ending one source must not erase another.
-        Remaining=0;
-    }
+        =>EarthquakeAbilitySystem.OnCastFinished(this);
 }
 
 public sealed class RuntimeEarthquakeBuff : Buff
