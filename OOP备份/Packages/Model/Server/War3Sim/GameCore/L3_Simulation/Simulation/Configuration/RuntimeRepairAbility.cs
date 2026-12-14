@@ -20,7 +20,7 @@ public sealed class RuntimeRepairAbility : Ability
         &&CheckConfiguredTarget(target);
 
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;
         point=default;

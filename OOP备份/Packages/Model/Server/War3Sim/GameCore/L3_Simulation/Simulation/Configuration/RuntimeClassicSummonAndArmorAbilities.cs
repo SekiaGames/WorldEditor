@@ -106,7 +106,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
     internal bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;
         point=Owner?.Pos??default;
@@ -168,7 +168,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
         // 5e70a0 reserves the combined +3d4 costs of AUfu and AUfn for AI.
         &&(!RuntimeDruidSpellAi.IsComputerEnabled(Owner)||Owner.Mana>=ManaCost
             +(Owner.Abilities.FirstOrDefault(a=>a.Rawcode=="AUfn")?.ManaCost??0));
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;
         // 3ef390 supplies context=0; AUfu +450 rejects every periodic candidate.

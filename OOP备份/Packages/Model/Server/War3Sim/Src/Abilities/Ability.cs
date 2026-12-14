@@ -227,12 +227,8 @@ public abstract class Ability
     // after the cast. Worker maintenance abilities override this to remain idle-only.
     public bool AutoCastPreemptsOrders { get; protected set; } = true;
     // 返回自动施法订单的目标。攻击法球只消费 AutoCastActive，不需要主动找目标。
-    public virtual bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
-    {
-        target=null;
-        point=default;
-        return false;
-    }
+    public bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
+        AbilityAutoCastDispatch.TryAcquire(this, out target, out point);
     // Command semantics come from the native ability type, never its artwork.
     // RefreshLevelData updates this cached trait on binding and runtime edits.
     internal bool _nativePassive { get => CastState.NativePassive; set => CastState.NativePassive = value; }

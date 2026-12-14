@@ -22,7 +22,7 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Organic|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {target=null;point=default;return false;}
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {
@@ -83,7 +83,7 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
     internal static bool MatchesTarget(UnitLegacy source,UnitLegacy target,TargetFlags targets)
         =>target.CanBeTargetedBy(source,targets,ignoreVisibility:true,useHeroSpellRules:true);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
         =>TryAcquireComputerTarget(out target,out point);
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {

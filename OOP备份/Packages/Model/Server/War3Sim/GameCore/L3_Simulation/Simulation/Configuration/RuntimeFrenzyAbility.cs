@@ -30,7 +30,7 @@ public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
     }
     public string FrenzyBuffRawcode => FrenzySystem.BuffRawcode(this);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=Owner?.Pos??default;
         if(!SupportsAutoCast||Owner?.World==null||!AbilityDispatch.CheckCanUse(this, null,point)

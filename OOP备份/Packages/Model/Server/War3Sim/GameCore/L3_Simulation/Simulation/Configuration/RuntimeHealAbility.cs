@@ -12,7 +12,7 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
 
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;
         point=default;

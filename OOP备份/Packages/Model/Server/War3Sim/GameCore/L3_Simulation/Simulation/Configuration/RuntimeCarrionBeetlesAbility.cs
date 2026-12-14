@@ -24,7 +24,7 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
     public float CorpseSearchRadius=>CarrionBeetlesSystem.CorpseSearchRadius(this);
     public int ActiveBeetleCount=>CarrionBeetlesSystem.ActiveBeetleCount(this);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         CarrionBeetlesSystem.TryAcquireAutoCastTarget(this,out target,out point);
 
 

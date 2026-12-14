@@ -36,7 +36,7 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
     public float MinimumWellMana=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public float AutoCastRange=>Math.Max(0,ConfiguredAreaOfEffect);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;
         if(Owner?.World==null||Owner.Mana<MinimumWellMana||IsDisabled)return false;
@@ -80,7 +80,7 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         &&(restoresMana?unit.Mana<unit.MaxMana-.01f:unit.Life<unit.MaxLife-.01f)
         &&CheckConfiguredTarget(unit);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=Owner?.Pos??default;
         if(Owner?.World==null||IsDisabled||Owner.Mana<ManaCost)return false;

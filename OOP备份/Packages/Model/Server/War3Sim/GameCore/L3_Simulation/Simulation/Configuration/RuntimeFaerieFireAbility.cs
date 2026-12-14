@@ -29,7 +29,7 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
     }
 
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;
         if(Owner?.World==null||IsDisabled||IsTechTreeLocked||CdRemaining>0||Owner.Mana<ManaCost)return false;

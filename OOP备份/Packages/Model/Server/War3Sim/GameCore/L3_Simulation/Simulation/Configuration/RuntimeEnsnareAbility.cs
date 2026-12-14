@@ -40,7 +40,7 @@ public sealed class RuntimeEnsnareAbility : Ability
     }
 
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;
         if(Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)

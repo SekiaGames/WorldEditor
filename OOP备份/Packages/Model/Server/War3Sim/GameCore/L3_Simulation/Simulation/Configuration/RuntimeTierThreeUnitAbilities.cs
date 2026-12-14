@@ -116,7 +116,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         DispelMagicAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
 
 
@@ -212,7 +212,7 @@ public sealed class RuntimeSpellStealAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
 
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         SpellStealAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
     internal UnitLegacy FindRecipient(UnitLegacy target) => SpellStealAbilitySystem.FindRecipient(this, target);
 

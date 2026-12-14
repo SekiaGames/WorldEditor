@@ -24,7 +24,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
-    public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
+    public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;
         if(Owner?.World==null||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)return false;
