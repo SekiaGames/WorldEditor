@@ -26,7 +26,7 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SoulBurnAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;

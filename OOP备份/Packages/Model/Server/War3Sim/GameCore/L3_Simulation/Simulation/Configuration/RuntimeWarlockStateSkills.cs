@@ -70,7 +70,7 @@ public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
             return targets;
         }
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritLinkAbilitySystem.OnEffect(this,target,point);
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.Removed&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
@@ -153,7 +153,6 @@ public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SubmergeAbilitySystem.OnEffect(this,target,point);
 
 }
 

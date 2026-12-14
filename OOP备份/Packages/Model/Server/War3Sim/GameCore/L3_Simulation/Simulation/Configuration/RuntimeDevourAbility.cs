@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -32,7 +32,6 @@ public sealed class RuntimeDevourAbility : Ability
         return target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DevourAbilitySystem.OnEffect(this,target,point);
 
 
     public override void OnDeath()=>ReleaseDevouredUnit(removeDead:false);

@@ -35,7 +35,7 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
     internal IEnumerable<UnitLegacy> Recipients()=>RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,ConfiguredAreaOfEffect).Where(u=>u.Alive&&!u.Removed
         &&Vec2.Dist(Owner.Pos,u.Pos)<=ConfiguredAreaOfEffect&&CheckConfiguredTarget(u))
         .OrderBy(u=>u.SimulationId);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemRegenerationAbilitySystem.OnEffect(this,target,point);
+
 
     internal void Apply(UnitLegacy recipient)
     {

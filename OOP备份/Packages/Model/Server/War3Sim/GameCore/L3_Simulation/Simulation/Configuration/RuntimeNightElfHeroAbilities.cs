@@ -28,7 +28,6 @@ public sealed class RuntimeManaBurnAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaBurnAbilitySystem.OnEffect(this,target,point);
 
 }
 
@@ -62,6 +61,5 @@ public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Abilit
         &&MaximumTrees>0
         &&SummonedUnitRawcode.Length==4;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ForceOfNatureAbilitySystem.OnEffect(this,target,point);
 
 }

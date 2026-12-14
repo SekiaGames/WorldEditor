@@ -20,6 +20,6 @@ public sealed class RuntimeWardAbility(War3ObjectData objects) : Ability
         }
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>WardAbilitySystem.OnEffect(this,target,point);
+
 
 }

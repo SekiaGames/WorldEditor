@@ -31,7 +31,6 @@ public sealed class HolyLight : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>HolyLightAbilitySystem.OnEffect(this,target,point);
 
 
 }

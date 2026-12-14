@@ -10,6 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeRaiseDeadAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>ObjectData?.GetString("code",ObjectData.BaseId)
         .Equals("Arai",StringComparison.OrdinalIgnoreCase)==true;
@@ -30,7 +31,6 @@ public sealed class RuntimeRaiseDeadAbility(War3ObjectData objects) : Ability
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         RaiseDeadSystem.TryAcquireAutoCastTarget(this,out target,out point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RaiseDeadSystem.Apply(this,objects);
 
     public UnitLegacy FindCorpse()=>RaiseDeadSystem.FindCorpse(this);
 }

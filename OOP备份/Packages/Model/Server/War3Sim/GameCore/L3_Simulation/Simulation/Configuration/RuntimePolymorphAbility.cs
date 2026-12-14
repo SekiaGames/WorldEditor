@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -32,7 +32,7 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
             .Where(id=>id.Length==4&&objects?.Get(id)!=null).ToArray();
         return pool.Length==0?"":pool[Owner.World.Rng.Next(pool.Length)];
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PolymorphAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

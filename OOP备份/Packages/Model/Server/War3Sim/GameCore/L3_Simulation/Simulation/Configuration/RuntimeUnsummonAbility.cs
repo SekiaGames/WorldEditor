@@ -29,6 +29,5 @@ public sealed class RuntimeUnsummonAbility : Ability
                 ()=>target.Abilities.Get<RuntimeGoldMineDepletion>()!=null,
                 ()=>target.RaceId)==0;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnsummonAbilitySystem.OnEffect(this,target,point);
 
 }

@@ -26,6 +26,5 @@ public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
         &&Vec2.Dist(Owner.Pos,target.Pos)<=ConfiguredAreaOfEffect;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>WarStompAbilitySystem.OnEffect(this,target,point);
 
 }

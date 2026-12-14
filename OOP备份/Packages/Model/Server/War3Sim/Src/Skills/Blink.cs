@@ -23,6 +23,5 @@ public sealed class Blink : Ability
         &&Owner!=null&&DestinationPathable(point)
         &&Vec2.Dist(Owner.Pos,point)>=MinimumRange;
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>BlinkAbilitySystem.OnEffect(this,target,point);
 
 }

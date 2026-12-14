@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -35,8 +35,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        CloudOfFogSystem.Begin(this,target,point);
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         CloudOfFogSystem.Finish(this);

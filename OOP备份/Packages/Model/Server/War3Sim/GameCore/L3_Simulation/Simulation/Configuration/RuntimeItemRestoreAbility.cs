@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -34,7 +34,6 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         return CanBenefit(Owner);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemRestoreAbilitySystem.OnEffect(this,target,point);
 
 
     internal IEnumerable<UnitLegacy> EligibleTargets()

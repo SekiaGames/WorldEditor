@@ -69,7 +69,6 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
         point=target?.Pos??default;return target!=null;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PurgeAbilitySystem.OnEffect(this,target,point);
 
 }
 

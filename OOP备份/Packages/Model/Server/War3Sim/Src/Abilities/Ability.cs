@@ -408,9 +408,8 @@ public abstract class Ability
     internal void SpawnPointArts(IReadOnlyList<string> arts, Vec2 point, IReadOnlyList<string> exclude = null)
         => AbilitySystem.SpawnPointArts(this, arts, point, exclude);
     public void OnChannel(UnitLegacy target, Vec2 point) { }
-    public virtual void OnEffect(UnitLegacy target, Vec2 point) { }
     public virtual void OnEffectDestructable(object target, Vec2 point)
-        => OnEffect(null,point);
+        => AbilityDispatchSystem.OnEffect(this,null,point);
 
 
 

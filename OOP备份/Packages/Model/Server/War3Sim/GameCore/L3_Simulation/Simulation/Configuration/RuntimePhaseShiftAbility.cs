@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -23,7 +23,7 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
             ||Owner.State.Is(StateModType.DisableAutoCast)||!CheckCanUse(null,Owner.Pos))return;
         Begin(null,Owner.Pos);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PhaseShiftAbilitySystem.OnEffect(this,target,point);
+
 
     public override void OnRemove()
     {

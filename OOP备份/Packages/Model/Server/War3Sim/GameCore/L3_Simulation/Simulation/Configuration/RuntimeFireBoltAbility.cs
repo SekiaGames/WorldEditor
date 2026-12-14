@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -23,7 +23,7 @@ public sealed class RuntimeFireBoltAbility : Ability
         return value.Length>4?value[..4]:value; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>FireBoltAbilitySystem.OnEffect(this,target,point);
+
 
     internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)
     {

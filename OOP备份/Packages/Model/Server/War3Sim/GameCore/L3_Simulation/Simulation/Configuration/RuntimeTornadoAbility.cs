@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -26,7 +26,6 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     public UnitLegacy LastCreatedUnit=>_summoned;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>TornadoAbilitySystem.OnEffect(this,target,point);
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {

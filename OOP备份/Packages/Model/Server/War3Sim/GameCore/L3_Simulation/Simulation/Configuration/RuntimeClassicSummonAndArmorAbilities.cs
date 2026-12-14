@@ -16,7 +16,7 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public int MaximumSummonCount=>Math.Max(MinimumSummonCount,GetLevelInt("DataC",0,MinimumSummonCount));
     public float SummonDelay=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkPortalAbilitySystem.OnEffect(this,target,point);
+
 
     public override void OnRemove()=>DarkPortalAbilitySystem.OnRemove(this);
     internal void DeliverSummons(World world,Vec2 point)=>DarkPortalAbilitySystem.DeliverSummons(this,world,point);
@@ -61,7 +61,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     public override void OnLevelUp()=>SyncInferno();
     public override void OnLevelDown()=>SyncInferno();
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RainOfChaosAbilitySystem.OnEffect(this,target,point);
+
 
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
@@ -82,7 +82,7 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
     public string SummonedUnitRawcode=>NormalizeRawcode(GetLevelString("UnitID",0));
     public string BuffRawcode=>NormalizeRawcode(GetLevelString("BuffID",0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>VengeanceAbilitySystem.OnEffect(this,target,point);
+
 
     static string NormalizeRawcode(string value)=>string.IsNullOrWhiteSpace(value)
         ||value=="-"?"":value.Length>4?value[..4]:value;
@@ -110,7 +110,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
     // Inherited +478=527150: admit the whole batch; do not partially fill a cap.
     bool HasCapacity=>ActiveSpiritCount+SummonCount+SecondarySummonCount<=MaximumSpirits;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpiritOfVengeanceAbilitySystem.OnEffect(this,target,point);
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.World!=null&&HasCapacity&&EligibleCorpses().Any();
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
@@ -189,7 +189,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
         &&(AutoCastActive||RuntimeDruidSpellAi.IsComputerEnabled(Owner))
         &&RuntimeDruidSpellAi.CanInterrupt(Owner);
     public override bool ReceivesPlayerCombatAlarm=>SupportsAutoCast&&AutoCastActive;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>FrostArmorAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

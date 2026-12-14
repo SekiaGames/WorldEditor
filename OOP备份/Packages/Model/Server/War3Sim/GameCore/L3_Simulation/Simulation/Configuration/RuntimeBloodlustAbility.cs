@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
     public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(BloodlustBuffRawcode)
@@ -65,9 +66,6 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
         return ratio>.1f&&(ratio>=.5f||Owner.Mana==Owner.MaxMana);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-        =>ApplyBuff(objects,this,Owner,target,BloodlustBuffRawcode,AttackSpeedFactor,
-            MoveSpeedFactor,ScaleFactor,NormalDuration,HeroDuration);
 
     internal static void ApplyBuff(War3ObjectData objects,Ability source,UnitLegacy caster,UnitLegacy target,
         string rawcode,float attack,float move,float scale,float normalDuration,float heroDuration)

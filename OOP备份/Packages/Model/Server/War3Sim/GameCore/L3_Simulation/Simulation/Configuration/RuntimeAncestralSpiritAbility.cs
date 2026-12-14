@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -66,6 +66,6 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
         point=target?.Pos??Owner.Pos;
         return target!=null;
     }
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>AncestralSpiritAbilitySystem.OnEffect(this,target,point);
+
 
 }

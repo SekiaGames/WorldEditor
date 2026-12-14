@@ -25,8 +25,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        MirrorImageSystem.Begin(this);
     public override void OnRemove()=>MirrorImageSystem.Clear(this);
     public override void OnDeath(){base.OnDeath();MirrorImageSystem.Clear(this);}
 

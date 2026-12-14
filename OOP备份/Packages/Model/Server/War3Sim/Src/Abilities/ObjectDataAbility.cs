@@ -7,8 +7,7 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataAbility : Ability
 {
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-        =>SpellLightningVisuals.CreateBeam(Owner?.World,Owner,target,LightningEffects);
+
     void NotifyInventoryChanged()
     {
         string code=(ObjectData?.GetString("code",ObjectData.BaseId)??Rawcode)?.Trim();

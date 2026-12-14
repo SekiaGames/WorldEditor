@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using ET.OpenWC3.Pathing;
 
@@ -27,7 +27,7 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(null,point)
         &&MilitiaSystem.HasUsableHall(this,target);
     public bool Issue(bool militia,UnitLegacy hall=null)=>MilitiaSystem.Issue(this,militia,hall);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>Issue(!IsMilitia,target);
+
     public bool Convert(bool militia)=>MilitiaSystem.Convert(this,militia);
 
 
@@ -58,7 +58,7 @@ public sealed class RuntimeCallToArmsAbility : Ability
     public bool Active {get;internal set;}
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852083:852082;
     public override bool CheckCastOrder(int order)=>order==852082?!Active:order==852083&&Active;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>Request(!Active);
+
     public bool Request(bool militia)=>MilitiaSystem.Request(this,militia);
     internal bool AnyMilitiaOrPending()=>MilitiaSystem.AnyMilitiaOrPending(this);
 }

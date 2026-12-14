@@ -5,6 +5,7 @@
 
 public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public int SummonCount=>CarrionBeetlesSystem.SummonCount(this);
@@ -27,8 +28,6 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         CarrionBeetlesSystem.TryAcquireAutoCastTarget(this,out target,out point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        CarrionBeetlesSystem.Apply(this,objects);
 
     public override void OnRemove()
     {

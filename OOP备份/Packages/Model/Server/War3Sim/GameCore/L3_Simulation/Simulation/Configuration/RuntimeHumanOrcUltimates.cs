@@ -20,7 +20,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override void OnDisabledStateChanged()=>VoodooAbilitySystem.OnDisabledStateChanged(this);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>VoodooAbilitySystem.OnEffect(this,target,point);
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)
@@ -76,7 +75,6 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     public override void OnDisabledStateChanged()=>EarthquakeAbilitySystem.OnDisabledStateChanged(this);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>EarthquakeAbilitySystem.OnEffect(this,target,point);
 
 
     internal void StepEffect()=>EarthquakeAbilitySystem.StepEffect(this);
@@ -127,7 +125,6 @@ public sealed class RuntimeMassTeleportAbility : Ability
             &&!target.State.Channeling
             &&(Owner.World?.AreAllied(Owner,target)??target.Team==Owner.Team);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>MassTeleportAbilitySystem.OnEffect(this,target,point);
 
 
     internal void CompleteTeleport()

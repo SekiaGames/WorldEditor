@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -25,7 +25,6 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
         return RuntimeSpatialUnitQuery.CorpsesAround(owner.World,owner.Pos,Math.Max(0,ConfiguredAreaOfEffect)).Count(unit=>IsEligibleCorpse(owner,unit));
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>AnimateDeadAbilitySystem.OnEffect(this,target,point);
 
 
     /// <summary>真正复活阵亡单位本身：满血、类型初始魔法、恢复空间占用，

@@ -79,7 +79,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
         string fallback=field switch {"DataC"=>"nshf","DataD"=>"nsha","DataE"=>"nshw",_=>"nshe"};
         return objects?.Get(fallback)!=null?[fallback]:[];
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>HexAbilitySystem.OnEffect(this,target,point);
+
 
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"

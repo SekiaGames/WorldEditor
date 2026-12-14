@@ -14,6 +14,6 @@ public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Abilit
     internal War3ObjectData Objects=>objects;
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemPlaceMineAbilitySystem.OnEffect(this,target,point);
+
 
 }

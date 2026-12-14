@@ -5,6 +5,7 @@
 
 public sealed class RuntimeEntanglingRootsAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamagePerSecond=>EntanglingRootsAbilitySystem.DamagePerSecond(this);
     public float NormalDuration=>EntanglingRootsAbilitySystem.NormalDuration(this);
@@ -19,8 +20,6 @@ public sealed class RuntimeEntanglingRootsAbility(War3ObjectData objects) : Abil
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         EntanglingRootsAbilitySystem.CheckCanTarget(this,target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        EntanglingRootsAbilitySystem.Apply(this,target,point,objects);
 }
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -72,7 +72,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         // DataB=1 has Rng=0 and uses CastOrder's actual contact approach.
         return partner;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>CoupleAbilitySystem.OnEffect(this,target,point);
+
 
     internal void ClearPair()
     {

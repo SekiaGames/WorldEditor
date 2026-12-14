@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Charm（ANch）：校验 DataA 单位等级上限并永久转移所有权。</summary>
@@ -22,6 +22,5 @@ public sealed class RuntimeCharmAbility : Ability
         &&target.TypeLevel<=MaximumCreepLevel
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>CharmAbilitySystem.OnEffect(this,target,point);
 
 }

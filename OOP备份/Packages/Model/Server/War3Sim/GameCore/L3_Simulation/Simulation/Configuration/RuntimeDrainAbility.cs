@@ -49,7 +49,6 @@ public sealed class RuntimeDrainAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>DrainAbilitySystem.CheckCanTarget(this,target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DrainAbilitySystem.OnEffect(this,target,point);
 
     internal void DrainOnce()=>DrainAbilitySystem.DrainOnce(this);
 

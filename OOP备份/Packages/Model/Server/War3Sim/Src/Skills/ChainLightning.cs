@@ -58,6 +58,6 @@ public sealed class ChainLightning : Ability
     public TargetFlags ChainTargets => HasConfiguredTargets
         ? ConfiguredTargets
         : AllowedTargets;
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>ChainLightningAbilitySystem.OnEffect(this,target,point);
+
 
 }

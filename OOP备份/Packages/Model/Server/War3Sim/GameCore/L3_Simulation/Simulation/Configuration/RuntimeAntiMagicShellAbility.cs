@@ -30,7 +30,7 @@ public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Abili
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true)
         &&(target.Identity.Is(Classification.Summoned)
             ||War3UnitBridge.FindAntiMagicShell(target)==null);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>AntiMagicShellAbilitySystem.OnEffect(this,target,point);
+
 
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"

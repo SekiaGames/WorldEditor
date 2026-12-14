@@ -38,8 +38,6 @@ public sealed class RuntimeStampedeAbility : Ability
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        StampedeSystem.Begin(this,point);
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         StampedeSystem.Finish(this);

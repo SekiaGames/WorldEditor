@@ -43,7 +43,6 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnholyFrenzyAbilitySystem.OnEffect(this,target,point);
 
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
@@ -98,7 +97,7 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
             .OrderBy(unit=>Owner.DistanceTo(unit)).ThenBy(unit=>unit.SimulationId).FirstOrDefault();
         point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnstableConcoctionAbilitySystem.OnEffect(this,target,point);
+
 
     public static float LimitSplash(float damage,float maximum,int candidates)
         =>maximum!=0&&candidates>0&&damage*candidates>maximum?maximum/candidates:damage;

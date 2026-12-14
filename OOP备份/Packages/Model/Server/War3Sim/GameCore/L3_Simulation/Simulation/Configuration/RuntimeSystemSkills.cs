@@ -91,7 +91,6 @@ public sealed class RuntimeReturnResourceAbility : Ability
     public int LumberAmount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ReturnResourceAbilitySystem.OnEffect(this,target,point);
 
     /// <summary>
     /// 交付资源(可由订单层在到达基地时直接调用)。
@@ -177,7 +176,6 @@ public sealed class RuntimeTauntAbility : Ability
     public bool IsEligibleTarget(UnitLegacy unit)=>TauntAbilitySystem.IsEligibleTarget(this,unit);
     public bool TryAcquireComputerPoint(out Vec2 point)=>TauntAbilitySystem.TryAcquireComputerPoint(this,out point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>TauntAbilitySystem.OnEffect(this,target,point);
 
 
 }
@@ -275,7 +273,6 @@ public sealed class RuntimeDetonateAbility : Ability
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DetonateAbilitySystem.OnEffect(this,target,point);
 
 }
 #endregion

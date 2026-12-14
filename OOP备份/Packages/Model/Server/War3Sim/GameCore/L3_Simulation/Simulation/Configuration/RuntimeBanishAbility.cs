@@ -5,13 +5,12 @@
 
 public sealed class RuntimeBanishAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>BanishAbilitySystem.CheckCanTarget(this,target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)
-        =>BanishAbilitySystem.Apply(this,target,point,objects);
 }
 
 

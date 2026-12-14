@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -25,7 +25,7 @@ public sealed class RuntimeBattleRoarAbility : Ability
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>BattleRoarAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

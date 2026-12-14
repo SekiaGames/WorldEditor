@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -32,7 +32,7 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>TranquilityAbilitySystem.Begin(this,target,point);
+
     internal void UpdateRecipients()=>TranquilityAbilitySystem.UpdateRecipients(this);
     internal void ClearRecipients()=>TranquilityAbilitySystem.ClearRecipients(this);
 

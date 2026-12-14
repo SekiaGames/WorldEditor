@@ -26,6 +26,5 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>HowlOfTerrorAbilitySystem.OnEffect(this,target,point);
 
 }

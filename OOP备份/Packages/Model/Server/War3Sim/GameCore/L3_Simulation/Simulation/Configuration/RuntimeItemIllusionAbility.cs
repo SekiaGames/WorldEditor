@@ -26,7 +26,6 @@ public sealed class RuntimeItemIllusionAbility : Ability
         target?.Alive==true&&!target.IsBuilding
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemIllusionAbilitySystem.OnEffect(this,target,point);
 
 }
 

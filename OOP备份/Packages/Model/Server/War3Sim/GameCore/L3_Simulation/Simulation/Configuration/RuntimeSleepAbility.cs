@@ -32,7 +32,7 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
         Owner?.World!=null&&target?.Alive==true&&!target.Removed
         &&target.World==Owner.World&&NativeSpellTargetRules.Matches(this,target)
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SleepAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;

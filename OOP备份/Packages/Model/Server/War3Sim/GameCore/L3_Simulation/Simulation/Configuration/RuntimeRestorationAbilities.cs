@@ -30,7 +30,6 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
             ||(mana&&((FullRestorationFlags&2)!=0||target.Mana<target.MaxMana));
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RejuvenationAbilitySystem.OnEffect(this,target,point);
 
 }
 
@@ -81,7 +80,6 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
         return CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>MoonWellReplenishAbilitySystem.OnEffect(this,target,point);
 
 }
 
@@ -122,6 +120,5 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         return any&&CheckCanUse(null,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>StatueReplenishAbilitySystem.OnEffect(this,target,point);
 
 }

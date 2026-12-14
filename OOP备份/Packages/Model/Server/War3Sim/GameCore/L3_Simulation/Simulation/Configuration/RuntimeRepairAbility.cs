@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Arep: manual/autocast repair entry. The sustained work order is owned by JASS construction runtime.</summary>
@@ -64,6 +64,5 @@ public sealed class RuntimeRepairAbility : Ability
         return true;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RepairAbilitySystem.OnEffect(this,target,point);
 
 }

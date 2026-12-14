@@ -1,4 +1,4 @@
-namespace ET.OpenWC3.Game;
+﻿namespace ET.OpenWC3.Game;
 
 /// <summary>Alsh: a periodic ground area spell attached to a target unit.</summary>
 
@@ -43,7 +43,7 @@ public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Abil
         {world.ReturnUnitListForAura(neighbors);world.ReturnUnitListForAura(carriers);}
         point=target?.Pos??default;return target!=null;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>LightningShieldAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

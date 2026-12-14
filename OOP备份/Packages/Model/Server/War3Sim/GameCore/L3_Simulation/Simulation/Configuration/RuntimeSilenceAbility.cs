@@ -38,7 +38,7 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
     }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SilenceAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

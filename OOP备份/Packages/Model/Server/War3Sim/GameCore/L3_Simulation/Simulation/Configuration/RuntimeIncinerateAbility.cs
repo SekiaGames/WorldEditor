@@ -26,7 +26,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         Owner.Attack?.CommitAttackCooldown(new(cooldown,point,cooldown-point));
         return (point,cooldown-point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>IncinerateAbilitySystem.OnEffect(this,target,point);
+
 
     public string IncinerateBuffRawcode { get {
         string value=GetLevelString("BuffID",0);

@@ -21,7 +21,6 @@ public sealed class RuntimeResurrectionAbility : Ability
 
     public int CountEligibleCorpses()=>EligibleCorpses().Take(MaximumCorpses).Count();
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ResurrectionAbilitySystem.OnEffect(this,target,point);
 
 
     internal void ReviveCorpse(UnitLegacy owner,UnitLegacy corpse)

@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 ﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,6 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCurseAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
     public float MissChance=>CurseAbilitySystem.MissChance(this);
@@ -46,8 +47,6 @@ public sealed class RuntimeCurseAbility(War3ObjectData objects) : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        CurseAbilitySystem.Apply(this,target,point,objects);
 
     bool IsCursed(UnitLegacy candidate)
     {

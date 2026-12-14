@@ -44,6 +44,5 @@ public sealed class RuntimeCrippleAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>CrippleAbilitySystem.OnEffect(this,target,point);
 
 }

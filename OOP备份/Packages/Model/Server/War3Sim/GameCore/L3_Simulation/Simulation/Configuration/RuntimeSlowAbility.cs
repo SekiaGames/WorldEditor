@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,7 +59,6 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
         return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SlowAbilitySystem.OnEffect(this,target,point);
 
 
     bool IsSlowed(UnitLegacy candidate)

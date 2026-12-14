@@ -36,7 +36,6 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
         return NativeSpellTargetRules.Matches(this,target,"AHtc");
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ThunderClapAbilitySystem.OnEffect(this,target,point);
 
 }
 

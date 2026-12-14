@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -40,7 +40,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
         Owner.Attack?.CommitAttackCooldown(new(cooldown,point,cooldown-point));
         return(point,cooldown-point);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PoisonArrowsAbilitySystem.OnEffect(this,target,point);
+
 
     public void PrepareAttack(UnitLegacy target)
     {

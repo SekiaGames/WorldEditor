@@ -11,6 +11,6 @@ public sealed class RuntimePermanentAttributeAbility : Ability
             &&(target==null||ReferenceEquals(target,Owner));
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)
         =>Owner?.Alive==true&&base.CheckCanUse(target,point);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PermanentAttributeAbilitySystem.OnEffect(this,target,point);
+
 
 }

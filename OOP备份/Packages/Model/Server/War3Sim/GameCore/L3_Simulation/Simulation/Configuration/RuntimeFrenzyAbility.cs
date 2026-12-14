@@ -6,6 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Afzy",StringComparison.OrdinalIgnoreCase);
@@ -46,8 +47,6 @@ public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
         return ratio>.1f&&(ratio>=.5f||Owner.Mana==Owner.MaxMana);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        FrenzySystem.Apply(this,objects);
 
     bool IsFrenzyActive()=>FrenzySystem.IsFrenzyActive(this);
 }

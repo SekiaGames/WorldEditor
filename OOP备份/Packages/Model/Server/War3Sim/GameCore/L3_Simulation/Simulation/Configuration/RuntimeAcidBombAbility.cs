@@ -19,7 +19,7 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>AcidBombAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

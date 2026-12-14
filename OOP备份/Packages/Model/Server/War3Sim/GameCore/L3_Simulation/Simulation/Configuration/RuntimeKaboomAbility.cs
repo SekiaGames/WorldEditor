@@ -38,6 +38,5 @@ public sealed class RuntimeKaboomAbility : Ability
         return unit.IsBuilding?damage*StructureDamageMultiplier:damage;
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>KaboomAbilitySystem.OnEffect(this,target,point);
 
 }

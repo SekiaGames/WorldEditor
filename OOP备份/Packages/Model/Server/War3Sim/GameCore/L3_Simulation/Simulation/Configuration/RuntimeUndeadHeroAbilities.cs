@@ -13,7 +13,7 @@ public sealed class RuntimeDeathCoilAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float HealAmount=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public TargetFlags AllowedTargets=>GetLevelTargets();
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathCoilAbilitySystem.OnEffect(this,target,point);
+
 
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
@@ -58,7 +58,7 @@ public sealed class RuntimeDeathPactAbility : Ability
         &&Owner.World.AreAllied(Owner,target)
         &&(AllowedTargets==TargetFlags.None
             ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathPactAbilitySystem.OnEffect(this,target,point);
+
 
     internal static void ApplyConversion(UnitLegacy owner,UnitLegacy target,float manaFactor,float lifeFactor,
         bool absoluteMana,bool absoluteLife,bool keepTarget)
@@ -124,7 +124,7 @@ public sealed class RuntimeDarkRitualAbility : Ability
         &&Owner.World.AreAllied(Owner,target)
         &&(AllowedTargets==TargetFlags.None
             ||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true));
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkRitualAbilitySystem.OnEffect(this,target,point);
+
 
 }
 
@@ -154,7 +154,6 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ImpaleAbilitySystem.OnEffect(this,target,point);
 
 
     public bool CanAffect(UnitLegacy candidate)=>Owner?.World!=null&&candidate?.Alive==true

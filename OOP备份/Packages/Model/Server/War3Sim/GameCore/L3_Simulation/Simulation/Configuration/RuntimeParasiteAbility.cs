@@ -9,6 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeParasiteAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>RuntimeAbilityNumbers.ResolveBaseCode(ObjectData)=="ANpa";
@@ -29,8 +30,6 @@ public sealed class RuntimeParasiteAbility(War3ObjectData objects) : Ability
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)=>
         ParasiteAbilitySystem.TryAcquireAutoCastTarget(this,out target,out point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        ParasiteAbilitySystem.Apply(this,target,point,objects);
 }
 
 

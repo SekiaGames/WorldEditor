@@ -26,6 +26,6 @@ public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
     public int ConversionLumber(UnitLegacy target)
         =>(int)Math.Clamp(Math.Floor(Math.Max(0,objects?.Get(target.TypeId)?.GetInt("lumbercost",0)??0)
             *LumberCostFactor+.5f),0,int.MaxValue);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>TransmuteAbilitySystem.OnEffect(this,target,point);
+
 
 }

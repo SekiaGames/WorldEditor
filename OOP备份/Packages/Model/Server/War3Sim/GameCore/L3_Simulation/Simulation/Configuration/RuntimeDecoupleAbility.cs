@@ -17,6 +17,6 @@ public sealed class RuntimeDecoupleAbility(War3ObjectData objects,Func<War3Objec
     bool CanSplit()=>!IsDisabled&&Level>0&&Owner?.Alive==true&&!Owner.Removed&&Owner.World!=null
         &&objects.Get(UnitId("DataA"))!=null&&objects.Get(UnitId("DataB"))!=null;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)&&CanSplit();
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DecoupleAbilitySystem.OnEffect(this,target,point);
+
 
 }

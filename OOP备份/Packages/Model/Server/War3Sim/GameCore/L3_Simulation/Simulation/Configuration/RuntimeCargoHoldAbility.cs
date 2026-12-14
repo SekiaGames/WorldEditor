@@ -57,7 +57,7 @@ public class RuntimeCargoHoldAbility : Ability
         &&Transport?.Passengers.Contains(target)==true;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)=>
         new TransportUnloadOrder(Transport,target,Owner.Pos);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>UnitCargoHoldOps.QueueUnload(Transport,target,Owner.Pos);
+
     public void SyncCargoHoldData()
     {
         Unit unit=Owner?.EcsUnit;

@@ -32,6 +32,5 @@ public sealed class Avatar : Ability
     public override bool CheckCanUse(UnitLegacy target, Vec2 point)
         => base.CheckCanUse(target, point) && Level >= 1;   // 终极需学习
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>AvatarAbilitySystem.OnEffect(this,target,point);
 
 }

@@ -24,7 +24,6 @@ public sealed class RuntimeDarkSummoningAbility : Ability
     public override void OnLevelUp()=>RefreshDarkSummoningData();
     public override void OnLevelDown()=>RefreshDarkSummoningData();
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DarkSummoningAbilitySystem.OnEffect(this,target,point);
 
 
     internal bool IsPullable(UnitLegacy unit)

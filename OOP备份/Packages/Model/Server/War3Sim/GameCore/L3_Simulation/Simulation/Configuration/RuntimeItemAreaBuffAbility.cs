@@ -23,7 +23,7 @@ public sealed class RuntimeItemAreaBuffAbility(
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Ally|TargetFlags.Self|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemAreaBuffAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

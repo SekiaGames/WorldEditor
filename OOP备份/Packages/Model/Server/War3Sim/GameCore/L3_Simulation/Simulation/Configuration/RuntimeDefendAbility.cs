@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>Footman Defend (Adef): attack-type mitigation and movement penalty.</summary>
@@ -29,7 +29,7 @@ public sealed class RuntimeDefendAbility : Ability
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852056:852055;
     public override bool CheckCastOrder(int orderId)=>orderId==852055&&!Active
         ||orderId==852056&&Active;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SetActive(CastOrderId==852055);
+
     public override void OnRemove()=>SetActive(false);
     public override void OnDeath()=>SetActive(false);
 

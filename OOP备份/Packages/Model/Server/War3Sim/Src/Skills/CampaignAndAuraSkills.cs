@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using ET.OpenWC3.Game;
@@ -62,7 +62,6 @@ public sealed class FarSight : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => true;
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.FarSight(this,target,point);
 
 }
 
@@ -113,7 +112,6 @@ public sealed class FingerOfDeath : Ability
         return CheckConfiguredTarget(target);
     }
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.FingerOfDeath(this,target,point);
 
 }
 
@@ -131,7 +129,6 @@ public sealed class SoulPreservation : Ability
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
         => target?.Alive == true && !target.Removed && CheckConfiguredTarget(target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.SoulPreservation(this,target,point);
 
 }
 
@@ -180,7 +177,6 @@ public sealed class DarkConversion : Ability
                 StringComparison.OrdinalIgnoreCase);
     }
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>CampaignAndAuraAbilitySystem.DarkConversion(this,target,point);
 
 }
 

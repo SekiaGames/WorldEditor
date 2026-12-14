@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 ﻿namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
 {
+    internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
@@ -10,8 +11,6 @@ public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>
-        InvisibilityAbilitySystem.Apply(this,target,point,objects);
 }
 
 

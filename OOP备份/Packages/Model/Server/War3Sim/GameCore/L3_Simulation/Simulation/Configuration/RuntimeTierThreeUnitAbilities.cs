@@ -127,7 +127,6 @@ public sealed class RuntimeDispelMagicAbility : Ability
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         DispelMagicAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DispelMagicAbilitySystem.OnEffect(this,target,point);
 
 
 }
@@ -158,7 +157,7 @@ public sealed class RuntimePossessionAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
         &&target.CanBeTargetedBy(Owner,CastTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>PossessionAbilitySystem.OnEffect(this,target,point);
+
 
     internal bool IsStillValidChannelTarget(UnitLegacy target)=>target?.Alive==true&&!target.Removed
         &&!target.IsHero&&target.TypeLevel<=MaximumLevel
@@ -226,7 +225,6 @@ public sealed class RuntimeControlMagicAbility : Ability
         ControlMagicAbilitySystem.CheckBeforeQueue(this, target, point);
     public bool ChargeControlMagicCost() => ControlMagicAbilitySystem.ChargeControlMagicCost(this);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ControlMagicAbilitySystem.OnEffect(this,target,point);
 
 }
 
@@ -245,6 +243,5 @@ public sealed class RuntimeSpellStealAbility : Ability
         SpellStealAbilitySystem.TryAcquireAutoCastTarget(this, out target, out point);
     internal UnitLegacy FindRecipient(UnitLegacy target) => SpellStealAbilitySystem.FindRecipient(this, target);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpellStealAbilitySystem.OnEffect(this,target,point);
 
 }

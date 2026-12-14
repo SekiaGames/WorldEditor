@@ -36,6 +36,5 @@ public sealed class WhirlWind : Ability
     public override bool CheckCanUse(UnitLegacy target, Vec2 point)
         => base.CheckCanUse(target, point) && Level >= 1;
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>WhirlWindAbilitySystem.OnEffect(this,target,point);
 
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -38,7 +38,6 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ShadowStrikeAbilitySystem.OnEffect(this,target,point);
 
 
     internal readonly struct Payload

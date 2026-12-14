@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -22,7 +22,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
         if(target?.Alive!=true||target.Removed||target.Life>=target.MaxLife)return false;
         return target.CanBeTargetedBy(caster,targets,useHeroSpellRules:true);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealingWaveAbilitySystem.OnEffect(this,target,point);
+
 
 }
 
@@ -53,7 +53,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DeathAndDecayAbilitySystem.OnEffect(this,target,point);
+
     internal void UpdateMembership()=>DeathAndDecayAbilitySystem.UpdateMembership(this);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 

@@ -72,7 +72,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         // 620870: >10%; between 10% and 30% only while caster mana is full.
         return ratio>.1f&&(ratio>=.3f||Owner.Mana==Owner.MaxMana);
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>InnerFireAbilitySystem.OnEffect(this,target,point);
+
 
     static string Normalize(string value)=>string.IsNullOrWhiteSpace(value)||value=="-"
         ?"":value.Length>4?value[..4]:value;

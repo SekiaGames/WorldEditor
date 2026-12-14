@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -17,7 +17,7 @@ public sealed class RuntimeStandDownAbility : Ability
         UnitCargoHoldData hold=Owner.CargoHold.Entity;
         return hold!=null&&hold.Passengers.Count>0;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>StandDownAbilitySystem.OnEffect(this,target,point);
+
 
 }
 
@@ -36,6 +36,6 @@ public sealed class RuntimeBattleStationsAbility : Ability
     public bool CanEnter(UnitLegacy unit)=>unit!=null
         &&unit.TypeId==GetLevelString("UnitID",fallback:"opeo")
         &&!unit.IsIllusion&&!unit.Is(Classification.Summoned);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>BattleStationsAbilitySystem.OnEffect(this,target,point);
+
 
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -17,6 +17,6 @@ public sealed class RuntimeItemHealAreaAbility : Ability
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     internal void SpawnItemHealAreaArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ItemHealAreaAbilitySystem.OnEffect(this,target,point);
+
 
 }

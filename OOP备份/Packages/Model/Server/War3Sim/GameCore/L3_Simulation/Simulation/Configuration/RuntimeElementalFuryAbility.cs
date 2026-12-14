@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -27,7 +27,6 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ElementalFuryAbilitySystem.OnEffect(this,target,point);
 
 
     internal bool HasSurvivor=>Elements.Any(unit=>unit?.Alive==true&&!unit.Removed);

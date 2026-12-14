@@ -16,7 +16,7 @@ public sealed class RuntimeEnsnareAbility : Ability
         .Equals("Aweb",StringComparison.OrdinalIgnoreCase);
     public float AirUnitLowerDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float AirUnitHeight=>Math.Max(0,GetLevelFloat("DataB",0,0));
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>EnsnareAbilitySystem.OnEffect(this,target,point);
+
     public float MeleeRange=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));

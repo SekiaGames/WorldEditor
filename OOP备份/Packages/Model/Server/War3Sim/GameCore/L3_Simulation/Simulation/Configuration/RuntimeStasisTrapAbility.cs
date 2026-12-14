@@ -27,7 +27,7 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
     }
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>StasisTrapAbilitySystem.OnEffect(this,target,point);
+
 
 
     // 5f20b0: combat alarm only. At least five nearby enemies, or the caster

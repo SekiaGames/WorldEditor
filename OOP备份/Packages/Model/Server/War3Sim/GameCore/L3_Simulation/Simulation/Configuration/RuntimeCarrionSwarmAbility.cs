@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -25,7 +25,6 @@ public class RuntimeCarrionSwarmAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target==null||target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>CarrionSwarmAbilitySystem.OnEffect(this,target,point);
 
     public string LogTagName { get; init; } = "carrion-swarm";
     // CMissileCarrionSwarm +0C -> 500560 -> 508540 shares the remaining

@@ -19,6 +19,5 @@ public sealed class Charm : Ability
 
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point) => CheckCanTarget(Owner, target);
 
-    public override void OnEffect(UnitLegacy target, Vec2 point)=>CharmAbilitySystem.OnEffect(this,target,point);
 
 }

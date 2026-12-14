@@ -35,7 +35,7 @@ public sealed class RuntimeCannibalizeAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.Alive==true&&Owner.Life<Owner.MaxLife&&HealingPerSecond>0
         &&ConsumptionDuration>0&&FindCorpse()!=null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>CannibalizeAbilitySystem.OnEffect(this,target,point);
+
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>_remaining=0;
     public override void OnRemove()

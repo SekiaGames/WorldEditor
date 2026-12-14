@@ -139,7 +139,6 @@ public class RuntimeAlternateFormAbility(
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>
         AlternateFormAbilitySystem.CheckBeforeQueue(this,target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>AlternateFormAbilitySystem.OnEffect(this,target,point);
 
 
     internal static float MorphRatioValue(float value,float oldMaximum,float newMaximum,float minimum)

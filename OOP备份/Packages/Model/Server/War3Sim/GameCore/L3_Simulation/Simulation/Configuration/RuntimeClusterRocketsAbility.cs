@@ -31,7 +31,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ClusterRocketsAbilitySystem.OnEffect(this,target,point);
 
 
     internal void EffectCompleted(War3ClusterRockets effect)

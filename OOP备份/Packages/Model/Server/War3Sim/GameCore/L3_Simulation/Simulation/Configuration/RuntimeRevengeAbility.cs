@@ -13,6 +13,5 @@ public sealed class RuntimeRevengeAbility : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner!=null&&!Owner.NativeDeadOrRemoved100;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RevengeAbilitySystem.OnEffect(this,target,point);
 
 }

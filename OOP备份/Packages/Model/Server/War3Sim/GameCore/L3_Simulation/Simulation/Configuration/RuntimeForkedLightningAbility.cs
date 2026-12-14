@@ -19,6 +19,6 @@ public sealed class RuntimeForkedLightningAbility : Ability
     public float FinalArea=>Math.Max(0,GetLevelFloat("DataD",0,ConfiguredAreaOfEffect));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ForkedLightningAbilitySystem.OnEffect(this,target,point);
+
 
 }

@@ -48,6 +48,6 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
         }
         return false;
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealingWardAbilitySystem.OnEffect(this,target,point);
+
 
 }

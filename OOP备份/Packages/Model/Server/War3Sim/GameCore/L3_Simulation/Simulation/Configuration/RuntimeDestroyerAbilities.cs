@@ -77,7 +77,6 @@ public sealed class RuntimeDevourMagicAbility : Ability
         return selected!=null&&CheckCanUse(null,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DevourMagicAbilitySystem.OnEffect(this,target,point);
 
 }
 
@@ -104,7 +103,6 @@ public sealed class RuntimeAbsorbManaAbility : Ability
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>
         Owner!=null&&Owner.Mana<Owner.MaxMana&&MaximumDrain>0&&base.CheckCanUse(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>AbsorbManaAbilitySystem.OnEffect(this,target,point);
 
 }
 

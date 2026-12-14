@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 ﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -61,7 +61,6 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
         point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>FaerieFireAbilitySystem.OnEffect(this,target,point);
 
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)

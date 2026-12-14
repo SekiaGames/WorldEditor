@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -43,7 +43,6 @@ public sealed class RuntimeChannelAbility : Ability
         };
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ChannelAbilityStateSystem.Begin(this);
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         ChannelAbilityStateSystem.Finish(this);
@@ -70,7 +69,6 @@ public sealed class RuntimeFanOfKnivesAbility : Ability
         return targets!=TargetFlags.None?targets
             :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>FanOfKnivesAbilitySystem.Begin(this,target,point);
     internal void SpawnFanArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
@@ -118,7 +116,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>BlizzardChannelSystem.Begin(this,point);
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         BlizzardChannelSystem.Finish(this);
@@ -190,7 +187,6 @@ public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         CanAffect(target)&&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>StormBoltAbilitySystem.OnEffect(this,target,point);
 
     internal void Impact(World world,UnitLegacy target,float damage,float duration,int level,string buffRawcode)
     {
@@ -265,6 +261,5 @@ public sealed class RuntimeSummonAbility(War3ObjectData objects,string baseCode)
     public override AbilityTargetMode TargetMode=>baseCode is "AEfn" or "AUin"
         ?AbilityTargetMode.Point:AbilityTargetMode.None;
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SummonAbilitySystem.OnEffect(this,target,point);
 
 }

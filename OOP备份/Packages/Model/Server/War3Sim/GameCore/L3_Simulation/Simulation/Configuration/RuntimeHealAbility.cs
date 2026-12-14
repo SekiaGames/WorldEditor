@@ -1,4 +1,4 @@
-using ET.OpenWC3.Pathing;
+﻿using ET.OpenWC3.Pathing;
 using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -66,7 +66,6 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
         return CheckCanUse(target,point);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>HealSystem.OnEffect(this,target,point);
 
 }
 

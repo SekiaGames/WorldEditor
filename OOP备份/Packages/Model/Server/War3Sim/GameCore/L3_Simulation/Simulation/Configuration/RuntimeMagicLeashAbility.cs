@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -61,7 +61,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>MagicLeashAbilitySystem.OnEffect(this,target,point);
 
 
     internal RuntimeMagicLeashBuff CreateBuff(UnitLegacy target,string rawcode,bool immobilizes)

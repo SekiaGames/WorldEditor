@@ -10,7 +10,7 @@ public sealed class RuntimeSpellShieldRuneAbility(War3ObjectData objects):Abilit
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>SpellShieldRuneAbilitySystem.OnEffect(this,target,point);
+
 
 }
 

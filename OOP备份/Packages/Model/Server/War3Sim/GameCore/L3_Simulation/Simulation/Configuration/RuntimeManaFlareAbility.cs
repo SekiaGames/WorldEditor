@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -45,7 +45,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         if(Owner?.World?.Scene is { } scene)
             ET.EventSystem.Instance.Publish(scene,new War3ManaFlareReactionRegistered{Ability=this,Registered=true});
     }
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>ManaFlareAbilitySystem.OnEffect(this,target,point);
+
 
     public void NotifyBuffEnded(RuntimeManaFlareBuff buff)
     {

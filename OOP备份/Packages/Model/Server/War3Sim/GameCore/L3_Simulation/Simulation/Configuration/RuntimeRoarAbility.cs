@@ -47,7 +47,6 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
             .OrderBy(unit=>unit.SimulationId);
     }
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>RoarAbilitySystem.OnEffect(this,target,point);
 
 }
 

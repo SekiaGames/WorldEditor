@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -24,7 +24,7 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
     public override void OnDisabledStateChanged()
     {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>VolcanoAbilitySystem.OnEffect(this,target,point);
+
 
     protected override void OnCastFinished(bool interrupted,bool successful){if(_volcano.Entity!=null)War3VolcanoOps.Stop(_volcano.Entity);}
     public override void OnRemove(){if(IsCasting)CancelCast();base.OnRemove();}

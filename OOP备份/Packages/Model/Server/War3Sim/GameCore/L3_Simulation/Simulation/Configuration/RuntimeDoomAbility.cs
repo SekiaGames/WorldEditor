@@ -33,7 +33,6 @@ public sealed class RuntimeDoomAbility : Ability
             ||target.TypeLevel<=MaximumCreepLevel)
         &&target.CanBeTargetedBy(Owner,AllowedTargets,useHeroSpellRules:true);
 
-    public override void OnEffect(UnitLegacy target,Vec2 point)=>DoomAbilitySystem.OnEffect(this,target,point);
 
 }
 
