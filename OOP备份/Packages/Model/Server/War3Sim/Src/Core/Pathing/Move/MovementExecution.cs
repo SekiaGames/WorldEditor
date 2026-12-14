@@ -16,164 +16,9 @@ namespace ET.OpenWC3.Pathing;
 public sealed class MovementExecution
 {
     internal EntityRef<MovementExecutionStorage> Storage;
-    private DetachedState _detached = DetachedState.Create();
+    internal MovementExecutionDetachedState _detached = MovementExecutionDetachedState.Create();
     private MovementExecutionStorage Store => Storage.Entity;
 
-    private struct DetachedState
-    {
-        public COrderPoint Order;
-        public Vec2 Target;
-        public MovementGroup? Group;
-        public HashSet<UnitLegacy> IgnoredUnits;
-        public float CompletionRadius;
-        public UnitLegacy ContactTarget;
-        public CPathingFootprint PathingTarget;
-        public CPathingFootprint RequestPathingRecord;
-        public CLrPath Cursor;
-        public bool Initialized;
-        public UnitLegacy MoveReqOwner;
-        public bool FinishAfterCommit;
-        public bool NativeSpecialTerminal;
-        public bool MemberFineHasConnectors;
-        public bool NativeMoverDa;
-        public float SearchGoalRadius;
-        public bool IsActive;
-        public bool BehaviorSuspended;
-        public uint IntentVersion;
-        public int LastExecuteTick;
-        public int LastCommitTick;
-        public bool LastPlanSuppressed;
-        public int LastEnqueueTick;
-        public int LastStartTick;
-        public int LastEndTick;
-        public bool AbandonedByFriendlyBlock;
-        public bool AbandonedByUnitBlock;
-        public UnitLegacy BlockingUnit;
-        public string TerminalCursorDebug;
-        public string TerminalSharedMovementDebug;
-        public CursorState LastCursorState;
-        public bool HasSustainedNoProgress;
-        public bool TerrainGiveUp;
-        public bool RetriedInitialStaticRoute;
-        public int InitialCoarseBudgetUsed;
-        public UnitLegacy RequestTargetObject;
-        public bool CursorFailureObserved;
-
-        public static DetachedState Create() => new()
-        {
-            Order = new COrderPoint(),
-            IsActive = true,
-            LastExecuteTick = -1,
-            LastCommitTick = -1,
-            LastEnqueueTick = -1,
-            LastStartTick = -1,
-            LastEndTick = -1,
-            TerminalCursorDebug = "<not-ended>",
-            TerminalSharedMovementDebug = "<not-ended>",
-            InitialCoarseBudgetUsed = CLrPathingSys.DefaultBudget,
-        };
-
-        public void CopyTo(MovementExecutionStorage storage)
-        {
-            storage.Order = Order;
-            storage.Target = Target;
-            storage.Group = Group;
-            storage.IgnoredUnits = IgnoredUnits;
-            storage.CompletionRadius = CompletionRadius;
-            storage.ContactTarget = ContactTarget;
-            storage.PathingTarget = PathingTarget;
-            storage.RequestPathingRecord = RequestPathingRecord;
-            storage.Cursor = Cursor;
-            storage.Initialized = Initialized;
-            storage.MoveReqOwner = MoveReqOwner;
-            storage.FinishAfterCommit = FinishAfterCommit;
-            storage.NativeSpecialTerminal = NativeSpecialTerminal;
-            storage.MemberFineHasConnectors = MemberFineHasConnectors;
-            storage.NativeMoverDa = NativeMoverDa;
-            storage.SearchGoalRadius = SearchGoalRadius;
-            storage.IsActive = IsActive;
-            storage.BehaviorSuspended = BehaviorSuspended;
-            storage.IntentVersion = IntentVersion;
-            storage.LastExecuteTick = LastExecuteTick;
-            storage.LastCommitTick = LastCommitTick;
-            storage.LastPlanSuppressed = LastPlanSuppressed;
-            storage.LastEnqueueTick = LastEnqueueTick;
-            storage.LastStartTick = LastStartTick;
-            storage.LastEndTick = LastEndTick;
-            storage.AbandonedByFriendlyBlock = AbandonedByFriendlyBlock;
-            storage.AbandonedByUnitBlock = AbandonedByUnitBlock;
-            storage.BlockingUnit = BlockingUnit;
-            storage.TerminalCursorDebug = TerminalCursorDebug;
-            storage.TerminalSharedMovementDebug = TerminalSharedMovementDebug;
-            storage.LastCursorState = LastCursorState;
-            storage.HasSustainedNoProgress = HasSustainedNoProgress;
-            storage.TerrainGiveUp = TerrainGiveUp;
-            storage.RetriedInitialStaticRoute = RetriedInitialStaticRoute;
-            storage.InitialCoarseBudgetUsed = InitialCoarseBudgetUsed;
-            storage.RequestTargetObject = RequestTargetObject;
-            storage.CursorFailureObserved = CursorFailureObserved;
-        }
-
-        public void CopyFrom(MovementExecutionStorage storage)
-        {
-            Order = storage.Order;
-            Target = storage.Target;
-            Group = storage.Group;
-            IgnoredUnits = storage.IgnoredUnits;
-            CompletionRadius = storage.CompletionRadius;
-            ContactTarget = storage.ContactTarget;
-            PathingTarget = storage.PathingTarget;
-            RequestPathingRecord = storage.RequestPathingRecord;
-            Cursor = storage.Cursor;
-            Initialized = storage.Initialized;
-            MoveReqOwner = storage.MoveReqOwner;
-            FinishAfterCommit = storage.FinishAfterCommit;
-            NativeSpecialTerminal = storage.NativeSpecialTerminal;
-            MemberFineHasConnectors = storage.MemberFineHasConnectors;
-            NativeMoverDa = storage.NativeMoverDa;
-            SearchGoalRadius = storage.SearchGoalRadius;
-            IsActive = storage.IsActive;
-            BehaviorSuspended = storage.BehaviorSuspended;
-            IntentVersion = storage.IntentVersion;
-            LastExecuteTick = storage.LastExecuteTick;
-            LastCommitTick = storage.LastCommitTick;
-            LastPlanSuppressed = storage.LastPlanSuppressed;
-            LastEnqueueTick = storage.LastEnqueueTick;
-            LastStartTick = storage.LastStartTick;
-            LastEndTick = storage.LastEndTick;
-            AbandonedByFriendlyBlock = storage.AbandonedByFriendlyBlock;
-            AbandonedByUnitBlock = storage.AbandonedByUnitBlock;
-            BlockingUnit = storage.BlockingUnit;
-            TerminalCursorDebug = storage.TerminalCursorDebug;
-            TerminalSharedMovementDebug = storage.TerminalSharedMovementDebug;
-            LastCursorState = storage.LastCursorState;
-            HasSustainedNoProgress = storage.HasSustainedNoProgress;
-            TerrainGiveUp = storage.TerrainGiveUp;
-            RetriedInitialStaticRoute = storage.RetriedInitialStaticRoute;
-            InitialCoarseBudgetUsed = storage.InitialCoarseBudgetUsed;
-            RequestTargetObject = storage.RequestTargetObject;
-            CursorFailureObserved = storage.CursorFailureObserved;
-        }
-    }
-
-    internal void AttachState(World world)
-    {
-        if (Storage.Entity != null) return;
-        Scene scene = world?.Scene;
-        if (scene == null) return;
-        MovementExecutionStorage storage = scene.AddChild<MovementExecutionStorage>();
-        _detached.CopyTo(storage);
-        Storage = storage;
-    }
-
-    internal void DetachState()
-    {
-        MovementExecutionStorage storage = Storage.Entity;
-        if (storage == null) return;
-        _detached.CopyFrom(storage);
-        Storage = default;
-        storage.Dispose();
-    }
     internal COrderPoint Order
     {
         get => Store is { } s ? s.Order : _detached.Order;
@@ -343,7 +188,7 @@ public sealed class MovementExecution
         UnitLegacy requestTargetObject = null, float searchGoalRadius = 0f,
         CPathingFootprint requestPathingRecord = null)
     {
-        _detached = DetachedState.Create();
+        MovementExecutionStorageSystem.ResetDetached(this);
         MovementTargetSystem.ResetForReuse(this, target, group, ignoredUnits, completionRadius,
             contactTarget, pathingTarget, requestTargetObject, searchGoalRadius, requestPathingRecord);
     }
