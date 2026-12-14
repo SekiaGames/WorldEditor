@@ -8,6 +8,16 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseCode)
     : RuntimeAlternateFormAbility(objects,baseCode)
 {
+    internal void ApplyOnRemove()
+    {
+        ApplyStats(0,0);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        SyncStats();
+    }
+
     internal void ApplyOnSpawn()
     {
         SyncStats();
@@ -19,12 +29,9 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
     public int StrengthBonus=>StrengthValue;
     public float ArmorBonus=>ArmorValue;
 
-    public override void OnAdd(){base.OnAdd();SyncStats();}
 
     public override void OnSetUnitType(){base.OnSetUnitType();SyncStats();SyncDemolish();}
 
-
-    public override void OnRemove(){ApplyStats(0,0);base.OnRemove();}
 
     void SyncDemolish()
     {

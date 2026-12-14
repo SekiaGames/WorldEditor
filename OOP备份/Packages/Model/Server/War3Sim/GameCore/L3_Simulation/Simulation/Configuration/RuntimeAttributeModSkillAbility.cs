@@ -10,6 +10,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAttributeModSkillAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Apply(0,0,0);
+                _hero=null;
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshAttributeBonus();
+    }
+
         // CAbilityAttributeModSkill::+1c0 (54b3c0) registers its normal
     // button only when DataD is zero; learning registration is independent.
     public bool HidesCommandButton => GetLevelFloat("DataD",0,0)!=0;
@@ -23,15 +34,7 @@ public sealed class RuntimeAttributeModSkillAbility : Ability
     public int IntelligenceBonus=>State()?.Intelligence??0;
     public int StrengthBonus=>State()?.Strength??0;
 
-    public override void OnAdd()=>RefreshAttributeBonus();
 
-
-
-    public override void OnRemove()
-    {
-        Apply(0,0,0);
-        _hero=null;
-    }
 
     public void RefreshAttributeBonus()
     {

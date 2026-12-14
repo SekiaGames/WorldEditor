@@ -10,6 +10,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStampedeAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+    }
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;
     public int MissileCount=>(int)BeastsPerSecond;
@@ -41,9 +46,5 @@ public sealed class RuntimeStampedeAbility : Ability
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         StampedeSystem.Finish(this);
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        base.OnRemove();
-    }
+
 }

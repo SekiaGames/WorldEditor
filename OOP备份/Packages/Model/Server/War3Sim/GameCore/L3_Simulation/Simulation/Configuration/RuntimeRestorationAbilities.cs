@@ -88,19 +88,20 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
 
 public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        // The localized stock tables contain a translated Arpm Order string.
+                // Orders are engine identifiers, so preserve the native command name.
+                if(RuntimeAbilityFactory.ResolveBaseCode(ObjectData).Equals("Arpm",
+                        StringComparison.OrdinalIgnoreCase))OrderId="replenishmana";
+    }
+
     internal bool RestoresMana=>restoresMana;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
     public float Amount=>Math.Max(0,GetLevelFloat(restoresMana?"DataB":"DataA",0,0));
     public int MaximumTargets=>Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        // The localized stock tables contain a translated Arpm Order string.
-        // Orders are engine identifiers, so preserve the native command name.
-        if(RuntimeAbilityFactory.ResolveBaseCode(ObjectData).Equals("Arpm",
-                StringComparison.OrdinalIgnoreCase))OrderId="replenishmana";
-    }
+
     internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&Owner.World.AreAllied(Owner,unit)
         &&Vec2.Dist(unit.Pos,Owner.Pos)<=ConfiguredAreaOfEffect

@@ -8,6 +8,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();_remaining=0;ClearRain();
+    }
+
     Vec2 _point;
     internal float _remaining;
     EntityRef<War3SpecialEffect> _rain;
@@ -94,8 +99,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     }
     protected override void OnCastFinished(bool interrupted,bool successful)
     {_remaining=0;ClearRain();}
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();_remaining=0;ClearRain();base.OnRemove();}
+
     public readonly struct Payload
     {
         internal readonly UnitLegacy Source;
@@ -123,6 +127,16 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 
 public class RuntimeMonsoonDrainAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        MonsoonDrainSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        MonsoonDrainSystem.OnAdd(this);
+    }
+
     public RuntimeMonsoonDrainAbility() { _isPassiveOverride = true; }
     readonly RuntimeMonsoonAbility _monsoon;
     readonly UnitLegacy _source;
@@ -144,7 +158,7 @@ public class RuntimeMonsoonDrainAbility : Ability
     public override string Name=>ObjectData?.GetString("Name","Monsoon Drain")??"Monsoon Drain";
     internal void AddSource(Ability source)=>MonsoonDrainSystem.AddSource(this,source);
     internal void RemoveSource(Ability source)=>MonsoonDrainSystem.RemoveSource(this,source);
-    public override void OnAdd()=>MonsoonDrainSystem.OnAdd(this);
-    public override void OnRemove()=>MonsoonDrainSystem.Clear(this);
+
+
     public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
 }

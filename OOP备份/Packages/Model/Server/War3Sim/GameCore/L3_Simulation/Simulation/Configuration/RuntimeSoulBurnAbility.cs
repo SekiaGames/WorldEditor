@@ -35,6 +35,11 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSoulBurnBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshExpiration(roundUp:true);
+    }
+
     readonly float _damageAmount;
     readonly float _damagePeriod;
     readonly float _damagePenalty;
@@ -59,11 +64,7 @@ public sealed class RuntimeSoulBurnBuff : Buff
     public override string Name=>ObjectData?.GetString("Bufftip","Soul Burn")
         ??"Soul Burn";
     protected override void OnBuffAdd()=>SoulBurnBuffSystem.OnBuffAdd(this);
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        RefreshExpiration(roundUp:true);
-    }
+
     protected override void OnBuffRemove()=>SoulBurnBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)
     {

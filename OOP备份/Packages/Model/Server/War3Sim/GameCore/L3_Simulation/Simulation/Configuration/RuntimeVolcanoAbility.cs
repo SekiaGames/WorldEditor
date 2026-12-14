@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+    }
+
     EntityRef<War3Volcano> _volcano;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -27,7 +32,7 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 
 
     protected override void OnCastFinished(bool interrupted,bool successful){if(_volcano.Entity!=null)War3VolcanoOps.Stop(_volcano.Entity);}
-    public override void OnRemove(){if(IsCasting)CancelCast();base.OnRemove();}
+
 }
 
 public sealed class RuntimeVolcanoHitBuff : Buff
@@ -35,7 +40,7 @@ public sealed class RuntimeVolcanoHitBuff : Buff
     public RuntimeVolcanoHitBuff() { _positive=false; }
     public override string Name=>"火山波次标记";
     public float Damage;
-    public void Refresh(float duration){Duration=duration;OnAdd();}
+    public void Refresh(float duration){Duration=duration;ApplyOnAdd();}
     public override bool AutoDispel=>false;
     protected override void OnBuffAdd(){}
     protected override void OnBuffRemove(){}

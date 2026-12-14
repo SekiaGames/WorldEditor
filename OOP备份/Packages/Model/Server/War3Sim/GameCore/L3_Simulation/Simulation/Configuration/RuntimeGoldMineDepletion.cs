@@ -8,6 +8,23 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeGoldMineDepletion : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Owner.State.Remove(StateModType.RepairDisabled);
+                foreach(Ability ability in Owner.Abilities.Snapshot())
+                    if(ability!=this)ability.Enable(AbilityDisableType.Construction);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        Owner.CancelOrders();
+                Owner.AnimationBehaviorVersion++;
+                Owner.AnimationQueue.Clear();
+                Owner.State.Add(StateModType.RepairDisabled);
+                foreach(Ability ability in Owner.Abilities.Snapshot())
+                    if(ability!=this)ability.Disable(AbilityDisableType.Construction);
+    }
+
     readonly float _lifePerSecond;
     readonly float _refundRatio;
     readonly int _goldCost,_lumberCost;
@@ -32,21 +49,6 @@ public sealed class RuntimeGoldMineDepletion : Ability
     public override string Name=>"Depleted Mine Unsummon";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    public override void OnAdd()
-    {
-        Owner.CancelOrders();
-        Owner.AnimationBehaviorVersion++;
-        Owner.AnimationQueue.Clear();
-        Owner.State.Add(StateModType.RepairDisabled);
-        foreach(Ability ability in Owner.Abilities.Snapshot())
-            if(ability!=this)ability.Disable(AbilityDisableType.Construction);
-    }
 
-    public override void OnRemove()
-    {
-        Owner.State.Remove(StateModType.RepairDisabled);
-        foreach(Ability ability in Owner.Abilities.Snapshot())
-            if(ability!=this)ability.Enable(AbilityDisableType.Construction);
-    }
 
 }

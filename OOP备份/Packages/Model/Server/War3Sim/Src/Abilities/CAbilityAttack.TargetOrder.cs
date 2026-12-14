@@ -5,6 +5,11 @@ namespace ET.OpenWC3;
 
 public sealed partial class CAbilityAttack
 {
+    internal void ApplyOnRemove()
+    {
+        CAbilityAttackSystem.RemoveTargetOrder(this);
+    }
+
     public bool HasPendingExecution => _targetExecution != null;
     internal TargetAttackExecution _targetExecution;
 
@@ -18,5 +23,5 @@ public sealed partial class CAbilityAttack
     internal COrder ExecuteTargetOrder(COrderTarget command, float dt) => CAbilityAttackSystem.ExecuteTargetOrder(this, command, dt);
     internal bool RetargetTargetOrder(COrderTarget command, UnitLegacy source) => CAbilityAttackSystem.RetargetTargetOrder(this, command, source);
     internal void EndTargetOrder(COrderTarget command, bool interrupted) => CAbilityAttackSystem.EndTargetOrder(this, command, interrupted);
-    public override void OnRemove() => CAbilityAttackSystem.RemoveTargetOrder(this);
+
 }

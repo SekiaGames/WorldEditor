@@ -73,17 +73,18 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 
 public sealed class RuntimeHealBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshExpiration(roundUp:true);
+    }
+
 public RuntimeHealBuff() { _magic=false; }
     public override string Name=>"Heal";
     // CBuffHeal's real +1d8 / +1dc / +330 callbacks return zero.
     public override bool AutoDispel=>false;
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        RefreshExpiration(roundUp:true);
-    }
+
     public void Refresh(float duration)
     {
         // 514320 only extends the remaining timer; it does not replace caster.

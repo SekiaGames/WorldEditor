@@ -8,6 +8,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMeatCargoAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        DropAll();
+    }
+
         internal readonly List<(UnitLegacy unit,bool hidden)> CorpseEntries = new();
     public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
     public IReadOnlyList<UnitLegacy> Corpses=>CorpseEntries.Where(c=>!c.unit.Removed&&c.unit.Death.IsCorpse
@@ -65,7 +70,7 @@ public sealed class RuntimeMeatCargoAbility : Ability
         corpse.Pos=Owner.Pos;corpse.TeleportVersion++;return true;
     }
     public override void OnDeath(){base.OnDeath();DropAll();}
-    public override void OnRemove(){DropAll();base.OnRemove();}
+
     public static bool Accessible(UnitLegacy corpse,UnitLegacy user)=>corpse!=null&&!corpse.Removed&&!corpse.Alive
         &&corpse.World==user?.World
         &&corpse.Death.IsCorpse&&(corpse.CorpseCarrier==null
@@ -113,7 +118,12 @@ public sealed class RuntimeMeatLoadAbility : Ability
 
 public sealed class RuntimeMeatDropAbility : Ability
 {
-    public override void OnAdd()=>OrderId="unloadallcorpses";
+    internal void ApplyOnAdd()
+    {
+        OrderId="unloadallcorpses";
+    }
+
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null
         &&Owner?.Abilities.OfType<RuntimeMeatCargoAbility>().FirstOrDefault()?.Corpses.Count>0;

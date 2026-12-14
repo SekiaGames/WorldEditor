@@ -38,6 +38,16 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeStasisTrapTrigger : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        RemoveInvisibility();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        _armedTick=Owner.World.Tick+(int)MathF.Ceiling(_activation/World.TickSeconds);
+    }
+
     readonly War3ObjectData _objects;
     readonly Ability _source;
     readonly float _activation,_detection,_radius,_normalDuration,_heroDuration;
@@ -69,7 +79,7 @@ public sealed class RuntimeStasisTrapTrigger : Ability
         // 507cd0/511f10 uses BPSE (pause); authored Bsta belongs to the ward.
         _buff="BPSE";
     }
-    public override void OnAdd()=>_armedTick=Owner.World.Tick+(int)MathF.Ceiling(_activation/World.TickSeconds);
+
     internal bool Eligible(UnitLegacy unit)=>unit!=Owner&&unit.Alive&&!unit.Removed&&!unit.Hidden
         &&!unit.MagicImmune&&!unit.Invulnerable&&unit.CanBeTargetedBy(Owner,_targets,useHeroSpellRules:true);
     internal void RemoveInvisibility()
@@ -78,5 +88,5 @@ public sealed class RuntimeStasisTrapTrigger : Ability
         Owner.RemoveState(StateModType.Invisible);_invisible=false;
     }
     public override void OnDeath(){RemoveInvisibility();base.OnDeath();}
-    public override void OnRemove()=>RemoveInvisibility();
+
 }

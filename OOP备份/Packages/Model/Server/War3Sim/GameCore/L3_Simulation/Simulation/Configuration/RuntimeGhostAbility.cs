@@ -5,7 +5,12 @@
 
 public sealed class RuntimeGhostAbility : Ability
 {
-    public override void OnAdd()=>this.RefreshGhostData();
+    internal void ApplyOnAdd()
+    {
+        this.RefreshGhostData();
+    }
+
+
 
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

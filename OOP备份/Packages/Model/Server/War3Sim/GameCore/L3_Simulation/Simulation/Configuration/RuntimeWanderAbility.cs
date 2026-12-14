@@ -7,25 +7,27 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeWanderAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        CancelTimer();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        CancelTimer();
+    }
+
         internal bool Armed;
     internal float Remaining;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>false;
     public override bool TickRunsWhilePaused=>true;
 
-    public override void OnAdd()
-    {
-        CancelTimer();
-    }
 
     public override void OnDisabledStateChanged()=>CancelTimer();
 
 
     public override void OnDeath(){CancelTimer();base.OnDeath();}
-    public override void OnRemove()
-    {
-        CancelTimer();
-        base.OnRemove();
-    }
+
     public void OnOrderChanged()=>CancelTimer();
     internal void CancelTimer(){Armed=false;Remaining=0;}
 

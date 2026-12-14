@@ -5,6 +5,11 @@
 
 public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        CarrionBeetlesSystem.OnRemove(this);
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
@@ -29,12 +34,6 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
         CarrionBeetlesSystem.TryAcquireAutoCastTarget(this,out target,out point);
 
 
-    public override void OnRemove()
-    {
-        CarrionBeetlesSystem.OnRemove(this);
-        base.OnRemove();
-    }
-
     public UnitLegacy FindCorpse()=>CarrionBeetlesSystem.FindCorpse(this);
 }
 
@@ -43,6 +42,11 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
 
 public sealed class RuntimeCarrionBeetleBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        CarrionBeetleBuffSystem.OnAdd(this);
+    }
+
     readonly float initialDuration;
     public RuntimeCarrionBeetleBuff(float duration) {_magic=false;initialDuration=duration;_spellStealable=false;TimedLife=true;}
 
@@ -50,7 +54,7 @@ public sealed class RuntimeCarrionBeetleBuff : Buff
     public override string Name=>"Carrion Scarab";
     public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>CarrionBeetleBuffSystem.OnBuffAdd(this);
-    public override void OnAdd()=>CarrionBeetleBuffSystem.OnAdd(this);
+
 
     protected override void OnBuffRemove()=>CarrionBeetleBuffSystem.OnBuffRemove(this);
     internal void RefreshCarrionBeetleExpiration()=>RefreshExpiration();

@@ -6,6 +6,16 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDefendAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        SetActive(false);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        SyncOrder();
+    }
+
     public RuntimeDefendAbility() { _incomingDamagePriority = 6; }
     internal string ActivateOrder=>OrderOrDefault("Order","defend");
     internal string DeactivateOrder=>OrderOrDefault("Unorder","undefend");
@@ -23,14 +33,12 @@ public sealed class RuntimeDefendAbility : Ability
     public float DeflectedPierceFactor=>Math.Max(0,GetLevelFloat("DataG",0,0));
     public float DeflectedMagicFactor=>Math.Max(0,GetLevelFloat("DataH",0,1));
 
-    public override void OnAdd()=>SyncOrder();
     internal void SyncOrder()=>OrderId=Active?DeactivateOrder:ActivateOrder;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852056:852055;
     public override bool CheckCastOrder(int orderId)=>orderId==852055&&!Active
         ||orderId==852056&&Active;
 
-    public override void OnRemove()=>SetActive(false);
     public override void OnDeath()=>SetActive(false);
 
     public void SetActive(bool active)

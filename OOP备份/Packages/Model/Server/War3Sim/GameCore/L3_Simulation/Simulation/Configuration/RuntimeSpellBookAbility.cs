@@ -11,6 +11,18 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSpellBookAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        SpellBookSystem.Clear(this);
+                RemoveCreatedChildren();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        SyncSpellBookOrder();
+                SynchronizeChildren();
+    }
+
     internal void ApplyOnSpawn()
     {
         if(SpellBookSystem.Pending(this))SynchronizeChildren();
@@ -40,20 +52,7 @@ public sealed class RuntimeSpellBookAbility : Ability
 
     internal void SyncSpellBookOrder()=>OrderId=BaseOrderId;
 
-    public override void OnAdd()
-    {
-        SyncSpellBookOrder();
-        SynchronizeChildren();
-    }
 
-
-
-
-    public override void OnRemove()
-    {
-        SpellBookSystem.Clear(this);
-        RemoveCreatedChildren();
-    }
 
     // Normal books share a menu by base order. Item books keep their own item context.
     public bool SharesMenuWith(RuntimeSpellBookAbility other)=>other!=null

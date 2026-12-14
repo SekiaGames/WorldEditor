@@ -8,6 +8,34 @@ namespace ET.OpenWC3;
 
 public sealed class Hero : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,-CachedMoveSpeed);
+                CachedMoveSpeed=0;
+    }
+
+    internal void ApplyOnAdd()
+    {
+        UnitHeroAbilityState state = ET.OpenWC3.Game.HeroAbilityStateSystem.Ensure(this);
+                if (state != null && !state.Progression.Initialized)
+                {
+                    ref HeroProgression progression = ref state.Progression;
+                    progression.Str = _detached.Str;
+                    progression.Agi = _detached.Agi;
+                    progression.Int = _detached.Int;
+                    progression.Primary = _detached.Primary;
+                    progression.HeroLevel = _detached.HeroLevel;
+                    progression.Xp = _detached.Xp;
+                    progression.SkillPoints = _detached.SkillPoints;
+                    progression.XpSuspended = _detached.XpSuspended;
+                    progression.AwaitingRevive = _detached.AwaitingRevive;
+                    progression.Reviving = _detached.Reviving;
+                    progression.Altar = _detached.Altar;
+                    progression.Initialized = true;
+                }
+                Recalculate();   // 属性派生(不依赖 World, Add 时即算);
+    }
+
     internal void ApplyOnSpawn()
     {
         float mana = Owner.Mana;
@@ -95,33 +123,7 @@ public sealed class Hero : Ability
     public Hero(PrimaryAttr primary, HeroStat str, HeroStat agi, HeroStat @int)
     { Primary = primary; Str = str; Agi = agi; Int = @int; }
 
-    public override void OnAdd()
-    {
-        UnitHeroAbilityState state = ET.OpenWC3.Game.HeroAbilityStateSystem.Ensure(this);
-        if (state != null && !state.Progression.Initialized)
-        {
-            ref HeroProgression progression = ref state.Progression;
-            progression.Str = _detached.Str;
-            progression.Agi = _detached.Agi;
-            progression.Int = _detached.Int;
-            progression.Primary = _detached.Primary;
-            progression.HeroLevel = _detached.HeroLevel;
-            progression.Xp = _detached.Xp;
-            progression.SkillPoints = _detached.SkillPoints;
-            progression.XpSuspended = _detached.XpSuspended;
-            progression.AwaitingRevive = _detached.AwaitingRevive;
-            progression.Reviving = _detached.Reviving;
-            progression.Altar = _detached.Altar;
-            progression.Initialized = true;
-        }
-        Recalculate();   // 属性派生(不依赖 World, Add 时即算)
-    }
 
-    public override void OnRemove()
-    {
-        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,-CachedMoveSpeed);
-        CachedMoveSpeed=0;
-    }
 
     // 工厂装配时还没有 World，OnAdd 只能使用默认系数。入世后必须立即
     // 切换到地图系数，否则第一次加属性会把已有属性的系数差额一起补算。

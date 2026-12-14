@@ -7,7 +7,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
 {
-    public override void OnAdd()=>OrderId="coupleinstant";
+    internal void ApplyOnRemove()
+    {
+        Release();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        OrderId="coupleinstant";
+    }
+
+
     internal War3ObjectData Objects=>objects;
     internal UnitLegacy Partner
     {
@@ -87,7 +97,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         Releasing=false;
     }
     public override void OnDeath()=>Release();
-    public override void OnRemove()=>Release();
+
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {target=FindPartner();point=target?.Pos??Owner.Pos;return target!=null&&CheckCanUse(target,point);}
 }

@@ -30,6 +30,11 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)FinishChannel(true);
+    }
+
     internal War3ObjectData Objects=>objects;
     UnitDeathAndDecayChannel State()=>Owner?.EcsUnit?.GetComponent<UnitDeathAndDecayChannel>();
     UnitDeathAndDecayChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathAndDecayChannel>()??u.AddComponent<UnitDeathAndDecayChannel>();}return s;}
@@ -66,8 +71,7 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
 
     internal static void Leave(UnitLegacy unit,RuntimeDeathDecayBuff buff)
     {if(unit.Abilities.Contains(buff))buff.RemoveRegion();}
-    public override void OnRemove()
-    { if(IsCasting)FinishChannel(true);base.OnRemove(); }
+
 }
 
 /// <summary>BUdd: shared per-target timer; overlapping regions retain the first source.</summary>

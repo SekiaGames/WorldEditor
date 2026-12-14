@@ -6,6 +6,16 @@ namespace ET.OpenWC3;
 
 public abstract class AuraBuff : Buff
 {
+    internal void ApplyOnRemove()
+    {
+        OnBuffRemove();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        OnBuffAdd();
+    }
+
     protected AuraBuff() { Aura = true; }
     public override bool TickRunsWhilePaused=>true;
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)
@@ -32,6 +42,5 @@ public abstract class AuraBuff : Buff
     //   原 Trace() 辅助方法随之移除 —— 它只服务这一条日志, 留着就是死代码,
     //   且注释会误导后人以为还有其它光环日志。
 
-    public override void OnAdd() => OnBuffAdd();
-    public override void OnRemove() => OnBuffRemove();
+
 }

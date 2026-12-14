@@ -4,7 +4,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAttackBonusAbility : AuraAbility
 {
-    public override void OnAdd()=>this.SyncAbilityNumbers();
+    internal void ApplyOnAdd()
+    {
+        this.SyncAbilityNumbers();
+    }
+
+
 
 
     public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));

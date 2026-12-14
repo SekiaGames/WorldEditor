@@ -2,7 +2,12 @@
 
 public sealed class RuntimeMaxManaBonusAbility : Ability
 {
-    public override void OnAdd()=>this.Refresh();
+    internal void ApplyOnAdd()
+    {
+        this.Refresh();
+    }
+
+
 
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;

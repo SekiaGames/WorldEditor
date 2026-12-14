@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -56,6 +56,12 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
 
 public sealed class RuntimeBreathOfFireBurnBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        // Preserve timer deadlines inside a coarse frame before expiring.
+                RefreshExpiration(roundUp:true);
+    }
+
     internal float damagePerSecond;
     public RuntimeBreathOfFireBurnBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
     internal double _nextDamageAt,_burnEndsAt;
@@ -82,12 +88,6 @@ public sealed class RuntimeBreathOfFireBurnBuff : Buff
     // CBuffBreathOfFire starts d01e2 after .01s, then d01c1 every 1s.
     protected override void OnBuffAdd()=>BreathOfFireBurnBuffSystem.OnBuffAdd(this);
 
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        // Preserve timer deadlines inside a coarse frame before expiring.
-        RefreshExpiration(roundUp:true);
-    }
     protected override void OnBuffRemove() { }
 
 }

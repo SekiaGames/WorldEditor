@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkSummoningAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();CancelTransfers();
+    }
+
     internal readonly List<EntityRef<War3DarkSummoningTransit>> _transfers=[];
     public int MaxUnits { get; private set; } = 12;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -48,6 +53,5 @@ public sealed class RuntimeDarkSummoningAbility : Ability
         _transfers.Clear();
     }
     public override void OnDeath(){CancelTransfers();base.OnDeath();}
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();CancelTransfers();base.OnRemove();}
+
 }

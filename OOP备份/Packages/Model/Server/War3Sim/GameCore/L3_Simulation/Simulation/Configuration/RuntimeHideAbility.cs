@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 ﻿namespace ET.OpenWC3.Game;
 
 /// <summary>Ahid / CAbilityHide: the physical ambush command, separate from Ashm.</summary>
@@ -6,13 +6,23 @@ using System;
 
 public sealed class RuntimeHideAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        SetActiveInternal(false);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        OrderId="ambush";
+    }
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     UnitHideState State()=>Owner?.EcsUnit?.GetComponent<UnitHideState>();
     UnitHideState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitHideState>()??u.AddComponent<UnitHideState>();}return s;}
     public bool Active{get=>State()?.Active??false;private set{var s=Ensure();if(s!=null)s.Active=value;}}
     bool Suppressed{get=>State()?.Suppressed??false;set{var s=Ensure();if(s!=null)s.Suppressed=value;}}
     public RuntimeHideAbility(){OrderId="ambush";_isPassiveOverride = false;}
-    public override void OnAdd()=>OrderId="ambush";
+
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:852131;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852131;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -27,7 +37,7 @@ public sealed class RuntimeHideAbility : Ability
         if(active&&Owner.Attack!=null){Owner.AddState(StateModType.DisableAutoAttack);Suppressed=true;}
         else if(!active&&Suppressed){Owner.RemoveState(StateModType.DisableAutoAttack);Suppressed=false;}
     }
-    public override void OnRemove()=>SetActiveInternal(false);
+
     public override void OnDeath(){SetActiveInternal(false);base.OnDeath();}
 
 

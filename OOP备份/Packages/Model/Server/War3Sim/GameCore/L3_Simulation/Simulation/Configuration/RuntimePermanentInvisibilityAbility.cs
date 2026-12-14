@@ -8,9 +8,18 @@
 
 public class RuntimePermanentInvisibilityAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        PermanentInvisibilitySystem.RemoveAndUnsuppress(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
+    }
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
-    public override void OnAdd()=>PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
 
 
     public override void OnDisabledStateChanged()=>PermanentInvisibilitySystem.OnDisabled(this);
@@ -25,5 +34,4 @@ public class RuntimePermanentInvisibilityAbility : Ability
         base.OnDeath();
     }
 
-    public override void OnRemove()=>PermanentInvisibilitySystem.RemoveAndUnsuppress(this);
 }

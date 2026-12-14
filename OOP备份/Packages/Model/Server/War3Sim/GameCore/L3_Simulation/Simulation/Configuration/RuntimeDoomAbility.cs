@@ -39,6 +39,11 @@ public sealed class RuntimeDoomAbility : Ability
 
 public sealed class RuntimeDoomBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        DoomBuffSystem.OnAdd(this);
+    }
+
     readonly War3ObjectData _objects;
     internal readonly float _damagePerSecond;
     readonly int _summonCount;
@@ -61,11 +66,7 @@ public sealed class RuntimeDoomBuff : Buff
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Doom")??"Doom";
     protected override void OnBuffAdd()=>DoomBuffSystem.OnBuffAdd(this);
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        DoomBuffSystem.OnAdd(this);
-    }
+
     protected override void OnBuffRemove()=>DoomBuffSystem.OnBuffRemove(this);
     public override void OnDeath()
     {

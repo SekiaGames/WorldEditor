@@ -10,6 +10,11 @@ public enum RuntimeOrbKind { Fire,Corruption,Poison }
 
 public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKind kind) : RuntimeItemOrbAbility
 {
+    internal void ApplyOnAdd()
+    {
+        SyncOrbDamage();
+    }
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float EffectAmount
     {
@@ -30,9 +35,6 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
 
     internal void SyncOrbDamage()=>RefreshDamageBonus();
 
-    public override void OnAdd(){
-        SyncOrbDamage();
-    }
 
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;

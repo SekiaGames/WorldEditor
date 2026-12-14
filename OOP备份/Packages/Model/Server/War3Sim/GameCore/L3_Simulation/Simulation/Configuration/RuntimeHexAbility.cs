@@ -8,6 +8,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshTransformationPool();
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumTargetLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
@@ -50,7 +55,6 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
         TransformationPool.AddRange(CollectTransformationPool(objects,ObjectData,level));
     }
 
-    public override void OnAdd()=>RefreshTransformationPool();
 
 
     public override bool CheckConfiguredTarget(UnitLegacy target)=>

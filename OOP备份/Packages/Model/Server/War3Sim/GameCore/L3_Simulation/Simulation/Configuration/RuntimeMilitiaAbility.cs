@@ -8,6 +8,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        MilitiaSystem.SyncOrder(this);
+    }
+
     public override string Name=>"战斗号召";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal War3ObjectData Objects=>objects;
@@ -15,7 +20,7 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     public string MilitiaForm=>GetLevelString("DataB");
     public bool IsPeasant=>Owner?.TypeId==NormalForm;
     public bool IsMilitia=>Owner?.TypeId==MilitiaForm;
-    public override void OnAdd()=>MilitiaSystem.SyncOrder(this);
+
 
     public override void OnSetUnitType()=>MilitiaSystem.SyncOrder(this);
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:IsMilitia?852073:852072;

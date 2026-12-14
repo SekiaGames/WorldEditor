@@ -6,6 +6,16 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDrunkenBrawlerAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        DrunkenBrawlerSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshAppliedEvasion();
+    }
+
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -18,11 +28,11 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 
     internal void RefreshEvasion()=>RefreshAppliedEvasion();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd()=>RefreshAppliedEvasion();
+
 
 
     public override void OnDisabledStateChanged()=>RefreshAppliedEvasion();
-    public override void OnRemove()=>DrunkenBrawlerSystem.Clear(this);
+
 
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {

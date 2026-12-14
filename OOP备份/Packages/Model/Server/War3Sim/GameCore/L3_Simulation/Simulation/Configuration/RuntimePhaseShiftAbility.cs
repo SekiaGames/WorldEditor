@@ -7,6 +7,13 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(Owner==null)return;
+                foreach(var buff in Owner.Abilities.OfType<RuntimePhaseShiftBuff>()
+                    .Where(buff=>ReferenceEquals(buff.SourceAbility,this)).ToArray())Owner.RemoveAbility(buff);
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
@@ -24,13 +31,6 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
         Begin(null,Owner.Pos);
     }
 
-
-    public override void OnRemove()
-    {
-        if(Owner==null)return;
-        foreach(var buff in Owner.Abilities.OfType<RuntimePhaseShiftBuff>()
-            .Where(buff=>ReferenceEquals(buff.SourceAbility,this)).ToArray())Owner.RemoveAbility(buff);
-    }
 }
 
 

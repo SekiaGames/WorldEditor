@@ -7,6 +7,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                ClearActiveEffect();
+    }
+
     internal EntityRef<War3ClusterRockets> _activeEffect;
     internal EntityRef<War3SpecialEffect> _areaArt;
     public War3ObjectData Objects=>objects;
@@ -47,9 +53,5 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     }
     // Original +388=570ab0 retires the bound CEffectClusterRockets (+9c).
     protected override void OnCastFinished(bool interrupted,bool successful)=>ClearActiveEffect();
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        ClearActiveEffect();base.OnRemove();
-    }
+
 }

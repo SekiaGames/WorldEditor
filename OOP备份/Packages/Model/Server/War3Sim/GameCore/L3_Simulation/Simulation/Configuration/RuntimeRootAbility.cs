@@ -9,6 +9,11 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRootAbility : Ability
 
 {
+    internal void ApplyOnAdd()
+    {
+        SetForm(true);ApplyRootAngle();
+    }
+
     readonly War3ObjectData _objects;
     public RuntimeRootAbility(War3ObjectData objects) { _objects = objects; _isPassiveOverride = false; }
     public bool Rooted=>Owner?.IsBuilding==true;
@@ -23,7 +28,7 @@ public sealed class RuntimeRootAbility : Ability
         &&!IsDisabled&&!Owner.State.Paused&&!Owner.Stunned&&!Owner.State.Sleeping;
     // 3fe5d0 -> 419230 initializes Root in its rooted form even when
     // UnitAddAbility attaches it to a mobile unit (custom TD heroes do this).
-    public override void OnAdd(){SetForm(true);ApplyRootAngle();}
+
 
     // 419230 -> 03d5c0 reads the current map's RootAngle into logical facing.
     // NativeFacingPresentation continues the visual turn independently.

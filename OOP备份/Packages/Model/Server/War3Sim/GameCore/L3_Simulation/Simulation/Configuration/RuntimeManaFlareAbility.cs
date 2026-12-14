@@ -10,6 +10,14 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)FinishChannel(true);
+                else OnCastFinished(true,false);
+                if(Owner?.World?.Scene is { } scene)
+                    ET.EventSystem.Instance.Publish(scene,new War3ManaFlareReactionRegistered{Ability=this,Registered=false});
+    }
+
     internal War3ObjectData Objects=>objects;
     internal RuntimeManaFlareBuff _buff;
     UnitManaFlare State()=>Owner?.EcsUnit?.GetComponent<UnitManaFlare>();
@@ -58,13 +66,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         var buff=_buff;_buff=null;
         if(buff!=null)Owner.RemoveAbility(buff);
     }
-    public override void OnRemove()
-    {
-        if(IsCasting)FinishChannel(true);
-        else OnCastFinished(true,false);
-        if(Owner?.World?.Scene is { } scene)
-            ET.EventSystem.Instance.Publish(scene,new War3ManaFlareReactionRegistered{Ability=this,Registered=false});
-    }
+
     public override void OnDeath()
     { base.OnDeath();OnCastFinished(true,false); }
 

@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();_remaining=0;ClearRain();ClearRecipients();
+    }
+
     internal War3ObjectData Objects=>objects;
     UnitStarfallChannel State()=>Owner?.EcsUnit?.GetComponent<UnitStarfallChannel>();
     UnitStarfallChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitStarfallChannel>()??u.AddComponent<UnitStarfallChannel>();}return s;}
@@ -44,8 +49,7 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {_remaining=0;ClearRain();ClearRecipients();}
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();_remaining=0;ClearRain();ClearRecipients();base.OnRemove();}
+
 }
 
 // CAbilityStarfallDrain and CAbilityMonsoonDrain have identical initializer and

@@ -9,6 +9,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeImmolationAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Deactivate();
+    }
+
     readonly War3ObjectData _objects;
     internal War3ObjectData Objects=>_objects;
 
@@ -52,7 +57,6 @@ public sealed class RuntimeImmolationAbility : Ability
         base.OnDeath();
     }
 
-    public override void OnRemove()=>Deactivate();
 
     public void Deactivate()=>ImmolationSystem.Deactivate(this);
 }

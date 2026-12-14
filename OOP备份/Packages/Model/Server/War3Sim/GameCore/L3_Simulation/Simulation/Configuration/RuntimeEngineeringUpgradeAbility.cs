@@ -10,6 +10,18 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        for(int level=Level;level>=1;level--)ApplyPairs(level,true);
+                EngineeringUpgradeSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshAppliedStats();
+                for(int level=1;level<=Level;level++)ApplyPairs(level,false);
+    }
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float MoveSpeedFactor=>GetLevelFloat("DataA",0,0);
     // 5628f0 converts DataB through 052f30 before updating the attack stat.
@@ -17,18 +29,8 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
         GetLevelFloat("DataB",0,0));
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd()
-    {
-        RefreshAppliedStats();
-        for(int level=1;level<=Level;level++)ApplyPairs(level,false);
-    }
 
 
-    public override void OnRemove()
-    {
-        for(int level=Level;level>=1;level--)ApplyPairs(level,true);
-        EngineeringUpgradeSystem.Clear(this);
-    }
 
     void RefreshAppliedStats()=>EngineeringUpgradeSystem.RefreshAppliedStats(this);
 

@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Deactivate();
+    }
+
     internal War3ObjectData Objects=>objects;
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -60,8 +65,6 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-
-    public override void OnRemove()=>Deactivate();
 
 
 }

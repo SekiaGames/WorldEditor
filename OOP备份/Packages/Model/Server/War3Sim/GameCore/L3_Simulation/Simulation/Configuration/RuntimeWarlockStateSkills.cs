@@ -179,6 +179,16 @@ public sealed class RuntimeSubmergeBuff(
 
 public sealed class RuntimeShadowMeldAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        EndManual();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        LastPosition=Owner.Pos;
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     // Ashm uses CAbilityShadowMeld. Ahid has its own physical ambush
@@ -199,10 +209,6 @@ public sealed class RuntimeShadowMeldAbility : Ability
     internal float FadeDue{get=>State()?.FadeDue??float.PositiveInfinity;set{var s=Ensure();if(s!=null)s.FadeDue=value;}}
     internal bool ManualSuppressed{get=>State()?.ManualSuppressed??false;set{var s=Ensure();if(s!=null)s.ManualSuppressed=value;}}
 
-    public override void OnAdd()
-    {
-        LastPosition=Owner.Pos;
-    }
     // 5008e0/4e4d50 register physical ambush (852131). Its stance
     // publishes idle state; the ordinary DataA fade still owns invisibility.
     public override bool IsPassive=>false;
@@ -240,7 +246,7 @@ public sealed class RuntimeShadowMeldAbility : Ability
         FadeDue=float.PositiveInfinity;
     }
     public override void OnDeath()=>EndManual();
-    public override void OnRemove()=>EndManual();
+
 }
 #endregion
 

@@ -118,6 +118,11 @@ internal readonly struct Shot
 public sealed class RuntimeShadowStrikeBuff
     : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshExpiration(roundUp:true);
+    }
+
     readonly float _decayingDamage;
     readonly float _damageInterval;
     readonly float _moveSpeedReduction;
@@ -144,6 +149,6 @@ public sealed class RuntimeShadowStrikeBuff
         "Bufftip","Shadow Strike")??"Shadow Strike";
 
     protected override void OnBuffAdd()=>ShadowStrikeBuffSystem.OnBuffAdd(this);
-    public override void OnAdd(){base.OnAdd();RefreshExpiration(roundUp:true);}
+
     protected override void OnBuffRemove()=>ShadowStrikeBuffSystem.OnBuffRemove(this);
 }

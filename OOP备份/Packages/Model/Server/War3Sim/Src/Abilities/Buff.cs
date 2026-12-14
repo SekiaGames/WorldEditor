@@ -5,6 +5,22 @@ namespace ET.OpenWC3;
 
 public abstract class Buff : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        OnBuffRemove();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        if(!SourceContextCaptured)CaptureSourceContext(Level,SourceAbility);
+                OnBuffAdd();
+                // 永久 buff 用 int.MaxValue 作为到期 tick, 语义等价于"永不移除"。
+                ExpireTick = Permanent
+                    ? int.MaxValue
+                    : Owner.World.Tick + (int)(Duration / World.TickSeconds);
+                {}
+    }
+
     protected Buff() { _intrinsicMorphPersistence = true; }
 
     protected bool _positive { get => BuffState.Positive; set => BuffState.Positive = value; }
@@ -109,18 +125,7 @@ public abstract class Buff : Ability
         return _visualData;
     }
 
-    public override void OnAdd()
-    {
-        if(!SourceContextCaptured)CaptureSourceContext(Level,SourceAbility);
-        OnBuffAdd();
-        // 永久 buff 用 int.MaxValue 作为到期 tick, 语义等价于"永不移除"。
-        ExpireTick = Permanent
-            ? int.MaxValue
-            : Owner.World.Tick + (int)(Duration / World.TickSeconds);
-        {}
-    }
 
-    public override void OnRemove() => OnBuffRemove();
 
     public void TickExpiration()=>BuffLifecycleSystem.TickExpiration(this);
 

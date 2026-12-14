@@ -39,6 +39,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshHarvestData();
+    }
+
     internal UnitLegacy RememberedMine { get; set; }
     internal int RememberedTreeCreationNumber { get; set; }=-1;
     internal Vec2 RememberedTreePosition { get; set; }
@@ -63,7 +68,7 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
     public bool HarvestsGold { get; internal set; }
 
     public void RefreshHarvestData()=>HarvestAbilitySystem.RefreshHarvestData(this);
-    public override void OnAdd()=>RefreshHarvestData();
+
 
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -122,6 +127,16 @@ public sealed class RuntimeReturnResourceAbility : Ability
 
 public sealed class RuntimeDetectAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ClearDetection();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshDetection();
+    }
+
     public RuntimeDetectAbility() { _isPassiveOverride = true; }
     public RuntimeDetectAbility(War3ObjectData objects) { HasPersistentCasterArts = true; }
 
@@ -131,12 +146,12 @@ public sealed class RuntimeDetectAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
-    public override void OnAdd()=>RefreshDetection();
+
 
 
     public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
-    public override void OnRemove()=>ClearDetection();
+
     internal void RefreshDetection()=>DetectAbilitySystem.RefreshDetection(this);
     internal void ClearDetection()=>DetectAbilitySystem.ClearDetection(this);
 }
@@ -151,6 +166,11 @@ public sealed class RuntimeDetectAbility : Ability
 
 public sealed class RuntimeTauntAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        OrderId="taunt";
+    }
+
     public RuntimeTauntAbility() { _isPassiveOverride = false; }
     // Native +30c (6f5637e0) returns active instant-command flags 0x300001.
     // Custom maps may use a PassiveButtons texture for this castable ability.
@@ -166,11 +186,7 @@ public sealed class RuntimeTauntAbility : Ability
                 :targets;
         }
     }
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        OrderId="taunt";
-    }
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public bool IsEligibleTarget(UnitLegacy unit)=>TauntAbilitySystem.IsEligibleTarget(this,unit);
     public bool TryAcquireComputerPoint(out Vec2 point)=>TauntAbilitySystem.TryAcquireComputerPoint(this,out point);

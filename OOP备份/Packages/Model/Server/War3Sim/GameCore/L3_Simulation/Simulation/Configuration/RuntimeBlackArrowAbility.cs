@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ManualCommand=null;
+    }
+
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
@@ -29,7 +34,7 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
         return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnRemove()=>ManualCommand=null;
+
     public override void OnDeath(){ManualCommand=null;base.OnDeath();}
 
     public void PrepareAttack(UnitLegacy target)

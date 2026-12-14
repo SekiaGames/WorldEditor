@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCannibalizeAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+    }
+
     internal float _remaining;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>ConsumptionDuration;
@@ -38,6 +43,5 @@ public sealed class RuntimeCannibalizeAbility : Ability
 
 
     protected override void OnCastFinished(bool interrupted,bool successful)=>_remaining=0;
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();base.OnRemove();}
+
 }

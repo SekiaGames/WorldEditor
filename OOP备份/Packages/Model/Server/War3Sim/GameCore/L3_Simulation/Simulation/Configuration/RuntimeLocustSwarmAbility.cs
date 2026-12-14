@@ -9,6 +9,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        LocustSwarmSystem.KillAgents(this);
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal bool SwarmActive=>LocustSwarmSystem.SwarmActive(this);
@@ -41,8 +46,7 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 
     public override void OnDeath()
     {LocustSwarmSystem.KillAgents(this);base.OnDeath();}
-    public override void OnRemove()
-    {LocustSwarmSystem.KillAgents(this);base.OnRemove();}
+
 }
 
 /// <summary>Aloc swarm controller; 606e00 accumulates damage * DataD in +98.</summary>
@@ -50,6 +54,16 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,UnitLegacy caster,
     float factor,float threshold,float area,int? maximumUnitsPerTarget=null) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Target=null;LocustSwarmAgentSystem.Forget(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        TargetFamily=Owner.Abilities.OfType<RuntimeLocustAbility>().FirstOrDefault()?.Rawcode??"Aloc";
+    }
+
     internal RuntimeLocustSwarmAbility Source=>source;
     public float StoredHealing
     {
@@ -116,7 +130,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     }
     public override string Name=>"Locust swarm controller";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd()=>TargetFamily=Owner.Abilities.OfType<RuntimeLocustAbility>().FirstOrDefault()?.Rawcode??"Aloc";
+
     public int TargetScore(UnitLegacy target)
     {
         if(target==null||Owner?.World==null||MaximumUnitsPerTarget<=0)return 0;
@@ -207,5 +221,5 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         Returning=false;Scan=0;
     }
     public override void OnDeath()=>Target=null;
-    public override void OnRemove(){Target=null;LocustSwarmAgentSystem.Forget(this);}
+
 }

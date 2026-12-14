@@ -9,6 +9,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                RemoveRuntimeBuffs();
+    }
+
     internal War3ObjectData Objects=>objects;
     internal RuntimeMagicLeashBuff _casterBuff;
     internal RuntimeMagicLeashBuff _targetBuff;
@@ -85,12 +91,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         _leashedTarget=null;
     }
 
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        RemoveRuntimeBuffs();
-        base.OnRemove();
-    }
 
     internal void RemoveRuntimeBuffs()
     {

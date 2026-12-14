@@ -5,6 +5,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        DarkPortalAbilitySystem.OnRemove(this);
+    }
+
     internal War3ObjectData Objects=>objects;
     internal string[] UnitIds=>GetLevelString("DataA",0)
         .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
@@ -17,14 +22,22 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
     public float SummonDelay=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-
-    public override void OnRemove()=>DarkPortalAbilitySystem.OnRemove(this);
     internal void DeliverSummons(World world,Vec2 point)=>DarkPortalAbilitySystem.DeliverSummons(this,world,point);
 
 }
 
 public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        CancelCast();RainOfChaosAbilitySystem.ClearRain(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        SyncInferno();
+    }
+
     internal War3ObjectData Objects=>objects;
     internal RuntimeInfernoAbility _inferno;
     internal EntityRef<War3RainOfChaos> _activeRain;
@@ -57,7 +70,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     }
     internal string InfernoAbilityIdValue=>InfernoAbilityId;
     internal void SyncInferno()=>RainOfChaosAbilitySystem.SyncInferno(this);
-    public override void OnAdd()=>SyncInferno();
+
 
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
@@ -68,7 +81,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     internal void ClearRain()=>RainOfChaosAbilitySystem.ClearRain(this);
     protected override void OnCastFinished(bool interrupted,bool successful)=>RainOfChaosAbilitySystem.ClearRain(this);
     public override void OnDeath(){RainOfChaosAbilitySystem.ClearRain(this);base.OnDeath();}
-    public override void OnRemove(){CancelCast();RainOfChaosAbilitySystem.ClearRain(this);base.OnRemove();}
+
 }
 
 /// <summary>CAbilitySpiritOfVengeance（AEsv）：召唤携带 Avng 的复仇天神。</summary>
@@ -92,6 +105,11 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        CancelCast();KillSpirits();
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool SupportsAutoCast=>true;
@@ -131,7 +149,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         foreach(UnitLegacy unit in OwnedSpirits().ToArray())unit.Death.QueueZeroLife019F();
     }
     public override void OnDeath(){if(KillOnSourceDeath)KillSpirits();base.OnDeath();}
-    public override void OnRemove(){CancelCast();KillSpirits();base.OnRemove();}
+
     internal IEnumerable<UnitLegacy> EligibleCorpses()=>Owner?.World==null
         ?Enumerable.Empty<UnitLegacy>():RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect))
             .Where(unit=>!unit.Removed&&unit.IsCorpse

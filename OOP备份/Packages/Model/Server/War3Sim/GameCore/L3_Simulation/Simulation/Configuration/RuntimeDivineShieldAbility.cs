@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        RemoveShield();
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal RuntimeDivineShieldBuff _shield;
@@ -33,7 +38,7 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
         var shield=_shield;_shield=null;
         if(shield!=null && Owner?.Abilities.Contains(shield)==true)Owner.RemoveAbility(shield);
     }
-    public override void OnRemove()=>RemoveShield();
+
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
     public string DivineShieldBuffRawcode { get { string value=GetLevelString("BuffID",0);

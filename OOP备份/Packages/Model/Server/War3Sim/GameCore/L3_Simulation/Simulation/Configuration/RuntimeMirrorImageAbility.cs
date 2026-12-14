@@ -11,6 +11,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        MirrorImageSystem.Clear(this);
+    }
+
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int ImageCount=>Math.Clamp(GetLevelInt("DataA",0,0),0,9);
@@ -25,7 +30,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
-    public override void OnRemove()=>MirrorImageSystem.Clear(this);
     public override void OnDeath(){base.OnDeath();MirrorImageSystem.Clear(this);}
 
     internal static Vec2 FormationOffset(int index,int slots,float radius,float facing)

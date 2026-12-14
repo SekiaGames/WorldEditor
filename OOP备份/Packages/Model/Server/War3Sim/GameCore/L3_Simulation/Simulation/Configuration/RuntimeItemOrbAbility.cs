@@ -8,12 +8,22 @@ namespace ET.OpenWC3.Game;
 
 public abstract class RuntimeItemOrbAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ItemOrbSystem.Unbind(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        ItemOrbSystem.Bind(this);
+    }
+
     public float BonusDamage=>MathF.Truncate(GetLevelFloat("DataA",0,0));
     internal Func<int> InventorySlot { get; set; }
     public int AttackEffectPriority=>0x12+Math.Clamp(InventorySlot?.Invoke()??6,0,6); // 543650.
     protected void RefreshDamageBonus()=>ItemOrbSystem.RefreshDamageBonus(this);
-    public override void OnAdd()=>ItemOrbSystem.Bind(this);
-    public override void OnRemove()=>ItemOrbSystem.Unbind(this);
+
+
     bool Eligible(UnitLegacy target)=>!IsRuntimeLocked&&target?.Alive==true
         &&CheckConfiguredTarget(target);
     public static RuntimeItemOrbAbility Select(UnitLegacy owner,UnitLegacy target)

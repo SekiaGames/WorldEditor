@@ -10,6 +10,11 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCommandAuraAbility : AuraAbility
 {
+    internal void ApplyOnRemove()
+    {
+        CommandAuraSystem.Forget(this);
+    }
+
     public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
     internal override TargetFlags AllowedTargets
     {
@@ -35,11 +40,6 @@ public class RuntimeCommandAuraAbility : AuraAbility
         CommandAuraSystem.SetTechDamageFactorBonus(this,bonus);
     }
 
-    public override void OnRemove()
-    {
-        CommandAuraSystem.Forget(this);
-        base.OnRemove();
-    }
 
     public bool BuffMatches(AuraBuff buff)=>buff is RuntimeCommandAuraBuff command
         &&command.Matches(DamageFactor+TechDamageFactorBonus,AffectsMelee,AffectsRanged,FlatBonus);

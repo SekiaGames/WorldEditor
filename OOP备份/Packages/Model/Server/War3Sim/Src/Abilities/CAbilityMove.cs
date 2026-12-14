@@ -7,6 +7,16 @@ namespace ET.OpenWC3.Pathing;
 
 public sealed partial class CAbilityMove : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if (_followCommand != null) EndFollow(_followCommand, interrupted: true);
+                if (_holdCommand != null) EndHold(_holdCommand, interrupted: true);
+                if (_moveCommand != null) EndMove(_moveCommand, interrupted: true);
+                if (_patrolCommand != null) EndPatrol(_patrolCommand, interrupted: true);
+                if (_patrolRequest != null) EndPatrol(_patrolRequest, interrupted: true);
+                if (_pointAttack != null) EndPointAttack(_pointAttack.Command, interrupted: true);
+    }
+
 
     public override string Name => "移动";
     bool MovementDisabled
@@ -89,14 +99,5 @@ public sealed partial class CAbilityMove : Ability
     internal void EndAttack(bool interrupted) => CAbilityMoveSystem.EndAttack(this, interrupted);
     internal void EndHold(COrder command, bool interrupted) => CAbilityMoveSystem.EndHold(this, command, interrupted);
 
-    public override void OnRemove()
-    {
-        if (_followCommand != null) EndFollow(_followCommand, interrupted: true);
-        if (_holdCommand != null) EndHold(_holdCommand, interrupted: true);
-        if (_moveCommand != null) EndMove(_moveCommand, interrupted: true);
-        if (_patrolCommand != null) EndPatrol(_patrolCommand, interrupted: true);
-        if (_patrolRequest != null) EndPatrol(_patrolRequest, interrupted: true);
-        if (_pointAttack != null) EndPointAttack(_pointAttack.Command, interrupted: true);
-    }
-    public override void OnDeath() => OnRemove();
+    public override void OnDeath() => ApplyOnRemove();
 }

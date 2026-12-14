@@ -7,6 +7,16 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        NotifyInventoryChanged();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        NotifyInventoryChanged();
+    }
+
 
     internal void NotifyInventoryChanged()
     {
@@ -14,8 +24,8 @@ public sealed class ObjectDataAbility : Ability
         if(string.Equals(code,"AInv",StringComparison.OrdinalIgnoreCase))
             Owner?.World?.Publish(new War3InventoryAbilityChanged { Unit = Owner });
     }
-    public override void OnAdd()=>NotifyInventoryChanged();
-    public override void OnRemove()=>NotifyInventoryChanged();
+
+
 
 
     public override void OnDisabledStateChanged()=>NotifyInventoryChanged();

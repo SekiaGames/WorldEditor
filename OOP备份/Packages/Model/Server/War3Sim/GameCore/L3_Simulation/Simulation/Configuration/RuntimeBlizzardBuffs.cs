@@ -1,10 +1,15 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 
 
 public abstract class RuntimeBlizzardTimedBuff : Buff
 {
+    internal void ApplyOnAdd()
+    {
+        RefreshExpiration(roundUp:true);
+    }
+
     protected RuntimeBlizzardTimedBuff() {_magic=false; _spellStealable=false; }
     protected float Deadline;
     public float PreciseRemaining=>Permanent?0:MathF.Max(0,Deadline-Owner.World.Now);
@@ -12,7 +17,7 @@ public abstract class RuntimeBlizzardTimedBuff : Buff
     public override bool AutoDispel=>false;
     protected override void OnBuffRemove() { }
     protected override void OnBuffAdd()=>Deadline=Owner.World.Now+Duration;
-    public override void OnAdd(){base.OnAdd();RefreshExpiration(roundUp:true);}
+
     protected void Extend(float duration)
     {
         if(duration<=0){Permanent=true;Duration=0;Deadline=float.PositiveInfinity;RefreshExpiration();}

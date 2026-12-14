@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();_remaining=0;ClearRecipients();
+    }
+
     internal War3ObjectData Objects=>objects;
     UnitTranquilityChannel State()=>Owner?.EcsUnit?.GetComponent<UnitTranquilityChannel>();
     UnitTranquilityChannel Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitTranquilityChannel>()??u.AddComponent<UnitTranquilityChannel>();}return s;}
@@ -38,8 +43,7 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
 
     protected override void OnCastFinished(bool interrupted,bool successful)
     {_remaining=0;ClearRecipients();}
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();_remaining=0;ClearRecipients();base.OnRemove();}
+
 }
 
 /// <summary>CAbilityTranquilityRegen: native 525470 installs a life-regeneration property modifier.</summary>
@@ -47,15 +51,24 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
 public sealed class RuntimeTranquilityRegenAbility : Ability
 
 {
+    internal void ApplyOnRemove()
+    {
+        TranquilityRegenSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshRegeneration();
+    }
+
     readonly float _rate;
     public RuntimeTranquilityRegenAbility(float rate=0) { _rate = rate; _isPassiveOverride = true; }
     internal float RateValue => _rate;
     public override string Name=>ObjectData?.GetString("Name","Tranquility Regen")??"Tranquility Regen";
     internal void AddSource(Ability source)=>TranquilityRegenSystem.AddSource(this,source);
     internal void RemoveSource(Ability source)=>TranquilityRegenSystem.RemoveSource(this,source);
-    public override void OnAdd()=>RefreshRegeneration();
+
     internal void RefreshRegeneration()=>TranquilityRegenSystem.Refresh(this);
-    public override void OnRemove()
-    {TranquilityRegenSystem.Clear(this);base.OnRemove();}
+
     public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
 }

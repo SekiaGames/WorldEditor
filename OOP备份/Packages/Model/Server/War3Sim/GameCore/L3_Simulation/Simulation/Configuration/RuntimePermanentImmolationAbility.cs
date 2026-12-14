@@ -8,6 +8,16 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        PermanentImmolationSystem.RemoveCasterBuff(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        PermanentImmolationSystem.OnAdd(this);
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     internal const float FirstScanDelay=.01f;
     internal War3ObjectData Objects=>objects;
@@ -27,11 +37,11 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd()=>PermanentImmolationSystem.OnAdd(this);
+
 
     public override void OnDeath(){PermanentImmolationSystem.RemoveCasterBuff(this);base.OnDeath();}
     // Native removal cancels the caster timer, leaving independent victim expiry.
-    public override void OnRemove()=>PermanentImmolationSystem.RemoveCasterBuff(this);
+
 }
 
 

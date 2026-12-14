@@ -98,6 +98,12 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
 
 public sealed class RuntimeDispelMagicAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
+                    OrderId="disenchant";
+    }
+
     internal bool AreaMode=>Area;
     internal bool RemoveBothPolaritiesValue=>RemoveBothPolarities;
     internal bool AutoDispelPrototype=>IsAutoDispelPrototype;
@@ -109,12 +115,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
     internal bool RemoveBothPolarities=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Adis",StringComparison.OrdinalIgnoreCase);
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
-    public override void OnAdd()
-    {
-        base.OnAdd();
-        if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
-            OrderId="disenchant";
-    }
+
     protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
@@ -135,6 +136,12 @@ public sealed class RuntimeDispelMagicAbility : Ability
 
 public sealed class RuntimePossessionAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                ClearChannelProtection();
+    }
+
     internal void AssignChannelTarget(UnitLegacy value)=>ChannelTarget=value;
     internal TargetFlags CastTargets;
     UnitPossession State()=>Owner?.EcsUnit?.GetComponent<UnitPossession>();
@@ -173,12 +180,7 @@ public sealed class RuntimePossessionAbility : Ability
         // not damage and therefore must not be prevented by its channel immunity.
         Owner.Death.Die(Owner);
     }
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        ClearChannelProtection();
-        base.OnRemove();
-    }
+
     void ClearChannelProtection()
     {
         if(AppliedInvulnerable)CastTarget?.RemoveState(StateModType.Invulnerable);

@@ -6,7 +6,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHardenedSkinAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        SkinAttempt=1;
+    }
+
     public RuntimeHardenedSkinAbility() { _incomingDamagePriority = 5;  }
     public int SkinAttempt { get; set; } = 1;
-    public override void OnAdd()=>SkinAttempt=1;
+
 }

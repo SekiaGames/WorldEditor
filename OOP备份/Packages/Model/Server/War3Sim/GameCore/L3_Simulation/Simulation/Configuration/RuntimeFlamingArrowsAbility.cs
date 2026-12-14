@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityFlamingArrows（AHfa）：手动单发或自动攻击，在发射时扣蓝并保留附伤。</summary>
@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFlamingArrowsAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ManualCommand=null;
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool SupportsAutoCast=>true;
@@ -27,7 +32,7 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
         return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnRemove()=>ManualCommand=null;
+
 
     public void PrepareAttack(UnitLegacy target)
     {

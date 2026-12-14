@@ -18,6 +18,11 @@ public enum ConstructionStyle
 
 public sealed class ConstructionProgress : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(!_finished)Cancel();
+    }
+
     internal void ApplyOnSpawn()
     {
         EnsureState();
@@ -193,10 +198,7 @@ public sealed class ConstructionProgress : Ability
     // Death still releases the stored worker and construction locks, but unlike an
     // explicit player cancellation it must not refund or emit UnitConstructCancel.
     public override void OnDeath()=>Stop(notifyCancellation:false);
-    public override void OnRemove()
-    {
-        if(!_finished)Cancel();
-    }
+
 
     internal void Finish()
     {

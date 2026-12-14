@@ -10,6 +10,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCloudOfFogAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                CloudOfFogSystem.Finish(this);
+    }
+
     readonly War3ObjectData objects;
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
@@ -39,12 +45,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         CloudOfFogSystem.Finish(this);
 
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        CloudOfFogSystem.Finish(this);
-        base.OnRemove();
-    }
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;

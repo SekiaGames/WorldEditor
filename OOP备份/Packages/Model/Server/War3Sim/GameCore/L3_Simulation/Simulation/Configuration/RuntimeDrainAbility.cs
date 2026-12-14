@@ -11,6 +11,12 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDrainAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                DrainAbilitySystem.RemoveRuntimeBuffs(this);
+    }
+
     readonly War3ObjectData objects;
     internal War3ObjectData Objects=>objects;
     // CAbilityDrain's native order getter is 852487 (drain).
@@ -63,12 +69,6 @@ public sealed class RuntimeDrainAbility : Ability
     protected override void OnCastFinished(bool interrupted,bool successful)
         =>DrainAbilitySystem.OnCastFinished(this);
 
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        DrainAbilitySystem.RemoveRuntimeBuffs(this);
-        base.OnRemove();
-    }
 
     internal void RemoveRuntimeBuffs()=>DrainAbilitySystem.RemoveRuntimeBuffs(this);
 }

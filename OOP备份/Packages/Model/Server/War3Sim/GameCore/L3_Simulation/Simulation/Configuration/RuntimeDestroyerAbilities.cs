@@ -13,6 +13,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDevourMagicAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        OrderId="devourmagic";
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     protected override bool SpawnSpecialArtsOnCast=>false;
@@ -27,10 +32,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
     public float SummonDamage=>Math.Max(0,GetLevelFloat("DataE",0,0));
     // WESTRING_AEVAL_DVM6: ignore friendly positive magic effects.
     public bool IgnoreFriendlyPositiveBuffs=>GetLevelInt("DataF",0,0)!=0;
-    public override void OnAdd()
-    {
-        OrderId="devourmagic";
-    }
+
     internal void SpawnDevourMagicArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
@@ -85,16 +87,18 @@ public sealed class RuntimeDevourMagicAbility : Ability
 
 public sealed class RuntimeAbsorbManaAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        // Original CAbilityAbsorb +308 returns 852529 (absorb).
+                OrderId="absorb";
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
     // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
     public float MaximumDrain=>Math.Max(0,GetLevelFloat("DataB",0,99999));
-    public override void OnAdd()
-    {
-        // Original CAbilityAbsorb +308 returns 852529 (absorb).
-        OrderId="absorb";
-    }
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>
         target?.Alive==true&&!target.Removed&&target.MaxMana>0&&target.Mana>0
         &&target.PlayerId==Owner.PlayerId
@@ -114,6 +118,16 @@ public sealed class RuntimeAbsorbManaAbility : Ability
 
 public sealed class RuntimeOrbOfAnnihilationAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ManualCommand=null;
+    }
+
+    internal void ApplyOnAdd()
+    {
+        OrderId="flamingattacktarg";
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool SupportsAutoCast=>true;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -126,10 +140,7 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
     public float SplashRadius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public float FullRadius=>Math.Max(0,GetLevelFloat("DataD",0,0));
     public float MediumRadius=>Math.Max(FullRadius,GetLevelFloat("DataE",0,0));
-    public override void OnAdd()
-    {
-        OrderId="flamingattacktarg";
-    }
+
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target?.Alive==true
         &&Owner?.SelectWeapon(target)!=null&&CheckConfiguredTarget(target);
@@ -142,7 +153,7 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
         return ManualCommand=new COrderTarget(target)
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
-    public override void OnRemove()=>ManualCommand=null;
+
     public void PrepareAttack(UnitLegacy target)
     {
         bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)

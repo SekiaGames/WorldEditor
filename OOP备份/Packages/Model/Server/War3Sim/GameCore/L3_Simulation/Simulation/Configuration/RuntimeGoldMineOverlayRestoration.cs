@@ -15,6 +15,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeGoldMineOverlayRestoration : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        RestoreNeutralMine();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        _overlay=Owner;
+                if(Owner?.World!=null)Link();
+    }
+
     internal void ApplyOnSpawn()
     {
         _world=Owner?.World??_world;Link();
@@ -64,11 +75,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
 
     public override string Name=>"Gold Mine Overlay";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd()
-    {
-        _overlay=Owner;
-        if(Owner?.World!=null)Link();
-    }
+
     public void ReactTargetTerminated(UnitLegacy source)=>OnTargetTerminated(source);
     void OnTargetTerminated(UnitLegacy source)
     {
@@ -84,8 +91,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
         Linked=Owner.GetAbility<CAbilityPossessedGoldMine>()?.BindUnderlying(_source)==true;
     }
     public override void OnDeath()=>RestoreNeutralMine();
-    public override void OnRemove()
-    { RestoreNeutralMine(); }
+
 
     void RestoreNeutralMine()
     {

@@ -7,6 +7,16 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCargoHoldAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(Owner.CargoHold.Entity!=null)UnitCargoHoldOps.ReleaseAll(Owner.CargoHold.Entity,Owner);Owner.CargoHold=default;
+    }
+
+    internal void ApplyOnAdd()
+    {
+        SyncCargoHoldData();
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     UnitCargoHoldData Data=>Owner?.EcsUnit?.GetComponent<UnitCargoHoldData>();
     public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
@@ -70,8 +80,8 @@ public class RuntimeCargoHoldAbility : Ability
         OrderId="unload";
         if(Owner!=null)_=Transport;
     }
-    public override void OnAdd() { SyncCargoHoldData(); }
-    public override void OnRemove() { if(Owner.CargoHold.Entity!=null)UnitCargoHoldOps.ReleaseAll(Owner.CargoHold.Entity,Owner);Owner.CargoHold=default; }
+
+
 
 
 }
@@ -82,11 +92,16 @@ public class RuntimeCargoHoldAbility : Ability
 
 public sealed class RuntimeCargoLoadAbility : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        OrderId="load";
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool IsPassive=>false;
     UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
-    public override void OnAdd()=>OrderId="load";
+
     public override bool CheckCastOrder(int id)=>id is 0 or 851971 or 852046;
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>!IsDisabled&&Hold!=null&&UnitCargoHoldOps.CanAccept(Hold,target);
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
@@ -97,11 +112,16 @@ public sealed class RuntimeCargoLoadAbility : Ability
 
 public sealed class RuntimeCargoDropAbility(bool instant=false) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        OrderId=instant?"unloadallinstant":"unloadall";
+    }
+
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>instant?AbilityTargetMode.None:AbilityTargetMode.Point;
     public override bool IsPassive=>false;
     UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
-    public override void OnAdd()=>OrderId=instant?"unloadallinstant":"unloadall";
+
     public override bool CheckConfiguredTarget(UnitLegacy target)=>true;
     public override bool CheckCastOrder(int id)=>id==0||id==(instant?852049:852048);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;

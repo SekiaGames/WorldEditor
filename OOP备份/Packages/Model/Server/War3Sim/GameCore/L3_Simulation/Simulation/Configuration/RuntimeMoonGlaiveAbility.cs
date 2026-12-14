@@ -6,6 +6,22 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMoonGlaiveAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        foreach(var pair in _weapons)
+                {
+                    ref Weapon weapon=ref Owner.WeaponAt(pair.Key);
+                    weapon.Kind=MissileKind.Single;
+                    weapon.BounceCount=1;
+                }
+                _weapons.Clear();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        RefreshMoonGlaive();
+    }
+
     readonly Dictionary<int,(MissileKind kind,int count)> _weapons=new();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
@@ -22,17 +38,6 @@ public sealed class RuntimeMoonGlaiveAbility : Ability
             weapon.BounceCount=Level>0?configured.count:1;
         }
     }
-    public override void OnAdd()=>RefreshMoonGlaive();
 
 
-    public override void OnRemove()
-    {
-        foreach(var pair in _weapons)
-        {
-            ref Weapon weapon=ref Owner.WeaponAt(pair.Key);
-            weapon.Kind=MissileKind.Single;
-            weapon.BounceCount=1;
-        }
-        _weapons.Clear();
-    }
 }

@@ -6,6 +6,16 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int attackCount,
     float hpFactor,float durationBonus,int generations,float splitDistance,RuntimeLavaMissileSettings missile,TargetFlags targets,int? initialGenerations=null) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        Attached=false;Cancel();
+    }
+
+    internal void ApplyOnAdd()
+    {
+        Attached=true;UpdateColor();
+    }
+
     internal void ApplyOnSpawn()
     {
         var s=EnsureState();if(s!=null){s.GenerationsLeft=generations;s.Attached=true;}UpdateColor();
@@ -34,7 +44,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     public int RemainingGenerations { get=>S?.GenerationsLeft??generations; private set{var s=EnsureState();if(s!=null)s.GenerationsLeft=value;} }
     public int Generation=>_initialGenerations-RemainingGenerations;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnAdd(){Attached=true;UpdateColor();}
+
 
     void UpdateColor()=>Owner.VertexColorRgba=(Owner.World?.GameplayConfig??War3GameplayConfig.Default)
         .LavaSpawnColor(Generation);
@@ -50,7 +60,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
         War3LavaSpawnSplitTimerOps.Begin(Owner.World,this);
     }
     public override void OnDeath()=>Cancel();
-    public override void OnRemove(){Attached=false;Cancel();}
+
     void Cancel()
     {
         if(Paused)

@@ -8,6 +8,16 @@ using ET.OpenWC3;
 /// <summary>把需要引擎行为的通用物编技能替换成可执行实现。</summary>
 public sealed class RuntimeChannelAbility : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        ChannelAbilityStateSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        if(!string.IsNullOrWhiteSpace(BaseOrderId))OrderId=BaseOrderId;
+    }
+
     public override AbilityTargetMode TargetMode=>ReadTargetMode();
     public override float ExpectedChannelDuration=>FollowThroughTime;
     public float FollowThroughTime=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0));
@@ -19,7 +29,7 @@ public sealed class RuntimeChannelAbility : Ability
     public TargetFlags AllowedTargets=>GetLevelTargets();
     protected override float ObjectDataArtLifeSpan=>ArtDuration>0
         ?ArtDuration:base.ObjectDataArtLifeSpan;
-    public override void OnAdd(){ if(!string.IsNullOrWhiteSpace(BaseOrderId))OrderId=BaseOrderId; }
+
     AbilityTargetMode ReadTargetMode()=>RuntimeAbilityFactory.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0) switch
     {
         1=>AbilityTargetMode.Unit,
@@ -47,11 +57,6 @@ public sealed class RuntimeChannelAbility : Ability
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         ChannelAbilityStateSystem.Finish(this);
 
-    public override void OnRemove()
-    {
-        ChannelAbilityStateSystem.Clear(this);
-        base.OnRemove();
-    }
 
 }
 
@@ -78,6 +83,12 @@ public sealed class RuntimeFanOfKnivesAbility : Ability
 
 public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+                BlizzardChannelSystem.Clear(this);
+    }
+
     public const float ShardImpactDelay=.9f;
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -120,13 +131,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
     protected override void OnCastFinished(bool interrupted,bool successful)=>
         BlizzardChannelSystem.Finish(this);
 
-    public override void OnRemove()
-    {
-        if(IsCasting)CancelCast();
-        BlizzardChannelSystem.Clear(this);
-        base.OnRemove();
-
-    }
 
     string ReadEffectRawcode(int level)
     {

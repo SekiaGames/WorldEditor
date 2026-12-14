@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -9,6 +9,17 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTimedLifeAbility : Buff
 {
+    internal void ApplyOnRemove()
+    {
+        TimedLifeSystem.Clear(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        OnBuffAdd();
+                {}
+    }
+
     readonly bool _durationConfigured;
     string BaseCode => RuntimeAbilityNumbers.ResolveBaseCode(ObjectData);
     bool DisappearsOnDeath => BaseCode is "BOsf" or "BNsg" or "BNsq";
@@ -30,11 +41,6 @@ public sealed class RuntimeTimedLifeAbility : Buff
         ObjectData.GetString("Name","有时限的生命"))??"有时限的生命";
     // CBuffTimedLife/CBuffWaterElemental +334=3DD150 returns zero.
 
-    public override void OnAdd()
-    {
-        OnBuffAdd();
-        {}
-    }
 
     // UnitLegacy.Step 在其他能力 tick 之前推进倒计时并触发死亡，避免两个计时源漂移。
 
@@ -54,9 +60,4 @@ public sealed class RuntimeTimedLifeAbility : Buff
         base.OnDeath();
     }
 
-    public override void OnRemove()
-    {
-        TimedLifeSystem.Clear(this);
-        base.OnRemove();
-    }
 }

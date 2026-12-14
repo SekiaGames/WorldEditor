@@ -273,8 +273,6 @@ public abstract class Ability
     public virtual void OnDisabledStateChanged() { }
 
 
-    public virtual void OnAdd() { }
-    public virtual void OnRemove() { }
 
     // Independent native timers can remain active while unit control is paused.
     public virtual bool TickRunsWhilePaused=>false;

@@ -7,6 +7,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(IsCasting)CancelCast();
+    }
+
     internal Vec2 _center;
     internal int _nextWaveTick;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -66,6 +71,5 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
                 MissileArt, MissileSpeed > 0 ? MissileSpeed : delta.Length / WaveInterval, null);
         }
     }
-    public override void OnRemove()
-    {if(IsCasting)CancelCast();base.OnRemove();}
+
 }

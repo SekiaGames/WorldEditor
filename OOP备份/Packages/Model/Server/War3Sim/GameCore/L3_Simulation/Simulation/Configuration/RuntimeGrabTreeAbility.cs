@@ -10,8 +10,13 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
 {
+    internal void ApplyOnAdd()
+    {
+        OrderId="grabtree";
+    }
+
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
-    public override void OnAdd()=>OrderId="grabtree";
+
     public float AttackSpeedBonus=>GetLevelFloat("DataA",0,0);
     public float DamageBonus=>GetLevelFloat("DataB",0,0);
     public float TreeDamageBonus=>GetLevelFloat("DataC",0,0);

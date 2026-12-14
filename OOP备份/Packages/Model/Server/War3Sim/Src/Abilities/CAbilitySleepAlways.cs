@@ -14,6 +14,16 @@ namespace ET.OpenWC3;
 
 public class CAbilitySleepAlways : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        CAbilitySleepSystem.Cleanup(this);
+    }
+
+    internal void ApplyOnAdd()
+    {
+        Native.ResetInitialDelay();CAbilitySleepSystem.InitializeWorld(this);
+    }
+
     internal ET.StandalonePathing.Abilities.CAbilitySleepAlways Native { get; }
     public CAbilitySleepAlways():this(new ET.StandalonePathing.Abilities.CAbilitySleepAlways()) { }
     protected CAbilitySleepAlways(ET.StandalonePathing.Abilities.CAbilitySleepAlways native)=>Native=native;
@@ -46,7 +56,7 @@ public class CAbilitySleepAlways : Ability
     internal object SleepResolveOrder()=>Owner.Orders.Queue.FirstOrDefault();
     internal AbilityAvailabilityServices SleepBindAvailability()=>Native.BindAvailabilityServices(this,()=>_unit,_=>{});
     internal double Now=>(Owner?.World?.Tick??0)*(double)World.TickSeconds;
-    public override void OnAdd(){Native.ResetInitialDelay();CAbilitySleepSystem.InitializeWorld(this);}
+
 
     UnitLegacy FindEnemy()=>CAbilitySleepSystem.FindEnemy(this);
     public bool TryStartSleeping()=>CAbilitySleepSystem.TryStartSleeping(this);
@@ -56,7 +66,7 @@ public class CAbilitySleepAlways : Ability
 
     public override void OnOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
     public override void OnDeath(){CAbilitySleepSystem.Cleanup(this);base.OnDeath();}
-    public override void OnRemove()=>CAbilitySleepSystem.Cleanup(this);
+
 }
 
 

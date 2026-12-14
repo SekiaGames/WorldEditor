@@ -6,6 +6,22 @@ namespace ET.OpenWC3.Game;
 public class RuntimeAlternateFormAbility(
     War3ObjectData objects, string baseCode) : Ability
 {
+    internal void ApplyOnRemove()
+    {
+        if(_burrowInvisible)Owner.State.Remove(StateModType.Invisible);
+                if(_stoneImmune)Owner.State.Remove(StateModType.MagicImmune);
+                if(_restSnared)Owner.State.Remove(StateModType.Snare);
+                if(_corporealEthereal)Owner.State.Remove(StateModType.Ethereal);
+                _corporealEthereal=false;
+                Owner.AlwaysLifeRegenBonus-=_stoneRegen;
+                _burrowInvisible=_stoneImmune=_restSnared=false;_stoneRegen=0;
+    }
+
+    internal void ApplyOnAdd()
+    {
+        InitializeDruidFormAnimation();if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";
+    }
+
     internal void ApplyOnSpawn()
     {
         InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();
@@ -116,19 +132,10 @@ public class RuntimeAlternateFormAbility(
             &&IsAlternate&&Owner.AnimationProperties.Add("alternate"))
             Owner.AnimationRequestVersion++;
     }
-    public override void OnAdd(){base.OnAdd();InitializeDruidFormAnimation();if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";}
+
 
     public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
-    public override void OnRemove()
-    {
-        if(_burrowInvisible)Owner.State.Remove(StateModType.Invisible);
-        if(_stoneImmune)Owner.State.Remove(StateModType.MagicImmune);
-        if(_restSnared)Owner.State.Remove(StateModType.Snare);
-        if(_corporealEthereal)Owner.State.Remove(StateModType.Ethereal);
-        _corporealEthereal=false;
-        Owner.AlwaysLifeRegenBonus-=_stoneRegen;
-        _burrowInvisible=_stoneImmune=_restSnared=false;_stoneRegen=0;base.OnRemove();
-    }
+
 
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
     public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
