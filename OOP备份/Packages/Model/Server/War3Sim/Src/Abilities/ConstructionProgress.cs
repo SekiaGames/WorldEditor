@@ -33,10 +33,15 @@ public sealed class ConstructionProgress : Ability
 
     public override string Name=>"Construction";
     float SeedDuration { get; set; }
-    readonly UnitLegacy _initialWorker;
-    readonly ConstructionStyle _style;
+    readonly UnitLegacy _initialWorkerFallback;
+    readonly ConstructionStyle _styleFallback;
     readonly Action<UnitLegacy,bool> _completedOrCancelled;
-    readonly float _startLifeFraction;
+    readonly float _startLifeFractionFallback;
+    int _baseGoldCostFallback;
+    int _baseLumberCostFallback;
+    ConstructionStyle _style => State()?.Style ?? _styleFallback;
+    float _startLifeFraction => State()?.StartLifeFraction ?? _startLifeFractionFallback;
+    UnitLegacy _initialWorker => State()?.InitialWorker ?? _initialWorkerFallback;
 
     War3ConstructionState State()
         =>Owner?.EcsUnit?.GetComponent<War3ConstructionState>();
@@ -48,6 +53,15 @@ public sealed class ConstructionProgress : Ability
         state=Owner?.EcsUnit?.EnsureConstructionState();
         if(state==null)return null;
         state.Duration=SeedDuration;
+        if(!state.SeedInitialized)
+        {
+            state.Style=_styleFallback;
+            state.StartLifeFraction=_startLifeFractionFallback;
+            state.InitialWorker=_initialWorkerFallback;
+            state.BaseGoldCost=_baseGoldCostFallback;
+            state.BaseLumberCost=_baseLumberCostFallback;
+            state.SeedInitialized=true;
+        }
         if(_initialWorker!=null)state.ActiveWorkers.Add(_initialWorker);
         return state;
     }
@@ -146,10 +160,10 @@ public sealed class ConstructionProgress : Ability
         Action<UnitLegacy,bool> completedOrCancelled=null,float startLifeFraction=.1f)
     {
         SeedDuration=Math.Max(World.TickSeconds,duration);
-        _initialWorker=worker;
-        _style=style;
+        _initialWorkerFallback=worker;
+        _styleFallback=style;
         _completedOrCancelled=completedOrCancelled;
-        _startLifeFraction=Math.Clamp(startLifeFraction,0.01f,1f);
+        _startLifeFractionFallback=Math.Clamp(startLifeFraction,0.01f,1f);
     }
 
     public int Percent=>Math.Clamp((int)MathF.Floor(_elapsed/_duration*100f),0,100);
@@ -161,8 +175,16 @@ public sealed class ConstructionProgress : Ability
     // 由游戏层注入; 未注入时不扣除资源 (兼容测试代码)
     public Func<int,int,int,bool> TrySpendResources { get; set; }
     // 建筑原始成本 (金/木), 用于计算额外农民的 15% 加价
-    public int BaseGoldCost { get; set; }
-    public int BaseLumberCost { get; set; }
+    public int BaseGoldCost
+    {
+        get => State() is { } state ? state.BaseGoldCost : _baseGoldCostFallback;
+        set { if(State() is { } state)state.BaseGoldCost=value; else _baseGoldCostFallback=value; }
+    }
+    public int BaseLumberCost
+    {
+        get => State() is { } state ? state.BaseLumberCost : _baseLumberCostFallback;
+        set { if(State() is { } state)state.BaseLumberCost=value; else _baseLumberCostFallback=value; }
+    }
 
 
     public bool IsFinished=>_finished;
