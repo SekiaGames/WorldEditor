@@ -74,7 +74,7 @@ public abstract class Ability
         set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _unattached.ScriptHideCount = value; }
     }
     public bool HiddenFromCommandCard => ScriptHideCount > 0;
-    public virtual bool NativeCommandProviderEmpty { get; protected set; }
+    public bool NativeCommandProviderEmpty { get; protected set; }
 
     public string ContainerRawcode { get; set; } = "";
     public Ability ContainerAbility { get; set; }
@@ -131,7 +131,7 @@ public abstract class Ability
     public IReadOnlyList<string> TargetArts { get; internal set; } = Array.Empty<string>();
     // Persistent attachments can have independent lifecycles (Sphere orbs).
     public IReadOnlyList<string> LightningEffects { get; internal set; } = Array.Empty<string>();
-    public virtual bool HasPersistentTargetArts { get; protected set; }
+    public bool HasPersistentTargetArts { get; protected set; }
     internal void SetPersistentTargetArts(bool v)=>HasPersistentTargetArts=v;
     public bool HasPersistentCasterArts { get; protected set; }
     public IReadOnlyList<string> CasterAttachments { get; internal set; }
@@ -225,7 +225,7 @@ public abstract class Ability
     public bool PausesConstruction { get; protected set; }
     // Combat autocasts may temporarily preempt movement/attack orders and resume them
     // after the cast. Worker maintenance abilities override this to remain idle-only.
-    public virtual bool AutoCastPreemptsOrders { get; protected set; } = true;
+    public bool AutoCastPreemptsOrders { get; protected set; } = true;
     // 返回自动施法订单的目标。攻击法球只消费 AutoCastActive，不需要主动找目标。
     public virtual bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
@@ -291,22 +291,22 @@ public abstract class Ability
     public int IncomingSpellBlockPriority { get; protected set; } = 0x32;
     public bool ChecksSpellBlockOnImpact { get; protected set; }
 
-    public virtual bool ProvidesResistantSkin=>false;
+    public bool ProvidesResistantSkin=>false;
     public bool IgnoresNativeMagicTargetRules=>false;
     public virtual int NativeChannelTargetOptions=>0;
     protected bool _isPassiveOverride;
     protected bool _intrinsicMorphPersistence;
     protected int _incomingDamagePriority=1;
-    public virtual bool UsesCastOrderTiming=>true;
-    public virtual bool IsCastReady(UnitLegacy target)=>true;
+    public bool UsesCastOrderTiming=>true;
+    public bool IsCastReady(UnitLegacy target)=>true;
     public virtual (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)=>(CdRemaining,0);
-    public virtual bool CanInterruptCastPoint=>true;
-    public virtual bool HasOrderBehavior=>false;
-    public virtual bool IsAttackLaunchModifier=>false;
-    public virtual int AttackEffectPriority=>0;
-    public virtual bool StopsAttackEffectSelection=>true;
-    public virtual void PrepareAttack(UnitLegacy target,Weapon weapon=default) { }
-    public virtual COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>null;
+    public bool CanInterruptCastPoint=>true;
+    public bool HasOrderBehavior=>false;
+    public bool IsAttackLaunchModifier=>false;
+    public int AttackEffectPriority=>0;
+    public bool StopsAttackEffectSelection=>true;
+    public void PrepareAttack(UnitLegacy target,Weapon weapon=default) { }
+    public COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>null;
 
     // Use this shared admission entry for UI, orders and AI. Skill overrides
     // remain responsible for their specific health, class and target-mode rules.
@@ -324,7 +324,7 @@ public abstract class Ability
     // Approach that unit without changing the spell's public/event target kind.
     public virtual UnitLegacy ResolveCastApproachTarget(UnitLegacy target, Vec2 point) => target;
     // Widget spells can approach the target's body without changing the order/event point.
-    public virtual Vec2 ResolveCastApproachPoint(object destructable, Vec2 point, Vec2 source) => point;
+    public Vec2 ResolveCastApproachPoint(object destructable, Vec2 point, Vec2 source) => point;
     public virtual float ExpectedChannelDuration => 0f;
     // Repeated physical work uses the model's natural cycle during the channel.
     public virtual bool RepeatsChannelAnimation => false;
@@ -424,8 +424,8 @@ public abstract class Ability
     public virtual int IncomingDamagePriority=>_incomingDamagePriority;
     public bool ApplyIncomingDamage(ref DamageData d)
     { AbilityDispatchSystem.ModifyIncomingDamage(this, ref d);return false; }
-    public virtual void ModifyNativeDamagePacket(ref DamageData d) { } // before type/ethereal amplification
-    public virtual float ModifyFinalDamage(float trueDamage, ref DamageData d) => trueDamage; // 5d 终伤修改
+    public void ModifyNativeDamagePacket(ref DamageData d) { } // before type/ethereal amplification
+    public float ModifyFinalDamage(float trueDamage, ref DamageData d) => trueDamage; // 5d 终伤修改
     public virtual void OnDamaged(ref DamageData d, float dealt) { }                        // 5e 受击(荆棘/冰甲)
     public virtual void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit) { }
     public virtual bool ReceivesPlayerCombatAlarm => false;
