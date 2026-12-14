@@ -38,7 +38,6 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public bool MovingMember=>GetLevelInt("DataB",0,0)!=0;
     public bool WaitForOrderCompletion=>!MovingMember&&Partner!=null;
     public void OnCastOrderEnded(bool interrupted){if(Partner!=null)Release();}
-    public override int ResolveCastOrderId(int requested)=>requested==0?0xd021c:requested;
     public override bool CheckCastOrder(int order)=>order is 0xd021b or 0xd021c;
     RuntimeCoupleAbility FindMate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
         .FirstOrDefault(a=>a.PartnerType==Owner.TypeId&&a.ResultType==ResultType);

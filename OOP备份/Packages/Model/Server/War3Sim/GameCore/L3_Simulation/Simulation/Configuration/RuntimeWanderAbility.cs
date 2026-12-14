@@ -13,8 +13,6 @@ public sealed class RuntimeWanderAbility : Ability
         internal bool Armed;
     internal float Remaining;
 
-    public override bool TickRunsWhilePaused=>true;
-
 
     public void OnOrderChanged()=>CancelTimer();
     internal void CancelTimer(){Armed=false;Remaining=0;}

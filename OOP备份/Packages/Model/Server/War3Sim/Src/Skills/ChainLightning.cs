@@ -23,8 +23,6 @@ public sealed class ChainLightning : Ability
     public float JumpRange { get; private set; }
     public string LightningMissileArt=>string.IsNullOrWhiteSpace(MissileArt)
         ?FallbackMissileArt:MissileArt;
-    public override IReadOnlyList<string> RuntimePreloadArts=>
-        new[]{LightningMissileArt};
 
     public ChainLightning()
     {

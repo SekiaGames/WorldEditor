@@ -24,7 +24,6 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
     internal Dictionary<UnitLegacy,RuntimeStarfallDrainAbility> _recipients=>Ensure()?.Recipients;
     internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override float ExpectedChannelDuration=>Duration;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
     public float BuildingDamageFactor=>Math.Max(0,GetLevelFloat("DataC",0,1));

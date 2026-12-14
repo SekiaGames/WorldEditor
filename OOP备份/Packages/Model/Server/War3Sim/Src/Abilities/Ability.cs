@@ -145,7 +145,7 @@ public abstract class Ability
     public IReadOnlyList<string> SpecialArts { get; internal set; } = Array.Empty<string>();
     public IReadOnlyList<string> EffectArts { get; internal set; } = Array.Empty<string>();
     public IReadOnlyList<string> AreaEffectArts { get; internal set; } = Array.Empty<string>();
-    public virtual IReadOnlyList<string> RuntimePreloadArts => Array.Empty<string>();
+    public IReadOnlyList<string> RuntimePreloadArts => AbilityValueDispatch.RuntimePreloadArts(this);
     public bool HasPersistentSpecialArts { get; internal set; }
     public string MissileArt { get; internal set; } = "";
     public float MissileSpeed { get; internal set; }
@@ -279,7 +279,7 @@ public abstract class Ability
 
 
     // Independent native timers can remain active while unit control is paused.
-    public virtual bool TickRunsWhilePaused=>false;
+    public bool TickRunsWhilePaused=>AbilityValueDispatch.TickRunsWhilePaused(this);
     // Cooldown has its own native timer; control suspension must not run the
     // rest of a spell's periodic effects just to advance that timer.
 
@@ -330,7 +330,7 @@ public abstract class Ability
     public virtual UnitLegacy ResolveCastApproachTarget(UnitLegacy target, Vec2 point) => target;
     // Widget spells can approach the target's body without changing the order/event point.
     public Vec2 ResolveCastApproachPoint(object destructable, Vec2 point, Vec2 source) => point;
-    public virtual float ExpectedChannelDuration => 0f;
+    public float ExpectedChannelDuration => AbilityValueDispatch.ExpectedChannelDuration(this);
     // Repeated physical work uses the model's natural cycle during the channel.
     public virtual bool RepeatsChannelAnimation => false;
 
@@ -355,7 +355,7 @@ public abstract class Ability
 
     // Orders capture the requested direction before entering the queue. A later
     // type change must not turn an old forward morph into a reverse morph.
-    public virtual int ResolveCastOrderId(int requested) => requested;
+    public int ResolveCastOrderId(int requested) => AbilityValueDispatch.ResolveCastOrderId(this, requested);
     public virtual bool CheckCastOrder(int orderId) => true;
     public int CastOrderId { get => CastState.CastOrderId; internal set => CastState.CastOrderId = value; }
     // Native idle autocast sets bit200000 for the issued request, separately

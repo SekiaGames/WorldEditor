@@ -12,7 +12,6 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
     internal EntityRef<War3Volcano> _volcano;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
     public int RingCount=>GetLevelInt("DataA",0,0);
     public int WaveCount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,0));

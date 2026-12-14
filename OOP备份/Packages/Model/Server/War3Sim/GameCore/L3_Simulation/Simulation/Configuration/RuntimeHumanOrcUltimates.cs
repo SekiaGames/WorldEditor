@@ -16,7 +16,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     internal float RefreshRemaining{get=>State()?.RefreshRemaining??0;set{var s=Ensure();if(s!=null)s.RefreshRemaining=value;}}
     internal HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override float ExpectedChannelDuration=>Duration;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
 
@@ -52,7 +51,6 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>Duration;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
     // Game.dll 5b8950 delays effect creation by DataA; 5b37b0 then
     // schedules each following effect pulse at one second.
@@ -108,7 +106,6 @@ public sealed class RuntimeMassTeleportAbility : Ability
     internal float Remaining;
     internal bool DestinationLocked;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override float ExpectedChannelDuration=>CastingDelay;
     public int NumberOfUnitsTeleported=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(GetLevelFloat("DataA",0,0));
     public float CastingDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public bool UseTeleportClustering=>GetLevelInt("DataC",0,0)!=0;

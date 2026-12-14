@@ -9,7 +9,6 @@ public sealed class RuntimeTownPortalAbility(
 {
     internal Action<bool> Completed=>completed;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override float ExpectedChannelDuration=>CastingDelay;
     public int NumberOfUnitsTeleported { get; private set; }
     public float CastingDelay { get; private set; }
     public bool UseTeleportClustering { get; private set; }

@@ -35,7 +35,6 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         if(!CanDeactivate)return false;
         FinishChannel(true);return true;
     }
-    public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852513:852512;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852512?!Active
         :orderId==852513&&CanDeactivate;
 
@@ -44,7 +43,6 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         if(!Active)return true;
         TryDeactivate();return false;
     }
-    public override float ExpectedChannelDuration=>Math.Max(0,GetLevelFloat("Dur"));
 
     internal void RegisterReactions()
     {

@@ -17,7 +17,6 @@ public sealed class RuntimeRootAbility : Ability
     public bool Transitioning { get; set; }
     public bool ProductionDisabled=>!Rooted||Transitioning;
     public override AbilityTargetMode TargetMode=>Rooted?AbilityTargetMode.None:AbilityTargetMode.Point;
-    public override int ResolveCastOrderId(int requested)=>requested==0?(Rooted?852166:852165):requested;
     public override bool CheckCastOrder(int orderId)=>orderId==852166&&Rooted||orderId==852165&&!Rooted;
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed

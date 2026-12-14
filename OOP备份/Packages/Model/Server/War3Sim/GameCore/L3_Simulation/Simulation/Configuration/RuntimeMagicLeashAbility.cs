@@ -19,8 +19,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
     internal double _remaining;
     internal double _damageTimer;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override float ExpectedChannelDuration=>_remaining>0
-        ?(float)_remaining:NormalDuration;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));

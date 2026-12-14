@@ -25,7 +25,6 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     internal Dictionary<UnitLegacy,RuntimeTranquilityRegenAbility> _recipients=>Ensure()?.Recipients;
     internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override float ExpectedChannelDuration=>Duration;
     public float HealingPerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));

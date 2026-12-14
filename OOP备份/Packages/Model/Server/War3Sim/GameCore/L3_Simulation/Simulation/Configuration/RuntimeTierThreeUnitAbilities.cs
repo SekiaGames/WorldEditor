@@ -147,7 +147,6 @@ public sealed class RuntimePossessionAbility : Ability
     public float DamageAmplification=>Math.Max(0,GetLevelFloat("DataB",0,1));
     public bool TargetInvulnerable=>GetLevelInt("DataC",0,0)!=0;
     public bool TargetMagicImmune=>GetLevelInt("DataD",0,0)!=0;
-    public override float ExpectedChannelDuration=>CastRemaining>0?CastRemaining:ChannelDuration;
 
 
 

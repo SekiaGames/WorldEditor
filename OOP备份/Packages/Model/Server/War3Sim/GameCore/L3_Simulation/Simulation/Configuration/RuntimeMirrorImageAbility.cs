@@ -23,7 +23,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
     public string IllusionBuffRawcode=>RuntimeIllusionModifierBuff.ReadBuffRawcode(ObjectData,Math.Max(1,Level));
-    public override bool TickRunsWhilePaused=>MirrorImageSystem.CreationPending(this);
 
 
     internal static Vec2 FormationOffset(int index,int slots,float radius,float facing)

@@ -20,7 +20,6 @@ public abstract class AuraBuff : Buff
 
 
     protected AuraBuff() { Aura = true; VisualAgeElapsed = 0f; }
-    public override bool TickRunsWhilePaused=>true;
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)
     public Ability SourceAura;
     public int AuraLevel;

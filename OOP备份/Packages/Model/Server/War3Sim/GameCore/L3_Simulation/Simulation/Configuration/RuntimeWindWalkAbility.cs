@@ -11,7 +11,6 @@ public sealed class RuntimeWindWalkAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override IReadOnlyList<string> RuntimePreloadArts=>WindWalkAbilitySystem.PreloadArts(this,objects);
 
 
 }

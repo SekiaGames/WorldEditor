@@ -12,7 +12,6 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
     internal EntityRef<War3RainOfFire> _rain;
     internal War3RainOfFire Rain=>_rain.Entity;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
     public int WaveCount => Math.Max(1, GetLevelInt("DataA", 0, 0));
     public float DamagePerWave => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public int ShardCount => Math.Clamp(GetLevelInt("DataC", 0, 0), 1, 32);

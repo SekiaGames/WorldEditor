@@ -33,7 +33,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     internal EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>ChannelDuration;
     public int InfernalCount=>Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
         GetLevelFloat("DataB",0,1)));
     public float ImpactInterval=>Math.Max(0,GetLevelFloat("Dur",0,0));

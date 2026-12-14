@@ -149,7 +149,6 @@ internal sealed class RuntimeImpaleBuff : Buff
     internal float ImpactDamageValue => damage;
     public bool Airborne=>ImpaleBuffSystem.Airborne(this);
     public float ImpactDamage=>damage;
-    public override bool TickRunsWhilePaused=>true;
     public override string Name=>ObjectData?.GetString("Bufftip","Impale")??"Impale";
     protected override void OnBuffAdd()=>ImpaleBuffSystem.OnBuffAdd(this);
     internal void EndAir()=>ImpaleBuffSystem.EndAir(this);

@@ -18,8 +18,6 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     // SpecialArt is a list of alternative eruption models, not simultaneous layers.
     protected override bool SpawnSpecialArtsOnCast=>false;
-    public override IReadOnlyList<string> RuntimePreloadArts=>
-        string.IsNullOrWhiteSpace(EmberArt)?Array.Empty<string>():new[]{EmberArt};
     protected override float ObjectDataArtLifeSpan=>TotalDuration>0
         ?TotalDuration:base.ObjectDataArtLifeSpan;
     public float FullDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));

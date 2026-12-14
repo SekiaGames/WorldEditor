@@ -16,7 +16,6 @@ public sealed class RuntimeHideAbility : Ability
     bool Suppressed{get=>State()?.Suppressed??false;set{var s=Ensure();if(s!=null)s.Suppressed=value;}}
     public RuntimeHideAbility(){OrderId="ambush";_isPassiveOverride = false;}
 
-    public override int ResolveCastOrderId(int requested)=>requested!=0?requested:852131;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852131;
 
     internal void SetActiveInternal(bool active)

@@ -16,8 +16,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>ZoneActive
-        ?CloudOfFogSystem.Remaining(this):ZoneDuration;
     public int AttacksPrevented=>GetLevelInt("DataA",0,0);
     public float MissChance=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
     public float AttackSpeedFactor=>GetLevelFloat("DataC",0,0);
@@ -27,8 +25,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public string CloudEffectArt { get {
         string effectId=Normalize(GetLevelString("EfctID",0));
         return objects?.GetBuff(effectId)?.GetString("Effectart","")??""; } }
-    public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(CloudEffectArt)
-        ?Array.Empty<string>():new[]{CloudEffectArt};
     public TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;

@@ -10,7 +10,6 @@ public abstract class RuntimeBlizzardTimedBuff : Buff
     protected RuntimeBlizzardTimedBuff() {_magic=false; _spellStealable=false; }
     protected float Deadline;
     public float PreciseRemaining=>Permanent?0:MathF.Max(0,Deadline-Owner.World.Now);
-    public override bool TickRunsWhilePaused=>true;
     protected override void OnBuffRemove() { }
     protected override void OnBuffAdd()=>Deadline=Owner.World.Now+Duration;
 

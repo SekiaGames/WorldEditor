@@ -45,7 +45,6 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     internal EntityRef<War3SpecialEffect> _areaArt{get=>State()?.AreaArt??default;set{var s=Ensure();if(s!=null)s.AreaArt=value;}}
     internal Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=>Ensure()?.Members;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>Duration;
     public float LifeFractionPerSecond=>GetLevelFloat("DataA",0,0);
     public float DamageInterval=>1f;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));

@@ -32,7 +32,6 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
     }
     internal IReadOnlyList<string> LightningEffects2=>_lightningEffects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    public override float ExpectedChannelDuration=>Duration;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur"));
     public float Damage=>Math.Max(0,GetLevelFloat("DataA"));
     public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB"));

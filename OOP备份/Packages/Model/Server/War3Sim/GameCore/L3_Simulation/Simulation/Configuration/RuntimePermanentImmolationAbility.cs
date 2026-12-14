@@ -14,7 +14,6 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     internal const float FirstScanDelay=.01f;
     internal War3ObjectData Objects=>objects;
-    public override bool TickRunsWhilePaused=>true;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerInterval=>GetLevelFloat("DataA",0,10);
     public float Interval=>GetLevelFloat("Dur",0,1);

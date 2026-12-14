@@ -177,7 +177,6 @@ sealed class DarkConversionBuff : Buff
     protected override void OnBuffAdd()=>DarkConversionBuffStateSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>DarkConversionBuffStateSystem.OnBuffRemove(this);
     public override string Name => "黑暗转换";
-    public override bool TickRunsWhilePaused => true;
 
 
 }

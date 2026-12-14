@@ -41,10 +41,6 @@ public sealed class RuntimeDrainAbility : Ability
         return unit?.GetComponent<UnitDrainChannel>() ?? unit?.AddComponent<UnitDrainChannel>();
     }
 
-    public override float ExpectedChannelDuration
-    {
-        get { UnitDrainChannel c = Channel(); return c != null && c.Remaining > 0 ? c.Remaining : NormalDuration; }
-    }
 
 
 

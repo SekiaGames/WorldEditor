@@ -8,7 +8,6 @@ public abstract class AuraAbility : Ability
 {
     public AuraAbility() { _isPassiveOverride = true; HasPersistentTargetArts = true; }
     // 41c9b0/3d99a0 aura timer dispatch is independent of owner +54.
-    public override bool TickRunsWhilePaused=>true;
     private float RadiusFallbackValue { get; set; } = 300f;
     public virtual float Radius
     {

@@ -25,7 +25,6 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
         }
     }
     public bool Active=>Owner!=null&&War3UnitBridge.FindManaShield(Owner)!=null;
-    public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852590:852589;
     public override bool CheckCastOrder(int order)=>order==852589&&!Active||order==852590&&Active;
 
 
