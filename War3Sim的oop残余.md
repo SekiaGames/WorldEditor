@@ -175,3 +175,92 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 4. **`ReferenceEquals` 不可用于 struct**：身份比较一律用 Id。
 5. **不并发跑冒烟**：同一时间只跑一个 BootyBay；结束前不要 `pkill -f "smoke --run-seconds"`。
 6. **P5 只按方案 A 推进**：行为留在 Godot 节点，可变态搬进 `Scene` 组件；把节点变成纯转发属于重写视图层，需单独立项。
+
+## 9. 工作交接
+
+### 9.1 当前状态
+
+- `Launcher` HEAD `a2138457`、根仓库 `ac1eac8`，工作区干净。
+- `dotnet build Launcher.csproj` 0 Error；BootyBay 冒烟通过（英雄到 2 级、`[SMOKE] 冒烟结束`、0 exception）。
+- `OOP备份` 快照 **352 文件 / 36,523 行**（只收普通 class；enum/static class/struct/Entity 不进快照）。
+- `Ability.cs` 虚成员 **0**，`Buff.cs` 虚成员 **0**，`Src/Orders` 虚成员 **0**；剩余虚成员只在视图层与 `NativeMirror`（保留项）。
+
+### 9.2 剩余三块工作
+
+| 块 | 现状 | 下一步 |
+| --- | --- | --- |
+| `MovementExecution` struct 化 | 前置已完成，运行期仍失败（见 9.3） | 先按 9.4 定位最后一个丢写点 |
+| 视图层 54 文件 / 13,287 行 | 仅部分状态组件化 | 按 §8.6 方案 A 逐场景推进 |
+| `War3ObjectData` 族 | `War3ObjectData.cs` 139 行 + `War3ObjectDataSystem.cs` 804 行，行为已外迁 | 数据容器化，最后做 |
+
+### 9.3 `MovementExecution` struct 化：本轮实测结论
+
+已完成并提交的两项前置（**保留**，不要回滚）：
+
+1. 全仓不再有 detached 构造：`RootOrder._approach`、`CastOrder._approach` 改为拿到 Owner 后 `MovementExecution.Create(unit.World, …)`（`b08f944b`）。
+2. `MovementExecutionDetachedState` 由 struct 改为 `[EnableClass]` 引用类型（`a2138457`），struct 副本可共享同一份 detached 状态。
+
+本轮尝试把 `MovementExecution` 改成 `readonly struct`（未提交，已回滚）：
+
+- 68 处空语义已按编译错误逐文件改完，**构建 0 Error**；
+- 真正的隐藏 bug 已定位并修掉：`Attach(MovementExecution, World)` 原为按值传参，`self.Storage = storage` 写进副本 → 改 `Attach(ref MovementExecution, World)`，`Create` 传 `ref`，并删掉 `OnStart` 里的重复 `Attach`；
+- 仍然运行期失败：农民站着不动、不采集（金 35 不涨）、`走向树` 反复打印同一距离（813/875/938/384）、英雄不练级；**0 exception**；
+- 探针证据（`MovementExecutionSystem.Execute` 内，`hpea` 每 100 tick）：
+
+```
+[EXECDBG] valid=True pos=(-8081,2106) target=(-8048,2320) state=Stepping has=True susp=False
+[EXECDBG] valid=True pos=(-8184,2179) target=(-8048,2320) state=Stepping has=True susp=False
+```
+
+`valid=True` 说明执行体已挂 Storage，`state=Stepping + has=True` 说明游标在推进，但单位坐标不变 —— 结论：**仍有某处状态写进了副本**，且不在 `Attach`。
+
+已排除：`_activeOrders` 字典无 `dict[key].Field = …` 形式写入（唯一写入是整体赋值）；`_cursor`/`_target`/`_isActive` 等 37 个转发属性都读写 Storage，不是直接字段；`ExecuteCore` 的早退分支（`_finishAfterCommit`/`_behaviorSuspended`）也未命中。
+
+剩余嫌疑（按可能性）：
+
+1. `MovementExecutionSystem.Execute/OnEnd/Detach/Release` 等入口仍是按值参数，内部若写 `Storage`/`_detached` 会丢；
+2. `CPrCluster` 把 `MovementExecution` 存进 `Dictionary<UnitLegacy, MovementExecution>` 后，取出的副本被当作“同一个执行体”继续调用，写 Storage 虽共享，但读回的状态可能来自不同副本（需确认是否有“先读出、再整体写回”的用法）；
+3. 速度提交链（`InstalledMovementVelocity` / `NativeMemberVelocityCommit`）是否依赖 `MovementExecution` 的引用身份（`ReferenceEquals` 已禁止用于 struct）。
+
+### 9.4 重新尝试 struct 化的推荐步骤
+
+1. 先只切“执行体内核”：保留 `MovementExecution` 为 class，但把所有 `MovementExecutionSystem` 入口改成 `ref MovementExecution`（`Execute/OnStart/OnEnd/Detach/Release/ResetState`），跑一次冒烟——这一步不改变语义，只是把“按值传参”的隐患显式化；
+2. 在上一步基础上再改 struct，并把 `_detached` 从“懒建属性”改成“default 即空、全部访问走 `IsValid` 短路”，减少隐式懒建；
+3. 加计数探针：在 `CPrCluster.InstalledMovementVelocity` 与速度提交处统计“每 tick 是否产生提交”，区分“未提交”与“提交后被覆盖”；
+4. 每完成一个子系统（Orders → JassEconomy → Pathing/Group）跑一次 BootyBay，重点看金/木增长、农民数量、英雄升级三条线；
+5. 若第 3 步仍无法定位，停止 struct 化，转视图层（13,287 行，收益更大）。
+
+### 9.5 常用命令
+
+```bash
+# 构建
+cd /Volumes/Data/Work/WorldEditor/Launcher && TMPDIR=/tmp dotnet build Launcher.csproj --no-incremental -v q
+
+# 冒烟（同一时间只跑一个）
+pkill -f "Godot.*BootyBay"
+/Applications/Godot_mono.app/Contents/MacOS/Godot --path . -- \
+  --play '(2)BootyBay.gmap' --race 1 --players 1 --time 2 --smoke --run-seconds 600 > /tmp/smoke.log 2>&1
+grep -c "冒烟结束" /tmp/smoke.log; grep -ciE "exception|unhandled|\[ERROR\]" /tmp/smoke.log
+
+# 快照同步（先拷改动文件再统计）
+cd /Volumes/Data/Work/WorldEditor
+for f in $(cd OOP备份 && find . -name '*.cs'); do cp "Launcher/${f#./}" "OOP备份/${f#./}"; done
+python3 - <<'PY'
+import os
+b='OOP备份'; files=[]
+for r,d,fs in os.walk(b):
+    for f in fs:
+        if f.endswith('.cs'):
+            p=os.path.join(r,f); files.append(len(open(p,encoding='utf-8-sig',errors='ignore').read().splitlines()))
+print(len(files), sum(files))
+PY
+```
+
+### 9.6 已知坑
+
+- **冒烟抖动**：约 1/4 概率 600s 超时（英雄绕路、队伍不集结、`野怪死亡=0`）。判定标准是 `冒烟结束` + `0 exception`；超时先重跑一次再下结论。
+- **BOM**：项目文件多为 utf-8-sig；用 Python 批量改写会统一加 BOM，提交前对比 `git show HEAD:<file>` 首字节，把原本无 BOM 的文件还原。
+- **静态类不进快照**：新增 `static class`（分派表/系统类）不复制进 `OOP备份`；快照只收普通 class。
+- **`[EnableClass]`**：Model/ModelView 程序集禁止声明非 Object 普通类，新增普通类必须加该特性。
+- **`ReferenceEquals` 不能用于 struct**：身份一律用 `Storage == other.Storage` 或 Id。
+- **分派表生成**：`AbilityNameTable`/`AbilityTargetModeTable` 是由源码批量生成的 `Type → 值` 表，新增/删除覆写时要用同样的提取脚本重生成，不要手改单条。
