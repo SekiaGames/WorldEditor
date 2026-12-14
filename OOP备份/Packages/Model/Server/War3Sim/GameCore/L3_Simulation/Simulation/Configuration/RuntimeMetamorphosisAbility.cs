@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -29,7 +29,6 @@ public sealed class RuntimeMetamorphosisBuff : Buff
     public RuntimeMetamorphosisBuff(
     War3ObjectData objects,string normalFormUnitId,float lifeBonus) { _objects=objects; _normalFormUnitId=normalFormUnitId; _lifeBonus=lifeBonus; _magic=false; }
 
-    public override bool ShowsDurationBar=>true;
     public string NormalFormUnitId=>_normalFormUnitId;
     internal War3ObjectData Objects=>_objects;
     internal float LifeBonus=>_lifeBonus;

@@ -112,7 +112,6 @@ public sealed class RuntimeHexBuff
     internal float InitialMoveSpeed=>initialMoveSpeed;
     internal string InitialTransformationTypeId=>initialTransformationTypeId;
 
-    public override bool ShowsDurationBar=>true;
     public override bool IsPolymorphEffect=>true;
     public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
     public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;

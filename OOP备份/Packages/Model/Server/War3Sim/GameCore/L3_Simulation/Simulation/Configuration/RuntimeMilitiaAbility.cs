@@ -41,7 +41,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     internal string NormalForm=>_normal;
     internal string MilitiaForm=>_militia;
 
-        public override bool ShowsDurationBar=>true;
         public override string Name=>"民兵";
         protected override void OnBuffAdd() { }
         protected override void OnBuffRemove()=>MilitiaSystem.OnLifetimeRemoved(this);

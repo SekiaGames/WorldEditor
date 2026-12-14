@@ -30,7 +30,6 @@ public abstract class Buff : Ability
     public virtual bool Physical => _physical;
     public virtual bool TimedLife { get => BuffState.TimedLife; protected set => BuffState.TimedLife = value; }
     // CBuffProgressBar is independent of timed-life death/dispel semantics.
-    public virtual bool ShowsDurationBar => TimedLife;
     public bool Aura { get => BuffState.Aura; protected set => BuffState.Aura = value; }
     // Opt in when native expiry events remain active under owner control pause.
     public virtual bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }

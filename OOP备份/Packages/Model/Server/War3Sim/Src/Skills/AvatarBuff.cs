@@ -7,7 +7,6 @@ namespace ET.OpenWC3;
 public sealed class AvatarBuff : Buff
 {
     public override string Name => "天神下凡";
-    public override bool ShowsDurationBar => true;
     // CBuffAvatar +1d8/+330/+334: nonmagic, not auto-dispellable or stealable.
     public Action<UnitLegacy> MagicImmunityCleanup { get; init; }
     internal readonly float hp, dmg, armor;

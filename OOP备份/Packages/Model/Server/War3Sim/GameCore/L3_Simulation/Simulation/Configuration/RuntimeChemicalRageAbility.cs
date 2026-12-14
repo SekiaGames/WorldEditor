@@ -46,7 +46,6 @@ public sealed class RuntimeChemicalRageBuff : Buff
     public RuntimeChemicalRageBuff(
     War3ObjectData objects,string normalFormUnitId) { _objects=objects; _normalFormUnitId=normalFormUnitId; _magic=false; }
 
-    public override bool ShowsDurationBar=>true;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Chemical Rage")??"Chemical Rage";
     public string NormalFormUnitId=>_normalFormUnitId;
