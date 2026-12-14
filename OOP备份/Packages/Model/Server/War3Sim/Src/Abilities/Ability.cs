@@ -36,6 +36,12 @@ public abstract class Ability
         public string Rawcode;
     }
     UnattachedState _unattached = new() { Level = 1 };
+    internal AbilityCastState DetachedCast;
+    internal AbilityBuffState DetachedBuff = new() { Positive = true, Magic = true, SpellStealable = true };
+    internal ref AbilityCastState CastState =>
+        ref (Member.Entity is { } castMember ? ref castMember.Cast : ref DetachedCast);
+    internal ref AbilityBuffState BuffState =>
+        ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref DetachedBuff);
     long _attachmentVersionFallback, _initializedAttachmentVersionFallback, _lastTickStepFallback;
 
     public int CommandInstanceId
@@ -164,6 +170,8 @@ public abstract class Ability
     internal void StashMemberState(AbilityAspect member)
     {
         _unattached.Level = member.Level;
+        DetachedCast = member.Cast;
+        DetachedBuff = member.Buff;
         _sourceItemFallback = member.SourceItem;
         _cooldownFallback = member.Cooldown;
         _cdRemainingFallback = member.CooldownRemaining;
@@ -185,7 +193,7 @@ public abstract class Ability
         get => Member.Entity is { } lv ? lv.Level : _unattached.Level;
         set { if (Member.Entity is { } lv) lv.Level = value; else _unattached.Level = value; }
     }
-    public int ReactionNextTick;
+    public int ReactionNextTick { get => CastState.ReactionNextTick; set => CastState.ReactionNextTick = value; }
     public int MaxLevel = 1;
     public bool Learnable = false; // 需消耗技能点学习
     // DOO 预放单位可以指定自动施法默认开启。具体自动施法行为仍由支持该模式的
@@ -227,7 +235,7 @@ public abstract class Ability
     }
     // Command semantics come from the native ability type, never its artwork.
     // RefreshLevelData updates this cached trait on binding and runtime edits.
-    internal bool _nativePassive;
+    internal bool _nativePassive { get => CastState.NativePassive; set => CastState.NativePassive = value; }
     public virtual bool IsPassive => _nativePassive;
     public bool Ultimate = false;  // 终极技能(需英雄 6 级)
     public Type Prereq;            // 前置技能类型(学本技能需先学过 Prereq 且达指定等级)
@@ -241,7 +249,7 @@ public abstract class Ability
     // level index through War3FieldNames, matching the previous interpolation.
 
 
-    internal int _disabled;
+    internal int _disabled { get => CastState.Disabled; set => CastState.Disabled = value; }
     public bool IsDisabled => _disabled != 0;
     public bool HasDispelSourceLevel => AbilityDataSystem.HasDispelSourceLevel(this);
     public void AdjustScriptVisibility(bool hide) => AbilityDataSystem.AdjustScriptVisibility(this, hide);
@@ -337,18 +345,18 @@ public abstract class Ability
 
 
 
-    internal bool _castPhaseStarted;
-    internal bool _castPreparationNotified;
-    internal int _castSequence;
-    public bool IsCasting { get; internal set; }
-    public bool IsChanneling { get; internal set; }
-    public UnitLegacy ChannelTarget { get; protected set; }
-    internal UnitLegacy _castTarget;
-    internal object _castTargetDestructable;
-    internal object _castTargetItem;
-    public UnitLegacy CastTarget => _castTarget;
-    public object CastTargetDestructable => _castTargetDestructable;
-    public Vec2 CastPoint { get; internal set; }
+    internal bool _castPhaseStarted { get => CastState.PhaseStarted; set => CastState.PhaseStarted = value; }
+    internal bool _castPreparationNotified { get => CastState.PreparationNotified; set => CastState.PreparationNotified = value; }
+    internal int _castSequence { get => CastState.Sequence; set => CastState.Sequence = value; }
+    public bool IsCasting { get => CastState.Casting; internal set => CastState.Casting = value; }
+    public bool IsChanneling { get => CastState.Channeling; internal set => CastState.Channeling = value; }
+    public UnitLegacy ChannelTarget { get => CastState.ChannelTarget; protected set => CastState.ChannelTarget = value; }
+    internal UnitLegacy _castTarget { get => CastState.CastTarget; set => CastState.CastTarget = value; }
+    internal object _castTargetDestructable { get => CastState.CastTargetDestructable; set => CastState.CastTargetDestructable = value; }
+    internal object _castTargetItem { get => CastState.CastTargetItem; set => CastState.CastTargetItem = value; }
+    public UnitLegacy CastTarget => CastState.CastTarget;
+    public object CastTargetDestructable => CastState.CastTargetDestructable;
+    public Vec2 CastPoint { get => CastState.CastPoint; internal set => CastState.CastPoint = value; }
 
     // 同步施法入口供触发器/测试使用。正常订单会拆成 StartCast + CompleteCast，
     // 在 UnitData.castpt 结束后才进入 CAST/EFFECT 阶段。
@@ -358,10 +366,10 @@ public abstract class Ability
     // type change must not turn an old forward morph into a reverse morph.
     public virtual int ResolveCastOrderId(int requested) => requested;
     public virtual bool CheckCastOrder(int orderId) => true;
-    public int CastOrderId { get; internal set; }
+    public int CastOrderId { get => CastState.CastOrderId; internal set => CastState.CastOrderId = value; }
     // Native idle autocast sets bit200000 for the issued request, separately
     // from the bit80000 toggle. Preserve it through effect even if toggled off.
-    public bool IsAutomaticCastRequest { get; internal set; }
+    public bool IsAutomaticCastRequest { get => CastState.AutomaticCastRequest; internal set => CastState.AutomaticCastRequest = value; }
 
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3;
 
 
@@ -7,28 +7,28 @@ public abstract class Buff : Ability
 {
     protected Buff() { _intrinsicMorphPersistence = true; }
 
-    protected bool _positive = true;
+    protected bool _positive { get => BuffState.Positive; set => BuffState.Positive = value; }
     public virtual bool Positive => _positive;
-    protected bool _magic = true;
+    protected bool _magic { get => BuffState.Magic; set => BuffState.Magic = value; }
     public virtual bool Magic => _magic;
-    protected bool _physical;
+    protected bool _physical { get => BuffState.Physical; set => BuffState.Physical = value; }
     public virtual bool Physical => _physical;
-    public virtual bool TimedLife { get; protected set; }
+    public virtual bool TimedLife { get => BuffState.TimedLife; protected set => BuffState.TimedLife = value; }
     // CBuffProgressBar is independent of timed-life death/dispel semantics.
     public virtual bool ShowsDurationBar => TimedLife;
-    public bool Aura { get; protected set; }
+    public bool Aura { get => BuffState.Aura; protected set => BuffState.Aura = value; }
     public virtual bool AutoDispel => true;
     // Opt in when native expiry events remain active under owner control pause.
-    public virtual bool ExpirationRunsWhilePaused { get; protected set; }
+    public virtual bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }
     // CBuff's +334 transfer permission is separate from magic/dispel traits.
-    protected bool _spellStealable = true;
+    protected bool _spellStealable { get => BuffState.SpellStealable; set => BuffState.SpellStealable = value; }
     public virtual bool SpellStealable => _spellStealable;
     public UnitLegacy Caster { get; set; }
     public Ability SourceAbility { get; set; }
-    bool SourceContextCaptured { get; set; }
-    public int SpellStealLevelIndex { get; private set; }
-    public int SpellStealSourcePriority { get; private set; }
-    public bool DispelSourceRequiresLevel { get; private set; }
+    bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }
+    public int SpellStealLevelIndex { get => BuffState.SpellStealLevelIndex; private set => BuffState.SpellStealLevelIndex = value; }
+    public int SpellStealSourcePriority { get => BuffState.SpellStealSourcePriority; private set => BuffState.SpellStealSourcePriority = value; }
+    public bool DispelSourceRequiresLevel { get => BuffState.DispelSourceRequiresLevel; private set => BuffState.DispelSourceRequiresLevel = value; }
     public float SpellStealRemainingFraction=>Permanent||Duration<=0?1f:
         ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(RemainingSeconds,Duration);
     void CaptureSourceContext(int level,Ability source)
@@ -46,8 +46,8 @@ public abstract class Buff : Ability
     // ability identity. Copy installed descriptor values without rereading it.
     public void CopyInstalledSourceContext(Buff source)
         =>CaptureSourceContext(Level,source);
-    public float Duration;
-    public bool Permanent;
+    public float Duration { get => BuffState.Duration; set => BuffState.Duration = value; }
+    public bool Permanent { get => BuffState.Permanent; set => BuffState.Permanent = value; }
     int ExpireTickFallback { get; set; }   // 绝对到期 tick (确定性, 无累积误差)
     internal void StashExpireTick(int value) => ExpireTickFallback = value;
     internal int ExpireTick
