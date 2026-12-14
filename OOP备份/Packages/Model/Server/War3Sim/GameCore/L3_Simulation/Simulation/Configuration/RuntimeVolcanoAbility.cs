@@ -9,7 +9,7 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 {
 
 
-    EntityRef<War3Volcano> _volcano;
+    internal EntityRef<War3Volcano> _volcano;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>WaveCount*WaveInterval;
@@ -23,12 +23,8 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
     public War3Volcano Volcano=>_volcano.Entity;
     internal EntityRef<War3Volcano> VolcanoRef{get=>_volcano;set=>_volcano=value;}
     internal War3ObjectData Objects=>objects;
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful){if(_volcano.Entity!=null)War3VolcanoOps.Stop(_volcano.Entity);}
 
 }
 

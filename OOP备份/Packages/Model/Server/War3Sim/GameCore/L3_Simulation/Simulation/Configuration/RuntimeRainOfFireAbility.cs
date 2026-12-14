@@ -53,18 +53,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
         }
     }
 
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
-
-
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        // 49b220 subtracts future launches from remaining damage events;
-        // already launched waves retain their delayed impacts.
-        if(Rain!=null)War3RainOfFireOps.Stop(Rain);
-    }
 
     void ApplyWave()
     {

@@ -36,12 +36,7 @@ public sealed class RuntimeStampedeAbility : Ability
             return targets;
         }
     }
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)=>
-        StampedeSystem.Finish(this);
 
 }

@@ -22,8 +22,6 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
     public TargetFlags AllowedTargets=>GetLevelTargets()|TargetFlags.Alive|TargetFlags.Vulnerable;
     public int CompletedWaves { get; internal set; }
 
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
 

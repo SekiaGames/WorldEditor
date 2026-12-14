@@ -46,8 +46,6 @@ public sealed class RuntimeDrainAbility : Ability
         get { UnitDrainChannel c = Channel(); return c != null && c.Remaining > 0 ? c.Remaining : NormalDuration; }
     }
 
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
 
@@ -61,8 +59,6 @@ public sealed class RuntimeDrainAbility : Ability
         return buff;
     }
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-        =>DrainAbilitySystem.OnCastFinished(this);
 
 
     internal void RemoveRuntimeBuffs()=>DrainAbilitySystem.RemoveRuntimeBuffs(this);

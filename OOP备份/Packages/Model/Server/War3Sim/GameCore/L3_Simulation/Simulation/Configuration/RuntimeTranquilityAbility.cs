@@ -34,15 +34,12 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         return targets|TargetFlags.Alive; } }
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+
 
 
     internal void UpdateRecipients()=>TranquilityAbilitySystem.UpdateRecipients(this);
     internal void ClearRecipients()=>TranquilityAbilitySystem.ClearRecipients(this);
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {_remaining=0;ClearRecipients();}
 
 }
 

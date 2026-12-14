@@ -25,16 +25,4 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     public float ChannelDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public UnitLegacy LastCreatedUnit=>_summoned;
 
-
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _remaining=0;
-        UnitLegacy summoned=_summoned;
-        _summoned=null;
-        // 570cb0 clears the binding, then invokes CUnit +124=67b310 with
-        // zero life. It does not attribute an attack/kill to the summoner.
-        if(summoned?.Alive==true&&!summoned.Retired)
-            summoned.Death.QueueZeroLife019F();
-    }
 }

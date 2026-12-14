@@ -54,8 +54,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         }
     }
     string DrainRawcode=>BoltRawcode;
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+
 
     // 6f5f0fb0 (+100): react to combat, never search the map from idle.
     // 5e5710/5e5850 count non-magic-immune enemies around the attacker;
@@ -94,8 +93,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         foreach(var drain in _recipients.Values)drain.RemoveSource(this);
         _recipients.Clear();_seen.Clear();
     }
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {_remaining=0;ClearRain();}
+
 
     public readonly struct Payload
     {

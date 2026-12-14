@@ -37,11 +37,6 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     public int CompletedWaves=>MeteorRainSystem.CompletedWaves(this);
 
 
-
-
-    protected override void OnCastFinished(bool interrupted,bool successful)=>
-        MeteorRainSystem.Finish(this);
-
     string ReadEffectRawcode(int level)
     {
         foreach(string field in new[]{"EfctID","EffectID","aeff"})

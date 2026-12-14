@@ -61,12 +61,8 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     internal string InfernoAbilityIdValue=>InfernoAbilityId;
     internal void SyncInferno()=>RainOfChaosAbilitySystem.SyncInferno(this);
 
-
-
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
     internal void ClearRain()=>RainOfChaosAbilitySystem.ClearRain(this);
-    protected override void OnCastFinished(bool interrupted,bool successful)=>RainOfChaosAbilitySystem.ClearRain(this);
+
     public override void OnDeath(){RainOfChaosAbilitySystem.ClearRain(this);base.OnDeath();}
 
 }

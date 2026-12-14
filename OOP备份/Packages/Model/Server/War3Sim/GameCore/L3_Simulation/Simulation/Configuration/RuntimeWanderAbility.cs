@@ -16,8 +16,6 @@ public sealed class RuntimeWanderAbility : Ability
     public override bool TickRunsWhilePaused=>true;
 
 
-    public override void OnDisabledStateChanged()=>CancelTimer();
-
 
     public override void OnDeath(){CancelTimer();base.OnDeath();}
 

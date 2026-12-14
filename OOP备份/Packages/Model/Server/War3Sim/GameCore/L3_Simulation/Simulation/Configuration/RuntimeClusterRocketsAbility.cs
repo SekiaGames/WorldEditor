@@ -47,6 +47,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
         if (_areaArt.Entity is { } areaArt) War3SpecialEffectSystem.Destroy(areaArt);_areaArt=default;
     }
     // Original +388=570ab0 retires the bound CEffectClusterRockets (+9c).
-    protected override void OnCastFinished(bool interrupted,bool successful)=>ClearActiveEffect();
+
 
 }

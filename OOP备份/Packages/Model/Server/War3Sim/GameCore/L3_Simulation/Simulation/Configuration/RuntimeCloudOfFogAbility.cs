@@ -37,10 +37,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
 
 
 
-    protected override void OnCastFinished(bool interrupted,bool successful)=>
-        CloudOfFogSystem.Finish(this);
-
-
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)
         ||rawcode=="-"?"":rawcode.Length>4?rawcode[..4]:rawcode;
 }

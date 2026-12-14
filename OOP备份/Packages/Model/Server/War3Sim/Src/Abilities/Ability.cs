@@ -270,7 +270,6 @@ public abstract class Ability
         ||(_disabled&(int)AbilityDisableType.Illusion)!=0;
 
 
-    public virtual void OnDisabledStateChanged() { }
 
 
 
@@ -420,8 +419,7 @@ public abstract class Ability
 
 
 
-    protected virtual void OnCastFinished(bool interrupted, bool successful) { }
-    internal void InvokeOnCastFinished(bool interrupted, bool successful) => OnCastFinished(interrupted, successful);
+    internal void InvokeOnCastFinished(bool interrupted, bool successful) => AbilityDispatchSystem.OnCastFinished(this, interrupted, successful);
     public void OnCancelFromQueue() { }   // 从订单队列取消(引导中断退蓝等)
     public virtual void OnSetUnitType() { }        // 单位变形后技能重挂(德鲁伊变身)
     public virtual bool CheckBeforeQueue(UnitLegacy target, Vec2 point, int orderId)

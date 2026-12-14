@@ -36,7 +36,4 @@ public sealed class RuntimeCannibalizeAbility : Ability
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>FindCorpse();
 
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)=>_remaining=0;
-
 }

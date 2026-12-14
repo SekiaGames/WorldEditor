@@ -19,10 +19,6 @@ public sealed class ObjectDataAbility : Ability
     }
 
 
-
-
-    public override void OnDisabledStateChanged()=>NotifyInventoryChanged();
-
     public override bool IntrinsicMorphPersistence
     {
         get

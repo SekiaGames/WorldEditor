@@ -13,7 +13,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     internal void ApplyOnRemove()
     {
         if(IsCasting)FinishChannel(true);
-                else OnCastFinished(true,false);
+                else AbilityDispatchSystem.OnCastFinished(this, true,false);
                 if(Owner?.World?.Scene is { } scene)
                     ET.EventSystem.Instance.Publish(scene,new War3ManaFlareReactionRegistered{Ability=this,Registered=false});
     }
@@ -60,14 +60,10 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         _buff=null;
         if(IsCasting)FinishChannel(false);
     }
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        var buff=_buff;_buff=null;
-        if(buff!=null)Owner.RemoveAbility(buff);
-    }
+
 
     public override void OnDeath()
-    { base.OnDeath();OnCastFinished(true,false); }
+    { base.OnDeath();AbilityDispatchSystem.OnCastFinished(this, true,false); }
 
     public bool CanObserve(UnitLegacy unit)=>Active&&unit?.Alive==true&&!unit.Removed
         &&Vec2.Dist(unit.Pos,Owner.Pos)<=ConfiguredAreaOfEffect&&CanReactTo(unit);

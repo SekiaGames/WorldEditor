@@ -24,9 +24,6 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 
 
 
-    public override void OnDisabledStateChanged()=>RefreshAppliedEvasion();
-
-
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
         if(!damage.IsAttack)return;

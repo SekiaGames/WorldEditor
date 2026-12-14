@@ -7,6 +7,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTownPortalAbility(
     Func<UnitLegacy,Vec2,Vec2?> landingResolver,Action<bool> completed) : Ability
 {
+    internal Action<bool> Completed=>completed;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override float ExpectedChannelDuration=>CastingDelay;
     public int NumberOfUnitsTeleported { get; private set; }
@@ -85,10 +86,4 @@ public sealed class RuntimeTownPortalAbility(
         return true;
     }
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        TownPortalSystem.Finish(this);
-        completed?.Invoke(successful&&!interrupted);
-        Owner?.RemoveAbility(this);
-    }
 }

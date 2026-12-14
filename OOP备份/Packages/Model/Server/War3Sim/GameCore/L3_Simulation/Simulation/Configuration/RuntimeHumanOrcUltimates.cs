@@ -18,12 +18,8 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override float ExpectedChannelDuration=>Duration;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public override void OnDisabledStateChanged()=>VoodooAbilitySystem.OnDisabledStateChanged(this);
 
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-        =>VoodooAbilitySystem.OnCastFinished(this);
 
     internal void RefreshProtectedUnits(bool force)=>VoodooAbilitySystem.RefreshProtectedUnits(this,force);
 }
@@ -72,15 +68,13 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
             return radius<=0?Math.Max(0,GetLevelFloat("DataD",0,0)):radius;
         }
     }
-    public override void OnDisabledStateChanged()=>EarthquakeAbilitySystem.OnDisabledStateChanged(this);
+
 
 
 
 
     internal void StepEffect()=>EarthquakeAbilitySystem.StepEffect(this);
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-        =>EarthquakeAbilitySystem.OnCastFinished(this);
 }
 
 public sealed class RuntimeEarthquakeBuff : Buff
@@ -119,8 +113,6 @@ public sealed class RuntimeMassTeleportAbility : Ability
     public float CastingDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public bool UseTeleportClustering=>GetLevelInt("DataC",0,0)!=0;
 
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
 
@@ -288,16 +280,4 @@ public sealed class RuntimeMassTeleportAbility : Ability
         return desired;
     }
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        if(DestinationLocked&&Destination!=null)
-        {
-            Destination.Flags&=~UnitFlags.Channeling;
-            Destination.RemoveState(StateModType.Stun);
-        }
-        DestinationLocked=false;
-        Destination=null;
-        Remaining=0;
-    }
 }

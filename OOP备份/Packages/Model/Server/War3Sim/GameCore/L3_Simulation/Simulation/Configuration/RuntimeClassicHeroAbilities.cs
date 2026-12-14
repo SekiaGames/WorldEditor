@@ -53,18 +53,10 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
         TargetFlags targets=GetLevelTargets();
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air|TargetFlags.Structure;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+
 
     internal void UpdateMembership()=>DeathAndDecayAbilitySystem.UpdateMembership(this);
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _remaining=_tickRemaining=0;if (_areaArt.Entity is { } areaArt) War3SpecialEffectSystem.Destroy(areaArt);_areaArt=default;
-        foreach(var entry in _members.ToArray())Leave(entry.Key,entry.Value);
-        _members.Clear();
-    }
 
     internal static void Leave(UnitLegacy unit,RuntimeDeathDecayBuff buff)
     {if(unit.Abilities.Contains(buff))buff.RemoveRegion();}

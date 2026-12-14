@@ -39,16 +39,13 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=null) : Abilit
                 :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
+
 
 
     internal void UpdateRecipients()=>StarfallAbilitySystem.UpdateRecipients(this);
     internal void ClearRecipients()=>StarfallAbilitySystem.ClearRecipients(this);
     internal void ClearRain()=>StarfallAbilitySystem.ClearRain(this);
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {_remaining=0;ClearRain();ClearRecipients();}
 
 }
 

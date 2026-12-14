@@ -15,9 +15,6 @@ public class RuntimePermanentInvisibilityAbility : Ability
 
 
 
-    public override void OnDisabledStateChanged()=>PermanentInvisibilitySystem.OnDisabled(this);
-
-
 
     public override void OnOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);
 

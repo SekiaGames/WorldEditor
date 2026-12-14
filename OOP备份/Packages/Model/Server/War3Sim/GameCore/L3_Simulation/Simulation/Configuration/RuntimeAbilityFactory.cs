@@ -30,13 +30,8 @@ public sealed class RuntimeChannelAbility : Ability
         3=>AbilityTargetMode.UnitOrPoint,
         _=>AbilityTargetMode.None,
     };
-    public override void OnDisabledStateChanged()
-    {if((IsDisabled||IsRuntimeLocked)&&IsCasting)CancelCast();}
 
 
-
-    protected override void OnCastFinished(bool interrupted,bool successful)=>
-        ChannelAbilityStateSystem.Finish(this);
 
 
 }
@@ -102,10 +97,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
         return unchecked((int)((bits&0x80000000)!=0?0u-magnitude:magnitude));
     }
 
-
-
-    protected override void OnCastFinished(bool interrupted,bool successful)=>
-        BlizzardChannelSystem.Finish(this);
 
 
     string ReadEffectRawcode(int level)

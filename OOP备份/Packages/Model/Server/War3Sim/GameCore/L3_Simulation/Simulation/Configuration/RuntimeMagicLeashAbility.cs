@@ -73,13 +73,6 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         return buff;
     }
 
-    protected override void OnCastFinished(bool interrupted,bool successful)
-    {
-        _remaining=0;
-        _damageTimer=0;
-        RemoveRuntimeBuffs();
-        _leashedTarget=null;
-    }
 
 
     internal void RemoveRuntimeBuffs()

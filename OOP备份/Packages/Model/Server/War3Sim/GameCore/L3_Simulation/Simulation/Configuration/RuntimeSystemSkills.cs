@@ -134,9 +134,6 @@ public sealed class RuntimeDetectAbility : Ability
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
 
-
-
-    public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
 
     internal void RefreshDetection()=>DetectAbilitySystem.RefreshDetection(this);
