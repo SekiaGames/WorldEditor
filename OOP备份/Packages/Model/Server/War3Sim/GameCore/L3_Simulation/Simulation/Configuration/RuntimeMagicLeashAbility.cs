@@ -89,11 +89,16 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
     }
 }
 
-public sealed class RuntimeMagicLeashBuff(bool immobilizes) : Buff
+public sealed class RuntimeMagicLeashBuff : Buff
 {
+    readonly bool immobilizes;
+    public RuntimeMagicLeashBuff(bool immobilizes)
+    {
+        this.immobilizes=immobilizes;
+        _positive=!immobilizes;
+    }
     protected override void OnBuffAdd()=>MagicLeashBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>MagicLeashBuffSystem.OnBuffRemove(this);
-    public override bool Positive=>!immobilizes;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Magic Leash")??"Magic Leash";
     public bool Immobilizes=>immobilizes;

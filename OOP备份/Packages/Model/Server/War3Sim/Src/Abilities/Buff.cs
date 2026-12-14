@@ -23,19 +23,19 @@ public abstract class Buff : Ability
     protected Buff() { _intrinsicMorphPersistence = true; }
 
     protected bool _positive { get => BuffState.Positive; set => BuffState.Positive = value; }
-    public virtual bool Positive => _positive;
+    public bool Positive => _positive;
     protected bool _magic { get => BuffState.Magic; set => BuffState.Magic = value; }
-    public virtual bool Magic => _magic;
+    public bool Magic => _magic;
     protected bool _physical { get => BuffState.Physical; set => BuffState.Physical = value; }
-    public virtual bool Physical => _physical;
-    public virtual bool TimedLife { get => BuffState.TimedLife; protected set => BuffState.TimedLife = value; }
+    public bool Physical => _physical;
+    public bool TimedLife { get => BuffState.TimedLife; protected set => BuffState.TimedLife = value; }
     // CBuffProgressBar is independent of timed-life death/dispel semantics.
     public bool Aura { get => BuffState.Aura; protected set => BuffState.Aura = value; }
     // Opt in when native expiry events remain active under owner control pause.
-    public virtual bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }
+    public bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }
     // CBuff's +334 transfer permission is separate from magic/dispel traits.
     protected bool _spellStealable { get => BuffState.SpellStealable; set => BuffState.SpellStealable = value; }
-    public virtual bool SpellStealable => _spellStealable;
+    public bool SpellStealable => _spellStealable;
     public UnitLegacy Caster { get; set; }
     public Ability SourceAbility { get; set; }
     internal bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }

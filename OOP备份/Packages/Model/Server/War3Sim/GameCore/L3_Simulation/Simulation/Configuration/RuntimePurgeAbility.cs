@@ -92,7 +92,6 @@ public class RuntimePurgeBuff : Buff
         _positive=false;
     }
 
-    public override bool SpellStealable=>_spellStealable;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Purge")??"Purge";
 

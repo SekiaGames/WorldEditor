@@ -38,7 +38,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
         &&unit.CanBeTargetedBy(Owner,ConfiguredTargets,ignoreVisibility:true,useHeroSpellRules:true);
     internal bool Summon(UnitLegacy unit)=>(unit.IsIllusion||unit.Is(Classification.Summoned))&&Owner.World.AreEnemies(Owner,unit);
     internal bool Removable(UnitLegacy unit,Buff buff)=>BuffDispatch.AutoDispel(buff)&&buff.Magic&&!buff.Aura&&!buff.TimedLife
-        &&!(IgnoreFriendlyPositiveBuffs&&Owner.World.AreAllied(Owner,unit)&&buff.Positive);
+        &&!(IgnoreFriendlyPositiveBuffs&&Owner.World.AreAllied(Owner,unit)&&BuffDispatch.Positive(buff));
     internal bool IsCandidate(UnitLegacy unit)=>Summon(unit)||unit.Abilities.OfType<Buff>()
         .Any(buff=>BuffDispatch.AutoDispel(buff)&&buff.Magic&&!buff.Aura&&!buff.TimedLife);
     bool Worth(UnitLegacy unit)

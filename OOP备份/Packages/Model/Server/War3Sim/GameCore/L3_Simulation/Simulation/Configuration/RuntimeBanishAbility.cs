@@ -24,9 +24,8 @@ public sealed class RuntimeBanishBuff : Buff
     internal float InitialMoveSpeedReduction { get; }
     internal float InitialAttackSpeedReduction { get; }
     public bool CanAutoDispelByCaster(UnitLegacy caster)=>caster?.World!=null&&Owner!=null
-        &&(caster.World.SharedSpellsQuery(caster,Owner)&&!Positive
-            ||caster.World.AreEnemies(caster,Owner)&&Positive);
-    public override bool Positive=>BanishBuffSystem.IsPositive(this);
+        &&(caster.World.SharedSpellsQuery(caster,Owner)&&!BuffDispatch.Positive(this)
+            ||caster.World.AreEnemies(caster,Owner)&&BuffDispatch.Positive(this));
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Banish")??"Banish";
     public float AttackSpeedReduction=>BanishBuffSystem.AttackSpeedReduction(this);

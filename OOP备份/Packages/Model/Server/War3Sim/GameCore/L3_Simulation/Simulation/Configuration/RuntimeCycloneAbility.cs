@@ -28,10 +28,8 @@ public sealed class RuntimeCycloneAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeCycloneBuff : Buff
 {
-    readonly bool alternateMode;
-    public RuntimeCycloneBuff(bool alternateMode=true) { ExpirationRunsWhilePaused=true; _positive = false; this.alternateMode = alternateMode;  }
+    public RuntimeCycloneBuff(bool alternateMode=true) { ExpirationRunsWhilePaused=true; _positive = false; _magic = alternateMode;  }
     // CBuffCyclone +1d8 returns 0; CBuffCycloneTwo +1d8 returns 1.
-    public override bool Magic=>alternateMode;
     public override string Name=>ObjectData?.GetString("Bufftip","Cyclone")??"Cyclone";
 
     protected override void OnBuffAdd()=>CycloneBuffSystem.OnBuffAdd(this);
