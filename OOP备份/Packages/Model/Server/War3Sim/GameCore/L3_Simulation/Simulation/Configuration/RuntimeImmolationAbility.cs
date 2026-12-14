@@ -17,7 +17,7 @@ public sealed class RuntimeImmolationAbility : Ability
     public RuntimeImmolationAbility(War3ObjectData objects)=>_objects=objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>ImmolationSystem.Active(this);
-    public override bool CheckCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
+    public bool AcceptsCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
     public float DamagePerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float ManaDrainedPerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float ManaDrainedPerInterval=>ManaDrainedPerSecond*Interval;
@@ -30,7 +30,7 @@ public sealed class RuntimeImmolationAbility : Ability
         return targets; } }
 
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)
     {
         if(Active)
         {

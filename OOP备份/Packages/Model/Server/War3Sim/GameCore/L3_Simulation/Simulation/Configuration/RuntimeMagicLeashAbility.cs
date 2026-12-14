@@ -53,7 +53,7 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         }
     }
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
 
 
 

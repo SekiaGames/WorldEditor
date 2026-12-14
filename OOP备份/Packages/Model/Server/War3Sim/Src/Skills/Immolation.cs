@@ -19,7 +19,7 @@ public sealed class Immolation : Ability
     public Immolation() { OrderId = "immolation"; Cooldown = 0; ManaCost = 0; Learnable = true; MaxLevel = 3; Level = 0; }
 
 
-    public override bool CheckBeforeQueue(UnitLegacy target, Vec2 point)
+    public bool AllowsQueue(UnitLegacy target, Vec2 point)
     {
         if (Active) Deactivate();
         else Activate();

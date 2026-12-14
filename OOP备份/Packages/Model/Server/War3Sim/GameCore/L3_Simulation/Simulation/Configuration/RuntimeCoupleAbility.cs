@@ -38,7 +38,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public bool MovingMember=>GetLevelInt("DataB",0,0)!=0;
     public bool WaitForOrderCompletion=>!MovingMember&&Partner!=null;
     public void OnCastOrderEnded(bool interrupted){if(Partner!=null)Release();}
-    public override bool CheckCastOrder(int order)=>order is 0xd021b or 0xd021c;
+    public bool AcceptsCastOrder(int order)=>order is 0xd021b or 0xd021c;
     RuntimeCoupleAbility FindMate(UnitLegacy unit)=>unit?.Abilities.OfType<RuntimeCoupleAbility>()
         .FirstOrDefault(a=>a.PartnerType==Owner.TypeId&&a.ResultType==ResultType);
     internal bool Legal(UnitLegacy unit)
@@ -57,7 +57,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         .Where(Legal).Where(u=>Vec2.Dist(Owner.Pos,u.Pos)<=GetLevelFloat("Area",fallback:900))
         .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>AbilityDispatch.CheckCanUse(this, target,point);
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>AbilityDispatch.CheckCanUse(this, target,point);
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)
     {
         UnitLegacy partner=target??FindPartner();

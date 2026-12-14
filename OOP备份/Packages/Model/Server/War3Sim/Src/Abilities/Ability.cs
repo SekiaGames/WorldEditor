@@ -352,7 +352,7 @@ public abstract class Ability
     // Orders capture the requested direction before entering the queue. A later
     // type change must not turn an old forward morph into a reverse morph.
     public int ResolveCastOrderId(int requested) => AbilityValueDispatch.ResolveCastOrderId(this, requested);
-    public virtual bool CheckCastOrder(int orderId) => true;
+    public bool CheckCastOrder(int orderId) => AbilityOrderDispatch.CheckCastOrder(this, orderId);
     public int CastOrderId { get => CastState.CastOrderId; internal set => CastState.CastOrderId = value; }
     // Native idle autocast sets bit200000 for the issued request, separately
     // from the bit80000 toggle. Preserve it through effect even if toggled off.
@@ -416,9 +416,10 @@ public abstract class Ability
     internal void InvokeOnCastFinished(bool interrupted, bool successful) => AbilityDispatchSystem.OnCastFinished(this, interrupted, successful);
     public void OnCancelFromQueue() { }   // 从订单队列取消(引导中断退蓝等)
     public virtual void OnSetUnitType() { }        // 单位变形后技能重挂(德鲁伊变身)
-    public virtual bool CheckBeforeQueue(UnitLegacy target, Vec2 point, int orderId)
-        => CheckBeforeQueue(target, point);
-    public virtual bool CheckBeforeQueue(UnitLegacy target, Vec2 point) => true;  // 入队前响应(autocast 切换不真正入队返回 false)
+    public bool CheckBeforeQueue(UnitLegacy target, Vec2 point, int orderId)
+        => AbilityOrderDispatch.CheckBeforeQueue(this, target, point, orderId);
+    public bool CheckBeforeQueue(UnitLegacy target, Vec2 point)
+        => AbilityOrderDispatch.CheckBeforeQueue(this, target, point);  // 入队前响应(autocast 切换不真正入队返回 false)
 
     // 67dc40: immediate observers (1), then fixed priority buckets (2..8).
     // Custom host observers retain the immediate callback by default.

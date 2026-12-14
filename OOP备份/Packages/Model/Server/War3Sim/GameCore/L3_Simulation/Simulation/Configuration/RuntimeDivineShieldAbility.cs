@@ -14,11 +14,11 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
     public bool Active => _shield != null && Owner?.Abilities.Contains(_shield) == true;
     public bool CanDeactivate => GetLevelFloat("DataA",0,0)!=0
         && Owner?.World?.GameplayConfigOrNull?.CanDeactivateDivineShield == true;
-    public override bool CheckCastOrder(int orderId) => orderId==852090
+    public bool AcceptsCastOrder(int orderId) => orderId==852090
         || orderId==852091 && Active && CanDeactivate;
 
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point,int orderId)
+    public bool AllowsQueueWithOrder(UnitLegacy target,Vec2 point,int orderId)
     {
         if(orderId!=852091)return true;
         if(AbilityDispatch.CheckCanUse(this, target,point,orderId))RemoveShield();

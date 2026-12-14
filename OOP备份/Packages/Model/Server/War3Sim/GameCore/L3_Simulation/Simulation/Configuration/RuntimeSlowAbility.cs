@@ -20,7 +20,7 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
     public string SlowBuffRawcode=>SlowAbilitySystem.BuffRawcode(this);
     public TargetFlags AllowedTargets=>SlowAbilitySystem.AllowedTargets(this);
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;

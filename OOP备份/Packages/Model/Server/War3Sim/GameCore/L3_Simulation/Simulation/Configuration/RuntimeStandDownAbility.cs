@@ -12,7 +12,7 @@ public sealed class RuntimeStandDownAbility : Ability
     public RuntimeStandDownAbility() { _isPassiveOverride = false; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 
-    public override bool CheckCastOrder(int id)=>id is 0 or 852113;
+    public bool AcceptsCastOrder(int id)=>id is 0 or 852113;
 
 
 
@@ -25,7 +25,7 @@ public sealed class RuntimeBattleStationsAbility : Ability
 {
     public RuntimeBattleStationsAbility() { _isPassiveOverride = false; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool CheckCastOrder(int id)=>id is 0 or 852099;
+    public bool AcceptsCastOrder(int id)=>id is 0 or 852099;
 
     // 4a1c60: Abtl accepts only its configured unit type, excluding illusions
     // and summoned units before shared cargo capacity/admission is evaluated.

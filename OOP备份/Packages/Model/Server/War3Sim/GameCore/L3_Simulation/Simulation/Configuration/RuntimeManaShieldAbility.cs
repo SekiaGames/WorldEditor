@@ -25,10 +25,10 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
         }
     }
     public bool Active=>Owner!=null&&War3UnitBridge.FindManaShield(Owner)!=null;
-    public override bool CheckCastOrder(int order)=>order==852589&&!Active||order==852590&&Active;
+    public bool AcceptsCastOrder(int order)=>order==852589&&!Active||order==852590&&Active;
 
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point,int orderId)
+    public bool AllowsQueueWithOrder(UnitLegacy target,Vec2 point,int orderId)
     {
         if(orderId!=852590)return true;
         if(AbilityDispatch.CheckCanUse(this, target,point,orderId))Deactivate();

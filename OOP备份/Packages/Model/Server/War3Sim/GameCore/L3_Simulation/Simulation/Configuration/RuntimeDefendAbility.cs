@@ -28,7 +28,7 @@ public sealed class RuntimeDefendAbility : Ability
 
     internal void SyncOrder()=>OrderId=Active?DeactivateOrder:ActivateOrder;
 
-    public override bool CheckCastOrder(int orderId)=>orderId==852055&&!Active
+    public bool AcceptsCastOrder(int orderId)=>orderId==852055&&!Active
         ||orderId==852056&&Active;
 
 

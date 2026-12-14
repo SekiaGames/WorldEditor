@@ -196,7 +196,7 @@ public sealed class RuntimeControlMagicAbility : Ability
     public bool UsesCurrentLife=>GetLevelInt("DataC",0,1)!=0;
     internal bool IsLegalTarget(UnitLegacy target) => ControlMagicAbilitySystem.IsLegalTarget(this, target);
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point) =>
+    public bool AllowsQueue(UnitLegacy target,Vec2 point) =>
         ControlMagicAbilitySystem.CheckBeforeQueue(this, target, point);
     public bool ChargeControlMagicCost() => ControlMagicAbilitySystem.ChargeControlMagicCost(this);
 

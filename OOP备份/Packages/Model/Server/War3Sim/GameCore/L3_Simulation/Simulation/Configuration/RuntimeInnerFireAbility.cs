@@ -23,7 +23,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=default;

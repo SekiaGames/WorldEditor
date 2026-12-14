@@ -65,7 +65,7 @@ public class RuntimeAlternateFormAbility(
     public static bool IsDirectionalOrder(int id) => id is 852138 or 852139
         or 852155 or 852156 or 852206 or 852207 or 852493 or 852494
         or 852531 or 852532 or 852533 or 852534 or 852656 or 852657;
-    public override bool CheckCastOrder(int orderId) => ForwardOrderId == 0
+    public bool AcceptsCastOrder(int orderId) => ForwardOrderId == 0
         || (orderId == ForwardOrderId && !IsAlternate && AlternateFormId.Length == 4)
         || (orderId == ReverseOrderId && IsAlternate && !Permanent && NormalFormId.Length == 4);
 
@@ -136,7 +136,7 @@ public class RuntimeAlternateFormAbility(
 
     public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>
         AlternateFormAbilitySystem.CheckBeforeQueue(this,target,point);
 
 

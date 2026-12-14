@@ -17,9 +17,9 @@ public sealed class RuntimeRootAbility : Ability
     public bool Transitioning { get; set; }
     public bool ProductionDisabled=>!Rooted||Transitioning;
     public override AbilityTargetMode TargetMode=>Rooted?AbilityTargetMode.None:AbilityTargetMode.Point;
-    public override bool CheckCastOrder(int orderId)=>orderId==852166&&Rooted||orderId==852165&&!Rooted;
+    public bool AcceptsCastOrder(int orderId)=>orderId==852166&&Rooted||orderId==852165&&!Rooted;
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed
         &&!IsDisabled&&!Owner.State.Paused&&!Owner.Stunned&&!Owner.State.Sleeping;
     // 3fe5d0 -> 419230 initializes Root in its rooted form even when
     // UnitAddAbility attaches it to a mobile unit (custom TD heroes do this).

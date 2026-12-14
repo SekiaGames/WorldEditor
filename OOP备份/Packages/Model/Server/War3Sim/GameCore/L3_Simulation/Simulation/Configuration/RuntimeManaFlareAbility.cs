@@ -35,10 +35,10 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
         if(!CanDeactivate)return false;
         FinishChannel(true);return true;
     }
-    public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852512?!Active
+    public bool AcceptsCastOrder(int orderId)=>orderId is 0 or 852512?!Active
         :orderId==852513&&CanDeactivate;
 
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)
+    public bool AllowsQueue(UnitLegacy target,Vec2 point)
     {
         if(!Active)return true;
         TryDeactivate();return false;

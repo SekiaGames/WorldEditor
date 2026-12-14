@@ -20,7 +20,7 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 
 
     public override void OnSetUnitType()=>MilitiaSystem.SyncOrder(this);
-    public override bool CheckCastOrder(int order)=>order is 852071 or 852072
+    public bool AcceptsCastOrder(int order)=>order is 852071 or 852072
         ?IsPeasant:order is 852073 or 852651&&IsMilitia;
     public UnitLegacy FindHall()=>MilitiaSystem.FindHall(this);
     public bool CanUseHall(UnitLegacy hall)=>MilitiaSystem.CanUseHall(this,hall);
@@ -53,7 +53,7 @@ public sealed class RuntimeCallToArmsAbility : Ability
     public override string Name=>"战斗号召";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active {get;internal set;}
-    public override bool CheckCastOrder(int order)=>order==852082?!Active:order==852083&&Active;
+    public bool AcceptsCastOrder(int order)=>order==852082?!Active:order==852083&&Active;
 
     public bool Request(bool militia)=>MilitiaSystem.Request(this,militia);
     internal bool AnyMilitiaOrPending()=>MilitiaSystem.AnyMilitiaOrPending(this);
