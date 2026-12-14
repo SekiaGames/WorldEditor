@@ -10,7 +10,6 @@ public sealed class RuntimeCurseAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public float MissChance=>CurseAbilitySystem.MissChance(this);
     public float NormalDuration=>CurseAbilitySystem.NormalDuration(this);
     public float HeroDuration=>CurseAbilitySystem.HeroDuration(this);

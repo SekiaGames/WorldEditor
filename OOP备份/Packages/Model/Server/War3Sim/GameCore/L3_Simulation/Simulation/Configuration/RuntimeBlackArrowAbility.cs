@@ -12,7 +12,6 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public float BonusDamage=>GetLevelFloat("DataA",0,0);
     public int SummonedUnitCount=>Math.Max(0,GetLevelInt("DataB",0,1));
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));

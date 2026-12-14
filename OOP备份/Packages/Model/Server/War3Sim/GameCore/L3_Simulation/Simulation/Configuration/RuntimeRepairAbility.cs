@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRepairAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public RuntimeRepairAbility(){ AutoCastPreemptsOrders = false; }
 
     internal bool CanContinueRepairTarget(UnitLegacy target)=>CanRepairTarget(target,.01f);

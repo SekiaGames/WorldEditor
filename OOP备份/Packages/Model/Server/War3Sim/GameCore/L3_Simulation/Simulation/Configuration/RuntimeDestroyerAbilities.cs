@@ -109,7 +109,6 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
 
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override bool SupportsAutoCast=>true;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public RuntimeOrbOfAnnihilationAbility()=>AutoCastActive=true;
     // WESTRING_AEVAL_FAK1..5: attack bonus, medium/small factors,

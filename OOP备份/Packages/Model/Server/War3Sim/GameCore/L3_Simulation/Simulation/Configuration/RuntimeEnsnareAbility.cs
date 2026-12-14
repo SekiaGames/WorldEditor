@@ -12,8 +12,6 @@ public sealed class RuntimeEnsnareAbility : Ability
     public RuntimeEnsnareAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
-        .Equals("Aweb",StringComparison.OrdinalIgnoreCase);
     public float AirUnitLowerDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float AirUnitHeight=>Math.Max(0,GetLevelFloat("DataB",0,0));
 

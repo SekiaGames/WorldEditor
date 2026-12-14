@@ -10,7 +10,6 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
 {
     public int AttackEffectPriority=>0x18; // CAbilitySlowPoison 543660.
 
-    public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataB",0,0));

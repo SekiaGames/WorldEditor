@@ -12,8 +12,6 @@ public sealed class RuntimeRaiseDeadAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>ObjectData?.GetString("code",ObjectData.BaseId)
-        .Equals("Arai",StringComparison.OrdinalIgnoreCase)==true;
     public int SummonCount=>RaiseDeadSystem.SummonCount(this);
     public string SummonedUnitRawcode=>RaiseDeadSystem.SummonedUnitRawcode(this);
     public int SecondarySummonCount=>RaiseDeadSystem.SecondarySummonCount(this);

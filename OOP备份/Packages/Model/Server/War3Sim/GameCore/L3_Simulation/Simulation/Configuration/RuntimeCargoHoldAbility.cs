@@ -87,7 +87,6 @@ public sealed class RuntimeCargoLoadAbility : Ability
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool IsPassive=>false;
     internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public override bool CheckCastOrder(int id)=>id is 0 or 851971 or 852046;
@@ -106,7 +105,6 @@ public sealed class RuntimeCargoDropAbility(bool instant=false) : Ability
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>instant?AbilityTargetMode.None:AbilityTargetMode.Point;
-    public override bool IsPassive=>false;
     internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public override bool CheckConfiguredTarget(UnitLegacy target)=>true;

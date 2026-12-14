@@ -9,7 +9,6 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>true;
     public int SummonCount=>CarrionBeetlesSystem.SummonCount(this);
     public int SecondarySummonCount=>CarrionBeetlesSystem.SecondarySummonCount(this);
     public int MaximumBeetles=>CarrionBeetlesSystem.MaximumBeetles(this);

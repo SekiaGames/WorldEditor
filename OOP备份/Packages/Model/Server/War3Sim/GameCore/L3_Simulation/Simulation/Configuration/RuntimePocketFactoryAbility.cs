@@ -52,7 +52,6 @@ public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string
     internal float SpawnLeashRange => leashRange;
     internal War3ObjectData Objects => objects;
     public override string Name=>"口袋工厂生产";
-    public override bool IsPassive=>true;
     public int ProducedCount { get; internal set; }
 
     int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(interval/World.TickSeconds));

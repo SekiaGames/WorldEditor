@@ -10,7 +10,6 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
 {
     internal War3ObjectData Objects=>objects;
     public int AttackEffectPriority=>0x18; // 586fe0 / 586d70.
-    public override bool IsPassive=>true;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
@@ -75,7 +74,6 @@ public sealed class RuntimePulverizeAbility : Ability
 public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override bool IsPassive=>true;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
@@ -114,7 +112,6 @@ public sealed class RuntimeDispelMagicAbility : Ability
     protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>!Area;
     public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
@@ -214,7 +211,6 @@ public sealed class RuntimeSpellStealAbility : Ability
     internal TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Alive;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>

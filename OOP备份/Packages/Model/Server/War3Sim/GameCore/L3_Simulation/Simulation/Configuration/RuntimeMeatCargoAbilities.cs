@@ -80,7 +80,6 @@ public sealed class RuntimeMeatLoadAbility : Ability
 {
     internal RuntimeMeatCargoAbility Hold=>Owner?.Abilities.Get<RuntimeMeatCargoAbility>();
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>true;
     public RuntimeMeatLoadAbility(){ AutoCastPreemptsOrders = false; }
     public UnitLegacy FindCorpse()
     {

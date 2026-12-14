@@ -10,7 +10,6 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public bool AlwaysAutocast=>GetLevelFloat("DataB",0,0)!=0;
     public float ArmorReduction=>GetLevelFloat("DataA",0,0);
     public float NormalDuration=>GetLevelFloat("Dur",0,0);

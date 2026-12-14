@@ -11,7 +11,6 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public override IReadOnlyList<string> RuntimePreloadArts=>string.IsNullOrWhiteSpace(BloodlustBuffRawcode)
         ?Array.Empty<string>():new[]{BloodlustBuffRawcode};
     public float AttackSpeedFactor=>GetLevelFloat("DataA",0,0);

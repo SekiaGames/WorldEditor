@@ -91,7 +91,6 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>true;
     public int SummonCount=>Math.Max(0,ReadCount("DataA"));
     public int SecondarySummonCount=>Math.Max(0,ReadCount("DataB"));
     public int MaximumSpirits=>ReadCount("DataE");
@@ -157,8 +156,6 @@ public sealed class RuntimeFrostArmorAbility : Ability
     public float HeroSlowDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalSlowDuration));
     public string BuffRawcode=>TruncateRawcode(GetLevelString("BuffID",0));
     static string TruncateRawcode(string value)=>value.Length>4?value[..4]:value;
-    public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
-        .Equals("AUfu",StringComparison.OrdinalIgnoreCase);
 
     public bool CanAutoCastOn(UnitLegacy target,bool combatContext=true)=>combatContext
         &&AbilityDispatch.CheckCanUse(this, target,target?.Pos??default)

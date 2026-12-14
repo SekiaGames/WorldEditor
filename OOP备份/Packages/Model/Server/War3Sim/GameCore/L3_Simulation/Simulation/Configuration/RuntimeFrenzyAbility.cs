@@ -8,8 +8,6 @@ public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
-        .Equals("Afzy",StringComparison.OrdinalIgnoreCase);
     bool IsBerserk => (ObjectData?.GetString("code",Rawcode)??Rawcode)
         .Equals("Absk",StringComparison.OrdinalIgnoreCase);
     public float MoveSpeedFactor => GetLevelFloat(IsBerserk?"DataA":"DataB", 0, 0f);

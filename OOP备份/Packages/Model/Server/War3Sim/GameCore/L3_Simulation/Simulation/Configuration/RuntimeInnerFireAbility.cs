@@ -10,7 +10,6 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public float DamageIncreaseFactor=>GetLevelFloat("DataA",0,0);
     public float ArmorBonus=>GetLevelFloat("DataB",0,0);
     public float AutocastRange=>Math.Max(0,GetLevelFloat("DataC",0,0));

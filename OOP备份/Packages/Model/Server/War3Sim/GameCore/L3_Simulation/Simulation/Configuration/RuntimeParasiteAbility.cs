@@ -12,7 +12,6 @@ public sealed class RuntimeParasiteAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>RuntimeAbilityNumbers.ResolveBaseCode(ObjectData)=="ANpa";
     public float TechDurationBonus
     {
         get => ParasiteAbilitySystem.TechDurationBonus(this);

@@ -24,8 +24,7 @@ public sealed partial class CAbilityMove : Ability
         get => MoveAbilityStateSystem.MovementDisabled(this);
         set => MoveAbilityStateSystem.SetMovementDisabled(this, value);
     }
-
-    public override bool IsPassive => true; // Built-in command provider, not a castable spell.
+ // Built-in command provider, not a castable spell.
     public uint Flags20;
 
     public bool IsHolding => (Flags20 & 0x200) != 0;

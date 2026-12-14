@@ -14,8 +14,6 @@ public sealed class RuntimeDevourAbility : Ability
     internal float DamageClock;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // Advc is the cargo/digestion data provider, never a second cast button.
-    public override bool IsPassive=>ObjectData?.GetString("code",ObjectData.BaseId)
-        .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true||base.IsPassive;
     public int MaximumUnitLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float DamagePerSecond { get {
         Ability cargo=Owner?.Abilities.FirstOrDefault(ability=>ability.ObjectData

@@ -219,7 +219,7 @@ public abstract class Ability
     }
     internal const float AutoCastIdleRetrySeconds=3f;
     internal const float AutoCastPostCastMinSeconds=1f;
-    public virtual bool SupportsAutoCast => false;
+    public bool SupportsAutoCast => CastState.AutoCastSupported;
     // A live modifier may suspend construction without pausing the unit's
     // whole update loop (the modifier must still tick and expire).
     public bool PausesConstruction { get; protected set; }
@@ -236,7 +236,12 @@ public abstract class Ability
     // Command semantics come from the native ability type, never its artwork.
     // RefreshLevelData updates this cached trait on binding and runtime edits.
     internal bool _nativePassive { get => CastState.NativePassive; set => CastState.NativePassive = value; }
-    public virtual bool IsPassive => _nativePassive;
+    public bool IsPassive => CastState.PassiveKind switch
+    {
+        AbilityPassiveKind.Passive => true,
+        AbilityPassiveKind.Castable => false,
+        _ => _nativePassive,
+    };
     public bool Ultimate = false;  // 终极技能(需英雄 6 级)
     public Type Prereq;            // 前置技能类型(学本技能需先学过 Prereq 且达指定等级)
     public int PrereqLevel = 1;    // 前置所需等级

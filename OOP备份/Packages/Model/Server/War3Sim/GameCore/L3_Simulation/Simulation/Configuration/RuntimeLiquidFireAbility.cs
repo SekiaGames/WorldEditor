@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeLiquidFireAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override bool IsPassive=>true;
 
     public bool Eligible(UnitLegacy target)=>Owner?.World!=null&&target?.Alive==true
         &&!target.Removed&&target.IsBuilding&&!Owner.World.AreAllied(Owner,target)

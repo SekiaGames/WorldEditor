@@ -9,8 +9,6 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
 {
     internal UnitLegacy _prepaidTarget;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override bool SupportsAutoCast=>string.Equals(RuntimeAbilityNumbers.ResolveBaseCode(ObjectData),"ANia",StringComparison.OrdinalIgnoreCase);
-    public override bool IsPassive=>!SupportsAutoCast;
     protected override bool EffectEventBeforePayment=>true;
     public override AbilityTargetMode TargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
 

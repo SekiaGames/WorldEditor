@@ -63,7 +63,6 @@ public sealed class RuntimeStasisTrapTrigger : Ability
     internal string StunBuff => _buff;
     internal War3ObjectData Objects => _objects;
     public override string Name=>"Stasis Trap Trigger";
-    public override bool IsPassive=>true;
 
     public RuntimeStasisTrapTrigger(War3ObjectData objects,Ability source,float activation,
         float detection,float radius,float normalDuration,float heroDuration)

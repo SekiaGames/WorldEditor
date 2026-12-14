@@ -12,7 +12,6 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public override IReadOnlyList<string> RuntimePreloadArts=>SlowAbilitySystem.PreloadArts(this,objects);
     public float MoveSpeedReduction=>SlowAbilitySystem.MoveSpeedReduction(this);
     public float AttackSpeedReduction=>SlowAbilitySystem.AttackSpeedReduction(this);

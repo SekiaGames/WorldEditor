@@ -9,7 +9,6 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
 
 

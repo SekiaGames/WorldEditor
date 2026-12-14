@@ -14,7 +14,6 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
     public int AttackEffectPriority=>_prepaidTarget!=null?0xb:0x18;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    public override bool SupportsAutoCast=>true;
     public float ImpactDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));

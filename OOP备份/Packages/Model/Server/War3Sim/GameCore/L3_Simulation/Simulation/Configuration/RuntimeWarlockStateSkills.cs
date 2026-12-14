@@ -201,7 +201,6 @@ public sealed class RuntimeShadowMeldAbility : Ability
 
     // 5008e0/4e4d50 register physical ambush (852131). Its stance
     // publishes idle state; the ordinary DataA fade still owns invisibility.
-    public override bool IsPassive=>false;
 
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:852131;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852131;

@@ -11,7 +11,6 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
-    public override bool SupportsAutoCast=>true;
     public float PhaseDuration=>Math.Max(0,GetLevelFloat("Dur"));
 
     public override void OnDamaged(ref DamageData damage,float dealt)

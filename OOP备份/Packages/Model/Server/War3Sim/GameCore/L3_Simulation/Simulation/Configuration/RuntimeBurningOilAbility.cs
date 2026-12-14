@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeBurningOilAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override bool IsPassive=>true;
 
     public void PrepareAttack(UnitLegacy target)
     {
