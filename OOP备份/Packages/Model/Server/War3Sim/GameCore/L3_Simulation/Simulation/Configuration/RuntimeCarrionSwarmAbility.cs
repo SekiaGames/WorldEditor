@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public class RuntimeCarrionSwarmAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
-    protected override bool SpawnSpecialArtsOnCast=>false;
     public float DamagePerTarget=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float MaximumTotalDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float WaveDistance=>GetLevelFloat("DataC",0,0);

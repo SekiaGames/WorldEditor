@@ -373,16 +373,16 @@ public abstract class Ability
 
     protected virtual bool EffectEventBeforePayment => false;
     internal bool EffectBeforePaymentAccess => EffectEventBeforePayment;
-    protected virtual bool SpawnSpecialArtsOnCast => true;
+    protected bool SpawnSpecialArtsOnCast => AbilityValueDispatch.SpawnSpecialArtsOnCast(this);
     internal bool SpawnSpecialArtsOnCastAccess => SpawnSpecialArtsOnCast;
-    protected virtual bool SpawnTargetArtsOnCast => true;
+    protected bool SpawnTargetArtsOnCast => AbilityValueDispatch.SpawnTargetArtsOnCast(this);
     internal bool SpawnTargetArtsOnCastAccess => SpawnTargetArtsOnCast;
 
     // Presentation for successful instant item children that bypass Begin/CompleteCast.
     // Do not synthesize spell events, costs, orders or cooldowns for permanent bonuses.
 
 
-    protected virtual float ObjectDataArtLifeSpan => 1f;
+    protected float ObjectDataArtLifeSpan => AbilityValueDispatch.ObjectDataArtLifeSpan(this);
     protected internal float ObjectDataArtLifeSpanAccess => ObjectDataArtLifeSpan;
     public void PlayInstantItemEffect(UnitLegacy target, Vec2 point) => AbilitySystem.PlayInstantItemEffect(this, target, point);
     internal void SpawnAttachedArts(IReadOnlyList<string> arts, UnitLegacy target, IReadOnlyList<string> attachments,

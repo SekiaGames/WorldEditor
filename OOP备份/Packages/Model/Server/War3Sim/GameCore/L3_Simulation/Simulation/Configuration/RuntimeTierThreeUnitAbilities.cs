@@ -109,7 +109,6 @@ public sealed class RuntimeDispelMagicAbility : Ability
         .Equals("Adis",StringComparison.OrdinalIgnoreCase);
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
 
-    protected override bool SpawnTargetArtsOnCast=>!Area;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
     public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));

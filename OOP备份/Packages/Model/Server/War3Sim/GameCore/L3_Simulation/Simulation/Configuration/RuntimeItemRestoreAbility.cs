@@ -21,7 +21,6 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Player|TargetFlags.Ally|TargetFlags.Self;
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;
         return targets|TargetFlags.Alive; } }
-    protected override bool SpawnTargetArtsOnCast=>false;
 
 
 

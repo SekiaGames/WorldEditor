@@ -15,7 +15,6 @@ public sealed class ChainLightning : Ability
 
     public override string Name=>ObjectData?.GetString("Name","闪电链")??"闪电链";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    protected override bool SpawnTargetArtsOnCast=>false;
     public float Damage { get; private set; }
     public int TargetCount { get; private set; }
     public float DamageReduction { get; private set; }

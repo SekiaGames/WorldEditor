@@ -17,9 +17,6 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
             .FirstOrDefault()??""; } }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     // SpecialArt is a list of alternative eruption models, not simultaneous layers.
-    protected override bool SpawnSpecialArtsOnCast=>false;
-    protected override float ObjectDataArtLifeSpan=>TotalDuration>0
-        ?TotalDuration:base.ObjectDataArtLifeSpan;
     public float FullDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float FullDamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataB", 0, 1f));
     public float HalfDamage => Math.Max(0, GetLevelFloat("DataC", 0, 0f));

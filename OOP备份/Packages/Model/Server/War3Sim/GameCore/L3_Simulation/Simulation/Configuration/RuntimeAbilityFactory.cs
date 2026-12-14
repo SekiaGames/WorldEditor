@@ -19,8 +19,6 @@ public sealed class RuntimeChannelAbility : Ability
     public override int NativeChannelTargetOptions=>Options;
     public string BaseOrderId=>RuntimeAbilityFactory.ReadString(ObjectData,"DataF",Math.Max(1,Level));
     public TargetFlags AllowedTargets=>GetLevelTargets();
-    protected override float ObjectDataArtLifeSpan=>ArtDuration>0
-        ?ArtDuration:base.ObjectDataArtLifeSpan;
 
     AbilityTargetMode ReadTargetMode()=>RuntimeAbilityFactory.ReadInt(ObjectData,"DataB",Math.Max(1,Level),0) switch
     {

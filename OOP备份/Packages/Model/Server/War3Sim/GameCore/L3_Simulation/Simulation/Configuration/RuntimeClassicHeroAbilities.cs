@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealingWaveAbility : Ability
 {
-    protected override bool SpawnTargetArtsOnCast=>false;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float InitialHealing=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public int TargetCount=>Math.Max(1,GetLevelInt("DataB",0,1));

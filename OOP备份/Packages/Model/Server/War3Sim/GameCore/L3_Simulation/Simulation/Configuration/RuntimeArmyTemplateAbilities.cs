@@ -65,7 +65,6 @@ public sealed class RuntimeUnholyFrenzyBuff(
 public sealed class RuntimeUnstableConcoctionAbility : Ability
 {
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-    protected override bool SpawnSpecialArtsOnCast=>false;
     public bool InFlight { get; internal set; }
     public float TargetDamage=>GetLevelFloat("DataB",0,0);
     public float FullDamageRadius=>GetLevelFloat("DataA",0,0);

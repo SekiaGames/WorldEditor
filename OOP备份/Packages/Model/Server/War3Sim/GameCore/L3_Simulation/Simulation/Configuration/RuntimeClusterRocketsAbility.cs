@@ -13,8 +13,6 @@ public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Abili
     internal EntityRef<War3SpecialEffect> _areaArt;
     public War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
-    protected override float ObjectDataArtLifeSpan=>EffectDuration>0
-        ?EffectDuration:base.ObjectDataArtLifeSpan;
     public float DamagePerWave=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DamageInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
     public int MissileCount=>Math.Max(0,GetLevelInt("DataC",0,0));

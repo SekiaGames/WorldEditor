@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeForkedLightningAbility : Ability
 {
-    protected override bool SpawnTargetArtsOnCast=>false;
     internal TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
