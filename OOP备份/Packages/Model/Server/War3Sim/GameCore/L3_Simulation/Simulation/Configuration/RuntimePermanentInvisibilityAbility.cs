@@ -8,15 +8,8 @@
 
 public class RuntimePermanentInvisibilityAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        PermanentInvisibilitySystem.RemoveAndUnsuppress(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
-    }
+
 
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 

@@ -9,15 +9,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSpikedCarapaceAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        SpikedCarapaceSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        ApplyArmor();
-    }
+
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float ReturnedDamageFactor=>GetLevelFloat("DataA",0,0);

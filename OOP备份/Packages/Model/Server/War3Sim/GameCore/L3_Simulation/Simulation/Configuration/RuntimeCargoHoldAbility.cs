@@ -7,15 +7,8 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCargoHoldAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(Owner.CargoHold.Entity!=null)UnitCargoHoldOps.ReleaseAll(Owner.CargoHold.Entity,Owner);Owner.CargoHold=default;
-    }
 
-    internal void ApplyOnAdd()
-    {
-        SyncCargoHoldData();
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     UnitCargoHoldData Data=>Owner?.EcsUnit?.GetComponent<UnitCargoHoldData>();
@@ -92,10 +85,7 @@ public class RuntimeCargoHoldAbility : Ability
 
 public sealed class RuntimeCargoLoadAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        OrderId="load";
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;

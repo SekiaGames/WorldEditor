@@ -38,10 +38,7 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeStasisTrapTrigger : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        RemoveInvisibility();
-    }
+
 
     internal void ApplyOnAdd()
     {

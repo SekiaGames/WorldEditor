@@ -10,11 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCloudOfFogAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-                CloudOfFogSystem.Finish(this);
-    }
+
 
     readonly War3ObjectData objects;
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }

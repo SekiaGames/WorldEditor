@@ -8,10 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMeatCargoAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        DropAll();
-    }
+
 
         internal readonly List<(UnitLegacy unit,bool hidden)> CorpseEntries = new();
     public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
@@ -118,10 +115,7 @@ public sealed class RuntimeMeatLoadAbility : Ability
 
 public sealed class RuntimeMeatDropAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        OrderId="unloadallcorpses";
-    }
+
 
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

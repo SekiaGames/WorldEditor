@@ -10,10 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStampedeAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-    }
+
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public override float ExpectedChannelDuration=>Duration;

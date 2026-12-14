@@ -2,10 +2,7 @@
 
 public sealed class RuntimeInvulnerableAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        this.Refresh();
-    }
+
 
 
 

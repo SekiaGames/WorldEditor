@@ -10,10 +10,7 @@ namespace ET.OpenWC3.Game;
 
 public class RuntimeCommandAuraAbility : AuraAbility
 {
-    internal void ApplyOnRemove()
-    {
-        CommandAuraSystem.Forget(this);
-    }
+
 
     public override float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
     internal override TargetFlags AllowedTargets

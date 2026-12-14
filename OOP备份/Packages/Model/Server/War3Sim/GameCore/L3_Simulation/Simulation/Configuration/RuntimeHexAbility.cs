@@ -8,10 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshTransformationPool();
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;

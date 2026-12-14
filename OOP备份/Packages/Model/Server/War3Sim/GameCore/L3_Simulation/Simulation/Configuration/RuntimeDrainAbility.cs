@@ -11,11 +11,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDrainAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-                DrainAbilitySystem.RemoveRuntimeBuffs(this);
-    }
+
 
     readonly War3ObjectData objects;
     internal War3ObjectData Objects=>objects;

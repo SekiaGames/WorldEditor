@@ -8,15 +8,8 @@ using ET.OpenWC3;
 /// <summary>把需要引擎行为的通用物编技能替换成可执行实现。</summary>
 public sealed class RuntimeChannelAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ChannelAbilityStateSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        if(!string.IsNullOrWhiteSpace(BaseOrderId))OrderId=BaseOrderId;
-    }
+
 
     public override AbilityTargetMode TargetMode=>ReadTargetMode();
     public override float ExpectedChannelDuration=>FollowThroughTime;
@@ -83,11 +76,7 @@ public sealed class RuntimeFanOfKnivesAbility : Ability
 
 public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-                BlizzardChannelSystem.Clear(this);
-    }
+
 
     public const float ShardImpactDelay=.9f;
     internal War3ObjectData Objects=>objects;

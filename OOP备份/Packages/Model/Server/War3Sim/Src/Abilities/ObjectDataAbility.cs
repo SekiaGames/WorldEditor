@@ -7,15 +7,8 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        NotifyInventoryChanged();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        NotifyInventoryChanged();
-    }
+
 
 
     internal void NotifyInventoryChanged()

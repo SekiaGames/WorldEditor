@@ -6,21 +6,14 @@ namespace ET.OpenWC3;
 
 public sealed class Berserk : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Active = false;
-    }
 
-    internal void ApplyOnAdd()
-    {
-        if (Level > 0) Activate();
-    }
+
 
     public override string Name => "狂战士";
     public Berserk() { OrderId = "berserk"; Learnable = true; MaxLevel = 2; Level = 0; Prereq = typeof(CriticalStrike); PrereqLevel = 2; }
 
 
-    void Activate() { Active = true; }
+    internal void Activate() { Active = true; }
     internal bool Active { get => BerserkSystem.Active(this); set => BerserkSystem.SetActive(this, value); }
     internal float BonusValue() => Bonus();
     float Bonus() => 0.5f * Level;   // L1+50% L2+100% 攻速

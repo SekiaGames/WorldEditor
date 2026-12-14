@@ -7,10 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-    }
+
 
     EntityRef<War3Volcano> _volcano;
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;

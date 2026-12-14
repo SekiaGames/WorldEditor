@@ -6,15 +6,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDefendAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        SetActive(false);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        SyncOrder();
-    }
+
 
     public RuntimeDefendAbility() { _incomingDamagePriority = 6; }
     internal string ActivateOrder=>OrderOrDefault("Order","defend");

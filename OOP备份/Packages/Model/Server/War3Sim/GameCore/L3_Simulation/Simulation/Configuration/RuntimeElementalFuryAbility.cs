@@ -8,12 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        // CAbilityElementalFury +a4 (5a81a0) restores the source and retires
-                // the outstanding missile; removal must not strand a hidden hero.
-                if(FuryActive)FinishTransformation(HasSurvivor);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     UnitElementalFury State()=>Owner?.EcsUnit?.GetComponent<UnitElementalFury>();

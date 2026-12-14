@@ -11,17 +11,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSpellBookAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        SpellBookSystem.Clear(this);
-                RemoveCreatedChildren();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        SyncSpellBookOrder();
-                SynchronizeChildren();
-    }
+
 
     internal void ApplyOnSpawn()
     {
@@ -122,7 +113,7 @@ public sealed class RuntimeSpellBookAbility : Ability
         return false;
     }
 
-    void RemoveCreatedChildren()
+    internal void RemoveCreatedChildren()
     {
         if(Owner==null)
         {

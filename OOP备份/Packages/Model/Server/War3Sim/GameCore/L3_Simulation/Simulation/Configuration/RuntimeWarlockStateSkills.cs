@@ -179,15 +179,8 @@ public sealed class RuntimeSubmergeBuff(
 
 public sealed class RuntimeShadowMeldAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        EndManual();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        LastPosition=Owner.Pos;
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

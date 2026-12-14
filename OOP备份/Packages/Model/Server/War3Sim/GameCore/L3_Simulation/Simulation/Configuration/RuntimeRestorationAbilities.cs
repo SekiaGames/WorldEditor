@@ -88,13 +88,7 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
 
 public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        // The localized stock tables contain a translated Arpm Order string.
-                // Orders are engine identifiers, so preserve the native command name.
-                if(RuntimeAbilityFactory.ResolveBaseCode(ObjectData).Equals("Arpm",
-                        StringComparison.OrdinalIgnoreCase))OrderId="replenishmana";
-    }
+
 
     internal bool RestoresMana=>restoresMana;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

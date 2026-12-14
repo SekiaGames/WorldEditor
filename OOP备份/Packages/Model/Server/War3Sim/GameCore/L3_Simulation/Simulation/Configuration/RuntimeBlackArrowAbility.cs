@@ -6,10 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ManualCommand=null;
-    }
+
 
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;

@@ -14,15 +14,8 @@ namespace ET.OpenWC3;
 
 public class CAbilitySleepAlways : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        CAbilitySleepSystem.Cleanup(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        Native.ResetInitialDelay();CAbilitySleepSystem.InitializeWorld(this);
-    }
+
 
     internal ET.StandalonePathing.Abilities.CAbilitySleepAlways Native { get; }
     public CAbilitySleepAlways():this(new ET.StandalonePathing.Abilities.CAbilitySleepAlways()) { }

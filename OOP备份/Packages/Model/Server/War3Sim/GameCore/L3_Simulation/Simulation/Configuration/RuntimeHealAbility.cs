@@ -73,10 +73,7 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 
 public sealed class RuntimeHealBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshExpiration(roundUp:true);
-    }
+
 
 public RuntimeHealBuff() { _magic=false; }
     public override string Name=>"Heal";

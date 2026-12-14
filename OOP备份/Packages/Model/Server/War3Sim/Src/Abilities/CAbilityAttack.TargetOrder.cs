@@ -5,10 +5,7 @@ namespace ET.OpenWC3;
 
 public sealed partial class CAbilityAttack
 {
-    internal void ApplyOnRemove()
-    {
-        CAbilityAttackSystem.RemoveTargetOrder(this);
-    }
+
 
     public bool HasPendingExecution => _targetExecution != null;
     internal TargetAttackExecution _targetExecution;

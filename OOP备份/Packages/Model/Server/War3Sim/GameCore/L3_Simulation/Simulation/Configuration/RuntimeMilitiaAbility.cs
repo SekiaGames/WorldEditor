@@ -8,10 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        MilitiaSystem.SyncOrder(this);
-    }
+
 
     public override string Name=>"战斗号召";
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

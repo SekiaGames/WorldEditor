@@ -39,15 +39,8 @@ internal struct Delivery(War3ObjectData objects,UnitLegacy source,int player,int
 public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string unitId,
     float interval,float duration,float offset,float leashRange) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Children.Clear();Returning.Clear();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        PocketFactorySystem.OnAdd(this);
-    }
+
 
     UnitPocketFactory State()=>Owner?.EcsUnit?.GetComponent<UnitPocketFactory>();
     UnitPocketFactory Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitPocketFactory>()??u.AddComponent<UnitPocketFactory>();}return s;}

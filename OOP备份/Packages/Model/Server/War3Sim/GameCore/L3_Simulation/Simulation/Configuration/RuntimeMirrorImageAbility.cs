@@ -11,10 +11,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        MirrorImageSystem.Clear(this);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

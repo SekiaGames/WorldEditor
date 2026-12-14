@@ -5,10 +5,7 @@
 
 public sealed class RuntimeGhostAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        this.RefreshGhostData();
-    }
+
 
 
 

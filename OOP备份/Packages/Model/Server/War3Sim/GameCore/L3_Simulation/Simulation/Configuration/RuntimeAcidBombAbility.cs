@@ -26,10 +26,7 @@ public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeAcidBombBuff(float moveReduction,float attackReduction,
     float armorReduction,float damage,float interval) : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshExpiration(roundUp:true);
-    }
+
 
     internal float InitialMoveReduction=>moveReduction;
     internal float InitialAttackReduction=>attackReduction;

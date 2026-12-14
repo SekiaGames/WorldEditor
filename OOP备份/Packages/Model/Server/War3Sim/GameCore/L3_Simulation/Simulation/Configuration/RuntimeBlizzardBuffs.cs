@@ -5,10 +5,7 @@ namespace ET.OpenWC3.Game;
 
 public abstract class RuntimeBlizzardTimedBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshExpiration(roundUp:true);
-    }
+
 
     protected RuntimeBlizzardTimedBuff() {_magic=false; _spellStealable=false; }
     protected float Deadline;

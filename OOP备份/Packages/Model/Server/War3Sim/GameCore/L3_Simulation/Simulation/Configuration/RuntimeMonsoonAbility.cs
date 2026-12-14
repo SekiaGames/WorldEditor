@@ -8,10 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();_remaining=0;ClearRain();
-    }
+
 
     Vec2 _point;
     internal float _remaining;
@@ -91,7 +88,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
             if(!_seen.Contains(pair.Key))
             {pair.Value.RemoveSource(this);_recipients.Remove(pair.Key);}
     }
-    void ClearRain()
+    internal void ClearRain()
     {
         if (_rain.Entity is { } rain) War3SpecialEffectSystem.Destroy(rain);_rain=default;
         foreach(var drain in _recipients.Values)drain.RemoveSource(this);
@@ -127,15 +124,8 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 
 public class RuntimeMonsoonDrainAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        MonsoonDrainSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        MonsoonDrainSystem.OnAdd(this);
-    }
+
 
     public RuntimeMonsoonDrainAbility() { _isPassiveOverride = true; }
     readonly RuntimeMonsoonAbility _monsoon;

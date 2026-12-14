@@ -39,10 +39,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshHarvestData();
-    }
+
 
     internal UnitLegacy RememberedMine { get; set; }
     internal int RememberedTreeCreationNumber { get; set; }=-1;
@@ -127,15 +124,8 @@ public sealed class RuntimeReturnResourceAbility : Ability
 
 public sealed class RuntimeDetectAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ClearDetection();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        RefreshDetection();
-    }
+
 
     public RuntimeDetectAbility() { _isPassiveOverride = true; }
     public RuntimeDetectAbility(War3ObjectData objects) { HasPersistentCasterArts = true; }
@@ -166,10 +156,7 @@ public sealed class RuntimeDetectAbility : Ability
 
 public sealed class RuntimeTauntAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        OrderId="taunt";
-    }
+
 
     public RuntimeTauntAbility() { _isPassiveOverride = false; }
     // Native +30c (6f5637e0) returns active instant-command flags 0x300001.

@@ -35,10 +35,7 @@ public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSoulBurnBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshExpiration(roundUp:true);
-    }
+
 
     readonly float _damageAmount;
     readonly float _damagePeriod;

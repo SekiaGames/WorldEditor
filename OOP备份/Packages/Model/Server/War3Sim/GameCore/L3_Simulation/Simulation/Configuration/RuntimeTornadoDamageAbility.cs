@@ -6,10 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshTornadoDamageData();
-    }
+
 
     public float DamagePerSecond => Math.Max(0, GetLevelFloat("DataA", 0, 0));
     /// <summary>第二圈半径DataB；不强制小于Area。</summary>

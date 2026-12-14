@@ -39,10 +39,7 @@ public sealed class RuntimeDoomAbility : Ability
 
 public sealed class RuntimeDoomBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        DoomBuffSystem.OnAdd(this);
-    }
+
 
     readonly War3ObjectData _objects;
     internal readonly float _damagePerSecond;

@@ -30,10 +30,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)FinishChannel(true);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     UnitDeathAndDecayChannel State()=>Owner?.EcsUnit?.GetComponent<UnitDeathAndDecayChannel>();

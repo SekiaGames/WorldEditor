@@ -2,10 +2,7 @@
 
 public sealed class RuntimeMaxManaBonusAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        this.Refresh();
-    }
+
 
 
 

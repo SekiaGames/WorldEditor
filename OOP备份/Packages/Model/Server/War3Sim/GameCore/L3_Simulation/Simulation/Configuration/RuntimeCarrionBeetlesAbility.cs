@@ -5,10 +5,7 @@
 
 public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        CarrionBeetlesSystem.OnRemove(this);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -42,10 +39,7 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
 
 public sealed class RuntimeCarrionBeetleBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        CarrionBeetleBuffSystem.OnAdd(this);
-    }
+
 
     readonly float initialDuration;
     public RuntimeCarrionBeetleBuff(float duration) {_magic=false;initialDuration=duration;_spellStealable=false;TimedLife=true;}

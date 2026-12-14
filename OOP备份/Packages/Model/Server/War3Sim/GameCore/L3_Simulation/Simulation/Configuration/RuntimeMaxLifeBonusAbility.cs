@@ -2,10 +2,7 @@
 
 public sealed class RuntimeMaxLifeBonusAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        this.Refresh();
-    }
+
 
 
 

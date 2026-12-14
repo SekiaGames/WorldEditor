@@ -98,11 +98,7 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
 
 public sealed class RuntimeDispelMagicAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        if(string.IsNullOrWhiteSpace(OrderId)&&Rawcode.Equals("Adcn",StringComparison.Ordinal))
-                    OrderId="disenchant";
-    }
+
 
     internal bool AreaMode=>Area;
     internal bool RemoveBothPolaritiesValue=>RemoveBothPolarities;
@@ -136,11 +132,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
 
 public sealed class RuntimePossessionAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-                ClearChannelProtection();
-    }
+
 
     internal void AssignChannelTarget(UnitLegacy value)=>ChannelTarget=value;
     internal TargetFlags CastTargets;
@@ -181,7 +173,7 @@ public sealed class RuntimePossessionAbility : Ability
         Owner.Death.Die(Owner);
     }
 
-    void ClearChannelProtection()
+    internal void ClearChannelProtection()
     {
         if(AppliedInvulnerable)CastTarget?.RemoveState(StateModType.Invulnerable);
         if(AppliedMagicImmune)CastTarget?.RemoveState(StateModType.MagicImmune);

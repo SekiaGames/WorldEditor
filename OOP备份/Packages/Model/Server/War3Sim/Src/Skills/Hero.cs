@@ -8,11 +8,7 @@ namespace ET.OpenWC3;
 
 public sealed class Hero : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Owner.SpeedBonus=JassNativeReal.Add(Owner.SpeedBonus,-CachedMoveSpeed);
-                CachedMoveSpeed=0;
-    }
+
 
     internal void ApplyOnAdd()
     {
@@ -109,7 +105,7 @@ public sealed class Hero : Ability
         get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedManaRegen(this);
         set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedManaRegen(this, value);
     }
-    float CachedMoveSpeed
+    internal float CachedMoveSpeed
     {
         get => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedMoveSpeed(this);
         set => ET.OpenWC3.Game.HeroAbilityStateSystem.SetCachedMoveSpeed(this, value);

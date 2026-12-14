@@ -16,6 +16,9 @@ public abstract class AuraBuff : Buff
         OnBuffAdd();
     }
 
+
+
+
     protected AuraBuff() { Aura = true; }
     public override bool TickRunsWhilePaused=>true;
     public UnitLegacy Source;            // 光环来源(离开范围则衰减)

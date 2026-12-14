@@ -6,15 +6,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDrunkenBrawlerAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        DrunkenBrawlerSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        RefreshAppliedEvasion();
-    }
+
 
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.

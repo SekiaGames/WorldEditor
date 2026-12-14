@@ -10,10 +10,7 @@ public enum RuntimeOrbKind { Fire,Corruption,Poison }
 
 public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKind kind) : RuntimeItemOrbAbility
 {
-    internal void ApplyOnAdd()
-    {
-        SyncOrbDamage();
-    }
+
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float EffectAmount

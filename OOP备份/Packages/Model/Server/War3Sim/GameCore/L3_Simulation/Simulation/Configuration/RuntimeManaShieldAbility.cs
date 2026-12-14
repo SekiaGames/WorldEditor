@@ -7,10 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Deactivate();
-    }
+
 
     internal War3ObjectData Objects=>objects;
 

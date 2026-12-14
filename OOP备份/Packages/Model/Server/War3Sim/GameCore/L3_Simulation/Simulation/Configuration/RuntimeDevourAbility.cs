@@ -7,10 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDevourAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ReleaseDevouredUnit(removeDead:false);
-    }
+
 
     internal UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
     internal UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}

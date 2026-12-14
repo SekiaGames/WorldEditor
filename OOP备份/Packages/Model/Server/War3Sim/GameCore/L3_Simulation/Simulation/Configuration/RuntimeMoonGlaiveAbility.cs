@@ -17,10 +17,6 @@ public sealed class RuntimeMoonGlaiveAbility : Ability
                 _weapons.Clear();
     }
 
-    internal void ApplyOnAdd()
-    {
-        RefreshMoonGlaive();
-    }
 
     readonly Dictionary<int,(MissileKind kind,int count)> _weapons=new();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;

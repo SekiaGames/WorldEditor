@@ -56,11 +56,7 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
 
 public sealed class RuntimeBreathOfFireBurnBuff : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        // Preserve timer deadlines inside a coarse frame before expiring.
-                RefreshExpiration(roundUp:true);
-    }
+
 
     internal float damagePerSecond;
     public RuntimeBreathOfFireBurnBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }

@@ -9,16 +9,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTimedLifeAbility : Buff
 {
-    internal void ApplyOnRemove()
-    {
-        TimedLifeSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        OnBuffAdd();
-                {}
-    }
+
 
     readonly bool _durationConfigured;
     string BaseCode => RuntimeAbilityNumbers.ResolveBaseCode(ObjectData);

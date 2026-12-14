@@ -9,10 +9,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRootAbility : Ability
 
 {
-    internal void ApplyOnAdd()
-    {
-        SetForm(true);ApplyRootAngle();
-    }
+
 
     readonly War3ObjectData _objects;
     public RuntimeRootAbility(War3ObjectData objects) { _objects = objects; _isPassiveOverride = false; }

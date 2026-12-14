@@ -51,15 +51,8 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
 public sealed class RuntimeTranquilityRegenAbility : Ability
 
 {
-    internal void ApplyOnRemove()
-    {
-        TranquilityRegenSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        RefreshRegeneration();
-    }
+
 
     readonly float _rate;
     public RuntimeTranquilityRegenAbility(float rate=0) { _rate = rate; _isPassiveOverride = true; }

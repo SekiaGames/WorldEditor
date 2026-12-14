@@ -7,15 +7,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeWanderAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        CancelTimer();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        CancelTimer();
-    }
+
 
         internal bool Armed;
     internal float Remaining;

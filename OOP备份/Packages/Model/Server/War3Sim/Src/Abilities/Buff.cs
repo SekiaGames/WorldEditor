@@ -14,12 +14,11 @@ public abstract class Buff : Ability
     {
         if(!SourceContextCaptured)CaptureSourceContext(Level,SourceAbility);
                 OnBuffAdd();
-                // 永久 buff 用 int.MaxValue 作为到期 tick, 语义等价于"永不移除"。
-                ExpireTick = Permanent
-                    ? int.MaxValue
-                    : Owner.World.Tick + (int)(Duration / World.TickSeconds);
-                {}
+                ExpireTick = Permanent ? int.MaxValue : Owner.World.Tick + (int)(Duration / World.TickSeconds);
     }
+
+
+
 
     protected Buff() { _intrinsicMorphPersistence = true; }
 
@@ -41,13 +40,13 @@ public abstract class Buff : Ability
     public virtual bool SpellStealable => _spellStealable;
     public UnitLegacy Caster { get; set; }
     public Ability SourceAbility { get; set; }
-    bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }
+    internal bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }
     public int SpellStealLevelIndex { get => BuffState.SpellStealLevelIndex; private set => BuffState.SpellStealLevelIndex = value; }
     public int SpellStealSourcePriority { get => BuffState.SpellStealSourcePriority; private set => BuffState.SpellStealSourcePriority = value; }
     public bool DispelSourceRequiresLevel { get => BuffState.DispelSourceRequiresLevel; private set => BuffState.DispelSourceRequiresLevel = value; }
     public float SpellStealRemainingFraction=>Permanent||Duration<=0?1f:
         ET.StandalonePathing.Sim.CantPathSearchPoint.NativeDivide(RemainingSeconds,Duration);
-    void CaptureSourceContext(int level,Ability source)
+    internal void CaptureSourceContext(int level,Ability source)
     {
         // 3cdc00 snapshots the source descriptor; 515320 installs +b0/+b4.
         SpellStealLevelIndex=source is Buff b?b.SpellStealLevelIndex:Math.Max(0,level-1);

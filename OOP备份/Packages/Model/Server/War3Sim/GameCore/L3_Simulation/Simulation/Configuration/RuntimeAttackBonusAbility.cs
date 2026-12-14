@@ -4,10 +4,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAttackBonusAbility : AuraAbility
 {
-    internal void ApplyOnAdd()
-    {
-        this.SyncAbilityNumbers();
-    }
+
 
 
 

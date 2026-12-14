@@ -108,10 +108,7 @@ public sealed class RuntimeEarthquakeBuff : Buff
 
 public sealed class RuntimeMassTeleportAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-    }
+
 
     internal UnitLegacy Destination;
     internal float Remaining;

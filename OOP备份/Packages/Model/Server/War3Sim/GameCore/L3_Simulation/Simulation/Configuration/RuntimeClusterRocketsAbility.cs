@@ -7,11 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeClusterRocketsAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();
-                ClearActiveEffect();
-    }
+
 
     internal EntityRef<War3ClusterRockets> _activeEffect;
     internal EntityRef<War3SpecialEffect> _areaArt;

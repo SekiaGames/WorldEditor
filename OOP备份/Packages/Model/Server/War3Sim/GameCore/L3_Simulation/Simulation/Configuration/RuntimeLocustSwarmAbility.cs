@@ -9,10 +9,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        LocustSwarmSystem.KillAgents(this);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -54,15 +51,8 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,UnitLegacy caster,
     float factor,float threshold,float area,int? maximumUnitsPerTarget=null) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Target=null;LocustSwarmAgentSystem.Forget(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        TargetFamily=Owner.Abilities.OfType<RuntimeLocustAbility>().FirstOrDefault()?.Rawcode??"Aloc";
-    }
+
 
     internal RuntimeLocustSwarmAbility Source=>source;
     public float StoredHealing
@@ -126,7 +116,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
     public string TargetFamily
     {
         get => State()?.TargetFamily ?? "Aloc";
-        private set { UnitLocustSwarm state = State(); if (state != null) state.TargetFamily = value; }
+        internal set { UnitLocustSwarm state = State(); if (state != null) state.TargetFamily = value; }
     }
     public override string Name=>"Locust swarm controller";
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;

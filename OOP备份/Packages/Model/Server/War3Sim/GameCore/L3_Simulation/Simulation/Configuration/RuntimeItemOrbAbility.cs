@@ -8,15 +8,8 @@ namespace ET.OpenWC3.Game;
 
 public abstract class RuntimeItemOrbAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ItemOrbSystem.Unbind(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        ItemOrbSystem.Bind(this);
-    }
+
 
     public float BonusDamage=>MathF.Truncate(GetLevelFloat("DataA",0,0));
     internal Func<int> InventorySlot { get; set; }

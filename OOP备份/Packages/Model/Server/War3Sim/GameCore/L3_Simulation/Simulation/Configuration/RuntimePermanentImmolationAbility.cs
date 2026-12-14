@@ -8,15 +8,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        PermanentImmolationSystem.RemoveCasterBuff(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        PermanentImmolationSystem.OnAdd(this);
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     internal const float FirstScanDelay=.01f;

@@ -6,15 +6,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int attackCount,
     float hpFactor,float durationBonus,int generations,float splitDistance,RuntimeLavaMissileSettings missile,TargetFlags targets,int? initialGenerations=null) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Attached=false;Cancel();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        Attached=true;UpdateColor();
-    }
+
 
     internal void ApplyOnSpawn()
     {
@@ -46,7 +39,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
 
-    void UpdateColor()=>Owner.VertexColorRgba=(Owner.World?.GameplayConfig??War3GameplayConfig.Default)
+    internal void UpdateColor()=>Owner.VertexColorRgba=(Owner.World?.GameplayConfig??War3GameplayConfig.Default)
         .LavaSpawnColor(Generation);
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
@@ -61,7 +54,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     }
     public override void OnDeath()=>Cancel();
 
-    void Cancel()
+    internal void Cancel()
     {
         if(Paused)
         {

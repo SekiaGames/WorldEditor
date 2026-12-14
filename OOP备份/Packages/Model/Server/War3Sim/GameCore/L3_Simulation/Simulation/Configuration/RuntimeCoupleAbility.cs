@@ -7,15 +7,8 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        Release();
-    }
 
-    internal void ApplyOnAdd()
-    {
-        OrderId="coupleinstant";
-    }
+
 
 
     internal War3ObjectData Objects=>objects;

@@ -6,15 +6,8 @@
 
 public sealed class RuntimeHideAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        SetActiveInternal(false);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        OrderId="ambush";
-    }
+
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     UnitHideState State()=>Owner?.EcsUnit?.GetComponent<UnitHideState>();

@@ -7,10 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkSummoningAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(IsCasting)CancelCast();CancelTransfers();
-    }
+
 
     internal readonly List<EntityRef<War3DarkSummoningTransit>> _transfers=[];
     public int MaxUnits { get; private set; } = 12;

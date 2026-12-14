@@ -118,10 +118,7 @@ internal readonly struct Shot
 public sealed class RuntimeShadowStrikeBuff
     : Buff
 {
-    internal void ApplyOnAdd()
-    {
-        RefreshExpiration(roundUp:true);
-    }
+
 
     readonly float _decayingDamage;
     readonly float _damageInterval;

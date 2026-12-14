@@ -5,10 +5,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        DarkPortalAbilitySystem.OnRemove(this);
-    }
+
 
     internal War3ObjectData Objects=>objects;
     internal string[] UnitIds=>GetLevelString("DataA",0)
@@ -28,15 +25,8 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        CancelCast();RainOfChaosAbilitySystem.ClearRain(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        SyncInferno();
-    }
+
 
     internal War3ObjectData Objects=>objects;
     internal RuntimeInfernoAbility _inferno;
@@ -105,10 +95,7 @@ public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        CancelCast();KillSpirits();
-    }
+
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -143,7 +130,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         Owner.World.Units.Where(unit=>unit.Alive&&!unit.Removed
             &&War3UnitBridge.FindTimedLife(unit) is { CasterId: var casterId }
             &&casterId==Owner.SimulationId);
-    void KillSpirits()
+    internal void KillSpirits()
     {
         // 541000 -> 541080: source-linked Bvng, unit +124 zero life, no killer.
         foreach(UnitLegacy unit in OwnedSpirits().ToArray())unit.Death.QueueZeroLife019F();

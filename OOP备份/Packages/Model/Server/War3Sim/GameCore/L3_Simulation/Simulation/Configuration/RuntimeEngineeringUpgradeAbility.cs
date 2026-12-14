@@ -10,17 +10,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        for(int level=Level;level>=1;level--)ApplyPairs(level,true);
-                EngineeringUpgradeSystem.Clear(this);
-    }
 
-    internal void ApplyOnAdd()
-    {
-        RefreshAppliedStats();
-                for(int level=1;level<=Level;level++)ApplyPairs(level,false);
-    }
+
 
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float MoveSpeedFactor=>GetLevelFloat("DataA",0,0);
@@ -32,7 +23,7 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
 
 
 
-    void RefreshAppliedStats()=>EngineeringUpgradeSystem.RefreshAppliedStats(this);
+    internal void RefreshAppliedStats()=>EngineeringUpgradeSystem.RefreshAppliedStats(this);
 
     IReadOnlyList<(string OldId,string NewId)> ReadPairs(int level)
     {

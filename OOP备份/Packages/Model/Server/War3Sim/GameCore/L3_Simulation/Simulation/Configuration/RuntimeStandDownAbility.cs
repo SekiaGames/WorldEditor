@@ -7,10 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeStandDownAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        OrderId="standdown";
-    }
+
 
     public RuntimeStandDownAbility() { _isPassiveOverride = false; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;

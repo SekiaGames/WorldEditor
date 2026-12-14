@@ -18,10 +18,7 @@ public enum ConstructionStyle
 
 public sealed class ConstructionProgress : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        if(!_finished)Cancel();
-    }
+
 
     internal void ApplyOnSpawn()
     {
@@ -95,7 +92,7 @@ public sealed class ConstructionProgress : Ability
         get =>State()?.PendingExtraLumber??0;
         set { if(State() is { } state)state.PendingExtraLumber=value; }
     }
-    bool _finished
+    internal bool _finished
     {
         get =>State()?.Finished??false;
         set { if(State() is { } state)state.Finished=value; }
@@ -210,7 +207,7 @@ public sealed class ConstructionProgress : Ability
         Fire(GameEvent.UnitConstructFinish);
         Owner.RemoveAbility(this);
     }
-    void Cancel()=>Stop(notifyCancellation:true);
+    internal void Cancel()=>Stop(notifyCancellation:true);
 
     void Stop(bool notifyCancellation)
     {

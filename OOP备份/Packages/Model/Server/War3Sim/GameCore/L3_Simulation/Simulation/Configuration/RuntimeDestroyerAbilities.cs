@@ -13,10 +13,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDevourMagicAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        OrderId="devourmagic";
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
@@ -87,11 +84,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
 
 public sealed class RuntimeAbsorbManaAbility : Ability
 {
-    internal void ApplyOnAdd()
-    {
-        // Original CAbilityAbsorb +308 returns 852529 (absorb).
-                OrderId="absorb";
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
@@ -118,15 +111,8 @@ public sealed class RuntimeAbsorbManaAbility : Ability
 
 public sealed class RuntimeOrbOfAnnihilationAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ManualCommand=null;
-    }
 
-    internal void ApplyOnAdd()
-    {
-        OrderId="flamingattacktarg";
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool SupportsAutoCast=>true;

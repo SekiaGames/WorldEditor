@@ -6,10 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFlamingArrowsAbility : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        ManualCommand=null;
-    }
+
 
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;

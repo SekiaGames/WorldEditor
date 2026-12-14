@@ -6,10 +6,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
 {
-    internal void ApplyOnRemove()
-    {
-        RemoveShield();
-    }
+
 
     internal War3ObjectData Objects=>objects;
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
@@ -33,7 +30,7 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
         if(CheckCanUse(target,point,orderId))RemoveShield();
         return false; // Native bound-buff cleanup does not start another spell cast.
     }
-    void RemoveShield()
+    internal void RemoveShield()
     {
         var shield=_shield;_shield=null;
         if(shield!=null && Owner?.Abilities.Contains(shield)==true)Owner.RemoveAbility(shield);
