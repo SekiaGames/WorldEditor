@@ -32,7 +32,6 @@ public sealed class RuntimePhaseShiftBuff : Buff
 {
 public RuntimePhaseShiftBuff() { _magic=false; }
     public override string Name=>"Phase Shift";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>PhaseShiftBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>PhaseShiftBuffSystem.OnBuffRemove(this);
 }

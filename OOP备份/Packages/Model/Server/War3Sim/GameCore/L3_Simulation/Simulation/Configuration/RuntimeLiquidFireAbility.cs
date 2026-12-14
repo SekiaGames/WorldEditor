@@ -64,7 +64,6 @@ public sealed class RuntimeLiquidFireBuff : Buff
     internal float InitialAttackSlow=>initialAttackSlow;
     public float DamagePerSecond=>LiquidFireBuffSystem.DamagePerSecond(this);
     public override string Name=>ObjectData?.GetString("Bufftip","Liquid Fire")??"Liquid Fire";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>LiquidFireBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>LiquidFireBuffSystem.OnBuffRemove(this);
     public void Reapply(float damage,float movement,float attack,bool allowRepair,float duration,UnitLegacy source,Ability ability)=>

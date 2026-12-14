@@ -44,7 +44,6 @@ public sealed class RuntimeCarrionBeetleBuff : Buff
 
     internal float InitialDuration=>initialDuration;
     public override string Name=>"Carrion Scarab";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>CarrionBeetleBuffSystem.OnBuffAdd(this);
 
 

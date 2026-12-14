@@ -1,4 +1,5 @@
 ﻿using System;
+using ET.OpenWC3;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -54,7 +55,7 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
         {
             bool enemy=world.AreEnemies(Owner,unit);
             bool usefulMagic=unit.Abilities.OfType<Buff>()
-                .Any(buff=>buff.Magic&&buff.AutoDispel&&buff.Positive==enemy);
+                .Any(buff=>buff.Magic&&BuffDispatch.AutoDispel(buff)&&buff.Positive==enemy);
             if(enemy&&(unit.IsIllusion||unit.Identity.Is(Classification.Summoned)))return 4;
             if(usefulMagic)return 3;
             if(enemy&&!unit.Abilities.OfType<RuntimePurgeBuff>().Any()
@@ -91,7 +92,6 @@ public class RuntimePurgeBuff : Buff
         _positive=false;
     }
 
-    public override bool AutoDispel=>false;
     public override bool SpellStealable=>_spellStealable;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Purge")??"Purge";

@@ -84,7 +84,6 @@ public sealed class RuntimeManaFlareBuff : Buff
 
     internal float InitialArmor=>_armor;
     public override string Name=>"Mana Flare";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>ManaFlareBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ManaFlareBuffSystem.OnBuffRemove(this);
 }

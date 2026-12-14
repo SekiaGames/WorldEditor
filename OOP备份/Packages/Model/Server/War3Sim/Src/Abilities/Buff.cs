@@ -32,7 +32,6 @@ public abstract class Buff : Ability
     // CBuffProgressBar is independent of timed-life death/dispel semantics.
     public virtual bool ShowsDurationBar => TimedLife;
     public bool Aura { get => BuffState.Aura; protected set => BuffState.Aura = value; }
-    public virtual bool AutoDispel => true;
     // Opt in when native expiry events remain active under owner control pause.
     public virtual bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }
     // CBuff's +334 transfer permission is separate from magic/dispel traits.

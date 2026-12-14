@@ -163,7 +163,6 @@ public sealed class RuntimeSubmergeBuff(
     protected override void OnBuffRemove()=>SubmergeBuffSystem.OnBuffRemove(this);
     public string SubmergedUnitRawcode=>submergedUnit;
     public string SubmergedArtRawcode=>submergedArt;
-    public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Submerge")??"Submerge";
 

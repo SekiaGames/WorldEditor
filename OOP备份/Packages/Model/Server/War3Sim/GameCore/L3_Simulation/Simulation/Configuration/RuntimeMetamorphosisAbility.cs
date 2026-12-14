@@ -36,7 +36,6 @@ public sealed class RuntimeMetamorphosisBuff : Buff
     protected override void OnBuffAdd()=>MetamorphosisBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>MetamorphosisBuffSystem.OnBuffRemove(this);
     public string AlternateFormUnitId { get; set; }="";
-    public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString("Bufftip","Metamorphosis")
         ??"Metamorphosis";
 

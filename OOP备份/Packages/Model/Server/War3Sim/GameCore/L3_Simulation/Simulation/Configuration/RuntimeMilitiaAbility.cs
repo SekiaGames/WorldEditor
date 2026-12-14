@@ -43,7 +43,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 
         public override bool ShowsDurationBar=>true;
         public override string Name=>"民兵";
-        public override bool AutoDispel=>false;
         protected override void OnBuffAdd() { }
         protected override void OnBuffRemove()=>MilitiaSystem.OnLifetimeRemoved(this);
     }

@@ -34,7 +34,6 @@ public sealed class RuntimeVolcanoHitBuff : Buff
     public override string Name=>"火山波次标记";
     public float Damage;
     public void Refresh(float duration){Duration=duration;ApplyOnAdd();}
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd(){}
     protected override void OnBuffRemove(){}
 }

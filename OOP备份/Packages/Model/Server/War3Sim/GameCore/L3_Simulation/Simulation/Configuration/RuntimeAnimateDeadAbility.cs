@@ -94,7 +94,6 @@ public sealed class RuntimeAnimatedDeadInvulnerabilityBuff : Buff
 {
 public RuntimeAnimatedDeadInvulnerabilityBuff() { _magic=false; }
     public override string Name=>"操纵死尸无敌";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>Owner.AddState(StateModType.Invulnerable);
     protected override void OnBuffRemove()=>Owner.RemoveState(StateModType.Invulnerable);
 }

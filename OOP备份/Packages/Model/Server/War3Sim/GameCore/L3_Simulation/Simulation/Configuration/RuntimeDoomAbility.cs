@@ -54,7 +54,6 @@ public sealed class RuntimeDoomBuff : Buff
     internal float SummonedUnitDuration=>_summonedUnitDuration;
     internal int? SummonPlayerOverride=>_summonPlayerOverride;
     internal int? SummonTeamOverride=>_summonTeamOverride;
-    public override bool AutoDispel=>false;
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Doom")??"Doom";
     protected override void OnBuffAdd()=>DoomBuffSystem.OnBuffAdd(this);

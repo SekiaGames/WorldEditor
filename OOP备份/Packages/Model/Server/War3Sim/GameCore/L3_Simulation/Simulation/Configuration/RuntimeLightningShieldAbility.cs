@@ -54,7 +54,6 @@ public sealed class RuntimeLightningShieldAoeBuff : Buff
 {
     public RuntimeLightningShieldAoeBuff() {_magic=false; _positive=false; }
     public override string Name=>ObjectData?.GetString("Bufftip","Lightning Shield")??"Lightning Shield";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd(){}
     protected override void OnBuffRemove(){}
 }

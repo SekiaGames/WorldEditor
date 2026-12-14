@@ -91,7 +91,6 @@ public sealed class RuntimeEnsnareBuff : Buff
     internal float AirUnitHeight => _airUnitHeight;
     internal float MeleeRange => _meleeRange;
     public override bool BlocksWebAutoCast=>true;
-    public override bool AutoDispel=>Magic; // +330 calls the configured +1d8.
     public override string Name=>ObjectData?.GetString(
         "Bufftip","Ensnare")??"Ensnare";
     protected override void OnBuffAdd()=>EnsnareBuffSystem.OnBuffAdd(this);

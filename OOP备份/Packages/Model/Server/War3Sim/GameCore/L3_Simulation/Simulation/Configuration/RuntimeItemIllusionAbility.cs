@@ -58,7 +58,6 @@ public class RuntimeIllusionModifierBuff : Buff
 
     // Native timed-life traits: ordinary dispels cannot strip damage factors
     // from an image that survives their separate summon-damage packet.
-    public override bool AutoDispel=>false;
 
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }

@@ -139,7 +139,7 @@ public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 // CBuffImpale: 61f460 keeps control pause for duration + air time;
 // 61e880 releases air invulnerability before the delayed Force packet.
 
-sealed class RuntimeImpaleBuff : Buff
+internal sealed class RuntimeImpaleBuff : Buff
 {
     readonly float damage;
     readonly float airTime;
@@ -149,7 +149,6 @@ sealed class RuntimeImpaleBuff : Buff
     internal float ImpactDamageValue => damage;
     public bool Airborne=>ImpaleBuffSystem.Airborne(this);
     public float ImpactDamage=>damage;
-    public override bool AutoDispel=>false;
     public override bool TickRunsWhilePaused=>true;
     public override string Name=>ObjectData?.GetString("Bufftip","Impale")??"Impale";
     protected override void OnBuffAdd()=>ImpaleBuffSystem.OnBuffAdd(this);

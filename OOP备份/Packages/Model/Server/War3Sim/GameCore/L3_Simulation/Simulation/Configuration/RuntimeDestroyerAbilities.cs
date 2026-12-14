@@ -1,4 +1,5 @@
 ﻿using System;
+using ET.OpenWC3;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -36,10 +37,10 @@ public sealed class RuntimeDevourMagicAbility : Ability
     internal bool Eligible(UnitLegacy unit)=>unit?.Alive==true&&!unit.Removed
         &&unit.CanBeTargetedBy(Owner,ConfiguredTargets,ignoreVisibility:true,useHeroSpellRules:true);
     internal bool Summon(UnitLegacy unit)=>(unit.IsIllusion||unit.Is(Classification.Summoned))&&Owner.World.AreEnemies(Owner,unit);
-    internal bool Removable(UnitLegacy unit,Buff buff)=>buff.AutoDispel&&buff.Magic&&!buff.Aura&&!buff.TimedLife
+    internal bool Removable(UnitLegacy unit,Buff buff)=>BuffDispatch.AutoDispel(buff)&&buff.Magic&&!buff.Aura&&!buff.TimedLife
         &&!(IgnoreFriendlyPositiveBuffs&&Owner.World.AreAllied(Owner,unit)&&buff.Positive);
     internal bool IsCandidate(UnitLegacy unit)=>Summon(unit)||unit.Abilities.OfType<Buff>()
-        .Any(buff=>buff.AutoDispel&&buff.Magic&&!buff.Aura&&!buff.TimedLife);
+        .Any(buff=>BuffDispatch.AutoDispel(buff)&&buff.Magic&&!buff.Aura&&!buff.TimedLife);
     bool Worth(UnitLegacy unit)
     {
         if(!Eligible(unit))return false;

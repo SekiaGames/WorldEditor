@@ -70,7 +70,6 @@ public sealed class RuntimeHealBuff : Buff
 public RuntimeHealBuff() { _magic=false; }
     public override string Name=>"Heal";
     // CBuffHeal's real +1d8 / +1dc / +330 callbacks return zero.
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
 

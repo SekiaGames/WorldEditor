@@ -40,7 +40,6 @@ public sealed class RuntimePermanentImmolationCasterBuff : Buff
 {
     public RuntimePermanentImmolationCasterBuff() {_magic=false; _spellStealable=false; }
     public override string Name=>ObjectData?.GetString("Bufftip","Permanent Immolation")??"Permanent Immolation";
-    public override bool AutoDispel=>false;
     protected override void OnBuffAdd(){ }
     protected override void OnBuffRemove(){ }
 }
