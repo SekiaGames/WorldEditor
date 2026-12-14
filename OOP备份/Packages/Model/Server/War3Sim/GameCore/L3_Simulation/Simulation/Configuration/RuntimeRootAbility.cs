@@ -78,7 +78,7 @@ public sealed class RootOrder : COrder
     internal readonly RuntimeRootAbility host;
     internal readonly Vec2 point;
     internal readonly int orderId;
-    internal readonly MovementExecution _approach;
+    internal MovementExecution _approach;
     internal bool _moving;
     internal bool _begun;
     internal bool _finished;
@@ -90,7 +90,7 @@ public sealed class RootOrder : COrder
         this.host = host;
         this.point = point;
         this.orderId = orderId;
-        _approach = new(point);
+        _approach = null;
     }
 
     internal bool Root => orderId == 852165;

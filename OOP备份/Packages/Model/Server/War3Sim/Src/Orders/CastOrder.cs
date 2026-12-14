@@ -32,7 +32,7 @@ public sealed class CastOrder : COrder
     internal float _backswingRemaining;
     internal bool _becameChanneling;
     public bool AnimationPlaybackRequested { get; internal set; }
-    internal readonly MovementExecution _approach = new(default);
+    internal MovementExecution _approach;
     internal bool _approachStarted;
 
     // 诊断与上层行为只在施法者确实正通过寻路接近目标时统计“应当移动”。
