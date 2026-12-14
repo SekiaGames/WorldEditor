@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -16,9 +16,9 @@ public sealed class RuntimeSpikedCarapaceAbility : Ability
 
     public override void OnAdd()=>ApplyArmor();
     public override void OnRemove()=>SpikedCarapaceSystem.Clear(this);
-    public override void OnLevelUp()=>ApplyArmor();
-    public override void OnLevelDown()=>ApplyArmor();
 
-    void ApplyArmor()=>SpikedCarapaceSystem.ApplyArmor(this);
+
+
+    internal void ApplyArmor()=>SpikedCarapaceSystem.ApplyArmor(this);
 
 }

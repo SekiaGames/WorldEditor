@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CBuffLavaMonster split state, snapshotted when the summon is created.</summary>
@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int attackCount,
     float hpFactor,float durationBonus,int generations,float splitDistance,RuntimeLavaMissileSettings missile,TargetFlags targets,int? initialGenerations=null) : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        var s=EnsureState();if(s!=null){s.GenerationsLeft=generations;s.Attached=true;}UpdateColor();
+    }
+
     readonly int _initialGenerations=initialGenerations??generations;
     UnitLavaSplit S=>Owner.EcsUnit?.GetComponent<UnitLavaSplit>();
     UnitLavaSplit EnsureState()
@@ -30,7 +35,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     public int Generation=>_initialGenerations-RemainingGenerations;
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd(){Attached=true;UpdateColor();}
-    public override void OnSpawn(){var s=EnsureState();if(s!=null){s.GenerationsLeft=generations;s.Attached=true;}UpdateColor();}
+
     void UpdateColor()=>Owner.VertexColorRgba=(Owner.World?.GameplayConfig??War3GameplayConfig.Default)
         .LavaSpawnColor(Generation);
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)

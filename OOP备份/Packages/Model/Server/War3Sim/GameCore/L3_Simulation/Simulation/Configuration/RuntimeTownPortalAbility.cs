@@ -20,8 +20,7 @@ public sealed class RuntimeTownPortalAbility(
         UseTeleportClustering=GetLevelInt("DataB",0,0)!=0;
     }
 
-    public override void OnLevelUp()=>RefreshTownPortalData();
-    public override void OnLevelDown()=>RefreshTownPortalData();
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)
         =>target?.Alive==true&&!target.Removed&&target.IsBuilding
             &&target.PlayerId==Owner.PlayerId

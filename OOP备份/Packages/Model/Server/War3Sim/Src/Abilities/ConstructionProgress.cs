@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3;
 
@@ -18,6 +18,17 @@ public enum ConstructionStyle
 
 public sealed class ConstructionProgress : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        EnsureState();
+                Owner.Life=Math.Max(1,Owner.MaxLife*_startLifeFraction);
+                _lifeProgressRatio=0;
+                SetConstructionDisabled(true);
+                if(_style is ConstructionStyle.Orc or ConstructionStyle.NightElf)
+                    StoreWorkerInside();
+                Fire(GameEvent.UnitConstructStart);
+    }
+
     public override string Name=>"Construction";
     float SeedDuration { get; set; }
     readonly UnitLegacy _initialWorker;
@@ -151,16 +162,7 @@ public sealed class ConstructionProgress : Ability
     public int BaseGoldCost { get; set; }
     public int BaseLumberCost { get; set; }
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-    public override void OnSpawn()
-    {
-        EnsureState();
-        Owner.Life=Math.Max(1,Owner.MaxLife*_startLifeFraction);
-        _lifeProgressRatio=0;
-        SetConstructionDisabled(true);
-        if(_style is ConstructionStyle.Orc or ConstructionStyle.NightElf)
-            StoreWorkerInside();
-        Fire(GameEvent.UnitConstructStart);
-    }
+
     public bool IsFinished=>_finished;
     public bool IsConstructing=>!_finished&&!_cancelled;
 

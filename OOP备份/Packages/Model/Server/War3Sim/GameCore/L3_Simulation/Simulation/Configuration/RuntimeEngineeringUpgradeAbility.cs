@@ -22,17 +22,8 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
         RefreshAppliedStats();
         for(int level=1;level<=Level;level++)ApplyPairs(level,false);
     }
-    public override void OnSpawn()=>RefreshAppliedStats();
-    public override void OnLevelUp()
-    {
-        RefreshAppliedStats();
-        ApplyPairs(Level,false);
-    }
-    public override void OnLevelDown()
-    {
-        ApplyPairs(Level+1,true);
-        RefreshAppliedStats();
-    }
+
+
     public override void OnRemove()
     {
         for(int level=Level;level>=1;level--)ApplyPairs(level,true);
@@ -65,7 +56,7 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
         return rawcode;
     }
 
-    void ApplyPairs(int level,bool reverse)
+    internal void ApplyPairs(int level,bool reverse)
     {
         if(Owner==null)return;
         foreach((string oldId,string newId) in ReadPairs(level))

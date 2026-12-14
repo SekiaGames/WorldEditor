@@ -51,7 +51,7 @@ public sealed class RuntimeCarrionBeetleBuff : Buff
     public override bool AutoDispel=>false;
     protected override void OnBuffAdd()=>CarrionBeetleBuffSystem.OnBuffAdd(this);
     public override void OnAdd()=>CarrionBeetleBuffSystem.OnAdd(this);
-    public override void OnSpawn()=>CarrionBeetleBuffSystem.OnSpawn(this);
+
     protected override void OnBuffRemove()=>CarrionBeetleBuffSystem.OnBuffRemove(this);
     internal void RefreshCarrionBeetleExpiration()=>RefreshExpiration();
 }

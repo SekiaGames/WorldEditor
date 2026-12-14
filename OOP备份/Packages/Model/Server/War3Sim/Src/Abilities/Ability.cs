@@ -275,9 +275,6 @@ public abstract class Ability
 
     public virtual void OnAdd() { }
     public virtual void OnRemove() { }
-    public virtual void OnSpawn() { }   // 单位加入世界时(Owner.World 就绪), 适合需要 World 的初始化
-    public virtual void OnLevelUp() { }
-    public virtual void OnLevelDown() { }
 
     // Independent native timers can remain active while unit control is paused.
     public virtual bool TickRunsWhilePaused=>false;

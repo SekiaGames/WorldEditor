@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -24,9 +24,8 @@ public sealed class RuntimeAttributeModSkillAbility : Ability
     public int StrengthBonus=>State()?.Strength??0;
 
     public override void OnAdd()=>RefreshAttributeBonus();
-    public override void OnSpawn()=>RefreshAttributeBonus();
-    public override void OnLevelUp()=>RefreshAttributeBonus();
-    public override void OnLevelDown()=>RefreshAttributeBonus();
+
+
 
     public override void OnRemove()
     {

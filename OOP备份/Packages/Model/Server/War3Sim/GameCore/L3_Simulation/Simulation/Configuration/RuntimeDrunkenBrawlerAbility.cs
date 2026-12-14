@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityCritProc（ANdb）：被动暴击与闪避。</summary>
@@ -19,9 +19,8 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
     internal void RefreshEvasion()=>RefreshAppliedEvasion();
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override void OnAdd()=>RefreshAppliedEvasion();
-    public override void OnSpawn()=>RefreshAppliedEvasion();
-    public override void OnLevelUp()=>RefreshAppliedEvasion();
-    public override void OnLevelDown()=>RefreshAppliedEvasion();
+
+
     public override void OnDisabledStateChanged()=>RefreshAppliedEvasion();
     public override void OnRemove()=>DrunkenBrawlerSystem.Clear(this);
 
@@ -67,5 +66,5 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
             AttackType=AttackType.Spells,DamageType=DamageType.Force});
     }
 
-    void RefreshAppliedEvasion()=>DrunkenBrawlerSystem.RefreshEvasion(this);
+    internal void RefreshAppliedEvasion()=>DrunkenBrawlerSystem.RefreshEvasion(this);
 }

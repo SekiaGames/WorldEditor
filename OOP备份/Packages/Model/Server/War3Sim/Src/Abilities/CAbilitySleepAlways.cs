@@ -47,13 +47,13 @@ public class CAbilitySleepAlways : Ability
     internal AbilityAvailabilityServices SleepBindAvailability()=>Native.BindAvailabilityServices(this,()=>_unit,_=>{});
     internal double Now=>(Owner?.World?.Tick??0)*(double)World.TickSeconds;
     public override void OnAdd(){Native.ResetInitialDelay();CAbilitySleepSystem.InitializeWorld(this);}
-    public override void OnSpawn()=>CAbilitySleepSystem.InitializeWorld(this);
+
     UnitLegacy FindEnemy()=>CAbilitySleepSystem.FindEnemy(this);
     public bool TryStartSleeping()=>CAbilitySleepSystem.TryStartSleeping(this);
     internal void ReactOwnerChanged(UnitLegacy owner)=>CAbilitySleepSystem.ReactOwnerChanged(this,owner);
     public override void OnDisabledStateChanged()=>CAbilitySleepSystem.OnDisabledStateChanged(this);
-    public override void OnLevelUp()=>OnDisabledStateChanged();
-    public override void OnLevelDown()=>OnDisabledStateChanged();
+
+
     public override void OnOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
     public override void OnDeath(){CAbilitySleepSystem.Cleanup(this);base.OnDeath();}
     public override void OnRemove()=>CAbilitySleepSystem.Cleanup(this);

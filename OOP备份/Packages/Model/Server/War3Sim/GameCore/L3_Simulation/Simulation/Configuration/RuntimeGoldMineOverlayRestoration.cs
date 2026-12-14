@@ -15,6 +15,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeGoldMineOverlayRestoration : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        _world=Owner?.World??_world;Link();
+    }
+
     readonly War3ObjectData _objects;
     readonly int _neutralPlayerId;
     readonly int _neutralTeam;
@@ -24,7 +29,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
     readonly int _snapshotResources;
     readonly string _neutralType;
     UnitLegacy _source;
-    World _world;
+    internal World _world;
     UnitLegacy _overlay;
     bool Linked
     {
@@ -70,8 +75,8 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
 
         RestoreNeutralMine();
     }
-    public override void OnSpawn(){_world=Owner?.World??_world;Link();}
-    void Link()
+
+    internal void Link()
     {
         if(Linked||_source==null||Owner?.World==null)return;
         _world=Owner.World;

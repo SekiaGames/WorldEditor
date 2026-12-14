@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using ET.OpenWC3.War3Formats.Jass;
 
@@ -8,6 +8,16 @@ namespace ET.OpenWC3;
 
 public sealed class Hero : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        float mana = Owner.Mana;
+                bool fullMana=mana>=Owner.MaxMana;
+                Recalculate();
+                // Fresh full-mana heroes remain full under map attribute coefficients;
+                // explicitly authored partial mana remains an absolute value.
+                Owner.Mana = fullMana?Owner.MaxMana:Math.Clamp(mana, 0, Owner.MaxMana);
+    }
+
     public Hero() { _intrinsicMorphPersistence = true; }
     public override string Name => "英雄";
     private HeroProgression _detached;
@@ -115,15 +125,7 @@ public sealed class Hero : Ability
 
     // 工厂装配时还没有 World，OnAdd 只能使用默认系数。入世后必须立即
     // 切换到地图系数，否则第一次加属性会把已有属性的系数差额一起补算。
-    public override void OnSpawn()
-    {
-        float mana = Owner.Mana;
-        bool fullMana=mana>=Owner.MaxMana;
-        Recalculate();
-        // Fresh full-mana heroes remain full under map attribute coefficients;
-        // explicitly authored partial mana remains an absolute value.
-        Owner.Mana = fullMana?Owner.MaxMana:Math.Clamp(mana, 0, Owner.MaxMana);
-    }
+
 
     // 进入等待复活状态 (死亡腐化完毕时由 UnitLegacy 调用)
     public void BeginAwaitRevive()

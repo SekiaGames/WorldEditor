@@ -50,8 +50,8 @@ public sealed class ChainLightning : Ability
         // damage, not level-one DataC. Missing slots must retain zero.
         return GetLevelFloat(field);
     }
-    public override void OnLevelUp()=>RefreshChainLightningData();
-    public override void OnLevelDown()=>RefreshChainLightningData();
+
+
     public override bool CheckCanTarget(UnitLegacy target, Vec2 point)
         => target != null && target.Alive && NativeSpellTargetRules.Matches(ToSpellTargetSnapshot(),target)&&target.CanBeTargetedBy(Owner,
             ChainTargets,useHeroSpellRules:true);

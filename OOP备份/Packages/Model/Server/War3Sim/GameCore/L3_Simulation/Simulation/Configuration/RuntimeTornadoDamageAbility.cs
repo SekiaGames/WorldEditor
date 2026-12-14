@@ -46,8 +46,8 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
     public void RefreshTornadoDamageData() => TornadoDamageSystem.Reset(this);
 
     public override void OnAdd()=>RefreshTornadoDamageData();
-    public override void OnLevelUp()=>RefreshTornadoDamageData();
-    public override void OnLevelDown()=>RefreshTornadoDamageData();
+
+
     // Native +e0 stops the pulse timer; +e4 starts a fresh one-second timer.
     public override void OnDisabledStateChanged()=>TornadoDamageSystem.Reset(this);
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;

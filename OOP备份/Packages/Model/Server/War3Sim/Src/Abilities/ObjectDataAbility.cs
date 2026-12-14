@@ -8,7 +8,7 @@ namespace ET.OpenWC3;
 public sealed class ObjectDataAbility : Ability
 {
 
-    void NotifyInventoryChanged()
+    internal void NotifyInventoryChanged()
     {
         string code=(ObjectData?.GetString("code",ObjectData.BaseId)??Rawcode)?.Trim();
         if(string.Equals(code,"AInv",StringComparison.OrdinalIgnoreCase))
@@ -16,8 +16,8 @@ public sealed class ObjectDataAbility : Ability
     }
     public override void OnAdd()=>NotifyInventoryChanged();
     public override void OnRemove()=>NotifyInventoryChanged();
-    public override void OnLevelUp()=>NotifyInventoryChanged();
-    public override void OnLevelDown()=>NotifyInventoryChanged();
+
+
     public override void OnDisabledStateChanged()=>NotifyInventoryChanged();
 
     public override bool IntrinsicMorphPersistence

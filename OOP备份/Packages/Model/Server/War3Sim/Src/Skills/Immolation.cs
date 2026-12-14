@@ -17,7 +17,7 @@ public sealed class Immolation : Ability
     internal float _tickAcc, _manaAcc;
 
     public Immolation() { OrderId = "immolation"; Cooldown = 0; ManaCost = 0; Learnable = true; MaxLevel = 3; Level = 0; }
-    public override void OnLevelUp() { DamagePerInterval = 25f + 15f * Level; }
+
 
     public override bool CheckBeforeQueue(UnitLegacy target, Vec2 point)
     {

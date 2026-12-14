@@ -34,7 +34,6 @@ public sealed class RuntimeBlightGrowthAbility : Ability
 
     const float TerrainGridCellSize=32f;
 
-    public override void OnSpawn()=>BlightGrowthSystem.Spawn(this);
 
 
 

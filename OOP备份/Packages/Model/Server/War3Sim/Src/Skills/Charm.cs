@@ -7,7 +7,7 @@ public sealed class Charm : Ability
     public override string Name => "魅惑";
     public int MaximumCreepLevel = 5;
     public Charm() { OrderId = "charm"; Cooldown = 45f; ManaCost = 125f; CastRange = 700f; Learnable = true; Ultimate = true; MaxLevel = 3; Level = 0; }
-    public override void OnLevelUp() { MaximumCreepLevel = 3 + 2 * Level; }   // L1=5 L2=7 L3=9
+   // L1=5 L2=7 L3=9
 
     public bool CheckCanTarget(UnitLegacy caster, UnitLegacy target)
     {

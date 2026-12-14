@@ -23,8 +23,8 @@ public sealed class RuntimePhoenixFireAbility : Ability
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,ConfiguredAreaOfEffect));
     public string PhoenixFireBuffRawcode { get { string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }
-    public override void OnLevelUp()=>FireRemaining=0;
-    public override void OnLevelDown()=>FireRemaining=0;
+
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     internal UnitLegacy FindTarget()

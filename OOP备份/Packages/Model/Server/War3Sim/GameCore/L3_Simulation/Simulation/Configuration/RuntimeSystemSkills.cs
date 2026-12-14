@@ -64,8 +64,8 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 
     public void RefreshHarvestData()=>HarvestAbilitySystem.RefreshHarvestData(this);
     public override void OnAdd()=>RefreshHarvestData();
-    public override void OnLevelUp()=>RefreshHarvestData();
-    public override void OnLevelDown()=>RefreshHarvestData();
+
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
     /// <summary>当前携带金币数(满载后由订单层交付)。</summary>
@@ -132,9 +132,8 @@ public sealed class RuntimeDetectAbility : Ability
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
     public override void OnAdd()=>RefreshDetection();
-    public override void OnSpawn()=>RefreshDetection();
-    public override void OnLevelUp()=>RefreshDetection();
-    public override void OnLevelDown()=>RefreshDetection();
+
+
     public override void OnDisabledStateChanged()=>RefreshDetection();
     public override void OnDeath()=>ClearDetection();
     public override void OnRemove()=>ClearDetection();

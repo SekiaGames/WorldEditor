@@ -15,10 +15,10 @@ public sealed class WhirlWind : Ability
     // Native CRT 011960 initializes the pulse frequency to five per second.
     public const float DamageInterval = 0.2f;
     public WhirlWind() { OrderId = "whirlwind"; Cooldown = 240f; ManaCost = 250f; Learnable = true; Ultimate = true; MaxLevel = 1; Level = 0; }
-    public override void OnLevelUp()=>RefreshWhirlWindData();
-    public override void OnLevelDown()=>RefreshWhirlWindData();
 
-    void RefreshWhirlWindData()
+
+
+    internal void RefreshWhirlWindData()
     {
         // 物编 AOww 实测 DataA1~4 = 110/150/150/150(每秒伤害), Dur1~4 = 7/5/5/5,
         // HeroDur1~4 = 5(恒定), 均非零 -> 改中性值 0 行为不变。

@@ -11,6 +11,11 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSpellBookAbility : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        if(SpellBookSystem.Pending(this))SynchronizeChildren();
+    }
+
     public RuntimeSpellBookAbility() { _isPassiveOverride = false; }
     readonly War3ObjectData _objects;
     readonly List<Ability> _createdChildren=new();
@@ -33,7 +38,7 @@ public sealed class RuntimeSpellBookAbility : Ability
     public int MenuOrderId=>OrderIdTable.ByName.TryGetValue(
         BaseOrderId.Trim().ToLowerInvariant(),out int order)?order:0xd0280;
 
-    void SyncSpellBookOrder()=>OrderId=BaseOrderId;
+    internal void SyncSpellBookOrder()=>OrderId=BaseOrderId;
 
     public override void OnAdd()
     {
@@ -41,22 +46,8 @@ public sealed class RuntimeSpellBookAbility : Ability
         SynchronizeChildren();
     }
 
-    public override void OnLevelUp()
-    {
-        SyncSpellBookOrder();
-        SynchronizeChildren();
-    }
 
-    public override void OnLevelDown()
-    {
-        SyncSpellBookOrder();
-        SynchronizeChildren();
-    }
 
-    public override void OnSpawn()
-    {
-        if(SpellBookSystem.Pending(this))SynchronizeChildren();
-    }
 
     public override void OnRemove()
     {
@@ -98,7 +89,7 @@ public sealed class RuntimeSpellBookAbility : Ability
                 child.CdRemaining=Math.Max(child.CdRemaining,ability.CdRemaining);
     }
 
-    void SynchronizeChildren()
+    internal void SynchronizeChildren()
     {
         if(Owner==null||_objects==null)return;
         RemoveCreatedChildren();

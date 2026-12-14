@@ -33,8 +33,8 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
     public override void OnAdd(){
         SyncOrbDamage();
     }
-    public override void OnLevelUp()=>SyncOrbDamage();
-    public override void OnLevelDown()=>SyncOrbDamage();
+
+
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     protected override void ApplyOrbHit(UnitLegacy source,UnitLegacy target,float dealt)

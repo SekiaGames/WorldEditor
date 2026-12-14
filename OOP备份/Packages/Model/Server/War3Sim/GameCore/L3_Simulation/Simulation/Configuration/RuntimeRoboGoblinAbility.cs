@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3.Game;
@@ -8,6 +8,11 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseCode)
     : RuntimeAlternateFormAbility(objects,baseCode)
 {
+    internal void ApplyOnSpawn()
+    {
+        SyncStats();
+    }
+
     Hero _hero;
     private int StrengthValue{get;set;}
     private float ArmorValue{get;set;}
@@ -15,10 +20,10 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
     public float ArmorBonus=>ArmorValue;
 
     public override void OnAdd(){base.OnAdd();SyncStats();}
-    public override void OnSpawn(){base.OnSpawn();SyncStats();}
+
     public override void OnSetUnitType(){base.OnSetUnitType();SyncStats();SyncDemolish();}
-    public override void OnLevelUp(){base.OnLevelUp();SyncStats();}
-    public override void OnLevelDown(){base.OnLevelDown();SyncStats();}
+
+
     public override void OnRemove(){ApplyStats(0,0);base.OnRemove();}
 
     void SyncDemolish()
@@ -51,7 +56,7 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
         }
     }
 
-    void SyncStats()
+    internal void SyncStats()
     {
         if(Owner==null)return;
         bool active=Level>0&&IsAlternate;

@@ -48,7 +48,7 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
             Owner.RemoveAbility(old);
     }
 
-    void SyncActiveShield()
+    internal void SyncActiveShield()
     {
         if(Active&&War3UnitBridge.FindManaShield(Owner) is{ } shield)
         {
@@ -56,8 +56,8 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
             shield.DamageAbsorbedFactor=DamageAbsorbedFactor;
         }
     }
-    public override void OnLevelUp()=>SyncActiveShield();
-    public override void OnLevelDown()=>SyncActiveShield();
+
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 

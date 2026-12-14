@@ -21,8 +21,7 @@ public sealed class RuntimeDarkSummoningAbility : Ability
         MaxUnits=(int)Math.Min(20u,unchecked((uint)requested));
     }
 
-    public override void OnLevelUp()=>RefreshDarkSummoningData();
-    public override void OnLevelDown()=>RefreshDarkSummoningData();
+
 
 
 

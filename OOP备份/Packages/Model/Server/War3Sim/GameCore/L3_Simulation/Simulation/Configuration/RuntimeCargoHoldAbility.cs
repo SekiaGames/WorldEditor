@@ -72,8 +72,8 @@ public class RuntimeCargoHoldAbility : Ability
     }
     public override void OnAdd() { SyncCargoHoldData(); }
     public override void OnRemove() { if(Owner.CargoHold.Entity!=null)UnitCargoHoldOps.ReleaseAll(Owner.CargoHold.Entity,Owner);Owner.CargoHold=default; }
-    public override void OnLevelUp()=>SyncCargoHoldData();
-    public override void OnLevelDown()=>SyncCargoHoldData();
+
+
 }
 
 /// <summary>Abun is the bunker subclass of CargoHold, not a load/drop spell.</summary>

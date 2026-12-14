@@ -11,10 +11,9 @@ public sealed class HolyLight : Ability
 
     public HolyLight() { OrderId = "holybolt"; Cooldown = 5f; ManaCost = 65f; CastRange = 800f; Learnable = true; MaxLevel = 3; Level = 0; }
 
-    public override void OnLevelUp() => RefreshHolyLightData();
-    public override void OnLevelDown() => RefreshHolyLightData();
 
-    void RefreshHolyLightData()
+
+    internal void RefreshHolyLightData()
     {
         // 物编 AHhb 实测 DataA1~4 = 200/400/600/600, 均非零 -> 改中性值 0 行为不变。
         HealAmount=Math.Max(0,GetLevelFloat("DataA",fallback:0f));

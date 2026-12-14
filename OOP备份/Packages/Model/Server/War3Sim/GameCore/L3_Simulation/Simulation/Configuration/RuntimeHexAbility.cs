@@ -51,8 +51,8 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
     }
 
     public override void OnAdd()=>RefreshTransformationPool();
-    public override void OnLevelUp()=>RefreshTransformationPool();
-    public override void OnLevelDown()=>RefreshTransformationPool();
+
+
     public override bool CheckConfiguredTarget(UnitLegacy target)=>
         target==null||NativeSpellTargetRules.Matches(this,target)&&CanTargetUsingRules(target,Owner,AllowedTargets);
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>

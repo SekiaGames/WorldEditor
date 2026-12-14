@@ -6,6 +6,11 @@ namespace ET.OpenWC3.Game;
 public class RuntimeAlternateFormAbility(
     War3ObjectData objects, string baseCode) : Ability
 {
+    internal void ApplyOnSpawn()
+    {
+        InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();
+    }
+
     internal War3ObjectData Objects=>objects;
     public RuntimeAlternateFormAbility(War3ObjectData objects, string baseCode, bool morphAnimation) : this(objects, baseCode)
     {
@@ -99,7 +104,7 @@ public class RuntimeAlternateFormAbility(
         else Owner.State.Remove(StateModType.Ethereal);
         _corporealEthereal=ethereal;
     }
-    void InitializeDruidFormAnimation()
+    internal void InitializeDruidFormAnimation()
     {
         // Campaigns can create the alternate type directly (Prologue01 nmdm).
         // Its authored AlternateEx property does not select Alternate sequences.
@@ -112,7 +117,7 @@ public class RuntimeAlternateFormAbility(
             Owner.AnimationRequestVersion++;
     }
     public override void OnAdd(){base.OnAdd();InitializeDruidFormAnimation();if(baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))OrderId="avengerform";}
-    public override void OnSpawn(){base.OnSpawn();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
+
     public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
     public override void OnRemove()
     {

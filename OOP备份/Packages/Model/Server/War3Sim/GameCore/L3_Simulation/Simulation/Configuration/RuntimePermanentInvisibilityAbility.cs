@@ -11,12 +11,11 @@ public class RuntimePermanentInvisibilityAbility : Ability
     public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
     public override void OnAdd()=>PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
-    public override void OnSpawn()=>PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
+
 
     public override void OnDisabledStateChanged()=>PermanentInvisibilitySystem.OnDisabled(this);
 
-    public override void OnLevelUp()=>PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
-    public override void OnLevelDown()=>PermanentInvisibilitySystem.RefreshAfterLevelChange(this);
+
 
     public override void OnOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);
 

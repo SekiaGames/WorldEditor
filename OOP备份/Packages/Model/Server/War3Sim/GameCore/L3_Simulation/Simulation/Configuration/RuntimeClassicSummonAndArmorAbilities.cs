@@ -58,8 +58,8 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     internal string InfernoAbilityIdValue=>InfernoAbilityId;
     internal void SyncInferno()=>RainOfChaosAbilitySystem.SyncInferno(this);
     public override void OnAdd()=>SyncInferno();
-    public override void OnLevelUp()=>SyncInferno();
-    public override void OnLevelDown()=>SyncInferno();
+
+
     public override bool CheckCanTarget(UnitLegacy target,Vec2 point)=>target==null;
 
 

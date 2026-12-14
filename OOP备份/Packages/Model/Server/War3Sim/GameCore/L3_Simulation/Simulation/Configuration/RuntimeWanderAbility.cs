@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using ET.StandalonePathing.Sim;
 
 namespace ET.OpenWC3.Game;
@@ -16,10 +16,10 @@ public sealed class RuntimeWanderAbility : Ability
     {
         CancelTimer();
     }
-    public override void OnSpawn()=>CancelTimer();
+
     public override void OnDisabledStateChanged()=>CancelTimer();
-    public override void OnLevelUp()=>CancelTimer();
-    public override void OnLevelDown()=>CancelTimer();
+
+
     public override void OnDeath(){CancelTimer();base.OnDeath();}
     public override void OnRemove()
     {

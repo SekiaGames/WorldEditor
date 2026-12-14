@@ -16,7 +16,7 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     public bool IsPeasant=>Owner?.TypeId==NormalForm;
     public bool IsMilitia=>Owner?.TypeId==MilitiaForm;
     public override void OnAdd()=>MilitiaSystem.SyncOrder(this);
-    public override void OnSpawn()=>MilitiaSystem.SyncOrder(this);
+
     public override void OnSetUnitType()=>MilitiaSystem.SyncOrder(this);
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:IsMilitia?852073:852072;
     public override bool CheckCastOrder(int order)=>order is 852071 or 852072

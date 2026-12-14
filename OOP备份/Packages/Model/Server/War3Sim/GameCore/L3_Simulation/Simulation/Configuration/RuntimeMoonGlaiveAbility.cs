@@ -23,9 +23,8 @@ public sealed class RuntimeMoonGlaiveAbility : Ability
         }
     }
     public override void OnAdd()=>RefreshMoonGlaive();
-    public override void OnSpawn()=>RefreshMoonGlaive();
-    public override void OnLevelUp()=>RefreshMoonGlaive();
-    public override void OnLevelDown()=>RefreshMoonGlaive();
+
+
     public override void OnRemove()
     {
         foreach(var pair in _weapons)

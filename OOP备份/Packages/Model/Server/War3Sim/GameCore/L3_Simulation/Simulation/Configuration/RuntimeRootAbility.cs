@@ -24,10 +24,10 @@ public sealed class RuntimeRootAbility : Ability
     // 3fe5d0 -> 419230 initializes Root in its rooted form even when
     // UnitAddAbility attaches it to a mobile unit (custom TD heroes do this).
     public override void OnAdd(){SetForm(true);ApplyRootAngle();}
-    public override void OnSpawn()=>ApplyRootAngle();
+
     // 419230 -> 03d5c0 reads the current map's RootAngle into logical facing.
     // NativeFacingPresentation continues the visual turn independently.
-    void ApplyRootAngle()=>Owner.Transform.SetFacing(NativeAttack.RootAngle40f760(
+    internal void ApplyRootAngle()=>Owner.Transform.SetFacing(NativeAttack.RootAngle40f760(
         Owner.World?.GameplayConfigOrNull?.RootAngle??War3GameplayConfig.Default.RootAngle));
     public void ApplyWeapons(bool rooted)
     {

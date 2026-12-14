@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>
@@ -28,10 +28,6 @@ public sealed class RuntimeImmolationAbility : Ability
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
         return targets; } }
 
-    public override void OnLevelDown()
-    {
-        if(Level<=0)Deactivate();
-    }
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)
     {
