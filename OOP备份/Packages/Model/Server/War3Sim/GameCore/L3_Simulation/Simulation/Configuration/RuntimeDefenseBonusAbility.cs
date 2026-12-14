@@ -23,7 +23,6 @@ public sealed class RuntimeDefenseBonusAuraBuff : AuraBuff
 {
     readonly float _value;
     public RuntimeDefenseBonusAuraBuff(float value) => _value = value;
-    public override string Name => ObjectData?.GetString("Bufftip", "Defense Bonus") ?? "Defense Bonus";
 
     public float ArmorBonus=>_value;
     protected override void OnBuffAdd()=>AuraFlatBonusSystem.OnBuffAdd(this);

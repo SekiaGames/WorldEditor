@@ -20,7 +20,6 @@ public class CAbilitySleepAlways : Ability
     internal ET.StandalonePathing.Abilities.CAbilitySleepAlways Native { get; }
     public CAbilitySleepAlways():this(new ET.StandalonePathing.Abilities.CAbilitySleepAlways()) { }
     protected CAbilitySleepAlways(ET.StandalonePathing.Abilities.CAbilitySleepAlways native)=>Native=native;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal readonly NativeUnit _unit=new();
     internal readonly NativeAttack _attack=new();
     internal Action _removeOrderListener;

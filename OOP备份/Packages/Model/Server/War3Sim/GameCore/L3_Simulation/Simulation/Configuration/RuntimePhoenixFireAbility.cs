@@ -15,7 +15,6 @@ public sealed class RuntimePhoenixFireAbility : Ability
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
     internal float FireRemaining;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float InitialDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -92,8 +91,6 @@ public sealed class RuntimePhoenixFireBuff : Buff
     readonly float damagePerSecond;
     public RuntimePhoenixFireBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
     internal float DamagePerSecondValue => damagePerSecond;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Phoenix Fire")??"Phoenix Fire";
     protected override void OnBuffAdd()=>PhoenixFireBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>PhoenixFireBuffSystem.OnBuffRemove(this);
 }

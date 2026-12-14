@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemPlaceMineAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public string MineUnitRawcode { get { string value=GetLevelString("UnitID",0);
         return value.Length>4?value[..4]:value; } }
     public float PlacementRadius=>Math.Max(0,GetLevelFloat("Area",0,0));

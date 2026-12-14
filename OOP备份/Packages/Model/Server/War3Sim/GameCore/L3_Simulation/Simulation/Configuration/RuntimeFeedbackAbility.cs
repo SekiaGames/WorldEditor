@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFeedbackAbility : Ability
 {
     public int AttackEffectPriority=>0x18; // 586fb0 / 586bd0.
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float MaximumManaDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DamageRatio=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float MaximumHeroManaDrained=>Math.Max(0,GetLevelFloat("DataC",0,MaximumManaDrained));

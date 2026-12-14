@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePocketFactoryAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float SpawnInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataA",0,0));
     public string SpawnUnitId=>GetLevelString("DataB",0);
     public string FactoryUnitId=>GetLevelString("UnitID",0);
@@ -51,7 +50,6 @@ public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string
     internal float SpawnDuration => duration;
     internal float SpawnLeashRange => leashRange;
     internal War3ObjectData Objects => objects;
-    public override string Name=>"口袋工厂生产";
     public int ProducedCount { get; internal set; }
 
     int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(interval/World.TickSeconds));

@@ -9,7 +9,6 @@ public sealed class RuntimeHideAbility : Ability
 
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     UnitHideState State()=>Owner?.EcsUnit?.GetComponent<UnitHideState>();
     UnitHideState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitHideState>()??u.AddComponent<UnitHideState>();}return s;}
     public bool Active{get=>State()?.Active??false;private set{var s=Ensure();if(s!=null)s.Active=value;}}

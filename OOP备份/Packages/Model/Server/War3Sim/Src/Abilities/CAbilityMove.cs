@@ -18,7 +18,6 @@ public sealed partial class CAbilityMove : Ability
     }
 
 
-    public override string Name => "移动";
     internal bool MovementDisabled
     {
         get => MoveAbilityStateSystem.MovementDisabled(this);

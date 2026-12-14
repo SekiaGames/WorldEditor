@@ -11,10 +11,8 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
 
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     internal const float FirstScanDelay=.01f;
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerInterval=>GetLevelFloat("DataA",0,10);
     public float Interval=>GetLevelFloat("Dur",0,1);
     public TargetFlags AllowedTargets { get {
@@ -37,7 +35,6 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
 public sealed class RuntimePermanentImmolationCasterBuff : Buff
 {
     public RuntimePermanentImmolationCasterBuff() {_magic=false; _spellStealable=false; }
-    public override string Name=>ObjectData?.GetString("Bufftip","Permanent Immolation")??"Permanent Immolation";
     protected override void OnBuffAdd(){ }
     protected override void OnBuffRemove(){ }
 }
@@ -47,7 +44,6 @@ public sealed class RuntimePermanentImmolationCasterBuff : Buff
 public sealed class RuntimeImmolationVictimBuff : Buff
 {
     public RuntimeImmolationVictimBuff() {ExpirationRunsWhilePaused=true;_physical=true;_magic=false; _positive=false; }
-    public override string Name=>ObjectData?.GetString("Bufftip","Immolation")??"Immolation";
     public float StoredDamage { get; private set; }
     public void Configure(float damage,float interval)
     {

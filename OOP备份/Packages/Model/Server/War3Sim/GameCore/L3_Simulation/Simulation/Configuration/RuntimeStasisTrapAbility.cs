@@ -11,7 +11,6 @@ public sealed class RuntimeStasisTrapAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     internal static float WardFacingFor(World world)=>WardFacing(world);
     public int NextReactionTick;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float ActivationDelay=>Read("DataA");
     public float DetectionRadius=>Read("DataB");
     public float StunRadius=>Read("DataC");
@@ -62,7 +61,6 @@ public sealed class RuntimeStasisTrapTrigger : Ability
     internal float HeroDuration => _heroDuration;
     internal string StunBuff => _buff;
     internal War3ObjectData Objects => _objects;
-    public override string Name=>"Stasis Trap Trigger";
 
     public RuntimeStasisTrapTrigger(War3ObjectData objects,Ability source,float activation,
         float detection,float radius,float normalDuration,float heroDuration)

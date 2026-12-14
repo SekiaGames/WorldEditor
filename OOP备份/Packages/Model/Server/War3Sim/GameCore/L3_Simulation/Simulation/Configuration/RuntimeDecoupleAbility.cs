@@ -10,7 +10,6 @@ public sealed class RuntimeDecoupleAbility(War3ObjectData objects,Func<War3Objec
     internal Func<War3ObjectData,string,int,Vec2,float,UnitLegacy> SpawnUnit=>spawn;
     internal string UnitIdOf(string field)=>UnitId(field);
     internal bool CanSplitNow()=>CanSplit();
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool AcceptsCastOrder(int orderId)=>orderId==0xd021d;
     string UnitId(string field)=>GetLevelString(field,0).Trim();
     internal bool CanSplit()=>!IsDisabled&&Level>0&&Owner?.Alive==true&&!Owner.Removed&&Owner.World!=null

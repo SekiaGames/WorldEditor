@@ -31,7 +31,6 @@ public sealed class ConstructionProgress : Ability
                 Fire(GameEvent.UnitConstructStart);
     }
 
-    public override string Name=>"Construction";
     float SeedDuration { get; set; }
     readonly UnitLegacy _initialWorkerFallback;
     readonly ConstructionStyle _styleFallback;

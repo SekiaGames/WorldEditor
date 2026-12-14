@@ -11,9 +11,6 @@ public sealed class AbilityDisplayBuff : Buff
         _spellStealable = stealable;
     }
 
-    public override string Name => ObjectData?.GetString("Bufftip",
-        Rawcode.Length > 0 ? Rawcode : "Buff") ?? (Rawcode.Length > 0 ? Rawcode : "Buff");
-
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
 }

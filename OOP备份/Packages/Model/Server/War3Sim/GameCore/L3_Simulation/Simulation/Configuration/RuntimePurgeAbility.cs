@@ -12,8 +12,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     /// <summary>DataD：普通单位固定时间。</summary>
     public float UnitPauseDuration=>Math.Max(0,GetLevelFloat("DataD",0,0));
     /// <summary>DataE：英雄固定时间。</summary>
@@ -91,9 +89,6 @@ public class RuntimePurgeBuff : Buff
         _spellStealable=spellStealable;
         _positive=false;
     }
-
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Purge")??"Purge";
 
     protected override void OnBuffAdd()=>PurgeSystem.OnBuffAdd(this);
 

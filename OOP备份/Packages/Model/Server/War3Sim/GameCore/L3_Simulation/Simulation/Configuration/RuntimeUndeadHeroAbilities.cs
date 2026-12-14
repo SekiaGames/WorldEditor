@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDeathCoilAbility : Ability
 {
     public RuntimeDeathCoilAbility() { ChecksSpellBlockOnImpact = true; }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float HealAmount=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public TargetFlags AllowedTargets=>GetLevelTargets();
 
@@ -21,7 +20,6 @@ public sealed class RuntimeDeathCoilAbility : Ability
 
 public sealed class RuntimeDeathPactAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float LifeConversionFactor=>GetLevelFloat("DataB",0,0);
     public float ManaConversionFactor=>GetLevelFloat("DataA",0,0);
     public bool AbsoluteManaConversion=>GetLevelFloat("DataC",0,0)!=0;
@@ -87,7 +85,6 @@ public sealed class RuntimeDeathPactAbility : Ability
 
 public sealed class RuntimeDarkRitualAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float ManaConversionFactor=>GetLevelFloat("DataA",0,0);
     public float LifeConversionFactor=>GetLevelFloat("DataB",0,0);
     public bool AbsoluteManaConversion=>GetLevelFloat("DataC",0,0)!=0;
@@ -109,7 +106,6 @@ public sealed class RuntimeDarkRitualAbility : Ability
 public sealed class RuntimeImpaleAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float WaveDistance=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float WaveDuration=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float WaveRadius=>Math.Max(0,ConfiguredAreaOfEffect)*.5f;
@@ -149,7 +145,6 @@ internal sealed class RuntimeImpaleBuff : Buff
     internal float ImpactDamageValue => damage;
     public bool Airborne=>ImpaleBuffSystem.Airborne(this);
     public float ImpactDamage=>damage;
-    public override string Name=>ObjectData?.GetString("Bufftip","Impale")??"Impale";
     protected override void OnBuffAdd()=>ImpaleBuffSystem.OnBuffAdd(this);
     internal void EndAir()=>ImpaleBuffSystem.EndAir(this);
     protected override void OnBuffRemove()=>ImpaleBuffSystem.OnBuffRemove(this);

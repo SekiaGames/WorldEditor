@@ -12,7 +12,6 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
 {
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float EffectAmount
     {
         get
@@ -82,7 +81,6 @@ sealed class RuntimeCorruptionOrbBuff : Buff
     readonly float armorReduction;
     public RuntimeCorruptionOrbBuff(float armorReduction) { this.armorReduction = armorReduction; _positive = false; }
     internal float InitialArmorReduction=>armorReduction;
-    public override string Name=>ObjectData?.GetString("Bufftip","Corruption")??"Corruption";
     protected override void OnBuffAdd()=>CorruptionOrbBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>CorruptionOrbBuffSystem.OnBuffRemove(this);
 }

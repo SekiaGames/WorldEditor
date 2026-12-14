@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemChangeTimeOfDayAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int Hour=>GetLevelInt("DataA",0,0);
     public int Minute=>GetLevelInt("DataB",0,0);
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));

@@ -11,7 +11,6 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
 
     internal War3ObjectData Objects=>objects;
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerMana=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DamageAbsorbedFactor=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
     public string ShieldBuffRawcode

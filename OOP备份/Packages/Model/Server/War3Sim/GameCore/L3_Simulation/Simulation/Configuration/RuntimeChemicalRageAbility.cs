@@ -19,7 +19,6 @@ public sealed class RuntimeChemicalRageAbility : Ability
     {var s=Ensure();if(s!=null&&s.Locks++==0)Disable(AbilityDisableType.Transformation);}
     public void ReleaseRageLock()
     {var s=State();if(s!=null&&s.Locks>0&&--s.Locks==0)Enable(AbilityDisableType.Transformation);}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string NormalFormUnitId=>Normalize(GetLevelString("DataA",0));
     public string AlternateFormUnitId=>Normalize(GetLevelString("UnitID",0));
     public int MorphingFlags=>GetLevelInt("DataB",0,0);
@@ -46,8 +45,6 @@ public sealed class RuntimeChemicalRageBuff : Buff
     public RuntimeChemicalRageBuff(
     War3ObjectData objects,string normalFormUnitId) { _objects=objects; _normalFormUnitId=normalFormUnitId; _magic=false; }
 
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Chemical Rage")??"Chemical Rage";
     public string NormalFormUnitId=>_normalFormUnitId;
     internal War3ObjectData Objects=>_objects;
     protected override void OnBuffAdd()=>ChemicalRageBuffSystem.OnBuffAdd(this);

@@ -11,7 +11,6 @@ public sealed class RuntimeDarkSummoningAbility : Ability
 
     internal readonly List<EntityRef<War3DarkSummoningTransit>> _transfers=[];
     public int MaxUnits { get; private set; } = 12;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
 
     public string MissileArtPath=>string.IsNullOrWhiteSpace(MissileArt)
         ?@"Abilities\Spells\Undead\DarkSummoning\DarkSummonMissile.mdx":MissileArt;

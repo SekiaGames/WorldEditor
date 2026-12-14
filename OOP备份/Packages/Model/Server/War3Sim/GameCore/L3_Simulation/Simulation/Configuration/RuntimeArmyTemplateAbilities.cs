@@ -10,7 +10,6 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeUnholyFrenzyAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AttackSpeedFactor=>GetLevelFloat("DataA",0,0);
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -53,8 +52,6 @@ public sealed class RuntimeUnholyFrenzyBuff(
 {
     internal float AttackSpeedFactor => attackSpeedFactor;
     internal float DamagePerSecondValue => damagePerSecond;
-    public override string Name=>ObjectData?.GetString("Bufftip","Unholy Frenzy")
-        ??"Unholy Frenzy";
     protected override void OnBuffAdd()=>UnholyFrenzyBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>UnholyFrenzyBuffSystem.OnBuffRemove(this);
 }
@@ -64,7 +61,6 @@ public sealed class RuntimeUnholyFrenzyBuff(
 
 public sealed class RuntimeUnstableConcoctionAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public bool InFlight { get; internal set; }
     public float TargetDamage=>GetLevelFloat("DataB",0,0);
     public float FullDamageRadius=>GetLevelFloat("DataA",0,0);

@@ -11,7 +11,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMana,
     bool area) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float LifeRestored=>restoresLife?Math.Max(0,ReadRestoreField("DataA",Math.Max(1,Level))):0;
     public float ManaRestored=>Math.Max(0,ReadRestoreField(restoresLife?"DataB":"DataA",Math.Max(1,Level)))
         *(restoresMana?1:0);

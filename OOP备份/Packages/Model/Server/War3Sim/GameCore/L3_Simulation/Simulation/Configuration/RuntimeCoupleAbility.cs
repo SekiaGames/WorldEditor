@@ -32,7 +32,6 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         get => CoupleSystem.Releasing(this);
         set => CoupleSystem.SetReleasing(this, value);
     }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string PartnerType=>GetLevelString("DataA",0).Trim();
     public string ResultType=>GetLevelString("UnitID",0).Trim();
     public bool MovingMember=>GetLevelInt("DataB",0,0)!=0;

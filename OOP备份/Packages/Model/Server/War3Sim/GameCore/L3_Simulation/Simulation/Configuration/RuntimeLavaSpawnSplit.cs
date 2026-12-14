@@ -31,7 +31,6 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     public bool PendingComplete { get=>S?.PendingComplete??false; set{var s=EnsureState();if(s!=null)s.PendingComplete=value;} }
     public bool Splitting { get=>S?.Splitting??false; set{var s=EnsureState();if(s!=null)s.Splitting=value;} }
     UnitLegacy EligibleTarget { get=>S?.EligibleTarget; set{var s=EnsureState();if(s!=null)s.EligibleTarget=value;} }
-    public override string Name=>"炎魔分裂";
     public int HitCount { get=>S?.HitCount??0; private set{var s=EnsureState();if(s!=null)s.HitCount=value;} }
     public int RemainingGenerations { get=>S?.GenerationsLeft??generations; private set{var s=EnsureState();if(s!=null)s.GenerationsLeft=value;} }
     public int Generation=>_initialGenerations-RemainingGenerations;

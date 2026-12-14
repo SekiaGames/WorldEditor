@@ -9,7 +9,6 @@
 public sealed class RuntimePoisonAttackAbility(War3ObjectData objects) : Ability
 {
     public int AttackEffectPriority=>0x18;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
 
     public float DamagePerSecond=>PoisonAttackSystem.DamagePerSecond(this);
     public float MoveSpeedReduction=>PoisonAttackSystem.MoveSpeedReduction(this);

@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public bool AlwaysAutocast=>GetLevelFloat("DataB",0,0)!=0;
     public float ArmorReduction=>GetLevelFloat("DataA",0,0);
     public float NormalDuration=>GetLevelFloat("Dur",0,0);
@@ -77,8 +76,6 @@ sealed class RuntimeFaerieFireBuff : Buff
     }
 
     internal float InitialArmorReduction=>armorReduction;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Faerie Fire")??"Faerie Fire";
 
     public void Refresh(float reduction,float duration,UnitLegacy caster,Ability source)=>
         FaerieFireBuffSystem.Refresh(this,reduction,duration,caster,source);

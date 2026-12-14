@@ -32,7 +32,4 @@ public sealed class ObjectDataAbility : Ability
                 ||code.Equals("Asud",StringComparison.OrdinalIgnoreCase);
         }
     }
-    public override string Name => ObjectData?.GetString("Name",
-        ObjectData.GetString("EditorName", Rawcode.Length > 0 ? Rawcode : "物编技能"))
-        ?? (Rawcode.Length > 0 ? Rawcode : "物编技能");
 }

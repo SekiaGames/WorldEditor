@@ -54,8 +54,6 @@ public sealed class RuntimeCommandAuraBuff : AuraBuff
     public RuntimeCommandAuraBuff(
     float damageFactor,bool affectsMelee,bool affectsRanged,bool flatBonus) : base() { _damageFactor=damageFactor; _affectsMelee=affectsMelee; _affectsRanged=affectsRanged; _flatBonus=flatBonus; _magic=false; _positive=_damageFactor>=0; }
 
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Command Aura")??"Command Aura";
     public float DamageFactor=>_damageFactor;
     public bool FlatBonus=>_flatBonus;
     public bool Matches(float factor,bool melee,bool ranged,bool flat)=>

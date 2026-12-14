@@ -12,9 +12,6 @@ public sealed class RuntimeUnsummonAbility : Ability
     // Authored map ranges still replace this fallback during data binding.
     public RuntimeUnsummonAbility()=>CastRange=0f;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??"Unsummon";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
-
     internal static int NativeTargetError(bool constructing,bool completed,
         Func<bool> existingBuff,Func<int> race)
     {

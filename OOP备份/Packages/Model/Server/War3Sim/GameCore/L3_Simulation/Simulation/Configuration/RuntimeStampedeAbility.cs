@@ -12,7 +12,6 @@ public sealed class RuntimeStampedeAbility : Ability
 {
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int MissileCount=>(int)BeastsPerSecond;
     public float BeastsPerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float MissileCollisionRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));

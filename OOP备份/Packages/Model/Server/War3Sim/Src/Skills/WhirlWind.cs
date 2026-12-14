@@ -5,8 +5,6 @@ namespace ET.OpenWC3;
 
 public sealed class WhirlWind : Ability
 {
-    public override string Name => ObjectData?.GetString("Name","剑刃风暴")??"剑刃风暴";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     // 三个字段的真实值一律来自物编(见 RefreshWhirlWindData), 字段初值取中性值,
     // 避免"构造完成但还没Refresh"这一瞬间被当成有效数值使用。
     public float DamagePerSecond;

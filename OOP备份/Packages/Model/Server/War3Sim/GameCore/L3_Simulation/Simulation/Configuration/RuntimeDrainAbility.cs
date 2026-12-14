@@ -18,7 +18,6 @@ public sealed class RuntimeDrainAbility : Ability
     // CAbilityDrain's native order getter is 852487 (drain).
     public RuntimeDrainAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="drain";}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float HitPointsDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float ManaPointsDrained=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float DrainInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,1));
@@ -68,9 +67,6 @@ public sealed class RuntimeDrainBonusBuff(
     internal float ManaBonus => DrainBonusBuffSystem.ManaBonus(this);
     internal float LifeDecayPerSecond => lifeDecayPerSecond;
     internal float ManaDecayPerSecond => manaDecayPerSecond;
-
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Drain Bonus")??"Drain Bonus";
 
     protected override void OnBuffAdd() { }
 

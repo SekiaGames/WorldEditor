@@ -8,7 +8,6 @@ public sealed class RuntimeTownPortalAbility(
     Func<UnitLegacy,Vec2,Vec2?> landingResolver,Action<bool> completed) : Ability
 {
     internal Action<bool> Completed=>completed;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int NumberOfUnitsTeleported { get; private set; }
     public float CastingDelay { get; private set; }
     public bool UseTeleportClustering { get; private set; }

@@ -21,8 +21,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAncestralSpiritAbility : Ability
 {
     public RuntimeAncestralSpiritAbility() => OrderId = "ancestralspirit";
-    public override string Name => ObjectData?.GetString("Name", Rawcode) ?? Rawcode;
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.None;
     public bool ChecksConfiguredTarget(UnitLegacy target)
     {
         if(target==null||target.Alive||!HasConfiguredTargets)return AbilityOrderDispatch.CheckConfiguredTargetDefault(this,target);

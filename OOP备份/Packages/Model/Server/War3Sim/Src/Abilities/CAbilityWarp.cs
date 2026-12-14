@@ -7,7 +7,6 @@ namespace ET.OpenWC3;
 
 public sealed class CAbilityWarp : Ability
 {
-        public override string Name=>ObjectData?.GetString("Name","Way Gate")??"Way Gate";
     // Live CPaWarp binding projects native +6c. Zero includes exhaustion and
     // an unattached ability; detached host instances cannot query a freed slot.
     byte _connectorId;

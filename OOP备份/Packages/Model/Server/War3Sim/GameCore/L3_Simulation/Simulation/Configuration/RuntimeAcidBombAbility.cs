@@ -5,7 +5,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAcidBombAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MoveReduction => GetLevelFloat("DataA", 0, 0f);
     public float AttackReduction => GetLevelFloat("DataB", 0, 0f);
     public float ArmorReduction => GetLevelFloat("DataC", 0, 0f);
@@ -31,7 +30,6 @@ public sealed class RuntimeAcidBombBuff(float moveReduction,float attackReductio
     internal float InitialArmorReduction=>armorReduction;
     internal float DamageAmount=>damage;
     internal float DamageInterval=>interval;
-    public override string Name=>"酸性炸弹";
     protected override void OnBuffAdd()=>AcidBombBuffSystem.OnBuffAdd(this);
 
     protected override void OnBuffRemove()=>AcidBombBuffSystem.OnBuffRemove(this);

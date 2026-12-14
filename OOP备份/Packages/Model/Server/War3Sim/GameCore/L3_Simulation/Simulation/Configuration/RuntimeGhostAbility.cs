@@ -10,5 +10,4 @@ public sealed class RuntimeGhostAbility : Ability
 
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 }

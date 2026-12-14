@@ -10,7 +10,6 @@ public sealed class RuntimeEatTreeAbility : Ability
 {
     readonly War3ObjectData _objects;
     public RuntimeEatTreeAbility(War3ObjectData objects) { _objects = objects; _isPassiveOverride = false; }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
     public float TotalHealing=>Math.Max(0,GetLevelFloat("DataC"));
     public float HealingDuration=>Math.Max(0,GetLevelFloat(Owner?.IsHero==true?"HeroDur":"Dur"));
 

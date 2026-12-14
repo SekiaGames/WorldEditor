@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSpellShieldRuneAbility(War3ObjectData objects):Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 
 
 }
@@ -20,7 +19,6 @@ public sealed class RuntimeSpellShieldRuneBuff:Buff
 {
     public RuntimeSpellShieldRuneBuff() { IncomingSpellBlockPriority = 0x2b; }
 
-    public override string Name=>ObjectData?.GetString("Bufftip",Rawcode)??Rawcode;
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
     public override bool TryBlockIncomingAbility(Ability ability)

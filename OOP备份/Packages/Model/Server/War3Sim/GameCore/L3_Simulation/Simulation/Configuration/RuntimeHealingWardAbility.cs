@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public string WardUnitRawcode { get { string value=GetLevelString("UnitID",0);
         return value.Length>4?value[..4]:value; } }
     public string TimedLifeBuffRawcode { get { string value=GetLevelString("BuffID",0);

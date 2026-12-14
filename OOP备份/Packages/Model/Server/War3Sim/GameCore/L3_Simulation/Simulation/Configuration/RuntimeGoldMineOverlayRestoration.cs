@@ -65,8 +65,6 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
             source.Pos,source.Facing,source.ResourceAmount,source.TypeId)
     { _world=source.World;_source=source; }
 
-    public override string Name=>"Gold Mine Overlay";
-
 
     public void ReactTargetTerminated(UnitLegacy source)=>OnTargetTerminated(source);
     void OnTargetTerminated(UnitLegacy source)

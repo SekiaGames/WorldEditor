@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float ImpactDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float ImpactDelay=>Math.Max(0,GetLevelFloat("DataC",0,0));

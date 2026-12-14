@@ -9,7 +9,6 @@ public sealed class RuntimeCannibalizeAbility : Ability
 
 
     internal float _remaining;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool RepeatsChannelAnimation=>true;
     public float HealingPerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float CorpseSearchRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));

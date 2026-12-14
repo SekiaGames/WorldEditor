@@ -5,5 +5,4 @@
 
 public sealed class RuntimeMagicImmunityAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 }

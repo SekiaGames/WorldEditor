@@ -10,8 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MoveSpeedReduction=>SlowAbilitySystem.MoveSpeedReduction(this);
     public float AttackSpeedReduction=>SlowAbilitySystem.AttackSpeedReduction(this);
     public bool AlwaysAutoCast=>SlowAbilitySystem.AlwaysAutoCast(this);

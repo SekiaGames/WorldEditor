@@ -10,7 +10,6 @@ public sealed class RuntimeItemIllusionAbility : Ability
     internal War3ObjectData Objects=>_objects;
     internal War3ObjectData _objects;
     public RuntimeItemIllusionAbility(War3ObjectData objects) { _objects = objects; _incomingDamagePriority = 3; }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamageDealtFactor=>Math.Max(0,GetLevelFloat("DataA",0,1));
     public float DamageReceivedFactor=>Math.Max(0,GetLevelFloat("DataB",0,1));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -32,6 +31,7 @@ public class RuntimeIllusionModifierBuff : Buff
     readonly float damageDealtFactor;
     readonly float damageReceivedFactor;
     readonly string buffTipFallback;
+    internal string BuffTipFallback => buffTipFallback;
     public RuntimeIllusionModifierBuff(
     float damageDealtFactor,float damageReceivedFactor,string buffTipFallback="Illusion") {_magic=false; this.damageDealtFactor=damageDealtFactor; this.damageReceivedFactor=damageReceivedFactor; this.buffTipFallback=buffTipFallback; _spellStealable=false; TimedLife=true; }
 
@@ -50,8 +50,6 @@ public class RuntimeIllusionModifierBuff : Buff
         }
         return "";
     }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip",buffTipFallback)??buffTipFallback;
     public float DamageDealtFactor=>damageDealtFactor;
     public float DamageReceivedFactor=>damageReceivedFactor;
     internal float ArtLifeSpan=>ObjectDataArtLifeSpan;

@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeLiquidFireAbility(War3ObjectData objects) : Ability
 {
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
 
     public bool Eligible(UnitLegacy target)=>Owner?.World!=null&&target?.Alive==true
         &&!target.Removed&&target.IsBuilding&&!Owner.World.AreAllied(Owner,target)
@@ -62,7 +61,6 @@ public sealed class RuntimeLiquidFireBuff : Buff
     internal float InitialMoveSlow=>initialMoveSlow;
     internal float InitialAttackSlow=>initialAttackSlow;
     public float DamagePerSecond=>LiquidFireBuffSystem.DamagePerSecond(this);
-    public override string Name=>ObjectData?.GetString("Bufftip","Liquid Fire")??"Liquid Fire";
     protected override void OnBuffAdd()=>LiquidFireBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>LiquidFireBuffSystem.OnBuffRemove(this);
     public void Reapply(float damage,float movement,float attack,bool allowRepair,float duration,UnitLegacy source,Ability ability)=>

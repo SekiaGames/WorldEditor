@@ -112,8 +112,6 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
 public sealed class RuntimeTornadoDamageBuff : Buff
 {
     public RuntimeTornadoDamageBuff() { _positive=false; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Tornado Damage")??"Tornado Damage";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
 }

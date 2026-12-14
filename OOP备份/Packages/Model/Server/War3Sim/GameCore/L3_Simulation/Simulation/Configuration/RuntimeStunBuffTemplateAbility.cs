@@ -9,8 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeStunBuffTemplateAbility : Buff
 {
     public RuntimeStunBuffTemplateAbility() { _positive=false; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip",ObjectData.GetString("Name","Stun"))??"Stun";
     protected override void OnBuffAdd() => StunBuffTemplateSystem.Apply(this);
     protected override void OnBuffRemove() => StunBuffTemplateSystem.Clear(this);
 }

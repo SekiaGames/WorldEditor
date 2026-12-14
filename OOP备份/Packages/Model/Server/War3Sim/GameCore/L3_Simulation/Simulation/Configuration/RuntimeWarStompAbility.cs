@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeWarStompAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));

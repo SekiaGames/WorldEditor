@@ -51,8 +51,6 @@ public sealed class RuntimeManaRegenerationAuraBuff : AuraBuff
     }
 
     public float ManaRegeneration=>ManaRegenerationAuraSystem.ManaRegeneration(this);
-    public override string Name=>ObjectData?.GetString("Bufftip","Mana Regeneration Aura")
-        ??"Mana Regeneration Aura";
 
     protected override void OnBuffAdd()=>ManaRegenerationAuraSystem.OnBuffAdd(this);
 

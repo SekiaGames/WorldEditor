@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeItemOrbAbility
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float HeroChance=>ReadChance("DataC",Math.Max(1,Level));
     public float UnitChance=>ReadChance("DataB",Math.Max(1,Level));
     public float SummonedChance=>ReadChance("DataD",Math.Max(1,Level));

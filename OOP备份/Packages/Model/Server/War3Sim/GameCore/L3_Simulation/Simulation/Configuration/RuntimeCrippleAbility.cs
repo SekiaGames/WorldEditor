@@ -10,7 +10,6 @@ public sealed class RuntimeCrippleAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeCrippleAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat(
         "DataA",0,0));
     public float AttackSpeedReduction=>Math.Max(0,GetLevelFloat(

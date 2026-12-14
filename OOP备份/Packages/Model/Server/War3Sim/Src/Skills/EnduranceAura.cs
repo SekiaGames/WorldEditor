@@ -3,7 +3,6 @@ namespace ET.OpenWC3;
 
 public sealed class EnduranceAura : AuraAbility
 {
-    public override string Name => "耐久光环";
 
     public EnduranceAura()
     {

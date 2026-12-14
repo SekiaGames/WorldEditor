@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeKaboomAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     /// <summary>内圈伤害（DataB）。</summary>
     public float FullDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     /// <summary>内圈半径（DataA）。</summary>

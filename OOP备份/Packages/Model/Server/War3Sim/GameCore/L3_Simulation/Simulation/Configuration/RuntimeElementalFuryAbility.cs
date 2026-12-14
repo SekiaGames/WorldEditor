@@ -17,7 +17,6 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     internal int ExpireTick => State()?.ExpireTick ?? 0;
     internal bool FuryActive => State()?.Active == true;
     internal bool Survivor => HasSurvivor;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public IReadOnlyList<string> ElementUnitRawcodes=>GetLevelString("DataA",0)
         .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
         .Where(rawcode=>rawcode.Length>=4).Select(rawcode=>rawcode[..4])

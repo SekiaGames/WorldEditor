@@ -6,7 +6,6 @@
 public sealed class RuntimeBanishAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
 
 }
@@ -26,8 +25,6 @@ public sealed class RuntimeBanishBuff : Buff
     public bool CanAutoDispelByCaster(UnitLegacy caster)=>caster?.World!=null&&Owner!=null
         &&(caster.World.SharedSpellsQuery(caster,Owner)&&!BuffDispatch.Positive(this)
             ||caster.World.AreEnemies(caster,Owner)&&BuffDispatch.Positive(this));
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Banish")??"Banish";
     public float AttackSpeedReduction=>BanishBuffSystem.AttackSpeedReduction(this);
 
     public void Refresh(float duration,float moveReduction,float attackReduction,UnitLegacy caster,Ability source)

@@ -13,7 +13,6 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
 
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float MoveSpeedFactor=>GetLevelFloat("DataA",0,0);
     // 5628f0 converts DataB through 052f30 before updating the attack stat.
     public float DamageBonus=>ET.StandalonePathing.Core.NativeSoftFloat.Truncate(

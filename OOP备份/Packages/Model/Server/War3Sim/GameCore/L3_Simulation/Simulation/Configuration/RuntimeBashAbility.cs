@@ -18,8 +18,6 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         0x3e159b3du,0x3e39db23u,0x3e5fa440u,0x3e832ca5u,0x3e973190u,0x3eaaa64cu,0x3ec19653u,
         0x3ed73190u,0x3eebe0dfu,0x3f000000u,0x3f147454u,0x3f2aa64cu,0x3f45460bu,0x3f800000u,
     }.Select(BitConverter.UInt32BitsToSingle).ToArray();
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float BashChance=>Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
     public float DamageMultiplier=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float BonusDamage=>Math.Max(0,GetLevelFloat("DataC",0,0));

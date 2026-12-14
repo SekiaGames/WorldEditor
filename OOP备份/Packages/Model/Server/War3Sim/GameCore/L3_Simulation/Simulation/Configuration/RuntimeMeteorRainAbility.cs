@@ -12,7 +12,6 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     const float MeteorMinDelay=.35f, MeteorMaxDelay=1.1f;
     internal const float MeteorWaveDuration=MeteorMaxDelay+.2f;
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int WaveCount=>Math.Max(0,GetLevelInt("DataC",0,0));
     public float DamagePerTarget=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public int MeteorCount=>Math.Max(0,GetLevelInt("DataA",0,0));

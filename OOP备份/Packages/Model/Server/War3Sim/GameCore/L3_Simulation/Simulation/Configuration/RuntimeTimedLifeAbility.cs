@@ -29,8 +29,6 @@ public sealed class RuntimeTimedLifeAbility : Buff
         _durationConfigured=true;
     }
 
-    public override string Name=>ObjectData?.GetString("Bufftip",
-        ObjectData.GetString("Name","有时限的生命"))??"有时限的生命";
     // CBuffTimedLife/CBuffWaterElemental +334=3DD150 returns zero.
 
 

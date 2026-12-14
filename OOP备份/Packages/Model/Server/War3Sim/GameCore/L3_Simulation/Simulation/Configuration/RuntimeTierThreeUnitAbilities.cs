@@ -10,7 +10,6 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
 {
     internal War3ObjectData Objects=>objects;
     public int AttackEffectPriority=>0x18; // 586fe0 / 586d70.
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public string BuffRawcode=>FreezingBreathAbilitySystem.Normalize(GetLevelString("BuffID",0));
@@ -32,9 +31,6 @@ public sealed class RuntimeFreezingBreathBuff : Buff
     protected override void OnBuffAdd()=>FreezingBreathBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>FreezingBreathBuffSystem.OnBuffRemove(this);
 
-    public override string Name=>ObjectData?.GetString("Bufftip","Freezing Breath")
-        ??"Freezing Breath";
-
 }
 
 /// <summary>Pulverize（Awar）：普攻按 DataA 概率造成全额/半额两圈范围伤害。</summary>
@@ -50,7 +46,6 @@ public sealed class RuntimePulverizeAbility : Ability
         0x3e159b3du,0x3e39db23u,0x3e5fa440u,0x3e832ca5u,0x3e973190u,0x3eaaa64cu,0x3ec19653u,
         0x3ed73190u,0x3eebe0dfu,0x3f000000u,0x3f147454u,0x3f2aa64cu,0x3f45460bu,0x3f800000u,
     }.Select(BitConverter.UInt32BitsToSingle).ToArray();
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float Chance=>Math.Clamp(GetLevelFloat("DataA",0,0)/100f,0,1);
     public float ProcBaseChance=>ProcCoefficients[Math.Clamp((int)(GetLevelFloat("DataA",0,0)*.2f+.5f),0,20)];
     public int ProcAttempts=>ProcState()?.Attempts??1;
@@ -73,7 +68,6 @@ public sealed class RuntimePulverizeAbility : Ability
 
 public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Ability
 {
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
@@ -86,7 +80,6 @@ public sealed class RuntimeCorrosiveBreathBuff : Buff
     public RuntimeCorrosiveBreathBuff(float damagePerSecond) { this.damagePerSecond=damagePerSecond; _positive=false; }
 
     internal float DamagePerSecondValue => damagePerSecond;
-    public override string Name=>"Corrosive Breath";
     protected override void OnBuffAdd()=>CorrosiveBreathBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>CorrosiveBreathBuffSystem.OnBuffRemove(this);
 }
@@ -109,8 +102,7 @@ public sealed class RuntimeDispelMagicAbility : Ability
         .Equals("Adis",StringComparison.OrdinalIgnoreCase);
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
+    public AbilityTargetMode ResolveTargetMode=>Area?AbilityTargetMode.Point:AbilityTargetMode.Unit;
     public float SummonedDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float Radius=>Math.Max(0,GetLevelFloat("Area",0,0));
     public bool TryAcquireComputerPoint(out Vec2 point) => DispelMagicAbilitySystem.TryAcquireComputerPoint(this, out point);
@@ -137,8 +129,6 @@ public sealed class RuntimePossessionAbility : Ability
     internal bool AppliedInvulnerable{get=>State()?.TargetInvulnerable??false;set{var s=Ensure();if(s!=null)s.TargetInvulnerable=value;}}
     internal bool AppliedMagicImmune{get=>State()?.TargetMagicImmune??false;set{var s=Ensure();if(s!=null)s.TargetMagicImmune=value;}}
     internal bool AppliedStunned{get=>State()?.TargetStunned??false;set{var s=Ensure();if(s!=null)s.TargetStunned=value;}}
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float ChannelDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     // Pos2 is Damage Amplification, not a channel rate. Original 49aec0
@@ -188,8 +178,6 @@ public sealed class RuntimeControlMagicAbility : Ability
     public RuntimeControlMagicAbility() { }
     public RuntimeControlMagicAbility(War3ObjectData objects) { _objects=objects; }
     internal TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float ManaPerHitPoint=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public bool UsesCurrentLife=>GetLevelInt("DataC",0,1)!=0;
@@ -207,8 +195,6 @@ public sealed class RuntimeControlMagicAbility : Ability
 public sealed class RuntimeSpellStealAbility : Ability
 {
     internal TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Alive;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public Buff SelectStealableBuff(UnitLegacy target) => SpellStealAbilitySystem.SelectStealableBuff(this, target);
 
     public bool SearchAutoCastTarget(out UnitLegacy target,out Vec2 point) =>

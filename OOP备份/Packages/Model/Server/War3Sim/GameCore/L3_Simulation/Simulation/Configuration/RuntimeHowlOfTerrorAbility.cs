@@ -10,8 +10,6 @@ public sealed class RuntimeHowlOfTerrorAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamageReductionFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float ArmorReduction=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));

@@ -14,7 +14,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int ImageCount=>Math.Clamp(GetLevelInt("DataA",0,0),0,9);
     public float DamageDealtFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float DamageReceivedFactor=>Math.Max(0,GetLevelFloat("DataC",0,1));

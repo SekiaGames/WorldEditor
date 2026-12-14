@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamageIncreaseFactor=>GetLevelFloat("DataA",0,0);
     public float ArmorBonus=>GetLevelFloat("DataB",0,0);
     public float AutocastRange=>Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -83,7 +82,6 @@ public sealed class RuntimeInnerFireBuff(
     internal float InitialArmorBonus=>armorBonus;
     internal float InitialLifeRegeneration=>lifeRegeneration;
     public float DamageIncreaseFactor=>damageIncreaseFactor;
-    public override string Name=>ObjectData?.GetString("Bufftip","Inner Fire")??"Inner Fire";
     protected override void OnBuffAdd()=>InnerFireBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>InnerFireBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)

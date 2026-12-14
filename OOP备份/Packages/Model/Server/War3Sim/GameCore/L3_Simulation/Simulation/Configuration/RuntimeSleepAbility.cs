@@ -7,8 +7,6 @@ public sealed class RuntimeSleepAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float InvulnerabilityDuration=>GetLevelFloat("DataA",0,0);
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
@@ -42,8 +40,6 @@ public sealed class RuntimeSleepBuff : Buff
     public override bool BlocksWebAutoCast=>true;
     internal bool SleepApplied => SleepBuffSystem.SleepApplied(this);
 
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Sleep")??"Sleep";
     // 睡眠 Zzz 应挂在头顶(overhead), 而非默认 origin(脚下)。
 
     public void RefreshFrom(RuntimeSleepAbility source,float duration)
@@ -70,7 +66,6 @@ public sealed class RuntimeSleepProtectionBuff : Buff
 {
     public RuntimeSleepProtectionBuff() { ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; }
 
-    public override string Name=>ObjectData?.GetString("Bufftip","Sleep protection")??"Sleep protection";
     public void RefreshFrom(RuntimeSleepAbility source,float duration)
     {
         Duration=duration<=0?duration:Math.Max(Permanent?0:RemainingSeconds,duration);

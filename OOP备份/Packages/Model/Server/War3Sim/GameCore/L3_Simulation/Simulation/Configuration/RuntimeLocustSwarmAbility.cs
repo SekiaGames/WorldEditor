@@ -12,7 +12,6 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal bool SwarmActive=>LocustSwarmSystem.SwarmActive(this);
     internal float SwarmRemaining
     {
@@ -113,7 +112,6 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         get => State()?.TargetFamily ?? "Aloc";
         internal set { UnitLocustSwarm state = State(); if (state != null) state.TargetFamily = value; }
     }
-    public override string Name=>"Locust swarm controller";
 
 
     public int TargetScore(UnitLegacy target)

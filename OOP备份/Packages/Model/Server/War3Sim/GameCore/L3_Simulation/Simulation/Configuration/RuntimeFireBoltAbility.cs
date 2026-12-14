@@ -15,7 +15,6 @@ public sealed class RuntimeFireBoltAbility : Ability
     // CAbilityFireBolt's native order getter is 852231 (firebolt).
     public RuntimeFireBoltAbility(War3ObjectData objects)
     {this.objects=objects;OrderId="firebolt";}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));

@@ -11,7 +11,6 @@ public sealed class RuntimeForkedLightningAbility : Ability
     internal TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public int TargetCount=>(int)GetLevelFloat("DataB",0,1);
     public float MaximumDistance=>Math.Max(0,GetLevelFloat("DataC",0,CastRange));

@@ -9,8 +9,6 @@ public sealed class RuntimeThunderClapAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public float AttackSpeedReduction=>Math.Max(0,GetLevelFloat("DataD",0,0));
@@ -52,8 +50,6 @@ public sealed class RuntimeThunderClapBuff : Buff
 
     public float InitialMoveSpeedReduction { get; }
     public float InitialAttackSpeedReduction { get; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Thunder Clap")??"Thunder Clap";
 
     public void Refresh(float duration,float moveReduction,float attackReduction)=>
         ThunderClapBuffSystem.Refresh(this,duration,moveReduction,attackReduction);

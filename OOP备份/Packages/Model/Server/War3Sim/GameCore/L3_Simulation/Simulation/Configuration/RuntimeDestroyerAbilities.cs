@@ -16,8 +16,6 @@ public sealed class RuntimeDevourMagicAbility : Ability
 {
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     // 物编 Advm 实测(一等级, 非零): DataA=50 / DataB=75 / DataE=180 / DataF=1。
     // -> 全部改中性值, 行为不变; 物编缺字段时退化为"0 效果" + [物编缺字段] 日志。
     // 旧 fallback 把物编实测值原样抄进代码, 地图作者调整数值后代码不会跟随,
@@ -86,8 +84,6 @@ public sealed class RuntimeAbsorbManaAbility : Ability
 {
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // 独立 key 留痕: 99999 是 WC3 惯用的"无限大"写法, 是**有意的非中性
     // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
     public float MaximumDrain=>Math.Max(0,GetLevelFloat("DataB",0,99999));
@@ -107,8 +103,6 @@ public sealed class RuntimeOrbOfAnnihilationAbility : Ability
 
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public RuntimeOrbOfAnnihilationAbility()=>AutoCastActive=true;
     // WESTRING_AEVAL_FAK1..5: attack bonus, medium/small factors,
     // full/medium radii. Area supplies the outer radius.

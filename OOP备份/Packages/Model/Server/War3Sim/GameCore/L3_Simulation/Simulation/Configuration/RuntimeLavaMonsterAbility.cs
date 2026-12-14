@@ -14,7 +14,6 @@ public sealed class RuntimeLavaMonsterAbility(War3ObjectData objects) : Ability
     UnitLavaMonster State()=>Owner?.EcsUnit?.GetComponent<UnitLavaMonster>();
     UnitLavaMonster Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitLavaMonster>()??u.AddComponent<UnitLavaMonster>();}return s;}
     internal List<UnitLegacy> CreatedUnits=>Ensure()?.LastCreated;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount=>Math.Max(0,GetLevelInt("DataA",0,1));
     public float SplitDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public int SplitAttackCount=>Math.Max(0,GetLevelInt("DataC",0,0));

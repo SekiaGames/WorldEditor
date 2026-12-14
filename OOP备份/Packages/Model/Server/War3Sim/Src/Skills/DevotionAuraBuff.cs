@@ -19,7 +19,6 @@ public sealed class DevotionAuraBuff(float armorBonus) : AuraBuff
     public float ArmorBonus=>armorBonus;
     protected override void OnBuffAdd()=>DevotionAuraBuffLifecycleSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>DevotionAuraBuffLifecycleSystem.OnBuffRemove(this);
-    public override string Name => "虔诚";
 
     // 6f4bc290: buff still attaches to illusions, but the armor contribution
     // is zero when IllusionsGetDefenseBonus is disabled.

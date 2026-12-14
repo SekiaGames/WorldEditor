@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
 
 
@@ -67,7 +66,6 @@ public sealed class RuntimeHealBuff : Buff
 
 
 public RuntimeHealBuff() { _magic=false; }
-    public override string Name=>"Heal";
     // CBuffHeal's real +1d8 / +1dc / +330 callbacks return zero.
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }

@@ -11,7 +11,6 @@ public sealed class RuntimeItemAreaBuffAbility(
 {
     internal War3ObjectData Objects=>objects;
     internal RuntimeItemAreaBuffKind Kind=>kind;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Amount=>GetLevelFloat("DataA",0,0);
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float HeroDuration=>Math.Max(0,GetLevelFloat("HeroDur",0,NormalDuration));
@@ -32,7 +31,6 @@ public sealed class RuntimeItemAreaBuff(
 {
     internal float Amount=>amount;
     public RuntimeItemAreaBuffKind Kind=>kind;
-    public override string Name=>ObjectData?.GetString("Bufftip",Rawcode)??Rawcode;
     protected override void OnBuffAdd()=>ItemAreaBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ItemAreaBuffSystem.OnBuffRemove(this);
 }

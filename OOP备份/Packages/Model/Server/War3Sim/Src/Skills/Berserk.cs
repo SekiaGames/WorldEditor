@@ -9,7 +9,6 @@ public sealed class Berserk : Ability
 
 
 
-    public override string Name => "狂战士";
     public Berserk() { OrderId = "berserk"; Learnable = true; MaxLevel = 2; Level = 0; Prereq = typeof(CriticalStrike); PrereqLevel = 2; }
 
 

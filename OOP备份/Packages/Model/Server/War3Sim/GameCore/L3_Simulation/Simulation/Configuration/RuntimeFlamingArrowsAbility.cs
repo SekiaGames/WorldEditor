@@ -8,8 +8,6 @@ public sealed class RuntimeFlamingArrowsAbility : Ability
 {
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float BonusDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DataB=>GetLevelFloat("DataB",0,0);
     public float DataC=>GetLevelFloat("DataC",0,0);

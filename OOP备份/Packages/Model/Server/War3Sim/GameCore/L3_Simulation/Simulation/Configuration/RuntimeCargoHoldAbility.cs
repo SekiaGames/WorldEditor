@@ -10,7 +10,6 @@ public class RuntimeCargoHoldAbility : Ability
 
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     UnitCargoHoldData Data=>Owner?.EcsUnit?.GetComponent<UnitCargoHoldData>();
     public int Capacity=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float LoadRadius=>Math.Max(0,GetLevelFloat("Area",0,250));
@@ -51,7 +50,6 @@ public class RuntimeCargoHoldAbility : Ability
         var stations=Owner?.GetAbility<RuntimeBattleStationsAbility>();
         return stations==null||stations.CanEnter(candidate);
     }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public bool ChecksConfiguredTarget(UnitLegacy target)=>true; // hidden own passenger is legal
     public bool AcceptsCastOrder(int id)=>id is 0 or 852047;
 
@@ -85,8 +83,6 @@ public sealed class RuntimeCargoLoadAbility : Ability
 {
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public bool AcceptsCastOrder(int id)=>id is 0 or 851971 or 852046;
@@ -103,8 +99,7 @@ public sealed class RuntimeCargoDropAbility(bool instant=false) : Ability
         OrderId=instant?"unloadallinstant":"unloadall";
     }
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>instant?AbilityTargetMode.None:AbilityTargetMode.Point;
+    public AbilityTargetMode ResolveTargetMode=>instant?AbilityTargetMode.None:AbilityTargetMode.Point;
     internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public bool ChecksConfiguredTarget(UnitLegacy target)=>true;

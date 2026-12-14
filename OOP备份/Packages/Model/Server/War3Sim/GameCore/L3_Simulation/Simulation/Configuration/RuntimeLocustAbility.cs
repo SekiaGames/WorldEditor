@@ -5,6 +5,5 @@
 
 public sealed class RuntimeLocustAbility : Ability
 {
-    public override string Name=>ObjectData?.GetString("Name","Locust")??"Locust";
 
 }

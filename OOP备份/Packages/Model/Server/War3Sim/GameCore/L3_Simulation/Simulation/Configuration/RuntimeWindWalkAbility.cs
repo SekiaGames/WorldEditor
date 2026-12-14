@@ -9,8 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeWindWalkAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 
 
 }
@@ -35,8 +33,6 @@ public sealed class RuntimeWindWalkBuff : Buff
     }
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false;
-    public override string Name=>
-        ObjectData?.GetString("Bufftip","Wind Walk")??"Wind Walk";
     public float FadeDuration=>fadeDuration;
     public float MoveSpeedFactor=>moveSpeedFactor;
     public float BackstabDamage=>backstabDamage;

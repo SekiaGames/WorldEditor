@@ -10,8 +10,6 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
 
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float BonusDamage=>GetLevelFloat("DataA",0,0);
     public int SummonedUnitCount=>Math.Max(0,GetLevelInt("DataB",0,1));
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -90,7 +88,6 @@ public sealed class RuntimeBlackArrowMarkBuff : Buff
     internal string SummonedUnitId=>_unitId;
     internal int SummonCount=>_count;
     internal float SummonDuration=>_summonDuration;
-    public override string Name=>"黑暗之箭";
     protected override void OnBuffAdd()=>BlackArrowMarkBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>BlackArrowMarkBuffSystem.OnBuffRemove(this);
 

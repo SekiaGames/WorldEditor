@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float TotalLifeRestored=>GetLevelFloat("DataA",0,0);
     public float TotalManaRestored=>GetLevelFloat("DataB",0,0);
     public float RestorationDuration=>GetLevelFloat("Dur",0,0);
@@ -29,7 +28,6 @@ public sealed class RuntimeRejuvenationAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeMoonWellReplenishAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // AbilityMetaData.slk: Mbt1=Mana Gained, Mbt2=Hit Points Gained.
     public float TargetManaPerWellMana=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float LifePerWellMana=>Math.Max(0,GetLevelFloat("DataB",0,0));
@@ -70,7 +68,6 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
 
 
     internal bool RestoresMana=>restoresMana;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Amount=>Math.Max(0,GetLevelFloat(restoresMana?"DataB":"DataA",0,0));
     public int MaximumTargets=>Math.Max(1,GetLevelInt("DataE",0,int.MaxValue));
 

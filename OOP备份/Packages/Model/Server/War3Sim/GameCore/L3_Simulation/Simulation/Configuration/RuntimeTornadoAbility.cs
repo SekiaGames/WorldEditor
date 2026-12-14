@@ -12,7 +12,6 @@ public sealed class RuntimeTornadoAbility(War3ObjectData objects) : Ability
     internal War3ObjectData Objects=>objects;
     internal float _remaining;
     internal UnitLegacy _summoned;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public string SummonedUnitRawcode
     {
         get

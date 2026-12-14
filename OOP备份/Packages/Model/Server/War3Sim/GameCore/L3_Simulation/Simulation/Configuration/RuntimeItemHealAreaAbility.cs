@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemHealAreaAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();

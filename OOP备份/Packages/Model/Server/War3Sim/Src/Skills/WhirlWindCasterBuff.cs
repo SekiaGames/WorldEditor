@@ -7,7 +7,6 @@ public sealed class WhirlWindCasterBuff : Buff
 {
     protected override void OnBuffAdd()=>WhirlWindCasterBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>WhirlWindCasterBuffSystem.OnBuffRemove(this);
-    public override string Name => "剑刃风暴";
     internal readonly WhirlWind _ability;
     internal readonly float _pulseDamage;
     internal int _pulsesRemaining;

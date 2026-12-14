@@ -10,7 +10,7 @@ using static AbilityDataSystem;
 public abstract class Ability
 {
     public UnitLegacy Owner;
-    public virtual string Name => ObjectData?.GetString("Name",Rawcode)??Rawcode;
+    public string Name => AbilityNameTable.Resolve(this);
     public string Rawcode
     {
         get=>_unattached.Rawcode??"";
@@ -318,7 +318,7 @@ public abstract class Ability
     // Native targetless abilities resolve their own target at order time and
     // reject the order when nothing eligible exists (Aast 6f3df6e0 -> 0xdd).
     public virtual bool CheckCanTargetDestructable(object target, Vec2 point) => false;
-    public virtual AbilityTargetMode TargetMode => AbilityTargetMode.Any;
+    public AbilityTargetMode TargetMode => AbilityTargetModeTable.Resolve(this);
     // Some immediate orders (Cannibalize) search their own internal target.
     // Approach that unit without changing the spell's public/event target kind.
     public UnitLegacy ResolveCastApproachTarget(UnitLegacy target, Vec2 point)

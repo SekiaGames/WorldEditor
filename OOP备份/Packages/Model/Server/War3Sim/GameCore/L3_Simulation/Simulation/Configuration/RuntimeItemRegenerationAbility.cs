@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>NoTargetRequired?AbilityTargetMode.None:AbilityTargetMode.Unit;
+    public AbilityTargetMode ResolveTargetMode=>NoTargetRequired?AbilityTargetMode.None:AbilityTargetMode.Unit;
     public float RegenerationDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public float LifeRegenerationPerSecond { get {
         float divisor=RegenerationDuration>0?RegenerationDuration:1f;
@@ -58,8 +58,6 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
 public sealed class RuntimeItemRegenerationBuff(float lifePerSecond,
     float manaPerSecond,bool dispelOnAttack=true) : Buff
 {
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Item Regeneration")??"Item Regeneration";
     internal float LifePerSecond => lifePerSecond;
     internal float ManaPerSecond => manaPerSecond;
     protected override void OnBuffAdd()=>ItemRegenerationBuffSystem.OnBuffAdd(this);

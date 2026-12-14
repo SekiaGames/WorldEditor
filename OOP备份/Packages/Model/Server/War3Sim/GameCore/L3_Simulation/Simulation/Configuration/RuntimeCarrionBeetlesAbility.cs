@@ -8,7 +8,6 @@ public sealed class RuntimeCarrionBeetlesAbility(War3ObjectData objects) : Abili
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount=>CarrionBeetlesSystem.SummonCount(this);
     public int SecondarySummonCount=>CarrionBeetlesSystem.SecondarySummonCount(this);
     public int MaximumBeetles=>CarrionBeetlesSystem.MaximumBeetles(this);
@@ -42,7 +41,6 @@ public sealed class RuntimeCarrionBeetleBuff : Buff
     public RuntimeCarrionBeetleBuff(float duration) {_magic=false;initialDuration=duration;_spellStealable=false;TimedLife=true;}
 
     internal float InitialDuration=>initialDuration;
-    public override string Name=>"Carrion Scarab";
     protected override void OnBuffAdd()=>CarrionBeetleBuffSystem.OnBuffAdd(this);
 
 

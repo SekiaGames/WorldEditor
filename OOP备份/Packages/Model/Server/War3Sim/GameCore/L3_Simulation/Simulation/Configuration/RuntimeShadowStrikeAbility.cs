@@ -12,8 +12,6 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DecayingDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
@@ -140,9 +138,6 @@ public sealed class RuntimeShadowStrikeBuff
     internal float MoveSpeedReduction=>_moveSpeedReduction;
     internal float AttackSpeedReduction=>_attackSpeedReduction;
     internal float RecoveryPower=>_recoveryPower;
-
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Shadow Strike")??"Shadow Strike";
 
     protected override void OnBuffAdd()=>ShadowStrikeBuffSystem.OnBuffAdd(this);
 

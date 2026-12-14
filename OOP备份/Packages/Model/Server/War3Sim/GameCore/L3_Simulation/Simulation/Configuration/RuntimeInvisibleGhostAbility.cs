@@ -5,5 +5,4 @@
 
 public sealed class RuntimeInvisibleGhostAbility : RuntimePermanentInvisibilityAbility
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 }

@@ -14,7 +14,6 @@ public sealed class RuntimePhoenixEggBuff : Ability
     readonly War3ObjectData _objects;
     public War3ObjectData Objects=>_objects;
     public RuntimePhoenixEggBuff(War3ObjectData objects) { _objects = objects; _isPassiveOverride = true; NativeCommandProviderEmpty = true; }
-    public override string Name => "Phoenix Egg";
     internal bool _morphPending,_morphPauseApplied,_dismissed;
     public UnitLegacy Summoner { get; private set; }
     internal void SetSummoner(UnitLegacy summoner)=>Summoner=summoner;

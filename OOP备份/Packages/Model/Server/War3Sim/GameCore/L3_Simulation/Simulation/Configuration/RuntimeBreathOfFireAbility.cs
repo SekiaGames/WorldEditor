@@ -61,8 +61,6 @@ public sealed class RuntimeBreathOfFireBurnBuff : Buff
     internal float damagePerSecond;
     public RuntimeBreathOfFireBurnBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
     internal double _nextDamageAt,_burnEndsAt;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Breath of Fire")??"Breath of Fire";
     public float DamagePerSecond=>damagePerSecond;
 
     public bool RefreshBurn(float damage,float duration,UnitLegacy caster,Ability source)

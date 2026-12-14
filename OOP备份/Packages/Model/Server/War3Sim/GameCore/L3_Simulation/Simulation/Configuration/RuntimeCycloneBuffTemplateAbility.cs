@@ -10,9 +10,6 @@ public sealed class RuntimeCycloneBuffTemplateAbility : Buff
 {
     public RuntimeCycloneBuffTemplateAbility() { _positive = false; }
 
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip",ObjectData.GetString("Name","Cyclone"))??"Cyclone";
-
     protected override void OnBuffAdd() => CycloneBuffTemplateSystem.Apply(this);
 
     protected override void OnBuffRemove() => CycloneBuffTemplateSystem.Clear(this);

@@ -2,7 +2,6 @@
 
 public sealed class Evasion : Ability
 {
-    public override string Name => "闪避";
 
     public Evasion()
     {

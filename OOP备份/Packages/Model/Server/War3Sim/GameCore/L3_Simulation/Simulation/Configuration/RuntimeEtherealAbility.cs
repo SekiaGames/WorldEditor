@@ -8,6 +8,4 @@
 
 public sealed class RuntimeEtherealAbility : Ability
 {
-    public override string Name => ObjectData?.GetString("Name",
-        ObjectData.GetString("EditorName", Rawcode)) ?? Rawcode;
 }

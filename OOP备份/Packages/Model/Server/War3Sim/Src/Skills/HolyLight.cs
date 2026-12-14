@@ -5,8 +5,6 @@ namespace ET.OpenWC3;
 
 public sealed class HolyLight : Ability
 {
-    public override string Name => ObjectData?.GetString("Name", "圣光术") ?? "圣光术";
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.Unit;
     public float HealAmount = 200f;   // 按等级 (物编 DataA=200/400/600)
 
     public HolyLight() { OrderId = "holybolt"; Cooldown = 5f; ManaCost = 65f; CastRange = 800f; Learnable = true; MaxLevel = 3; Level = 0; }

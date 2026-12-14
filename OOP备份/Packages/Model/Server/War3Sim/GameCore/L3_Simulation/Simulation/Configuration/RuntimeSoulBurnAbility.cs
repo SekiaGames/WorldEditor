@@ -8,8 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSoulBurnAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamageAmount=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DamagePeriod=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
     public float DamagePenalty=>GetLevelFloat("DataC",0,0);
@@ -56,8 +54,6 @@ public sealed class RuntimeSoulBurnBuff : Buff
     internal float MoveReduction=>_moveReduction;
     internal float AttackSpeedReduction=>_attackSpeedReduction;
 
-    public override string Name=>ObjectData?.GetString("Bufftip","Soul Burn")
-        ??"Soul Burn";
     protected override void OnBuffAdd()=>SoulBurnBuffSystem.OnBuffAdd(this);
 
     protected override void OnBuffRemove()=>SoulBurnBuffSystem.OnBuffRemove(this);

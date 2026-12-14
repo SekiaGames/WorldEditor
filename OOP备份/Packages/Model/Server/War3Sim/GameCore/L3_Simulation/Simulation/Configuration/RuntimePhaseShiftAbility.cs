@@ -10,7 +10,6 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float PhaseDuration=>Math.Max(0,GetLevelFloat("Dur"));
 
     public void NotifyDamaged(ref DamageData damage,float dealt)
@@ -30,7 +29,6 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
 public sealed class RuntimePhaseShiftBuff : Buff
 {
 public RuntimePhaseShiftBuff() { _magic=false; }
-    public override string Name=>"Phase Shift";
     protected override void OnBuffAdd()=>PhaseShiftBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>PhaseShiftBuffSystem.OnBuffRemove(this);
 }

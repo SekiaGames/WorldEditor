@@ -12,8 +12,6 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
 {
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
-
     public float AttackSpeedBonus=>GetLevelFloat("DataA",0,0);
     public float DamageBonus=>GetLevelFloat("DataB",0,0);
     public float TreeDamageBonus=>GetLevelFloat("DataC",0,0);
@@ -60,8 +58,6 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeGrabTreeBuff(int maximumAttacks,int enabledAttackIndex,
     float attackSpeedBonus,float damageBonus,float treeDamageBonus) : Buff
 {
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Grab Tree")??"Grab Tree";
     public int MaximumAttacks=>maximumAttacks;
     public int EnabledAttackIndex=>enabledAttackIndex;
     public float AttackSpeedBonus=>attackSpeedBonus;

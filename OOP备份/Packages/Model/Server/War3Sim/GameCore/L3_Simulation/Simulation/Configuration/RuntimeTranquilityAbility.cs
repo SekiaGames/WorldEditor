@@ -24,7 +24,6 @@ public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Abi
     internal string RegenRawcode{get=>State()?.RegenRawcode??"";set{var s=Ensure();if(s!=null)s.RegenRawcode=value;}}
     internal Dictionary<UnitLegacy,RuntimeTranquilityRegenAbility> _recipients=>Ensure()?.Recipients;
     internal HashSet<UnitLegacy> _seen=>Ensure()?.Seen;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float HealingPerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -53,7 +52,6 @@ public sealed class RuntimeTranquilityRegenAbility : Ability
     readonly float _rate;
     public RuntimeTranquilityRegenAbility(float rate=0) { _rate = rate; _isPassiveOverride = true; }
     internal float RateValue => _rate;
-    public override string Name=>ObjectData?.GetString("Name","Tranquility Regen")??"Tranquility Regen";
     internal void AddSource(Ability source)=>TranquilityRegenSystem.AddSource(this,source);
     internal void RemoveSource(Ability source)=>TranquilityRegenSystem.RemoveSource(this,source);
 

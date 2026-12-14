@@ -11,8 +11,6 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
 
     internal COrderTarget ManualCommand;
     public int AttackEffectPriority=>ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)?0xb:0x18;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float BonusDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float MoveSpeedReduction => Math.Max(0, GetLevelFloat("DataB", 0, 0f));
     public float AttackSpeedReduction => Math.Max(0, GetLevelFloat("DataC", 0, 0f));
@@ -86,8 +84,6 @@ public sealed class RuntimeColdArrowsBuff : Buff
 
     public float InitialMoveSpeedReduction { get; }
     public float InitialAttackSpeedReduction { get; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Cold Arrows")??"Cold Arrows";
     protected override void OnBuffAdd()=>ColdArrowsBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ColdArrowsBuffSystem.OnBuffRemove(this);
 }

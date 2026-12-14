@@ -18,8 +18,6 @@ public sealed class RuntimeSilenceAbility(War3ObjectData objects) : Ability
         }
     }
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     public int AttacksPrevented=>GetLevelInt("DataA",0,0);
     public float MissChance=>GetLevelFloat("DataB",0,0);
     // 4e36d0 -> 4fab00/512d90 forwards DataC/DataD unchanged.
@@ -62,8 +60,6 @@ public sealed class RuntimeSilenceBuff : Buff
     public float MissChance=>_missChance;
     public float MoveSpeedFactor=>_moveSpeedFactor;
     public float AttackSpeedFactor=>_attackSpeedFactor;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Silence")??"Silence";
     protected override void OnBuffAdd()=>SilenceBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>SilenceBuffSystem.OnBuffRemove(this);
     public void ApplyOutgoingDamage(ref DamageData damage)

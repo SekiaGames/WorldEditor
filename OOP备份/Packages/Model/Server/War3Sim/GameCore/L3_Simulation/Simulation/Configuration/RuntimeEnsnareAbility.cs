@@ -11,7 +11,6 @@ public sealed class RuntimeEnsnareAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeEnsnareAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AirUnitLowerDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float AirUnitHeight=>Math.Max(0,GetLevelFloat("DataB",0,0));
 
@@ -89,8 +88,6 @@ public sealed class RuntimeEnsnareBuff : Buff
     internal float AirUnitHeight => _airUnitHeight;
     internal float MeleeRange => _meleeRange;
     public override bool BlocksWebAutoCast=>true;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Ensnare")??"Ensnare";
     protected override void OnBuffAdd()=>EnsnareBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>EnsnareBuffSystem.OnBuffRemove(this);
 }

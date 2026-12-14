@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AttackSpeedFactor=>GetLevelFloat("DataA",0,0);
     public float MoveSpeedFactor=>GetLevelFloat("DataB",0,0);
     public float ScaleFactor=>GetLevelFloat("DataC",0,0);
@@ -92,8 +91,6 @@ public sealed class RuntimeBloodlustBuff(
     internal float InitialAttackFactor=>attackSpeedFactor;
     internal float InitialMoveFactor=>moveSpeedFactor;
 
-    public override string Name=>
-        ObjectData?.GetString("Bufftip","Bloodlust")??"Bloodlust";
     public float AttackSpeedFactor=>BloodlustSystem.AttackSpeedFactor(this);
     public float MoveSpeedFactor=>BloodlustSystem.MoveSpeedFactor(this);
     public float ScaleFactor=>scaleFactor;

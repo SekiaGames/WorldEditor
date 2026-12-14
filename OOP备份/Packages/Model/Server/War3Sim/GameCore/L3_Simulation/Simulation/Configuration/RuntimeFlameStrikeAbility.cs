@@ -15,7 +15,6 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
         return objects?.GetBuff(effectId)?.GetString("EffectArt","")
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??""; } }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     // SpecialArt is a list of alternative eruption models, not simultaneous layers.
     public float FullDamage => Math.Max(0, GetLevelFloat("DataA", 0, 0f));
     public float FullDamageInterval => Math.Max(World.TickSeconds, GetLevelFloat("DataB", 0, 1f));

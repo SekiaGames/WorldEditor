@@ -51,7 +51,6 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
     // so replacing an order cannot immediately retry the same blocked tree.
     // 00ad50 initializes be727c to 10 seconds.
     readonly (int CreationNumber,double Until)[] _rejectedTrees=new (int,double)[8];
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     /// <summary>木材携带上限(DataB)。</summary>
     /// <summary>Ahar 每次采金量(DataC)。</summary>
     public int GoldPerTrip=>Math.Max(0,GetLevelInt("DataC"));
@@ -85,7 +84,6 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeReturnResourceAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int GoldAmount=>Math.Max(0,GetLevelInt("DataA",0,0));
     public int LumberAmount=>Math.Max(0,GetLevelInt("DataB",0,0));
 
@@ -130,7 +128,6 @@ public sealed class RuntimeDetectAbility : Ability
     // Stock Adts uses CasterArt/Casterattach for the tower's persistent sentry eye.
     internal readonly HashSet<UnitLegacy> Revealed=[];
     internal int DetectionPlayer{get;set;}=-1;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
 
@@ -154,7 +151,6 @@ public sealed class RuntimeTauntAbility : Ability
     public RuntimeTauntAbility() { _isPassiveOverride = false; }
     // Native +30c (6f5637e0) returns active instant-command flags 0x300001.
     // Custom maps may use a PassiveButtons texture for this castable ability.
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumTargets=>Math.Max(0,GetLevelInt("DataA",0,0));
     public TargetFlags AllowedTargets
     {
@@ -184,7 +180,6 @@ public sealed class RuntimeTauntAbility : Ability
 
 public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float InfectionDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float CloudDuration=>GetLevelFloat("DataC",0,0);
@@ -223,8 +218,6 @@ public sealed class RuntimePlagueBuff : Buff
     internal float DamagePerSecondValue => PlagueBuffSystem.DamagePerSecond(this);
     [StaticField]
     internal static int DamageIntervalTicks=>Math.Max(1,(int)MathF.Round(1f/World.TickSeconds));
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Plague")??"Plague";
     protected override void OnBuffAdd()=>PlagueBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove() { }
     public void Refresh(float duration,float damage,UnitLegacy caster,Ability source)=>
@@ -242,7 +235,6 @@ public sealed class RuntimePlagueBuff : Buff
 
 public sealed class RuntimeDetonateAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Damage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float DispelAmount=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public TargetFlags AllowedTargets

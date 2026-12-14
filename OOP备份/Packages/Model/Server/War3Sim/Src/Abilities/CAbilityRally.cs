@@ -7,7 +7,6 @@
 public sealed class CAbilityRally : Ability
 {
     public CAbilityRally() { _isPassiveOverride = true; }
-    public override string Name=>"集结点";
     public uint Flags20;
     public static COrderTarget CreateRequest(Vec2 point,object widget=null,int source=0)=>
         new(point,851980,source){Target64=widget,EventTargetKind=widget is UnitLegacy?EventTargetKind.UnitLegacy

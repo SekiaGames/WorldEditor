@@ -7,7 +7,6 @@ namespace ET.OpenWC3;
 public abstract class CAbilityGoldMineBase : Ability
 {
     public CAbilityGoldMineBase() { _isPassiveOverride = true; }
-    public override string Name=>ObjectData?.GetString("Name","Gold Mine")??"Gold Mine";
 }
 
 

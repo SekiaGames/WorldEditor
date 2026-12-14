@@ -15,7 +15,6 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     readonly War3ObjectData objects;
     public RuntimeCloudOfFogAbility(War3ObjectData objects) { this.objects = objects;  }
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int AttacksPrevented=>GetLevelInt("DataA",0,0);
     public float MissChance=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
     public float AttackSpeedFactor=>GetLevelFloat("DataC",0,0);
@@ -47,8 +46,6 @@ public sealed class RuntimeCloudOfFogBuff(
 
     public object Zone=>zone;
     internal bool Contains(UnitLegacy unit) => inside(unit);
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Cloud of Fog")??"Cloud of Fog";
 
     protected override void OnBuffAdd()=>CloudOfFogBuffSystem.OnBuffAdd(this);
 

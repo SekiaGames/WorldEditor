@@ -17,7 +17,6 @@ public sealed class RuntimeDefendAbility : Ability
         string value=GetLevelString(field,0);
         return string.IsNullOrWhiteSpace(value)?fallback:value;
     }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>DefendSystem.Active(this);
     public float RangedDamageFactor=>Math.Max(0,GetLevelFloat("DataA",0,1));
     public float MoveSpeedReduction=>Math.Clamp(GetLevelFloat("DataC",0,0),0,1);

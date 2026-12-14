@@ -40,8 +40,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeSpiritLinkAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float TransferredDamageFraction=>Math.Clamp(GetLevelFloat("DataA",0,0),0f,1f);
     // 物编 Aspl 实测 DataB=4(链接单位数上限, 非零) -> 中性化行为不变。
     // 计数语义用 1: 0 会让"可链接目标数为 0", 技能直接无效果且难归因;
@@ -93,8 +91,6 @@ public sealed class RuntimeSpiritLinkBuff : Buff
     public float TransferredFraction=>SpiritLinkBuffSystem.TransferredFraction(this);
     public void Refresh(RuntimeSpiritLinkAbility source,float fraction,float duration)=>
         SpiritLinkBuffSystem.Refresh(this,source,fraction,duration);
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Spirit Link")??"Spirit Link";
 
     protected override void OnBuffAdd()=>SpiritLinkBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>SpiritLinkBuffSystem.OnBuffRemove(this);
@@ -128,8 +124,6 @@ public sealed class MeldOrder : COrder
 
 public sealed class RuntimeSubmergeAbility(War3ObjectData objects) : Ability
 {
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float TransformDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public string SubmergedUnitRawcode
     {
@@ -163,8 +157,6 @@ public sealed class RuntimeSubmergeBuff(
     protected override void OnBuffRemove()=>SubmergeBuffSystem.OnBuffRemove(this);
     public string SubmergedUnitRawcode=>submergedUnit;
     public string SubmergedArtRawcode=>submergedArt;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Submerge")??"Submerge";
 
 }
 #endregion
@@ -179,8 +171,6 @@ public sealed class RuntimeShadowMeldAbility : Ability
 
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     // Ashm uses CAbilityShadowMeld. Ahid has its own physical ambush
     // handler (RuntimeHideAbility); its object fields must not supply an
     // independent night-fade effect. Native 4f9f60 caches DataA/B/C;

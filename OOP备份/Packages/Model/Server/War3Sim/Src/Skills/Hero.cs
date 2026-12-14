@@ -43,7 +43,6 @@ public sealed class Hero : Ability
     }
 
     public Hero() { _intrinsicMorphPersistence = true; }
-    public override string Name => "英雄";
     private HeroProgression _detached;
     private ref HeroProgression Live
     {

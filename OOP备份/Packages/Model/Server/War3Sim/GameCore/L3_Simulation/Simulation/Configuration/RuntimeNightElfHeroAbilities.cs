@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeManaBurnAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float MaximumManaDrained=>Math.Max(0,GetLevelFloat("DataA",0,0));
     // WE 字段名: DataB=射箭延迟(0.25s), DataC=箭矢生命周期(1s) — 不是伤害比率。
     public float LaunchDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
@@ -35,7 +34,6 @@ public sealed class RuntimeManaBurnAbility : Ability
 public sealed class RuntimeForceOfNatureAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int MaximumTrees=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float SummonedDuration=>Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
     public string SummonedUnitRawcode

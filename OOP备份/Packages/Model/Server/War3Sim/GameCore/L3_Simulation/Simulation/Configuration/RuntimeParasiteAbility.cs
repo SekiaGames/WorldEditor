@@ -10,8 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeParasiteAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float TechDurationBonus
     {
         get => ParasiteAbilitySystem.TechDurationBonus(this);
@@ -49,8 +47,6 @@ public sealed class RuntimeParasiteBuff : Buff
     public float DamagePerSecond=>ParasiteBuffSystem.DamagePerSecond(this);
     public int SpawnCount=>ParasiteBuffSystem.SpawnCount(this);
     public string SpawnUnitRawcode=>ParasiteBuffSystem.SpawnUnitRawcode(this);
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Parasite")??"Parasite";
     protected override void OnBuffAdd()=>ParasiteBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove() { }
 }

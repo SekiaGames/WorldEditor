@@ -9,7 +9,6 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal RuntimeDivineShieldBuff _shield;
     public bool Active => _shield != null && Owner?.Abilities.Contains(_shield) == true;
     public bool CanDeactivate => GetLevelFloat("DataA",0,0)!=0
@@ -43,8 +42,6 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeDivineShieldBuff : Buff
 {
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Divine Shield")??"Divine Shield";
     protected override void OnBuffAdd()=>Owner.AddState(StateModType.Invulnerable);
     protected override void OnBuffRemove()=>Owner.RemoveState(StateModType.Invulnerable);
 

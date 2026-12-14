@@ -32,8 +32,6 @@ public sealed class RuntimeGoldMineDepletion : Ability
         _refund=refund;
     }
 
-    public override string Name=>"Depleted Mine Unsummon";
-
 
 
 

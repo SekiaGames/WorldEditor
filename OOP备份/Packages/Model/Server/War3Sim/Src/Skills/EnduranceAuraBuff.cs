@@ -26,7 +26,6 @@ public sealed class EnduranceAuraBuff : AuraBuff
 
     protected override void OnBuffAdd()=>EnduranceAuraBuffLifecycleSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>EnduranceAuraBuffLifecycleSystem.OnBuffRemove(this);
-    public override string Name => "耐久";
 
 
 

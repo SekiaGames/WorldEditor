@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float GoldCostFactor=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float LumberCostFactor=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataC",0,0));

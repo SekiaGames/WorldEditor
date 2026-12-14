@@ -13,7 +13,6 @@ public sealed class RuntimeDarkPortalAbility(War3ObjectData objects) : Ability
         .Where(id=>id.Length>=4).Select(id=>id[..4]).ToArray();
     EntityRef<War3DarkPortalOpening> _opening;
     internal EntityRef<War3DarkPortalOpening> Opening{get=>_opening;set=>_opening=value;}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int MinimumSummonCount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public int MaximumSummonCount=>Math.Max(MinimumSummonCount,GetLevelInt("DataC",0,MinimumSummonCount));
     public float SummonDelay=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -32,7 +31,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
     internal RuntimeInfernoAbility _inferno;
     internal EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int InfernalCount=>Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
         GetLevelFloat("DataB",0,1)));
     public float ImpactInterval=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -70,7 +68,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeVengeanceAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount=>Math.Max(0,GetLevelInt("DataA",0,1));
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public string SummonedUnitRawcode=>NormalizeRawcode(GetLevelString("UnitID",0));
@@ -89,7 +86,6 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
 
 
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount=>Math.Max(0,ReadCount("DataA"));
     public int SecondarySummonCount=>Math.Max(0,ReadCount("DataB"));
     public int MaximumSpirits=>ReadCount("DataE");
@@ -148,7 +144,6 @@ public sealed class RuntimeFrostArmorAbility : Ability
                 :targets;
         }
     }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float ArmorDuration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float ArmorBonus=>GetLevelFloat("DataB",0,0);
     public float NormalSlowDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -196,7 +191,6 @@ public sealed class RuntimeFrostArmorBuff : Buff
         this.objects=objects;
         _visualAttachmentPoint="chest";
     }
-    public override string Name=>ObjectData?.GetString("Bufftip","Frost Armor")??"Frost Armor";
     public float ArmorValue=>armor;
     public float SlowDuration=>slowDuration;
     public string SlowRawcode=>slowRawcode;

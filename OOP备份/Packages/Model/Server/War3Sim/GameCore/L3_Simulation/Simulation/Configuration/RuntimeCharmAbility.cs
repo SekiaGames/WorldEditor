@@ -6,7 +6,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeCharmAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();

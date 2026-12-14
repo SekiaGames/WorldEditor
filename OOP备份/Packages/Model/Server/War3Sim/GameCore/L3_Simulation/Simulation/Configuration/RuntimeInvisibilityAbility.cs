@@ -4,7 +4,6 @@
 public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
 
     public bool AllowsQueue(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
@@ -15,8 +14,6 @@ public sealed class RuntimeInvisibilityAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeInvisibilityBuff(float transitionTime) : Buff
 {
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Invisibility")??"Invisibility";
     public float TransitionTime=>transitionTime;
 
     public void RefreshDuration(float duration)

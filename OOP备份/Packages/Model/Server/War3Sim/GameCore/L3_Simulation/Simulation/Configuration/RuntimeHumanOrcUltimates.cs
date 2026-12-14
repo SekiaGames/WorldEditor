@@ -15,7 +15,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
     internal float ScanRemaining{get=>State()?.ScanRemaining??0;set{var s=Ensure();if(s!=null)s.ScanRemaining=value;}}
     internal float RefreshRemaining{get=>State()?.RefreshRemaining??0;set{var s=Ensure();if(s!=null)s.RefreshRemaining=value;}}
     internal HashSet<UnitLegacy> RangeMembers{get=>State()?.RangeMembers??new HashSet<UnitLegacy>();set{var s=Ensure();if(s!=null)s.RangeMembers=value;}}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
 
@@ -28,7 +27,6 @@ public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ab
 public sealed class RuntimeVoodooBuff : Buff
 {
 public RuntimeVoodooBuff() { _magic=false; }
-    public override string Name=>ObjectData?.GetString("Bufftip","Voodoo")??"Voodoo";
     protected override void OnBuffAdd()=>VoodooBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>VoodooBuffSystem.OnBuffRemove(this);
     public void RefreshProtection()
@@ -50,7 +48,6 @@ public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Abil
     internal Vec2 ChannelPoint{get=>Point;set=>Point=value;}
     internal float Remaining{get=>State()?.Remaining??0;set{var s=Ensure();if(s!=null)s.Remaining=value;}}
     internal float TickRemaining{get=>State()?.TickRemaining??0;set{var s=Ensure();if(s!=null)s.TickRemaining=value;}}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,GetLevelFloat("HeroDur",0,0)));
     // Game.dll 5b8950 delays effect creation by DataA; 5b37b0 then
     // schedules each following effect pulse at one second.
@@ -90,7 +87,6 @@ public sealed class RuntimeEarthquakeBuff : Buff
     public float MoveSpeedReduction=>EarthquakeBuffSystem.Reduction(this);
     public RuntimeEarthquakeAbility Earthquake=>_sourceAbility;
     public void RefreshSlow(float reduction)=>EarthquakeBuffSystem.RefreshSlow(this,reduction);
-    public override string Name=>"Earthquake";
     protected override void OnBuffAdd()=>EarthquakeBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>EarthquakeBuffSystem.OnBuffRemove(this);
     internal void RefreshEarthquakeExpiration()=>RefreshExpiration();
@@ -105,7 +101,6 @@ public sealed class RuntimeMassTeleportAbility : Ability
     internal UnitLegacy Destination;
     internal float Remaining;
     internal bool DestinationLocked;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int NumberOfUnitsTeleported=>RuntimeAbilityNumbers.ConvertFloatMiniToInt(GetLevelFloat("DataA",0,0));
     public float CastingDelay=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public bool UseTeleportClustering=>GetLevelInt("DataC",0,0)!=0;

@@ -9,7 +9,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Destructable;
     public float Duration=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float SightRadius=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float Height=>Math.Max(0,GetLevelFloat("DataC",0,0));

@@ -20,8 +20,6 @@ public sealed class RuntimeAttributeModSkillAbility : Ability
     UnitAttributeMods State()=>Owner?.EcsUnit?.GetComponent<UnitAttributeMods>();
     UnitAttributeMods Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitAttributeMods>()??u.AddComponent<UnitAttributeMods>();}return s;}
 
-    public override string Name=>ObjectData?.GetString("Name",
-        ObjectData.GetString("EditorName",Rawcode))??Rawcode;
     public int AgilityBonus=>State()?.Agility??0;
     public int IntelligenceBonus=>State()?.Intelligence??0;
     public int StrengthBonus=>State()?.Strength??0;

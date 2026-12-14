@@ -8,7 +8,6 @@
 
 public sealed class Immolation : Ability
 {
-    public override string Name => "献祭";
     public float DamagePerInterval = 35f;
     public float ManaDrainedPerSecond = 5f;
     public float AreaOfEffect = 160f;

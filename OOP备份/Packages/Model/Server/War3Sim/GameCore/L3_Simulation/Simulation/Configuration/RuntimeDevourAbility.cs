@@ -12,7 +12,6 @@ public sealed class RuntimeDevourAbility : Ability
     internal UnitDevourState State()=>Owner?.EcsUnit?.GetComponent<UnitDevourState>();
     internal UnitDevourState Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDevourState>()??u.AddComponent<UnitDevourState>();}return s;}
     internal float DamageClock;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     // Advc is the cargo/digestion data provider, never a second cast button.
     public int MaximumUnitLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float DamagePerSecond { get {

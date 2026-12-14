@@ -40,8 +40,6 @@ public sealed class RuntimeSlowAuraBuff : AuraBuff
         this.attackSpeedFactor=attackSpeedFactor;
         _positive=moveSpeedFactor>=0&&attackSpeedFactor>=0;
     }
-    public override string Name=>ObjectData?.GetString("Bufftip","Slow Aura")
-        ??"Slow Aura";
     public float MoveSpeedFactor=>moveSpeedFactor;
     public float AttackSpeedFactor=>attackSpeedFactor;
 

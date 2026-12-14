@@ -12,7 +12,6 @@ public sealed class RuntimeSpikedCarapaceAbility : Ability
 
 
 
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float ReturnedDamageFactor=>GetLevelFloat("DataA",0,0);
     public float ReceivedDamageFactor=>GetLevelFloat("DataB",0,1);
     public float DefenseBonus=>GetLevelFloat("DataC",0,0);

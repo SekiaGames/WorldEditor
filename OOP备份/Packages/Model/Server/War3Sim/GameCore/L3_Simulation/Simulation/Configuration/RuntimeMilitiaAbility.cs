@@ -10,8 +10,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 {
 
 
-    public override string Name=>"战斗号召";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     internal War3ObjectData Objects=>objects;
     public string NormalForm=>GetLevelString("DataA");
     public string MilitiaForm=>GetLevelString("DataB");
@@ -40,7 +38,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     internal string NormalForm=>_normal;
     internal string MilitiaForm=>_militia;
 
-        public override string Name=>"民兵";
         protected override void OnBuffAdd() { }
         protected override void OnBuffRemove()=>MilitiaSystem.OnLifetimeRemoved(this);
     }
@@ -50,8 +47,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
 
 public sealed class RuntimeCallToArmsAbility : Ability
 {
-    public override string Name=>"战斗号召";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active {get;internal set;}
     public bool AcceptsCastOrder(int order)=>order==852082?!Active:order==852083&&Active;
 

@@ -32,7 +32,6 @@ public class RuntimeAlternateFormAbility(
     {
         if(morphAnimation) OverrideCastAnimation("Morph", Array.Empty<string>());
     }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string BaseCode=>baseCode;
     public string NormalFormId=>AlternateFormAbilitySystem.NormalizeRawcode(GetLevelString("DataA",0));
     public string AlternateFormId

@@ -11,7 +11,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeRaiseDeadAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int SummonCount=>RaiseDeadSystem.SummonCount(this);
     public string SummonedUnitRawcode=>RaiseDeadSystem.SummonedUnitRawcode(this);
     public int SecondarySummonCount=>RaiseDeadSystem.SecondarySummonCount(this);

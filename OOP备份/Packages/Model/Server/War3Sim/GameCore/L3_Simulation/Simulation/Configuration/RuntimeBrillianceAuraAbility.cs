@@ -38,8 +38,6 @@ public sealed class RuntimeBrillianceAuraBuff(
         get => BrillianceAuraSystem.Remaining(this);
         set => BrillianceAuraSystem.SetRemaining(this,value);
     }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Brilliance Aura")??"Brilliance Aura";
     public float ManaRegeneration=>BrillianceAuraSystem.ManaRegeneration(this);
 
     protected override void OnBuffAdd()=>BrillianceAuraSystem.OnBuffAdd(this);

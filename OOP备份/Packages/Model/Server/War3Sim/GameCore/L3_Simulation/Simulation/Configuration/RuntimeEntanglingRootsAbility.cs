@@ -6,7 +6,6 @@
 public sealed class RuntimeEntanglingRootsAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamagePerSecond=>EntanglingRootsAbilitySystem.DamagePerSecond(this);
     public float NormalDuration=>EntanglingRootsAbilitySystem.NormalDuration(this);
     public float HeroDuration=>EntanglingRootsAbilitySystem.HeroDuration(this);
@@ -28,8 +27,6 @@ public sealed class RuntimeEntanglingRootsBuff : Buff
     public override bool BlocksWebAutoCast=>true;
     internal float InitialDamagePerSecond { get; }
     public float DamagePerSecond=>EntanglingRootsBuffSystem.DamagePerSecond(this);
-    public override string Name=>ObjectData?.GetString("Bufftip","Entangling Roots")
-        ??"Entangling Roots";
     protected override void OnBuffAdd()=>EntanglingRootsBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>EntanglingRootsBuffSystem.OnBuffRemove(this);
 }

@@ -11,7 +11,6 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
 
     public int AttackEffectPriority=>0xb;
     public bool StopsAttackEffectSelection=>false; // Shared 4c54e0.
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public float CriticalPercent=>GetLevelFloat("DataA",0,0);
     public float CriticalChance=>Math.Clamp(CriticalPercent/100f,0,1);
     public float CriticalMultiplier=>Math.Max(1,GetLevelFloat("DataB",0,1));

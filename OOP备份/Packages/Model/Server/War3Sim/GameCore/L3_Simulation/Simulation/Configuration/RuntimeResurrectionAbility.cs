@@ -13,7 +13,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeResurrectionAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumCorpses=>Math.Max(0,GetLevelInt("DataA",0,1));
 
 

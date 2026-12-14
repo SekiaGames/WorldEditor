@@ -7,7 +7,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeHealingWaveAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float InitialHealing=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public int TargetCount=>Math.Max(1,GetLevelInt("DataB",0,1));
     public float LossFactor=>Math.Clamp(GetLevelFloat("DataC",0,0),0,1);
@@ -43,7 +42,6 @@ public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : A
     internal string BuffRawcode{get=>State()?.BuffRawcode??"";set{var s=Ensure();if(s!=null)s.BuffRawcode=value;}}
     internal EntityRef<War3SpecialEffect> _areaArt{get=>State()?.AreaArt??default;set{var s=Ensure();if(s!=null)s.AreaArt=value;}}
     internal Dictionary<UnitLegacy,RuntimeDeathDecayBuff> _members=>Ensure()?.Members;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float LifeFractionPerSecond=>GetLevelFloat("DataA",0,0);
     public float DamageInterval=>1f;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -69,7 +67,6 @@ public sealed class RuntimeDeathDecayBuff : Buff
     readonly float initialDelay;
     public RuntimeDeathDecayBuff(float fraction, float initialDelay) { this.fraction = fraction; this.initialDelay = initialDelay; _positive = false; }
     internal float Fraction => fraction;
-    public override string Name=>ObjectData?.GetString("Bufftip","Death and Decay")??"Death and Decay";
     public float InitialDelay=>initialDelay;
     public void AddRegion()=>DeathDecayBuffSystem.AddRegion(this);
     public void RemoveRegion()=>DeathDecayBuffSystem.RemoveRegion(this);

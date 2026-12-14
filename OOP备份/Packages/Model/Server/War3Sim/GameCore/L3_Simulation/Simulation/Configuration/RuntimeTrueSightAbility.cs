@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeTrueSightAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int DetectionType=>GetLevelInt("DataA",0,0);
     public float RevealDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public string RevealBuffRawcode { get { string value=GetLevelString("BuffID",0);

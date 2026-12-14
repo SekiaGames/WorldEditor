@@ -35,8 +35,6 @@ public abstract class AuraAbility : Ability
         set => ET.OpenWC3.Game.AuraAbilityStateSystem.SetAuraLevel(this, value);
     }
 
-    public override string Name => "光环";
-
     // 3D99A0 checks this before creating OR refreshing any recipient, including
     // self. 4709E0 queries effect +198, not silence or the displayed skin.
     public bool CanBestowInCurrentForm

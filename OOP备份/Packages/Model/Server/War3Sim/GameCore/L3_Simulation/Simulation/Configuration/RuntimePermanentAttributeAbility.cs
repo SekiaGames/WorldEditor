@@ -5,7 +5,6 @@
 
 public sealed class RuntimePermanentAttributeAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 
 
 

@@ -7,8 +7,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeMetamorphosisAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public string NormalFormUnitId=>Normalize(GetLevelString("DataA",0));
     public string AlternateFormUnitId=>Normalize(GetLevelString("UnitID",0));
     public float LifeBonus=>Math.Max(0,GetLevelFloat("DataE",0,0));
@@ -35,7 +33,5 @@ public sealed class RuntimeMetamorphosisBuff : Buff
     protected override void OnBuffAdd()=>MetamorphosisBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>MetamorphosisBuffSystem.OnBuffRemove(this);
     public string AlternateFormUnitId { get; set; }="";
-    public override string Name=>ObjectData?.GetString("Bufftip","Metamorphosis")
-        ??"Metamorphosis";
 
 }

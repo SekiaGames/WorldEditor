@@ -5,7 +5,6 @@
 
 public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {
@@ -53,7 +52,6 @@ public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Abil
 public sealed class RuntimeLightningShieldAoeBuff : Buff
 {
     public RuntimeLightningShieldAoeBuff() {_magic=false; _positive=false; }
-    public override string Name=>ObjectData?.GetString("Bufftip","Lightning Shield")??"Lightning Shield";
     protected override void OnBuffAdd(){}
     protected override void OnBuffRemove(){}
 }

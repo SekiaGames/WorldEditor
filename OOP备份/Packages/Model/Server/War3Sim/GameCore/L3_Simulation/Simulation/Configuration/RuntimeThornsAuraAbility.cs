@@ -29,8 +29,6 @@ public sealed class RuntimeThornsAuraAbility : AuraAbility
 public sealed class RuntimeThornsAuraBuff(
     float returnedDamage,bool percentage) : AuraBuff
 {
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Thorns Aura")??"Thorns Aura";
     public float ReturnedDamage=>returnedDamage;
     public bool Percentage=>percentage;
     protected override void OnBuffAdd() { }

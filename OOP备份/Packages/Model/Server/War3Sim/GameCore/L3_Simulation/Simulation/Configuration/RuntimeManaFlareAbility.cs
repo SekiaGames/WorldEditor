@@ -22,7 +22,6 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     internal RuntimeManaFlareBuff _buff;
     UnitManaFlare State()=>Owner?.EcsUnit?.GetComponent<UnitManaFlare>();
     internal UnitManaFlare Ensure(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitManaFlare>()??u.AddComponent<UnitManaFlare>();}return s;}
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>_buff!=null&&Owner?.Alive==true&&!Owner.Removed;
     public float Remaining=>_buff?.RemainingSeconds??0;
     public float ReactionReadyAt{get=>(float)(State()?.ReactionReadyAt??0);set{var s=Ensure();if(s!=null)s.ReactionReadyAt=value;}}
@@ -81,7 +80,6 @@ public sealed class RuntimeManaFlareBuff : Buff
     public RuntimeManaFlareBuff(float armor) { _armor=armor; _magic=false; }
 
     internal float InitialArmor=>_armor;
-    public override string Name=>"Mana Flare";
     protected override void OnBuffAdd()=>ManaFlareBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ManaFlareBuffSystem.OnBuffRemove(this);
 }

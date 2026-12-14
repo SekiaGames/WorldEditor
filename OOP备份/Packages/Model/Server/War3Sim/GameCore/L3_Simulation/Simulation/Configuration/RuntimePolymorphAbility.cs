@@ -8,8 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public TargetFlags AllowedTargets { get {
@@ -45,7 +43,6 @@ public sealed class RuntimePolymorphBuff
     public bool CargoCostActive=>cargoCost.HasValue;
     public int CargoCost=>cargoCost.GetValueOrDefault();
     internal string Transformation=>initialTransformation;
-    public override string Name=>"Polymorph";
     protected override void OnBuffAdd()=>PolymorphBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>PolymorphBuffSystem.OnBuffRemove(this);
 }

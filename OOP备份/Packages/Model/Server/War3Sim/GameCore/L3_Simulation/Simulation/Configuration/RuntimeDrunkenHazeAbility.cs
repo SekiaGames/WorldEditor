@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeDrunkenHazeAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.UnitOrPoint;
     public float FireDamageIncrease=>GetLevelFloat("DataA",0,0);
     public float MissChance=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
     public float MoveSpeedReduction=>Math.Max(0,GetLevelFloat("DataC",0,0));
@@ -28,8 +27,6 @@ public sealed class RuntimeDrunkenHazeBuff(
     float missChance,float moveSpeedReduction,float fireDamageIncrease) : Buff
 {
     internal float MoveSpeedReduction=>moveSpeedReduction;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Drunken Haze")??"Drunken Haze";
     public float MissChance=>missChance;
     public float FireDamageIncrease=>fireDamageIncrease;
 

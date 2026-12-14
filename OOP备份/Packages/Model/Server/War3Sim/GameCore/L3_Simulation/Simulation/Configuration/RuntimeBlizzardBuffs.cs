@@ -36,7 +36,6 @@ sealed class RuntimeBlizzardDotBuff : RuntimeBlizzardTimedBuff
     internal float InitialRate => initialRate;
     internal void ExtendBlizzardDuration(float duration)=>Extend(duration);
     internal float DeadlineValue { get => Deadline; set => Deadline = value; }
-    public override string Name=>ObjectData?.GetString("Bufftip","Blizzard")??"Blizzard";
     protected override void OnBuffAdd(){base.OnBuffAdd();BlizzardDotBuffSystem.OnBuffAdd(this);}
     protected override void OnBuffRemove()=>BlizzardDotBuffSystem.OnBuffRemove(this);
     public void Refresh(float duration,float newRate,UnitLegacy caster,Ability ability)=>
@@ -50,6 +49,5 @@ sealed class RuntimeBlizzardMarkerBuff : RuntimeBlizzardTimedBuff
     readonly float damage;
     public RuntimeBlizzardMarkerBuff(float damage) { this.damage = damage; Damage = damage; _positive = true; }
     public float Damage {get;private set;}
-    public override string Name=>"Blizzard wave marker";
     public void Refresh(float duration,float damage){Damage=damage;Extend(duration);}
 }

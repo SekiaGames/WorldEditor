@@ -11,7 +11,6 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
 
     internal Vec2 _center;
     internal int _nextWaveTick;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float HealingPerWave=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,0));
     public int MissileCount=>Math.Max(0,GetLevelInt("DataC",0,0));

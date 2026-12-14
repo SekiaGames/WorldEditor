@@ -17,7 +17,6 @@ public sealed class StunBuff : Buff
     // priest Dispel's native filter requires this magic predicate.
     // +330=3DCD20 delegates to the same nonmagic predicate.
     // Native CBuffStun +334=3DD150 rejects Spell Steal independently of dispel.
-    public override string Name => "眩晕";
     protected override void OnBuffAdd()=>StunBuffStateSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>StunBuffStateSystem.OnBuffRemove(this);
     public StunBuff(float duration) { _positive = false; _magic = false; _spellStealable = false; Duration = duration; }

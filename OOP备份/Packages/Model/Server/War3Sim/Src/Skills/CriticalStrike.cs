@@ -6,8 +6,6 @@ public sealed class CriticalStrike : Ability
     public bool StopsAttackEffectSelection => false;
 
 
-    public override string Name => "致命一击";
-
     public CriticalStrike()
     {
         OrderId = "criticalstrike";

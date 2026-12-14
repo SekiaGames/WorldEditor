@@ -9,7 +9,6 @@ namespace ET.OpenWC3;
 
 public sealed class VampiricAura : AuraAbility
 {
-    public override string Name => "吸血光环";
     public VampiricAura()
     {
         OrderId = "auravampiric";
@@ -33,7 +32,6 @@ public sealed class VampiricAuraBuff : AuraBuff
         set => LegacyAuraBuffSystem.SetVampiricRemaining(this, value);
     }
     public float LifeStealPct;   // 0.15 = 吸取造成伤害的 15%
-    public override string Name => "吸血";
 
 
     public void RefreshFrom(VampiricAura aura,int level)
@@ -55,8 +53,6 @@ public sealed class VampiricAuraBuff : AuraBuff
 
 public sealed class FarSight : Ability
 {
-    public override string Name => "远视";
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.Point;
 
     public FarSight() { OrderId = "farsight"; Learnable = true; MaxLevel = 3; Level = 0; }
 
@@ -80,7 +76,6 @@ public sealed class FarSightRevealBuff : Buff
         Duration = duration;
         _detectionMode=detectionMode;
     }
-    public override string Name => "远视揭示";
     protected override void OnBuffAdd()=>CampaignAndAuraBuffSystem.FarSightReveal_OnBuffAdd(this);
 
     protected override void OnBuffRemove() { }
@@ -100,8 +95,6 @@ public sealed class FarSightRevealBuff : Buff
 
 public sealed class FingerOfDeath : Ability
 {
-    public override string Name => "死亡之指";
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.Unit;
 
     public FingerOfDeath() { OrderId = "fingerofdeath"; Learnable = true; MaxLevel = 1; Level = 0; }
 
@@ -113,8 +106,6 @@ public sealed class FingerOfDeath : Ability
 
 public sealed class SoulPreservation : Ability
 {
-    public override string Name => "灵魂保存";
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.Unit;
 
     public SoulPreservation() { OrderId = "soulpreservation"; Learnable = true; MaxLevel = 1; Level = 0; }
     public IRuntimeObjectData PreservationBuffData { get; set; }
@@ -135,7 +126,6 @@ public SoulPreservationBuff() { _magic=false; }
     }
     protected override void OnBuffAdd()=>SoulPreservationBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>SoulPreservationBuffSystem.OnBuffRemove(this);
-    public override string Name=>"灵魂保存";
     public Action<UnitLegacy> MagicImmunityCleanup { get; init; }
     public void RefreshPreservation(float duration)
     {
@@ -152,8 +142,6 @@ public SoulPreservationBuff() { _magic=false; }
 
 public sealed class DarkConversion : Ability
 {
-    public override string Name => "黑暗转换";
-    public override AbilityTargetMode TargetMode => AbilityTargetMode.Unit;
 
     public DarkConversion() { OrderId = "darkconversion"; Learnable = true; MaxLevel = 1; Level = 0; }
     public override (float Point, float Recovery) PrepareCastTiming(UnitLegacy target)
@@ -176,7 +164,6 @@ sealed class DarkConversionBuff : Buff
     }
     protected override void OnBuffAdd()=>DarkConversionBuffStateSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>DarkConversionBuffStateSystem.OnBuffRemove(this);
-    public override string Name => "黑暗转换";
 
 
 }

@@ -31,7 +31,6 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         }
     }
     internal IReadOnlyList<string> LightningEffects2=>_lightningEffects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float Duration=>Math.Max(0,GetLevelFloat("Dur"));
     public float Damage=>Math.Max(0,GetLevelFloat("DataA"));
     public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB"));
@@ -142,7 +141,6 @@ public class RuntimeMonsoonDrainAbility : Ability
         _monsoon=monsoon;_source=source;_initial=initial;
         _damage=building?ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(damage,buildingFactor):damage;
     }
-    public override string Name=>ObjectData?.GetString("Name","Monsoon Drain")??"Monsoon Drain";
     internal void AddSource(Ability source)=>MonsoonDrainSystem.AddSource(this,source);
     internal void RemoveSource(Ability source)=>MonsoonDrainSystem.RemoveSource(this,source);
 

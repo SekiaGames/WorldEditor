@@ -5,8 +5,6 @@ namespace ET.OpenWC3;
 
 public sealed class Blink : Ability
 {
-    public override string Name => "闪烁";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public float MinimumRange => Math.Max(0,GetLevelFloat("DataB",fallback:0f));
     public float MaximumRange => Math.Max(0,GetLevelFloat("DataA",fallback:0f));
     public Blink() { OrderId = "blink"; Cooldown = 10f; ManaCost = 50f; Learnable = true; MaxLevel = 3; Level = 0; }

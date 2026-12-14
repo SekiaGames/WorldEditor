@@ -10,8 +10,6 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 
 
     internal EntityRef<War3Volcano> _volcano;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int RingCount=>GetLevelInt("DataA",0,0);
     public int WaveCount=>Math.Max(0,GetLevelInt("DataB",0,0));
     public float WaveInterval=>Math.Max(World.TickSeconds,GetLevelFloat("DataC",0,0));
@@ -30,7 +28,6 @@ public sealed class RuntimeVolcanoAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeVolcanoHitBuff : Buff
 {
     public RuntimeVolcanoHitBuff() { _positive=false; }
-    public override string Name=>"火山波次标记";
     public float Damage;
     public void Refresh(float duration){Duration=duration;ApplyOnAdd();}
     protected override void OnBuffAdd(){}

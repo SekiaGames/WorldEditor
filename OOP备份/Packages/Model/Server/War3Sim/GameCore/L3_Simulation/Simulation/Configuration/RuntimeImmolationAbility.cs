@@ -15,7 +15,6 @@ public sealed class RuntimeImmolationAbility : Ability
     internal War3ObjectData Objects=>_objects;
 
     public RuntimeImmolationAbility(War3ObjectData objects)=>_objects=objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public bool Active=>ImmolationSystem.Active(this);
     public bool AcceptsCastOrder(int order)=>order==852177&&!Active||order==852178&&Active;
     public float DamagePerInterval=>Math.Max(0,GetLevelFloat("DataA",0,0));

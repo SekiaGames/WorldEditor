@@ -49,8 +49,6 @@ public sealed class RuntimeLifeRegenerationAuraBuff : AuraBuff
         set => LifeRegenerationAuraSystem.SetRemaining(this,value);
     }
 
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Life Regeneration Aura")??"Life Regeneration Aura";
     public float LifeRegeneration=>LifeRegenerationAuraSystem.LifeRegeneration(this);
 
     protected override void OnBuffAdd()=>LifeRegenerationAuraSystem.OnBuffAdd(this);

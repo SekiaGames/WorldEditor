@@ -42,8 +42,6 @@ public sealed class RuntimeNeutralRegenBuff(
     internal float InitialLifeFactor=>lifeRegenerationFactor;
     internal float InitialManaFactor=>manaRegenerationFactor;
 
-    public override string Name=>ObjectData?.GetString("Name","Neutral Regeneration")
-        ??"Neutral Regeneration";
     public string BuffRawcode
     {
         get => NeutralRegenSystem.BuffRawcode(this);

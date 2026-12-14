@@ -10,8 +10,6 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
 {
 
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public int MaximumTargetLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float HexMoveSpeed=>100;
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -117,7 +115,6 @@ public sealed class RuntimeHexBuff
     public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
     public TargetFlags SourceTargetRules { get; private set; }=
         TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
-    public override string Name=>ObjectData?.GetString("Bufftip","Hex")??"Hex";
     // Native 3fa750 -> context[1] -> 515320 stores the current level's mask.
     // Recasts replace it; later source-object edits do not affect this Buff.
     public void SetSourceTargetRules(TargetFlags rules)=>SourceTargetRules=rules;

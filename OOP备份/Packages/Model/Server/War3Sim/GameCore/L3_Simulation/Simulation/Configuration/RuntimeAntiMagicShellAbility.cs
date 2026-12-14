@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAntiMagicShellAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float SummonedUnitDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float MagicDamageReduction=>Math.Clamp(GetLevelFloat("DataB",0,0),0,1);
     public float ShieldLife=>Math.Max(0,GetLevelFloat("DataC",0,0));

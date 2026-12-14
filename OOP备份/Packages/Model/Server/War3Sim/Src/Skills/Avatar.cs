@@ -7,8 +7,6 @@ namespace ET.OpenWC3;
 
 public sealed class Avatar : Ability
 {
-    public override string Name => "天神下凡";
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public IRuntimeObjectData BuffObjectData { get; set; }
     public Action<UnitLegacy> MagicImmunityCleanup { get; set; }
     public float BuffDuration = 60f;

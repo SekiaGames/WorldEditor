@@ -13,7 +13,6 @@ public sealed class RuntimeDoomAbility : Ability
     internal TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         return targets!=TargetFlags.None?targets:TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float SummonedUnitDuration=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public int MaximumCreepLevel=>Math.Max(0,GetLevelInt("DataD",0,0));
@@ -54,8 +53,6 @@ public sealed class RuntimeDoomBuff : Buff
     internal float SummonedUnitDuration=>_summonedUnitDuration;
     internal int? SummonPlayerOverride=>_summonPlayerOverride;
     internal int? SummonTeamOverride=>_summonTeamOverride;
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Doom")??"Doom";
     protected override void OnBuffAdd()=>DoomBuffSystem.OnBuffAdd(this);
 
     protected override void OnBuffRemove()=>DoomBuffSystem.OnBuffRemove(this);

@@ -9,8 +9,6 @@ public sealed class RuntimeRoarAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
 
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamageIncreaseFactor=>GetLevelFloat("DataA",0,0);
     // 4e6db0 checks the attack ability pointer, not enabled weapons or
     // DataA. Armor/regeneration can make attackless recipients eligible.
@@ -63,8 +61,6 @@ public sealed class RuntimeRoarBuff : Buff
     internal float InitialArmorBonus { get; }
     internal float InitialLifeRegeneration { get; }
     internal float InitialManaRegeneration { get; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Roar")??"Roar";
     public float DamageIncreaseFactor=>RoarBuffSystem.DamageFactor(this);
     public float ArmorBonus=>RoarBuffSystem.ArmorBonus(this);
     public float LifeRegeneration=>RoarBuffSystem.LifeRegeneration(this);

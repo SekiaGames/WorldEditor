@@ -16,7 +16,7 @@ public sealed class RuntimeRootAbility : Ability
     public bool Rooted=>Owner?.IsBuilding==true;
     public bool Transitioning { get; set; }
     public bool ProductionDisabled=>!Rooted||Transitioning;
-    public override AbilityTargetMode TargetMode=>Rooted?AbilityTargetMode.None:AbilityTargetMode.Point;
+    public AbilityTargetMode ResolveTargetMode=>Rooted?AbilityTargetMode.None:AbilityTargetMode.Point;
     public bool AcceptsCastOrder(int orderId)=>orderId==852166&&Rooted||orderId==852165&&!Rooted;
 
     public bool AllowsQueue(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed

@@ -9,7 +9,6 @@ public sealed class RuntimeFrostNovaAbility : Ability
     internal War3ObjectData Objects=>objects;
     readonly War3ObjectData objects;
     public RuntimeFrostNovaAbility(War3ObjectData objects) { this.objects = objects;  }
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float AreaDamage=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float TargetDamage=>Math.Max(0,GetLevelFloat("DataB",0,0));
     public float NormalDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
@@ -28,9 +27,6 @@ public sealed class RuntimeFrostNovaBuff(
 {
     internal float InitialMoveSpeedReduction=>moveSpeedReduction;
     internal float InitialAttackSpeedReduction=>attackSpeedReduction;
-
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Frost Nova")??"Frost Nova";
 
     public void RefreshFrom(RuntimeFrostNovaAbility source,string rawcode,IRuntimeObjectData data,
         float duration,float move,float attack)=>

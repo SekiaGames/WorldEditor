@@ -8,9 +8,8 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
 {
     internal UnitLegacy _prepaidTarget;
-    public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     protected override bool EffectEventBeforePayment=>true;
-    public override AbilityTargetMode TargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
+    public AbilityTargetMode ResolveTargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
 
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
@@ -133,7 +132,6 @@ public sealed class RuntimeIncinerateBuff : Buff
     internal int StacksValue=>_stacks;
     internal RuntimeIncinerateStats StatsValue=>_stats;
     internal TargetFlags TargetsValue=>_targets;
-    public override string Name=>ObjectData?.GetString("Bufftip","Incinerate")??"Incinerate";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
 

@@ -15,9 +15,6 @@ public sealed class ObjectDataBuff : Buff
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);
-    public override string Name => ObjectData?.GetString("Name",
-        Rawcode.Length > 0 ? Rawcode : "物编Buff")
-        ?? (Rawcode.Length > 0 ? Rawcode : "物编Buff");
 
     // 记录本次施加的增量, 移除时精确反向。
     internal float _armor, _damage, _maxLife, _maxMana, _manaMul, _lifeRegen, _manaRegen;

@@ -8,7 +8,6 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeFlareAbility:Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
 
 
 

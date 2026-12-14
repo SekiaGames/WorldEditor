@@ -11,7 +11,7 @@ public sealed class RuntimeChannelAbility : Ability
 
 
 
-    public override AbilityTargetMode TargetMode=>ReadTargetMode();
+    public AbilityTargetMode ResolveTargetMode=>ReadTargetMode();
     public float FollowThroughTime=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0));
     public float ArtDuration=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataD",Math.Max(1,Level),0));
     public bool DisableOtherAbilities=>RuntimeAbilityFactory.ReadInt(ObjectData,"DataE",Math.Max(1,Level),0)!=0;
@@ -35,7 +35,6 @@ public sealed class RuntimeChannelAbility : Ability
 
 public sealed class RuntimeFanOfKnivesAbility : Ability
 {
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public float DamagePerTarget=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0));
     public float MaximumTotalDamage=>RuntimeAbilityFactory.ReadFloat(ObjectData,"DataB",Math.Max(1,Level),0);
     public int MaximumNumberOfTargets=>RuntimeAbilityFactory.ConvertFloatMiniToInt(
@@ -60,7 +59,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
 
     public const float ShardImpactDelay=.9f;
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Point;
     public int WaveCount=>Math.Max(0,RuntimeAbilityFactory.ReadInt(ObjectData,"DataA",Math.Max(1,Level),0));
     public float DamagePerTarget=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataB",Math.Max(1,Level),0));
     public int ShardCount=>Math.Clamp(ToBlizzardInteger(RuntimeAbilityFactory.ReadFloat(ObjectData,"DataC",Math.Max(1,Level),0)),1,32);
@@ -126,7 +124,6 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public float Damage=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0));
     public float NormalDuration=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"Dur",Math.Max(1,Level),0));
     public float HeroDuration=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"HeroDur",Math.Max(1,Level),NormalDuration));
@@ -219,7 +216,7 @@ public sealed class RuntimeSummonAbility(War3ObjectData objects,string baseCode)
         "ahwe" or "ahpx" or "aosf" or "aest" or "ansg" or "ansq" or "answ"
         or "anwm" or "aslp" or "arsg" or "arsq" or "arsw" or "aosw"
         or "acs7" or "acs8" or "auin";
-    public override AbilityTargetMode TargetMode=>baseCode is "AEfn" or "AUin"
+    public AbilityTargetMode ResolveTargetMode=>baseCode is "AEfn" or "AUin"
         ?AbilityTargetMode.Point:AbilityTargetMode.None;
 
 

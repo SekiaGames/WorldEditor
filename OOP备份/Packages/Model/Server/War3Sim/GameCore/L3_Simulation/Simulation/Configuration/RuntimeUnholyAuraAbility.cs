@@ -40,8 +40,6 @@ public sealed class RuntimeUnholyAuraBuff(float moveSpeedFactor,
         get => UnholyAuraSystem.Remaining(this);
         set => UnholyAuraSystem.SetRemaining(this,value);
     }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Unholy Aura")??"Unholy Aura";
     public float MoveSpeedFactor=>UnholyAuraSystem.MoveSpeedFactor(this);
     public float LifeRegeneration=>UnholyAuraSystem.LifeRegeneration(this);
 

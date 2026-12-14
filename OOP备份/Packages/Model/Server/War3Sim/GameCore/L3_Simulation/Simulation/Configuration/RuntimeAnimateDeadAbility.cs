@@ -10,7 +10,6 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumCorpses=>Math.Max(0,GetLevelInt("DataA",0,1));
     public float RaisedDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public bool RaisedInvulnerable=>GetLevelInt("DataB",0,0)!=0;
@@ -93,7 +92,6 @@ public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
 public sealed class RuntimeAnimatedDeadInvulnerabilityBuff : Buff
 {
 public RuntimeAnimatedDeadInvulnerabilityBuff() { _magic=false; }
-    public override string Name=>"操纵死尸无敌";
     protected override void OnBuffAdd()=>Owner.AddState(StateModType.Invulnerable);
     protected override void OnBuffRemove()=>Owner.RemoveState(StateModType.Invulnerable);
 }

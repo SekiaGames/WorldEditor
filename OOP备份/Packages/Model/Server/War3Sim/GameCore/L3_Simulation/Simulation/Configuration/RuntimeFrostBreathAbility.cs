@@ -37,8 +37,6 @@ public sealed class RuntimeFrostBreathBuff : Buff
 {
     readonly float damagePerSecond;
     public RuntimeFrostBreathBuff(float damagePerSecond) { this.damagePerSecond = damagePerSecond; _positive = false; }
-    public override string Name=>ObjectData?.GetString(
-        "Bufftip","Breath of Frost")??"Breath of Frost";
     public float DamagePerSecond=>damagePerSecond;
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
