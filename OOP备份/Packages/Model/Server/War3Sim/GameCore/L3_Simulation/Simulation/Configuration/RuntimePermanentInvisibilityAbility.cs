@@ -13,7 +13,7 @@ public class RuntimePermanentInvisibilityAbility : Ability
 
 
 
-    public override void OnOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);
+    public void NotifyOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);
 
 
 }

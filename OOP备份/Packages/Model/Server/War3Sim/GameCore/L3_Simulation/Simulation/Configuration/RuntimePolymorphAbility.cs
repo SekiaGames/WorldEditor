@@ -37,7 +37,7 @@ public sealed class RuntimePolymorphBuff
     readonly UnitTypeData movementForm;
     public RuntimePolymorphBuff(string transformation,int? cargoCost=null,UnitTypeData movementForm=null) { initialTransformation=transformation; this.cargoCost=cargoCost; this.movementForm=movementForm; _positive=false; }
 
-    public override bool IsPolymorphEffect=>true;
+    public bool MarksPolymorphEffect=>true;
     public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
     public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
     public bool CargoCostActive=>cargoCost.HasValue;

@@ -37,7 +37,7 @@ public sealed class RuntimeSleepBuff : Buff
 {
     public RuntimeSleepBuff() {_magic=false;  ExpirationRunsWhilePaused = true; _positive=false; _spellStealable=false; _visualAttachmentPoint="overhead"; }
 
-    public override bool BlocksWebAutoCast=>true;
+    public bool BlocksWebAutocast=>true;
     internal bool SleepApplied => SleepBuffSystem.SleepApplied(this);
 
     // 睡眠 Zzz 应挂在头顶(overhead), 而非默认 origin(脚下)。

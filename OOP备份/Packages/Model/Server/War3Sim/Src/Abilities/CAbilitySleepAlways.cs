@@ -56,7 +56,7 @@ public class CAbilitySleepAlways : Ability
 
 
 
-    public override void OnOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
+    public void NotifyOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
 
 
 }

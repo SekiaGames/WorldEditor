@@ -70,7 +70,7 @@ public sealed class RuntimeSpellBookAbility : Ability
         return result;
     }
 
-    public override void OnOwnerAbilityCast(Ability ability)
+    public void NotifyOwnerAbilityCast(Ability ability)
     {
         if(!SharedCooldown||ability==null
             ||!ReferenceEquals(ability.ContainerAbility,this))return;

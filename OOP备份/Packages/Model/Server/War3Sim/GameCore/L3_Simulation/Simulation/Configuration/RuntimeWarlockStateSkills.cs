@@ -87,7 +87,7 @@ public sealed class RuntimeSpiritLinkBuff : Buff
     }
     readonly float initialTransferredFraction;
     internal float InitialTransferredFraction=>initialTransferredFraction;
-    public override int IncomingDamagePriority=>2; // Bspl +f8 5080b0.
+    public int DamagePriorityValue=>2; // Bspl +f8 5080b0.
     public float TransferredFraction=>SpiritLinkBuffSystem.TransferredFraction(this);
     public void Refresh(RuntimeSpiritLinkAbility source,float fraction,float duration)=>
         SpiritLinkBuffSystem.Refresh(this,source,fraction,duration);
@@ -203,7 +203,7 @@ public sealed class RuntimeShadowMeldAbility : Ability
         InterruptFade();
     }
 
-    public override void OnOwnerActionStarted()
+    public void NotifyOwnerActionStarted()
     {
         InterruptFade();
     }

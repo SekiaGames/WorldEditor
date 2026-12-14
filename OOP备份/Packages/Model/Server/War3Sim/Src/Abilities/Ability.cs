@@ -22,9 +22,9 @@ public abstract class Ability
     // Negative values are valid; Morph preserves only a positive count.
     public int PermanentReferenceCount { get; internal set; }
     // CAbility +f0 is independent of explicit permanent references and item flags.
-    public virtual bool IntrinsicMorphPersistence => false;
+    public bool IntrinsicMorphPersistence => AbilityDispatchSystem.IntrinsicMorphPersistence(this);
     // CAbility +198: Hex/Polymorph effects, independent of visual form changes.
-    public virtual bool IsPolymorphEffect => false;
+    public bool IsPolymorphEffect => AbilityDispatchSystem.IsPolymorphEffect(this);
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member;
@@ -282,25 +282,26 @@ public abstract class Ability
     // Game.dll 470310 probes tiers 1..4 before committing life exhaustion.
     // 单位开始普攻或法术生效时广播给同单位技能。永久隐身用它只移除
     // 自己贡献的 Invisible 计数，Spell Book 用它同步内部技能冷却。
-    public virtual void OnOwnerActionStarted() { }
-    public virtual void OnOwnerAbilityCast(Ability ability) { }
+    public void OnOwnerActionStarted() => AbilityDispatchSystem.OnOwnerActionStarted(this);
+    public void OnOwnerAbilityCast(Ability ability) => AbilityDispatchSystem.OnOwnerAbilityCast(this, ability);
 
     // CAbilitySpell +3C4=41DC30: magic effect and forward cast direction.
     // 目标单位在 SpellEffect 事件已发出、实际效果结算前获得一次拦截机会。
     // Spell Shield 用它消费冷却并阻止敌方法术；JASS 仍能观察到施法事件。
-    public virtual bool TryBlockIncomingAbility(Ability ability) => false;
+    public bool TryBlockIncomingAbility(Ability ability) => AbilityDispatchSystem.TryBlockIncomingAbility(this, ability);
     public int IncomingSpellBlockPriority { get; protected set; } = 0x32;
     public bool ChecksSpellBlockOnImpact { get; protected set; }
 
     public bool ProvidesResistantSkin=>false;
     public bool IgnoresNativeMagicTargetRules=>false;
-    public virtual int NativeChannelTargetOptions=>0;
+    public int NativeChannelTargetOptions => AbilityDispatchSystem.NativeChannelTargetOptions(this);
     protected bool _isPassiveOverride;
     protected bool _intrinsicMorphPersistence;
     protected int _incomingDamagePriority=1;
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
-    public virtual (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)=>(CdRemaining,0);
+    public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
+        => AbilityDispatchSystem.PrepareCastTiming(this, target);
     public bool CanInterruptCastPoint=>true;
     public bool HasOrderBehavior=>false;
     public bool IsAttackLaunchModifier=>false;
@@ -317,7 +318,8 @@ public abstract class Ability
     // Immediate (no-target) order admission, applied before the order is queued.
     // Native targetless abilities resolve their own target at order time and
     // reject the order when nothing eligible exists (Aast 6f3df6e0 -> 0xdd).
-    public virtual bool CheckCanTargetDestructable(object target, Vec2 point) => false;
+    public bool CheckCanTargetDestructable(object target, Vec2 point)
+        => AbilityDispatchSystem.CheckCanTargetDestructable(this, target, point);
     public AbilityTargetMode TargetMode => AbilityTargetModeTable.Resolve(this);
     // Some immediate orders (Cannibalize) search their own internal target.
     // Approach that unit without changing the spell's public/event target kind.
@@ -327,7 +329,7 @@ public abstract class Ability
     public Vec2 ResolveCastApproachPoint(object destructable, Vec2 point, Vec2 source) => point;
     public float ExpectedChannelDuration => AbilityValueDispatch.ExpectedChannelDuration(this);
     // Repeated physical work uses the model's natural cycle during the channel.
-    public virtual bool RepeatsChannelAnimation => false;
+    public bool RepeatsChannelAnimation => AbilityDispatchSystem.RepeatsChannelAnimation(this);
 
 
 
@@ -370,7 +372,7 @@ public abstract class Ability
 
     public bool CompleteCast(bool deferFinish = false) => AbilitySystem.CompleteCast(this, deferFinish);
 
-    protected virtual bool EffectEventBeforePayment => false;
+    protected bool EffectEventBeforePayment => AbilityDispatchSystem.EffectEventBeforePayment(this);
     internal bool EffectBeforePaymentAccess => EffectEventBeforePayment;
     protected bool SpawnSpecialArtsOnCast => AbilityValueDispatch.SpawnSpecialArtsOnCast(this);
     internal bool SpawnSpecialArtsOnCastAccess => SpawnSpecialArtsOnCast;
@@ -423,7 +425,8 @@ public abstract class Ability
 
     // 67dc40: immediate observers (1), then fixed priority buckets (2..8).
     // Custom host observers retain the immediate callback by default.
-    public virtual int IncomingDamagePriority=>_incomingDamagePriority;
+    public int IncomingDamagePriority => AbilityDispatchSystem.IncomingDamagePriority(this);
+    internal int IncomingDamagePriorityDefault => _incomingDamagePriority;
     public bool ApplyIncomingDamage(ref DamageData d)
     { AbilityDispatchSystem.ModifyIncomingDamage(this, ref d);return false; }
     public void ModifyNativeDamagePacket(ref DamageData d) { } // before type/ethereal amplification
@@ -431,9 +434,9 @@ public abstract class Ability
     public void OnDamaged(ref DamageData d, float dealt) => AbilityDispatchSystem.OnDamaged(this, ref d, dealt);                        // 5e 受击(荆棘/冰甲)
     public void OnCombatAlarm(UnitLegacy attacker, UnitLegacy protectedUnit)
         => AbilityDispatchSystem.OnCombatAlarm(this, attacker, protectedUnit);
-    public virtual bool ReceivesPlayerCombatAlarm => false;
+    public bool ReceivesPlayerCombatAlarm => AbilityDispatchSystem.ReceivesPlayerCombatAlarm(this);
     // Native Web +450 rejects ability traits +18c or +19c, not all stuns.
-    public virtual bool BlocksWebAutoCast => false;
+    public bool BlocksWebAutoCast => AbilityDispatchSystem.BlocksWebAutoCast(this);
 
 
     public bool CheckCastAvailability() => AbilitySystem.CheckCastAvailability(this);

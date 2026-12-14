@@ -8,7 +8,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
 {
     internal UnitLegacy _prepaidTarget;
-    protected override bool EffectEventBeforePayment=>true;
+    internal bool PaysAfterEffectEvent=>true;
     public AbilityTargetMode ResolveTargetMode=>SupportsAutoCast?AbilityTargetMode.Unit:AbilityTargetMode.None;
 
     public bool IsCastReady(UnitLegacy target)=>Owner.Attack?.CoolingDown!=true;

@@ -110,7 +110,7 @@ public sealed class RuntimeHexBuff
     internal float InitialMoveSpeed=>initialMoveSpeed;
     internal string InitialTransformationTypeId=>initialTransformationTypeId;
 
-    public override bool IsPolymorphEffect=>true;
+    public bool MarksPolymorphEffect=>true;
     public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
     public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
     public TargetFlags SourceTargetRules { get; private set; }=

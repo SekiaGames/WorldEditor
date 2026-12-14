@@ -20,7 +20,7 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
         return string.IsNullOrWhiteSpace(art)?MissileArt:art; } }
     public EntityRef<War3SpecialEffect> LastSentinelEffect { get; private set; }
 
-    public override bool CheckCanTargetDestructable(object target,Vec2 point)
+    public bool CanTargetDestructable(object target,Vec2 point)
         =>target is JassGameNatives.DestructableRef
         {
             Removed:false,

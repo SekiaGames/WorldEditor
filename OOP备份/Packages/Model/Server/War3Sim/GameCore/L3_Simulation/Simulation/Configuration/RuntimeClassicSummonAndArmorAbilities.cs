@@ -172,7 +172,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
     public bool CanReact()=>SupportsAutoCast&&Owner?.World!=null&&!IsRuntimeLocked
         &&(AutoCastActive||RuntimeDruidSpellAi.IsComputerEnabled(Owner))
         &&RuntimeDruidSpellAi.CanInterrupt(Owner);
-    public override bool ReceivesPlayerCombatAlarm=>SupportsAutoCast&&AutoCastActive;
+    public bool ReceivesCombatAlarm=>SupportsAutoCast&&AutoCastActive;
 
 
 }

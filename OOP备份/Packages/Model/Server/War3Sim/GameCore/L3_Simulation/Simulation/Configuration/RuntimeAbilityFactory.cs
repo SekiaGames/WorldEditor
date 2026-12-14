@@ -16,7 +16,7 @@ public sealed class RuntimeChannelAbility : Ability
     public float ArtDuration=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataD",Math.Max(1,Level),0));
     public bool DisableOtherAbilities=>RuntimeAbilityFactory.ReadInt(ObjectData,"DataE",Math.Max(1,Level),0)!=0;
     public int Options=>RuntimeAbilityFactory.ReadInt(ObjectData,"DataC",Math.Max(1,Level),0);
-    public override int NativeChannelTargetOptions=>Options;
+    public int ChannelTargetOptionCount=>Options;
     public string BaseOrderId=>RuntimeAbilityFactory.ReadString(ObjectData,"DataF",Math.Max(1,Level));
     public TargetFlags AllowedTargets=>GetLevelTargets();
 

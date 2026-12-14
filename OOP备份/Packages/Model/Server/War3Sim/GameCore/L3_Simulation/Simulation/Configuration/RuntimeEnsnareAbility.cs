@@ -87,7 +87,7 @@ public sealed class RuntimeEnsnareBuff : Buff
     internal float LowerDuration => _lowerDuration;
     internal float AirUnitHeight => _airUnitHeight;
     internal float MeleeRange => _meleeRange;
-    public override bool BlocksWebAutoCast=>true;
+    public bool BlocksWebAutocast=>true;
     protected override void OnBuffAdd()=>EnsnareBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>EnsnareBuffSystem.OnBuffRemove(this);
 }

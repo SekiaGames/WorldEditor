@@ -24,7 +24,7 @@ public sealed class RuntimeEntanglingRootsAbility(War3ObjectData objects) : Abil
 public sealed class RuntimeEntanglingRootsBuff : Buff
 {
     public RuntimeEntanglingRootsBuff(float damagePerSecond) { InitialDamagePerSecond=damagePerSecond; _positive = false; }
-    public override bool BlocksWebAutoCast=>true;
+    public bool BlocksWebAutocast=>true;
     internal float InitialDamagePerSecond { get; }
     public float DamagePerSecond=>EntanglingRootsBuffSystem.DamagePerSecond(this);
     protected override void OnBuffAdd()=>EntanglingRootsBuffSystem.OnBuffAdd(this);

@@ -19,7 +19,7 @@ public sealed class ObjectDataAbility : Ability
     }
 
 
-    public override bool IntrinsicMorphPersistence
+    public bool PersistsIntrinsicMorph
     {
         get
         {

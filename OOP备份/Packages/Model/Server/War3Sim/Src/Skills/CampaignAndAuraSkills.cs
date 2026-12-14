@@ -144,7 +144,7 @@ public sealed class DarkConversion : Ability
 {
 
     public DarkConversion() { OrderId = "darkconversion"; Learnable = true; MaxLevel = 1; Level = 0; }
-    public override (float Point, float Recovery) PrepareCastTiming(UnitLegacy target)
+    public (float Point, float Recovery) ResolvePrepareCastTiming(UnitLegacy target)
         => (Math.Max(0, GetLevelFloat("Cast")), Owner.CastBackswingSeconds);
 
 

@@ -42,9 +42,9 @@ public sealed class RuntimeWindWalkBuff : Buff
 
     protected override void OnBuffRemove()=>WindWalkBuffSystem.OnRemove(this);
 
-    public override void OnOwnerActionStarted()=>WindWalkBuffSystem.OnOwnerActionStarted(this);
+    public void NotifyOwnerActionStarted()=>WindWalkBuffSystem.OnOwnerActionStarted(this);
 
-    public override void OnOwnerAbilityCast(Ability ability)=>WindWalkBuffSystem.OnOwnerAbilityCast(this,ability);
+    public void NotifyOwnerAbilityCast(Ability ability)=>WindWalkBuffSystem.OnOwnerAbilityCast(this,ability);
 
     public void ApplyOutgoingDamage(ref DamageData damage)=>WindWalkBuffSystem.ApplyOutgoingDamage(this,ref damage);
 

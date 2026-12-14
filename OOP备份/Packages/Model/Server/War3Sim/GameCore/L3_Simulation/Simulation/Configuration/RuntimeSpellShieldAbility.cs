@@ -12,7 +12,7 @@ public sealed class RuntimeSpellShieldAbility : Ability
 
 
 
-    public override bool TryBlockIncomingAbility(Ability ability)
+    public bool BlocksIncomingAbility(Ability ability)
     {
         UnitLegacy caster=ability?.Owner;
         if(Owner?.Alive!=true||Owner.IsIllusion||caster==null||!NativeSpellTargetRules.IsMagicalEffect(ability.ToSpellTargetSnapshot())

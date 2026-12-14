@@ -22,7 +22,7 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
         return value.Length>4?value[..4]:value; } }
 
 
-    public override bool CheckCanTargetDestructable(object target,Vec2 point)
+    public bool CanTargetDestructable(object target,Vec2 point)
     {
         if(target is not JassGameNatives.DestructableRef {Removed:false,Invulnerable:false,Life:>0,DeathProcessed:false} tree)return false;
         string id=War3DestructableTypeNames.Name(

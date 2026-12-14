@@ -29,5 +29,5 @@ public sealed class RuntimeInvisibilityBuff(float transitionTime) : Buff
 
     protected override void OnBuffRemove()=>InvisibilityBuffSystem.OnRemove(this);
 
-    public override void OnOwnerActionStarted()=>InvisibilityBuffSystem.OnOwnerActionStarted(this);
+    public void NotifyOwnerActionStarted()=>InvisibilityBuffSystem.OnOwnerActionStarted(this);
 }

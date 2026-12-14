@@ -21,7 +21,7 @@ public sealed class RuntimeSpellShieldRuneBuff:Buff
 
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override bool TryBlockIncomingAbility(Ability ability)
+    public bool BlocksIncomingAbility(Ability ability)
     {
         if(Owner?.Alive!=true||Owner.IsIllusion||ability?.Owner is not {} caster
             ||!NativeSpellTargetRules.IsMagicalEffect(ability.ToSpellTargetSnapshot())||Owner.World.AreAllied(Owner,caster))return false;
