@@ -29,10 +29,6 @@ public sealed class RuntimeDevourAbility : Ability
 
 
 
-
-    public override void OnDeath()=>ReleaseDevouredUnit(removeDead:false);
-
-
     internal void ReleaseDevouredUnit(bool removeDead)
     {
         UnitDevourState state=State();

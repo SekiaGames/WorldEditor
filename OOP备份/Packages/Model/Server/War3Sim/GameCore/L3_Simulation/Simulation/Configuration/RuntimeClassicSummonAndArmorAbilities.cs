@@ -63,7 +63,6 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 
     internal void ClearRain()=>RainOfChaosAbilitySystem.ClearRain(this);
 
-    public override void OnDeath(){RainOfChaosAbilitySystem.ClearRain(this);base.OnDeath();}
 
 }
 
@@ -126,7 +125,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
         // 541000 -> 541080: source-linked Bvng, unit +124 zero life, no killer.
         foreach(UnitLegacy unit in OwnedSpirits().ToArray())unit.Death.QueueZeroLife019F();
     }
-    public override void OnDeath(){if(KillOnSourceDeath)KillSpirits();base.OnDeath();}
+
 
     internal IEnumerable<UnitLegacy> EligibleCorpses()=>Owner?.World==null
         ?Enumerable.Empty<UnitLegacy>():RuntimeSpatialUnitQuery.Around(Owner.World,Owner.Pos,Math.Max(0,ConfiguredAreaOfEffect))

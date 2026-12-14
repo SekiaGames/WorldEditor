@@ -48,12 +48,6 @@ public sealed class RuntimeImmolationAbility : Ability
     }
 
 
-    public override void OnDeath()
-    {
-        Deactivate();
-        base.OnDeath();
-    }
-
 
     public void Deactivate()=>ImmolationSystem.Deactivate(this);
 }

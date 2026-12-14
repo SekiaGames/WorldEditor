@@ -60,5 +60,4 @@ public sealed class RuntimeTranquilityRegenAbility : Ability
 
     internal void RefreshRegeneration()=>TranquilityRegenSystem.Refresh(this);
 
-    public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
 }

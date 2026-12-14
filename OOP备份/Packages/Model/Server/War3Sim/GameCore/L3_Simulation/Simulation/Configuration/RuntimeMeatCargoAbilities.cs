@@ -66,7 +66,7 @@ public sealed class RuntimeMeatCargoAbility : Ability
         corpse.CorpseCarrier=null;corpse.Hidden=entry.hidden;corpse.Death.SuspendDecay(false);
         corpse.Pos=Owner.Pos;corpse.TeleportVersion++;return true;
     }
-    public override void OnDeath(){base.OnDeath();DropAll();}
+
 
     public static bool Accessible(UnitLegacy corpse,UnitLegacy user)=>corpse!=null&&!corpse.Removed&&!corpse.Alive
         &&corpse.World==user?.World

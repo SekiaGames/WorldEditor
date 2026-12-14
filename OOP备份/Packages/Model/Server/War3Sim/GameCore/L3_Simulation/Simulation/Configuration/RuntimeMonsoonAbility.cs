@@ -147,6 +147,4 @@ public class RuntimeMonsoonDrainAbility : Ability
     internal void AddSource(Ability source)=>MonsoonDrainSystem.AddSource(this,source);
     internal void RemoveSource(Ability source)=>MonsoonDrainSystem.RemoveSource(this,source);
 
-
-    public override void OnDeath(){Owner.RemoveAbility(this);base.OnDeath();}
 }

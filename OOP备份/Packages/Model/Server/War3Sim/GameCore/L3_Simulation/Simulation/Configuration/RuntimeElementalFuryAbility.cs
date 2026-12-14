@@ -32,11 +32,6 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
 
     internal bool HasSurvivor=>Elements.Any(unit=>unit?.Alive==true&&!unit.Removed);
 
-    public override void OnDeath()
-    {
-        if(FuryActive)FinishTransformation(false,killOwner:false);
-        base.OnDeath();
-    }
 
 
     internal void FinishTransformation(bool reviveOwner,bool killOwner=true)

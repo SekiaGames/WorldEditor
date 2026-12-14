@@ -14,7 +14,7 @@ public sealed class RuntimeTimedLifeAbility : Buff
 
     readonly bool _durationConfigured;
     string BaseCode => RuntimeAbilityNumbers.ResolveBaseCode(ObjectData);
-    bool DisappearsOnDeath => BaseCode is "BOsf" or "BNsg" or "BNsq";
+    internal bool DisappearsOnDeath => BaseCode is "BOsf" or "BNsg" or "BNsq";
     internal bool DurationConfigured=>_durationConfigured;
     internal string TimedLifeBaseCode=>BaseCode;
     internal bool TimedLifeDisappearsOnDeath=>DisappearsOnDeath;
@@ -36,20 +36,5 @@ public sealed class RuntimeTimedLifeAbility : Buff
 
     // UnitLegacy.Step 在其他能力 tick 之前推进倒计时并触发死亡，避免两个计时源漂移。
 
-    public override void OnDeath()
-    {
-        // Real BOsf/BNsg/BNsq +358/+35c return one: 514df0 -> 3ede30,
-        // first Effectart, then unit removal. BNin/BTLF return zero.
-        if(DisappearsOnDeath && !Owner.ExplicitlyHidden && !Owner.Removed
-            && TimedLifeSystem.TryMarkDisappearance(this))
-        {
-            string art=RuntimeConfigCache.ReadArts(ObjectData?.GetString("Effectart","")??"")
-                .FirstOrDefault();
-            if(!string.IsNullOrWhiteSpace(art))
-                Owner.World?.AddSpecialEffect(art,Owner.Pos,lifeSpan:ObjectDataArtLifeSpan,height:Owner.FlyHeight);
-            Owner.Death.DisappearAfterDeath();
-        }
-        base.OnDeath();
-    }
 
 }

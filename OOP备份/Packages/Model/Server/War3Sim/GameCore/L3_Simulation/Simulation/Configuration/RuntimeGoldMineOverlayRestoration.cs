@@ -82,7 +82,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
         if(_source.World==null){_source.Hidden=true;_world.Spawn(_source);}
         Linked=Owner.GetAbility<CAbilityPossessedGoldMine>()?.BindUnderlying(_source)==true;
     }
-    public override void OnDeath()=>RestoreNeutralMine();
+
 
 
     internal void RestoreNeutralMine()

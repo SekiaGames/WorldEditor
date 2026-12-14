@@ -14,5 +14,5 @@ public sealed class RuntimeExhumeAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public int MaximumCorpses=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float GenerationInterval=>GetLevelFloat("Dur",0,0);
-    public override void OnDeath(){Elapsed=0;base.OnDeath();}
+
 }

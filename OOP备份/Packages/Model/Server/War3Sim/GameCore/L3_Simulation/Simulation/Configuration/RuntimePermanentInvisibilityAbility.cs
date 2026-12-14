@@ -15,10 +15,5 @@ public class RuntimePermanentInvisibilityAbility : Ability
 
     public override void OnOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);
 
-    public override void OnDeath()
-    {
-        PermanentInvisibilitySystem.RemoveAndUnsuppress(this);
-        base.OnDeath();
-    }
 
 }

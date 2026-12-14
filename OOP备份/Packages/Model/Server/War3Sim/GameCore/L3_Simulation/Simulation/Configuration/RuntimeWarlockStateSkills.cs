@@ -234,7 +234,7 @@ public sealed class RuntimeShadowMeldAbility : Ability
         Melded=false;
         FadeDue=float.PositiveInfinity;
     }
-    public override void OnDeath()=>EndManual();
+
 
 }
 #endregion

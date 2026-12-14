@@ -39,10 +39,6 @@ public sealed class RuntimeLocustSwarmAbility(War3ObjectData objects) : Ability
     public string SwarmUnitRawcode=>LocustSwarmSystem.SwarmUnitRawcode(this);
 
 
-
-    public override void OnDeath()
-    {LocustSwarmSystem.KillAgents(this);base.OnDeath();}
-
 }
 
 /// <summary>Aloc swarm controller; 606e00 accumulates damage * DataD in +98.</summary>
@@ -209,6 +205,6 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         if(Ending){Owner.World.RemoveUnitSilent(Owner);return;}
         Returning=false;Scan=0;
     }
-    public override void OnDeath()=>Target=null;
+
 
 }

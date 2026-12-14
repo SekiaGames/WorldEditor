@@ -61,9 +61,6 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     }
 
 
-    public override void OnDeath()
-    { base.OnDeath();AbilityDispatchSystem.OnCastFinished(this, true,false); }
-
     public bool CanObserve(UnitLegacy unit)=>Active&&unit?.Alive==true&&!unit.Removed
         &&Vec2.Dist(unit.Pos,Owner.Pos)<=ConfiguredAreaOfEffect&&CanReactTo(unit);
     public bool CanReactTo(UnitLegacy unit)=>unit.CanBeTargetedBy(Owner,ConfiguredTargets|TargetFlags.Alive,useHeroSpellRules:true)

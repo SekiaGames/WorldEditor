@@ -278,7 +278,6 @@ public abstract class Ability
     // Cooldown has its own native timer; control suspension must not run the
     // rest of a spell's periodic effects just to advance that timer.
 
-    public virtual void OnDeath()=>AbilityDispatch.OnDeath(this);
     // Game.dll 470310 probes tiers 1..4 before committing life exhaustion.
     // 单位开始普攻或法术生效时广播给同单位技能。永久隐身用它只移除
     // 自己贡献的 Invisible 计数，Spell Book 用它同步内部技能冷却。
@@ -383,7 +382,7 @@ public abstract class Ability
 
 
     protected virtual float ObjectDataArtLifeSpan => 1f;
-    internal float ObjectDataArtLifeSpanAccess => ObjectDataArtLifeSpan;
+    protected internal float ObjectDataArtLifeSpanAccess => ObjectDataArtLifeSpan;
     public void PlayInstantItemEffect(UnitLegacy target, Vec2 point) => AbilitySystem.PlayInstantItemEffect(this, target, point);
     internal void SpawnAttachedArts(IReadOnlyList<string> arts, UnitLegacy target, IReadOnlyList<string> attachments,
         IReadOnlyList<string> exclude = null, string excludeAttachment = null)

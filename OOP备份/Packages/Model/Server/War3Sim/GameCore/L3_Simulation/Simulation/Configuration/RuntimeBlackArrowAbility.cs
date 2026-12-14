@@ -31,7 +31,6 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
 
-    public override void OnDeath(){ManualCommand=null;base.OnDeath();}
 
     public void PrepareAttack(UnitLegacy target)
     {
@@ -95,9 +94,5 @@ public sealed class RuntimeBlackArrowMarkBuff : Buff
     public override string Name=>"黑暗之箭";
     protected override void OnBuffAdd()=>BlackArrowMarkBuffSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>BlackArrowMarkBuffSystem.OnBuffRemove(this);
-    public override void OnDeath()
-    {
-        BlackArrowMarkBuffSystem.OnDeath(this);
-        base.OnDeath();
-    }
+
 }

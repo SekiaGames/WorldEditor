@@ -30,8 +30,6 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
 
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>false;
 
-
-    public override void OnDeath(){PermanentImmolationSystem.RemoveCasterBuff(this);base.OnDeath();}
     // Native removal cancels the caster timer, leaving independent victim expiry.
 
 }

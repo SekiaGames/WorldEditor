@@ -83,6 +83,6 @@ public sealed class RuntimeStasisTrapTrigger : Ability
         if(!_invisible)return;
         Owner.RemoveState(StateModType.Invisible);_invisible=false;
     }
-    public override void OnDeath(){RemoveInvisibility();base.OnDeath();}
+
 
 }

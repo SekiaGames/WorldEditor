@@ -64,11 +64,7 @@ public class RuntimeIllusionModifierBuff : Buff
     protected override void OnBuffRemove() { }
     // The unit's timed-life clock owns expiry. A second Buff clock can strip
     // this modifier one tick before the image actually dies.
-    public override void OnDeath()
-    {
-        IllusionModifierBuffSystem.OnDeath(this);
-        base.OnDeath();
-    }
+
     public void ApplyOutgoingDamage(ref DamageData d)=>
         d.DamageMultiplier*=damageDealtFactor;
 }

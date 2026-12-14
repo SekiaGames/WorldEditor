@@ -49,6 +49,6 @@ public sealed class RuntimeDarkSummoningAbility : Ability
             War3DarkSummoningTransitOps.Cancel(Owner?.World,transfer.Entity);
         _transfers.Clear();
     }
-    public override void OnDeath(){CancelTransfers();base.OnDeath();}
+
 
 }

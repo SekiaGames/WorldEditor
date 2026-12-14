@@ -32,7 +32,6 @@ public sealed class RuntimeDefendAbility : Ability
     public override bool CheckCastOrder(int orderId)=>orderId==852055&&!Active
         ||orderId==852056&&Active;
 
-    public override void OnDeath()=>SetActive(false);
 
     public void SetActive(bool active)
     {

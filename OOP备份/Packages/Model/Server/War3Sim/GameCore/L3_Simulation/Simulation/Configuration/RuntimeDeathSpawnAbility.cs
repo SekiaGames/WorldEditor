@@ -1,4 +1,4 @@
-
+﻿
 ﻿using System;
 namespace ET.OpenWC3.Game;
 
@@ -8,25 +8,9 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeDeathSpawnAbility : Ability
 {
-    readonly War3ObjectData _objects;
+    internal readonly War3ObjectData _objects;
     public RuntimeDeathSpawnAbility(War3ObjectData objects) { _objects = objects; }
     UnitDeathSpawned State()=>Owner?.EcsUnit?.GetComponent<UnitDeathSpawned>();
     internal UnitDeathSpawned EnsureState(){var s=State();if(s==null){var u=Owner?.EcsUnit;if(u!=null)s=u.GetComponent<UnitDeathSpawned>()??u.AddComponent<UnitDeathSpawned>();}return s;}
-    public override void OnDeath()
-    {
-        base.OnDeath();
-        UnitDeathSpawned state=EnsureState();
-        if(state==null)return;
-        if(state.Done||IsDisabled||Level<=0||Owner?.World==null||Owner.Removed)return;
-        state.Done=true;
-        string id=GetLevelString("DataB",0);
-        if(id.Length!=4||_objects.Get(id)==null)return;
-        int count=Math.Max(0,GetLevelInt("DataA",0,0));
-        for(int i=0;i<count;i++)
-        {
-            float angle=Owner.Facing+MathF.Tau*i/Math.Max(1,count);
-            RuntimeAbilityFactory.SpawnSummoned(_objects,Owner,id,
-                Owner.Pos+new Vec2(MathF.Cos(angle),MathF.Sin(angle))*64,0);
-        }
-    }
+
 }

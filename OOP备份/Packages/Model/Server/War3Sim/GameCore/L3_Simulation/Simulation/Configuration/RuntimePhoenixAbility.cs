@@ -15,7 +15,7 @@ public sealed class RuntimePhoenixEggBuff : Ability
     public War3ObjectData Objects=>_objects;
     public RuntimePhoenixEggBuff(War3ObjectData objects) { _objects = objects; _isPassiveOverride = true; NativeCommandProviderEmpty = true; }
     public override string Name => "Phoenix Egg";
-    bool _morphPending,_morphPauseApplied,_dismissed;
+    internal bool _morphPending,_morphPauseApplied,_dismissed;
     public UnitLegacy Summoner { get; private set; }
     internal void SetSummoner(UnitLegacy summoner)=>Summoner=summoner;
     internal static void DismissSummonsOf(UnitLegacy summoner)
@@ -67,12 +67,12 @@ public sealed class RuntimePhoenixEggBuff : Ability
         }
         finally{_morphPending=false;ReleaseMorphPause();}
     }
-    void ReleaseMorphPause()
+    internal void ReleaseMorphPause()
     {
         if(!_morphPauseApplied)return;
         Owner?.RemoveState(StateModType.InternalPause);_morphPauseApplied=false;
     }
-    public override void OnDeath(){_morphPending=false;ReleaseMorphPause();base.OnDeath();}
+
 
     public static void AttachTo(UnitLegacy phoenix, War3ObjectData data,UnitLegacy summoner=null)
     {

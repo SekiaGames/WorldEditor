@@ -37,5 +37,4 @@ public sealed class Immolation : Ability
         {}
     }
 
-    public override void OnDeath() { if (Active) Deactivate(); }
 }

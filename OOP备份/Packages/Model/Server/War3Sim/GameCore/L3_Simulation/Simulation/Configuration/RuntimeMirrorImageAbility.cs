@@ -26,8 +26,6 @@ public sealed class RuntimeMirrorImageAbility(War3ObjectData objects) : Ability
     public override bool TickRunsWhilePaused=>MirrorImageSystem.CreationPending(this);
 
 
-    public override void OnDeath(){base.OnDeath();MirrorImageSystem.Clear(this);}
-
     internal static Vec2 FormationOffset(int index,int slots,float radius,float facing)
     {
         // 61e800 -> 8826f0 -> 4df530: (sin(a), cos(a)), then owner yaw.

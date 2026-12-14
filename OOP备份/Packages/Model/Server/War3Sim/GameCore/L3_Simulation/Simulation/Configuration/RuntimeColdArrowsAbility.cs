@@ -36,7 +36,6 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
             {JassOrderId=orderId,EventTargetKind=EventTargetKind.UnitLegacy};
     }
 
-    public override void OnDeath(){ManualCommand=null;base.OnDeath();}
     public void PrepareAttack(UnitLegacy target)
     {
         bool requested=ManualCommand!=null&&ReferenceEquals(Owner?.Current,ManualCommand)

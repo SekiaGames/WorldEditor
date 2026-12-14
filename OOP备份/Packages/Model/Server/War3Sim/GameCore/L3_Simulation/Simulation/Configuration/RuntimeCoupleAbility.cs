@@ -87,7 +87,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         if(partner?.Current is CastOrder order&&order.Ability==mate)partner.CancelOrders();
         Releasing=false;
     }
-    public override void OnDeath()=>Release();
+
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {target=FindPartner();point=target?.Pos??Owner.Pos;return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);}

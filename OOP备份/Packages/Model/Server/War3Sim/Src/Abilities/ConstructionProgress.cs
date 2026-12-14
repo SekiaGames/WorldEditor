@@ -194,7 +194,7 @@ public sealed class ConstructionProgress : Ability
     // Game.dll's ordinary kill chain does not dispatch CUnitConstructCancelEventData.
     // Death still releases the stored worker and construction locks, but unlike an
     // explicit player cancellation it must not refund or emit UnitConstructCancel.
-    public override void OnDeath()=>Stop(notifyCancellation:false);
+
 
 
     internal void Finish()
@@ -209,7 +209,7 @@ public sealed class ConstructionProgress : Ability
     }
     internal void Cancel()=>Stop(notifyCancellation:true);
 
-    void Stop(bool notifyCancellation)
+    internal void Stop(bool notifyCancellation)
     {
         if(_finished||_cancelled||Owner?.World==null)return;
         _cancelled=true;

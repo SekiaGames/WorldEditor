@@ -52,7 +52,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
         Splitting=true;
         War3LavaSpawnSplitTimerOps.Begin(Owner.World,this);
     }
-    public override void OnDeath()=>Cancel();
+
 
     internal void Cancel()
     {

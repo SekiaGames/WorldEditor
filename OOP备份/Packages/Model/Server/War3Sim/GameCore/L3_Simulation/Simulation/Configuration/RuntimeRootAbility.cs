@@ -66,7 +66,7 @@ public sealed class RuntimeRootAbility : Ability
     static DefenseType ParseDefense(string value)=>value.ToLowerInvariant() switch
     {"small"=>DefenseType.Small,"medium"=>DefenseType.Medium,"large"=>DefenseType.Large,
         "hero"=>DefenseType.Hero,"divine"=>DefenseType.Divine,"none"=>DefenseType.None,"normal"=>DefenseType.Unarmored,_=>DefenseType.Fort};
-    public override void OnDeath(){Transitioning=false;ApplyWeapons(Rooted);base.OnDeath();}
+
 
 
 

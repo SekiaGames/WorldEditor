@@ -138,9 +138,5 @@ public sealed class RuntimeIncinerateBuff : Buff
     public override string Name=>ObjectData?.GetString("Bufftip","Incinerate")??"Incinerate";
     protected override void OnBuffAdd() { }
     protected override void OnBuffRemove() { }
-    public override void OnDeath()
-    {
-        IncinerateBuffSystem.OnDeath(this);
-        base.OnDeath();
-    }
+
 }

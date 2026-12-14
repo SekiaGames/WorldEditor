@@ -134,7 +134,6 @@ public sealed class RuntimeDetectAbility : Ability
     public int DetectionLevel=>GetLevelInt("DataA",0,0);
     public float Radius=>Math.Max(0,GetLevelFloat("Rng",0,0));
 
-    public override void OnDeath()=>ClearDetection();
 
     internal void RefreshDetection()=>DetectAbilitySystem.RefreshDetection(this);
     internal void ClearDetection()=>DetectAbilitySystem.ClearDetection(this);
@@ -211,16 +210,6 @@ public sealed class RuntimePlagueAuraAbility(War3ObjectData objects) : Ability
     }
     internal float _timer;
 
-    public override void OnDeath()
-    {
-        base.OnDeath();
-        if(Owner?.World==null||Owner.Removed||Owner.IsIllusion||Level<1
-            ||IsDisabled||IsTechTreeLocked||CloudDuration==-1)return;
-        // CAbilityAuraPlague death-phase callback reads DataC and UnitID;
-        // uplg's own DataC=-1 prevents recursive death clouds.
-        RuntimePlagueCloud.Spawn(objects,Owner.World,PlagueUnitRawcode,Owner.Pos,
-            CloudDuration,Owner.Team,Owner.PlayerId,Owner.Facing);
-    }
 
 }
 

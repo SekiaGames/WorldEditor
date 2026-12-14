@@ -58,7 +58,7 @@ public class CAbilitySleepAlways : Ability
 
 
     public override void OnOwnerActionStarted()=>CAbilitySleepSystem.Wake(this,true,false);
-    public override void OnDeath(){CAbilitySleepSystem.Cleanup(this);base.OnDeath();}
+
 
 }
 

@@ -128,7 +128,5 @@ public abstract class Buff : Ability
 
     public void TickExpiration()=>BuffLifecycleSystem.TickExpiration(this);
 
-
-    public override void OnDeath() => Owner.RemoveAbility(this);
    // Buff 非主动
 }

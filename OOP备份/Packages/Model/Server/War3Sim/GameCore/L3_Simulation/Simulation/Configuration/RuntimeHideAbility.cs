@@ -29,7 +29,6 @@ public sealed class RuntimeHideAbility : Ability
         else if(!active&&Suppressed){Owner.RemoveState(StateModType.DisableAutoAttack);Suppressed=false;}
     }
 
-    public override void OnDeath(){SetActiveInternal(false);base.OnDeath();}
 
 
 

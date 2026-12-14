@@ -60,10 +60,6 @@ public sealed class RuntimeDoomBuff : Buff
     protected override void OnBuffAdd()=>DoomBuffSystem.OnBuffAdd(this);
 
     protected override void OnBuffRemove()=>DoomBuffSystem.OnBuffRemove(this);
-    public override void OnDeath()
-    {
-        DoomBuffSystem.OnDeath(this);
-        base.OnDeath();
-    }
+
     internal void RefreshDoomExpiration()=>RefreshExpiration(roundUp:true);
 }

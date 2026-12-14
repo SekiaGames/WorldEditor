@@ -92,5 +92,4 @@ public sealed partial class CAbilityMove : Ability
     internal void EndAttack(bool interrupted) => CAbilityMoveSystem.EndAttack(this, interrupted);
     internal void EndHold(COrder command, bool interrupted) => CAbilityMoveSystem.EndHold(this, command, interrupted);
 
-    public override void OnDeath() => ApplyOnRemove();
 }
