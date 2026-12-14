@@ -20,8 +20,6 @@ public sealed class RuntimeRepairAbility : Ability
         &&target.MaxLife-target.Life>=minimumMissingLife
         &&CheckConfiguredTarget(target);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
-        &&Owner.World?.SceneJass?.CanStartPlayerRepair(Owner,target)==true;
 
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {

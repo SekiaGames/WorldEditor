@@ -55,7 +55,7 @@ public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
         }
         if(target==null)return false;
         point=target.Pos;
-        return CheckCanUse(target,point);
+        return AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 

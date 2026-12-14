@@ -33,8 +33,6 @@ public sealed class WhirlWind : Ability
         AreaOfEffect=Math.Max(0,ConfiguredAreaOfEffect);
     }
 
-    public override bool CheckCanUse(UnitLegacy target, Vec2 point)
-        => base.CheckCanUse(target, point) && Level >= 1;
 
 
 }

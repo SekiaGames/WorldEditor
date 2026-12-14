@@ -23,7 +23,7 @@ public sealed class RuntimeLightningShieldAbility(War3ObjectData objects) : Abil
             {
                 if(Owner.DistanceTo(carrier)>CastRange
                     ||War3UnitBridge.FindLightningShield(carrier)!=null
-                    ||!CheckCanUse(carrier,carrier.Pos))continue;
+                    ||!AbilityDispatch.CheckCanUse(this, carrier,carrier.Pos))continue;
                 neighbors.Clear();
                 world.CollectNearbyUnits(carrier.Pos,ConfiguredAreaOfEffect,neighbors);
                 int score=0;

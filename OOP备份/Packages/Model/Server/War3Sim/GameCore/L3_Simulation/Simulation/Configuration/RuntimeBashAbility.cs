@@ -42,7 +42,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
             return targets|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
         }
     }
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public void PrepareAttack(UnitLegacy target)=>PrepareAttack(target,Owner.Weapons.SelectWeapon(target));
     public void PrepareAttack(UnitLegacy target,Weapon weapon)
     {

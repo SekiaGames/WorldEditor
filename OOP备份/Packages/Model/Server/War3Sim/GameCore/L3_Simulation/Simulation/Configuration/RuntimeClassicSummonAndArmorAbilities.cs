@@ -113,7 +113,7 @@ public sealed class RuntimeSpiritOfVengeanceAbility(War3ObjectData objects) : Ab
     {
         target=null;
         point=Owner?.Pos??default;
-        return AutoCastActive&&Owner?.Alive==true&&CheckCanUse(null,point);
+        return AutoCastActive&&Owner?.Alive==true&&AbilityDispatch.CheckCanUse(this, null,point);
     }
     public int CountEligibleCorpses()=>EligibleCorpses().Count();
 
@@ -162,7 +162,7 @@ public sealed class RuntimeFrostArmorAbility : Ability
         .Equals("AUfu",StringComparison.OrdinalIgnoreCase);
 
     public bool CanAutoCastOn(UnitLegacy target,bool combatContext=true)=>combatContext
-        &&CheckCanUse(target,target?.Pos??default)
+        &&AbilityDispatch.CheckCanUse(this, target,target?.Pos??default)
         &&Owner.World.SharedSpellsQuery(Owner,target)
         &&(!target.IsIllusion||(Owner.World.GameplayConfig).IllusionsGetAutocast)
         &&!target.Abilities.OfType<RuntimeFrostArmorBuff>().Any()

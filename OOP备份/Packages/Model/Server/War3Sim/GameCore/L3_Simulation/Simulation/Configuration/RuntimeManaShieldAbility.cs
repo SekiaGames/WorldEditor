@@ -28,16 +28,11 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852590:852589;
     public override bool CheckCastOrder(int order)=>order==852589&&!Active||order==852590&&Active;
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point) => Active
-        ? Owner.Alive&&!Owner.IsIllusion&&!IsDisabled&&target==null
-        : base.CheckCanUse(target,point);
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point,int orderId) => orderId==852590
-        ? CheckCastOrder(orderId)&&CheckCanUse(target,point)
-        : base.CheckCanUse(target,point);
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point,int orderId)
     {
         if(orderId!=852590)return true;
-        if(CheckCanUse(target,point,orderId))Deactivate();
+        if(AbilityDispatch.CheckCanUse(this, target,point,orderId))Deactivate();
         return false; // 3e0e30 skips the ordinary cast predicate for this direction.
     }
     internal void Deactivate()

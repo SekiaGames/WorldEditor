@@ -36,7 +36,7 @@ public sealed class RuntimeLavaSpawnSplit(War3ObjectData objects,float delay,int
     public int HitCount { get=>S?.HitCount??0; private set{var s=EnsureState();if(s!=null)s.HitCount=value;} }
     public int RemainingGenerations { get=>S?.GenerationsLeft??generations; private set{var s=EnsureState();if(s!=null)s.GenerationsLeft=value;} }
     public int Generation=>_initialGenerations-RemainingGenerations;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
 
     internal void UpdateColor()=>Owner.VertexColorRgba=(Owner.World?.GameplayConfig??War3GameplayConfig.Default)

@@ -63,7 +63,7 @@ public sealed class RuntimeInnerFireAbility(War3ObjectData objects) : Ability
             target=unit;bestDistance=distance;
         }
         point=target?.Pos??default;
-        return target!=null&&CheckCanUse(target,point);
+        return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
     bool WorthAutoCastingOn(UnitLegacy unit)
     {

@@ -64,7 +64,7 @@ public sealed class RuntimeStasisTrapTrigger : Ability
     internal War3ObjectData Objects => _objects;
     public override string Name=>"Stasis Trap Trigger";
     public override bool IsPassive=>true;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public RuntimeStasisTrapTrigger(War3ObjectData objects,Ability source,float activation,
         float detection,float radius,float normalDuration,float heroDuration)
     {

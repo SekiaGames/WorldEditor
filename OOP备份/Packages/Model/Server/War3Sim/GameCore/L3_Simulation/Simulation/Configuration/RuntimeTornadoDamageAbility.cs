@@ -51,7 +51,6 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
 
     // Native +e0 stops the pulse timer; +e4 starts a fresh one-second timer.
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
 
     internal void ApplyDamagePulse()

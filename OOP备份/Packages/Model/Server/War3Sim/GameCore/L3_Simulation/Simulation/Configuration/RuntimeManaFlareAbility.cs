@@ -38,8 +38,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     public override int ResolveCastOrderId(int requested)=>requested!=0?requested:Active?852513:852512;
     public override bool CheckCastOrder(int orderId)=>orderId is 0 or 852512?!Active
         :orderId==852513&&CanDeactivate;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>Active
-        ?target==null&&CanDeactivate:base.CheckCanUse(target,point);
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)
     {
         if(!Active)return true;

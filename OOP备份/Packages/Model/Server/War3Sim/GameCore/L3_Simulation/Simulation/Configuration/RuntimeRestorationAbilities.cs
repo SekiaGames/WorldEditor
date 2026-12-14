@@ -57,7 +57,7 @@ public sealed class RuntimeMoonWellReplenishAbility : Ability
         Owner.World.ReturnUnitList(candidates);
         if(target==null)return false;
         point=target.Pos;
-        return CheckCanUse(target,point);
+        return AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 
@@ -92,7 +92,7 @@ public sealed class RuntimeStatueReplenishAbility(bool restoresMana) : Ability
         for(int i=0;i<candidates.Count;i++)
             if(Eligible(candidates[i])){any=true;break;}
         Owner.World.ReturnUnitList(candidates);
-        return any&&CheckCanUse(null,point);
+        return any&&AbilityDispatch.CheckCanUse(this, null,point);
     }
 
 

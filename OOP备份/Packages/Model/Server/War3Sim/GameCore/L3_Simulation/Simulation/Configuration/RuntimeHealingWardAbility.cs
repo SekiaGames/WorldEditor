@@ -19,7 +19,7 @@ public sealed class RuntimeHealingWardAbility(War3ObjectData objects) : Ability
     {
         point=Owner?.Pos??default;
         var world=Owner?.World;
-        if(world==null||!CheckCanUse(null,point))return false;
+        if(world==null||!AbilityDispatch.CheckCanUse(this, null,point))return false;
         var wardData=objects.Get(WardUnitRawcode);
         if(wardData==null)return false;
         foreach(string id in wardData.GetString("abilList","").SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries))

@@ -37,7 +37,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
     public string PoisonBuffRawcode=>slowPoisonStacking&&(StackingType&7)!=0
         ?VenomBuffRawcodes.ElementAtOrDefault(1)??"Bssd"
         :VenomBuffRawcodes.FirstOrDefault()??"Bspo";
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
 
     public void PrepareAttack(UnitLegacy target)

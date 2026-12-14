@@ -20,7 +20,7 @@ public sealed class RuntimeDrunkenBrawlerAbility : Ability
     public float DataE=>GetLevelFloat("DataE",0,0);
 
     internal void RefreshEvasion()=>RefreshAppliedEvasion();
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
 
 

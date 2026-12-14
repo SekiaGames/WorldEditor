@@ -24,7 +24,7 @@ public sealed class RuntimeFeedbackAbility : Ability
             return targets;
         }
     }
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
     bool Eligible(UnitLegacy source,UnitLegacy target)=>Level>0&&!IsDisabled&&!IsRuntimeLocked
         &&source!=null&&!source.IsIllusion&&target?.Alive==true&&!target.Removed&&!target.MagicImmune

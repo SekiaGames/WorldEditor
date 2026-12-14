@@ -44,7 +44,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
         bool prepaid=ReferenceEquals(_prepaidTarget,target)&&target!=null;
         if(Owner?.World==null||Level<=0||IsDisabled||IsTechTreeLocked
             ||!CheckTarget(target,target?.Pos??default)||!CheckConfiguredTarget(target)
-            ||!prepaid&&(!AutoCastActive||!CheckCanUse(target,target?.Pos??default)))return;
+            ||!prepaid&&(!AutoCastActive||!AbilityDispatch.CheckCanUse(this, target,target?.Pos??default)))return;
         if(!prepaid)Owner.Mana-=ManaCost;
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;

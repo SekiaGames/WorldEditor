@@ -71,7 +71,7 @@ public sealed class RuntimeEnsnareAbility : Ability
             target=candidate;best=distance;
         }
         point=target?.Pos??default;
-        return target!=null&&CheckCanUse(target,point);
+        return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
 
     static string Normalize(string rawcode)=>string.IsNullOrWhiteSpace(rawcode)

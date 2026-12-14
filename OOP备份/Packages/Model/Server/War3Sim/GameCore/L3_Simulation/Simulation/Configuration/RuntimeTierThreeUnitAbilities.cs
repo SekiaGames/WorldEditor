@@ -24,7 +24,6 @@ public sealed class RuntimeFreezingBreathAbility(War3ObjectData objects) : Abili
         }
     }
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void PrepareAttack(UnitLegacy target)=>FreezingBreathAbilitySystem.PrepareAttack(this,target);
 }
 
@@ -65,7 +64,7 @@ public sealed class RuntimePulverizeAbility : Ability
     public float FullRadius=>Math.Max(0,GetLevelFloat("DataC",0,0));
     public float HalfRadius=>Math.Max(FullRadius,GetLevelFloat("DataD",0,FullRadius));
     public TargetFlags CastTargets=>GetLevelTargets()|TargetFlags.Alive;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public void TryLaunchPulverize(UnitLegacy target)=>PulverizeSystem.TryLaunchPulverize(this,target);
     internal void SpawnPulverizeCasterArt(string art)=>SpawnAttachedArt(art,Owner,CasterAttachments,1.2f);
 
@@ -79,7 +78,7 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public override bool IsPassive=>true;
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public BuffTypeData BuffData(string rawcode)=>objects?.GetBuff(rawcode);
 }
 

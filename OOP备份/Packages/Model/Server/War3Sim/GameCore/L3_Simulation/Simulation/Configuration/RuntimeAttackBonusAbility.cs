@@ -21,7 +21,7 @@ public sealed class RuntimeAttackBonusAbility : AuraAbility
         }
     }
     public float DamageBonus => GetLevelFloat("DataA", 0, 0f);
-    public override bool CheckCanUse(UnitLegacy target, Vec2 point) => false;
+
 }
 
 public sealed class RuntimeAttackBonusAuraBuff : AuraBuff

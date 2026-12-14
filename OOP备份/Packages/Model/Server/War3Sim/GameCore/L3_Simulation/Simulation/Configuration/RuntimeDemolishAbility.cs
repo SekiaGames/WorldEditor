@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityDemolish（ANde）：命中建筑时按概率应用倍率与固定伤害。</summary>
@@ -14,7 +14,6 @@ public sealed class RuntimeDemolishAbility : Ability
     public float BonusDamage=>GetLevelFloat("DataC",0,0);
     public float DataD=>GetLevelFloat("DataD",0,0);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
         if(Level<=0||IsDisabled||IsRuntimeLocked||!damage.IsAttack

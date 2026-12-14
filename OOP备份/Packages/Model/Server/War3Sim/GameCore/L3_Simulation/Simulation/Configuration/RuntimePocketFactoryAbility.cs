@@ -54,7 +54,7 @@ public sealed class RuntimePocketFactoryProduction(War3ObjectData objects,string
     public override string Name=>"口袋工厂生产";
     public override bool IsPassive=>true;
     public int ProducedCount { get; internal set; }
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     int IntervalTicks=>Math.Max(1,(int)MathF.Ceiling(interval/World.TickSeconds));
 
 

@@ -130,5 +130,5 @@ public abstract class Buff : Ability
 
 
     public override void OnDeath() => Owner.RemoveAbility(this);
-    public override bool CheckCanUse(UnitLegacy target, Vec2 point) => false;   // Buff 非主动
+   // Buff 非主动
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -7,7 +7,7 @@ namespace ET.OpenWC3.Game;
 
 public sealed class RuntimeReincarnationAbility : Ability
 {
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public float ReincarnationDelay=>Math.Max(0,GetLevelFloat("DataA",0,0));
     // AIrc（重生十字章）按 DataB 恢复生命；AOre 忽略该字段，满生命复活。
     public float ReincarnationLife=>Math.Max(0,GetLevelFloat("DataB",0,0));

@@ -14,7 +14,6 @@ public sealed class RuntimeFrostAttackAbility(War3ObjectData objects) : Ability
     public float HeroDuration=>FrostAttackSystem.HeroDuration(this);
     public string FrostBuffRawcode=>FrostAttackSystem.BuffRawcode(this);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void PrepareAttack(UnitLegacy target)=>
         FrostAttackSystem.PrepareAttack(this,target,objects);
 }

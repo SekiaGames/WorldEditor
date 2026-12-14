@@ -57,7 +57,7 @@ public sealed class RuntimeFaerieFireAbility(War3ObjectData objects) : Ability
             if(target!=null&&distance>=bestDistance)continue;
             target=candidate;bestDistance=distance;
         }
-        point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
+        point=target?.Pos??default;return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 

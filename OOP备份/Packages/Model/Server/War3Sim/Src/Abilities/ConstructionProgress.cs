@@ -163,7 +163,7 @@ public sealed class ConstructionProgress : Ability
     // 建筑原始成本 (金/木), 用于计算额外农民的 15% 加价
     public int BaseGoldCost { get; set; }
     public int BaseLumberCost { get; set; }
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
     public bool IsFinished=>_finished;
     public bool IsConstructing=>!_finished&&!_cancelled;

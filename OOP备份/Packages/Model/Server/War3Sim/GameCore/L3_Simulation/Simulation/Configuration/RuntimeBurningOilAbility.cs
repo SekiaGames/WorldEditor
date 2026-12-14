@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.OpenWC3.Game;
 
@@ -9,7 +9,7 @@ public sealed class RuntimeBurningOilAbility(War3ObjectData objects) : Ability
 {
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override bool IsPassive=>true;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
     public void PrepareAttack(UnitLegacy target)
     {
         if(Owner?.World==null||Level<=0||IsDisabled)return;

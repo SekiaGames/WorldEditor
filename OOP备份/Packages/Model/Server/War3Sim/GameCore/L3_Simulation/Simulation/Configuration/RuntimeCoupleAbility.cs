@@ -58,9 +58,7 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
         .Where(Legal).Where(u=>Vec2.Dist(Owner.Pos,u.Pos)<=GetLevelFloat("Area",fallback:900))
         .OrderBy(u=>Vec2.Dist(Owner.Pos,u.Pos)).ThenBy(u=>u.SimulationId).FirstOrDefault();
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
-        &&(target==null?FindPartner()!=null:Legal(target));
-    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>CheckCanUse(target,point);
+    public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>AbilityDispatch.CheckCanUse(this, target,point);
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)
     {
         UnitLegacy partner=target??FindPartner();
@@ -92,5 +90,5 @@ public sealed class RuntimeCoupleAbility(War3ObjectData objects) : Ability
     public override void OnDeath()=>Release();
 
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
-    {target=FindPartner();point=target?.Pos??Owner.Pos;return target!=null&&CheckCanUse(target,point);}
+    {target=FindPartner();point=target?.Pos??Owner.Pos;return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);}
 }

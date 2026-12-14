@@ -66,7 +66,7 @@ public sealed class RuntimeGoldMineOverlayRestoration : Ability
     { _world=source.World;_source=source; }
 
     public override string Name=>"Gold Mine Overlay";
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
     public void ReactTargetTerminated(UnitLegacy source)=>OnTargetTerminated(source);
     void OnTargetTerminated(UnitLegacy source)

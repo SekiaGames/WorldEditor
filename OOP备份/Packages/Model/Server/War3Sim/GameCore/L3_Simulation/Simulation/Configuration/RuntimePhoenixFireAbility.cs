@@ -25,8 +25,6 @@ public sealed class RuntimePhoenixFireAbility : Ability
         return value.Length>4?value[..4]:value; } }
 
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-
     internal UnitLegacy FindTarget()
     {
         World world=Owner.World;

@@ -16,11 +16,7 @@ public sealed class Avatar : Ability
     public float ArmorBonus = 5f;
     public float HitPointBonus = 500f;
     public Avatar() { OrderId = "avatar"; Cooldown = 180f; ManaCost = 150f; Learnable = true; Ultimate = true; MaxLevel = 1; Level = 0; }
-
-
-
-    public override bool CheckCanUse(UnitLegacy target, Vec2 point)
-        => base.CheckCanUse(target, point) && Level >= 1;   // 终极需学习
+   // 终极需学习
 
 
 }

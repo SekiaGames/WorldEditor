@@ -23,9 +23,6 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
         string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>Owner?.Alive==true&&!Owner.Removed
-        &&base.CheckCanUse(target,point)
-        &&(!IsCasting||CheckCanTargetDestructable(CastTargetDestructable,point));
 
     public override bool CheckCanTargetDestructable(object target,Vec2 point)
     {

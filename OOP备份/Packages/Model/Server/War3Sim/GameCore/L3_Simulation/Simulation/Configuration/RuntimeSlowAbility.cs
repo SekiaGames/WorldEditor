@@ -54,7 +54,7 @@ public sealed class RuntimeSlowAbility(War3ObjectData objects) : Ability
             target=candidate;bestDistance=distance;
         }
         point=target?.Pos??default;
-        return target!=null&&CheckCanUse(target,point);
+        return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 

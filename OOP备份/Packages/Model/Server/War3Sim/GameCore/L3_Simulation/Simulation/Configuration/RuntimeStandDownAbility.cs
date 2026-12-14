@@ -13,12 +13,7 @@ public sealed class RuntimeStandDownAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
 
     public override bool CheckCastOrder(int id)=>id is 0 or 852113;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)
-    {
-        if(IsDisabled||Owner?.Alive!=true||target!=null)return false;
-        UnitCargoHoldData hold=Owner.CargoHold.Entity;
-        return hold!=null&&hold.Passengers.Count>0;
-    }
+
 
 
 }
@@ -31,8 +26,7 @@ public sealed class RuntimeBattleStationsAbility : Ability
     public RuntimeBattleStationsAbility() { _isPassiveOverride = false; }
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.None;
     public override bool CheckCastOrder(int id)=>id is 0 or 852099;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>!IsDisabled&&Owner?.Alive==true
-        &&target==null&&Owner.CargoHold.Entity is {} hold&&UnitCargoHoldOps.UsedCargo(hold)<hold.Capacity;
+
     // 4a1c60: Abtl accepts only its configured unit type, excluding illusions
     // and summoned units before shared cargo capacity/admission is evaluated.
     public bool CanEnter(UnitLegacy unit)=>unit!=null

@@ -33,7 +33,7 @@ public sealed class RuntimeGoldMineDepletion : Ability
     }
 
     public override string Name=>"Depleted Mine Unsummon";
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
 
 

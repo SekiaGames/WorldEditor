@@ -54,8 +54,7 @@ public class RuntimeCargoHoldAbility : Ability
     public override AbilityTargetMode TargetMode=>AbilityTargetMode.Unit;
     public override bool CheckConfiguredTarget(UnitLegacy target)=>true; // hidden own passenger is legal
     public override bool CheckCastOrder(int id)=>id is 0 or 852047;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>!IsDisabled&&Owner?.Alive==true
-        &&CheckTarget(target,point);
+
 
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int orderId)=>
         new TransportUnloadOrder(Transport,target,Owner.Pos);
@@ -93,7 +92,6 @@ public sealed class RuntimeCargoLoadAbility : Ability
 
     public override bool CheckCastOrder(int id)=>id is 0 or 851971 or 852046;
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>CheckTarget(target,point);
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>new TransportLoadOrder(Hold,target,false,u=>UnitCargoHoldOps.RequestPickup(Hold,u));
 }
 
@@ -109,13 +107,11 @@ public sealed class RuntimeCargoDropAbility(bool instant=false) : Ability
     public override string Name=>ObjectData?.GetString("Name",Rawcode)??Rawcode;
     public override AbilityTargetMode TargetMode=>instant?AbilityTargetMode.None:AbilityTargetMode.Point;
     public override bool IsPassive=>false;
-    UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
+    internal UnitCargoHoldData Hold=>Owner?.GetAbility<RuntimeCargoHoldAbility>()?.Transport;
 
     public override bool CheckConfiguredTarget(UnitLegacy target)=>true;
     public override bool CheckCastOrder(int id)=>id==0||id==(instant?852049:852048);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>!IsDisabled&&Owner?.Alive==true
-        &&target==null&&Hold?.Passengers.Count>0;
     public COrder CreateBehavior(UnitLegacy target,Vec2 point,int id)=>new TransportUnloadOrder(Hold,null,
         instant?Owner.Pos:point,all:true,instant:instant);
 }

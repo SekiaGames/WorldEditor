@@ -118,7 +118,7 @@ public sealed class RuntimeLocustSwarmAgent(RuntimeLocustSwarmAbility source,Uni
         internal set { UnitLocustSwarm state = State(); if (state != null) state.TargetFamily = value; }
     }
     public override string Name=>"Locust swarm controller";
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
+
 
     public int TargetScore(UnitLegacy target)
     {

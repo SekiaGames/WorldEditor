@@ -73,7 +73,7 @@ public sealed class RuntimeDevourMagicAbility : Ability
         }
         finally {world.ReturnUnitList(affected);world.ReturnUnitList(candidates);}
         point=selected?.Pos??default;
-        return selected!=null&&CheckCanUse(null,point);
+        return selected!=null&&AbilityDispatch.CheckCanUse(this, null,point);
     }
 
 
@@ -92,9 +92,6 @@ public sealed class RuntimeAbsorbManaAbility : Ability
     // fallback**。中立化会让"吸取法力"彻底归零, 属于把修复做成事故。
     public float MaximumDrain=>Math.Max(0,GetLevelFloat("DataB",0,99999));
 
-
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>
-        Owner!=null&&Owner.Mana<Owner.MaxMana&&MaximumDrain>0&&base.CheckCanUse(target,point);
 
 
 }

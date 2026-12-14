@@ -19,7 +19,6 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
     public float DamageBonus=>ET.StandalonePathing.Core.NativeSoftFloat.Truncate(
         GetLevelFloat("DataB",0,0));
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
 
 
 

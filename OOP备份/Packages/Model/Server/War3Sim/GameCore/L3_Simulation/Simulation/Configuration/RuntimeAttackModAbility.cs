@@ -21,7 +21,6 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
     float ReadChance(string field,int level)=>Math.Clamp(
         GetLevelFloat(field,0,0)/100f,0,1);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     protected override void ApplyOrbHit(UnitLegacy source,UnitLegacy target,float dealt)
     {
         if(dealt<=0||target?.Alive!=true||source?.World==null
@@ -42,7 +41,7 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
                 learnable:false);
             source.AddAbility(effect);
         }
-        if(effect.CheckCanUse(target,target.Pos))
+        if(AbilityDispatch.CheckCanUse(effect, target,target.Pos))
         {
             effect.Begin(target,target.Pos);
         }

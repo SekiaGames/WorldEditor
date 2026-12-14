@@ -93,7 +93,7 @@ public class RuntimeAlternateFormAbility(
     internal bool CanUseCorporealComputer()=>RuntimeDruidSpellAi.IsComputerEnabled(Owner)
         &&RuntimeDruidSpellAi.CanInterrupt(Owner)
         &&NativeSpellAiAdmission.AllowsCombatOrder(Owner)
-        &&CheckCastOrder(ResolveCastOrderId(0))&&CheckCanUse(null,Owner.Pos);
+        &&CheckCastOrder(ResolveCastOrderId(0))&&AbilityDispatch.CheckCanUse(this, null,Owner.Pos);
 
     internal void SyncUndeadForm()
     {
@@ -137,15 +137,7 @@ public class RuntimeAlternateFormAbility(
     public override void OnSetUnitType(){base.OnSetUnitType();InitializeDruidFormAnimation();if(IsUndeadRestForm)SyncUndeadForm();SyncCorporealForm();}
 
     public (int Gold,int Lumber,int Food) ConversionCost=>AlternateFormAbilitySystem.MorphCost(this,IsAlternate?NormalFormId:AlternateFormId);
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)
-    {
-        if(!base.CheckCanUse(target,point))return false;
-        if(!baseCode.Equals("Aave",StringComparison.OrdinalIgnoreCase))return true;
-        string destination=IsAlternate?NormalFormId:AlternateFormId;
-        if(objects.Get(destination)==null||Owner.World==null)return false;
-        var cost=AlternateFormAbilitySystem.MorphCost(this,destination);
-        return Owner.World?.SceneJass?.CanPayUnitMorph(Owner,cost.Gold,cost.Lumber,cost.Food) ?? false;
-    }
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>
         AlternateFormAbilitySystem.CheckBeforeQueue(this,target,point);
 

@@ -19,8 +19,7 @@ public sealed class RuntimeRootAbility : Ability
     public override AbilityTargetMode TargetMode=>Rooted?AbilityTargetMode.None:AbilityTargetMode.Point;
     public override int ResolveCastOrderId(int requested)=>requested==0?(Rooted?852166:852165):requested;
     public override bool CheckCastOrder(int orderId)=>orderId==852166&&Rooted||orderId==852165&&!Rooted;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed
-        &&!IsDisabled&&!Transitioning&&!Owner.State.Paused&&!Owner.Stunned&&!Owner.State.Sleeping;
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>target==null&&Owner?.Alive==true&&!Owner.Removed
         &&!IsDisabled&&!Owner.State.Paused&&!Owner.Stunned&&!Owner.State.Sleeping;
     // 3fe5d0 -> 419230 initializes Root in its rooted form even when

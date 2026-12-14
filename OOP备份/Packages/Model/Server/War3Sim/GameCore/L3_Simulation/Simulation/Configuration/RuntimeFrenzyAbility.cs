@@ -35,7 +35,7 @@ public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
     public override bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point)
     {
         target=null;point=Owner?.Pos??default;
-        if(!SupportsAutoCast||Owner?.World==null||!CheckCanUse(null,point)
+        if(!SupportsAutoCast||Owner?.World==null||!AbilityDispatch.CheckCanUse(this, null,point)
             ||!Owner.CanAttack||Owner.IsIllusion
                 &&!(Owner.World.GameplayConfig).IllusionsGetAutocast
             ||Owner.CurrentTarget() is not { Removed:false } victim

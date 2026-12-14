@@ -26,8 +26,6 @@ public sealed class RuntimeMilitiaAbility(War3ObjectData objects) : Ability
     public UnitLegacy FindHall()=>MilitiaSystem.FindHall(this);
     public bool CanUseHall(UnitLegacy hall)=>MilitiaSystem.CanUseHall(this,hall);
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(null,point)
-        &&MilitiaSystem.HasUsableHall(this,target);
     public bool Issue(bool militia,UnitLegacy hall=null)=>MilitiaSystem.Issue(this,militia,hall);
 
     public bool Convert(bool militia)=>MilitiaSystem.Convert(this,militia);

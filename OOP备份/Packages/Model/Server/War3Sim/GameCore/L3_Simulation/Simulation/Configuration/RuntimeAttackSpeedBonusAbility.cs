@@ -16,7 +16,7 @@ public sealed class RuntimeAttackSpeedBonusAbility : AuraAbility
         }
     }
     public float AttackSpeedFactor => GetLevelFloat("DataA", 0, 0f);
-    public override bool CheckCanUse(UnitLegacy target, Vec2 point) => false;
+
 }
 
 public sealed class RuntimeAttackSpeedBonusAuraBuff : AuraBuff

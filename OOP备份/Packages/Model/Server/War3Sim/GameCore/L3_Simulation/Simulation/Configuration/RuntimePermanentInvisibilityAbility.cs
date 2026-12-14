@@ -11,9 +11,6 @@ public class RuntimePermanentInvisibilityAbility : Ability
 
 
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
-
-
 
 
     public override void OnOwnerActionStarted()=>PermanentInvisibilitySystem.StartFade(this);

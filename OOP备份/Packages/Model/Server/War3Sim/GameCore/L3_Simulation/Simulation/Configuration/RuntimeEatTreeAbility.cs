@@ -25,10 +25,7 @@ public sealed class RuntimeEatTreeAbility : Ability
             ||data?.GetString("targType","").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
             ||data?.GetString("category","").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
     }
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>Owner?.Alive==true&&!Owner.Removed
-        &&TotalHealing>0&&HealingDuration>0
-        &&base.CheckCanUse(target,point)
-        &&(!IsCasting||CheckCanTargetDestructable(CastTargetDestructable,point));
+
     public override void OnEffectDestructable(object target,Vec2 point)
     {
         if(Owner?.Alive!=true||Owner.Removed||!CheckCanTargetDestructable(target,point))return;

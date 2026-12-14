@@ -28,7 +28,6 @@ public sealed class RuntimePermanentImmolationAbility(War3ObjectData objects) : 
         return targets; } }
     public string CasterBuffRawcode=>GetLevelString("BuffID",0,"BNpi").SplitConfig(',', StringSplitOptions.TrimEntries)[0];
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point)=>false;
 
 

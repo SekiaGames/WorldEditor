@@ -38,7 +38,7 @@ public sealed class RuntimeUnholyFrenzyAbility : Ability
             .ThenBy(unit=>Owner.DistanceTo(unit))
             .ThenBy(unit=>unit.SimulationId).FirstOrDefault();
         point=target?.Pos??default;
-        return target!=null&&CheckCanUse(target,point);
+        return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 
@@ -91,7 +91,7 @@ public sealed class RuntimeUnstableConcoctionAbility : Ability
         if(Owner?.World==null||InFlight||IsDisabled||CdRemaining>0||Owner.Mana<ManaCost)return false;
         target=RuntimeSpatialUnitQuery.InCastRange(Owner,CastRange).Where(unit=>CheckTarget(unit,unit.Pos)&&Owner.DistanceTo(unit)<=CastRange)
             .OrderBy(unit=>Owner.DistanceTo(unit)).ThenBy(unit=>unit.SimulationId).FirstOrDefault();
-        point=target?.Pos??default;return target!=null&&CheckCanUse(target,point);
+        point=target?.Pos??default;return target!=null&&AbilityDispatch.CheckCanUse(this, target,point);
     }
 
 

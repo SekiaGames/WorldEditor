@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.OpenWC3.Game;
 
@@ -20,7 +20,6 @@ public sealed class RuntimeCleavingAttackAbility : Ability
         if((targets&TargetRules.Relations)==0)targets|=TargetFlags.Enemy;
         return targets|TargetFlags.Alive|TargetFlags.Vulnerable; } }
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>false;
     public void ApplyOutgoingDamage(UnitLegacy target,ref DamageData damage)
     {
         UnitCleaveProc state=State();

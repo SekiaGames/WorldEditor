@@ -292,12 +292,6 @@ public abstract class Ability
     public int IncomingSpellBlockPriority { get; protected set; } = 0x32;
     public bool ChecksSpellBlockOnImpact { get; protected set; }
 
-    public virtual bool CheckCanUse(UnitLegacy target, Vec2 point)
-        => AbilityDispatch.CheckCanUse(this,target,point);
-
-    // Explicit order admission can differ from the command button's current direction.
-    public virtual bool CheckCanUse(UnitLegacy target, Vec2 point, int orderId)
-        => AbilityDispatch.CheckCanUse(this,target,point,orderId);
     public virtual bool ProvidesResistantSkin=>false;
     public bool IgnoresNativeMagicTargetRules=>false;
     public virtual int NativeChannelTargetOptions=>0;

@@ -62,7 +62,7 @@ public sealed class RuntimePurgeAbility(War3ObjectData objects) : Ability
             return 0;
         }
         target=RuntimeSpatialUnitQuery.InCastRange(Owner,CastRange).Where(unit=>Owner.DistanceTo(unit)<=CastRange
-                &&Score(unit)>0&&CheckCanUse(unit,unit.Pos))
+                &&Score(unit)>0&&AbilityDispatch.CheckCanUse(this, unit,unit.Pos))
             .OrderByDescending(Score).ThenBy(unit=>Owner.DistanceTo(unit))
             .ThenBy(unit=>unit.SimulationId).FirstOrDefault();
         point=target?.Pos??default;return target!=null;

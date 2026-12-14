@@ -51,14 +51,11 @@ public sealed class RuntimeAncestralSpiritAbility : Ability
     }
     // Targetless admission: the ability must be able to find a corpse itself.
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>base.CheckCanUse(target,point)
-        &&(target!=null?CanRevive(target)
-            :ChooseCorpse()!=null);
     public override UnitLegacy ResolveCastApproachTarget(UnitLegacy target,Vec2 point)=>target??ChooseCorpse();
     // 6f3df6e0 resolves the corpse at order time and reports 0xdd when the
     // range search found nothing, so the JASS order must fail up front.
     public bool AllowsImmediateOrder(int orderId)
-        =>CheckCanUse(null,Owner?.Pos??default,orderId);
+        =>AbilityDispatch.CheckCanUse(this, null,Owner?.Pos??default,orderId);
     public bool TryAcquireComputerTarget(out UnitLegacy target,out Vec2 point)
     {
         target=ChooseCorpse();

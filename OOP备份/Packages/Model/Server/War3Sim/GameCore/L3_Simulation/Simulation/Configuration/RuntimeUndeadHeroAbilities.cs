@@ -29,8 +29,6 @@ public sealed class RuntimeDeathPactAbility : Ability
     public bool KeepTarget=>GetLevelFloat("DataE",0,0)!=0;
     public TargetFlags AllowedTargets=>GetLevelTargets();
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>HasResourceNeed(Owner,
-        ManaConversionFactor,LifeConversionFactor,KeepTarget)&&base.CheckCanUse(target,point);
     internal static bool HasResourceNeed(UnitLegacy owner,float manaFactor,float lifeFactor,bool keep)
     {
         if(owner==null)return false;
@@ -97,8 +95,6 @@ public sealed class RuntimeDarkRitualAbility : Ability
     public bool KeepTarget=>GetLevelFloat("DataE",0,0)!=0;
     public TargetFlags AllowedTargets=>GetLevelTargets();
 
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point)=>RuntimeDeathPactAbility.HasResourceNeed(Owner,
-        ManaConversionFactor,LifeConversionFactor,KeepTarget)&&base.CheckCanUse(target,point);
 
 
 

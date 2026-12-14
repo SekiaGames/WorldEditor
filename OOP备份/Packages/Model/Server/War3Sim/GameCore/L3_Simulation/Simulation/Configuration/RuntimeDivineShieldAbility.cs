@@ -18,16 +18,12 @@ public sealed class RuntimeDivineShieldAbility(War3ObjectData objects) : Ability
         Active && CanDeactivate?852091:852090;
     public override bool CheckCastOrder(int orderId) => orderId==852090
         || orderId==852091 && Active && CanDeactivate;
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point) => Active && CanDeactivate
-        ? Owner.Alive && !Owner.IsIllusion && !IsDisabled && target==null
-        : base.CheckCanUse(target,point);
-    public override bool CheckCanUse(UnitLegacy target,Vec2 point,int orderId) => orderId==852091
-        ? CheckCastOrder(orderId) && CheckCanUse(target,point)
-        : base.CheckCanUse(target,point);
+
+
     public override bool CheckBeforeQueue(UnitLegacy target,Vec2 point,int orderId)
     {
         if(orderId!=852091)return true;
-        if(CheckCanUse(target,point,orderId))RemoveShield();
+        if(AbilityDispatch.CheckCanUse(this, target,point,orderId))RemoveShield();
         return false; // Native bound-buff cleanup does not start another spell cast.
     }
     internal void RemoveShield()

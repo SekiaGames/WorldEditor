@@ -20,7 +20,7 @@ public sealed class RuntimePhaseShiftAbility(War3ObjectData objects) : Ability
         if(dealt<=0||!AutoCastActive||Owner?.Life<=0||Owner?.Alive!=true
             ||damage.Source==null||Owner.World?.AreEnemies(Owner,damage.Source)!=true
             ||Owner.Hidden||Owner.State.Paused||Owner.State.Sleeping
-            ||Owner.State.Is(StateModType.DisableAutoCast)||!CheckCanUse(null,Owner.Pos))return;
+            ||Owner.State.Is(StateModType.DisableAutoCast)||!AbilityDispatch.CheckCanUse(this, null,Owner.Pos))return;
         Begin(null,Owner.Pos);
     }
 
