@@ -85,13 +85,35 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff CycloneBuff(bool alternateMode = true)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.ExpirationRunsWhilePaused = true;
+        buff._positive = false;
+        buff._magic = alternateMode;
+        buff.BuffState.CycloneBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff VolcanoHitBuff(float damage)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.VolcanoHitDamage = damage;
+        buff.BuffState.VolcanoHitBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
     internal bool IsPhaseShiftBuffMarker => BuffState.PhaseShiftBuffMarker;
     internal bool IsEntanglingRootsBuffMarker => BuffState.EntanglingRootsBuffMarker;
+    internal bool IsCycloneBuffMarker => BuffState.CycloneBuffMarker;
+    internal bool IsVolcanoHitBuffMarker => BuffState.VolcanoHitBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
+    public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

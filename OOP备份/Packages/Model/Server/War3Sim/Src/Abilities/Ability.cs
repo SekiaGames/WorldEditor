@@ -185,6 +185,7 @@ public abstract class Ability
             _unattached.LastPlacedMine = member.LastPlacedMine;
             _unattached.TornadoRemaining = member.TornadoRemaining;
             _unattached.TornadoSummoned = member.TornadoSummoned;
+            _unattached.Volcano = member.Volcano;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -343,6 +344,12 @@ public abstract class Ability
         get => Member.Entity is { } tornadoMember ? tornadoMember.TornadoSummoned : _unattached.TornadoSummoned;
         set { if (Member.Entity is { } tornadoMember) tornadoMember.TornadoSummoned = value; else _unattached.TornadoSummoned = value; }
     }
+    internal EntityRef<War3Volcano> VolcanoRef
+    {
+        get => Member.Entity is { } volcanoMember ? volcanoMember.Volcano : _unattached.Volcano;
+        set { if (Member.Entity is { } volcanoMember) volcanoMember.Volcano = value; else _unattached.Volcano = value; }
+    }
+    public War3Volcano Volcano => VolcanoRef.Entity;
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
