@@ -171,6 +171,7 @@ public abstract class Ability
         _unattached.NextAutoCastScan = member.NextAutoCastScan;
         _unattached.PermanentReferenceCount = member.PermanentReferenceCount;
         _unattached.IsTechTreeLocked = member.IsTechTreeLocked;
+        _unattached.ObjectsSource = member.ObjectsSource;
         if (this is CAbilityAttack) _unattached.Attack = member.Attack;
         if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
         if (this is CAbilityWarp) _unattached.Warp = member.Warp;
@@ -303,6 +304,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } skinMember ? skinMember.HardenedSkinAttempt : _unattached.HardenedSkinAttempt;
         set { if (Member.Entity is { } skinMember) skinMember.HardenedSkinAttempt = value; else _unattached.HardenedSkinAttempt = value; }
+    }
+    internal ET.OpenWC3.Game.War3ObjectData ObjectsSource
+    {
+        get => Member.Entity is { } sourceMember ? sourceMember.ObjectsSource : _unattached.ObjectsSource;
+        set { if (Member.Entity is { } sourceMember) sourceMember.ObjectsSource = value; else _unattached.ObjectsSource = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

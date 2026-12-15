@@ -43,9 +43,19 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff SentryWardBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.TimedLife = true;
+        buff.BuffState.SentryWardBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
+    internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;
 
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
