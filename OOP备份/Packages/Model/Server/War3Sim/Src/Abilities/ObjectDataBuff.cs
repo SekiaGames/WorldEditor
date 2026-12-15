@@ -104,6 +104,16 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff DrunkenHazeBuff(float missChance, float moveSpeedReduction, float fireDamageIncrease)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.DrunkenHazeMissChance = missChance;
+        buff.BuffState.DrunkenHazeMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.DrunkenHazeFireDamageIncrease = fireDamageIncrease;
+        buff.BuffState.DrunkenHazeBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -111,9 +121,13 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsEntanglingRootsBuffMarker => BuffState.EntanglingRootsBuffMarker;
     internal bool IsCycloneBuffMarker => BuffState.CycloneBuffMarker;
     internal bool IsVolcanoHitBuffMarker => BuffState.VolcanoHitBuffMarker;
+    internal bool IsDrunkenHazeBuffMarker => BuffState.DrunkenHazeBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
+    public float DrunkenHazeMoveSpeedReduction => BuffState.DrunkenHazeMoveSpeedReduction;
+    public float DrunkenHazeMissChance => BuffState.DrunkenHazeMissChance;
+    public float DrunkenHazeFireDamageIncrease => BuffState.DrunkenHazeFireDamageIncrease;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

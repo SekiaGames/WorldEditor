@@ -21,8 +21,9 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
         float damage=DamagePerTarget;
         return target=>
         {
-            float fireIncrease=target.Abilities.OfType<RuntimeDrunkenHazeBuff>()
-                .Select(buff=>buff.FireDamageIncrease).DefaultIfEmpty(0).Max();
+            float fireIncrease=target.Abilities.OfType<ObjectDataBuff>()
+                .Where(DrunkenHazeBuffSystem.Matches)
+                .Select(buff=>buff.DrunkenHazeFireDamageIncrease).DefaultIfEmpty(0).Max();
             return Math.Max(0,damage+fireIncrease);
         };
     }
@@ -30,7 +31,7 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
     public void ApplyBurnOnHit(UnitLegacy target)
     {
         if(!target.Alive||BurnDamagePerSecond<=0
-            ||!target.Abilities.OfType<RuntimeDrunkenHazeBuff>().Any())
+            ||!target.Abilities.OfType<ObjectDataBuff>().Any(DrunkenHazeBuffSystem.Matches))
             return;
         float duration=target.IsHero?HeroDuration:NormalDuration;
         var existing=target.Abilities.OfType<RuntimeBreathOfFireBurnBuff>()

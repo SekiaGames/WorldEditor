@@ -187,6 +187,7 @@ public abstract class Ability
             _unattached.TornadoSummoned = member.TornadoSummoned;
             _unattached.Volcano = member.Volcano;
             _unattached.CannibalizeRemaining = member.CannibalizeRemaining;
+            _unattached.MoonGlaiveWeapons = member.MoonGlaiveWeapons;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -355,6 +356,14 @@ public abstract class Ability
     {
         get => Member.Entity is { } cannibalizeMember ? cannibalizeMember.CannibalizeRemaining : _unattached.CannibalizeRemaining;
         set { if (Member.Entity is { } cannibalizeMember) cannibalizeMember.CannibalizeRemaining = value; else _unattached.CannibalizeRemaining = value; }
+    }
+    internal Dictionary<int,(MissileKind kind,int count)> MoonGlaiveWeapons
+    {
+        get
+        {
+            if (Member.Entity is { } moonGlaiveMember) return moonGlaiveMember.MoonGlaiveWeapons ??= new();
+            return _unattached.MoonGlaiveWeapons ??= new();
+        }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
