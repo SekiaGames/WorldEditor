@@ -28,7 +28,7 @@ public sealed class RuntimeRainOfChaosAbility(War3ObjectData objects) : Ability
 
 
     internal War3ObjectData Objects=>objects;
-    internal RuntimeInfernoAbility _inferno;
+    internal ObjectDataAbility _inferno;
     internal EntityRef<War3RainOfChaos> _activeRain;
     internal double _endAt;
     public int InfernalCount=>Math.Max(0,RuntimeAbilityNumbers.ConvertFloatMiniToInt(
