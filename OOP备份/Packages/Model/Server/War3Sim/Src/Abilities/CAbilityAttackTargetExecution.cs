@@ -310,8 +310,8 @@ internal sealed class TargetAttackExecution
             float step = MathF.Min(gap + 1f, (u).MoveSpeed * dt);
             if (step <= 0f) return false;
             Vec2 next = (u).Pos + delta * (step / length);
-            var map = (u).World?.PathingMap;
-            if (map != null && map.IsStaticBlockedAlong((u).Pos, next, (u).MovementType,
+            CProximityMap map = (u).World?.PathingMap ?? default;
+            if (map.IsValid && map.IsStaticBlockedAlong((u).Pos, next, (u).MovementType,
                     (u).CollisionSize)) return false;
             if ((u).World?.CollisionState()?.BlockingUnitAlong(u, (u).Pos, next, (u).CollisionSize,
                     ignore: _host?.IgnoredChaseTarget) != null) return false;

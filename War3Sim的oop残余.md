@@ -43,13 +43,13 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**340 个文件 / 33,004 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**338 个文件 / 32,656 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 191 | 12,122 |
 | 视图层（ModelView/Client/GameView） | 43 | 10,307 |
-| 路径镜像（Src/Core/Pathing） | 31 | 3,926 |
+| 路径镜像（Src/Core/Pathing） | 29 | 3,578 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,279 |
 | 能力（Src/Abilities） | 18 | 1,885 |
@@ -61,14 +61,14 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 最大文件：`GameHudScreen.cs` 1,206、`War3GameScene.Smoke.cs` 1,073、`Presentation.cs` 970、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`MapSelectionScreen.cs` 517、`AllianceDialogFrame.cs` 497。
 
-剩余的结构性 OOP 集中在 `CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据。
+剩余的结构性 OOP 集中在 `CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除。
 
 ## 4. 剩余路线与优先级
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
 | 1 | P5 状态组件化（方案 A） | 视图层 43 / 10,307 行 | `ModelView/Client/GameView/**` |
-| 2 | `CProximityMap`（295 行）继续瘦身；`MovementExecution` 已句柄 struct 化 | 路径镜像 | `Src/Core/Pathing/**` |
+| 2 | `CProximityMap` 已句柄 struct 化；继续收薄路径镜像转发属性 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（139 行）数据容器，行为已在 `War3ObjectDataSystem` | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
 - P4 能力/Buff：技能自身运行时装配已无 `RuntimeAbilityNumbers.Read*` 直读；剩余 32 处只在外部数据对象（物品/商店/JASS）按固定等级读表；`RuntimeAbilityConstructorTable` 随模板化逐族收缩。

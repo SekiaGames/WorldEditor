@@ -388,7 +388,7 @@ public sealed partial class World
         }
     }
     internal War3PathingState PathingState => SceneRef.Entity?.GetComponent<War3PathingState>();
-    public ET.OpenWC3.Pathing.CProximityMap PathingMap { get => PathingState?.PathingMap; set { if (PathingState is { } s) s.PathingMap = value; } }
+    public ET.OpenWC3.Pathing.CProximityMap PathingMap { get => PathingState?.PathingMap ?? default; set { if (PathingState is { } s) s.PathingMap = value; } }
     public ET.OpenWC3.Pathing.CLrPathingSys CLrPathingSys { get => PathingState?.CLrPathingSys; set { if (PathingState is { } s) s.CLrPathingSys = value; } }
     public ET.OpenWC3.Pathing.CLrPathingAcc CLrPathingAcc { get => PathingState?.CLrPathingAcc; set { if (PathingState is { } s) s.CLrPathingAcc = value; } }
     public ET.OpenWC3.Pathing.War3PathingWork PathingWork
