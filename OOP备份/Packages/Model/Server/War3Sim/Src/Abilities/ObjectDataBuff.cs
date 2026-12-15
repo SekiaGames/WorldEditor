@@ -293,6 +293,23 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff DoomBuff(ET.OpenWC3.Game.War3ObjectData objects,
+        float damagePerSecond, int summonCount, string summonedUnitRawcode,
+        float summonedUnitDuration, int? summonPlayer = null, int? summonTeam = null)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.DoomObjects = objects;
+        buff.BuffState.DoomDamagePerSecond = damagePerSecond;
+        buff.BuffState.DoomSummonCount = summonCount;
+        buff.BuffState.DoomSummonedUnitRawcode = summonedUnitRawcode;
+        buff.BuffState.DoomSummonedUnitDuration = summonedUnitDuration;
+        buff.BuffState.DoomSummonPlayerOverride = summonPlayer;
+        buff.BuffState.DoomSummonTeamOverride = summonTeam;
+        buff.BuffState.DoomBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -317,6 +334,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsEatTreeBuffMarker => BuffState.EatTreeBuffMarker;
     internal bool IsSoulBurnBuffMarker => BuffState.SoulBurnBuffMarker;
     internal bool IsThunderClapBuffMarker => BuffState.ThunderClapBuffMarker;
+    internal bool IsDoomBuffMarker => BuffState.DoomBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -364,6 +382,13 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public float SoulBurnAttackSpeedReduction => BuffState.SoulBurnAttackSpeedReduction;
     public float ThunderClapMoveSpeedReduction => BuffState.ThunderClapMoveSpeedReduction;
     public float ThunderClapAttackSpeedReduction => BuffState.ThunderClapAttackSpeedReduction;
+    internal ET.OpenWC3.Game.War3ObjectData DoomObjects => BuffState.DoomObjects;
+    internal float DoomDamagePerSecond => BuffState.DoomDamagePerSecond;
+    internal int DoomSummonCount => BuffState.DoomSummonCount;
+    internal string DoomSummonedUnitRawcode => BuffState.DoomSummonedUnitRawcode;
+    internal float DoomSummonedUnitDuration => BuffState.DoomSummonedUnitDuration;
+    internal int? DoomSummonPlayerOverride => BuffState.DoomSummonPlayerOverride;
+    internal int? DoomSummonTeamOverride => BuffState.DoomSummonTeamOverride;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
