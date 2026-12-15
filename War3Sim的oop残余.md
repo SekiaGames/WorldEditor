@@ -329,3 +329,10 @@ PY
   - 修复后：`61:d=68 62:d=90 63:d=39 64:d=44 65:d=62`，五单位全部 `cur=-`（空闲），`[MOVESETTLE]` 3 次收尾日志。
 - BootyBay 冒烟：`[SMOKE] 英雄到2级` → `[SMOKE] 冒烟结束`，0 exception / 0 `[ERROR]`。
 - 残留：多单位点同一点时会互相挤占，最终停在 39–90 距离（约 1.2–2.8 格），属正常拥挤；如需更贴合原点，可再加“目标点周围挤占时微调站位”。
+
+### 9.3.4 农民进矿播放死亡动画（`9ab8b800`）
+
+- 现象：派遣农民采矿，到达金矿后先播 Death，再播“背金包行走”。
+- 原因：`War3ServerSimStateSystem.VisibleToViewPlayer` 对 `Hidden` 单位一律返回 false（不下发状态）；客户端把“单位从快照消失”当成阵亡 → 播 Death；出矿重新下发 → 复活并播搬运行走。
+- 修复：己方单位 `Hidden` 时仍下发状态，客户端按 `vitals.Hidden` 隐藏模型（`Environment.cs` 已有该分支）。
+- 实测：采矿循环 `hidden=True/False` 正常切换、金币 500→6000、`[DEATHANIM]` 计数 0；冒烟通过。
