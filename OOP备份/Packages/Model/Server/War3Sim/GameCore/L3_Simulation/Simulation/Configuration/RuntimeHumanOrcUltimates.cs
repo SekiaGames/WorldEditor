@@ -120,7 +120,7 @@ public sealed class RuntimeMassTeleportAbility : Ability
         // 3F0020 clears the source occupancy, then calls 3E1D10 on the
         // source itself before collecting passengers. Recheck traits at this
         // boundary: a source hidden or made Locust during the delay cannot move.
-        if(Owner.ExplicitlyHidden||Owner.GetAbility<RuntimeLocustAbility>()!=null)
+        if(Owner.ExplicitlyHidden||Owner.Abilities.Items.Any(a=>a is ObjectDataAbility data&&data.IsNativeRawcode("Aloc")))
         {
             FinishChannel(true);
             return;
@@ -138,7 +138,7 @@ public sealed class RuntimeMassTeleportAbility : Ability
                 // 3E1D10 calls 66E460(1): ordinary PauseUnit occupancy excludes passengers.
                 &&!unit.State.ExplicitlyPaused
                 // 3E1D10 queries the Aloc ability family at completion.
-                &&unit.GetAbility<RuntimeLocustAbility>()==null
+                &&!unit.Abilities.Items.Any(a=>a is ObjectDataAbility data&&data.IsNativeRawcode("Aloc"))
                 &&unit.PlayerId==Owner.PlayerId&&!unit.IsBuilding
                 // 3F0020 enumerates with native mask 40303006: ground/air,
                 // self/player, both vulnerability states, nonancient.

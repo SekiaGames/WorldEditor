@@ -7,6 +7,8 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataAbility : Ability
 {
+    public ObjectDataAbility() { }
+    public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
 
 
 
