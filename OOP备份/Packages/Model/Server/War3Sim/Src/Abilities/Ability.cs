@@ -192,6 +192,7 @@ public abstract class Ability
             _unattached.GoldMineDepletionMarker = member.GoldMineDepletionMarker;
             _unattached.ClusterRocketsEffect = member.ClusterRocketsEffect;
             _unattached.ClusterRocketsAreaArt = member.ClusterRocketsAreaArt;
+            _unattached.DevourDamageClock = member.DevourDamageClock;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -388,6 +389,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } clusterRocketsArtMember ? clusterRocketsArtMember.ClusterRocketsAreaArt : _unattached.ClusterRocketsAreaArt;
         set { if (Member.Entity is { } clusterRocketsArtMember) clusterRocketsArtMember.ClusterRocketsAreaArt = value; else _unattached.ClusterRocketsAreaArt = value; }
+    }
+    internal float DevourDamageClock
+    {
+        get => Member.Entity is { } devourMember ? devourMember.DevourDamageClock : _unattached.DevourDamageClock;
+        set { if (Member.Entity is { } devourMember) devourMember.DevourDamageClock = value; else _unattached.DevourDamageClock = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
