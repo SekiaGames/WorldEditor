@@ -203,6 +203,8 @@ public abstract class Ability
             _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
             _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
             _unattached.AttributeModHero = member.AttributeModHero;
+            _unattached.DarkSummoningTransfers = member.DarkSummoningTransfers;
+            _unattached.DarkSummoningMaxUnits = member.DarkSummoningMaxUnits;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -454,6 +456,19 @@ public abstract class Ability
     {
         get => Member.Entity is { } attributeModMember ? attributeModMember.AttributeModHero : _unattached.AttributeModHero;
         set { if (Member.Entity is { } attributeModMember) attributeModMember.AttributeModHero = value; else _unattached.AttributeModHero = value; }
+    }
+    internal List<EntityRef<War3DarkSummoningTransit>> DarkSummoningTransfers
+    {
+        get
+        {
+            if (Member.Entity is { } darkSummoningMember) return darkSummoningMember.DarkSummoningTransfers ??= new();
+            return _unattached.DarkSummoningTransfers ??= new();
+        }
+    }
+    internal int DarkSummoningMaxUnits
+    {
+        get => Member.Entity is { } darkSummoningMaxMember ? darkSummoningMaxMember.DarkSummoningMaxUnits : _unattached.DarkSummoningMaxUnits;
+        set { if (Member.Entity is { } darkSummoningMaxMember) darkSummoningMaxMember.DarkSummoningMaxUnits = value; else _unattached.DarkSummoningMaxUnits = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
