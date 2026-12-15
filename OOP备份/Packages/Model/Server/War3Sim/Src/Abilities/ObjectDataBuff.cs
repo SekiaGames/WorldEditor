@@ -410,6 +410,28 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff SleepBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.ExpirationRunsWhilePaused = true;
+        buff.BuffState.Positive = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.VisualAttachmentPoint = "overhead";
+        buff.BuffState.SleepBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff SleepProtectionBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.ExpirationRunsWhilePaused = true;
+        buff.BuffState.Positive = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.SleepProtectionBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -444,6 +466,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsDivineShieldBuffMarker => BuffState.DivineShieldBuffMarker;
     internal bool IsFaerieFireBuffMarker => BuffState.FaerieFireBuffMarker;
     internal bool IsHealBuffMarker => BuffState.HealBuffMarker;
+    internal bool IsSleepBuffMarker => BuffState.SleepBuffMarker;
+    internal bool IsSleepProtectionBuffMarker => BuffState.SleepProtectionBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
