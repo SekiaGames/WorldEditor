@@ -203,6 +203,7 @@ public abstract class Ability
             _unattached.PocketFactorySpawnDuration = member.PocketFactorySpawnDuration;
             _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
             _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
+            _unattached.UnstableConcoctionInFlight = member.UnstableConcoctionInFlight;
             _unattached.WanderArmed = member.WanderArmed;
             _unattached.WanderRemaining = member.WanderRemaining;
             _unattached.AttributeModHero = member.AttributeModHero;
@@ -462,6 +463,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } factoryCountMember ? factoryCountMember.PocketFactoryProducedCount : _unattached.PocketFactoryProducedCount;
         set { if (Member.Entity is { } factoryCountMember) factoryCountMember.PocketFactoryProducedCount = value; else _unattached.PocketFactoryProducedCount = value; }
+    }
+    internal bool UnstableConcoctionInFlight
+    {
+        get => Member.Entity is { } concoctionMember ? concoctionMember.UnstableConcoctionInFlight : _unattached.UnstableConcoctionInFlight;
+        set { if (Member.Entity is { } concoctionMember) concoctionMember.UnstableConcoctionInFlight = value; else _unattached.UnstableConcoctionInFlight = value; }
     }
     internal bool WanderArmed
     {
