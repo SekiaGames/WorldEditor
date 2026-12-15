@@ -20,7 +20,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - `World.cs`：590 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为在 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 的 211 个 `[ComponentOf(typeof(Unit))]` 组件里；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
 - 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`、等级数值/目标规则快照，以及光环的 `AuraRadius`/`AuraTargets`；施法期状态在 `AbilityAspect.Cast`、Buff 特征在 `AbilityAspect.Buff`（两个 struct）；技能施放效果（`OnEffect`，159 个覆写）、出生（`OnSpawn`，20 个）、升级/降级（`OnLevelUp`/`OnLevelDown`，66 个）、挂接/移除（`OnAdd`/`OnRemove`，140 个）与入射伤害修改（`ModifyIncomingDamage`）均已收进 `AbilityDispatchSystem` 类型分派；挂接/移除行为已并入各 `*System`（101 个），仅 `Buff`/`AuraBuff` 等 14 个因依赖抽象 `OnBuffAdd`/`OnBuffRemove` 或私有 partial 字段保留类上非虚 `ApplyOnAdd`/`ApplyOnRemove`，`Ability` 上不再有该虚方法，`ApplyIncomingDamage` 非虚，`Ability`/`Buff` 只在未挂接时各持一份 detached struct，挂接/摘除整块拷贝一次，不再逐字段双写。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，`AbilityAspect.Runtime` 直连对应 `Ability`，`Items` 返回按版本缓存的 `Ability[]` 投影；Aspect 销毁时清空 `Runtime`，避免实体池复用串引用。
-- 技能模板化：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 270 个 `*System.cs`。
+- 技能模板化：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 277 个 `*System.cs`。
 - 光环数值统一走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派。
 - 生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，无 `OnTick` 虚方法与覆写表；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
 - 配置：`War3ObjectData` 已是 `War3ObjectDataStorage` 实体 + 读句柄 struct；`War3TypeData`/`UnitTypeData`/`AbilityTypeData`/`BuffTypeData`/`ItemTypeData`/`DestructableTypeData`/`UpgradeTypeData` 读表条目已统一为 `War3TypeDataStorage` 实体 + 读句柄 struct，运行时数值已改为快照：`AbilityAspect.LevelNumbers` 存“字段 + 数据指针 → 当级数值”，`LevelTargets` 存“等级 → 目标掩码”；`AbilityDataSystem.GetLevelFloat/GetLevelString/GetLevelTargets` 的读取顺序是运行时改数 → 等级快照 → 配置表。`RuntimeAbilityNumbers.Read*` 直读仍有 **32 处**（数值 20、字符串 8、目标规则 3、helper 1），全部是从其他对象/固定等级读表，不再落在技能自身的运行时装配路径上。
@@ -43,16 +43,16 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**218 个文件 / 15,833 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**214 个文件 / 15,727 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 148 | 11,215 |
+| 运行时技能装配（Simulation/Configuration） | 144 | 11,090 |
 | 视图层（ModelView/Client/GameView） | 2 | 225 |
 | 路径镜像（Src/Core/Pathing） | 0 | 0 |
 | Jass 门面（JassEconomy） | 1 | 141 |
 | 技能与 Buff（Src/Skills） | 26 | 943 |
-| 能力（Src/Abilities） | 16 | 1,306 |
+| 能力（Src/Abilities） | 16 | 1,325 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 1 | 74 |
 | 世界门面（World.cs） | 1 | 590 |

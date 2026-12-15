@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 218 个、总行数 15,833 行（仅 .cs，按行计数）。其中普通类 403 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 214 个、总行数 15,727 行（仅 .cs，按行计数）。其中普通类 397 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -74,9 +74,10 @@
 
 
 
+
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（148 个，11,215 行）
+### 运行时技能装配（Simulation/Configuration）（144 个，11,090 行）
 
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 275 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 244 行
@@ -211,20 +212,16 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMoonGlaiveAbility.cs` — 39 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeItemAreaBuffAbility.cs` — 36 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeThornsAuraAbility.cs` — 36 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePhaseShiftAbility.cs` — 34 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAcidBombAbility.cs` — 36 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeStandDownAbility.cs` — 35 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeBurningOilAbility.cs` — 34 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeInvisibilityAbility.cs` — 33 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackBonusAbility.cs` — 35 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeReincarnationAbility.cs` — 35 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHideAbility.cs` — 33 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEntanglingRootsAbility.cs` — 32 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRaiseDeadAbility.cs` — 31 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/LocustOrders.cs` — 31 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefenseBonusAbility.cs` — 30 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAttackSpeedBonusAbility.cs` — 29 行
-- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePoisonAttackAbility.cs` — 25 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDecoupleAbility.cs` — 20 行
 
 ### 视图层（ModelView/Client/GameView）（2 个，225 行）
@@ -280,14 +277,14 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 10 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 10 行
 
-### 能力（Src/Abilities）（16 个，1,306 行）
+### 能力（Src/Abilities）（16 个，1,325 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 519 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 170 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 71 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 58 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 110 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 129 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 37 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 40 行

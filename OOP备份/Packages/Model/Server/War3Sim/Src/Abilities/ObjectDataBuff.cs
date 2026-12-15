@@ -60,8 +60,27 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff InvisibilityBuff(float transitionTime)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.InvisibilityTransitionTime = transitionTime;
+        buff.BuffState.InvisibilityBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff PhaseShiftBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.PhaseShiftBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
+    internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
+    internal bool IsPhaseShiftBuffMarker => BuffState.PhaseShiftBuffMarker;
+    public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

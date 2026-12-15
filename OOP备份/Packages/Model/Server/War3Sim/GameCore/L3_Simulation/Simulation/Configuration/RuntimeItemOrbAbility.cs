@@ -52,8 +52,8 @@ public abstract class RuntimeItemOrbAbility : Ability
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
         // Retain the selected item effects when inventory changes in flight.
-        var poison=Owner.Abilities.Items.OfType<RuntimePoisonAttackAbility>()
-            .Where(a=>SourceItem!=null&&ReferenceEquals(a.SourceItem,SourceItem)).ToArray();
+        var poison=Owner.Abilities.Items.OfType<ObjectDataAbility>()
+            .Where(a=>PoisonAttackSystem.Matches(a)&&SourceItem!=null&&ReferenceEquals(a.SourceItem,SourceItem)).ToArray();
         execution.Orb=true;
         execution.OrbAbility=this;
         execution.OrbPoisonAbilities=poison;

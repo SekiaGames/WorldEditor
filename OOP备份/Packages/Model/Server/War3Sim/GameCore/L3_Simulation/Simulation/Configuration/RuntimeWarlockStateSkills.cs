@@ -172,7 +172,7 @@ public sealed class RuntimeShadowMeldAbility : Ability
 
 
     // Ashm uses CAbilityShadowMeld. Ahid has its own physical ambush
-    // handler (RuntimeHideAbility); its object fields must not supply an
+    // handler (Ahid); its object fields must not supply an
     // independent night-fade effect. Native 4f9f60 caches DataA/B/C;
     // 4e9080 uses DataA normally and DataB for a night transition;
     // 4eba40 rearms the action-interruption timer with DataC.
