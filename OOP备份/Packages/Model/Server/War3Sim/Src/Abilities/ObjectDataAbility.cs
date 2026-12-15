@@ -13,6 +13,8 @@ public sealed class ObjectDataAbility : Ability
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
     internal void SpawnWaveSpecialArt(string art, UnitLegacy unit)=>
         SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
+    internal void SpawnCleaveSpecialArt(string art, UnitLegacy unit, float lifeSpan)=>
+        SpawnAttachedArt(art,unit,SpecialAttachments,lifeSpan);
     public ET.OpenWC3.Game.War3TypeData GetObjectTypeData(string typeId)=>ObjectsSource.Get(typeId);
 
 
