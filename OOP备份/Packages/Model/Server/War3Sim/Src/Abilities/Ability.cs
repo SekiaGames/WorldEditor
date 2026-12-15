@@ -203,6 +203,8 @@ public abstract class Ability
             _unattached.PocketFactorySpawnDuration = member.PocketFactorySpawnDuration;
             _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
             _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
+            _unattached.WanderArmed = member.WanderArmed;
+            _unattached.WanderRemaining = member.WanderRemaining;
             _unattached.AttributeModHero = member.AttributeModHero;
             _unattached.DarkSummoningTransfers = member.DarkSummoningTransfers;
             _unattached.DarkSummoningMaxUnits = member.DarkSummoningMaxUnits;
@@ -460,6 +462,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } factoryCountMember ? factoryCountMember.PocketFactoryProducedCount : _unattached.PocketFactoryProducedCount;
         set { if (Member.Entity is { } factoryCountMember) factoryCountMember.PocketFactoryProducedCount = value; else _unattached.PocketFactoryProducedCount = value; }
+    }
+    internal bool WanderArmed
+    {
+        get => Member.Entity is { } wanderMember ? wanderMember.WanderArmed : _unattached.WanderArmed;
+        set { if (Member.Entity is { } wanderMember) wanderMember.WanderArmed = value; else _unattached.WanderArmed = value; }
+    }
+    internal float WanderRemaining
+    {
+        get => Member.Entity is { } wanderRemainingMember ? wanderRemainingMember.WanderRemaining : _unattached.WanderRemaining;
+        set { if (Member.Entity is { } wanderRemainingMember) wanderRemainingMember.WanderRemaining = value; else _unattached.WanderRemaining = value; }
     }
     internal Hero AttributeModHero
     {
