@@ -11,6 +11,12 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    public static ObjectDataAbility Repair()
+    {
+        ObjectDataAbility ability = new();
+        ability.AutoCastPreemptsOrders = false;
+        return ability;
+    }
     public static ObjectDataAbility PocketFactoryProduction(ET.OpenWC3.Game.War3ObjectData objects,
         string unitId, float interval, float duration, float leashRange)
     {

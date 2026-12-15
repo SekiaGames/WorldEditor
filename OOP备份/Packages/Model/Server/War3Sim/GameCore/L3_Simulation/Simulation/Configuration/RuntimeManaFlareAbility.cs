@@ -66,13 +66,14 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     // Stock economic/physical buttons do not belong to that class.
     static bool HasSpell(UnitLegacy unit)=>unit.Abilities.Any(ability=>!ability.IsPassive
         &&!string.IsNullOrEmpty(ability.Rawcode)&&ability.TargetMode!=AbilityTargetMode.Any
-        &&ability is not Buff && !ability.HasOrderBehavior && ability is not RuntimeRepairAbility
-            and not RuntimeHarvestAbility and not RuntimeReturnResourceAbility
+        &&ability is not Buff && !ability.HasOrderBehavior
+            &&ability is not RuntimeHarvestAbility and not RuntimeReturnResourceAbility
             and not RuntimeProductionQueueAbility and not RuntimeCargoHoldAbility
             and not RuntimeShadowMeldAbility
             and not RuntimeTauntAbility
             &&!(ability is ObjectDataAbility eatTree && EatTreeAbilitySystem.Matches(eatTree))
-            &&!(ability is ObjectDataAbility sentinel && SentinelAbilitySystem.Matches(sentinel)));
+            &&!(ability is ObjectDataAbility sentinel && SentinelAbilitySystem.Matches(sentinel))
+            &&!(ability is ObjectDataAbility repair && RepairAbilitySystem.Matches(repair)));
 }
 
 public sealed class RuntimeManaFlareBuff : Buff
