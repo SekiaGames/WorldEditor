@@ -195,6 +195,7 @@ public abstract class Ability
             _unattached.DevourDamageClock = member.DevourDamageClock;
             _unattached.TranquilityRegenMarker = member.TranquilityRegenMarker;
             _unattached.TranquilityRegenRate = member.TranquilityRegenRate;
+            _unattached.FlamingArrowsManualCommand = member.FlamingArrowsManualCommand;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -406,6 +407,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } regenRateMember ? regenRateMember.TranquilityRegenRate : _unattached.TranquilityRegenRate;
         set { if (Member.Entity is { } regenRateMember) regenRateMember.TranquilityRegenRate = value; else _unattached.TranquilityRegenRate = value; }
+    }
+    internal COrderTarget FlamingArrowsManualCommand
+    {
+        get => Member.Entity is { } flamingMember ? flamingMember.FlamingArrowsManualCommand : _unattached.FlamingArrowsManualCommand;
+        set { if (Member.Entity is { } flamingMember) flamingMember.FlamingArrowsManualCommand = value; else _unattached.FlamingArrowsManualCommand = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
