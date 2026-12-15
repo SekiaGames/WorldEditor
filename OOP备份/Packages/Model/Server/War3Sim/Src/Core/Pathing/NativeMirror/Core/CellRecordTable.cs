@@ -4,8 +4,9 @@ using ET.StandalonePathing.Execution;
 namespace ET.StandalonePathing.Core;
 
 // FA-B2.2 记录链槽表：槽 = {dword0=(type<<24)|next24, ptr}；0xffffff = 链尾。
-[EnableClass]
-public sealed class CellRecordTable
+[ChildOf]
+[EnableMethod]
+public sealed class CellRecordTable : Entity, IAwake
 {
 
 [EnableClass]
@@ -54,4 +55,13 @@ public sealed class CellRecordTable
     }
 
     public ref Slot Get(int id) => ref _slots[id];
+}
+
+[EntitySystemOf(typeof(CellRecordTable))]
+public static partial class CellRecordTableSystem
+{
+    [EntitySystem]
+    private static void Awake(this CellRecordTable self)
+    {
+    }
 }

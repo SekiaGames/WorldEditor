@@ -31,7 +31,7 @@ public abstract class Ability
     public bool IsPolymorphEffect => AbilityDispatchSystem.IsPolymorphEffect(this);
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
-    internal EntityRef<AbilityAspect> Member;
+    internal EntityRef<AbilityAspect> Member { get => _unattached.Member; set => _unattached.Member = value; }
     internal AbilityUnattachedState _unattached = new();
     internal AbilityCastState DetachedCast
     {

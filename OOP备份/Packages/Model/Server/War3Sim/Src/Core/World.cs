@@ -11,7 +11,8 @@ namespace ET.OpenWC3;
 public sealed partial class World
 {
     public const float TickSeconds = 0.05f;   // 20 tick/s 固定步长
-    internal EntityRef<WorldEntity> WorldEntityRef;
+    WorldBinding _binding;
+    internal EntityRef<WorldEntity> WorldEntityRef { get => _binding.WorldEntityRef; set => _binding.WorldEntityRef = value; }
 
     static WorldEntity FindWorldEntity(Scene scene)
     {
@@ -56,7 +57,7 @@ public sealed partial class World
         get => ClockState?.Tick ?? 0;
         internal set { if (ClockState is { } state) state.Tick = value; }
     }
-    public EntityRef<Scene> SceneRef { get; internal set; }
+    public EntityRef<Scene> SceneRef { get => _binding.SceneRef; internal set => _binding.SceneRef = value; }
     public void Publish<T>(T callback) where T : struct
     {
         if (SceneRef.Entity is { } scene) ET.EventSystem.Instance.Publish(scene, callback);
@@ -481,18 +482,17 @@ public sealed partial class World
         }
     }
 
-    readonly int _seed;
-
     void SeedRandomState(War3SimRandomState state)
     {
-        state.Rng ??= new Random(_seed);
-        state.ScriptRandom ??= state.AddChild<ET.StandalonePathing.Core.NativeScriptRandom, uint>(unchecked((uint)_seed));
-        state.SpellBookRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
-        state.CombatSpellRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
-        state.AttackProcRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
-        state.HardenedSkinRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
-        state.DeathDecayRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
-        state.LocustSwarmRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        int seed = _binding.Seed;
+        state.Rng ??= new Random(seed);
+        state.ScriptRandom ??= state.AddChild<ET.StandalonePathing.Core.NativeScriptRandom, uint>(unchecked((uint)seed));
+        state.SpellBookRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
+        state.CombatSpellRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
+        state.AttackProcRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
+        state.HardenedSkinRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
+        state.DeathDecayRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
+        state.LocustSwarmRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)seed));
     }
 
     War3SimRandomState RandomState => WorldEntityState?.GetComponent<War3SimRandomState>();
@@ -504,7 +504,7 @@ public sealed partial class World
     public World(int seed)
     {
         ET.OpenWC3.Pathing.PathingHooks.Install();
-        _seed = seed;
+        _binding.Seed = seed;
     }
 
     // 地图 WPM 往往晚于 war3mapUnits.doo 加载。替换寻路网格时必须同时重建
