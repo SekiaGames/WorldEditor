@@ -183,6 +183,8 @@ public abstract class Ability
             _unattached.ChaosApplied = member.ChaosApplied;
             _unattached.ExhumeElapsed = member.ExhumeElapsed;
             _unattached.LastPlacedMine = member.LastPlacedMine;
+            _unattached.TornadoRemaining = member.TornadoRemaining;
+            _unattached.TornadoSummoned = member.TornadoSummoned;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -330,6 +332,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } mineMember ? mineMember.LastPlacedMine : _unattached.LastPlacedMine;
         set { if (Member.Entity is { } mineMember) mineMember.LastPlacedMine = value; else _unattached.LastPlacedMine = value; }
+    }
+    internal float TornadoRemaining
+    {
+        get => Member.Entity is { } tornadoMember ? tornadoMember.TornadoRemaining : _unattached.TornadoRemaining;
+        set { if (Member.Entity is { } tornadoMember) tornadoMember.TornadoRemaining = value; else _unattached.TornadoRemaining = value; }
+    }
+    internal UnitLegacy TornadoSummoned
+    {
+        get => Member.Entity is { } tornadoMember ? tornadoMember.TornadoSummoned : _unattached.TornadoSummoned;
+        set { if (Member.Entity is { } tornadoMember) tornadoMember.TornadoSummoned = value; else _unattached.TornadoSummoned = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
