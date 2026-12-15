@@ -202,6 +202,7 @@ public abstract class Ability
             _unattached.PocketFactorySpawnDuration = member.PocketFactorySpawnDuration;
             _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
             _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
+            _unattached.AttributeModHero = member.AttributeModHero;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -448,6 +449,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } factoryCountMember ? factoryCountMember.PocketFactoryProducedCount : _unattached.PocketFactoryProducedCount;
         set { if (Member.Entity is { } factoryCountMember) factoryCountMember.PocketFactoryProducedCount = value; else _unattached.PocketFactoryProducedCount = value; }
+    }
+    internal Hero AttributeModHero
+    {
+        get => Member.Entity is { } attributeModMember ? attributeModMember.AttributeModHero : _unattached.AttributeModHero;
+        set { if (Member.Entity is { } attributeModMember) attributeModMember.AttributeModHero = value; else _unattached.AttributeModHero = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
