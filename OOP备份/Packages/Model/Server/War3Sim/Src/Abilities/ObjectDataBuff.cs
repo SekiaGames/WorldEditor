@@ -114,6 +114,25 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff FrostNovaBuff(float moveSpeedReduction, float attackSpeedReduction)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.FrostNovaInitialMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.FrostNovaInitialAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.FrostNovaBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff BanishBuff(float moveSpeedReduction, float attackSpeedReduction)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.BanishInitialMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.BanishInitialAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.BanishBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -122,12 +141,18 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsCycloneBuffMarker => BuffState.CycloneBuffMarker;
     internal bool IsVolcanoHitBuffMarker => BuffState.VolcanoHitBuffMarker;
     internal bool IsDrunkenHazeBuffMarker => BuffState.DrunkenHazeBuffMarker;
+    internal bool IsFrostNovaBuffMarker => BuffState.FrostNovaBuffMarker;
+    internal bool IsBanishBuffMarker => BuffState.BanishBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
     public float DrunkenHazeMoveSpeedReduction => BuffState.DrunkenHazeMoveSpeedReduction;
     public float DrunkenHazeMissChance => BuffState.DrunkenHazeMissChance;
     public float DrunkenHazeFireDamageIncrease => BuffState.DrunkenHazeFireDamageIncrease;
+    public float FrostNovaInitialMoveSpeedReduction => BuffState.FrostNovaInitialMoveSpeedReduction;
+    public float FrostNovaInitialAttackSpeedReduction => BuffState.FrostNovaInitialAttackSpeedReduction;
+    public float BanishInitialMoveSpeedReduction => BuffState.BanishInitialMoveSpeedReduction;
+    public float BanishInitialAttackSpeedReduction => BuffState.BanishInitialAttackSpeedReduction;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

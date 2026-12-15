@@ -188,6 +188,7 @@ public abstract class Ability
             _unattached.Volcano = member.Volcano;
             _unattached.CannibalizeRemaining = member.CannibalizeRemaining;
             _unattached.MoonGlaiveWeapons = member.MoonGlaiveWeapons;
+            _unattached.FrostNovaReactionTick = member.FrostNovaReactionTick;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -364,6 +365,11 @@ public abstract class Ability
             if (Member.Entity is { } moonGlaiveMember) return moonGlaiveMember.MoonGlaiveWeapons ??= new();
             return _unattached.MoonGlaiveWeapons ??= new();
         }
+    }
+    internal int FrostNovaReactionTick
+    {
+        get => Member.Entity is { } frostNovaMember ? frostNovaMember.FrostNovaReactionTick : _unattached.FrostNovaReactionTick;
+        set { if (Member.Entity is { } frostNovaMember) frostNovaMember.FrostNovaReactionTick = value; else _unattached.FrostNovaReactionTick = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
