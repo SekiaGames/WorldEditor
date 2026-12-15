@@ -2,11 +2,10 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 301 个、总行数 24,815 行（仅 .cs，按行计数）。其中普通类 491 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 300 个、总行数 23,614 行（仅 .cs，按行计数）。其中普通类 490 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
-- `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,201 行
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
@@ -18,6 +17,8 @@
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 384 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 314 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 308 行
+
 
 
 ## 按区域统计
@@ -215,15 +216,15 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（7 个，2,603 行）
+### 视图层（ModelView/Client/GameView）（6 个，1,402 行）
 
-- `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,201 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 384 行
 - `Packages/ModelView/Client/GameView/UI/ChatFrame.cs` — 280 行
 - `Packages/ModelView/Client/GameView/UI/RaceSelectionDialogFrame.cs` — 163 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 60 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/SmokeBuildOrder.cs` — 18 行
+
 
 
 
