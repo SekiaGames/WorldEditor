@@ -31,44 +31,28 @@ public sealed class ConstructionProgress : Ability
                 Fire(GameEvent.UnitConstructStart);
     }
 
-    float SeedDuration { get; set; }
-    readonly UnitLegacy _initialWorkerFallback;
-    readonly ConstructionStyle _styleFallback;
-    readonly Action<UnitLegacy,bool> _completedOrCancelled;
-    readonly float _startLifeFractionFallback;
-    int _baseGoldCostFallback;
-    int _baseLumberCostFallback;
-    ConstructionStyle _style => State()?.Style ?? _styleFallback;
-    float _startLifeFraction => State()?.StartLifeFraction ?? _startLifeFractionFallback;
-    UnitLegacy _initialWorker => State()?.InitialWorker ?? _initialWorkerFallback;
+    EntityRef<War3ConstructionState> _stateRef;
+    ConstructionStyle _style => State()?.Style ?? ConstructionStyle.Neutral;
+    float _startLifeFraction => State()?.StartLifeFraction ?? .1f;
+    UnitLegacy _initialWorker => State()?.InitialWorker;
 
-    War3ConstructionState State()
-        =>Owner?.EcsUnit?.GetComponent<War3ConstructionState>();
+    War3ConstructionState State() => _stateRef.Entity;
 
     internal War3ConstructionState EnsureState()
     {
-        War3ConstructionState state=State();
-        if(state!=null)return state;
-        state=Owner?.EcsUnit?.EnsureConstructionState();
-        if(state==null)return null;
-        state.Duration=SeedDuration;
-        if(!state.SeedInitialized)
+        War3ConstructionState state = State();
+        if (state == null)
         {
-            state.Style=_styleFallback;
-            state.StartLifeFraction=_startLifeFractionFallback;
-            state.InitialWorker=_initialWorkerFallback;
-            state.BaseGoldCost=_baseGoldCostFallback;
-            state.BaseLumberCost=_baseLumberCostFallback;
-            state.SeedInitialized=true;
+            state = Owner?.EcsUnit?.EnsureConstructionState();
+            if (state != null) _stateRef = state;
         }
-        if(_initialWorker!=null)state.ActiveWorkers.Add(_initialWorker);
         return state;
     }
 
     float _duration
     {
-        get =>State() is { } state ? state.Duration : SeedDuration;
-        set { if(State() is { } state)state.Duration=value; else SeedDuration=value; }
+        get =>State()?.Duration??World.TickSeconds;
+        set { if(State() is { } state)state.Duration=value; }
     }
     float _elapsed
     {
@@ -154,15 +138,19 @@ public sealed class ConstructionProgress : Ability
     internal bool Finished => _finished;
     internal bool Cancelled => _cancelled;
 
-    public ConstructionProgress(float duration,UnitLegacy worker=null,
+    public ConstructionProgress(UnitLegacy structure,float duration,UnitLegacy worker=null,
         ConstructionStyle style=ConstructionStyle.Neutral,
         Action<UnitLegacy,bool> completedOrCancelled=null,float startLifeFraction=.1f)
     {
-        SeedDuration=Math.Max(World.TickSeconds,duration);
-        _initialWorkerFallback=worker;
-        _styleFallback=style;
-        _completedOrCancelled=completedOrCancelled;
-        _startLifeFractionFallback=Math.Clamp(startLifeFraction,0.01f,1f);
+        War3ConstructionState state=structure?.EcsUnit?.EnsureConstructionState();
+        _stateRef=state;
+        if(state==null)return;
+        state.Duration=Math.Max(World.TickSeconds,duration);
+        state.Style=style;
+        state.StartLifeFraction=Math.Clamp(startLifeFraction,0.01f,1f);
+        state.InitialWorker=worker;
+        state.Hooks.CompletedOrCancelled=completedOrCancelled;
+        if(worker!=null)state.ActiveWorkers.Add(worker);
     }
 
     public int Percent=>Math.Clamp((int)MathF.Floor(_elapsed/_duration*100f),0,100);
@@ -172,17 +160,21 @@ public sealed class ConstructionProgress : Ability
     public ConstructionStyle Style=>_style;
     // 多农民加速建造的资源扣除回调: (playerId, gold, lumber) -> 是否扣除成功
     // 由游戏层注入; 未注入时不扣除资源 (兼容测试代码)
-    public Func<int,int,int,bool> TrySpendResources { get; set; }
+    public Func<int,int,int,bool> TrySpendResources
+    {
+        get => State()?.Hooks.TrySpendResources;
+        set { if(State() is { } state)state.Hooks.TrySpendResources=value; }
+    }
     // 建筑原始成本 (金/木), 用于计算额外农民的 15% 加价
     public int BaseGoldCost
     {
-        get => State() is { } state ? state.BaseGoldCost : _baseGoldCostFallback;
-        set { if(State() is { } state)state.BaseGoldCost=value; else _baseGoldCostFallback=value; }
+        get => State()?.BaseGoldCost ?? 0;
+        set { if(State() is { } state)state.BaseGoldCost=value; }
     }
     public int BaseLumberCost
     {
-        get => State() is { } state ? state.BaseLumberCost : _baseLumberCostFallback;
-        set { if(State() is { } state)state.BaseLumberCost=value; else _baseLumberCostFallback=value; }
+        get => State()?.BaseLumberCost ?? 0;
+        set { if(State() is { } state)state.BaseLumberCost=value; }
     }
 
 
@@ -224,7 +216,7 @@ public sealed class ConstructionProgress : Ability
         _finished=true;
         SetConstructionDisabled(false);
         ReleaseOrConsumeWorker();
-        _completedOrCancelled?.Invoke(Owner,true);
+        State()?.Hooks.CompletedOrCancelled?.Invoke(Owner,true);
         Fire(GameEvent.UnitConstructFinish);
         Owner.RemoveAbility(this);
     }
@@ -237,7 +229,7 @@ public sealed class ConstructionProgress : Ability
         SetConstructionDisabled(false);
         RestoreStoredWorker();
         if(!notifyCancellation)return;
-        _completedOrCancelled?.Invoke(Owner,false);
+        State()?.Hooks.CompletedOrCancelled?.Invoke(Owner,false);
         Fire(GameEvent.UnitConstructCancel);
     }
 
