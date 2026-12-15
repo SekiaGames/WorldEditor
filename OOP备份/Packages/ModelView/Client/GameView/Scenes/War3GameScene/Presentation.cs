@@ -148,7 +148,7 @@ public sealed partial class War3GameScene
         if (State.Visual.Presentation.Entity.MissileLogBudget > 0)
         {
             State.Visual.Presentation.Entity.MissileLogBudget--;
-            Log.Info($"[MISSILE] 技能 {abilityName} → {target.Type?.Id} 距离 {from.DistanceTo(to):0}"
+            Log.Info($"[MISSILE] 技能 {abilityName} → {target.Type.Id} 距离 {from.DistanceTo(to):0}"
                 + $" 速度 {missileSpeed:0} 模型 {missileArt}");
         }
     }
@@ -742,7 +742,7 @@ public sealed partial class War3GameScene
         {
             State.Visual.Presentation.Entity.VisualEffectLoadLogBudget--;
             Log.Info($"[FX] 载入 {path.Replace("res://extract/", "")}"
-                + $"{(attachTarget == null ? "" : $" → {attachTarget.Type?.Name} 的 {request.Attachment}")}");
+                + $"{(attachTarget == null ? "" : $" → {attachTarget.Type.Name} 的 {request.Attachment}")}");
         }
         return node;
     }

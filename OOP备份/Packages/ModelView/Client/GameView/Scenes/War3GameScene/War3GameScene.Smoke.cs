@@ -664,7 +664,7 @@ public sealed partial class War3GameScene
         Unit smith = OwnBuilding("hbla", complete: true);
         if (smith == null || _smokeElapsed - _smokeResearchTry < 20.0) return;
         _smokeResearchTry = _smokeElapsed;
-        string[] researches = ET.WorldEditor.Game.Legacy.UnitFactory.Get("hbla")?.Researches ?? Array.Empty<string>();
+        string[] researches = ET.WorldEditor.Game.Legacy.UnitFactory.Get("hbla").Researches ?? Array.Empty<string>();
         if (!_smokeResearchLogged)
         {
             _smokeResearchLogged = true;
@@ -704,7 +704,7 @@ public sealed partial class War3GameScene
         if (!_smokeSkillProbed)
         {
             _smokeSkillProbed = true;
-            Log.Info($"[SMOKE] 英雄技能 类型表={string.Join(",", hero.Type?.HeroAbilList ?? Array.Empty<string>())} 已学={string.Join(",", hero.AcquiredAbilities.Select(a => $"{a.Rawcode}:{a.Level}:{a.Learnable}"))}");
+            Log.Info($"[SMOKE] 英雄技能 类型表={string.Join(",", hero.Type.HeroAbilList ?? Array.Empty<string>())} 已学={string.Join(",", hero.AcquiredAbilities.Select(a => $"{a.Rawcode}:{a.Level}:{a.Learnable}"))}");
         }
         _smokeSkillTry = _smokeElapsed;
         if (ability is { Level: > 0 })

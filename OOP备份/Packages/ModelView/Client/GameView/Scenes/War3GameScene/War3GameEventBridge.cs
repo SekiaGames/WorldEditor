@@ -29,7 +29,7 @@ public sealed partial class War3GameScene
                 if (site == null) break;
                 site.View.Play("Stand");
                 OnConstructionFinished(site);
-                Log.Info($"[SIM] built {site.Type?.Id} P{site.Player}");
+                Log.Info($"[SIM] built {site.Type.Id} P{site.Player}");
                 RefreshHud();
                 UpdateCommandCard();
                 break;

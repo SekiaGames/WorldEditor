@@ -8,7 +8,7 @@ public sealed partial class War3GameScene
     {
         if (unit != null && unit.IsHero)
         {
-            AddChatLine($"{PlayerName(unit.Player)} 的 {unit.Type?.Name} 阵亡");
+            AddChatLine($"{PlayerName(unit.Player)} 的 {unit.Type.Name} 阵亡");
         }
 
         DropFromSelection(unit);
@@ -34,7 +34,7 @@ public sealed partial class War3GameScene
     {
         unit.View.FogMemorial = true;
         State.EnsureScouting().Observe(unit.SimulationId, unit.Position.X, unit.Position.Z, unit.View);
-        Log.Info($"[FOG] {unit.Type?.Id} 在雾中被拆，保留最后看到的模型");
+        Log.Info($"[FOG] {unit.Type.Id} 在雾中被拆，保留最后看到的模型");
     }
 
 }

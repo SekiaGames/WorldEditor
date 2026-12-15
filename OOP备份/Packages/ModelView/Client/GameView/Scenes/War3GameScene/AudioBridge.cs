@@ -25,8 +25,8 @@ public sealed partial class War3GameScene
         if (State.Settings.CastLogBudget <= 0) return;
         State.Settings.CastLogBudget--;
         Unit target = PresentationById(info.SourceId);
-        string victim = target != null ? $" → {target.Type?.Name}（{target.Hp:0}/{target.MaxHp:0}）" : "";
-        Log.Info($"[SIM-CAST] {caster.Type?.Name}(P{caster.Player}) 施放 {info.AbilityName ?? id}{victim}");
+        string victim = target != null ? $" → {target.Type.Name}（{target.Hp:0}/{target.MaxHp:0}）" : "";
+        Log.Info($"[SIM-CAST] {caster.Type.Name}(P{caster.Player}) 施放 {info.AbilityName ?? id}{victim}");
     }
 
     private void OnServerUnitDamaged(ET.War3GameEventInfo info)
@@ -48,7 +48,7 @@ public sealed partial class War3GameScene
         if (attacker == null || victim == null) return;
         OnUnitAttacked(attacker, victim);
         attacker.View.PlayAttack(1f);
-        if (!string.IsNullOrWhiteSpace(attacker.Type?.MissileScene))
+        if (!string.IsNullOrWhiteSpace(attacker.Type.MissileScene))
             OnMissileFired(attacker, victim);
     }
 

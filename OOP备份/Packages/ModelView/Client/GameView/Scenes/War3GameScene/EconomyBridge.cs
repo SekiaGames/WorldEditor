@@ -125,7 +125,7 @@ public sealed partial class War3GameScene
                 };
                 trainJob.Type = kind is ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Training
                     or ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Revival
-                    ? ET.WorldEditor.Game.Legacy.UnitFactory.Get(job.Rawcode) : null;
+                    ? ET.WorldEditor.Game.Legacy.UnitFactory.Get(job.Rawcode) : default;
                 trainJob.Upgrade = kind == ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Research
                     ? TechTree.Upgrade(job.Rawcode) : null;
                 trainJob.TargetId = kind == ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.BuildingUpgrade
@@ -144,7 +144,7 @@ public sealed partial class War3GameScene
         if (previous == null) return;
         bool selected = State.UI.Selected.Contains(previous);
         int previousPlayer = previous.Player;
-        string previousType = previous.Type?.Id;
+        string previousType = previous.Type.Id;
         Vector3 position = previous.Position;
         RemoveSimPresentation(previous);
         Unit view = PresentationById(replacementId);

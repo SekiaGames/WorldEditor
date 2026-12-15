@@ -497,7 +497,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
             SelectedUnit.PanelDefenseType, SelectedUnit.PanelInfoPanelNamed) ?? "";
 
     private string AttributeTip(string text, string primary)
-        => SelectedUnit?.Type?.Primary == primary && !string.IsNullOrWhiteSpace(text)
+        => SelectedUnit?.Type.Primary == primary && !string.IsNullOrWhiteSpace(text)
             ? text + "|n作为主属性，每点增加1点攻击力。"
             : text;
 

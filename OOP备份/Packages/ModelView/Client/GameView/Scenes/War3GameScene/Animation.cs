@@ -108,7 +108,7 @@ public sealed partial class War3GameScene
         {
             if (job.Kind != "upgrade" || job.BuildingId != building.SimulationId) continue;
             float progress = job.Total <= 0f ? 1f : 1f - job.Remaining / job.Total;
-            building.View.SetUpgradeProgress(progress, UnitFactory.Get(job.TargetId)?.AnimationProperties);
+            building.View.SetUpgradeProgress(progress, UnitFactory.Get(job.TargetId).AnimationProperties);
             return;
         }
     }

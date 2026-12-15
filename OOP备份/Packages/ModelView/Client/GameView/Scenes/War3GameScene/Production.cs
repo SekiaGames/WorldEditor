@@ -17,7 +17,7 @@ public sealed partial class War3GameScene
         {
             if (unit == null || !unit.SimAlive || unit.Player != slot.Id) continue;
             if (!unit.IsBuilding) continue;
-            if (!string.Equals(unit.Type?.Id, typeId, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!string.Equals(unit.Type.Id, typeId, StringComparison.OrdinalIgnoreCase)) continue;
             count++;
         }
         return count;
@@ -110,8 +110,8 @@ public sealed partial class War3GameScene
         string sound = "InterfaceError")
     {
         if (sound != null) PlayUiSound(sound, State.Visual.Camera.Target, State.Sim.ViewPlayer);
-        State.Visual.World.Entity.Hud?.SetHint($"{shop?.Type?.Name} 买不了 {unitId}：{reason}");
-        Log.Info($"[SHOP] P{player} 在 {shop?.Type?.Name} 买 {unitId} 失败：{reason}");
+        State.Visual.World.Entity.Hud?.SetHint($"{shop?.Type.Name} 买不了 {unitId}：{reason}");
+        Log.Info($"[SHOP] P{player} 在 {shop?.Type.Name} 买 {unitId} 失败：{reason}");
         return false;
     }
 

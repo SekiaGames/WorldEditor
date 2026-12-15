@@ -366,7 +366,7 @@ public sealed partial class War3GameScene
         // 物品格跟着主位英雄走（客户端 InventoryFrame 也是独立于命令卡翻页的）；
         // 敌方英雄按 Misc.GameplayConfig.DisplayEnemyInventory 只读显示（NativeInventoryTooltip.ShowInventory）。
         bool controlsPrimary = CanControl(primary);
-        Unit shopBuyer = primary.Type?.IsShop == true ? ShopBuyerOf(primary) : null;
+        Unit shopBuyer = primary.Type.IsShop == true ? ShopBuyerOf(primary) : null;
         if (shopBuyer != null)
             AddInventoryCommands(shopBuyer, false);
         else if (primary.Inventory.Usable && (controlsPrimary || GameplayConfig().DisplayEnemyInventory))
@@ -732,7 +732,7 @@ public sealed partial class War3GameScene
         if (State.UI.PlacementOverlay == null) return;
         bool active = State.UI.PlacementGhost != null && State.UI.BuildPlacementHasPoint
             && State.UI.BuildPlacementRawcode != null;
-        War3UnitType type = active ? UnitFactory.Get(State.UI.BuildPlacementRawcode) : null;
+        War3UnitType type = active ? UnitFactory.Get(State.UI.BuildPlacementRawcode) : default;
         State.UI.PlacementOverlay.Entity?.Frame(State.Sim.AllUnits, StatusBarVisible, active && type != null, type,
             ToMap(State.UI.BuildPlacementPoint), State.UI.BuildPlacementValid,
             unit => ToMap(unit.Position), PlacementSurfaceAt);
@@ -820,11 +820,11 @@ public sealed partial class War3GameScene
 
         if (selected != null && selected.SimConstructing)
         {
-            string art = selected.Type?.IconPath;
+            string art = selected.Type.IconPath;
             State.Visual.World.Entity.Hud.SetConstructionRow("建造中",
                 Mathf.Clamp(selected.BuildLifeRatio, 0f, 1f),
                 string.IsNullOrEmpty(art) ? null : Assets.LoadTexture(art),
-                selected.Type?.Name ?? selected.Name ?? "");
+                selected.Type.Name ?? selected.Name ?? "");
             return;
         }
 
@@ -882,7 +882,7 @@ public sealed partial class War3GameScene
                 case ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.BuildingUpgrade:
                 {
                     War3UnitType target = UnitFactory.Get(info.Rawcode);
-                    name = $"升级 {target?.Name ?? info.Rawcode}";
+                    name = $"升级 {target.Name ?? info.Rawcode}";
                     action = "升级中";
                     icon = target == null || string.IsNullOrEmpty(target.IconPath)
                         ? null : Assets.LoadTexture(target.IconPath);
@@ -892,7 +892,7 @@ public sealed partial class War3GameScene
                 case ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Revival:
                 {
                     War3UnitType target = UnitFactory.Get(info.Rawcode);
-                    name = $"复活 {target?.Name ?? info.Rawcode}";
+                    name = $"复活 {target.Name ?? info.Rawcode}";
                     action = "复活中";
                     icon = target == null || string.IsNullOrEmpty(target.IconPath)
                         ? null : Assets.LoadTexture(target.IconPath);
@@ -901,7 +901,7 @@ public sealed partial class War3GameScene
                 default:
                 {
                     War3UnitType target = UnitFactory.Get(info.Rawcode);
-                    name = $"训练 {target?.Name ?? info.Rawcode}";
+                    name = $"训练 {target.Name ?? info.Rawcode}";
                     action = "训练中";
                     icon = target == null || string.IsNullOrEmpty(target.IconPath)
                         ? null : Assets.LoadTexture(target.IconPath);
