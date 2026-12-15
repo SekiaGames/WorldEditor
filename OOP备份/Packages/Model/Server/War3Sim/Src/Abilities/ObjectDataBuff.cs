@@ -177,6 +177,25 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff TimedLifeBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.TimedLife = true;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.TimedLifeBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff TimedLifeBuff(float duration, bool permanent = false)
+    {
+        ObjectDataBuff buff = TimedLifeBuff();
+        buff.Duration = Math.Max(0, duration);
+        buff.Permanent = permanent;
+        buff.BuffState.TimedLifeDurationConfigured = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -191,6 +210,7 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsBattleRoarBuffMarker => BuffState.BattleRoarBuffMarker;
     internal bool IsItemAreaBuffMarker => BuffState.ItemAreaBuffMarker;
     internal bool IsMetamorphosisBuffMarker => BuffState.MetamorphosisBuffMarker;
+    internal bool IsTimedLifeBuffMarker => BuffState.TimedLifeBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -219,6 +239,7 @@ public sealed class ObjectDataBuff : Buff
         get => BuffState.MetamorphosisAlternateFormUnitId;
         set => BuffState.MetamorphosisAlternateFormUnitId = value;
     }
+    public bool TimedLifeDurationConfigured => BuffState.TimedLifeDurationConfigured;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

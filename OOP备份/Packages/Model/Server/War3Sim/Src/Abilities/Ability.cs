@@ -189,6 +189,7 @@ public abstract class Ability
             _unattached.CannibalizeRemaining = member.CannibalizeRemaining;
             _unattached.MoonGlaiveWeapons = member.MoonGlaiveWeapons;
             _unattached.FrostNovaReactionTick = member.FrostNovaReactionTick;
+            _unattached.GoldMineDepletionMarker = member.GoldMineDepletionMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -370,6 +371,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } frostNovaMember ? frostNovaMember.FrostNovaReactionTick : _unattached.FrostNovaReactionTick;
         set { if (Member.Entity is { } frostNovaMember) frostNovaMember.FrostNovaReactionTick = value; else _unattached.FrostNovaReactionTick = value; }
+    }
+    internal bool GoldMineDepletionMarker
+    {
+        get => Member.Entity is { } goldMineMember ? goldMineMember.GoldMineDepletionMarker : _unattached.GoldMineDepletionMarker;
+        set { if (Member.Entity is { } goldMineMember) goldMineMember.GoldMineDepletionMarker = value; else _unattached.GoldMineDepletionMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
