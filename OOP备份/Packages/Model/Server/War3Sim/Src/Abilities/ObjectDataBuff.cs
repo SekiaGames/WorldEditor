@@ -10,7 +10,7 @@ namespace ET.OpenWC3;
 // Only explicit project extension fields (b*) are interpreted here.
 
 
-public sealed class ObjectDataBuff : Buff
+public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
 {
     public ObjectDataBuff() { }
 
@@ -228,6 +228,19 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff PolymorphBuff(string transformation, int? cargoCost = null,
+        ET.OpenWC3.Game.War3TypeData movementForm = default)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.PolymorphTransformation = transformation;
+        buff.BuffState.PolymorphCargoCostActive = cargoCost.HasValue;
+        buff.BuffState.PolymorphCargoCost = cargoCost.GetValueOrDefault();
+        buff.BuffState.PolymorphMovementForm = movementForm;
+        buff.BuffState.PolymorphBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -246,6 +259,7 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsFrostBreathBuffMarker => BuffState.FrostBreathBuffMarker;
     internal bool IsChemicalRageBuffMarker => BuffState.ChemicalRageBuffMarker;
     internal bool IsParasiteBuffMarker => BuffState.ParasiteBuffMarker;
+    internal bool IsPolymorphBuffMarker => BuffState.PolymorphBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -282,6 +296,11 @@ public sealed class ObjectDataBuff : Buff
     public float ParasiteDamagePerSecond => BuffState.ParasiteDamagePerSecond;
     public int ParasiteSpawnCount => BuffState.ParasiteSpawnCount;
     public string ParasiteSpawnUnitRawcode => BuffState.ParasiteSpawnUnitRawcode;
+    public string PolymorphTransformation => BuffState.PolymorphTransformation;
+    public bool PolymorphCargoCostActive => BuffState.PolymorphCargoCostActive;
+    public int PolymorphCargoCost => BuffState.PolymorphCargoCost;
+    public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
+    public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;
