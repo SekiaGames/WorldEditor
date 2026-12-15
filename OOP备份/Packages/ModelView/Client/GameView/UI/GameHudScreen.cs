@@ -102,7 +102,6 @@ private AboutDialogFrame _aboutDialog;
     private CheatDialogFrame _cheatDialog;
     private ChatFrame _chat;
     private ControlGroupFrame _controlGroups;
-    private IReadOnlyList<TextTagFrame.TagView> _worldText;
     private GodotUiTexture _portraitTexture;
     private GodotUiTexture _timeOfDayTexture;
     public Action<Unit> SelectionClicked;
@@ -118,7 +117,6 @@ private AboutDialogFrame _aboutDialog;
     public Action<int> FrameRateLimitChanged;
     public Action<float> RenderScaleChanged;
     public Action<float> UiFontScaleChanged;
-    private CommandCardView _commands = CommandCardView.Empty;
     private ET.EntityRef<ET.Client.UIGameHudInputComponent> _inputComponent;
     private ET.EntityRef<ET.Client.UIGameHudCommandDataComponent> _commandDataComponent;
     private ET.EntityRef<ET.Client.UIGameHudItemDragComponent> _itemDragComponent;
@@ -535,7 +533,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     /// </summary>
     public void RenderWorldText(IReadOnlyList<TextTagFrame.TagView> tags)
     {
-        _worldText = tags;
+        HudState.WorldText = tags;
         QueueRedraw();
     }
 
@@ -560,7 +558,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
 
     public void SetHeroes(IReadOnlyList<int> heroIds, Unit selected)
     {
-        _heroUnits.Clear();
+        HudState.HeroUnits.Clear();
         if (heroIds.Count > 0)
         {
             War3SceneStateView view = War3SceneView;
@@ -569,15 +567,14 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
                 foreach (int id in heroIds)
                 {
                     Unit unit = UnitById(view, id);
-                    if (unit != null) _heroUnits.Add(unit);
+                    if (unit != null) HudState.HeroUnits.Add(unit);
                 }
             }
         }
-        _heroBar.Update(_heroUnits, selected);
+        _heroBar.Update(HudState.HeroUnits, selected);
         QueueRedraw();
     }
 
-    private readonly List<Unit> _heroUnits = new();
 
     private static Unit UnitById(War3SceneStateView view, int id) => view?.UnitById(id);
 
@@ -810,8 +807,8 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
                 Costs: entry.TooltipCosts,
                 IconTint: entry.IconTint);
         }
-        _commands = new CommandCardView(slots);
-        _card.Build(_commands, SelectedUnit);
+        HudState.Commands = new CommandCardView(slots);
+        _card.Build(HudState.Commands, SelectedUnit);
         ApplyPendingKind();
         QueueRedraw();
     }
@@ -1192,7 +1189,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         _device.Begin(HudLayout.DesignWidth, HudLayout.DesignHeight, 1f, 1f, 0f, 0f);
         DrawConsoleBackdrop();
         _chat.Update(War3UiViewport.DesignWidth, War3UiViewport.DesignHeight, _device);
-        _textTag.Update(_worldText, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
+        _textTag.Update(HudState.WorldText, War3UiViewport.DesignWidth, War3UiViewport.DesignHeight);
         if (_textTag.Visible) _textTag.Render(_device);
         if ((SelectedUnit != null || HudState.GroundItemType != null) && _portrait.Visible)
             _device.DrawTexturedQuad(PortraitFrame.ModelArea(War3UiViewport.DesignHeight),

@@ -7,8 +7,6 @@ public sealed partial class War3GameScene
 {
 
 
-    private readonly List<EntityRef<SimEffectArt>> _simEffectArts = new();
-
     private void QueueEventAbilityArts(ET.War3GameEventInfo info, Unit caster, Unit target, Vector3 point)
     {
         int team = caster?.TeamColorIndex ?? target?.TeamColorIndex ?? 0;
@@ -41,7 +39,7 @@ public sealed partial class War3GameScene
                 && !string.IsNullOrWhiteSpace(attachments[index])
                 ? attachments[index]
                 : "origin";
-            SimEffectArt simEffect = _presentation.Entity.AddChild<SimEffectArt>();
+            SimEffectArt simEffect = State.Visual.Presentation.Entity.AddChild<SimEffectArt>();
             simEffect.ModelPath = art;
             simEffect.TargetId = anchor != null ? anchor.SimulationId : 0;
             simEffect.Attachment = attachment;
@@ -49,25 +47,25 @@ public sealed partial class War3GameScene
             simEffect.WorldPosition = worldPosition || anchor == null;
             simEffect.TeamColor = teamColor;
             simEffect.Life = life;
-            _simEffectArts.Add(simEffect);
+            State.Visual.Presentation.Entity.SimEffectArts.Add(simEffect);
         }
     }
 
     private void CollectSimEffectArts(float delta)
     {
-        for (int index = _simEffectArts.Count - 1; index >= 0; index--)
+        for (int index = State.Visual.Presentation.Entity.SimEffectArts.Count - 1; index >= 0; index--)
         {
-            EntityRef<SimEffectArt> reference = _simEffectArts[index];
+            EntityRef<SimEffectArt> reference = State.Visual.Presentation.Entity.SimEffectArts[index];
             SimEffectArt art = reference.Entity;
             if (art == null)
             {
-                _simEffectArts.RemoveAt(index);
+                State.Visual.Presentation.Entity.SimEffectArts.RemoveAt(index);
                 continue;
             }
             art.Age += delta;
             if (art.Age >= art.Life)
             {
-                _simEffectArts.RemoveAt(index);
+                State.Visual.Presentation.Entity.SimEffectArts.RemoveAt(index);
                 art.Dispose();
                 continue;
             }

@@ -403,8 +403,8 @@ public sealed partial class War3GameScene
         Unit levelHero = SmokeHero();
         if (_smokeLevel2QuitAt < 0 && levelHero != null && levelHero.Level >= 2)
         {
-            _smokeLevel2QuitAt = _smokeElapsed + 20.0;
-            Log.Info($"[SMOKE] 英雄到2级 等级={levelHero.Level} 20秒后结束冒烟");
+            _smokeLevel2QuitAt = _smokeElapsed + 10.0;
+            Log.Info($"[SMOKE] 英雄到2级 等级={levelHero.Level} 10秒后结束冒烟");
         }
         if (_smokeLevel2QuitAt >= 0 && _smokeElapsed >= _smokeLevel2QuitAt)
         {
@@ -959,7 +959,7 @@ public sealed partial class War3GameScene
             _smokeItemSlot = slot;
             _smokeItemName = label;
             _smokeItemHpBefore = hero.Hp;
-            bool clicked = State.UI.CommandInteraction?.ActivateUseItemFor(hero, slot) == true;
+            bool clicked = State.UI.CommandInteraction.ActivateUseItemFor(hero, slot) == true;
             Log.Info($"[SMOKE] 点击使用物品 {label} 槽={slot} 点击={clicked} HP={hero.Hp:0}/{hero.MaxHp:0} MP={hero.Mana:0}/{hero.MaxMana:0}");
             return;
         }

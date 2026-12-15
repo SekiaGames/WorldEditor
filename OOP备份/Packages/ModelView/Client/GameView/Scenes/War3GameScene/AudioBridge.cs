@@ -5,7 +5,6 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
-    private int _simCastLogBudget = 24;
 
     internal void PlaySimOrderAck(bool attack)
     {
@@ -23,8 +22,8 @@ public sealed partial class War3GameScene
         if (string.IsNullOrEmpty(id)) return;
         State.Visual.Audio.Entity.AckSounds.Entity?.PlaySpellCast(caster, id, caster.Position + new Vector3(0f, 80f, 0f));
 
-        if (_simCastLogBudget <= 0) return;
-        _simCastLogBudget--;
+        if (State.Settings.CastLogBudget <= 0) return;
+        State.Settings.CastLogBudget--;
         Unit target = PresentationById(info.SourceId);
         string victim = target != null ? $" → {target.Type?.Name}（{target.Hp:0}/{target.MaxHp:0}）" : "";
         Log.Info($"[SIM-CAST] {caster.Type?.Name}(P{caster.Player}) 施放 {info.AbilityName ?? id}{victim}");
@@ -48,7 +47,7 @@ public sealed partial class War3GameScene
         Unit attacker = PresentationById(info.SourceId);
         if (attacker == null || victim == null) return;
         OnUnitAttacked(attacker, victim);
-        attacker.View?.PlayAttack(1f);
+        attacker.View.PlayAttack(1f);
         if (!string.IsNullOrWhiteSpace(attacker.Type?.MissileScene))
             OnMissileFired(attacker, victim);
     }

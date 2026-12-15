@@ -27,12 +27,12 @@ public sealed partial class War3GameScene
             if (unit.Alive && unit.IsUnderConstruction)
             {
                 float progress = unit.BuildTotal <= 0f ? 1f : 1f - unit.BuildRemaining / unit.BuildTotal;
-                unit.View?.SetBuildProgress(progress);
-                _presentation.Entity.ConstructingUnits.Add(unit.SimulationId);
+                unit.View.SetBuildProgress(progress);
+                State.Visual.Presentation.Entity.ConstructingUnits.Add(unit.SimulationId);
                 continue;
             }
-            if (_presentation.Entity.ConstructingUnits.Remove(unit.SimulationId))
-                unit.View?.Play("Stand", restart: true);
+            if (State.Visual.Presentation.Entity.ConstructingUnits.Remove(unit.SimulationId))
+                unit.View.Play("Stand", restart: true);
         }
     }
 
@@ -535,7 +535,7 @@ public sealed partial class War3GameScene
 
     private void CancelPendingMode()
     {
-        State.UI.CommandInteraction?.CancelPending();
+        State.UI.CommandInteraction.CancelPending();
         UpdateCommandCard();
     }
 
@@ -654,7 +654,7 @@ public sealed partial class War3GameScene
         State.UI.BuildQuery.Entity.ReplyPoint = new Vector3(message.X, message.Y, message.Z);
         if (!State.UI.BuildQuery.Entity.TapPending || !State.UI.BuildQuery.Entity.ReplyHasPoint || !State.UI.BuildQuery.Entity.ReplyValid) return;
         State.UI.BuildQuery.Entity.TapPending = false;
-        State.UI.CommandInteraction?.SubmitPendingBuildTap(State.UI.BuildQuery.Entity.ReplyPoint, message.Rawcode);
+        State.UI.CommandInteraction.SubmitPendingBuildTap(State.UI.BuildQuery.Entity.ReplyPoint, message.Rawcode);
     }
 
     private bool NeedsBuildQuery(string rawcode, Unit worker, bool itemBuild, Vector3 ground)

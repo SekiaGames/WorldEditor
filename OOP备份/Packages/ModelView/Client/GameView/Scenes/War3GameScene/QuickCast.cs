@@ -8,19 +8,19 @@ namespace ET.WorldEditor.Game;
 
 public sealed partial class War3GameScene
 {
-    public void CancelCast() => State.UI.CommandInteraction?.CancelPending();
+    public void CancelCast() => State.UI.CommandInteraction.CancelPending();
 
     /// <summary>左键点击时优先走施法/物品使用；返回 true 表示这次点击已被消费掉。</summary>
-    public bool TryCastAt(Vector2 screenPosition) => State.UI.CommandInteraction?.IssueAt(screenPosition) == true;
+    public bool TryCastAt(Vector2 screenPosition) => State.UI.CommandInteraction.IssueAt(screenPosition) == true;
 
     /// <summary>
     /// 待施法的目标单位直接落到某个单位上（点选择面板头像 / 点矿里的工人走这里）。
     /// </summary>
-    public bool TryCastOnUnit(Unit unit) => State.UI.CommandInteraction?.TryIssueUnitTarget(unit) == true;
+    public bool TryCastOnUnit(Unit unit) => State.UI.CommandInteraction.TryIssueUnitTarget(unit) == true;
 
     /// <summary>命令卡/小键盘点击物品：交给命令交互组件判定目标模式。</summary>
     private void ActivateItem(Unit hero, int slot)
-        => State.UI.CommandInteraction?.ActivateUseItemFor(hero, slot);
+        => State.UI.CommandInteraction.ActivateUseItemFor(hero, slot);
 
 
     internal bool HasPendingItemDrop => State.UI.PendingDropItemHeroId != 0;
@@ -81,7 +81,7 @@ public sealed partial class War3GameScene
         CommandEntry entry = State.Visual.World.Entity.Hud?.CommandAtHotkey(pressed);
         if (entry == null) return false;
         if (entry.Routed)
-            return State.UI.CommandInteraction?.Activate(new GameUiCommand((GameUiCommandKind)(int)entry.Kind,
+            return State.UI.CommandInteraction.Activate(new GameUiCommand((GameUiCommandKind)(int)entry.Kind,
                 entry.Payload, entry.SlotIndex)) == true;
         if (entry.Action == null) return false;
         entry.Action();

@@ -18,7 +18,7 @@ public sealed partial class War3GameScene
         if (State.UI.Selected.Count == 0) return;
         Vector3 sum = Vector3.Zero;
         foreach (Unit unit in State.UI.Selected) sum += unit.Position;
-        State.Visual.Camera?.Focus(sum / State.UI.Selected.Count);
+        State.Visual.Camera.Focus(sum / State.UI.Selected.Count);
     }
 
     private void PushClick(Vector2 position, MouseButton button)
@@ -135,13 +135,13 @@ public sealed partial class War3GameScene
         }
         Unit next = halls[start];
         SelectPresentedSingle(next);
-        State.Visual.Camera?.Focus(next.Position);
+        State.Visual.Camera.Focus(next.Position);
     }
 
     private void CenterCameraOnSelection()
     {
         Unit primary = PrimarySelection();
-        if (primary != null) State.Visual.Camera?.Focus(primary.Position);
+        if (primary != null) State.Visual.Camera.Focus(primary.Position);
     }
 
     internal void ToggleFormationMovement()
@@ -156,16 +156,16 @@ public sealed partial class War3GameScene
         => State.Visual.World.Entity.NewHud?.Minimap.HandleAltShortcut(key) == true;
 
     /// <summary>玩家自己的操作改了选择/目标：作废待定的指令与施法（客户端 CancelPending）。</summary>
-    public void CancelPending() => State.UI.CommandInteraction?.CancelPending();
+    public void CancelPending() => State.UI.CommandInteraction.CancelPending();
 
     internal bool CommandPending() => State.UI.CommandInteraction is { HasPending: true };
 
     internal bool BuildingPlacementActive() => State.UI.CommandInteraction is { IsBuildingPlacement: true };
 
-    internal bool IssuePendingAt(Vector2 screen) => State.UI.CommandInteraction?.IssueAt(screen) == true;
+    internal bool IssuePendingAt(Vector2 screen) => State.UI.CommandInteraction.IssueAt(screen) == true;
 
     /// <summary>命令卡待定格跟着组件走（客户端 CommandCardBuilder.UpdatePending）。</summary>
-    internal void UpdatePendingHighlight() => State.Visual.World.Entity.Hud?.UpdatePending(State.UI.CommandInteraction?.Pending);
+    internal void UpdatePendingHighlight() => State.Visual.World.Entity.Hud?.UpdatePending(State.UI.CommandInteraction.Pending);
 
     /// <summary>把单位从选择里摘掉：走控制器，主位与选/取消选中事件都跟着更新。</summary>
     private bool DropFromSelection(Unit unit)

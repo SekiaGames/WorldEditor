@@ -310,8 +310,8 @@ public sealed partial class War3GameScene
         DropFromSelection(unit);
         State.UntrackUnit(unit);
         DropMorphTransitions(unit);
-        unit.View?.Destroy();
-        unit.View = null;
+        unit.View.Destroy();
+        unit.View = default;
 
         Log.Info($"[UNIT] {unit.Type?.Id ?? "?"} 已离场（骑乘/分离）");
     }

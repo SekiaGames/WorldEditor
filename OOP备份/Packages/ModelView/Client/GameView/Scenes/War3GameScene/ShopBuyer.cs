@@ -110,7 +110,7 @@ public sealed partial class War3GameScene
     private void ShowShopBuyerMarker(Unit buyer)
     {
         ClearShopBuyerMarker();
-        if (buyer?.View?.Root == null || !GodotObject.IsInstanceValid(buyer.View.Root)) return;
+        if (buyer == null || buyer.View.Root == null || !GodotObject.IsInstanceValid(buyer.View.Root)) return;
         PackedScene scene = Assets.LoadScene(War3Paths.ToResource(ShopBuyerArt));
         if (scene == null) return;
         var marker = scene.Instantiate<Node3D>();
@@ -140,9 +140,9 @@ public sealed partial class War3GameScene
             ClearShopBuyerMarker();
             return;
         }
-        float height = buyer.View?.Height ?? 100f;
+        float height = buyer.View.Height;
         State.UI.ShopBuyerMarker.Position = buyer.Position + new Vector3(0f, height + 60f, 0f);
-        Camera3D camera = State.Visual.Camera?.Camera;
+        Camera3D camera = State.Visual.Camera.Camera;
         if (camera == null) return;
         Vector3 toCamera = camera.GlobalPosition - State.UI.ShopBuyerMarker.GlobalPosition;
         State.UI.ShopBuyerMarker.Rotation = new Vector3(0f, Mathf.Atan2(toCamera.X, toCamera.Z), 0f);

@@ -14,7 +14,7 @@ public sealed partial class War3GameScene
     public void SetCameraDistanceScale(float value)
     {
         State.Visual.CameraDistanceScale = War3Camera.ClampScale(value);
-        State.Visual.Camera?.SetPlayerDistanceScale(State.Visual.CameraDistanceScale);
+        State.Visual.Camera.SetPlayerDistanceScale(State.Visual.CameraDistanceScale);
         Log.Info($"[CAMERA] 镜头距离倍率 {State.Visual.CameraDistanceScale:0.###}");
     }
 
@@ -26,7 +26,7 @@ public sealed partial class War3GameScene
 
     public void SetCameraPreset(int preset)
     {
-        State.Visual.Camera?.SetPreset(preset);
+        State.Visual.Camera.SetPreset(preset);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public sealed partial class War3GameScene
     {
         float worldX = -(mapX - State.Visual.World.Entity.Map.Entity.Terrain.OffsetX);
         float worldZ = mapY - State.Visual.World.Entity.Map.Entity.Terrain.OffsetY;
-        State.Visual.Camera?.Focus(new Vector3(worldX, MapWorldBuilder.HeightAt(State.Visual.World.Entity.Map.Entity.Terrain, worldX, worldZ), worldZ));
+        State.Visual.Camera.Focus(new Vector3(worldX, MapWorldBuilder.HeightAt(State.Visual.World.Entity.Map.Entity.Terrain, worldX, worldZ), worldZ));
     }
 
     public bool SetCinematicModel(string modelPath)

@@ -27,7 +27,7 @@ public sealed partial class War3GameScene
     /// </summary>
     private void UpdateWorldText()
     {
-        Camera3D camera = State.Visual.Camera?.Camera;
+        Camera3D camera = State.Visual.Camera.Camera;
         if (camera == null || State.Visual.World.Entity.NewHud == null)
         {
             State.Visual.World.Entity.NewHud?.RenderWorldText(null);
@@ -86,14 +86,10 @@ public sealed partial class War3GameScene
             Vector2 screen = camera.UnprojectPosition(point);
             System.Numerics.Vector2 ui = State.Visual.World.Entity.NewHud.ScreenToUi(screen);
             float screenX = ui.X + text.OffsetX
-                + (text.Style?.Velocity.X ?? 0f) * text.Age * War3UiViewport.DesignWidth / .8f;
+                + text.Style.Velocity.X * text.Age * War3UiViewport.DesignWidth / .8f;
             float screenY = ui.Y
-                - text.Age * (text.Style != null
-                    ? text.Style.Velocity.Y * War3UiViewport.DesignHeight / .6f
-                    : 30f);
-            float fontSize = text.Style != null
-                ? TextTagFrame.FontLineHeight(text.Style.Height, (int)viewport.Y, scaleY)
-                : 24f;
+                - text.Age * text.Style.Velocity.Y * War3UiViewport.DesignHeight / .6f;
+            float fontSize = TextTagFrame.FontLineHeight(text.Style.Height, (int)viewport.Y, scaleY);
 
             // 锚点在文字左下角(向上、向右展开)；宽度只用于剔除，估大不影响观感。
             float estimatedWidth = System.Math.Max(40f, text.Text.Length * fontSize * .75f) + FloatTextCullMargin;

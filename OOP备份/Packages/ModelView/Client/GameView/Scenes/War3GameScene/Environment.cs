@@ -23,7 +23,7 @@ public sealed partial class War3GameScene
 
         DynamicLightCollector lights = State.Visual.LightCollector.Entity ?? (State.Visual.LightCollector = ClientScene.Entity.AddChild<DynamicLightCollector>());
         lights.Clear();
-        Camera3D camera = State.Visual.Camera?.Camera;
+        Camera3D camera = State.Visual.Camera.Camera;
         foreach (Node3D node in State.Visual.TerrainBuilder.DoodadLightNodes)
         {
             if (lights.IsFull) break;
@@ -34,7 +34,7 @@ public sealed partial class War3GameScene
         foreach (Unit unit in State.Sim.AllUnits)
         {
             if (lights.IsFull) break;
-            UnitSceneComponent view = unit?.View;
+            UnitSceneComponent view = unit != null ? unit.View : default;
             if (view == null || view.FogFrozen || !view.Root.Visible) continue;
             foreach (Node3D node in view.LightNodes)
             {
@@ -131,7 +131,7 @@ public sealed partial class War3GameScene
         foreach (KeyValuePair<int, UnitSceneComponent> pair in State.Visual.RetiredBuildingViews)
         {
             UnitSceneComponent view = pair.Value;
-            if (view?.Root == null || !GodotObject.IsInstanceValid(view.Root)) continue;
+            if (view.Root == null || !GodotObject.IsInstanceValid(view.Root)) continue;
             view.FogMemorial = false;
             view.Root.Visible = false;
         }

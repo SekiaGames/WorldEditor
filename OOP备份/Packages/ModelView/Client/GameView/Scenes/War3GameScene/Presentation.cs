@@ -12,19 +12,17 @@ namespace ET.WorldEditor.Game
 
 public sealed partial class War3GameScene
 {
-    private ET.EntityRef<ET.Client.War3PresentationView> _presentation;
+    void BeginGroundItemBirth(Item item) => State.Visual.Presentation.Entity.GroundItemView.Entity?.BeginGroundItemBirth(State, item);
 
-    void BeginGroundItemBirth(Item item) => _presentation.Entity.GroundItemView.Entity?.BeginGroundItemBirth(State, item);
+    void CancelGroundItemBirth(Node3D node) => State.Visual.Presentation.Entity.GroundItemView.Entity?.CancelGroundItemBirth(State, node);
 
-    void CancelGroundItemBirth(Node3D node) => _presentation.Entity.GroundItemView.Entity?.CancelGroundItemBirth(State, node);
+    void BeginGroundItemDeparture(Item item) => State.Visual.Presentation.Entity.GroundItemView.Entity?.BeginGroundItemDeparture(State, item);
 
-    void BeginGroundItemDeparture(Item item) => _presentation.Entity.GroundItemView.Entity?.BeginGroundItemDeparture(State, item);
+    void TickGroundItemBirths(float delta) => State.Visual.Presentation.Entity.GroundItemView.Entity?.TickGroundItemBirths(State, delta);
 
-    void TickGroundItemBirths(float delta) => _presentation.Entity.GroundItemView.Entity?.TickGroundItemBirths(State, delta);
+    void TickDepartingItems(float delta) => State.Visual.Presentation.Entity.GroundItemView.Entity?.TickDepartingItems(State, delta);
 
-    void TickDepartingItems(float delta) => _presentation.Entity.GroundItemView.Entity?.TickDepartingItems(State, delta);
-
-    void TickGroundDecals(float delta) => _presentation.Entity.GroundItemView.Entity?.TickGroundDecals(State, delta);
+    void TickGroundDecals(float delta) => State.Visual.Presentation.Entity.GroundItemView.Entity?.TickGroundDecals(State, delta);
 
 
 
@@ -39,9 +37,9 @@ public sealed partial class War3GameScene
         if (scene == null)
         {
             // 客户端（Presentation.RenderProjectiles）找不到弹道模型只记日志，不画任何占位物。
-            if (_presentation.Entity.MissileLogBudget > 0)
+            if (State.Visual.Presentation.Entity.MissileLogBudget > 0)
             {
-                _presentation.Entity.MissileLogBudget--;
+                State.Visual.Presentation.Entity.MissileLogBudget--;
                 Log.Info($"[MISSILE] {attacker.Type.Id} 缺弹道模型 {missileScene}，按客户端不绘制");
             }
             return;
@@ -58,7 +56,7 @@ public sealed partial class War3GameScene
         node.Name = $"Missile_{attacker.Type.Id}";
         AddChild(node);
 
-        Projectile projectile = _presentation.Entity.AddChild<Projectile>();
+        Projectile projectile = State.Visual.Presentation.Entity.AddChild<Projectile>();
         projectile.Node = node;
         projectile.From = from;
         projectile.To = to;
@@ -70,10 +68,10 @@ public sealed partial class War3GameScene
         projectile.Player = node.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
         projectile.Ribbon = MdxRibbonViewSystem.Create(ClientScene.Entity, node, attacker.TeamColorIndex, State.Visual.FogConfig);
         projectile.Animation.Entity.Start(projectile.Player);
-        _presentation.Entity.Projectiles.Add(projectile);
-        if (_presentation.Entity.MissileLogBudget > 0)
+        State.Visual.Presentation.Entity.Projectiles.Add(projectile);
+        if (State.Visual.Presentation.Entity.MissileLogBudget > 0)
         {
-            _presentation.Entity.MissileLogBudget--;
+            State.Visual.Presentation.Entity.MissileLogBudget--;
             Log.Info($"[MISSILE] {attacker.Type.Id} → {target.Type.Id} 距离 {projectile.Length:0} 速度 {projectile.Speed:0} 弧 {projectile.Arc:0.00}");
         }
     }
@@ -111,9 +109,9 @@ public sealed partial class War3GameScene
         if (scene == null)
         {
             // 技能没有弹道模型（或资源缺）时客户端整条弹道都不渲染，只留技能自己的命中艺术。
-            if (_presentation.Entity.MissileLogBudget > 0)
+            if (State.Visual.Presentation.Entity.MissileLogBudget > 0)
             {
-                _presentation.Entity.MissileLogBudget--;
+                State.Visual.Presentation.Entity.MissileLogBudget--;
                 Log.Info($"[MISSILE] 技能 {abilityName} 缺弹道模型 {missileArt}，按客户端不绘制");
             }
             return;
@@ -145,11 +143,11 @@ public sealed partial class War3GameScene
             Ribbon = MdxRibbonViewSystem.Create(ClientScene.Entity, node, caster.TeamColorIndex, State.Visual.FogConfig),
         };
         projectile.Animation.Entity.Start(projectile.Player);
-        _presentation.Entity.Projectiles.Add(projectile);
+        State.Visual.Presentation.Entity.Projectiles.Add(projectile);
 
-        if (_presentation.Entity.MissileLogBudget > 0)
+        if (State.Visual.Presentation.Entity.MissileLogBudget > 0)
         {
-            _presentation.Entity.MissileLogBudget--;
+            State.Visual.Presentation.Entity.MissileLogBudget--;
             Log.Info($"[MISSILE] 技能 {abilityName} → {target.Type?.Id} 距离 {from.DistanceTo(to):0}"
                 + $" 速度 {missileSpeed:0} 模型 {missileArt}");
         }
@@ -159,21 +157,21 @@ public sealed partial class War3GameScene
     private static Vector3 LaunchPoint(Unit shooter)
     {
         if (shooter == null) return Vector3.Zero;
-        Node3D root = shooter.View?.Root;
+        Node3D root = shooter.View.Root;
         Node3D attach = AttachmentPoints.Find(root, "weapon")
             ?? AttachmentPoints.Find(root, "hand right")
             ?? AttachmentPoints.Find(root, "origin");
         if (attach != null) return attach.GlobalPosition;
-        return shooter.Position + new Vector3(0f, (shooter.View?.Height ?? 100f) * 0.6f, 0f);
+        return shooter.Position + new Vector3(0f, (shooter.View.Height) * 0.6f, 0f);
     }
 
     /// <summary>命中高度：胸口挂点优先，缺失时按身高一半。</summary>
     private static float ImpactHeight(Unit target)
     {
         if (target == null) return 0f;
-        Node3D attach = AttachmentPoints.Find(target.View?.Root, "chest");
+        Node3D attach = AttachmentPoints.Find(target.View.Root, "chest");
         if (attach != null) return attach.GlobalPosition.Y - target.Position.Y;
-        return (target.View?.Height ?? 100f) * 0.5f;
+        return (target.View.Height) * 0.5f;
     }
 
     /// <summary>
@@ -186,18 +184,18 @@ public sealed partial class War3GameScene
     private void TickProjectiles(float delta)
     {
         float deathLimit = Mathf.Max(0f, GameplayConfig().BulletDeathTime);
-        for (int index = _presentation.Entity.Projectiles.Count - 1; index >= 0; index--)
+        for (int index = State.Visual.Presentation.Entity.Projectiles.Count - 1; index >= 0; index--)
         {
-            Projectile projectile = _presentation.Entity.Projectiles[index].Entity;
+            Projectile projectile = State.Visual.Presentation.Entity.Projectiles[index].Entity;
             if (projectile == null)
             {
-                _presentation.Entity.Projectiles.RemoveAt(index);
+                State.Visual.Presentation.Entity.Projectiles.RemoveAt(index);
                 continue;
             }
             if (projectile.Node == null || !IsInstanceValid(projectile.Node))
             {
                 projectile.Dispose();
-                _presentation.Entity.Projectiles.RemoveAt(index);
+                State.Visual.Presentation.Entity.Projectiles.RemoveAt(index);
                 continue;
             }
 
@@ -231,7 +229,7 @@ public sealed partial class War3GameScene
                     {
                         projectile.Node.QueueFree();
                         projectile.Dispose();
-                        _presentation.Entity.Projectiles.RemoveAt(index);
+                        State.Visual.Presentation.Entity.Projectiles.RemoveAt(index);
                     }
                     continue;
                 }
@@ -264,7 +262,7 @@ public sealed partial class War3GameScene
             {
                 projectile.Node.QueueFree();
                 projectile.Dispose();
-                _presentation.Entity.Projectiles.RemoveAt(index);
+                State.Visual.Presentation.Entity.Projectiles.RemoveAt(index);
             }
         }
     }
@@ -403,10 +401,10 @@ public sealed partial class War3GameScene
 
     private void TickSplatEvents(float delta)
     {
-        _presentation.Entity.GroundItemView.Entity.GroundSplats.Entity?.Update(delta);
+        State.Visual.Presentation.Entity.GroundItemView.Entity.GroundSplats.Entity?.Update(delta);
         foreach (Unit unit in State.Sim.AllUnits)
         {
-            UnitSceneComponent view = unit?.View;
+            UnitSceneComponent view = unit != null ? unit.View : default;
             if (view == null || view.Root == null || !IsInstanceValid(view.Root)) continue;
             view.ResolveModelEvents(ClientScene.Entity)?.Tick(HandleModelEvent, view.Root.Visible);
         }
@@ -421,7 +419,7 @@ public sealed partial class War3GameScene
         }
         if (data.IsGroundSplat)
         {
-            _presentation.Entity.GroundItemView.Entity.GroundSplats.Entity?.Add(data, position);
+            State.Visual.Presentation.Entity.GroundItemView.Entity.GroundSplats.Entity?.Add(data, position);
             return;
         }
         if (!data.IsSpawn || string.IsNullOrWhiteSpace(data.Resource)) return;
@@ -454,9 +452,9 @@ public sealed partial class War3GameScene
     private void PlayUiSound(string soundName)
     {
         State.Visual.Audio.Entity.UiSounds.Entity?.Play(soundName);
-        if (_presentation.Entity.UiSoundLogBudget > 0)
+        if (State.Visual.Presentation.Entity.UiSoundLogBudget > 0)
         {
-            _presentation.Entity.UiSoundLogBudget--;
+            State.Visual.Presentation.Entity.UiSoundLogBudget--;
             Log.Info($"[AUDIO] UI {soundName}");
         }
     }
@@ -490,8 +488,8 @@ public sealed partial class War3GameScene
     private void RenderVisualEffects(float delta)
     {
         if (State.Visual.World.Entity.Root == null) return;
-        _presentation.Entity.VisualEffectFrame++;
-        _presentation.Entity.VisualEffectDelta = delta;
+        State.Visual.Presentation.Entity.VisualEffectFrame++;
+        State.Visual.Presentation.Entity.VisualEffectDelta = delta;
         CollectUnitEffectVisuals();
         CollectWorldEffectVisuals();
         CollectWorldLineMissileVisuals();
@@ -526,7 +524,7 @@ public sealed partial class War3GameScene
             }
 
             int teamColor = info.TeamColor >= 0 ? info.TeamColor : target?.TeamColorIndex ?? 0;
-            DrawVisualEffect(_presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
+            DrawVisualEffect(State.Visual.Presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
                 new VisualEffectKey(5, info.EffectId, 0, 0), modelPath, target,
                 info.Attachment, position, worldPosition, info.Scale,
                 info.Age, info.Death,
@@ -549,12 +547,12 @@ public sealed partial class War3GameScene
 
     private void ReportVisualEffects(float delta)
     {
-        _presentation.Entity.VisualEffectReportTimer += delta;
-        if (_presentation.Entity.VisualEffectReportTimer < 2f) return;
-        _presentation.Entity.VisualEffectReportTimer = 0f;
-        if (_presentation.Entity.VisualEffects.Count == _presentation.Entity.VisualEffectReported) return;
-        _presentation.Entity.VisualEffectReported = _presentation.Entity.VisualEffects.Count;
-        Log.Info($"[FX] 在场特效 {_presentation.Entity.VisualEffects.Count}");
+        State.Visual.Presentation.Entity.VisualEffectReportTimer += delta;
+        if (State.Visual.Presentation.Entity.VisualEffectReportTimer < 2f) return;
+        State.Visual.Presentation.Entity.VisualEffectReportTimer = 0f;
+        if (State.Visual.Presentation.Entity.VisualEffects.Count == State.Visual.Presentation.Entity.VisualEffectReported) return;
+        State.Visual.Presentation.Entity.VisualEffectReported = State.Visual.Presentation.Entity.VisualEffects.Count;
+        Log.Info($"[FX] 在场特效 {State.Visual.Presentation.Entity.VisualEffects.Count}");
     }
 
 
@@ -563,7 +561,7 @@ public sealed partial class War3GameScene
         for (int index = 0; index < State.Sim.AllUnits.Count; index++)
         {
             Unit unit = State.Sim.AllUnits[index];
-            if (unit == null || !unit.Alive || unit.View?.Root == null) continue;
+            if (unit == null || !unit.Alive || unit.View.Root == null) continue;
             if (!unit.View.Root.Visible) continue;
             CollectBuffVisuals(unit);
             CollectPersistentArts(unit);
@@ -574,20 +572,20 @@ public sealed partial class War3GameScene
     private string StableEffectKey(string raw)
     {
         if (string.IsNullOrEmpty(raw)) return string.Empty;
-        if (_presentation.Entity.StableEffectKeys.TryGetValue(raw, out string stable)) return stable;
+        if (State.Visual.Presentation.Entity.StableEffectKeys.TryGetValue(raw, out string stable)) return stable;
         stable = string.Intern(raw);
-        _presentation.Entity.StableEffectKeys[raw] = stable;
+        State.Visual.Presentation.Entity.StableEffectKeys[raw] = stable;
         return stable;
     }
 
     private void CollectBuffVisuals(Unit unit)
     {
-        _presentation.Entity.UnitBuffVisuals.Clear();
+        State.Visual.Presentation.Entity.UnitBuffVisuals.Clear();
         IReadOnlyList<ET.War3UnitVisualEffectInfo> effects = unit.EtVisualEffectItems;
         if (effects == null) return;
         foreach (ET.War3UnitVisualEffectInfo effect in effects)
             if (effect.Kind == 1) DrawBuffVisual(unit, effect);
-        _presentation.Entity.UnitBuffVisuals.Clear();
+        State.Visual.Presentation.Entity.UnitBuffVisuals.Clear();
     }
 
     private void DrawBuffVisual(Unit unit, ET.War3UnitVisualEffectInfo effect)
@@ -596,8 +594,8 @@ public sealed partial class War3GameScene
         if (string.IsNullOrWhiteSpace(modelPath)) return;
         string attachment = effect.Attachment;
         if (AlreadyDrawnForUnit(modelPath, attachment)) return;
-        _presentation.Entity.UnitBuffVisuals.Add((modelPath, attachment));
-        DrawVisualEffect(_presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
+        State.Visual.Presentation.Entity.UnitBuffVisuals.Add((modelPath, attachment));
+        DrawVisualEffect(State.Visual.Presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
             new VisualEffectKey(1, StableEffectKey(effect.Key), effect.Art, effect.AttachmentIndex),
             modelPath, unit, attachment, Vector3.Zero, false, 1f, effect.Age, false,
             NVector4.One, unit.TeamColorIndex, false, null, null, 0L));
@@ -610,8 +608,8 @@ public sealed partial class War3GameScene
         if (string.IsNullOrWhiteSpace(modelPath)) return;
         string attachment = buff.VisualAttachmentPoint;
         if (AlreadyDrawnForUnit(modelPath, attachment)) return;
-        _presentation.Entity.UnitBuffVisuals.Add((modelPath, attachment));
-        DrawVisualEffect(_presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
+        State.Visual.Presentation.Entity.UnitBuffVisuals.Add((modelPath, attachment));
+        DrawVisualEffect(State.Visual.Presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
             new VisualEffectKey(1, buff, 0, 0), modelPath, unit, attachment,
             Vector3.Zero, false, 1f, buff.VisualAgeSeconds, false, NVector4.One,
             unit.TeamColorIndex, false, null, null, 0L));
@@ -619,7 +617,7 @@ public sealed partial class War3GameScene
 
     private bool AlreadyDrawnForUnit(string modelPath, string attachment)
     {
-        foreach ((string model, string point) in _presentation.Entity.UnitBuffVisuals)
+        foreach ((string model, string point) in State.Visual.Presentation.Entity.UnitBuffVisuals)
         {
             if (!string.Equals(model, modelPath, StringComparison.OrdinalIgnoreCase)) continue;
             if (!string.Equals(point, attachment, StringComparison.OrdinalIgnoreCase)) continue;
@@ -635,7 +633,7 @@ public sealed partial class War3GameScene
         foreach (ET.War3UnitVisualEffectInfo effect in effects)
         {
             if (effect.Kind < 2 || string.IsNullOrWhiteSpace(effect.ModelPath)) continue;
-            DrawVisualEffect(_presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
+            DrawVisualEffect(State.Visual.Presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
                 new VisualEffectKey(effect.Kind, StableEffectKey(effect.Key),
                     effect.Art, effect.AttachmentIndex),
                 effect.ModelPath, unit, effect.Attachment, Vector3.Zero, false, 1f,
@@ -645,16 +643,16 @@ public sealed partial class War3GameScene
 
     private void DrawVisualEffect(float delta, in VisualEffectRequest request)
     {
-        if (!_presentation.Entity.VisualEffects.TryGetValue(request.Key, out EntityRef<VisualEffectNode> reference)
+        if (!State.Visual.Presentation.Entity.VisualEffects.TryGetValue(request.Key, out EntityRef<VisualEffectNode> reference)
             || reference.Entity is not { } reused || !IsReusable(reused, request))
         {
             FreeVisualEffectNode(reference);
             VisualEffectNode node = CreateVisualEffectNode(request);
-            _presentation.Entity.VisualEffects[request.Key] = node;
+            State.Visual.Presentation.Entity.VisualEffects[request.Key] = node;
             reference = node;
         }
         VisualEffectNode current = reference.Entity;
-        current.LastSeenFrame = _presentation.Entity.VisualEffectFrame;
+        current.LastSeenFrame = State.Visual.Presentation.Entity.VisualEffectFrame;
         if (current.Player != null) ApplyVisualEffectPose(current, request);
         TickVisualEffectEvents(current, delta);
     }
@@ -696,9 +694,9 @@ public sealed partial class War3GameScene
         PackedScene scene = Assets.LoadScene(path);
         if (scene == null)
         {
-            if (_presentation.Entity.MissingEffectModels.Add(request.ModelPath))
+            if (State.Visual.Presentation.Entity.MissingEffectModels.Add(request.ModelPath))
                 Log.Info($"[FX] 缺模型 {request.ModelPath}");
-            VisualEffectNode failed = _presentation.Entity.AddChild<VisualEffectNode>();
+            VisualEffectNode failed = State.Visual.Presentation.Entity.AddChild<VisualEffectNode>();
             failed.Failed = true;
             return failed;
         }
@@ -706,7 +704,7 @@ public sealed partial class War3GameScene
         Node3D root = scene.Instantiate<Node3D>();
         if (root == null)
         {
-            VisualEffectNode failed = _presentation.Entity.AddChild<VisualEffectNode>();
+            VisualEffectNode failed = State.Visual.Presentation.Entity.AddChild<VisualEffectNode>();
             failed.Failed = true;
             return failed;
         }
@@ -716,7 +714,7 @@ public sealed partial class War3GameScene
         var tree = root.FindChild("AnimationTree", true, false) as AnimationTree;
         if (tree != null) tree.Active = false;
 
-        VisualEffectNode node = _presentation.Entity.AddChild<VisualEffectNode>();
+        VisualEffectNode node = State.Visual.Presentation.Entity.AddChild<VisualEffectNode>();
         node.Root = root;
         node.Player = root.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
         node.TargetId = request.TargetId;
@@ -740,9 +738,9 @@ public sealed partial class War3GameScene
         ApplyVisualEffectTeamColor(node, request.TeamColor);
         ApplyVisualEffectColor(root, request.Color);
         State.Visual.FogConfig.ApplyTo(root);
-        if (_presentation.Entity.VisualEffectLoadLogBudget > 0)
+        if (State.Visual.Presentation.Entity.VisualEffectLoadLogBudget > 0)
         {
-            _presentation.Entity.VisualEffectLoadLogBudget--;
+            State.Visual.Presentation.Entity.VisualEffectLoadLogBudget--;
             Log.Info($"[FX] 载入 {path.Replace("res://extract/", "")}"
                 + $"{(attachTarget == null ? "" : $" → {attachTarget.Type?.Name} 的 {request.Attachment}")}");
         }
@@ -767,7 +765,7 @@ public sealed partial class War3GameScene
             Vector3 worldPosition = ToWorld(info.X, info.Y);
             worldPosition.Y = Mathf.Lerp(launchZ, targetZ, info.TravelProgress) + info.ArcOffset;
             float pitch = LineMissilePitch(info, launchZ, targetZ);
-            DrawVisualEffect(_presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
+            DrawVisualEffect(State.Visual.Presentation.Entity.VisualEffectDelta, new VisualEffectRequest(
                 new VisualEffectKey(6, info.EffectId, 0, 0), info.ModelPath, null, "",
                 worldPosition, true, info.Scale, info.Age, false, NVector4.One,
                 info.Team, false, "Stand", null, 0L, 0f, info.Yaw, pitch));
@@ -844,7 +842,7 @@ public sealed partial class War3GameScene
 
         if (request.EffectId == 0L) return;
         if (request.LifeSpan > 0f || loop || length <= 0f) return;
-        if (age >= length && _presentation.Entity.ExpiredEffectIds.Add(request.EffectId))
+        if (age >= length && State.Visual.Presentation.Entity.ExpiredEffectIds.Add(request.EffectId))
             RequestEffectExpire(request.EffectId);
     }
 
@@ -914,35 +912,35 @@ public sealed partial class War3GameScene
 
     private void PreloadPresentationResources()
     {
-        int unitsBefore = _presentation.Entity.Preload.Entity.UnitTypeCount;
-        int abilitiesBefore = _presentation.Entity.Preload.Entity.AbilityCount;
-        int scenesBefore = _presentation.Entity.Preload.Entity.SceneCount;
+        int unitsBefore = State.Visual.Presentation.Entity.Preload.Entity.UnitTypeCount;
+        int abilitiesBefore = State.Visual.Presentation.Entity.Preload.Entity.AbilityCount;
+        int scenesBefore = State.Visual.Presentation.Entity.Preload.Entity.SceneCount;
 
-        _presentation.Entity.Preload.Entity.Collect(State.Sim.AllUnits);
-        foreach (string scene in _presentation.Entity.Preload.Entity.PendingScenes.ToArray()) Assets.LoadScene(scene);
-        _presentation.Entity.Preload.Entity.ClearPending();
+        State.Visual.Presentation.Entity.Preload.Entity.Collect(State.Sim.AllUnits);
+        foreach (string scene in State.Visual.Presentation.Entity.Preload.Entity.PendingScenes.ToArray()) Assets.LoadScene(scene);
+        State.Visual.Presentation.Entity.Preload.Entity.ClearPending();
 
-        Log.Info($"[PRELOAD] 单位类型 {_presentation.Entity.Preload.Entity.UnitTypeCount - unitsBefore}，"
-            + $"技能 {_presentation.Entity.Preload.Entity.AbilityCount - abilitiesBefore}，"
-            + $"模型 {_presentation.Entity.Preload.Entity.SceneCount - scenesBefore}");
+        Log.Info($"[PRELOAD] 单位类型 {State.Visual.Presentation.Entity.Preload.Entity.UnitTypeCount - unitsBefore}，"
+            + $"技能 {State.Visual.Presentation.Entity.Preload.Entity.AbilityCount - abilitiesBefore}，"
+            + $"模型 {State.Visual.Presentation.Entity.Preload.Entity.SceneCount - scenesBefore}");
     }
 
     private void RemoveUnseenVisualEffects()
     {
-        _presentation.Entity.StaleVisualEffects.Clear();
-        foreach (KeyValuePair<VisualEffectKey, EntityRef<VisualEffectNode>> pair in _presentation.Entity.VisualEffects)
+        State.Visual.Presentation.Entity.StaleVisualEffects.Clear();
+        foreach (KeyValuePair<VisualEffectKey, EntityRef<VisualEffectNode>> pair in State.Visual.Presentation.Entity.VisualEffects)
         {
             VisualEffectNode node = pair.Value.Entity;
-            if (node != null && node.LastSeenFrame == _presentation.Entity.VisualEffectFrame) continue;
-            _presentation.Entity.StaleVisualEffects.Add(pair.Key);
+            if (node != null && node.LastSeenFrame == State.Visual.Presentation.Entity.VisualEffectFrame) continue;
+            State.Visual.Presentation.Entity.StaleVisualEffects.Add(pair.Key);
         }
-        foreach (VisualEffectKey key in _presentation.Entity.StaleVisualEffects)
+        foreach (VisualEffectKey key in State.Visual.Presentation.Entity.StaleVisualEffects)
         {
-            if (!_presentation.Entity.VisualEffects.TryGetValue(key, out EntityRef<VisualEffectNode> stale)) continue;
+            if (!State.Visual.Presentation.Entity.VisualEffects.TryGetValue(key, out EntityRef<VisualEffectNode> stale)) continue;
             FreeVisualEffectNode(stale);
-            _presentation.Entity.VisualEffects.Remove(key);
+            State.Visual.Presentation.Entity.VisualEffects.Remove(key);
         }
-        _presentation.Entity.StaleVisualEffects.Clear();
+        State.Visual.Presentation.Entity.StaleVisualEffects.Clear();
     }
 
     internal static (float Pitch, float Roll) ComputeUnitTerrainTilt(

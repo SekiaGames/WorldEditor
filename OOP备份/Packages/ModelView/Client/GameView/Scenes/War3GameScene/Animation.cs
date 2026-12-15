@@ -34,7 +34,7 @@ public sealed partial class War3GameScene
     private static void UpdateMoveAnimation(Unit unit, float frame)
     {
         UnitSceneComponent view = unit.View;
-        if (view?.Root == null || unit.IsBuilding) return;
+        if (view.Root == null || unit.IsBuilding) return;
 
         float dx = unit.Position.X - view.Root.Position.X;
         float dz = unit.Position.Z - view.Root.Position.Z;
@@ -53,7 +53,7 @@ public sealed partial class War3GameScene
         if (index < 0) return false;
 
         MorphTransition transition = State.Visual.MorphTransitions[index].Entity;
-        if (transition == null || !ReferenceEquals(unit.View, transition.View))
+        if (transition == null || unit.View != transition.View)
         {
             State.Visual.MorphTransitions[index].Entity?.Dispose();
             State.Visual.MorphTransitions.RemoveAt(index);
@@ -73,7 +73,7 @@ public sealed partial class War3GameScene
     private static void UpdateDeathAnimation(Unit unit)
     {
         UnitSceneComponent view = unit.View;
-        if (view?.Root == null || unit.DeathPresentationGone) return;
+        if (view.Root == null || unit.DeathPresentationGone) return;
 
         if (unit.IsHero)
         {

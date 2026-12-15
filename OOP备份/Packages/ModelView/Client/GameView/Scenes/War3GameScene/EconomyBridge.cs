@@ -23,7 +23,7 @@ public sealed partial class War3GameScene
         if (State.UI.Economy.Entity.HarvestPhase.TryGetValue(worker, out var last) && last.Phase == (int)phase && last.Gold == gold) return;
         State.UI.Economy.Entity.HarvestPhase[worker] = ((int)phase, gold);
         if (phase == ET.OpenWC3.Game.JassGameNatives.PlayerHarvestOrder.Phase.Harvesting) return;
-        worker.View?.Play(phase switch
+        worker.View.Play(phase switch
         {
             ET.OpenWC3.Game.JassGameNatives.PlayerHarvestOrder.Phase.ToResource => "Walk",
             ET.OpenWC3.Game.JassGameNatives.PlayerHarvestOrder.Phase.ToHome => "Walk",
@@ -156,7 +156,7 @@ public sealed partial class War3GameScene
         }
         if (view != null)
         {
-            if (selected) view.View?.SetSelected(true);
+            if (selected) view.View.SetSelected(true);
         }
         RefreshSelection();
         RefreshHud();
@@ -182,7 +182,7 @@ public sealed partial class War3GameScene
             if (State.UI.Economy.Entity.HarvestPhase.Remove(worker))
             {
                 State.UI.Economy.Entity.HarvestWork.Remove(worker.SimulationId);
-                worker.View?.Play("Stand");
+                worker.View.Play("Stand");
             }
         }
     }

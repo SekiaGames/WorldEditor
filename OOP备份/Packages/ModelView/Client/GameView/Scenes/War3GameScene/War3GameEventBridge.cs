@@ -27,7 +27,7 @@ public sealed partial class War3GameScene
             {
                 Unit site = PresentationById(info.UnitId);
                 if (site == null) break;
-                site.View?.Play("Stand");
+                site.View.Play("Stand");
                 OnConstructionFinished(site);
                 Log.Info($"[SIM] built {site.Type?.Id} P{site.Player}");
                 RefreshHud();
@@ -41,7 +41,7 @@ public sealed partial class War3GameScene
             {
                 Unit worker = PresentationById(info.UnitId);
                 if (worker == null) break;
-                worker.View?.PlayAttack(1f);
+                worker.View.PlayAttack(1f);
                 OnTreeChopped(worker);
                 break;
             }
