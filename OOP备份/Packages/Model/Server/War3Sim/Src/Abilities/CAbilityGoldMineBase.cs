@@ -13,18 +13,16 @@ public abstract class CAbilityGoldMineBase : Ability
 public sealed class CAbilityGoldMine : CAbilityGoldMineBase
 {
     // 4d0770 writes the weak unit identity +cc/+d0; host UnitLegacy reference is the current resolver projection.
-    WeakReference<UnitLegacy> _overlayCc;
     public UnitLegacy OverlayCc
-    { get=>_overlayCc!=null&&_overlayCc.TryGetTarget(out var unit)?unit:null;
-      internal set=>_overlayCc=value==null?null:new(value); }
+    { get=>GoldMineState.OverlayCc is {} weak&&weak.TryGetTarget(out var unit)?unit:null;
+      internal set=>GoldMineState.OverlayCc=value==null?null:new WeakReference<UnitLegacy>(value); }
 }
 
 
 public class CAbilityPossessedGoldMine : CAbilityGoldMineBase
 {
     // 4c7090 writes the underlying mine's identity +84/+88.
-    WeakReference<UnitLegacy> _underlying84;
     public UnitLegacy Underlying84
-    { get=>_underlying84!=null&&_underlying84.TryGetTarget(out var unit)?unit:null;
-      internal set=>_underlying84=value==null?null:new(value); }
+    { get=>GoldMineState.Underlying84 is {} weak&&weak.TryGetTarget(out var unit)?unit:null;
+      internal set=>GoldMineState.Underlying84=value==null?null:new WeakReference<UnitLegacy>(value); }
 }

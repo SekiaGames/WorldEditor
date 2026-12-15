@@ -36,8 +36,8 @@ public abstract class Buff : Ability
     // CBuff's +334 transfer permission is separate from magic/dispel traits.
     protected bool _spellStealable { get => BuffState.SpellStealable; set => BuffState.SpellStealable = value; }
     public bool SpellStealable => _spellStealable;
-    public UnitLegacy Caster { get; set; }
-    public Ability SourceAbility { get; set; }
+    public UnitLegacy Caster { get => BuffState.Caster; set => BuffState.Caster = value; }
+    public Ability SourceAbility { get => BuffState.SourceAbility; set => BuffState.SourceAbility = value; }
     internal bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }
     public int SpellStealLevelIndex { get => BuffState.SpellStealLevelIndex; private set => BuffState.SpellStealLevelIndex = value; }
     public int SpellStealSourcePriority { get => BuffState.SpellStealSourcePriority; private set => BuffState.SpellStealSourcePriority = value; }
@@ -61,7 +61,7 @@ public abstract class Buff : Ability
         =>CaptureSourceContext(Level,source);
     public float Duration { get => BuffState.Duration; set => BuffState.Duration = value; }
     public bool Permanent { get => BuffState.Permanent; set => BuffState.Permanent = value; }
-    int ExpireTickFallback { get; set; }   // 绝对到期 tick (确定性, 无累积误差)
+    int ExpireTickFallback { get => BuffState.ExpireTickFallback; set => BuffState.ExpireTickFallback = value; }   // 绝对到期 tick (确定性, 无累积误差)
     internal void StashExpireTick(int value) => ExpireTickFallback = value;
     internal int ExpireTick
     {
@@ -88,9 +88,9 @@ public abstract class Buff : Ability
     }
 
     public float RemainingSeconds => MathF.Max(0, ExpireTick - Owner.World.Tick) * World.TickSeconds;
-    ET.OpenWC3.Game.War3TypeData _visualDataSource;
-    int VisualDataLevel { get; set; }
-    BuffVisualDataCache.VisualData _visualData;
+    ET.OpenWC3.Game.War3TypeData _visualDataSource { get => BuffState.VisualDataSource; set => BuffState.VisualDataSource = value; }
+    int VisualDataLevel { get => BuffState.VisualDataLevel; set => BuffState.VisualDataLevel = value; }
+    BuffVisualDataCache.VisualData _visualData { get => BuffState.VisualData; set => BuffState.VisualData = value; }
     public string VisualModelPath => BuffState.VisualModelPath ?? GetVisualData().ModelPath;
     public string VisualAttachmentPoint => BuffState.VisualAttachmentPoint ?? GetVisualData().AttachmentPoint;
     public bool VisualAllowedWhileAirborne => BuffState.VisualAllowedWhileAirborne || !Aura;
@@ -102,7 +102,7 @@ public abstract class Buff : Ability
         get => BuffState.VisualAgeSeconds;
         set { BuffState.VisualAgeSeconds = value; BuffState.HasVisualAgeSeconds = true; }
     }
-    int VisualStartTick { get; set; } = int.MinValue;
+    int VisualStartTick { get => BuffState.VisualStartTick; set => BuffState.VisualStartTick = value; }
     public float VisualAgeSeconds
     {
         get

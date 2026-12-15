@@ -41,16 +41,6 @@ public sealed class RuntimeHarvestAbility(War3ObjectData objects) : Ability
 {
 
 
-    internal UnitLegacy RememberedMine { get; set; }
-    internal int RememberedTreeCreationNumber { get; set; }=-1;
-    internal Vec2 RememberedTreePosition { get; set; }
-    // The native post-hit recovery timer belongs to the ability, so replacing
-    // the harvest order cannot skip it (419560/418cc0).
-    internal double LumberRecoveryUntil { get; set; }
-    // 3d9100 / 3ffa20: eight timed rejection records belong to the ability,
-    // so replacing an order cannot immediately retry the same blocked tree.
-    // 00ad50 initializes be727c to 10 seconds.
-    readonly (int CreationNumber,double Until)[] _rejectedTrees=new (int,double)[8];
     /// <summary>木材携带上限(DataB)。</summary>
     /// <summary>Ahar 每次采金量(DataC)。</summary>
     public int GoldPerTrip=>Math.Max(0,GetLevelInt("DataC"));

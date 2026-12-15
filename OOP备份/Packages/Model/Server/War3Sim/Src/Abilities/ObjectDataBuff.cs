@@ -16,13 +16,6 @@ public sealed class ObjectDataBuff : Buff
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);
 
-    // 记录本次施加的增量, 移除时精确反向。
-    internal float _armor, _damage, _maxLife, _maxMana, _manaMul, _lifeRegen, _manaRegen;
-    internal float _moveSpeed, _attackSpeed;
-
-
-
-
 
     /// <summary>
     /// 按顺序读第一个**真正存在于物编**的列。

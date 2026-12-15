@@ -33,34 +33,13 @@ public abstract class Ability
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member { get => _unattached.Member; set => _unattached.Member = value; }
     internal AbilityUnattachedState _unattached = new();
-    internal AbilityCastState DetachedCast
-    {
-        get => _unattached.Cast;
-        set => _unattached.Cast = value;
-    }
-    internal AbilityBuffState DetachedBuff
-    {
-        get => _unattached.Buff;
-        set => _unattached.Buff = value;
-    }
-    internal ref AbilityCastState CastState =>
-        ref (Member.Entity is { } castMember ? ref castMember.Cast : ref _unattached.Cast);
-    internal ref AbilityBuffState BuffState =>
-        ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref _unattached.Buff);
-    internal AbilityAttackState DetachedAttack
-    {
-        get => _unattached.Attack;
-        set => _unattached.Attack = value;
-    }
-    internal AbilityMoveState DetachedMove
-    {
-        get => _unattached.Move;
-        set => _unattached.Move = value;
-    }
-    internal ref AbilityAttackState AttackState =>
-        ref (Member.Entity is { } attackMember ? ref attackMember.Attack : ref _unattached.Attack);
-    internal ref AbilityMoveState MoveState =>
-        ref (Member.Entity is { } moveMember ? ref moveMember.Move : ref _unattached.Move);
+    internal ref AbilityCastState CastState => ref (Member.Entity is { } castMember ? ref castMember.Cast : ref _unattached.Cast);
+    internal ref AbilityBuffState BuffState => ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref _unattached.Buff);
+    internal ref AbilityAttackState AttackState => ref (Member.Entity is { } attackMember ? ref attackMember.Attack : ref _unattached.Attack);
+    internal ref AbilityMoveState MoveState => ref (Member.Entity is { } moveMember ? ref moveMember.Move : ref _unattached.Move);
+    internal ref AbilityWarpState WarpState => ref (Member.Entity is { } warpMember ? ref warpMember.Warp : ref _unattached.Warp);
+    internal ref AbilityRallyState RallyState => ref (Member.Entity is { } rallyMember ? ref rallyMember.Rally : ref _unattached.Rally);
+    internal ref AbilityGoldMineState GoldMineState => ref (Member.Entity is { } mineMember ? ref mineMember.GoldMine : ref _unattached.GoldMine);
 
     public int CommandInstanceId
     {
@@ -182,8 +161,8 @@ public abstract class Ability
     internal void StashMemberState(AbilityAspect member)
     {
         _unattached.Level = member.Level;
-        DetachedCast = member.Cast;
-        DetachedBuff = member.Buff;
+        _unattached.Cast = member.Cast;
+        _unattached.Buff = member.Buff;
         _unattached.SourceItem = member.SourceItem;
         _unattached.Cooldown = member.Cooldown;
         _unattached.CooldownRemaining = member.CooldownRemaining;
@@ -194,6 +173,9 @@ public abstract class Ability
         _unattached.IsTechTreeLocked = member.IsTechTreeLocked;
         if (this is CAbilityAttack) _unattached.Attack = member.Attack;
         if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
+        if (this is CAbilityWarp) _unattached.Warp = member.Warp;
+        if (this is CAbilityRally) _unattached.Rally = member.Rally;
+        if (this is CAbilityGoldMineBase) _unattached.GoldMine = member.GoldMine;
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 

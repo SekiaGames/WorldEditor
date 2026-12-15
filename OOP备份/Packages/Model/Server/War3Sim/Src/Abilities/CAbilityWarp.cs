@@ -9,10 +9,9 @@ public sealed class CAbilityWarp : Ability
 {
     // Live CPaWarp binding projects native +6c. Zero includes exhaustion and
     // an unattached ability; detached host instances cannot query a freed slot.
-    byte _connectorId;
-    public byte ConnectorId { get => _connectorId; set => _connectorId = value; }
-    public float HalfWidth { get; internal set; }
-    public float HalfHeight { get; internal set; }
+    public byte ConnectorId { get => WarpState.ConnectorId; set => WarpState.ConnectorId = value; }
+    public float HalfWidth { get => WarpState.HalfWidth; internal set => WarpState.HalfWidth = value; }
+    public float HalfHeight { get => WarpState.HalfHeight; internal set => WarpState.HalfHeight = value; }
     // 1fb750..1fb8aa resolve this ability family before reading/writing it.
     // UnitLegacy fields remain projections of the connector storage until its full
     // allocation/default-coordinate lifecycle is installed.
