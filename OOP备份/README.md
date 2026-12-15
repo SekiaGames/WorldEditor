@@ -2,12 +2,11 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 264 个、总行数 18,071 行（仅 .cs，按行计数）。其中普通类 453 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 263 个、总行数 17,486 行（仅 .cs，按行计数）。其中普通类 451 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
-- `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 476 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 456 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 392 行
@@ -18,6 +17,8 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAbilityFactory.cs` — 223 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 210 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 208 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
+
 
 
 
@@ -337,9 +338,8 @@
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.InfoPanelName.cs` — 18 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Items.cs` — 12 行
 
-### 资源（Src/Resources）（2 个，659 行）
+### 资源（Src/Resources）（1 个，74 行）
 
-- `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
 ### 订单族（Src/Orders）（9 个，477 行）
