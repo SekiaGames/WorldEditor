@@ -176,7 +176,7 @@ public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
                 // 561860 calls Pause init even for zero duration; 5126F0
                 // leaves the timed flag off, and refresh 514770 stops it.
                 var stun=new StunBuff(duration){NativeClassId="BPSE",Permanent=duration<=0};
-                BuffTypeData buffData=objects?.GetBuff(buffRawcode);
+                BuffTypeData buffData=objects.GetBuff(buffRawcode);
                 if(buffData!=null)
                     stun.BindBuffObjectData(buffRawcode,buffData,
                         level,Owner,this);

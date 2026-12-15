@@ -20,7 +20,7 @@ public sealed class RuntimeElementalFuryAbility(War3ObjectData objects) : Abilit
     public IReadOnlyList<string> ElementUnitRawcodes=>GetLevelString("DataA",0)
         .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries)
         .Where(rawcode=>rawcode.Length>=4).Select(rawcode=>rawcode[..4])
-        .Where(rawcode=>objects?.Get(rawcode)!=null).ToArray();
+        .Where(rawcode=>objects.Get(rawcode)!=null).ToArray();
     public float TransformationDuration=>Math.Max(0,GetLevelFloat("Dur",0,0));
     public string ElementBuffRawcode { get { string value=GetLevelString("BuffID",0);
         return value.Length>4?value[..4]:value; } }

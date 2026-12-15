@@ -71,7 +71,7 @@ public sealed class RuntimeIncinerateAbility(War3ObjectData objects) : Ability
         var stats=buff==null?snapshot:snapshot.Merge(buff.Stats);
         if(buff!=null)target.RemoveAbility(buff);
         buff=new RuntimeIncinerateBuff(stats,targets,stacks){Caster=Owner,SourceAbility=this};
-        var data=objects?.GetBuff(rawcode);
+        var data=objects.GetBuff(rawcode);
         if(data!=null)buff.BindBuffObjectData(rawcode,data,level,Owner,this);
         else buff.BindObjectData(rawcode,ObjectData,level);
         float duration=target.IsHero?heroDuration:normalDuration;

@@ -62,7 +62,7 @@ public sealed class RuntimeMagicLeashAbility(War3ObjectData objects) : Ability
         {
             Duration=(float)_remaining+World.TickSeconds,
         };
-        BuffTypeData data=objects?.GetBuff(rawcode);
+        BuffTypeData data=objects.GetBuff(rawcode);
         if(data!=null)buff.BindBuffObjectData(rawcode,data,
             Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(rawcode,ObjectData,Math.Max(1,Level));

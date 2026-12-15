@@ -14,13 +14,13 @@ public sealed class RuntimeTransmuteAbility(War3ObjectData objects) : Ability
 
     public int ConversionGold(UnitLegacy target)
     {
-        var data=objects?.Get(target.TypeId);
+        var data=objects.Get(target.TypeId);
         float amount=Math.Max(0,data?.GetInt("goldcost",0)??0)*GoldCostFactor;
         // Match integer resource accounting, avoiding overflow on custom object data.
         return (int)Math.Clamp(Math.Floor(amount+.5f),0,int.MaxValue);
     }
     public int ConversionLumber(UnitLegacy target)
-        =>(int)Math.Clamp(Math.Floor(Math.Max(0,objects?.Get(target.TypeId)?.GetInt("lumbercost",0)??0)
+        =>(int)Math.Clamp(Math.Floor(Math.Max(0,objects.Get(target.TypeId)?.GetInt("lumbercost",0)??0)
             *LumberCostFactor+.5f),0,int.MaxValue);
 
 

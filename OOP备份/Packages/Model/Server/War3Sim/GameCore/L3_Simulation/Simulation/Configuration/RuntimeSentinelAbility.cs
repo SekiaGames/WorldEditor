@@ -50,7 +50,7 @@ public sealed class RuntimeSentinelAbility(War3ObjectData objects) : Ability
 
     string ResolveEffectArt(string rawcode)
     {
-        BuffTypeData effect=objects?.GetBuff(rawcode);
+        BuffTypeData effect=objects.GetBuff(rawcode);
         if(effect==null)return "";
         foreach(string field in new[]{"EffectArt","Effectart","BuffArt","Buffart"})
         {

@@ -68,7 +68,7 @@ public sealed class RuntimeBloodlustAbility(War3ObjectData objects) : Ability
         // 49c530 queries native BbLo, independently of authored BuffID.
         var existing=target.GetAbility<RuntimeBloodlustBuff>();
         string boundRawcode=string.IsNullOrEmpty(rawcode)?existing?.Rawcode??"":rawcode;
-        var data=objects?.GetBuff(boundRawcode)??existing?.ObjectData??source.ObjectData;
+        var data=objects.GetBuff(boundRawcode)??existing?.ObjectData??source.ObjectData;
         if(existing!=null)
         {
             float activeDuration=existing.Duration;

@@ -102,7 +102,7 @@ public sealed partial class War3GameScene
         if (!_smokeLogged)
         {
             _smokeLogged = true;
-            Log.Info($"[SMOKE] tick smoke={Options.Instance.Smoke} ready={GameStartReady} hud={State.Visual.World.Entity?.NewHud != null} units={State.Sim.AllUnits.Count} 类型hpal={ET.WorldEditor.Game.Legacy.UnitFactory.Get("hpal") != null} 类型hfoo={ET.WorldEditor.Game.Legacy.UnitFactory.Get("hfoo") != null} 单位表={TechTree.Source?.Units.Count} pal类={string.Join(",", TechTree.Source.Units.Select(u => u.Id).Where(id => id.Contains("pal")))} 大写={ET.WorldEditor.Game.Legacy.UnitFactory.Get("Hpal") != null}");
+            Log.Info($"[SMOKE] tick smoke={Options.Instance.Smoke} ready={GameStartReady} hud={State.Visual.World.Entity?.NewHud != null} units={State.Sim.AllUnits.Count} 类型hpal={ET.WorldEditor.Game.Legacy.UnitFactory.Get("hpal") != null} 类型hfoo={ET.WorldEditor.Game.Legacy.UnitFactory.Get("hfoo") != null} 单位表={TechTree.Source.Units.Count} pal类={string.Join(",", TechTree.Source.Units.Select(u => u.Id).Where(id => id.Contains("pal")))} 大写={ET.WorldEditor.Game.Legacy.UnitFactory.Get("Hpal") != null}");
         }
         if (!Options.Instance.Smoke || !GameStartReady || State.Visual.World.Entity?.NewHud == null) return;
         _smokeElapsed += delta;

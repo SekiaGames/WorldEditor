@@ -64,7 +64,7 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
             var buff=new RuntimeCorruptionOrbBuff(EffectAmount);
             string buffId=GetLevelString("BuffID",0).SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                     |StringSplitOptions.TrimEntries).FirstOrDefault()??"";
-            BuffTypeData data=objects?.GetBuff(buffId);
+            BuffTypeData data=objects.GetBuff(buffId);
             if(data!=null)buff.BindBuffObjectData(buffId,data,Math.Max(1,Level),source,this);
             else buff.BindObjectData(buffId,ObjectData,Math.Max(1,Level));
             buff.Caster=source;buff.SourceAbility=this;

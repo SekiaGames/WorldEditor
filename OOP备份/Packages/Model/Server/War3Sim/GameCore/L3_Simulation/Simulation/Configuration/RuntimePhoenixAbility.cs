@@ -41,7 +41,7 @@ public sealed class RuntimePhoenixEggBuff : Ability
         // 604260 accepts an already queued morph without issuing it twice.
         if(_morphPending)return true;
         if(IsDisabled||Level<=0||owner.TypeId.Equals(PhoenixEggRawcode,StringComparison.OrdinalIgnoreCase)
-            ||_objects?.Get(PhoenixEggRawcode)==null)return false;
+            ||_objects.Get(PhoenixEggRawcode)==null)return false;
         _morphPending=true;
         owner.CancelOrders();owner.Attack?.Reset();
         owner.AddState(StateModType.InternalPause);_morphPauseApplied=true;
@@ -79,13 +79,13 @@ public sealed class RuntimePhoenixEggBuff : Ability
         if(phoenix.GetAbility<RuntimePhoenixEggBuff>() is {} existing)
         {if(summoner!=null)existing.Summoner=summoner;return;}
         var buff = new RuntimePhoenixEggBuff(data){Summoner=summoner};
-        if (data?.GetAbility(PhoenixAbilityRawcode) is {} abilityData)
+        if (data.GetAbility(PhoenixAbilityRawcode) is {} abilityData)
             buff.BindObjectData(PhoenixAbilityRawcode, abilityData, 1);
         phoenix.AddAbility(buff);
     }
 
     public static float HatchDuration(War3ObjectData data)
         => Math.Max(0, RuntimeAbilityNumbers.ReadFloat(
-            data?.GetAbility("Aphx"), "HeroDur", 1, 10f));
+            data.GetAbility("Aphx"), "HeroDur", 1, 10f));
 
 }

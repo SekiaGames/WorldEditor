@@ -45,7 +45,7 @@ public sealed class RuntimeInfernoAbility(War3ObjectData objects) : Ability
     {
         if(source?.World==null)return;
         LastCreatedUnit=null;
-        if(objects?.Get(SummonedUnitRawcode)==null)return;
+        if(objects.Get(SummonedUnitRawcode)==null)return;
         War3InfernoImpact effect=War3InfernoImpactOps.Begin(source.World,this,point);
         RuntimeAbilityFactory.SpawnSummoned(objects,source,SummonedUnitRawcode,
             point,SummonedUnitDuration,SummonBuffRawcode,null,unit=>

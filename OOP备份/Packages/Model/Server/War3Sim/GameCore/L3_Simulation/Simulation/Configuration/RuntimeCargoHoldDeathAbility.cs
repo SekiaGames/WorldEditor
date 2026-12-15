@@ -19,7 +19,7 @@ public sealed class RuntimeCargoHoldDeathAbility : Ability
             GetLevelFloat("DataA",0,0),
             GetLevelFloat("DataB",0,0),duration,
             GetLevelFloat("DataD",0,0),spellStealable:false);
-        string id="Bchd";var data=_objects?.GetBuff(id);
+        string id="Bchd";var data=_objects.GetBuff(id);
         if(data!=null)buff.BindBuffObjectData(id,data,level,Owner,this);
         else buff.BindObjectData(id,ObjectData,level);
         buff.Caster=Owner;buff.SourceAbility=this;buff.Duration=duration;

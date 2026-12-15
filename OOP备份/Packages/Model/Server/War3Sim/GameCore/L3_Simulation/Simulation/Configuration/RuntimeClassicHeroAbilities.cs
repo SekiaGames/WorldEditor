@@ -26,7 +26,7 @@ public sealed class RuntimeHealingWaveAbility : Ability
 
 /// <summary>Death and Decay（AUdd）：引导期间每秒按最大生命百分比伤害区域目标。</summary>
 
-public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=null) : Ability
+public sealed class RuntimeDeathAndDecayAbility(War3ObjectData objects=default) : Ability
 {
 
 

@@ -65,7 +65,7 @@ public sealed class RuntimeBlackArrowAbility(War3ObjectData objects) : Ability
             GetLevelString("UnitID",0),
             SummonedUnitCount,SummonedUnitDuration){Caster=Owner,SourceAbility=this};
         string rawcode=BuffRawcodes.FirstOrDefault()??"BNba";
-        var data=objects?.GetBuff(rawcode);
+        var data=objects.GetBuff(rawcode);
         if(data!=null)mark.BindBuffObjectData(rawcode,data,level,Owner,this);
         else mark.BindObjectData(rawcode,ObjectData,level);
         mark.ApplyDuration(MarkDuration,MarkDuration);victim.AddAbility(mark);

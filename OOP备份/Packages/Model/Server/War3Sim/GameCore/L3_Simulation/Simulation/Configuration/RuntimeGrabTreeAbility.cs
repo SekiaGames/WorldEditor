@@ -45,7 +45,7 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
             Owner.RemoveAbility(old);
         var buff=new RuntimeGrabTreeBuff(MaximumAttacks,
             EnabledAttackIndex,AttackSpeedBonus,DamageBonus,TreeDamageBonus);
-        BuffTypeData data=objects?.GetBuff(GrabTreeBuffRawcode);
+        BuffTypeData data=objects.GetBuff(GrabTreeBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(
             GrabTreeBuffRawcode,data,Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(

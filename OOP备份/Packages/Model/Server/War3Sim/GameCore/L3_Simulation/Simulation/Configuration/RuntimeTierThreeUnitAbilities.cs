@@ -71,7 +71,7 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
-    public BuffTypeData BuffData(string rawcode)=>objects?.GetBuff(rawcode);
+    public BuffTypeData BuffData(string rawcode)=>objects.GetBuff(rawcode);
 }
 
 public sealed class RuntimeCorrosiveBreathBuff : Buff

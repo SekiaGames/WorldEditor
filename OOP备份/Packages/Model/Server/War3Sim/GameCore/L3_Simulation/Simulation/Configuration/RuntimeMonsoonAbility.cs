@@ -26,7 +26,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         get
         {
             string boltId=BoltRawcode;
-            AbilityTypeData boltData=objects?.GetAbility(boltId);
+            AbilityTypeData boltData=objects.GetAbility(boltId);
             return RuntimeConfigCache.ReadArts(boltData?.GetString("TargetArt","")??"");
         }
     }
@@ -48,7 +48,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         get
         {
             string effectId=GetLevelString("EfctID").Split(',')[0].Trim();
-            return objects?.GetBuff(effectId)?.GetString("Effectart","")??"";
+            return objects.GetBuff(effectId)?.GetString("Effectart","")??"";
         }
     }
     string DrainRawcode=>BoltRawcode;

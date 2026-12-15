@@ -5,7 +5,7 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>AEtq: fixed region granting one shared AEtr life-regeneration modifier per recipient.</summary>
 
-public sealed class RuntimeTranquilityAbility(War3ObjectData objects=null) : Ability
+public sealed class RuntimeTranquilityAbility(War3ObjectData objects=default) : Ability
 {
     internal void ApplyOnRemove()
     {

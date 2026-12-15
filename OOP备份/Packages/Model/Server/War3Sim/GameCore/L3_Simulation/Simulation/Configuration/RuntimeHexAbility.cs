@@ -72,7 +72,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
         if(!string.IsNullOrEmpty(configured))
             return CollectTransformationPool(objects,ObjectData,Math.Max(1,Level),field);
         string fallback=field switch {"DataC"=>"nshf","DataD"=>"nsha","DataE"=>"nshw",_=>"nshe"};
-        return objects?.Get(fallback)!=null?[fallback]:[];
+        return objects.Get(fallback)!=null?[fallback]:[];
     }
 
 
@@ -92,7 +92,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
                         .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
             {
                 string normalized=Normalize(rawcode);
-                if(normalized.Length==4&&objects?.Get(normalized)!=null
+                if(normalized.Length==4&&objects.Get(normalized)!=null
                     &&!pool.Contains(normalized))pool.Add(normalized);
             }
         return pool;

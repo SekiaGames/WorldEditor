@@ -100,7 +100,7 @@ internal readonly struct Shot
                         .OfType<RuntimeShadowStrikeBuff>().ToArray())target.RemoveAbility(existing);
             var buff=new RuntimeShadowStrikeBuff(payload.Poison,payload.Period,payload.Move,payload.Attack,payload.RecoveryPower)
                 {Caster=caster,SourceAbility=ability};
-            BuffTypeData data=objects?.GetBuff(payload.Rawcode);
+            BuffTypeData data=objects.GetBuff(payload.Rawcode);
             if(data!=null)buff.BindBuffObjectData(payload.Rawcode,data,payload.Level,caster,ability);
             else buff.BindObjectData(payload.Rawcode,payload.AbilityData,payload.Level);
             buff.Duration=payload.Duration;target.AddAbility(buff);

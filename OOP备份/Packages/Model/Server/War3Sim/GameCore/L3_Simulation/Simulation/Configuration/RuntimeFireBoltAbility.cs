@@ -46,7 +46,7 @@ public sealed class RuntimeFireBoltAbility : Ability
             return;
         }
         var stun=new StunBuff(duration){NativeClassId="BPSE",Permanent=duration<=0};
-        BuffTypeData data=objects?.GetBuff(buffRawcode);
+        BuffTypeData data=objects.GetBuff(buffRawcode);
         if(data!=null)stun.BindBuffObjectData(buffRawcode,data,
             level,Owner,this);
         else stun.BindObjectData(buffRawcode,ObjectData,level);

@@ -38,7 +38,7 @@ public sealed class RuntimeItemRegenerationAbility(War3ObjectData objects) : Abi
             recipient.RemoveAbility(old);
         var buff=new RuntimeItemRegenerationBuff(
             LifeRegenerationPerSecond,ManaRegenerationPerSecond,DispelOnAttack);
-        BuffTypeData data=objects?.GetBuff(RegenerationBuffRawcode);
+        BuffTypeData data=objects.GetBuff(RegenerationBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(RegenerationBuffRawcode,data,
             Math.Max(1,Level),Owner,this);
         else

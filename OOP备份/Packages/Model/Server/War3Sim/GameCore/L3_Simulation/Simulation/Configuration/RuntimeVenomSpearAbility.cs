@@ -74,7 +74,7 @@ public class RuntimeVenomSpearAbility(War3ObjectData objects,bool slowPoisonStac
         if(existing!=null)
         {existing.Reapply(damage,movement,attack,effective,Owner,this);return;}
         var buff=new RuntimeVenomSpearBuff(damage,movement,attack,stacking);
-        buff.BindBuffObjectData(buffId,objects?.GetBuff(buffId),level,Owner,this);
+        buff.BindBuffObjectData(buffId,objects.GetBuff(buffId),level,Owner,this);
         buff.Duration=effective;buff.Permanent=effective<=0;target.AddAbility(buff);
     }
 }

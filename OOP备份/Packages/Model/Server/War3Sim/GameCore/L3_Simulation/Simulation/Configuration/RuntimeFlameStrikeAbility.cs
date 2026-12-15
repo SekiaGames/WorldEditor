@@ -12,7 +12,7 @@ public sealed class RuntimeFlameStrikeAbility(War3ObjectData objects) : Ability
         string effectId=GetLevelString("EfctID",0)
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??"";
-        return objects?.GetBuff(effectId)?.GetString("EffectArt","")
+        return objects.GetBuff(effectId)?.GetString("EffectArt","")
             .SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()??""; } }
     // SpecialArt is a list of alternative eruption models, not simultaneous layers.

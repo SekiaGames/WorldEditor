@@ -70,7 +70,7 @@ public sealed class RuntimeRainOfFireAbility(War3ObjectData objects) : Ability
 
     internal string ResolveEffectArt()
     {
-        BuffTypeData effect=objects?.GetBuff(EffectRawcode);
+        BuffTypeData effect=objects.GetBuff(EffectRawcode);
         if(effect==null)return "";
         foreach(string field in new[]{"EffectArt","Effectart","BuffArt","Buffart"})
         {

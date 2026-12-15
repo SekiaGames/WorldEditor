@@ -19,7 +19,7 @@ public sealed class RuntimeEatTreeAbility : Ability
             return false;
         int type=tree.TypeId;
         string id=new(new[]{(char)(type>>24&255),(char)(type>>16&255),(char)(type>>8&255),(char)(type&255)});
-        DestructableTypeData data=_objects?.GetDestructable(id);
+        DestructableTypeData data=_objects.GetDestructable(id);
         return tree.TargType.Contains("tree",StringComparison.OrdinalIgnoreCase)
             ||data?.GetString("targType","").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
             ||data?.GetString("category","").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
@@ -34,7 +34,7 @@ public sealed class RuntimeEatTreeAbility : Ability
             if(old!=null){old.Refresh(TotalHealing,HealingDuration);return;}
             var buff=new RuntimeEatTreeBuff();
             string id=BuffRawcodes.FirstOrDefault()??"Beat";
-            var data=_objects?.GetBuff(id);
+            var data=_objects.GetBuff(id);
             if(data!=null)buff.BindBuffObjectData(id,data,Math.Max(1,Level),Owner,this);
             else buff.BindObjectData(id,ObjectData,Math.Max(1,Level));
             buff.Refresh(TotalHealing,HealingDuration);

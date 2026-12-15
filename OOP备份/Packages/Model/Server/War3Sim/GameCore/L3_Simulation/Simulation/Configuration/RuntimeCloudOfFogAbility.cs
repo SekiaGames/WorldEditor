@@ -23,7 +23,7 @@ public sealed class RuntimeCloudOfFogAbility : Ability
     public string CloudBuffRawcode=>Normalize(GetLevelString("BuffID",0));
     public string CloudEffectArt { get {
         string effectId=Normalize(GetLevelString("EfctID",0));
-        return objects?.GetBuff(effectId)?.GetString("Effectart","")??""; } }
+        return objects.GetBuff(effectId)?.GetString("Effectart","")??""; } }
     public TargetFlags AllowedTargets { get {
         TargetFlags targets=GetLevelTargets();
         if((targets&TargetRules.Shapes)==0)targets|=TargetFlags.Ground|TargetFlags.Air;

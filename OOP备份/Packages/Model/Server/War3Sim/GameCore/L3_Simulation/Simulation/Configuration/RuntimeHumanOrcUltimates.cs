@@ -6,7 +6,7 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>暗影猎手巫毒（AOvd）：引导期间使范围内友军（施法者除外）无敌并魔免。</summary>
 
-public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=null) : Ability
+public sealed class RuntimeBigBadVoodooAbility(War3ObjectData objects=default) : Ability
 {
     internal War3ObjectData Objects=>objects;
     UnitVoodooField State()=>Owner?.EcsUnit?.GetComponent<UnitVoodooField>();
@@ -39,7 +39,7 @@ public RuntimeVoodooBuff() { _magic=false; }
 
 /// <summary>先知地震（AOeq）：持续减速范围内地面敌军并伤害敌方建筑。</summary>
 
-public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=null) : Ability
+public sealed class RuntimeEarthquakeAbility(War3ObjectData objects=default) : Ability
 {
     internal War3ObjectData Objects=>objects;
     UnitEarthquakeChannel State()=>Owner?.EcsUnit?.GetComponent<UnitEarthquakeChannel>();

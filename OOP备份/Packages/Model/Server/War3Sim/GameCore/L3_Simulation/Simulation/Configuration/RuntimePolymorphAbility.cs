@@ -21,7 +21,7 @@ public sealed class RuntimePolymorphAbility(War3ObjectData objects):Ability
             MovementType.Float=>"DataE",_=>"DataB",
         };
         string[] pool=GetLevelString(field).SplitConfig(',',StringSplitOptions.TrimEntries|StringSplitOptions.RemoveEmptyEntries)
-            .Where(id=>id.Length==4&&objects?.Get(id)!=null).ToArray();
+            .Where(id=>id.Length==4&&objects.Get(id)!=null).ToArray();
         return pool.Length==0?"":pool[Owner.World.Rng.Next(pool.Length)];
     }
 

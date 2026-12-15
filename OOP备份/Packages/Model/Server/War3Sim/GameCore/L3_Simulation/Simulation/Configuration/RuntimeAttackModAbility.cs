@@ -31,7 +31,7 @@ public sealed class RuntimeAttackModAbility(War3ObjectData objects) : RuntimeIte
         bool temporary=effect==null;
         if(temporary)
         {
-            AbilityTypeData data=objects?.GetAbility(EffectAbilityRawcode);
+            AbilityTypeData data=objects.GetAbility(EffectAbilityRawcode);
             if(data==null)return;
             effect=SkillRegistry.CreateAll(EffectAbilityRawcode,
                 id=>objects.GetAbility(id)).FirstOrDefault();

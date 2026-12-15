@@ -5,7 +5,7 @@ namespace ET.OpenWC3.Game;
 
 
 
-public sealed class RuntimeHealAbility(War3ObjectData objects=null) : Ability
+public sealed class RuntimeHealAbility(War3ObjectData objects=default) : Ability
 {
     internal War3ObjectData Objects=>objects;
     public float HitPointsGained=>Math.Max(0,GetLevelFloat("DataA",0,0));

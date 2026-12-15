@@ -48,7 +48,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         if(target?.Alive!=true||!target.CanBeTargetedBy(Owner,AllowedTargets)||!SelectProc())return;
         bool ranged=weapon.Present&&weapon.WeaponType==WeaponType.Missile
             ||weapon.Present&&Owner.TryGetAttackMissile(weapon,target,out _);
-        bool hero=target.UsesHeroSpellRules||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
+        bool hero=target.UsesHeroSpellRules||target.TypeLevel>5&&objects.Get(target.TypeId)?.GetString("race")=="creeps";
         UnitAttackExecution execution=War3UnitBridge.CurrentAttackExecution(Owner).Entity;
         if(execution==null)return;
         execution.BashPending=true;
@@ -107,7 +107,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
         // 4B0460 chooses HeroDur through 5E38F0 and queries the BPSE
         // Pause class. Unlike Storm Bolt, zero duration skips this effect.
         bool heroRules=target.UsesHeroSpellRules
-            ||target.TypeLevel>5&&objects?.Get(target.TypeId)?.GetString("race")=="creeps";
+            ||target.TypeLevel>5&&objects.Get(target.TypeId)?.GetString("race")=="creeps";
         float duration=heroRules?HeroDuration:NormalDuration;
         if(duration>0)ApplyPause(target,duration,Owner,Math.Max(1,Level),BashBuffRawcode);
         if(!state.Ranged&&!Owner.IsIllusion&&BonusDamage>0)
@@ -127,7 +127,7 @@ public sealed class RuntimeBashAbility(War3ObjectData objects) : Ability
             return;
         }
         var stun=new StunBuff(duration){NativeClassId="BPSE"};
-        BuffTypeData data=objects?.GetBuff(buffId);
+        BuffTypeData data=objects.GetBuff(buffId);
         if(data!=null)stun.BindBuffObjectData(buffId,data,level,source,this);
         stun.Duration=duration;
         target.AddAbility(stun);

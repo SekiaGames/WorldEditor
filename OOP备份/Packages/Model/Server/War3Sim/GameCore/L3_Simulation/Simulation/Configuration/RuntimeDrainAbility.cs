@@ -49,7 +49,7 @@ public sealed class RuntimeDrainAbility : Ability
     internal ObjectDataBuff CreateVisualBuff(UnitLegacy owner,string rawcode)
     {
         if(string.IsNullOrWhiteSpace(rawcode))return null;
-        ObjectDataBuff buff=objects?.CreateBuff(rawcode,Math.Max(1,Level),
+        ObjectDataBuff buff=objects.CreateBuff(rawcode,Math.Max(1,Level),
             Owner,this,(Channel()?.Remaining??0)+World.TickSeconds);
         return buff;
     }
