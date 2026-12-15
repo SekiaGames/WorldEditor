@@ -156,6 +156,27 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff ItemAreaBuff(bool moveSpeed, float amount)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.ItemAreaBuffMoveSpeed = moveSpeed;
+        buff.BuffState.ItemAreaBuffAmount = amount;
+        buff.BuffState.ItemAreaBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff MetamorphosisBuff(ET.OpenWC3.Game.War3ObjectData objects,
+        string normalFormUnitId, float lifeBonus)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.MetamorphosisObjects = objects;
+        buff.BuffState.MetamorphosisNormalFormUnitId = normalFormUnitId;
+        buff.BuffState.MetamorphosisLifeBonus = lifeBonus;
+        buff.BuffState.MetamorphosisBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -168,6 +189,8 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsBanishBuffMarker => BuffState.BanishBuffMarker;
     internal bool IsAcidBombBuffMarker => BuffState.AcidBombBuffMarker;
     internal bool IsBattleRoarBuffMarker => BuffState.BattleRoarBuffMarker;
+    internal bool IsItemAreaBuffMarker => BuffState.ItemAreaBuffMarker;
+    internal bool IsMetamorphosisBuffMarker => BuffState.MetamorphosisBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -186,6 +209,16 @@ public sealed class ObjectDataBuff : Buff
     public float BattleRoarAttackDamageBonus => BuffState.BattleRoarAttackDamageBonus;
     public float BattleRoarArmorBonus => BuffState.BattleRoarArmorBonus;
     public float BattleRoarLifeRegeneration => BuffState.BattleRoarLifeRegeneration;
+    public bool ItemAreaBuffMoveSpeed => BuffState.ItemAreaBuffMoveSpeed;
+    public float ItemAreaBuffAmount => BuffState.ItemAreaBuffAmount;
+    public ET.OpenWC3.Game.War3ObjectData MetamorphosisObjects => BuffState.MetamorphosisObjects;
+    public string MetamorphosisNormalFormUnitId => BuffState.MetamorphosisNormalFormUnitId;
+    public float MetamorphosisLifeBonus => BuffState.MetamorphosisLifeBonus;
+    public string MetamorphosisAlternateFormUnitId
+    {
+        get => BuffState.MetamorphosisAlternateFormUnitId;
+        set => BuffState.MetamorphosisAlternateFormUnitId = value;
+    }
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;
