@@ -47,8 +47,9 @@ public class RuntimeCargoHoldAbility : Ability
         // gate belongs to shared smart/Load admission too, not only the Battle
         // Stations button's nearby-worker enumeration. Ordinary cargo holds
         // without Abtl retain their normal Targets-based admission.
-        var stations=Owner?.GetAbility<RuntimeBattleStationsAbility>();
-        return stations==null||stations.CanEnter(candidate);
+        ObjectDataAbility stations=Owner?.Abilities.OfType<ObjectDataAbility>()
+            .FirstOrDefault(BattleStationsAbilitySystem.Matches);
+        return stations==null||BattleStationsAbilitySystem.CanEnter(stations,candidate);
     }
     public bool ChecksConfiguredTarget(UnitLegacy target)=>true; // hidden own passenger is legal
     public bool AcceptsCastOrder(int id)=>id is 0 or 852047;

@@ -186,6 +186,7 @@ public abstract class Ability
             _unattached.TornadoRemaining = member.TornadoRemaining;
             _unattached.TornadoSummoned = member.TornadoSummoned;
             _unattached.Volcano = member.Volcano;
+            _unattached.CannibalizeRemaining = member.CannibalizeRemaining;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -350,6 +351,11 @@ public abstract class Ability
         set { if (Member.Entity is { } volcanoMember) volcanoMember.Volcano = value; else _unattached.Volcano = value; }
     }
     public War3Volcano Volcano => VolcanoRef.Entity;
+    internal float CannibalizeRemaining
+    {
+        get => Member.Entity is { } cannibalizeMember ? cannibalizeMember.CannibalizeRemaining : _unattached.CannibalizeRemaining;
+        set { if (Member.Entity is { } cannibalizeMember) cannibalizeMember.CannibalizeRemaining = value; else _unattached.CannibalizeRemaining = value; }
+    }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
