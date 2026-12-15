@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 300 个、总行数 23,614 行（仅 .cs，按行计数）。其中普通类 490 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 299 个、总行数 23,268 行（仅 .cs，按行计数）。其中普通类 489 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -15,9 +15,10 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 434 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 400 行
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 384 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 314 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 308 行
+- `Packages/ModelView/Client/GameView/UI/ChatFrame.cs` — 280 行
+
 
 
 
@@ -300,11 +301,10 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 11 行
 
-### 能力（Src/Abilities）（18 个，1,885 行）
+### 能力（Src/Abilities）（17 个，1,539 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 468 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 401 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttackTargetExecution.cs` — 346 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 132 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 95 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 70 行
