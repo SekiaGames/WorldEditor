@@ -27,7 +27,25 @@ public sealed class ObjectDataBuff : Buff
         bool timedLife = false, bool stealable = false)
         => new(positive, magic, timedLife, stealable);
 
+    public static ObjectDataBuff StunTemplate()
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.StunTemplateMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff CycloneTemplate()
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.CycloneTemplateMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
+    internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
+    internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
 
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
