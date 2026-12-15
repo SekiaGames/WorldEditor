@@ -336,3 +336,10 @@ PY
 - 原因：`War3ServerSimStateSystem.VisibleToViewPlayer` 对 `Hidden` 单位一律返回 false（不下发状态）；客户端把“单位从快照消失”当成阵亡 → 播 Death；出矿重新下发 → 复活并播搬运行走。
 - 修复：己方单位 `Hidden` 时仍下发状态，客户端按 `vitals.Hidden` 隐藏模型（`Environment.cs` 已有该分支）。
 - 实测：采矿循环 `hidden=True/False` 正常切换、金币 500→6000、`[DEATHANIM]` 计数 0；冒烟通过。
+
+### 9.3.5 长距离移动越过目标持续滑行（`7bd2fa74`）
+
+- 复现：A 右键远处（1100），随后 B 右键近处（300）；B 先到，A 穿过目标点后不停止，沿直线继续滑行且无视地形。
+- 探针：A 的订单从未 `OnEnd`（游标 `st=Stepping`、`hasPath=True`、`target` 与 `cmdPt` 不一致），单位每 tick 以固定速度直行越过目标。
+- 修复：`CAbilityMoveSystem.ExecuteMove` 增加按距离的到达与越过判定：距目标 ≤40 直接结束订单；记录最小距离，接近目标（≤160）后距离反弹 >40 判定越过并结束订单。
+- 实测：A 停在 dA≈133（客户端坐标）后保持不变，不再滑行；冒烟通过，`[MOVEOVERSHOOT]` 在冒烟中 0 次。

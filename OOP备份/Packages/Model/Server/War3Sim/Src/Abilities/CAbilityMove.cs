@@ -32,6 +32,7 @@ public sealed partial class CAbilityMove : Ability
     internal COrderPoint _moveCommand;
     internal MovementExecution _movement;
     internal int _moveProgressTick = -1;
+    internal float _moveMinDistance = float.MaxValue;
     internal Vec2 _moveProgressPosition;
     internal COrderPoint _patrolCommand;
     internal COrderTarget _patrolLeg;
