@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 338 个、总行数 32,656 行（仅 .cs，按行计数）。其中普通类 537 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 337 个、总行数 32,523 行（仅 .cs，按行计数）。其中普通类 536 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -212,7 +212,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（43 个，10,307 行）
+### 视图层（ModelView/Client/GameView）（42 个，10,174 行）
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,206 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,073 行
@@ -236,7 +236,6 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Production.cs` — 151 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3AudioPortBridge.cs` — 137 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/CameraFollowTrack.cs` — 134 行
-- `Packages/ModelView/Client/GameView/Environment/TreeState.cs` — 133 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Rally.cs` — 131 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Floats.cs` — 118 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Animation.cs` — 115 行

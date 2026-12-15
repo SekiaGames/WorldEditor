@@ -58,7 +58,7 @@ public sealed partial class War3GameScene
     internal TreeState RallyTreeOf(Unit unit)
     {
         ET.War3UnitVitalsComponent vitals = unit?.EtVitals.Entity;
-        if (vitals == null || vitals.RallyKind != (int)ET.War3RallyKind.Tree) return null;
+        if (vitals == null || vitals.RallyKind != (int)ET.War3RallyKind.Tree) return default;
         return FindDestructable((int)vitals.RallyTargetId);
     }
 
@@ -67,7 +67,7 @@ public sealed partial class War3GameScene
         ET.War3UnitVitalsComponent vitals = unit?.EtVitals.Entity;
         if (vitals == null || vitals.RallyKind == (int)ET.War3RallyKind.None) return null;
         TreeState tree = RallyTreeOf(unit);
-        if (tree != null && !TreeAlive(tree)) tree = null;
+        if (tree != null && !TreeAlive(tree)) tree = default;
         return RallyPointPosition(new ET.OpenWC3.Vec2(vitals.RallyX, vitals.RallyY), tree);
     }
 

@@ -217,7 +217,7 @@ public sealed partial class War3GameScene
         message.TargetY = ground.Y;
         message.TargetZ = ground.Z;
         message.TargetUnitId = target?.SimulationId ?? 0;
-        message.TargetCreatureId = tree?.CreationNumber ?? 0;
+        message.TargetCreatureId = tree != null ? tree.CreationNumber : 0;
         message.TargetItemId = item?.Id ?? 0;
         message.Queue = queue;
         message.PlayerId = State.Sim.ViewPlayer;

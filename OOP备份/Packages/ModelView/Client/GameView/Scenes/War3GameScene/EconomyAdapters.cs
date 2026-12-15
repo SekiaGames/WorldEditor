@@ -8,6 +8,6 @@ public sealed partial class War3GameScene
     {
         foreach (TreeState tree in State.Sim.Trees)
             if (tree != null && tree.CreationNumber == id) return tree;
-        return null;
+        return default;
     }
 }

@@ -178,7 +178,7 @@ public sealed partial class War3GameScene
         Log.Info($"[SMOKE] 选中采矿农民 {mining.Count} 金矿={_smokeMine.TypeId} 树={_smokeTree.Id}");
         _smokePending = () =>
         {
-            SendInteract(_smokeMine.Position, _smokeMine, null, null, false);
+            SendInteract(_smokeMine.Position, _smokeMine, default, null, false);
             _smokeLumberSelected = lumber.Count > 0;
             if (_smokeLumberSelected) SelectPresentedRect(lumber, false);
         };
@@ -444,7 +444,7 @@ public sealed partial class War3GameScene
             if (_smokeElapsed - order.LastResume < 16.0) continue;
             order.LastResume = _smokeElapsed;
             SelectPresentedRect(new List<Unit> { order.Worker }, false);
-            _smokePending = () => SendInteract(site.Position, site, null, null, false);
+            _smokePending = () => SendInteract(site.Position, site, default, null, false);
             _smokePendingDelay = 0.4;
             Log.Info($"[SMOKE] 续建 {order.Rawcode} 工人={order.Worker.TypeId} 剩余={site.BuildRemaining:0}");
             break;
@@ -466,7 +466,7 @@ public sealed partial class War3GameScene
             _smokeRebalanced = true;
             List<Unit> back = SmokeWorkers().Take(3).ToList();
             SelectPresentedRect(back, false);
-            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, null, null, false);
+            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, default, null, false);
             _smokePendingDelay = 0.4;
             SmokeShot("rebalance");
             return;
@@ -801,7 +801,7 @@ public sealed partial class War3GameScene
         {
             _smokeIdleAt = _smokeElapsed;
             SelectPresentedRect(backToMine, false);
-            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, null, null, false);
+            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, default, null, false);
             _smokePendingDelay = 0.3;
             Log.Info($"[SMOKE] 空闲农民回金矿 {backToMine.Count} 采矿员={_smokeMiners.Count}");
             return;
@@ -1044,7 +1044,7 @@ public sealed partial class War3GameScene
             _smokeRebalanced = true;
             List<Unit> back = SmokeWorkers().Take(3).ToList();
             SelectPresentedRect(back, false);
-            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, null, null, false);
+            _smokePending = () => SendInteract(_smokeMine.Position, _smokeMine, default, null, false);
             _smokePendingDelay = 0.4;
             SmokeShot("rebalance");
             return;
