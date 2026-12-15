@@ -1,4 +1,4 @@
-using ET.Fdf;
+﻿using ET.Fdf;
 using NVector2 = System.Numerics.Vector2;
 using NVector4 = System.Numerics.Vector4;
 
@@ -57,4 +57,15 @@ sealed class MapRowButton : ButtonFrame
         device.DrawTexturedQuad(RenderBounds, device.WhiteTexture, color);
         base.Render(device);
     }
+}
+
+[EnableClass]
+sealed class AllianceSlotWidget
+{
+    public int Index;
+    public UiFrame Root;
+    public BackdropFrame ColorBackdrop, ColorBorder, GoldBackdrop, LumberBackdrop;
+    public StringFrame Name, GoldText, LumberText;
+    public CheckBoxFrame Ally, Vision, Units;
+    public ButtonFrame GoldHit, LumberHit;
 }
