@@ -43,11 +43,11 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**173 个文件 / 14,325 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**172 个文件 / 14,261 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 103 | 9,389 |
+| 运行时技能装配（Simulation/Configuration） | 102 | 9,325 |
 | 视图层（ModelView/Client/GameView） | 2 | 225 |
 | 路径镜像（Src/Core/Pathing） | 0 | 0 |
 | Jass 门面（JassEconomy） | 1 | 141 |
