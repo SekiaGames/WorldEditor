@@ -432,6 +432,18 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff RoarBuff(float damageIncreaseFactor, float armorBonus = 0,
+        float lifeRegeneration = 0, float manaRegeneration = 0)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.RoarInitialDamageFactor = damageIncreaseFactor;
+        buff.BuffState.RoarInitialArmorBonus = armorBonus;
+        buff.BuffState.RoarInitialLifeRegeneration = lifeRegeneration;
+        buff.BuffState.RoarInitialManaRegeneration = manaRegeneration;
+        buff.BuffState.RoarBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -468,6 +480,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsHealBuffMarker => BuffState.HealBuffMarker;
     internal bool IsSleepBuffMarker => BuffState.SleepBuffMarker;
     internal bool IsSleepProtectionBuffMarker => BuffState.SleepProtectionBuffMarker;
+    internal bool IsRoarBuffMarker => BuffState.RoarBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -541,6 +554,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal string IllusionBuffTipFallback => BuffState.IllusionBuffTipFallback;
     internal float IllusionArtLifeSpan => ObjectDataArtLifeSpan;
     internal float FaerieFireArmorReduction => BuffState.FaerieFireArmorReduction;
+    internal float RoarInitialDamageFactor => BuffState.RoarInitialDamageFactor;
+    internal float RoarInitialArmorBonus => BuffState.RoarInitialArmorBonus;
+    internal float RoarInitialLifeRegeneration => BuffState.RoarInitialLifeRegeneration;
+    internal float RoarInitialManaRegeneration => BuffState.RoarInitialManaRegeneration;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
