@@ -20,7 +20,12 @@ public class CAbilitySleepAlways : Ability
     internal ET.StandalonePathing.Abilities.CAbilitySleepAlways Native { get; }
     public CAbilitySleepAlways():this(new ET.StandalonePathing.Abilities.CAbilitySleepAlways()) { }
     protected CAbilitySleepAlways(ET.StandalonePathing.Abilities.CAbilitySleepAlways native)=>Native=native;
-    internal readonly NativeUnit _unit=new();
+    EntityRef<NativeUnit> _unitRef;
+    internal NativeUnit _unit
+    {
+        get => _unitRef.Entity;
+        set => _unitRef = value;
+    }
     internal readonly NativeAttack _attack=new();
     internal Action _removeOrderListener;
     internal readonly List<EntityRef<War3SpecialEffect>> _visuals=new();
