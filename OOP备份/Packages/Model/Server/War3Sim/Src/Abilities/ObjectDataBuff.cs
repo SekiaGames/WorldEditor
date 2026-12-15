@@ -310,6 +310,19 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff WindWalkBuff(float fadeDuration, float moveSpeedFactor,
+        float backstabDamage, string windWalkArt = null, bool cannotMiss = false)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.WindWalkFadeDuration = fadeDuration;
+        buff.BuffState.WindWalkMoveSpeedFactor = moveSpeedFactor;
+        buff.BuffState.WindWalkBackstabDamage = backstabDamage;
+        buff.BuffState.WindWalkBackstabCannotMiss = cannotMiss;
+        if (!string.IsNullOrWhiteSpace(windWalkArt)) buff.BuffState.VisualModelPath = windWalkArt;
+        buff.BuffState.WindWalkBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -335,6 +348,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsSoulBurnBuffMarker => BuffState.SoulBurnBuffMarker;
     internal bool IsThunderClapBuffMarker => BuffState.ThunderClapBuffMarker;
     internal bool IsDoomBuffMarker => BuffState.DoomBuffMarker;
+    internal bool IsWindWalkBuffMarker => BuffState.WindWalkBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -389,6 +403,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float DoomSummonedUnitDuration => BuffState.DoomSummonedUnitDuration;
     internal int? DoomSummonPlayerOverride => BuffState.DoomSummonPlayerOverride;
     internal int? DoomSummonTeamOverride => BuffState.DoomSummonTeamOverride;
+    internal float WindWalkFadeDuration => BuffState.WindWalkFadeDuration;
+    internal float WindWalkMoveSpeedFactor => BuffState.WindWalkMoveSpeedFactor;
+    internal float WindWalkBackstabDamage => BuffState.WindWalkBackstabDamage;
+    internal bool WindWalkBackstabCannotMiss => BuffState.WindWalkBackstabCannotMiss;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
