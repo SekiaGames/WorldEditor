@@ -243,6 +243,21 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 - 由此锁定：不是速度规划或提交频率，而是 **solo 请求宿主在运行中被摘链/清成员**（`CPrClusterTickSystem` 每 tick 的 `PruneEndedSoloOrders` 或 `UnregisterSoloOrder` 路径），之后没有任何代码为仍在执行的 mover 重新注册宿主。
 
 下一步（直接可做）：在 `CPrClusterOrderSystem.UnregisterSoloOrder`、`CPrClusterGroupingSystem.PruneEndedSoloOrders`、`MovementExecutionSystem.OnEnd` 三处对 hpea 打一次性日志（谁、什么条件触发、`order.IsActive`、`Members.Count`），定位摘链源；修法是“订单仍活跃时不得销毁宿主”，或在检测到活跃 mover 无宿主时补注册。
+补充排查（同一会话后续实测，全部已回滚，仓库保持 `a80c0fb8`）：
+
+- `[STEPGATE]`（世界 tick 口径）：卡住时单位 `alive=True paused=False stunned=False sleeping=False phased=False transport=False orders=True cur=COrderTarget`，排除状态门禁；
+- `[EMOVE]`：`ExecuteMove` 每 tick 都被调用，`same=True moveNull=False`，说明能力层仍在派发；
+- `[EXEC]`：`MovementExecutionSystem.Execute` 每 tick 进入，但 `nativeEvents=True stepping=True inEvent=False`，此前直接 `return self`（单位不在 movement event 的成员集合里）；
+- 把该分支改成“直接执行 `ExecuteCore`”以及“用 `BeginMovementEvent`/`CommitAfterNativeRequestPump` 包一层再执行”两种尝试，距离依旧冻结（`61:d=460 62:d=155` 不变），说明**不是单纯的 pump 缺失**；
+- 早前 `[REG]` 里的 `host=False hosts=0` 只统计 solo 宿主（`_independentHostOrder`），而四步复现的单位是组订单（`[START] group=True moveReq=1`），所以该指标不能用来说明“丢宿主”。
+
+结论：卡死单位处在“组订单 + 已进事件判定为 false”的组合里，真正原因在组请求宿主（`GroupRequestHosts[(group, moveReqId)]`）的成员集合或路径工作配额（`War3PathingWork.TryAcquire` 失败）上。
+
+下一步（精确入口）：
+
+1. 在 `CPrClusterCoreSystem.SnapshotRequestChainCore` 打印组宿主的 `(group, moveReqId)`、`grouped.Members.Count`、命中成员数，确认卡住单位是否已从 `grouped.Members` 掉出；
+2. 给 `War3PathingWork.TryAcquire/TryComplete` 加计数（成功/失败/当前占用），确认是否存在配额泄漏导致后续 `TryBuildInitialPath`/`AcquireInitialCursor` 永远拿不到搜索名额；
+3. 按上一步结论修：成员掉出则保证组成员在订单活跃期间不被移出；配额泄漏则在所有取消/结束路径补 `Release`。
 
 ### 9.4 重新尝试 struct 化的推荐步骤
 
