@@ -24,11 +24,11 @@ public sealed class RuntimeGoldMineDepletion : Ability
     public RuntimeGoldMineDepletion(War3ObjectData objects,UnitLegacy mine,Action<int,int> refund)
     {
         var unsummon=objects.GetAbility("Auns");
-        _lifePerSecond=Math.Max(0f,unsummon?.GetFloat("DataB",1,0,50f)??50f);
-        _refundRatio=Math.Max(0f,unsummon?.GetFloat("DataA",1,0,.5f)??.5f);
+        _lifePerSecond=Math.Max(0f,unsummon.GetFloat("DataB",1,0,50f));
+        _refundRatio=Math.Max(0f,unsummon.GetFloat("DataA",1,0,.5f));
         var data=objects.Get(mine.TypeId);
-        _goldCost=Math.Max(0,data?.GetInt("goldcost",0)??0);
-        _lumberCost=Math.Max(0,data?.GetInt("lumbercost",0)??0);
+        _goldCost=Math.Max(0,data.GetInt("goldcost",0));
+        _lumberCost=Math.Max(0,data.GetInt("lumbercost",0));
         _refund=refund;
     }
 

@@ -17,7 +17,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
 
     readonly Dictionary<UnitLegacy,RuntimeMonsoonDrainAbility> _recipients=new();
     readonly HashSet<UnitLegacy> _seen=new();
-    AbilityTypeData _data;
+    War3TypeData _data;
     float _radius;
     IReadOnlyList<string> _lightningEffects=System.Array.Empty<string>();
     internal TargetFlags Targets2=>ConfiguredTargets|TargetFlags.Alive|TargetFlags.Vulnerable;
@@ -26,8 +26,8 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         get
         {
             string boltId=BoltRawcode;
-            AbilityTypeData boltData=objects.GetAbility(boltId);
-            return RuntimeConfigCache.ReadArts(boltData?.GetString("TargetArt","")??"");
+            War3TypeData boltData=objects.GetAbility(boltId);
+            return RuntimeConfigCache.ReadArts(boltData.GetString("TargetArt","")??"");
         }
     }
     internal IReadOnlyList<string> LightningEffects2=>_lightningEffects;
@@ -48,7 +48,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         get
         {
             string effectId=GetLevelString("EfctID").Split(',')[0].Trim();
-            return objects.GetBuff(effectId)?.GetString("Effectart","")??"";
+            return objects.GetBuff(effectId).GetString("Effectart","")??"";
         }
     }
     string DrainRawcode=>BoltRawcode;
@@ -76,7 +76,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
             if(drain==null)
             {
                 drain=new RuntimeMonsoonDrainAbility(this,unit.IsBuilding,initial);
-                drain.BindObjectData(DrainRawcode,_data??ObjectData,Math.Max(1,Level));
+                drain.BindObjectData(DrainRawcode,_data != null ? _data : ObjectData,Math.Max(1,Level));
                 unit.AddAbility(drain);
             }
             drain.AddSource(this);_recipients[unit]=drain;
@@ -98,7 +98,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         internal readonly UnitLegacy Source;
         internal readonly Ability Ability;
         internal readonly string Rawcode;
-        internal readonly AbilityTypeData Data;
+        internal readonly War3TypeData Data;
         internal readonly float Damage;
         internal readonly float Interval;
         internal readonly float BuildingFactor;
@@ -107,7 +107,7 @@ public sealed class RuntimeMonsoonAbility(War3ObjectData objects) : Ability
         internal readonly IReadOnlyList<string> BoltArts;
         internal readonly IReadOnlyList<string> LightningEffects;
         internal RuntimeMonsoonAbility Monsoon=>Ability as RuntimeMonsoonAbility;
-        internal Payload(UnitLegacy source,Ability ability,string rawcode,AbilityTypeData data,
+        internal Payload(UnitLegacy source,Ability ability,string rawcode,War3TypeData data,
             float damage,float interval,float buildingFactor,float radius,TargetFlags targets,
             IReadOnlyList<string> boltArts,IReadOnlyList<string> lightningEffects)
         {Source=source;Ability=ability;Rawcode=rawcode;Data=data;Damage=damage;Interval=interval;

@@ -13,7 +13,7 @@ public sealed class ObjectDataAbility : Ability
 
     internal void NotifyInventoryChanged()
     {
-        string code=(ObjectData?.GetString("code",ObjectData.BaseId)??Rawcode)?.Trim();
+        string code=(ObjectData.GetString("code",ObjectData.BaseId)??Rawcode)?.Trim();
         if(string.Equals(code,"AInv",StringComparison.OrdinalIgnoreCase))
             Owner?.World?.Publish(new War3InventoryAbilityChanged { Unit = Owner });
     }
@@ -24,7 +24,7 @@ public sealed class ObjectDataAbility : Ability
         get
         {
             // CAbilityBaseSell +f0 (3fc760) returns 1 for static/dynamic sellers.
-            string code=ObjectData?.GetString("code",ObjectData.BaseId)?.Trim();
+            string code=ObjectData.GetString("code",ObjectData.BaseId)?.Trim();
             if(string.IsNullOrEmpty(code))code=Rawcode;
             return code.Equals("Asei",StringComparison.OrdinalIgnoreCase)
                 ||code.Equals("Asid",StringComparison.OrdinalIgnoreCase)

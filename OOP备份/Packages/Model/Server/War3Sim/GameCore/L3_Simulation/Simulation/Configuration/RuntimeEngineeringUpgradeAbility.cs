@@ -59,7 +59,7 @@ public sealed class RuntimeEngineeringUpgradeAbility(War3ObjectData objects)
         Ability oldAbility=Owner.Abilities.Get(fromId);
         if(oldAbility==null||oldAbility is Buff||toId.Equals(Rawcode,
                StringComparison.OrdinalIgnoreCase))return;
-        AbilityTypeData data=objects.GetAbility(toId);
+        War3TypeData data=objects.GetAbility(toId);
         if(data==null)return;
         // 5613a0 calls +a8 on the same ability; 4124e0 changes its rawcode
         // and data pointers without deleting the cooldown/channel owner.

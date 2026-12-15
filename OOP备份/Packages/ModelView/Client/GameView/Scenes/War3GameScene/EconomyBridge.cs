@@ -127,7 +127,7 @@ public sealed partial class War3GameScene
                     or ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Revival
                     ? ET.WorldEditor.Game.Legacy.UnitFactory.Get(job.Rawcode) : default;
                 trainJob.Upgrade = kind == ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Research
-                    ? TechTree.Upgrade(job.Rawcode) : null;
+                    ? TechTree.Upgrade(job.Rawcode) : default;
                 trainJob.TargetId = kind == ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.BuildingUpgrade
                     ? job.Rawcode : null;
                 trainJob.Level = job.Level;

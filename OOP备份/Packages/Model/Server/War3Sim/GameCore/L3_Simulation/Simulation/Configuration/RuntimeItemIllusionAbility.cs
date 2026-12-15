@@ -35,14 +35,14 @@ public class RuntimeIllusionModifierBuff : Buff
     public RuntimeIllusionModifierBuff(
     float damageDealtFactor,float damageReceivedFactor,string buffTipFallback="Illusion") {_magic=false; this.damageDealtFactor=damageDealtFactor; this.damageReceivedFactor=damageReceivedFactor; this.buffTipFallback=buffTipFallback; _spellStealable=false; TimedLife=true; }
 
-    internal static string ReadBuffRawcode(IRuntimeObjectData data,int level)
+    internal static string ReadBuffRawcode(ET.OpenWC3.Game.War3TypeData data,int level)
     {
         // Extended custom abilities can have more levels than the inherited
         // BuffID list. Preserve its last authored entry instead of losing the
         // buff identity (and death art) at those higher levels.
         for(int configured=Math.Max(1,level);configured>=1;configured--)
         {
-            string value=data?.GetString("BuffID",configured,0,null);
+            string value=data.GetString("BuffID",configured,0,null);
             if(value==null)continue;
             value=value.Trim();
             if(value is "" or "_" or "-")return "";

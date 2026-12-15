@@ -21,7 +21,7 @@ public sealed class RuntimeFrostBreathAbility(War3ObjectData objects)
                     .Where(buff=>ReferenceEquals(buff.Caster,Owner)).ToArray())
             target.RemoveAbility(old);
         var buff=new RuntimeFrostBreathBuff(DamagePerSecond);
-        BuffTypeData data=objects.GetBuff(FrostBuffRawcode);
+        War3TypeData data=objects.GetBuff(FrostBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(
             FrostBuffRawcode,data,Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(

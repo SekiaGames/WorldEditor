@@ -43,7 +43,7 @@ public sealed class RuntimeRootAbility : Ability
     public void SetForm(bool rooted,Vec2? point=null)
     {
         var data=_objects.Get(Owner.TypeId);
-        MovementType move=data?.GetString("movetp","")?.ToLowerInvariant() switch
+        MovementType move=data.GetString("movetp","")?.ToLowerInvariant() switch
         {"horse"=>MovementType.Horse,"hover"=>MovementType.Hover,"amph"=>MovementType.Amphibious,_=>MovementType.Foot};
         MovementType movement=rooted?MovementType.Disabled:move;
         // Native 419230 and 41bb50 -> 3db390 switch movement state without
@@ -58,7 +58,7 @@ public sealed class RuntimeRootAbility : Ability
             if(point.HasValue)Owner.Transform.Pos=point.Value;
         }
         if(rooted)Owner.AnimationProperties.Add("alternate");else Owner.AnimationProperties.Remove("alternate");
-        Owner.DefenseType=rooted?ParseDefense(data?.GetString("defType","")??"")
+        Owner.DefenseType=rooted?ParseDefense(data.GetString("defType","")??"")
             :(DefenseType)Math.Clamp(GetLevelInt("DataD"),0,7);
         ApplyWeapons(rooted);
     }

@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 336 个、总行数 32,227 行（仅 .cs，按行计数）。其中普通类 534 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 335 个、总行数 32,195 行（仅 .cs，按行计数）。其中普通类 527 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -18,7 +18,7 @@
 
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（191 个，12,017 行）
+### 运行时技能装配（Simulation/Configuration）（190 个，11,985 行）
 
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 283 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 262 行
@@ -164,7 +164,6 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHideAbility.cs` — 35 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeEntanglingRootsAbility.cs` — 35 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeRaiseDeadAbility.cs` — 34 行
-- `Packages/Model/Share/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/UnitTypeData.cs` — 34 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSpellShieldRuneAbility.cs` — 33 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/LocustOrders.cs` — 32 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeDefenseBonusAbility.cs` — 31 行

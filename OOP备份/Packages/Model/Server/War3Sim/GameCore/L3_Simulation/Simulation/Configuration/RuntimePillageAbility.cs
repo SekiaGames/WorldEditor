@@ -8,5 +8,5 @@ public sealed class RuntimePillageAbility : Ability
 {
     readonly War3ObjectData _objects;
     public RuntimePillageAbility(War3ObjectData objects) { _objects = objects; }
-    public UnitTypeData UnitData(string typeId)=>_objects.Get(typeId);
+    public War3TypeData UnitData(string typeId)=>_objects.Get(typeId);
 }

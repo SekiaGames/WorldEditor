@@ -108,7 +108,7 @@ public sealed class SoulPreservation : Ability
 {
 
     public SoulPreservation() { OrderId = "soulpreservation"; Learnable = true; MaxLevel = 1; Level = 0; }
-    public IRuntimeObjectData PreservationBuffData { get; set; }
+    public ET.OpenWC3.Game.War3TypeData PreservationBuffData { get; set; }
     public Action<UnitLegacy> MagicImmunityCleanup { get; set; }
 
 

@@ -20,8 +20,8 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
             return kind switch
             {
                 RuntimeOrbKind.Corruption=>Math.Max(0,GetLevelFloat("DataB",0,0)),
-                RuntimeOrbKind.Fire when ObjectData is War3TypeData data=>
-                    Math.Max(0,data.GetFloat($"Data1{level}",level,0,12f)),
+                RuntimeOrbKind.Fire when ObjectData != null=>
+                    Math.Max(0,ObjectData.GetFloat($"Data1{level}",level,0,12f)),
                 _=>0,
             };
         }
@@ -64,7 +64,7 @@ public sealed class RuntimeOrbAttackAbility(War3ObjectData objects,RuntimeOrbKin
             var buff=new RuntimeCorruptionOrbBuff(EffectAmount);
             string buffId=GetLevelString("BuffID",0).SplitConfig(',',StringSplitOptions.RemoveEmptyEntries
                     |StringSplitOptions.TrimEntries).FirstOrDefault()??"";
-            BuffTypeData data=objects.GetBuff(buffId);
+            War3TypeData data=objects.GetBuff(buffId);
             if(data!=null)buff.BindBuffObjectData(buffId,data,Math.Max(1,Level),source,this);
             else buff.BindObjectData(buffId,ObjectData,Math.Max(1,Level));
             buff.Caster=source;buff.SourceAbility=this;

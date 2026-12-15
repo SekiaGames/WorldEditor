@@ -106,7 +106,7 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
     string ResolveEffectArt(string rawcode)
     {
         if(string.IsNullOrWhiteSpace(rawcode)||objects==null)return "";
-        BuffTypeData effect=objects.GetBuff(rawcode);
+        War3TypeData effect=objects.GetBuff(rawcode);
         if(effect==null)return "";
         foreach(string field in new[]{"EffectArt","Effectart","BuffArt","Buffart"})
         {
@@ -176,7 +176,7 @@ public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
                 // 561860 calls Pause init even for zero duration; 5126F0
                 // leaves the timed flag off, and refresh 514770 stops it.
                 var stun=new StunBuff(duration){NativeClassId="BPSE",Permanent=duration<=0};
-                BuffTypeData buffData=objects.GetBuff(buffRawcode);
+                War3TypeData buffData=objects.GetBuff(buffRawcode);
                 if(buffData!=null)
                     stun.BindBuffObjectData(buffRawcode,buffData,
                         level,Owner,this);
@@ -190,7 +190,7 @@ public sealed class RuntimeStormBoltAbility(War3ObjectData objects) : Ability
     string ResolveBuffArt(string rawcode)
     {
         if(string.IsNullOrWhiteSpace(rawcode)||objects==null)return "";
-        BuffTypeData buff=objects.GetBuff(rawcode);
+        War3TypeData buff=objects.GetBuff(rawcode);
         if(buff==null)return "";
         foreach(string field in new[]{"TargetArt","Targetart","EffectArt","Effectart"})
         {

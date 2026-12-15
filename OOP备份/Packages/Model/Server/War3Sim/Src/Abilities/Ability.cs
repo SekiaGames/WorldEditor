@@ -99,8 +99,8 @@ public abstract class Ability
         set { if (Member.Entity is { } item) item.SourceItem = value; else _sourceItemFallback = value; }
     }
     public bool GrantedByItem => SourceItem != null;
-    public IRuntimeObjectData ObjectData { get; internal set; }
-    public string DisplayName => ObjectData?.GetString("Name",
+    public ET.OpenWC3.Game.War3TypeData ObjectData { get; internal set; }
+    public string DisplayName => ObjectData.GetString("Name",
         ObjectData.GetString("EditorName", Name)) ?? Name;
     public string OrderId;
     public string Hotkey = "";
@@ -459,9 +459,9 @@ public abstract class Ability
 
 
 
-    public void BindObjectData(string rawcode, IRuntimeObjectData data, int initialLevel = 1, bool learnable = false)
+    public void BindObjectData(string rawcode, ET.OpenWC3.Game.War3TypeData data, int initialLevel = 1, bool learnable = false)
         => AbilityDataSystem.BindObjectData(this, rawcode, data, initialLevel, learnable);
-    public void RefreshRuntimeObjectData(IRuntimeObjectData data) => AbilityDataSystem.RefreshRuntimeObjectData(this, data);
+    public void RefreshRuntimeObjectData(ET.OpenWC3.Game.War3TypeData data) => AbilityDataSystem.RefreshRuntimeObjectData(this, data);
     public string GetLevelString(string field, int dataPointer = 0, string fallback = "")
         => AbilityDataSystem.GetLevelString(this, field, dataPointer, fallback);
     public float GetLevelFloat(string field, int dataPointer = 0, float fallback = 0f)

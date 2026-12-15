@@ -19,7 +19,7 @@ public sealed partial class UnitLegacy
                 Ability ability=abilities[i];
                 if(ability.IsDisabled)continue;
                 if(string.Equals(
-                    (ability.ObjectData?.GetString("code",ability.ObjectData.BaseId)??ability.Rawcode)?.Trim(),
+                    (ability.ObjectData.GetString("code",ability.ObjectData.BaseId)??ability.Rawcode)?.Trim(),
                     "AInv",StringComparison.OrdinalIgnoreCase))return true;
             }
             return false;

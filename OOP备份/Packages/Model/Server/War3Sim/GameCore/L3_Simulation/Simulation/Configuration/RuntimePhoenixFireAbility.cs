@@ -74,7 +74,7 @@ public sealed class RuntimePhoenixFireAbility : Ability
             if(item is RuntimePhoenixFireBuff existing&&ReferenceEquals(existing.SourceAbility,this))
                 target.RemoveAbility(existing);
         var buff=new RuntimePhoenixFireBuff(DamagePerSecond);
-        BuffTypeData data=_objects.GetBuff(PhoenixFireBuffRawcode);
+        War3TypeData data=_objects.GetBuff(PhoenixFireBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(PhoenixFireBuffRawcode,data,
             Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(PhoenixFireBuffRawcode,ObjectData,

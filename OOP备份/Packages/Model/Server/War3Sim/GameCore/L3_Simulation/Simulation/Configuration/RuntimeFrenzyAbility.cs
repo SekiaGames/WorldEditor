@@ -7,7 +7,7 @@ namespace ET.OpenWC3.Game;
 public sealed class RuntimeFrenzyAbility(War3ObjectData objects) : Ability
 {
     internal War3ObjectData Objects=>objects;
-    bool IsBerserk => (ObjectData?.GetString("code",Rawcode)??Rawcode)
+    bool IsBerserk => (ObjectData.GetString("code",Rawcode)??Rawcode)
         .Equals("Absk",StringComparison.OrdinalIgnoreCase);
     public float MoveSpeedFactor => GetLevelFloat(IsBerserk?"DataA":"DataB", 0, 0f);
     public float AttackSpeedFactor => GetLevelFloat(IsBerserk?"DataB":"DataA", 0, 0f);

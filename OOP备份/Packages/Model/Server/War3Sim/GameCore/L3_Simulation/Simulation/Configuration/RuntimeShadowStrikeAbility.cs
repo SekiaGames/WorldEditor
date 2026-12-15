@@ -48,11 +48,11 @@ public sealed class RuntimeShadowStrikeAbility(War3ObjectData objects) : Ability
         public readonly float Duration;
         public readonly string Rawcode;
         public readonly int Level;
-        public readonly IRuntimeObjectData AbilityData;
+        public readonly ET.OpenWC3.Game.War3TypeData AbilityData;
 
         public Payload(float Initial, float Poison, float Period, float Move, float Attack,
             float RecoveryPower, float Duration, string Rawcode, int Level,
-            IRuntimeObjectData AbilityData)
+            ET.OpenWC3.Game.War3TypeData AbilityData)
         {
             this.Initial = Initial;
             this.Poison = Poison;
@@ -100,7 +100,7 @@ internal readonly struct Shot
                         .OfType<RuntimeShadowStrikeBuff>().ToArray())target.RemoveAbility(existing);
             var buff=new RuntimeShadowStrikeBuff(payload.Poison,payload.Period,payload.Move,payload.Attack,payload.RecoveryPower)
                 {Caster=caster,SourceAbility=ability};
-            BuffTypeData data=objects.GetBuff(payload.Rawcode);
+            War3TypeData data=objects.GetBuff(payload.Rawcode);
             if(data!=null)buff.BindBuffObjectData(payload.Rawcode,data,payload.Level,caster,ability);
             else buff.BindObjectData(payload.Rawcode,payload.AbilityData,payload.Level);
             buff.Duration=payload.Duration;target.AddAbility(buff);

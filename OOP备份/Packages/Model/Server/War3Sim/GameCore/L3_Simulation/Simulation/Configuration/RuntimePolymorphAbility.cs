@@ -34,12 +34,12 @@ public sealed class RuntimePolymorphBuff
 {
     readonly string initialTransformation;
     readonly int? cargoCost;
-    readonly UnitTypeData movementForm;
-    public RuntimePolymorphBuff(string transformation,int? cargoCost=null,UnitTypeData movementForm=null) { initialTransformation=transformation; this.cargoCost=cargoCost; this.movementForm=movementForm; _positive=false; }
+    readonly War3TypeData movementForm;
+    public RuntimePolymorphBuff(string transformation,int? cargoCost=null,War3TypeData movementForm=default) { initialTransformation=transformation; this.cargoCost=cargoCost; this.movementForm=movementForm; _positive=false; }
 
     public bool MarksPolymorphEffect=>true;
-    public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
-    public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
+    public float MinimumMovementSpeed=>movementForm.GetFloat("minSpd",0);
+    public float MaximumMovementSpeed=>movementForm.GetFloat("maxSpd",0);
     public bool CargoCostActive=>cargoCost.HasValue;
     public int CargoCost=>cargoCost.GetValueOrDefault();
     internal string Transformation=>initialTransformation;

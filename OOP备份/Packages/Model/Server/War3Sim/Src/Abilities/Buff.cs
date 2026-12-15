@@ -49,7 +49,7 @@ public abstract class Buff : Ability
         // 3cdc00 snapshots the source descriptor; 515320 installs +b0/+b4.
         SpellStealLevelIndex=source is Buff b?b.SpellStealLevelIndex:Math.Max(0,level-1);
         SpellStealSourcePriority=source is Buff old?old.SpellStealSourcePriority:
-            source?.ObjectData?.GetInt("priority",0,0,0)??0;
+            source?.ObjectData.GetInt("priority",0,0,0)??0;
         // Descriptor +14 -> Buff bit20000000, copied when source is a Buff.
         DispelSourceRequiresLevel=source is Buff original?original.DispelSourceRequiresLevel:
             source?.HasDispelSourceLevel??false;
@@ -77,7 +77,7 @@ public abstract class Buff : Ability
     protected abstract void OnBuffAdd();
     protected abstract void OnBuffRemove();
 
-    public void BindBuffObjectData(string rawcode, IRuntimeObjectData data, int level,
+    public void BindBuffObjectData(string rawcode, ET.OpenWC3.Game.War3TypeData data, int level,
         UnitLegacy caster = null, Ability sourceAbility = null)
     {
         BindObjectData(rawcode, data, level);
@@ -88,7 +88,7 @@ public abstract class Buff : Ability
     }
 
     public float RemainingSeconds => MathF.Max(0, ExpireTick - Owner.World.Tick) * World.TickSeconds;
-    IRuntimeObjectData _visualDataSource;
+    ET.OpenWC3.Game.War3TypeData _visualDataSource;
     int VisualDataLevel { get; set; }
     BuffVisualDataCache.VisualData _visualData;
     public string VisualModelPath => BuffState.VisualModelPath ?? GetVisualData().ModelPath;
@@ -122,7 +122,7 @@ public abstract class Buff : Ability
     BuffVisualDataCache.VisualData GetVisualData()
     {
         int level = Math.Max(1, Level);
-        if (!ReferenceEquals(_visualDataSource, ObjectData) || VisualDataLevel != level)
+        if (_visualDataSource != ObjectData || VisualDataLevel != level)
         {
             _visualData = BuffVisualDataCache.Get(ObjectData, level);
             _visualDataSource = ObjectData;

@@ -16,7 +16,7 @@ public sealed class RuntimeDevourAbility : Ability
     public int MaximumUnitLevel=>Math.Max(0,GetLevelInt("DataA",0,0));
     public float DamagePerSecond { get {
         Ability cargo=Owner?.Abilities.FirstOrDefault(ability=>ability.ObjectData
-            ?.GetString("code",ability.ObjectData.BaseId)
+            .GetString("code",ability.ObjectData.BaseId)
             .Equals("Advc",StringComparison.OrdinalIgnoreCase)==true);
         return cargo!=null?Math.Max(0,cargo.GetLevelFloat("DataC")):Math.Max(0,GetLevelFloat("DataB",0,0)); } }
     public TargetFlags AllowedTargets { get {

@@ -63,7 +63,7 @@ public sealed class RuntimeColdArrowsAbility(War3ObjectData objects) : Ability
                         StringComparison.OrdinalIgnoreCase)).ToArray())
             target.RemoveAbility(old);
         var buff=new RuntimeColdArrowsBuff(move,attack);
-        BuffTypeData data=objects.GetBuff(rawcode);
+        War3TypeData data=objects.GetBuff(rawcode);
         if(data!=null)buff.BindBuffObjectData(rawcode,data,level,Owner,this);
         else buff.BindObjectData(rawcode,ObjectData,level);
         buff.ApplyDuration(duration,duration);

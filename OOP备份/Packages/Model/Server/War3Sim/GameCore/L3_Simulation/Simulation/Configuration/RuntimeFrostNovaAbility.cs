@@ -28,7 +28,7 @@ public sealed class RuntimeFrostNovaBuff(
     internal float InitialMoveSpeedReduction=>moveSpeedReduction;
     internal float InitialAttackSpeedReduction=>attackSpeedReduction;
 
-    public void RefreshFrom(RuntimeFrostNovaAbility source,string rawcode,IRuntimeObjectData data,
+    public void RefreshFrom(RuntimeFrostNovaAbility source,string rawcode,ET.OpenWC3.Game.War3TypeData data,
         float duration,float move,float attack)=>
         FrostNovaBuffSystem.RefreshFrom(this,source,rawcode,data,duration,move,attack);
 

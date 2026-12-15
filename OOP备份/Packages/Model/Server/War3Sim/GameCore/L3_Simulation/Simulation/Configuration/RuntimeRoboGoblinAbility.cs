@@ -30,7 +30,7 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
     {
         if(Owner==null||objects==null)return;
         var desired=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach(string rawcode in (objects.Get(Owner.TypeId)?.GetString("abilList","")??"")
+        foreach(string rawcode in (objects.Get(Owner.TypeId).GetString("abilList","")??"")
             .SplitConfig(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
         {
             if(!RuntimeAbilityNumbers.ResolveBaseCode(objects.GetAbility(rawcode))

@@ -71,7 +71,7 @@ public sealed class RuntimeCorrosiveBreathAbility(War3ObjectData objects) : Abil
     public float DamagePerSecond=>Math.Max(0,GetLevelFloat("DataA",0,0));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
 
-    public BuffTypeData BuffData(string rawcode)=>objects.GetBuff(rawcode);
+    public War3TypeData BuffData(string rawcode)=>objects.GetBuff(rawcode);
 }
 
 public sealed class RuntimeCorrosiveBreathBuff : Buff
@@ -93,12 +93,12 @@ public sealed class RuntimeDispelMagicAbility : Ability
     internal bool AreaMode=>Area;
     internal bool RemoveBothPolaritiesValue=>RemoveBothPolarities;
     internal bool AutoDispelPrototype=>IsAutoDispelPrototype;
-    internal bool IsAutoDispelPrototype=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
+    internal bool IsAutoDispelPrototype=>(ObjectData.GetString("code",Rawcode)??Rawcode)
         .Equals("Aadm",StringComparison.OrdinalIgnoreCase);
     internal void SpawnDispelArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
     internal TargetFlags CastTargets=>GetLevelTargets();
     internal readonly bool Area;
-    internal bool RemoveBothPolarities=>(ObjectData?.GetString("code",Rawcode)??Rawcode)
+    internal bool RemoveBothPolarities=>(ObjectData.GetString("code",Rawcode)??Rawcode)
         .Equals("Adis",StringComparison.OrdinalIgnoreCase);
     public RuntimeDispelMagicAbility(bool area)=>Area=area;
 

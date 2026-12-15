@@ -29,8 +29,8 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
             Owner?.World?.SceneRef.Entity,tree.TypeId);
         var data=objects.GetDestructable(id);
         return tree.TargType.Contains("tree",StringComparison.OrdinalIgnoreCase)
-            ||data?.GetString("targType").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
-            ||data?.GetString("category").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
+            ||data.GetString("targType").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
+            ||data.GetString("category").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
     }
 
     public void NotifyEffectDestructable(object target,Vec2 point)
@@ -45,7 +45,7 @@ public sealed class RuntimeGrabTreeAbility(War3ObjectData objects) : Ability
             Owner.RemoveAbility(old);
         var buff=new RuntimeGrabTreeBuff(MaximumAttacks,
             EnabledAttackIndex,AttackSpeedBonus,DamageBonus,TreeDamageBonus);
-        BuffTypeData data=objects.GetBuff(GrabTreeBuffRawcode);
+        War3TypeData data=objects.GetBuff(GrabTreeBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(
             GrabTreeBuffRawcode,data,Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(

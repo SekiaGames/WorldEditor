@@ -871,7 +871,7 @@ public sealed partial class War3GameScene
             {
                 case ET.OpenWC3.Game.RuntimeProductionQueueAbility.JobKind.Research:
                 {
-                    ET.OpenWC3.Game.UpgradeTypeData upgrade = TechTree.Upgrade(info.Rawcode);
+                    ET.OpenWC3.Game.War3TypeData upgrade = TechTree.Upgrade(info.Rawcode);
                     name = $"研究 {TechTree.UpgradeName(upgrade, info.Level)}";
                     action = "研究中";
                     string path = TechTree.UpgradeIconPath(upgrade, info.Level);

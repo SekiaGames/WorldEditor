@@ -67,7 +67,7 @@ public sealed class RuntimePoisonArrowsAbility(War3ObjectData objects) : Ability
             target.RemoveAbility(existing);
         var buff=new RuntimePoisonArrowsBuff(DamagePerSecond,
             MoveSpeedReduction,AttackSpeedReduction);
-        BuffTypeData data=objects.GetBuff(PoisonBuffRawcode);
+        War3TypeData data=objects.GetBuff(PoisonBuffRawcode);
         if(data!=null)buff.BindBuffObjectData(PoisonBuffRawcode,data,
             Math.Max(1,Level),Owner,this);
         else buff.BindObjectData(PoisonBuffRawcode,ObjectData,

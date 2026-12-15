@@ -43,7 +43,7 @@ public sealed class RuntimeHealingSprayAbility(War3ObjectData objects) : Ability
         float perTarget=MaximumHealingPerWave>0
             ?Math.Min(HealingPerWave,MaximumHealingPerWave/targets.Count):HealingPerWave;
         string buffId=BuffRawcodes.FirstOrDefault();
-        string art=string.IsNullOrWhiteSpace(buffId)?"":objects.GetBuff(buffId)?.GetString("TargetArt","")??"";
+        string art=string.IsNullOrWhiteSpace(buffId)?"":objects.GetBuff(buffId).GetString("TargetArt","")??"";
         foreach(var unit in targets)
         {
             unit.Heal(perTarget*(unit.IsBuilding?BuildingHealingFactor:1));

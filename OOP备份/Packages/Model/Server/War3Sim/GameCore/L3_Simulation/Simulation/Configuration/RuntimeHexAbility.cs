@@ -84,7 +84,7 @@ public sealed class RuntimeHexAbility(War3ObjectData objects) : Ability
     /// 只保留单位表中存在的候选；无字段参数时返回全部组供诊断。
     /// </summary>
     static List<string> CollectTransformationPool(War3ObjectData objects,
-        IRuntimeObjectData data,int level,params string[] fields)
+        ET.OpenWC3.Game.War3TypeData data,int level,params string[] fields)
     {
         List<string> pool=[];
         foreach(string field in fields.Length==0?new[] { "DataB", "DataC", "DataD", "DataE" }:fields)
@@ -105,14 +105,14 @@ public sealed class RuntimeHexBuff
 {
     readonly float initialMoveSpeed;
     readonly string initialTransformationTypeId;
-    readonly UnitTypeData movementForm;
-    public RuntimeHexBuff(float moveSpeed,string transformationTypeId="",UnitTypeData movementForm=null) { initialMoveSpeed=moveSpeed; initialTransformationTypeId=transformationTypeId; this.movementForm=movementForm; _positive=false; }
+    readonly War3TypeData movementForm;
+    public RuntimeHexBuff(float moveSpeed,string transformationTypeId="",War3TypeData movementForm=default) { initialMoveSpeed=moveSpeed; initialTransformationTypeId=transformationTypeId; this.movementForm=movementForm; _positive=false; }
     internal float InitialMoveSpeed=>initialMoveSpeed;
     internal string InitialTransformationTypeId=>initialTransformationTypeId;
 
     public bool MarksPolymorphEffect=>true;
-    public float MinimumMovementSpeed=>movementForm?.GetFloat("minSpd",0)??0;
-    public float MaximumMovementSpeed=>movementForm?.GetFloat("maxSpd",0)??0;
+    public float MinimumMovementSpeed=>movementForm.GetFloat("minSpd",0);
+    public float MaximumMovementSpeed=>movementForm.GetFloat("maxSpd",0);
     public TargetFlags SourceTargetRules { get; private set; }=
         TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable;
     // Native 3fa750 -> context[1] -> 515320 stores the current level's mask.

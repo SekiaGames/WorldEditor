@@ -42,7 +42,7 @@ public sealed class RuntimeBreathOfFireAbility(War3ObjectData objects)
             return;
         }
         var burn=new RuntimeBreathOfFireBurnBuff(BurnDamagePerSecond);
-        BuffTypeData data=objects.GetBuff(BurnBuffRawcode);
+        War3TypeData data=objects.GetBuff(BurnBuffRawcode);
         if(data!=null)burn.BindBuffObjectData(BurnBuffRawcode,data,
             Math.Max(1,Level),Owner,this);
         else burn.BindObjectData(BurnBuffRawcode,ObjectData,Math.Max(1,Level));

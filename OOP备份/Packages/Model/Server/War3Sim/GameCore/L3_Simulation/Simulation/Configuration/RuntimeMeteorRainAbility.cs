@@ -47,7 +47,7 @@ public sealed class RuntimeMeteorRainAbility(War3ObjectData objects) : Ability
     string ResolveEffectArt(string rawcode)
     {
         if(string.IsNullOrWhiteSpace(rawcode)||objects==null)return "";
-        BuffTypeData effect=objects.GetBuff(rawcode);
+        War3TypeData effect=objects.GetBuff(rawcode);
         if(effect==null)return "";
         foreach(string field in new[]{"EffectArt","Effectart","BuffArt","Buffart"})
         {

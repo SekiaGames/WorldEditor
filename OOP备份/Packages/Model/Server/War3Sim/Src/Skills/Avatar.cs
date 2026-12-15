@@ -7,7 +7,7 @@ namespace ET.OpenWC3;
 
 public sealed class Avatar : Ability
 {
-    public IRuntimeObjectData BuffObjectData { get; set; }
+    public ET.OpenWC3.Game.War3TypeData BuffObjectData { get; set; }
     public Action<UnitLegacy> MagicImmunityCleanup { get; set; }
     public float BuffDuration = 60f;
     public float DamageBonus = 20f;

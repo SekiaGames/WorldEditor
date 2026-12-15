@@ -51,12 +51,12 @@ public sealed class RuntimeItemRestoreAbility(bool restoresLife,bool restoresMan
     float ReadRestoreField(string field,int level)
     {
         int pointer=char.ToUpperInvariant(field[^1])-'A'+1;
-        if(ObjectData is War3TypeData data
-            &&data.LevelFields.TryGetValue(new War3ObjectFieldKey(
+        if(ObjectData != null
+            &&ObjectData.LevelFields.TryGetValue(new War3ObjectFieldKey(
                     "Data",level,pointer),out string modified)
             &&RuntimeConfigCache.TryReadFloat(modified,out float mapValue))
             return mapValue;
-        string value=ObjectData?.GetString($"{field}{level}","");
+        string value=ObjectData.GetString($"{field}{level}","");
         return RuntimeConfigCache.ReadFloat(value,0);
     }
 }

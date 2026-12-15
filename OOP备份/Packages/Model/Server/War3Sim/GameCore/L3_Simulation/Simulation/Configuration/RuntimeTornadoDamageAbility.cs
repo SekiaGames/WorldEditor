@@ -90,7 +90,7 @@ public sealed class RuntimeTornadoDamageAbility(War3ObjectData objects) : Abilit
                         .ToArray())
                 target.RemoveAbility(existing);
             var buff=new RuntimeTornadoDamageBuff();
-            BuffTypeData buffData=objects.GetBuff(DamageBuffRawcode);
+            War3TypeData buffData=objects.GetBuff(DamageBuffRawcode);
             if(buffData!=null)buff.BindBuffObjectData(DamageBuffRawcode,
                 buffData,Math.Max(1,Level),Owner,this);
             else buff.BindObjectData(DamageBuffRawcode,ObjectData,

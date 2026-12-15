@@ -27,7 +27,7 @@ public sealed class RuntimeStarfallAbility(War3ObjectData objects=default) : Abi
     public float Interval=>Math.Max(World.TickSeconds,GetLevelFloat("DataB",0,1));
     public float BuildingDamageFactor=>Math.Max(0,GetLevelFloat("DataC",0,1));
     public float Duration=>Math.Max(0,GetLevelFloat("Dur",0,0));
-    public string RainArt=>objects.GetBuff(GetLevelString("EfctID",0).Split(',')[0].Trim())?.GetString("Effectart","")??"";
+    public string RainArt=>objects.GetBuff(GetLevelString("EfctID",0).Split(',')[0].Trim()).GetString("Effectart","")??"";
     internal TargetFlags AllowedTargets
     {
         get

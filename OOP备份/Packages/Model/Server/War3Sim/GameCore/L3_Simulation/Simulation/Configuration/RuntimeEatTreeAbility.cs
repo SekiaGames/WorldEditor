@@ -19,10 +19,10 @@ public sealed class RuntimeEatTreeAbility : Ability
             return false;
         int type=tree.TypeId;
         string id=new(new[]{(char)(type>>24&255),(char)(type>>16&255),(char)(type>>8&255),(char)(type&255)});
-        DestructableTypeData data=_objects.GetDestructable(id);
+        War3TypeData data=_objects.GetDestructable(id);
         return tree.TargType.Contains("tree",StringComparison.OrdinalIgnoreCase)
-            ||data?.GetString("targType","").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
-            ||data?.GetString("category","").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
+            ||data.GetString("targType","").Contains("tree",StringComparison.OrdinalIgnoreCase)==true
+            ||data.GetString("category","").Equals("T",StringComparison.OrdinalIgnoreCase)==true;
     }
 
     public void NotifyEffectDestructable(object target,Vec2 point)

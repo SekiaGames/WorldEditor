@@ -604,7 +604,7 @@ public sealed partial class JassGameNatives
         public float CooldownTotal { get; set; }
         public int SpawnTick { get; set; }
 
-        public ItemTypeData RuntimeData;
+        public War3TypeData RuntimeData;
         public ItemBonus Bonus;
         public readonly List<Ability> EquippedAbilities = new();
         public List<Ability> RuntimeAbilities;
