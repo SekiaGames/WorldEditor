@@ -20,7 +20,11 @@ public abstract class Ability
     public Type MembershipFamily { get; protected set; }
     // Game.dll UnitMakeAbilityPermanent changes CAbility +38 on this instance.
     // Negative values are valid; Morph preserves only a positive count.
-    public int PermanentReferenceCount { get; internal set; }
+    public int PermanentReferenceCount
+    {
+        get => Member.Entity is { } p ? p.PermanentReferenceCount : _unattached.PermanentReferenceCount;
+        internal set { if (Member.Entity is { } p) p.PermanentReferenceCount = value; else _unattached.PermanentReferenceCount = value; }
+    }
     // CAbility +f0 is independent of explicit permanent references and item flags.
     public bool IntrinsicMorphPersistence => AbilityDispatchSystem.IntrinsicMorphPersistence(this);
     // CAbility +198: Hex/Polymorph effects, independent of visual form changes.
@@ -28,21 +32,25 @@ public abstract class Ability
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member;
-    struct UnattachedState
+    AbilityUnattachedState _unattached = new()
     {
-        public int CommandInstanceId;
-        public int ScriptHideCount;
-        public int Level;
-        public string Rawcode;
+        Level = 1,
+        Buff = new AbilityBuffState { Positive = true, Magic = true, SpellStealable = true },
+    };
+    internal AbilityCastState DetachedCast
+    {
+        get => _unattached.Cast;
+        set => _unattached.Cast = value;
     }
-    UnattachedState _unattached = new() { Level = 1 };
-    internal AbilityCastState DetachedCast;
-    internal AbilityBuffState DetachedBuff = new() { Positive = true, Magic = true, SpellStealable = true };
+    internal AbilityBuffState DetachedBuff
+    {
+        get => _unattached.Buff;
+        set => _unattached.Buff = value;
+    }
     internal ref AbilityCastState CastState =>
-        ref (Member.Entity is { } castMember ? ref castMember.Cast : ref DetachedCast);
+        ref (Member.Entity is { } castMember ? ref castMember.Cast : ref _unattached.Cast);
     internal ref AbilityBuffState BuffState =>
-        ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref DetachedBuff);
-    long _attachmentVersionFallback, _initializedAttachmentVersionFallback, _lastTickStepFallback;
+        ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref _unattached.Buff);
 
     public int CommandInstanceId
     {
@@ -54,18 +62,18 @@ public abstract class Ability
     internal AbilityContainer? AttachedContainer;
     internal long AttachmentVersion
     {
-        get => Member.Entity is { } m2 ? m2.AttachmentVersion : _attachmentVersionFallback;
-        set { if (Member.Entity is { } m2) m2.AttachmentVersion = value; else _attachmentVersionFallback = value; }
+        get => Member.Entity is { } m2 ? m2.AttachmentVersion : _unattached.AttachmentVersion;
+        set { if (Member.Entity is { } m2) m2.AttachmentVersion = value; else _unattached.AttachmentVersion = value; }
     }
     internal long InitializedAttachmentVersion
     {
-        get => Member.Entity is { } m3 ? m3.InitializedAttachmentVersion : _initializedAttachmentVersionFallback;
-        set { if (Member.Entity is { } m3) m3.InitializedAttachmentVersion = value; else _initializedAttachmentVersionFallback = value; }
+        get => Member.Entity is { } m3 ? m3.InitializedAttachmentVersion : _unattached.InitializedAttachmentVersion;
+        set { if (Member.Entity is { } m3) m3.InitializedAttachmentVersion = value; else _unattached.InitializedAttachmentVersion = value; }
     }
     internal long LastTickStep
     {
-        get => Member.Entity is { } m4 ? m4.LastTickStep : _lastTickStepFallback;
-        set { if (Member.Entity is { } m4) m4.LastTickStep = value; else _lastTickStepFallback = value; }
+        get => Member.Entity is { } m4 ? m4.LastTickStep : _unattached.LastTickStep;
+        set { if (Member.Entity is { } m4) m4.LastTickStep = value; else _unattached.LastTickStep = value; }
     }
     internal AbilityContainer.CombatAlarmLink CombatAlarmNext;
     internal int ScriptHideCount
@@ -92,11 +100,10 @@ public abstract class Ability
     ///   命令卡/学习页/AI 一律只问"有没有来源物", 与"是主动还是被动"彻底解耦,
     ///   结构上不可能再出现两边判定不一致。
     /// </summary>
-    object _sourceItemFallback;
     public object SourceItem
     {
-        get => Member.Entity is { } item ? item.SourceItem : _sourceItemFallback;
-        set { if (Member.Entity is { } item) item.SourceItem = value; else _sourceItemFallback = value; }
+        get => Member.Entity is { } item ? item.SourceItem : _unattached.SourceItem;
+        set { if (Member.Entity is { } item) item.SourceItem = value; else _unattached.SourceItem = value; }
     }
     public bool GrantedByItem => SourceItem != null;
     public ET.OpenWC3.Game.War3TypeData ObjectData { get; internal set; }
@@ -104,21 +111,20 @@ public abstract class Ability
         ObjectData.GetString("EditorName", Name)) ?? Name;
     public string OrderId;
     public string Hotkey = "";
-    float _cooldownFallback, _cdRemainingFallback, _manaCostFallback;
     public float Cooldown
     {
-        get => Member.Entity is { } cd ? cd.Cooldown : _cooldownFallback;
-        set { if (Member.Entity is { } cd) cd.Cooldown = value; else _cooldownFallback = value; }
+        get => Member.Entity is { } cd ? cd.Cooldown : _unattached.Cooldown;
+        set { if (Member.Entity is { } cd) cd.Cooldown = value; else _unattached.Cooldown = value; }
     }
     public float CdRemaining
     {
-        get => Member.Entity is { } cd ? cd.CooldownRemaining : _cdRemainingFallback;
-        set { if (Member.Entity is { } cd) cd.CooldownRemaining = value; else _cdRemainingFallback = value; }
+        get => Member.Entity is { } cd ? cd.CooldownRemaining : _unattached.CooldownRemaining;
+        set { if (Member.Entity is { } cd) cd.CooldownRemaining = value; else _unattached.CooldownRemaining = value; }
     }
     public float ManaCost
     {
-        get => Member.Entity is { } cd ? cd.ManaCost : _manaCostFallback;
-        set { if (Member.Entity is { } cd) cd.ManaCost = value; else _manaCostFallback = value; }
+        get => Member.Entity is { } cd ? cd.ManaCost : _unattached.ManaCost;
+        set { if (Member.Entity is { } cd) cd.ManaCost = value; else _unattached.ManaCost = value; }
     }
     public float CastRange = float.PositiveInfinity;
     // 物编 Targets/targs/atar 的逐级目标规则。专用技能仍可叠加自己的
@@ -172,12 +178,14 @@ public abstract class Ability
         _unattached.Level = member.Level;
         DetachedCast = member.Cast;
         DetachedBuff = member.Buff;
-        _sourceItemFallback = member.SourceItem;
-        _cooldownFallback = member.Cooldown;
-        _cdRemainingFallback = member.CooldownRemaining;
-        _manaCostFallback = member.ManaCost;
-        AutoCastActiveFallback = member.AutoCastActive;
-        NextAutoCastScanFallback = member.NextAutoCastScan;
+        _unattached.SourceItem = member.SourceItem;
+        _unattached.Cooldown = member.Cooldown;
+        _unattached.CooldownRemaining = member.CooldownRemaining;
+        _unattached.ManaCost = member.ManaCost;
+        _unattached.AutoCastActive = member.AutoCastActive;
+        _unattached.NextAutoCastScan = member.NextAutoCastScan;
+        _unattached.PermanentReferenceCount = member.PermanentReferenceCount;
+        _unattached.IsTechTreeLocked = member.IsTechTreeLocked;
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
@@ -199,23 +207,21 @@ public abstract class Ability
     // DOO 预放单位可以指定自动施法默认开启。具体自动施法行为仍由支持该模式的
     // 技能消费此状态；普通技能保留该值但不会因此自行施放。
     // 打开开关等价于 Game.dll OnAutoCastOn 踢 0xd01c2: 立即排一次扫描。
-    bool AutoCastActiveFallback { get; set; }
-    float NextAutoCastScanFallback { get; set; }
     public bool AutoCastActive
     {
-        get => Member.Entity is { } m ? m.AutoCastActive : AutoCastActiveFallback;
+        get => Member.Entity is { } m ? m.AutoCastActive : _unattached.AutoCastActive;
         set
         {
             if (AutoCastActive == value) return;
             if (Member.Entity is { } m) m.AutoCastActive = value;
-            else AutoCastActiveFallback = value;
+            else _unattached.AutoCastActive = value;
             if (value) NextAutoCastScan = 0f;
         }
     }
     internal float NextAutoCastScan
     {
-        get => Member.Entity is { } m ? m.NextAutoCastScan : NextAutoCastScanFallback;
-        set { if (Member.Entity is { } m) m.NextAutoCastScan = value; else NextAutoCastScanFallback = value; }
+        get => Member.Entity is { } m ? m.NextAutoCastScan : _unattached.NextAutoCastScan;
+        set { if (Member.Entity is { } m) m.NextAutoCastScan = value; else _unattached.NextAutoCastScan = value; }
     }
     internal const float AutoCastIdleRetrySeconds=3f;
     internal const float AutoCastPostCastMinSeconds=1f;
@@ -264,7 +270,11 @@ public abstract class Ability
     public void Enable(AbilityDisableType t) => AbilityDataSystem.Enable(this, t);
     public void SetTechTreeLocked(bool locked) => AbilityDataSystem.SetTechTreeLocked(this, locked);
 
-    public bool IsTechTreeLocked { get; internal set; }
+    public bool IsTechTreeLocked
+    {
+        get => Member.Entity is { } t ? t.IsTechTreeLocked : _unattached.IsTechTreeLocked;
+        internal set { if (Member.Entity is { } t) t.IsTechTreeLocked = value; else _unattached.IsTechTreeLocked = value; }
+    }
     public bool IsPlayerUnavailable => (_disabled & (int)AbilityDisableType.PlayerAvailability) != 0;
     // Player prohibition and research requirements independently stop passive dispatch.
     public bool IsRuntimeLocked => IsTechTreeLocked || IsPlayerUnavailable
