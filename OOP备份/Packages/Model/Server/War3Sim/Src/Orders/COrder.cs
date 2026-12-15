@@ -1,7 +1,6 @@
 ﻿namespace ET.OpenWC3;
 
 
-[EnableClass]
 public partial class COrderPoint
 {
     public COrderPoint() { }

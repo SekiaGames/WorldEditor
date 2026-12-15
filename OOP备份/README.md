@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 277 个、总行数 18,980 行（仅 .cs，按行计数）。其中普通类 463 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 277 个、总行数 18,969 行（仅 .cs，按行计数）。其中普通类 463 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -16,8 +16,9 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeWarlockStateSkills.cs` — 228 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeAbilityFactory.cs` — 223 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/UnitMotion.cs` — 221 行
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 213 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 210 行
+- `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 208 行
+
 
 
 
@@ -234,9 +235,9 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 5 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（2 个，231 行）
+### 视图层（ModelView/Client/GameView）（2 个，225 行）
 
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 213 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/SmokeBuildOrder.cs` — 18 行
 
 
@@ -246,7 +247,7 @@
 
 
 
-### 路径镜像（Src/Core/Pathing）（15 个，1,204 行）
+### 路径镜像（Src/Core/Pathing）（15 个，1,202 行）
 
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/CellRecordTable.cs` — 52 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/NativeRelationClockTimer.cs` — 27 行
@@ -260,8 +261,8 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Wake.cs` — 58 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Availability.cs` — 40 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.cs` — 37 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Initialize.cs` — 32 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs` — 28 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.Initialize.cs` — 31 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs` — 27 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.GuardReview.cs` — 23 行
 
 ### 世界门面（Src/Core/World.cs）（1 个，590 行）
@@ -302,7 +303,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 10 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 10 行
 
-### 能力（Src/Abilities）（17 个，1,541 行）
+### 能力（Src/Abilities）（17 个，1,540 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 484 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 392 行
@@ -311,7 +312,7 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilitySleepAlways.cs` — 69 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 63 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 40 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 39 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 35 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityGoldMineBase.cs` — 30 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/AbilityDisplayBuff.cs` — 16 行
@@ -341,14 +342,14 @@
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（9 个，486 行）
+### 订单族（Src/Orders）（9 个，484 行）
 
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 81 行
 - `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 79 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 62 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 52 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 32 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 51 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 31 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 26 行
 - `Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs` — 22 行
 - `Packages/Model/Server/War3Sim/Src/Orders/RootAngleOrder.cs` — 13 行

@@ -5,7 +5,6 @@ using Orders;
 using Combat;
 
 
-[EnableClass]
 public partial class CAbilityAttack
 {
     public FloatMini Data240, Data248;

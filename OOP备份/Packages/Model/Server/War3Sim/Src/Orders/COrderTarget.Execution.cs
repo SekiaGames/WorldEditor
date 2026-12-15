@@ -4,7 +4,6 @@ using ET.OpenWC3.Pathing;
 namespace ET.OpenWC3;
 
 
-[EnableClass]
 public partial class COrderTarget
 {
     // Host convenience constructor. The native data shape stays COrderTarget;

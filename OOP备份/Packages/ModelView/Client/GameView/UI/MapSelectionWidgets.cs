@@ -7,7 +7,6 @@ using NVector4 = System.Numerics.Vector4;
 
 namespace ET.WorldEditor.Game.UI;
 
-[EnableClass]
 sealed class SolidFrame : UiFrame
 {
     readonly NVector4 _color;
@@ -26,7 +25,6 @@ sealed class SolidFrame : UiFrame
     }
 }
 
-[EnableClass]
 sealed class ListViewport : UiFrame
 {
     public ListViewport(string name) : base(name) => MouseTransparent = true;
@@ -43,7 +41,6 @@ sealed class ListViewport : UiFrame
         RenderBounds.Contains(point.X, point.Y) ? base.HitTest(point) : null;
 }
 
-[EnableClass]
 sealed class MapRowButton : ButtonFrame
 {
     public readonly string MapPath;
@@ -72,7 +69,6 @@ sealed class AllianceSlotWidget
     public CheckBoxFrame Ally, Vision, Units;
     public ButtonFrame GoldHit, LumberHit;
 }
-[EnableClass]
 sealed class FrameHost : UiContainer
 {
     public Action PositionBefore;
@@ -86,7 +82,6 @@ sealed class FrameHost : UiContainer
     }
 }
 
-    [EnableClass]
 sealed class ScrollHotzone : UiFrame, IScrollTarget
     {
         readonly ScrollBarFrame _bar;
@@ -192,7 +187,6 @@ sealed class ObjectiveRow
             Title = Root.FindByName<StringFrame>("QuestItemListItemTitle" + suffix);
         }
     }
-    [EnableClass]
 sealed class SolidFill : UiFrame
     {
         readonly NVector4 _color;

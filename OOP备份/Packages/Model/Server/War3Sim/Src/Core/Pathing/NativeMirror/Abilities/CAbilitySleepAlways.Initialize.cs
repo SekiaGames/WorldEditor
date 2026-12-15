@@ -1,10 +1,9 @@
-using System;
+﻿using System;
 namespace ET.StandalonePathing.Abilities;
 
 using Unit;
 
 
-[EnableClass]
 public partial class CAbilitySleepAlways
 {
     // 4fa4a0 copies the fixed PE constant b593bc through the FloatMini setter.

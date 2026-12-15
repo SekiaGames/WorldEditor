@@ -3,7 +3,6 @@
 namespace ET.OpenWC3.Pathing;
 
 
-[EnableClass]
 public sealed partial class CAbilityMove
 {
     internal PointAttackExecution _pointAttack;
