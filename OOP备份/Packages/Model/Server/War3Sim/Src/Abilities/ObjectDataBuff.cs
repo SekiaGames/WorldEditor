@@ -12,6 +12,23 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataBuff : Buff
 {
+    public ObjectDataBuff() { }
+
+    ObjectDataBuff(bool positive, bool magic, bool timedLife, bool stealable)
+    {
+        _positive = positive;
+        _magic = magic;
+        TimedLife = timedLife;
+        _spellStealable = stealable;
+        BuffState.DisplayMarker = true;
+    }
+
+    public static ObjectDataBuff Display(bool positive = true, bool magic = true,
+        bool timedLife = false, bool stealable = false)
+        => new(positive, magic, timedLife, stealable);
+
+    public bool IsDisplayMarker => BuffState.DisplayMarker;
+
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
     protected override void OnBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);

@@ -37,9 +37,10 @@ public sealed class RuntimeManaShieldAbility(War3ObjectData objects) : Ability
     {
         if(Owner==null)return;
         War3UnitBridge.RemoveManaShield(Owner);
-        foreach(AbilityDisplayBuff old in Owner.Abilities
-                    .OfType<AbilityDisplayBuff>()
-                    .Where(buff=>ReferenceEquals(buff.SourceAbility,this)).ToArray())
+        foreach(ObjectDataBuff old in Owner.Abilities
+                    .OfType<ObjectDataBuff>()
+                    .Where(buff=>buff.IsDisplayMarker
+                        &&ReferenceEquals(buff.SourceAbility,this)).ToArray())
             Owner.RemoveAbility(old);
     }
 
