@@ -196,6 +196,15 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff FrostBreathBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.FrostBreathDamagePerSecond = damagePerSecond;
+        buff.BuffState.FrostBreathBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -211,6 +220,7 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsItemAreaBuffMarker => BuffState.ItemAreaBuffMarker;
     internal bool IsMetamorphosisBuffMarker => BuffState.MetamorphosisBuffMarker;
     internal bool IsTimedLifeBuffMarker => BuffState.TimedLifeBuffMarker;
+    internal bool IsFrostBreathBuffMarker => BuffState.FrostBreathBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -240,6 +250,7 @@ public sealed class ObjectDataBuff : Buff
         set => BuffState.MetamorphosisAlternateFormUnitId = value;
     }
     public bool TimedLifeDurationConfigured => BuffState.TimedLifeDurationConfigured;
+    public float FrostBreathDamagePerSecond => BuffState.FrostBreathDamagePerSecond;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

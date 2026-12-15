@@ -11,6 +11,8 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    internal void SpawnWaveSpecialArt(string art, UnitLegacy unit)=>
+        SpawnAttachedArt(art,unit,SpecialAttachments,ObjectDataArtLifeSpan);
     public ET.OpenWC3.Game.War3TypeData GetObjectTypeData(string typeId)=>ObjectsSource.Get(typeId);
 
 
