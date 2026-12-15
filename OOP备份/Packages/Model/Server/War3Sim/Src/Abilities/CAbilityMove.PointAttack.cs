@@ -11,9 +11,9 @@ public sealed partial class CAbilityMove
     internal PointAttackExecution PointState(COrderTarget command)=>
         command!=null&&_pointExecutions.TryGetValue(command,out var state)?state:null;
     internal bool OwnsPointAttack(COrderTarget command)=>ReferenceEquals(_pointAttack?.Command,command)&&_pointAttack!=null;
-    public MovementExecution PointAttackMover(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.ActiveMover:null;
-    public MovementExecution PointAttackTerminal(COrderTarget command)=>PointState(command)?.DiagnosticTerminalMover;
-    public MovementExecution PointAttackTravel(COrderTarget command)=>PointState(command)?.DiagnosticTravelMover;
+    public MovementExecution PointAttackMover(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.ActiveMover:default;
+    public MovementExecution PointAttackTerminal(COrderTarget command)=>PointState(command)?.DiagnosticTerminalMover ?? default;
+    public MovementExecution PointAttackTravel(COrderTarget command)=>PointState(command)?.DiagnosticTravelMover ?? default;
     public AttackMoveCursorSource PointAttackCursor(COrderTarget command)=>
         OwnsPointAttack(command)?_pointAttack.DiagnosticCursorSource:AttackMoveCursorSource.Terminal;
     public UnitLegacy PointEngagedTarget(COrderTarget command)=>OwnsPointAttack(command)?_pointAttack.EngagedTarget:null;

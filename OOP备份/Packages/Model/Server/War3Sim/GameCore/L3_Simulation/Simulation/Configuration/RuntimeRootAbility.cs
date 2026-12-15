@@ -90,7 +90,7 @@ public sealed class RootOrder : COrder
         this.host = host;
         this.point = point;
         this.orderId = orderId;
-        _approach = null;
+        _approach = default;
     }
 
     internal bool Root => orderId == 852165;

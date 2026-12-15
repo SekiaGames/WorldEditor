@@ -115,12 +115,12 @@ public sealed partial class JassGameNatives
 
         internal string DebugState => $"{Current}"
             + $"|m={(_move == null ? "-" : (_move.IsActive ? "a" : "i"))}"
-            + $"{(_move?.HasSustainedNoProgress == true ? "N" : "")}"
-            + $"{(_move?.AbandonedByUnitBlock == true ? "U" : "")}"
-            + $"{(_move?.AbandonedByFriendlyBlock == true ? "F" : "")}"
-            + $"{(_move?.TerrainGiveUp == true ? "T" : "")}"
-            + $"{(_move?.LastPlanSuppressed == true ? "P" : "")}"
-            + $"{(_move?.InitialCoarseBudgetExhausted == true ? "B" : "")}"
+            + $"{(_move.HasSustainedNoProgress ? "N" : "")}"
+            + $"{(_move.AbandonedByUnitBlock ? "U" : "")}"
+            + $"{(_move.AbandonedByFriendlyBlock ? "F" : "")}"
+            + $"{(_move.TerrainGiveUp ? "T" : "")}"
+            + $"{(_move.LastPlanSuppressed ? "P" : "")}"
+            + $"{(_move.InitialCoarseBudgetExhausted ? "B" : "")}"
             + $"|r={_arrivalRetries}/{_homeRetries}";
 
         internal static Vec2 Towards(Vec2 from, Vec2 target, float standOff)

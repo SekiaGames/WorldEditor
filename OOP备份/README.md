@@ -1,8 +1,8 @@
-# OOP备份
+﻿# OOP备份
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 352 个、总行数 36,523 行（仅 .cs，按行计数）。其中普通类 551 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 351 个、总行数 35,989 行（仅 .cs，按行计数）。其中普通类 550 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -13,7 +13,6 @@
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 542 行
 - `Packages/ModelView/Client/GameView/Rendering/War3LoadingScreenRenderer.cs` — 536 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 518 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
@@ -21,7 +20,7 @@
 
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（191 个，12,613 行）
+### 运行时技能装配（Simulation/Configuration）（191 个，12,122 行）
 
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 283 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 262 行
@@ -215,7 +214,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（54 个，13,287 行）
+### 视图层（ModelView/Client/GameView）（54 个，13,292 行）
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,210 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,073 行
@@ -272,9 +271,8 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/EconomyAdapters.cs` — 13 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AbilitiesBridge.cs` — 13 行
 
-### 路径镜像（Src/Core/Pathing）（32 个，4,468 行）
+### 路径镜像（Src/Core/Pathing）（31 个，3,926 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Move/MovementExecution.cs` — 542 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 434 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 314 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingSys.cs` — 308 行
@@ -317,7 +315,7 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
 - `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
 
-### 技能与 Buff（Src/Skills）（26 个，1,335 行）
+### 技能与 Buff（Src/Skills）（26 个，1,279 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 458 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 183 行
@@ -346,7 +344,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 11 行
 
-### 能力（Src/Abilities）（18 个，1,897 行）
+### 能力（Src/Abilities）（18 个，1,885 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 468 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 401 行
@@ -386,7 +384,7 @@
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（9 个，503 行）
+### 订单族（Src/Orders）（9 个，486 行）
 
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 87 行

@@ -49,7 +49,7 @@ public sealed class BuildOrder : COrder
     }
 
     public Vec2 Point=>_point;
-    public Vec2 MovementTarget=>_move?.MovementTarget??_point;
+    public Vec2 MovementTarget=>_move.IsValid?_move.MovementTarget:_point;
 
     // Shift 连造排队后被改令/停止整链丢弃: 与中途打断同一口径, 未开工就退款。
     // 路径终点之后的直接推进: 每 20 tick 重发一次指向建造点的移动, 借执行层
@@ -112,7 +112,7 @@ public sealed class ResumeConstructionOrder : COrder
         _contactReached=contactReached;
     }
 
-    public Vec2 MovementTarget=>_move?.MovementTarget??_structure.Pos;
+    public Vec2 MovementTarget=>_move.IsValid?_move.MovementTarget:_structure.Pos;
     public UnitLegacy Structure=>_structure;
 
     public override string ToString()=>"继续建造";

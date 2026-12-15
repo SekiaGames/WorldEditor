@@ -157,7 +157,7 @@ internal sealed class TargetAttackExecution
                 // 47cb10 -> 5def20 resolves target+34's record before creating
                 // the request. In-place upgrades replace this identity even
                 // when the target unit and texture object remain unchanged.
-                var record=attack.Chase?.RequestPathingRecord;
+                var record=attack.Chase.RequestPathingRecord;
                 if(attack.Chase!=null&&(record?.OverlayHandle??0)!=Target.PathingOverlayHandle)
                     EndChase(u,interrupted:true);
                 else if(record!=null&&(!ReferenceEquals(record.Texture,Target.PathingTexture)
@@ -322,9 +322,9 @@ internal sealed class TargetAttackExecution
         {
             var attack = _host;
             if (attack == null) return;
-            var chase=attack.ChaseStarted ? attack.Chase : null;
+            var chase=attack.ChaseStarted ? attack.Chase : default;
             attack.ChaseStarted = false;
-            attack.Chase = null;
+            attack.Chase = default;
             attack.IgnoredChaseTarget = null;
             if (chase != null) COrderDispatch.OnEnd(chase, u, interrupted);
         }
