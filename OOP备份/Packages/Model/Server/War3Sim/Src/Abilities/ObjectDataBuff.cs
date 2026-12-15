@@ -323,6 +323,18 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff LiquidFireBuff(float damage, float moveSlow, float attackSlow, bool repairAllowed)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Physical = true;
+        buff.BuffState.Magic = false;
+        buff.BuffState.Positive = false;
+        buff.BuffState.LiquidFireInitialMoveSlow = moveSlow;
+        buff.BuffState.LiquidFireInitialAttackSlow = attackSlow;
+        buff.BuffState.LiquidFireBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -349,6 +361,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsThunderClapBuffMarker => BuffState.ThunderClapBuffMarker;
     internal bool IsDoomBuffMarker => BuffState.DoomBuffMarker;
     internal bool IsWindWalkBuffMarker => BuffState.WindWalkBuffMarker;
+    internal bool IsLiquidFireBuffMarker => BuffState.LiquidFireBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -407,6 +420,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float WindWalkMoveSpeedFactor => BuffState.WindWalkMoveSpeedFactor;
     internal float WindWalkBackstabDamage => BuffState.WindWalkBackstabDamage;
     internal bool WindWalkBackstabCannotMiss => BuffState.WindWalkBackstabCannotMiss;
+    internal float LiquidFireInitialMoveSlow => BuffState.LiquidFireInitialMoveSlow;
+    internal float LiquidFireInitialAttackSlow => BuffState.LiquidFireInitialAttackSlow;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
