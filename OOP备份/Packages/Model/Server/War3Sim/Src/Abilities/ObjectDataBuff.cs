@@ -76,11 +76,22 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff EntanglingRootsBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.EntanglingRootsInitialDamagePerSecond = damagePerSecond;
+        buff.BuffState.EntanglingRootsBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
     internal bool IsPhaseShiftBuffMarker => BuffState.PhaseShiftBuffMarker;
+    internal bool IsEntanglingRootsBuffMarker => BuffState.EntanglingRootsBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
+    public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;

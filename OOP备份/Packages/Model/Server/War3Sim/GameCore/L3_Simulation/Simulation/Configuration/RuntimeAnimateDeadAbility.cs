@@ -4,7 +4,7 @@ namespace ET.OpenWC3.Game;
 
 /// <summary>CAbilityAnimateDead（AUan，死亡骑士大招）：把阵亡单位本身限时复活到施法者一方，
 /// 到期永久死亡。与圣骑士复活(Revive)的区别是：亡灵复活是临时的，且会复活双方尸体（不限友方）。
-/// 召唤骷髅是 Necromancer 的通灵(Raise Dead / RuntimeRaiseDeadAbility)，与此技能无关。</summary>
+/// 召唤骷髅是 Necromancer 的通灵(Raise Dead / Arai)，与此技能无关。</summary>
 
 
 public sealed class RuntimeAnimateDeadAbility(War3ObjectData objects) : Ability
