@@ -301,3 +301,21 @@ PY
 - **`[EnableClass]`**：Model/ModelView 程序集禁止声明非 Object 普通类，新增普通类必须加该特性。
 - **`ReferenceEquals` 不能用于 struct**：身份一律用 `Storage == other.Storage` 或 Id。
 - **分派表生成**：`AbilityNameTable`/`AbilityTargetModeTable` 是由源码批量生成的 `Type → 值` 表，新增/删除覆写时要用同样的提取脚本重生成，不要手改单条。
+
+### 9.3.2 寻路卡死：链头 `Next` 失效（本轮实测）
+
+已提交状态 `a80c0fb8`（选中回执 + solo 结算桶入链），四步复现仍卡死，本轮用世界 tick 口径探针得到：
+
+- `[GRP]`：卡死时 `grp=True members=5 inGroup=True moveReq=1 granted=0 refused=0 reason=granted` —— 组存储与成员都在、无路径配额拒绝，排除“组掉成员/配额泄漏”；
+- `[MEMBER]`（tick 240）：61/62 `moveReq=1` 确实在被遍历的组成员里；
+- `[CHAINALL]`：tick 240 之后完全不再打印 —— 链上已没有任何 hpea 成员；
+- `[LINK]`：tick 270 起 `nextNull=True groupHosts=1` —— 头节点 `Next` 为空，而组宿主仍登记在 `GroupRequestHosts`（没有走 `UnregisterOrder`）；
+- `[LINKIN]`：组宿主只在 tick 124 链接过一次，且日志 `head=(head == default) == True`（传入 head 疑似空簇句柄）；`[UNLINK]` 只有 solo 宿主被摘链，组宿主从未显式 Unlink。
+
+结论：卡死是**请求链头指针失效**——组宿主挂在（或落到）一个非世界批次的空链上，头 `Next` 变 null 后所有组员不再被 pump（`inEvent=False`），订单一直挂着。
+
+下一步：
+
+1. 打印 `CPrCluster.Next/Prev` 与 `head` 的 `Storage.Entity.Id`，确认 tick 124 的 `LinkInto` 目标是否世界批次 storage；
+2. 检查 `RegisterGroupedOrder` 的 `self` 是否在此时变成默认句柄（`War3PathingState.MovementBatch` 被重建）；
+3. 修复：批次 storage 重建时迁移已登记宿主；或在快照前按 storage 身份重挂（盲目 `LinkInto` 的自愈在上一轮把模拟卡停，必须校验身份）。
