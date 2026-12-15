@@ -176,6 +176,7 @@ public abstract class Ability
         if (this is CAbilityWarp) _unattached.Warp = member.Warp;
         if (this is CAbilityRally) _unattached.Rally = member.Rally;
         if (this is CAbilityGoldMineBase) _unattached.GoldMine = member.GoldMine;
+        if (this is ObjectDataAbility) _unattached.HardenedSkinAttempt = member.HardenedSkinAttempt;
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
@@ -298,6 +299,11 @@ public abstract class Ability
     protected bool _isPassiveOverride { get => _unattached._isPassiveOverride; set => _unattached._isPassiveOverride = value; }
     protected bool _intrinsicMorphPersistence { get => _unattached._intrinsicMorphPersistence; set => _unattached._intrinsicMorphPersistence = value; }
     protected int _incomingDamagePriority { get => _unattached._incomingDamagePriority; set => _unattached._incomingDamagePriority = value; }
+    internal int HardenedSkinAttempt
+    {
+        get => Member.Entity is { } skinMember ? skinMember.HardenedSkinAttempt : _unattached.HardenedSkinAttempt;
+        set { if (Member.Entity is { } skinMember) skinMember.HardenedSkinAttempt = value; else _unattached.HardenedSkinAttempt = value; }
+    }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)

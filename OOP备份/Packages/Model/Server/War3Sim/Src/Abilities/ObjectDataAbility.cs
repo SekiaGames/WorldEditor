@@ -9,6 +9,7 @@ public sealed class ObjectDataAbility : Ability
 {
     public ObjectDataAbility() { }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
+    public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
 
 
 
