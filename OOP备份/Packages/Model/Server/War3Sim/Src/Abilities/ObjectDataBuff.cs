@@ -373,6 +373,19 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff SilenceBuff(int attacksPrevented, float missChance = 0,
+        float moveSpeedFactor = 0, float attackSpeedFactor = 0)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.SilenceAttacksPrevented = attacksPrevented;
+        buff.BuffState.SilenceMissChance = missChance;
+        buff.BuffState.SilenceMoveSpeedFactor = moveSpeedFactor;
+        buff.BuffState.SilenceAttackSpeedFactor = attackSpeedFactor;
+        buff.BuffState.SilenceBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -403,6 +416,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsGrabTreeBuffMarker => BuffState.GrabTreeBuffMarker;
     internal bool IsItemRegenerationBuffMarker => BuffState.ItemRegenerationBuffMarker;
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
+    internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -475,6 +489,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float IllusionDamageReceivedFactor => BuffState.IllusionDamageReceivedFactor;
     internal string IllusionBuffTipFallback => BuffState.IllusionBuffTipFallback;
     internal float IllusionArtLifeSpan => ObjectDataArtLifeSpan;
+    internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
+    internal float SilenceMissChance => BuffState.SilenceMissChance;
+    internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
+    internal float SilenceAttackSpeedFactor => BuffState.SilenceAttackSpeedFactor;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
