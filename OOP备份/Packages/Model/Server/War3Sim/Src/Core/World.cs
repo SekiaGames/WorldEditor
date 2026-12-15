@@ -486,13 +486,13 @@ public sealed partial class World
     void SeedRandomState(War3SimRandomState state)
     {
         state.Rng ??= new Random(_seed);
-        state.ScriptRandom ??= new ET.StandalonePathing.Core.NativeScriptRandom(unchecked((uint)_seed));
-        state.SpellBookRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
-        state.CombatSpellRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
-        state.AttackProcRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
-        state.HardenedSkinRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
-        state.DeathDecayRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
-        state.LocustSwarmRng ??= new ET.StandalonePathing.Core.NativeRng(unchecked((uint)_seed));
+        state.ScriptRandom ??= state.AddChild<ET.StandalonePathing.Core.NativeScriptRandom, uint>(unchecked((uint)_seed));
+        state.SpellBookRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        state.CombatSpellRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        state.AttackProcRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        state.HardenedSkinRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        state.DeathDecayRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
+        state.LocustSwarmRng ??= state.AddChild<ET.StandalonePathing.Core.NativeRng, uint>(unchecked((uint)_seed));
     }
 
     War3SimRandomState RandomState => WorldEntityState?.GetComponent<War3SimRandomState>();
