@@ -386,6 +386,13 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff DivineShieldBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.DivineShieldBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -417,6 +424,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsItemRegenerationBuffMarker => BuffState.ItemRegenerationBuffMarker;
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
+    internal bool IsDivineShieldBuffMarker => BuffState.DivineShieldBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
