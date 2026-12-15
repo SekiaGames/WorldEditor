@@ -59,7 +59,7 @@ public sealed class RuntimeCallToArmsAbility : Ability
 public sealed class MilitiaTravelOrder : COrder
 {
     internal MovementExecution mover;
-    internal CPathingFootprint footprint;
+    internal CPathingFootprint? footprint;
     public RuntimeMilitiaAbility Ability{get;}
     public UnitLegacy Hall{get;}
     public bool ToMilitia{get;}

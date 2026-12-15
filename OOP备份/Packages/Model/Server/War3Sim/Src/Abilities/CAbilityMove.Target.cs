@@ -38,7 +38,7 @@ public sealed partial class CAbilityMove
     internal COrderTarget _followCommand { get => (ExistingFollowState?.FollowCommand ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowCommand = value; } }
     internal UnitLegacy _followTarget { get => (ExistingFollowState?.FollowTarget ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowTarget = value; } }
     internal MovementExecution _followMovement { get => (ExistingFollowState?.FollowMovement ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowMovement = value; } }
-    internal CPathingFootprint _followFootprint { get => (ExistingFollowState?.FollowFootprint ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowFootprint = value; } }
+    internal CPathingFootprint? _followFootprint { get => ExistingFollowState?.FollowFootprint; set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowFootprint = value; } }
     internal bool _followKeepsTarget { get => (ExistingFollowState?.FollowKeepsTarget ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowKeepsTarget = value; } }
     internal bool _followMobileTarget { get => (ExistingFollowState?.FollowMobileTarget ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowMobileTarget = value; } }
     internal bool _followAtRange { get => (ExistingFollowState?.FollowAtRange ?? default); set { UnitAbilityFollowState s = EnsureFollowState(); if (s != null) s.FollowAtRange = value; } }

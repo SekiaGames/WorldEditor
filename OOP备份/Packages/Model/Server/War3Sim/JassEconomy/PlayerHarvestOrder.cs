@@ -36,7 +36,7 @@ public sealed partial class JassGameNatives
         internal int _treeId;
         internal MovementExecution _move;
         internal Vec2 _goal;
-        internal CPathingFootprint _minePath;
+        internal CPathingFootprint? _minePath;
         internal float _timer;
 
         internal PlayerHarvestOrder(JassGameNatives owner, UnitLegacy worker, UnitLegacy mine, int treeId)
@@ -67,7 +67,7 @@ public sealed partial class JassGameNatives
         internal int _approachTicks;
         internal bool _collisionDisabled;
         internal bool _startApplied;
-        internal CPathingFootprint _homePath;
+        internal CPathingFootprint? _homePath;
         internal Vec2 _homeTarget;
         internal int _homeTicks;
         internal int _homeRetries;

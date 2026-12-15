@@ -16,7 +16,7 @@ public sealed class BuildOrder : COrder
     internal readonly Func<UnitLegacy,Vec2,COrder> _beginConstruction;
     internal readonly Action<UnitLegacy> _refund;
     internal readonly float _completionRadius;
-    internal readonly CPathingFootprint _pathingTarget;
+    internal readonly CPathingFootprint? _pathingTarget;
     internal bool _started;
     internal bool _foundationCreated;
     internal bool _refunded;
@@ -28,7 +28,7 @@ public sealed class BuildOrder : COrder
 
     public BuildOrder(Vec2 point,Func<UnitLegacy,Vec2,COrder> beginConstruction,
         Action<UnitLegacy> refund=null,float completionRadius=96f,
-        CPathingFootprint pathingTarget=null)
+        CPathingFootprint? pathingTarget=null)
     {
         _point=point;
         _beginConstruction=beginConstruction;
@@ -98,14 +98,14 @@ public sealed class ResumeConstructionOrder : COrder
 {
     internal readonly UnitLegacy _structure;
     internal readonly float _range;
-    internal readonly Func<UnitLegacy,CPathingFootprint,bool> _contactReached;
-    internal CPathingFootprint _pathingTarget;
+    internal readonly Func<UnitLegacy,CPathingFootprint?,bool> _contactReached;
+    internal CPathingFootprint? _pathingTarget;
     internal MovementExecution _move;
     internal int _approachStallTicks;
     internal bool _arrived;
 
     public ResumeConstructionOrder(UnitLegacy worker,UnitLegacy structure,float range=0f,
-        Func<UnitLegacy,CPathingFootprint,bool> contactReached=null)
+        Func<UnitLegacy,CPathingFootprint?,bool> contactReached=null)
     {
         _structure=structure;
         _range=Math.Max(0f,range);
