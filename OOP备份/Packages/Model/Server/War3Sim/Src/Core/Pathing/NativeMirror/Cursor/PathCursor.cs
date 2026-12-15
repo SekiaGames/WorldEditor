@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 namespace ET.StandalonePathing.Cursor;
 
@@ -54,7 +54,12 @@ public sealed class PathCursor
         ? _requestFineSlots.SelectMoveTarget(RefreshComparePoint ?? SharedTarget, 1f)
         : FineWaypoints.Count > 0 && _fineIndex < FineWaypoints.Count
             ? FineWaypoints[_fineIndex] : SharedTarget;
-    public SearchEngine FineEngine;                              // 细搜引擎
+    EntityRef<SearchEngine> _fineEngine;
+    public SearchEngine FineEngine
+    {
+        get => _fineEngine.Entity;
+        set => _fineEngine = value;
+    }                              // 细搜引擎
     public Placement.PlacementQuery ArcQuery;                    // 脚印占位查询上下文（FA-D5/112890）
     public int ArcClass;                                         // 尺寸档
     public long Tick;
@@ -110,7 +115,12 @@ public sealed class PathCursor
     internal void InstallRequestFineSlots(IReadOnlyList<WorldPt> slots) =>
         PathCursorFineSearchSystem.InstallRequestFineSlots(this, slots);
 
-    public SearchEngine CoarseEngine;
+    EntityRef<SearchEngine> _coarseEngine;
+    public SearchEngine CoarseEngine
+    {
+        get => _coarseEngine.Entity;
+        set => _coarseEngine = value;
+    }
     public int CoarseCellsPerWorldUnit = 1;
     public float SizeB4;
 
