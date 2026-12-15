@@ -9,30 +9,25 @@ namespace ET.OpenWC3;
 public partial class COrder
 {
 
-    struct OwnerLink
-    {
-        public UnitLegacy QueueUnit;
-    }
-    OwnerLink _ownerLink;
-    internal void ClearTargetChanged()=>_ownerLink.QueueUnit=null;
-    internal void BindOwnerQueue(UnitLegacy unit)=>_ownerLink.QueueUnit=unit;
+    internal void ClearTargetChanged()=>_state.QueueOwner=null;
+    internal void BindOwnerQueue(UnitLegacy unit)=>_state.QueueOwner=unit;
     internal void NotifyTargetChanged()
     {
-        if(_ownerLink.QueueUnit!=null&&_ownerLink.QueueUnit.HasOrders)
-            _ownerLink.QueueUnit.Orders.OnOrderTargetChanged();
+        if(_state.QueueOwner!=null&&_state.QueueOwner.HasOrders)
+            _state.QueueOwner.Orders.OnOrderTargetChanged();
     }
     // JASS 下令时保留原始 Warcraft order id，供 GetUnitCurrentOrder/GetIssuedOrderId 使用。
     public int JassOrderId { get => Field24; set => Field24 = value; }
-    public EventTargetKind EventTargetKind;
+    public EventTargetKind EventTargetKind { get => _state.EventTargetKind; set => _state.EventTargetKind = value; }
     // Item widgets live in the simulation layer; retain their identity without
     // making the core order queue depend on the JASS item implementation.
-    public object OrderTargetItem;
+    public object OrderTargetItem { get => _state.OrderTargetItem; set => _state.OrderTargetItem = value; }
     // 69bc60/6a0740: identity of the command context, null = (-1,-1).
     // Shared by one dispatch, independently of spatial MovementRequest IDs.
-    public int CommandIdentity { get; set; }
-    internal bool GroupRetained;
-    internal EntityRef<Scene> GroupRetainScene;
-    internal UnitLegacy QueueOwner => _ownerLink.QueueUnit;
+    public int CommandIdentity { get => _state.CommandIdentity; set => _state.CommandIdentity = value; }
+    internal bool GroupRetained { get => _state.GroupRetained; set => _state.GroupRetained = value; }
+    internal EntityRef<Scene> GroupRetainScene { get => _state.GroupRetainScene; set => _state.GroupRetainScene = value; }
+    internal UnitLegacy QueueOwner => _state.QueueOwner;
 
 
 
