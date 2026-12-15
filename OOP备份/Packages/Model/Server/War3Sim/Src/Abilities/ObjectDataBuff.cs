@@ -133,6 +133,29 @@ public sealed class ObjectDataBuff : Buff
         return buff;
     }
 
+    public static ObjectDataBuff AcidBombBuff(float moveReduction, float attackReduction,
+        float armorReduction, float damage, float interval)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.AcidBombMoveReduction = moveReduction;
+        buff.BuffState.AcidBombAttackReduction = attackReduction;
+        buff.BuffState.AcidBombArmorReduction = armorReduction;
+        buff.BuffState.AcidBombDamage = damage;
+        buff.BuffState.AcidBombDamageInterval = interval;
+        buff.BuffState.AcidBombBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff BattleRoarBuff(float attackDamageBonus, float armorBonus, float lifeRegeneration)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.BattleRoarAttackDamageBonus = attackDamageBonus;
+        buff.BuffState.BattleRoarArmorBonus = armorBonus;
+        buff.BuffState.BattleRoarLifeRegeneration = lifeRegeneration;
+        buff.BuffState.BattleRoarBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -143,6 +166,8 @@ public sealed class ObjectDataBuff : Buff
     internal bool IsDrunkenHazeBuffMarker => BuffState.DrunkenHazeBuffMarker;
     internal bool IsFrostNovaBuffMarker => BuffState.FrostNovaBuffMarker;
     internal bool IsBanishBuffMarker => BuffState.BanishBuffMarker;
+    internal bool IsAcidBombBuffMarker => BuffState.AcidBombBuffMarker;
+    internal bool IsBattleRoarBuffMarker => BuffState.BattleRoarBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -153,6 +178,14 @@ public sealed class ObjectDataBuff : Buff
     public float FrostNovaInitialAttackSpeedReduction => BuffState.FrostNovaInitialAttackSpeedReduction;
     public float BanishInitialMoveSpeedReduction => BuffState.BanishInitialMoveSpeedReduction;
     public float BanishInitialAttackSpeedReduction => BuffState.BanishInitialAttackSpeedReduction;
+    public float AcidBombMoveReduction => BuffState.AcidBombMoveReduction;
+    public float AcidBombAttackReduction => BuffState.AcidBombAttackReduction;
+    public float AcidBombArmorReduction => BuffState.AcidBombArmorReduction;
+    public float AcidBombDamage { get => BuffState.AcidBombDamage; set => BuffState.AcidBombDamage = value; }
+    public float AcidBombDamageInterval { get => BuffState.AcidBombDamageInterval; set => BuffState.AcidBombDamageInterval = value; }
+    public float BattleRoarAttackDamageBonus => BuffState.BattleRoarAttackDamageBonus;
+    public float BattleRoarArmorBonus => BuffState.BattleRoarArmorBonus;
+    public float BattleRoarLifeRegeneration => BuffState.BattleRoarLifeRegeneration;
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;
