@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using ET.StandalonePathing.Execution;
 namespace ET.StandalonePathing.Core;
 
 // FA-B2.2 记录链槽表：槽 = {dword0=(type<<24)|next24, ptr}；0xffffff = 链尾。
@@ -22,6 +24,12 @@ public sealed class CellRecordTable
         public uint State40;
         public int OwnerStamp = -1; // 占位登记属主簇戳（同簇豁免键；非占位记录 = -1）
         public object Owner;     // 占位登记属主（诊断/身份）（0x8fffffff / 0x60000000 两视图）
+        public bool IsOccupancy;
+        public List<(long Key, int SlotId)> Cells;
+        public List<int> SlotIds;
+        public CellPos Center;
+        public int SizeClass;
+        public RlAgent Agent;
     }
 
     public struct Slot

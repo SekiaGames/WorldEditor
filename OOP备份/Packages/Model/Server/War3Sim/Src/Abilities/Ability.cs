@@ -32,7 +32,7 @@ public abstract class Ability
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member;
-    AbilityUnattachedState _unattached = new()
+    internal AbilityUnattachedState _unattached = new()
     {
         Level = 1,
         Buff = new AbilityBuffState { Positive = true, Magic = true, SpellStealable = true },

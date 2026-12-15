@@ -16,17 +16,17 @@ public sealed class Hero : Ability
                 if (state != null && !state.Progression.Initialized)
                 {
                     ref HeroProgression progression = ref state.Progression;
-                    progression.Str = _detached.Str;
-                    progression.Agi = _detached.Agi;
-                    progression.Int = _detached.Int;
-                    progression.Primary = _detached.Primary;
-                    progression.HeroLevel = _detached.HeroLevel;
-                    progression.Xp = _detached.Xp;
-                    progression.SkillPoints = _detached.SkillPoints;
-                    progression.XpSuspended = _detached.XpSuspended;
-                    progression.AwaitingRevive = _detached.AwaitingRevive;
-                    progression.Reviving = _detached.Reviving;
-                    progression.Altar = _detached.Altar;
+                    progression.Str = _unattached.HeroProgression.Str;
+                    progression.Agi = _unattached.HeroProgression.Agi;
+                    progression.Int = _unattached.HeroProgression.Int;
+                    progression.Primary = _unattached.HeroProgression.Primary;
+                    progression.HeroLevel = _unattached.HeroProgression.HeroLevel;
+                    progression.Xp = _unattached.HeroProgression.Xp;
+                    progression.SkillPoints = _unattached.HeroProgression.SkillPoints;
+                    progression.XpSuspended = _unattached.HeroProgression.XpSuspended;
+                    progression.AwaitingRevive = _unattached.HeroProgression.AwaitingRevive;
+                    progression.Reviving = _unattached.HeroProgression.Reviving;
+                    progression.Altar = _unattached.HeroProgression.Altar;
                     progression.Initialized = true;
                 }
                 Recalculate();   // 属性派生(不依赖 World, Add 时即算);
@@ -43,13 +43,12 @@ public sealed class Hero : Ability
     }
 
     public Hero() { _intrinsicMorphPersistence = true; }
-    private HeroProgression _detached;
     private ref HeroProgression Live
     {
         get
         {
             UnitHeroAbilityState state = ET.OpenWC3.Game.HeroAbilityStateSystem.Ensure(this);
-            return ref (state != null ? ref state.Progression : ref _detached);
+            return ref (state != null ? ref state.Progression : ref _unattached.HeroProgression);
         }
     }
     public ref HeroStat Str => ref Live.Str;
