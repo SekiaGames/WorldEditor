@@ -31,6 +31,8 @@ public sealed partial class CAbilityMove : Ability
     internal COrderTarget _holdAttack;
     internal COrderPoint _moveCommand;
     internal MovementExecution _movement;
+    internal int _moveProgressTick = -1;
+    internal Vec2 _moveProgressPosition;
     internal COrderPoint _patrolCommand;
     internal COrderTarget _patrolLeg;
     internal COrderPoint _patrolRequest;

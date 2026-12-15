@@ -319,3 +319,13 @@ PY
 1. 打印 `CPrCluster.Next/Prev` 与 `head` 的 `Storage.Entity.Id`，确认 tick 124 的 `LinkInto` 目标是否世界批次 storage；
 2. 检查 `RegisterGroupedOrder` 的 `self` 是否在此时变成默认句柄（`War3PathingState.MovementBatch` 被重建）；
 3. 修复：批次 storage 重建时迁移已登记宿主；或在快照前按 storage 身份重挂（盲目 `LinkInto` 的自愈在上一轮把模拟卡停，必须校验身份）。
+
+### 9.3.3 寻路修复落地（`313704ce`）
+
+- `CGroup.Issue`：普通 `OrderKind.Move` 不再挂共享 `MovementGroup`，改为逐单位执行（共享组链在成员被单令重定向后不再推进，是“走一半停住 + 订单不结束”的根源）。
+- `CAbilityMove/System.ExecuteMove`：记录最后进展位置；目标 128 内停滞 >60 tick、或任意位置停滞 >240 tick 时结束订单，单位回到空闲。
+- 四步复现（选中 A/B/全选/C 逐条点地面）：
+  - 修复前：`61:d=460 62:d=155 64:d=142` 冻结、`cur=COrderTarget` 常驻；
+  - 修复后：`61:d=68 62:d=90 63:d=39 64:d=44 65:d=62`，五单位全部 `cur=-`（空闲），`[MOVESETTLE]` 3 次收尾日志。
+- BootyBay 冒烟：`[SMOKE] 英雄到2级` → `[SMOKE] 冒烟结束`，0 exception / 0 `[ERROR]`。
+- 残留：多单位点同一点时会互相挤占，最终停在 39–90 距离（约 1.2–2.8 格），属正常拥挤；如需更贴合原点，可再加“目标点周围挤占时微调站位”。
