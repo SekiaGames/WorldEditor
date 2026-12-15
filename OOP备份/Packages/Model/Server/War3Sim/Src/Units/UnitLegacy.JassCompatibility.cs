@@ -1,4 +1,4 @@
-namespace ET.OpenWC3;
+﻿namespace ET.OpenWC3;
 
 
 
@@ -9,15 +9,15 @@ public sealed partial class UnitLegacy
     public UnitLegacy TransportUnit => Cargo.Entity?.Carrier;
     // Cached from UnitData.race so IsUnitRace does not need object-data access at
     // query time. UsesFood is per instance because SetUnitUseFood targets a unit.
-    public int RaceId = 7;
+    public int RaceId { get => State.RaceId; set => State.RaceId = value; }
     // Preserve object-data races such as commoner, which all map to RACE_OTHER.
-    public string ObjectDataRace = "";
+    public string ObjectDataRace { get => State.ObjectDataRace; set => State.ObjectDataRace = value; }
     // UnitData.race=critters is distinct from the generic "other" race even
     // though both map to JASS RACE_OTHER. Keep the object-data distinction for
     // automatic acquisition and kill rewards.
-    public bool IsCritter;
-    public bool UsesFood = true;
-    public int UpgradeProgressPercent;
+    public bool IsCritter { get => State.IsCritter; set => State.IsCritter = value; }
+    public bool UsesFood { get => State.UsesFood; set => State.UsesFood = value; }
+    public int UpgradeProgressPercent { get => State.UpgradeProgressPercent; set => State.UpgradeProgressPercent = value; }
     public UnitRallyPoint RallyRecord => EcsUnit?.GetComponent<UnitRallyPoint>();
     internal UnitRallyPoint GetOrAddRallyRecord()
     {
@@ -58,13 +58,13 @@ public sealed partial class UnitLegacy
             ()=>World.FogOfWar?.IsVisibleForTargeting(PlayerId,target.Pos.X,target.Pos.Y)!=false,
             ()=>target.HasSharedVisionWith(PlayerId));
     }
-    public bool PermanentSleepAllowed;
+    public bool PermanentSleepAllowed { get => State.PermanentSleepAllowed; set => State.PermanentSleepAllowed = value; }
     internal EntityRef<UnitLookAt> _lookAtBound;
-    internal string _lookAtBoneFallback = "";
-    internal UnitLegacy _lookAtTargetFallback;
-    internal float _lookAtOffsetXFallback;
-    internal float _lookAtOffsetYFallback;
-    internal float _lookAtOffsetZFallback;
+    internal string _lookAtBoneFallback { get => State.LookAtBoneFallback; set => State.LookAtBoneFallback = value; }
+    internal UnitLegacy _lookAtTargetFallback { get => State.LookAtTargetFallback; set => State.LookAtTargetFallback = value; }
+    internal float _lookAtOffsetXFallback { get => State.LookAtOffsetXFallback; set => State.LookAtOffsetXFallback = value; }
+    internal float _lookAtOffsetYFallback { get => State.LookAtOffsetYFallback; set => State.LookAtOffsetYFallback = value; }
+    internal float _lookAtOffsetZFallback { get => State.LookAtOffsetZFallback; set => State.LookAtOffsetZFallback = value; }
 
     public string LookAtBone
     {
