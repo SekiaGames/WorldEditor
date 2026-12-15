@@ -2,11 +2,10 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 295 个、总行数 22,097 行（仅 .cs，按行计数）。其中普通类 485 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 292 个、总行数 21,385 行（仅 .cs，按行计数）。其中普通类 481 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
-- `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 474 行
@@ -18,6 +17,8 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 275 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/NativeAgentSpatialQuery.cs` — 273 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 254 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/NativeRelationClock.cs` — 241 行
+
 
 
 
@@ -268,11 +269,10 @@
 
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 
-### Jass 引擎门面（JassEconomy）（3 个，809 行）
+### Jass 引擎门面（JassEconomy）（1 个，141 行）
 
-- `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.Harvest.cs` — 141 行
-- `Packages/Model/Server/War3Sim/JassEconomy/JassGameNatives.cs` — 55 行
+- `Packages/Model/Server/War3Sim/JassEconomy/PlayerHarvestOrder.cs` — 141 行
+
 
 ### 技能与 Buff（Src/Skills）（26 个，1,279 行）
 
@@ -354,10 +354,9 @@
 - `Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs` — 22 行
 - `Packages/Model/Server/War3Sim/Src/Orders/RootAngleOrder.cs` — 13 行
 
-### 其它（5 个，211 行）
+### 其它（4 个，164 行）
 
 - `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
-- `Packages/Model/Share/War3Sim/Adapters/JassGameNativesCompat.cs` — 47 行
 - `Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs` — 42 行
 - `Packages/Model/Share/War3Unit/Command/War3PathMessages.cs` — 35 行
 - `Packages/Model/Share/War3Sim/Src/Components/CargoHold.cs` — 32 行

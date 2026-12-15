@@ -1,11 +1,12 @@
-using System;
+﻿using System;
 using ET.OpenWC3.Pathing;
 
 namespace ET.OpenWC3.Game;
 
 public sealed class PlayerPickupItemOrder : COrder
 {
-    internal readonly JassGameNatives _owner;
+    internal readonly EntityRef<JassGameNatives> _ownerRef;
+    internal JassGameNatives _owner => _ownerRef.Entity;
     internal readonly EntityRef<JassGameNatives.ItemRef> _item;
     internal readonly Func<UnitLegacy,JassGameNatives.ItemRef,bool> _canPick;
     internal readonly Action<UnitLegacy,JassGameNatives.ItemRef> _addItem;
@@ -14,7 +15,7 @@ public sealed class PlayerPickupItemOrder : COrder
 
     public PlayerPickupItemOrder(JassGameNatives owner, JassGameNatives.ItemRef item, Func<UnitLegacy,JassGameNatives.ItemRef,bool> canPick = null, Action<UnitLegacy,JassGameNatives.ItemRef> addItem = null)
     {
-        _owner = owner;
+        _ownerRef = owner;
         _item = item;
         _canPick = canPick;
         _addItem = addItem;
@@ -22,12 +23,13 @@ public sealed class PlayerPickupItemOrder : COrder
         JassOrderId = 851986;
     }
 
-    internal float Range => _owner.World?.GameplayConfigOrNull?.PickupItemRange ?? 250f;
+    internal float Range => _owner?.World?.GameplayConfigOrNull?.PickupItemRange ?? 250f;
 }
 
 public sealed class PlayerDropItemPointOrder : COrder
 {
-    internal readonly JassGameNatives _owner;
+    internal readonly EntityRef<JassGameNatives> _ownerRef;
+    internal JassGameNatives _owner => _ownerRef.Entity;
     internal readonly Func<UnitLegacy,JassGameNatives.ItemRef,Vec2,bool> _drop;
     internal readonly EntityRef<JassGameNatives.ItemRef> _item;
     internal readonly Vec2 _destination;
@@ -46,7 +48,8 @@ public sealed class PlayerDropItemPointOrder : COrder
 
 public sealed class ItemTargetDeliveryOrder : COrder
 {
-    internal readonly JassGameNatives _owner;
+    internal readonly EntityRef<JassGameNatives> _ownerRef;
+    internal JassGameNatives _owner => _ownerRef.Entity;
     internal readonly bool _pawn;
     internal readonly EntityRef<JassGameNatives.ItemRef> _item;
     internal readonly UnitLegacy _target;
@@ -54,7 +57,7 @@ public sealed class ItemTargetDeliveryOrder : COrder
 
     public ItemTargetDeliveryOrder(JassGameNatives owner, JassGameNatives.ItemRef item, UnitLegacy target, bool pawn)
     {
-        _owner = owner;
+        _ownerRef = owner;
         _item = item;
         _target = target;
         _pawn = pawn;
@@ -63,6 +66,6 @@ public sealed class ItemTargetDeliveryOrder : COrder
     }
 
     internal float Range => _pawn
-        ? _owner.World?.GameplayConfigOrNull?.PawnItemRange ?? 300f
-        : _owner.World?.GameplayConfigOrNull?.GiveItemRange ?? 150f;
+        ? _owner?.World?.GameplayConfigOrNull?.PawnItemRange ?? 300f
+        : _owner?.World?.GameplayConfigOrNull?.GiveItemRange ?? 150f;
 }

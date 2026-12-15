@@ -4,7 +4,6 @@ using ET.OpenWC3.Pathing;
 
 namespace ET.OpenWC3.Game;
 
-
 public sealed partial class JassGameNatives
 {
     public sealed class PlayerHarvestOrder : COrder
@@ -25,7 +24,8 @@ public sealed partial class JassGameNatives
         public UnitLegacy ReturnReceiver { get; set; }
         public bool ReturnCargoOnStart { get; init; }
 
-        internal readonly JassGameNatives _owner;
+        internal readonly EntityRef<JassGameNatives> _ownerRef;
+        internal JassGameNatives _owner => _ownerRef.Entity;
         internal readonly UnitLegacy _mine;
         internal readonly bool _returnGold;
         internal readonly int _workerId;
@@ -41,7 +41,7 @@ public sealed partial class JassGameNatives
 
         internal PlayerHarvestOrder(JassGameNatives owner, UnitLegacy worker, UnitLegacy mine, int treeId)
         {
-            _owner = owner;
+            _ownerRef = owner;
             _mine = mine;
             _treeId = treeId;
             _workerId = worker?.SimulationId ?? -1;
