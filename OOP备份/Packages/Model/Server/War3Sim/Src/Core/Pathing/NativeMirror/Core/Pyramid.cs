@@ -4,11 +4,11 @@ namespace ET.StandalonePathing.Core;
 
 
 [ET.EnableClass]
-public sealed class PyramidLevel
+public struct PyramidLevel
     {
     public int Width, Height;
     public ulong[] Entries;           // 8B/目（6f10ed40: base + (y*宽+x)*8）
-    public readonly CellRecordTable Records = new();
+    public CellRecordTable Records;
     public int VisitStamp;
 
     public static int StateOf(ulong entry, int shift) => (int)((entry >> (62 - shift)) & 3);
@@ -17,12 +17,28 @@ public sealed class PyramidLevel
 
 
 [ET.EnableClass]
-public sealed class PyramidCtx
+[EnableMethod]
+[ChildOf]
+public sealed class PyramidCtx : Entity, IAwake
     {
     public int Stamp2c;
     public int IdSource6c;          // 块分配计数器（entry id16 = 低16位；native 16 位域同限）
     public int BlockBase;           // 块记录索引基址（实现格记录按格 id 索引，块记录 = BlockBase + id16）
+    public PyramidCtxHooks Hooks;
+}
+
+public struct PyramidCtxHooks
+{
     public Func<int, int, int, int, int, int>? BlockRecordAlloc;   // (id16, tier, x, y, connector字节)
+}
+
+[EntitySystemOf(typeof(PyramidCtx))]
+public static partial class PyramidCtxSystem
+{
+    [EntitySystem]
+    private static void Awake(this PyramidCtx self)
+    {
+    }
 }
 [EnableClass]
 [EnableMethod]
@@ -43,7 +59,21 @@ public sealed class Pyramid : Entity, IAwake
     public uint BaseFreeHead = 0xFFFFFFu;
     public int VisitStamp;
 
-    public PyramidCtx Ctx = new();     // 默认上下文（测试直驱；引擎传自有 ctx）
+    EntityRef<PyramidCtx> _ctxRef;
+    public PyramidCtx Ctx
+    {
+        get
+        {
+            PyramidCtx ctx = _ctxRef.Entity;
+            if (ctx == null)
+            {
+                ctx = AddChild<PyramidCtx>();
+                _ctxRef = ctx;
+            }
+            return ctx;
+        }
+        set => _ctxRef = value;
+    }     // 默认上下文（测试直驱；引擎传自有 ctx）
     public bool BakePending;           // 重烘脏标记（占位变更后延迟到泵首统一冲刷）
 
     public PyramidLevel Level(int l) => Levels[l];
@@ -269,7 +299,7 @@ public sealed class Pyramid : Entity, IAwake
         for (int k = 0; k < LevelCount; k++)
         {
             w = (w + 1) >> 1; h = (h + 1) >> 1;
-            Levels[k] = new PyramidLevel { Width = w, Height = h, Entries = new ulong[w * h] };
+            Levels[k] = new PyramidLevel { Width = w, Height = h, Entries = new ulong[w * h], Records = new CellRecordTable() };
         }
         Bake();
     }
