@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 namespace ET.StandalonePathing.Core;
 
@@ -25,9 +25,9 @@ public sealed class PyramidCtx
     public Func<int, int, int, int, int, int>? BlockRecordAlloc;   // (id16, tier, x, y, connector字节)
 }
 [EnableClass]
-
-
-public sealed class Pyramid
+[EnableMethod]
+[ChildOf]
+public sealed class Pyramid : Entity, IAwake
 {
     public const int LevelCount = 4;
     public readonly PyramidLevel[] Levels = new PyramidLevel[LevelCount];
@@ -252,19 +252,26 @@ public sealed class Pyramid
         StampConnectionEntries(left, top, right, bottom, index);
     }
 
-    public static Pyramid Create(int width, int height, uint[]? cells = null)
+    public static Pyramid Create(ET.OpenWC3.War3SpatialMirrorState owner, int width, int height, uint[]? cells = null)
     {
-        var py = new Pyramid { BaseWidth = width, BaseHeight = height,
-            BaseCells = Normalize(cells, width * height),
-            BaseDirtyWords = new uint[((width * height) >> 5) + 1] };
+        Pyramid py = owner.AddChild<Pyramid>();
+        py.Initialize(width, height, cells);
+        return py;
+    }
+
+    internal void Initialize(int width, int height, uint[]? cells)
+    {
+        BaseWidth = width;
+        BaseHeight = height;
+        BaseCells = Normalize(cells, width * height);
+        BaseDirtyWords = new uint[((width * height) >> 5) + 1];
         int w = width, h = height;
         for (int k = 0; k < LevelCount; k++)
         {
             w = (w + 1) >> 1; h = (h + 1) >> 1;
-            py.Levels[k] = new PyramidLevel { Width = w, Height = h, Entries = new ulong[w * h] };
+            Levels[k] = new PyramidLevel { Width = w, Height = h, Entries = new ulong[w * h] };
         }
-        py.Bake();
-        return py;
+        Bake();
     }
 
     private static uint[] Normalize(uint[]? cells, int n)
@@ -431,4 +438,13 @@ public sealed class CellRecordTable
     }
 
     public ref Slot Get(int id) => ref _slots[id];
+}
+
+[EntitySystemOf(typeof(Pyramid))]
+public static partial class PyramidSystem
+{
+    [EntitySystem]
+    private static void Awake(this Pyramid self)
+    {
+    }
 }
