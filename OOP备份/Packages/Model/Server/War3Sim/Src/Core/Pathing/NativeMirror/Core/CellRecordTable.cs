@@ -29,7 +29,12 @@ public sealed class CellRecordTable
         public List<int> SlotIds;
         public CellPos Center;
         public int SizeClass;
-        public RlAgent Agent;
+        EntityRef<RlAgent> _agentRef;
+        public RlAgent Agent
+        {
+            get => _agentRef.Entity;
+            set => _agentRef = value;
+        }
     }
 
     public struct Slot

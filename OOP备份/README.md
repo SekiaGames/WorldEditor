@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 276 个、总行数 18,740 行（仅 .cs，按行计数）。其中普通类 462 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 275 个、总行数 18,539 行（仅 .cs，按行计数）。其中普通类 458 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -18,6 +18,7 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeClassicSummonAndArmorAbilities.cs` — 210 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeLocustSwarmAbility.cs` — 208 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
+
 
 
 
@@ -249,12 +250,11 @@
 
 
 
-### 路径镜像（Src/Core/Pathing）（14 个，981 行）
+### 路径镜像（Src/Core/Pathing）（13 个，780 行）
 
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/CellRecordTable.cs` — 52 行
+- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/CellRecordTable.cs` — 57 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/NativeRelationClockTimer.cs` — 27 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/Contact/CPathingFootprint.cs` — 204 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/IpseTypes.cs` — 206 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbility.Availability.cs` — 75 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Unit/CUnit.cs` — 72 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilitySleepAlways.cs` — 69 行
