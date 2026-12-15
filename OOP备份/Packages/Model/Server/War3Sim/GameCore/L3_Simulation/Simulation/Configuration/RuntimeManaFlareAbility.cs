@@ -70,7 +70,8 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
             and not RuntimeHarvestAbility and not RuntimeReturnResourceAbility
             and not RuntimeProductionQueueAbility and not RuntimeCargoHoldAbility
             and not RuntimeShadowMeldAbility and not RuntimeSentinelAbility
-            and not RuntimeTauntAbility and not RuntimeEatTreeAbility);
+            and not RuntimeTauntAbility
+            &&!(ability is ObjectDataAbility eatTree && EatTreeAbilitySystem.Matches(eatTree)));
 }
 
 public sealed class RuntimeManaFlareBuff : Buff

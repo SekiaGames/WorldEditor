@@ -261,6 +261,27 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff EatTreeBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.EatTreeBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff SoulBurnBuff(float damageAmount, float damagePeriod,
+        float damagePenalty, float moveReduction = 0, float attackSpeedReduction = 0)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.SoulBurnDamageAmount = damageAmount;
+        buff.BuffState.SoulBurnDamagePeriod = damagePeriod;
+        buff.BuffState.SoulBurnDamagePenalty = damagePenalty;
+        buff.BuffState.SoulBurnMoveReduction = moveReduction;
+        buff.BuffState.SoulBurnAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.SoulBurnBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -282,6 +303,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsPolymorphBuffMarker => BuffState.PolymorphBuffMarker;
     internal bool IsCarrionBeetleBuffMarker => BuffState.CarrionBeetleBuffMarker;
     internal bool IsLightningShieldAoeBuffMarker => BuffState.LightningShieldAoeBuffMarker;
+    internal bool IsEatTreeBuffMarker => BuffState.EatTreeBuffMarker;
+    internal bool IsSoulBurnBuffMarker => BuffState.SoulBurnBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -322,6 +345,11 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public bool PolymorphCargoCostActive => BuffState.PolymorphCargoCostActive;
     public int PolymorphCargoCost => BuffState.PolymorphCargoCost;
     public float CarrionBeetleInitialDuration => BuffState.CarrionBeetleInitialDuration;
+    public float SoulBurnDamageAmount => BuffState.SoulBurnDamageAmount;
+    public float SoulBurnDamagePeriod => BuffState.SoulBurnDamagePeriod;
+    public float SoulBurnDamagePenalty => BuffState.SoulBurnDamagePenalty;
+    public float SoulBurnMoveReduction => BuffState.SoulBurnMoveReduction;
+    public float SoulBurnAttackSpeedReduction => BuffState.SoulBurnAttackSpeedReduction;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
