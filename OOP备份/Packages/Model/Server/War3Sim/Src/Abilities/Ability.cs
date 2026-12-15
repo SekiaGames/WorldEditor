@@ -177,7 +177,13 @@ public abstract class Ability
         if (this is CAbilityWarp) _unattached.Warp = member.Warp;
         if (this is CAbilityRally) _unattached.Rally = member.Rally;
         if (this is CAbilityGoldMineBase) _unattached.GoldMine = member.GoldMine;
-        if (this is ObjectDataAbility) _unattached.HardenedSkinAttempt = member.HardenedSkinAttempt;
+        if (this is ObjectDataAbility)
+        {
+            _unattached.HardenedSkinAttempt = member.HardenedSkinAttempt;
+            _unattached.ChaosApplied = member.ChaosApplied;
+            _unattached.ExhumeElapsed = member.ExhumeElapsed;
+            _unattached.LastPlacedMine = member.LastPlacedMine;
+        }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
@@ -309,6 +315,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } sourceMember ? sourceMember.ObjectsSource : _unattached.ObjectsSource;
         set { if (Member.Entity is { } sourceMember) sourceMember.ObjectsSource = value; else _unattached.ObjectsSource = value; }
+    }
+    internal bool ChaosApplied
+    {
+        get => Member.Entity is { } chaosMember ? chaosMember.ChaosApplied : _unattached.ChaosApplied;
+        set { if (Member.Entity is { } chaosMember) chaosMember.ChaosApplied = value; else _unattached.ChaosApplied = value; }
+    }
+    internal float ExhumeElapsed
+    {
+        get => Member.Entity is { } exhumeMember ? exhumeMember.ExhumeElapsed : _unattached.ExhumeElapsed;
+        set { if (Member.Entity is { } exhumeMember) exhumeMember.ExhumeElapsed = value; else _unattached.ExhumeElapsed = value; }
+    }
+    internal UnitLegacy LastPlacedMine
+    {
+        get => Member.Entity is { } mineMember ? mineMember.LastPlacedMine : _unattached.LastPlacedMine;
+        set { if (Member.Entity is { } mineMember) mineMember.LastPlacedMine = value; else _unattached.LastPlacedMine = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
