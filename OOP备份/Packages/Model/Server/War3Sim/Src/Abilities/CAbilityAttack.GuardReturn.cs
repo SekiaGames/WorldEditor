@@ -1,5 +1,4 @@
-using System;
-using NativeAttack=ET.StandalonePathing.Abilities.CAbilityAttack;
+﻿using System;
 
 namespace ET.OpenWC3;
 

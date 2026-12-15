@@ -1,6 +1,5 @@
 ﻿﻿using System;
 using ET.OpenWC3.Pathing;
-using NativeAttack=ET.StandalonePathing.Abilities.CAbilityAttack;
 
 namespace ET.OpenWC3.Game;
 
@@ -27,7 +26,7 @@ public sealed class RuntimeRootAbility : Ability
 
     // 419230 -> 03d5c0 reads the current map's RootAngle into logical facing.
     // NativeFacingPresentation continues the visual turn independently.
-    internal void ApplyRootAngle()=>Owner.Transform.SetFacing(NativeAttack.RootAngle40f760(
+    internal void ApplyRootAngle()=>Owner.Transform.SetFacing(CAbilityAttackSystem.RootAngle40f760(
         Owner.World?.GameplayConfigOrNull?.RootAngle??War3GameplayConfig.Default.RootAngle));
     public void ApplyWeapons(bool rooted)
     {
