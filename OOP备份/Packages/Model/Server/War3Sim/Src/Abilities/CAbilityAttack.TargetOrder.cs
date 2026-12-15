@@ -8,7 +8,7 @@ public sealed partial class CAbilityAttack
 
 
     public bool HasPendingExecution => _targetExecution != null;
-    internal TargetAttackExecution _targetExecution;
+    internal TargetAttackExecution _targetExecution { get => AttackState.TargetExecution; set => AttackState.TargetExecution = value; }
 
     public void RestartAcquisition(UnitLegacy unit) => CAbilityAttackSystem.RestartAcquisition(this, unit);
     public bool ExecuteAttack(UnitLegacy unit,float dt) => CAbilityAttackSystem.Execute(this, unit, dt);

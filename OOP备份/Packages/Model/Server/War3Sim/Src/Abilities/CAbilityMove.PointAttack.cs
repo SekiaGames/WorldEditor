@@ -5,8 +5,6 @@ namespace ET.OpenWC3.Pathing;
 
 public sealed partial class CAbilityMove
 {
-    internal PointAttackExecution _pointAttack;
-    internal readonly ConditionalWeakTable<COrderTarget,PointAttackExecution> _pointExecutions=new();
     internal PointAttackExecution PointState(COrderTarget command)=>
         command!=null&&_pointExecutions.TryGetValue(command,out var state)?state:null;
     internal bool OwnsPointAttack(COrderTarget command)=>ReferenceEquals(_pointAttack?.Command,command)&&_pointAttack!=null;

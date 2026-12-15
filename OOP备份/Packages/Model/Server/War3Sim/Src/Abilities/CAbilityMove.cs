@@ -24,22 +24,24 @@ public sealed partial class CAbilityMove : Ability
         set => MoveAbilityStateSystem.SetMovementDisabled(this, value);
     }
  // Built-in command provider, not a castable spell.
-    public uint Flags20;
+    public uint Flags20 { get => MoveState.Flags20; set => MoveState.Flags20 = value; }
 
     public bool IsHolding => (Flags20 & 0x200) != 0;
-    internal COrder _holdCommand;
-    internal COrderTarget _holdAttack;
-    internal COrderPoint _moveCommand;
-    internal MovementExecution _movement;
-    internal int _moveProgressTick = -1;
-    internal float _moveMinDistance = float.MaxValue;
-    internal Vec2 _moveProgressPosition;
-    internal COrderPoint _patrolCommand;
-    internal COrderTarget _patrolLeg;
-    internal COrderPoint _patrolRequest;
-    internal COrderPoint _initialPatrolCycle;
-    internal bool _patrolDeferred;
-    internal Func<bool> _availabilityQuery;
+    internal COrder _holdCommand { get => MoveState.HoldCommand; set => MoveState.HoldCommand = value; }
+    internal COrderTarget _holdAttack { get => MoveState.HoldAttack; set => MoveState.HoldAttack = value; }
+    internal COrderPoint _moveCommand { get => MoveState.MoveCommand; set => MoveState.MoveCommand = value; }
+    internal MovementExecution _movement { get => MoveState.Movement; set => MoveState.Movement = value; }
+    internal int _moveProgressTick { get => MoveState.MoveProgressTick; set => MoveState.MoveProgressTick = value; }
+    internal float _moveMinDistance { get => MoveState.MoveMinDistance; set => MoveState.MoveMinDistance = value; }
+    internal Vec2 _moveProgressPosition { get => MoveState.MoveProgressPosition; set => MoveState.MoveProgressPosition = value; }
+    internal COrderPoint _patrolCommand { get => MoveState.PatrolCommand; set => MoveState.PatrolCommand = value; }
+    internal COrderTarget _patrolLeg { get => MoveState.PatrolLeg; set => MoveState.PatrolLeg = value; }
+    internal COrderPoint _patrolRequest { get => MoveState.PatrolRequest; set => MoveState.PatrolRequest = value; }
+    internal COrderPoint _initialPatrolCycle { get => MoveState.InitialPatrolCycle; set => MoveState.InitialPatrolCycle = value; }
+    internal bool _patrolDeferred { get => MoveState.PatrolDeferred; set => MoveState.PatrolDeferred = value; }
+    internal Func<bool> _availabilityQuery { get => MoveState.AvailabilityQuery; set => MoveState.AvailabilityQuery = value; }
+    internal System.Runtime.CompilerServices.ConditionalWeakTable<COrderTarget, PointAttackExecution> _pointExecutions => MoveState.PointExecutions;
+    internal PointAttackExecution _pointAttack { get => MoveState.PointAttack; set => MoveState.PointAttack = value; }
 
     // Projection of installed simulation state. Native +268 also consults
     // object/tech/cheat services whose full lifecycle is still being migrated.

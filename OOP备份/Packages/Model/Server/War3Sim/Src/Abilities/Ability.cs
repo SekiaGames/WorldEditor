@@ -47,6 +47,20 @@ public abstract class Ability
         ref (Member.Entity is { } castMember ? ref castMember.Cast : ref _unattached.Cast);
     internal ref AbilityBuffState BuffState =>
         ref (Member.Entity is { } buffMember ? ref buffMember.Buff : ref _unattached.Buff);
+    internal AbilityAttackState DetachedAttack
+    {
+        get => _unattached.Attack;
+        set => _unattached.Attack = value;
+    }
+    internal AbilityMoveState DetachedMove
+    {
+        get => _unattached.Move;
+        set => _unattached.Move = value;
+    }
+    internal ref AbilityAttackState AttackState =>
+        ref (Member.Entity is { } attackMember ? ref attackMember.Attack : ref _unattached.Attack);
+    internal ref AbilityMoveState MoveState =>
+        ref (Member.Entity is { } moveMember ? ref moveMember.Move : ref _unattached.Move);
 
     public int CommandInstanceId
     {
@@ -178,6 +192,8 @@ public abstract class Ability
         _unattached.NextAutoCastScan = member.NextAutoCastScan;
         _unattached.PermanentReferenceCount = member.PermanentReferenceCount;
         _unattached.IsTechTreeLocked = member.IsTechTreeLocked;
+        if (this is CAbilityAttack) _unattached.Attack = member.Attack;
+        if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
