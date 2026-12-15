@@ -193,6 +193,8 @@ public abstract class Ability
             _unattached.ClusterRocketsEffect = member.ClusterRocketsEffect;
             _unattached.ClusterRocketsAreaArt = member.ClusterRocketsAreaArt;
             _unattached.DevourDamageClock = member.DevourDamageClock;
+            _unattached.TranquilityRegenMarker = member.TranquilityRegenMarker;
+            _unattached.TranquilityRegenRate = member.TranquilityRegenRate;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -394,6 +396,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } devourMember ? devourMember.DevourDamageClock : _unattached.DevourDamageClock;
         set { if (Member.Entity is { } devourMember) devourMember.DevourDamageClock = value; else _unattached.DevourDamageClock = value; }
+    }
+    internal bool TranquilityRegenMarker
+    {
+        get => Member.Entity is { } regenMember ? regenMember.TranquilityRegenMarker : _unattached.TranquilityRegenMarker;
+        set { if (Member.Entity is { } regenMember) regenMember.TranquilityRegenMarker = value; else _unattached.TranquilityRegenMarker = value; }
+    }
+    internal float TranquilityRegenRate
+    {
+        get => Member.Entity is { } regenRateMember ? regenRateMember.TranquilityRegenRate : _unattached.TranquilityRegenRate;
+        set { if (Member.Entity is { } regenRateMember) regenRateMember.TranquilityRegenRate = value; else _unattached.TranquilityRegenRate = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
