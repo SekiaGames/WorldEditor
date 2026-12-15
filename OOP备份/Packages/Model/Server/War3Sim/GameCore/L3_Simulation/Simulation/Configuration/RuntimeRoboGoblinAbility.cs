@@ -36,8 +36,8 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
             if(!RuntimeAbilityNumbers.ResolveBaseCode(objects.GetAbility(rawcode))
                 .Equals("ANde",StringComparison.OrdinalIgnoreCase))continue;
             string upgraded=rawcode;
-            foreach(var engineering in Owner.Abilities.OfType<RuntimeEngineeringUpgradeAbility>())
-                upgraded=engineering.ResolveUpgradeId(upgraded);
+            foreach(var engineering in Owner.Abilities.OfType<ObjectDataAbility>().Where(EngineeringUpgradeSystem.Matches))
+                upgraded=EngineeringUpgradeSystem.ResolveUpgradeId(engineering,upgraded);
             desired.Add(upgraded);
         }
         // 6777d0/6770b0 declares missing destination skills and removes old
