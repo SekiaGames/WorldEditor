@@ -453,6 +453,16 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff ColdArrowsBuff(float moveSpeedReduction, float attackSpeedReduction)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.ColdArrowsInitialMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.ColdArrowsInitialAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.ColdArrowsBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -491,6 +501,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsSleepProtectionBuffMarker => BuffState.SleepProtectionBuffMarker;
     internal bool IsRoarBuffMarker => BuffState.RoarBuffMarker;
     internal bool IsDrainBonusBuffMarker => BuffState.DrainBonusBuffMarker;
+    internal bool IsColdArrowsBuffMarker => BuffState.ColdArrowsBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -570,6 +581,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float RoarInitialManaRegeneration => BuffState.RoarInitialManaRegeneration;
     internal float DrainBonusLifeDecayPerSecond => BuffState.DrainBonusLifeDecayPerSecond;
     internal float DrainBonusManaDecayPerSecond => BuffState.DrainBonusManaDecayPerSecond;
+    internal float ColdArrowsInitialMoveSpeedReduction => BuffState.ColdArrowsInitialMoveSpeedReduction;
+    internal float ColdArrowsInitialAttackSpeedReduction => BuffState.ColdArrowsInitialAttackSpeedReduction;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

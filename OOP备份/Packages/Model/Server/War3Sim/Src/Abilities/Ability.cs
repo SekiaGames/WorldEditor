@@ -196,6 +196,7 @@ public abstract class Ability
             _unattached.TranquilityRegenMarker = member.TranquilityRegenMarker;
             _unattached.TranquilityRegenRate = member.TranquilityRegenRate;
             _unattached.FlamingArrowsManualCommand = member.FlamingArrowsManualCommand;
+            _unattached.ColdArrowsManualCommand = member.ColdArrowsManualCommand;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -424,6 +425,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } flamingMember ? flamingMember.FlamingArrowsManualCommand : _unattached.FlamingArrowsManualCommand;
         set { if (Member.Entity is { } flamingMember) flamingMember.FlamingArrowsManualCommand = value; else _unattached.FlamingArrowsManualCommand = value; }
+    }
+    internal COrderTarget ColdArrowsManualCommand
+    {
+        get => Member.Entity is { } coldArrowsMember ? coldArrowsMember.ColdArrowsManualCommand : _unattached.ColdArrowsManualCommand;
+        set { if (Member.Entity is { } coldArrowsMember) coldArrowsMember.ColdArrowsManualCommand = value; else _unattached.ColdArrowsManualCommand = value; }
     }
     internal bool PocketFactoryProductionMarker
     {
