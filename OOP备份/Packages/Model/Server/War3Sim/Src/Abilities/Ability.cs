@@ -9,7 +9,7 @@ using static AbilityDataSystem;
 [EnableClass]
 public abstract class Ability
 {
-    public UnitLegacy Owner;
+    public UnitLegacy Owner { get => _unattached.Owner; set => _unattached.Owner = value; }
     public string Name => AbilityNameTable.Resolve(this);
     public string Rawcode
     {
@@ -17,7 +17,7 @@ public abstract class Ability
         set {string old=_unattached.Rawcode??"";if(old==value)return;_unattached.Rawcode=value;Owner?.World?.OnAbilityMembershipKeyChanged(this,old);}
     }
     // Opt-in membership family; ordinary abilities do not populate this index.
-    public Type MembershipFamily { get; protected set; }
+    public Type MembershipFamily { get => _unattached.MembershipFamily; protected set => _unattached.MembershipFamily = value; }
     // Game.dll UnitMakeAbilityPermanent changes CAbility +38 on this instance.
     // Negative values are valid; Morph preserves only a positive count.
     public int PermanentReferenceCount
@@ -32,11 +32,7 @@ public abstract class Ability
     // Spell Book 动态创建的子技能记录其容器。子技能仍参与模拟/JASS，
     // 但命令卡只显示容器本身，避免把隐藏被动和内部技能摊到主面板。
     internal EntityRef<AbilityAspect> Member;
-    internal AbilityUnattachedState _unattached = new()
-    {
-        Level = 1,
-        Buff = new AbilityBuffState { Positive = true, Magic = true, SpellStealable = true },
-    };
+    internal AbilityUnattachedState _unattached = new();
     internal AbilityCastState DetachedCast
     {
         get => _unattached.Cast;
@@ -59,7 +55,7 @@ public abstract class Ability
     }
     // Registration is independent of command-card identity. Removal cancels
     // pending dispatch; reattaching the same object creates a new registration.
-    internal AbilityContainer? AttachedContainer;
+    internal AbilityContainer? AttachedContainer { get => _unattached.AttachedContainer; set => _unattached.AttachedContainer = value; }
     internal long AttachmentVersion
     {
         get => Member.Entity is { } m2 ? m2.AttachmentVersion : _unattached.AttachmentVersion;
@@ -75,17 +71,17 @@ public abstract class Ability
         get => Member.Entity is { } m4 ? m4.LastTickStep : _unattached.LastTickStep;
         set { if (Member.Entity is { } m4) m4.LastTickStep = value; else _unattached.LastTickStep = value; }
     }
-    internal AbilityContainer.CombatAlarmLink CombatAlarmNext;
+    internal AbilityContainer.CombatAlarmLink CombatAlarmNext { get => _unattached.CombatAlarmNext; set => _unattached.CombatAlarmNext = value; }
     internal int ScriptHideCount
     {
         get => Member.Entity is { } hide ? hide.ScriptHideCount : _unattached.ScriptHideCount;
         set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _unattached.ScriptHideCount = value; }
     }
     public bool HiddenFromCommandCard => ScriptHideCount > 0;
-    public bool NativeCommandProviderEmpty { get; protected set; }
+    public bool NativeCommandProviderEmpty { get => _unattached.NativeCommandProviderEmpty; protected set => _unattached.NativeCommandProviderEmpty = value; }
 
-    public string ContainerRawcode { get; set; } = "";
-    public Ability ContainerAbility { get; set; }
+    public string ContainerRawcode { get => _unattached.ContainerRawcode; set => _unattached.ContainerRawcode = value; }
+    public Ability ContainerAbility { get => _unattached.ContainerAbility; set => _unattached.ContainerAbility = value; }
     /// <summary>
     /// 该能力由**哪个物品**授予; null = 单位自身的能力(英雄技能/普通单位的原生技能)。
     ///
@@ -106,11 +102,11 @@ public abstract class Ability
         set { if (Member.Entity is { } item) item.SourceItem = value; else _unattached.SourceItem = value; }
     }
     public bool GrantedByItem => SourceItem != null;
-    public ET.OpenWC3.Game.War3TypeData ObjectData { get; internal set; }
+    public ET.OpenWC3.Game.War3TypeData ObjectData { get => _unattached.ObjectData; internal set => _unattached.ObjectData = value; }
     public string DisplayName => ObjectData.GetString("Name",
         ObjectData.GetString("EditorName", Name)) ?? Name;
-    public string OrderId;
-    public string Hotkey = "";
+    public string OrderId { get => _unattached.OrderId; set => _unattached.OrderId = value; }
+    public string Hotkey { get => _unattached.Hotkey; set => _unattached.Hotkey = value; }
     public float Cooldown
     {
         get => Member.Entity is { } cd ? cd.Cooldown : _unattached.Cooldown;
@@ -126,40 +122,36 @@ public abstract class Ability
         get => Member.Entity is { } cd ? cd.ManaCost : _unattached.ManaCost;
         set { if (Member.Entity is { } cd) cd.ManaCost = value; else _unattached.ManaCost = value; }
     }
-    public float CastRange = float.PositiveInfinity;
+    public float CastRange { get => _unattached.CastRange; set => _unattached.CastRange = value; }
     // 物编 Targets/targs/atar 的逐级目标规则。专用技能仍可叠加自己的
     // 语义校验，但不能绕过地图配置中的 self/notself、阵营和单位分类。
-    public TargetFlags ConfiguredTargets { get; internal set; }
-    public bool HasConfiguredTargets { get; internal set; }
-    public float ConfiguredAreaOfEffect { get; internal set; }
-    public IReadOnlyList<string> BuffRawcodes { get; internal set; } = Array.Empty<string>();
-    public IReadOnlyList<string> CasterArts { get; internal set; } = Array.Empty<string>();
-    public IReadOnlyList<string> TargetArts { get; internal set; } = Array.Empty<string>();
+    public TargetFlags ConfiguredTargets { get => _unattached.ConfiguredTargets; internal set => _unattached.ConfiguredTargets = value; }
+    public bool HasConfiguredTargets { get => _unattached.HasConfiguredTargets; internal set => _unattached.HasConfiguredTargets = value; }
+    public float ConfiguredAreaOfEffect { get => _unattached.ConfiguredAreaOfEffect; internal set => _unattached.ConfiguredAreaOfEffect = value; }
+    public IReadOnlyList<string> BuffRawcodes { get => _unattached.BuffRawcodes; internal set => _unattached.BuffRawcodes = value; }
+    public IReadOnlyList<string> CasterArts { get => _unattached.CasterArts; internal set => _unattached.CasterArts = value; }
+    public IReadOnlyList<string> TargetArts { get => _unattached.TargetArts; internal set => _unattached.TargetArts = value; }
     // Persistent attachments can have independent lifecycles (Sphere orbs).
-    public IReadOnlyList<string> LightningEffects { get; internal set; } = Array.Empty<string>();
-    public bool HasPersistentTargetArts { get; protected set; }
+    public IReadOnlyList<string> LightningEffects { get => _unattached.LightningEffects; internal set => _unattached.LightningEffects = value; }
+    public bool HasPersistentTargetArts { get => _unattached.HasPersistentTargetArts; protected set => _unattached.HasPersistentTargetArts = value; }
     internal void SetPersistentTargetArts(bool v)=>HasPersistentTargetArts=v;
-    public bool HasPersistentCasterArts { get; protected set; }
-    public IReadOnlyList<string> CasterAttachments { get; internal set; }
-        = new[] { "origin" };
-    public IReadOnlyList<string> TargetAttachments { get; internal set; }
-        = new[] { "origin" };
-    public IReadOnlyList<string> EffectAttachments { get; internal set; }
-        = new[] { "origin" };
-    public IReadOnlyList<string> SpecialAttachments { get; internal set; }
-        = new[] { "origin" };
-    public IReadOnlyList<string> SpecialArts { get; internal set; } = Array.Empty<string>();
-    public IReadOnlyList<string> EffectArts { get; internal set; } = Array.Empty<string>();
-    public IReadOnlyList<string> AreaEffectArts { get; internal set; } = Array.Empty<string>();
+    public bool HasPersistentCasterArts { get => _unattached.HasPersistentCasterArts; protected set => _unattached.HasPersistentCasterArts = value; }
+    public IReadOnlyList<string> CasterAttachments { get => _unattached.CasterAttachments; internal set => _unattached.CasterAttachments = value; }
+    public IReadOnlyList<string> TargetAttachments { get => _unattached.TargetAttachments; internal set => _unattached.TargetAttachments = value; }
+    public IReadOnlyList<string> EffectAttachments { get => _unattached.EffectAttachments; internal set => _unattached.EffectAttachments = value; }
+    public IReadOnlyList<string> SpecialAttachments { get => _unattached.SpecialAttachments; internal set => _unattached.SpecialAttachments = value; }
+    public IReadOnlyList<string> SpecialArts { get => _unattached.SpecialArts; internal set => _unattached.SpecialArts = value; }
+    public IReadOnlyList<string> EffectArts { get => _unattached.EffectArts; internal set => _unattached.EffectArts = value; }
+    public IReadOnlyList<string> AreaEffectArts { get => _unattached.AreaEffectArts; internal set => _unattached.AreaEffectArts = value; }
     public IReadOnlyList<string> RuntimePreloadArts => AbilityValueDispatch.RuntimePreloadArts(this);
-    public bool HasPersistentSpecialArts { get; internal set; }
-    public string MissileArt { get; internal set; } = "";
-    public float MissileSpeed { get; internal set; }
-    public float MissileArc { get; internal set; }
-    public bool MissileHoming { get; internal set; } = true;
-    internal string _castAnimationPrimaryTag = "Spell";
-    internal IReadOnlyList<string> _castAnimationSecondaryTags = Array.Empty<string>();
-    internal bool _castAnimationOverridden;
+    public bool HasPersistentSpecialArts { get => _unattached.HasPersistentSpecialArts; internal set => _unattached.HasPersistentSpecialArts = value; }
+    public string MissileArt { get => _unattached.MissileArt; internal set => _unattached.MissileArt = value; }
+    public float MissileSpeed { get => _unattached.MissileSpeed; internal set => _unattached.MissileSpeed = value; }
+    public float MissileArc { get => _unattached.MissileArc; internal set => _unattached.MissileArc = value; }
+    public bool MissileHoming { get => _unattached.MissileHoming; internal set => _unattached.MissileHoming = value; }
+    internal string _castAnimationPrimaryTag { get => _unattached._castAnimationPrimaryTag; set => _unattached._castAnimationPrimaryTag = value; }
+    internal IReadOnlyList<string> _castAnimationSecondaryTags { get => _unattached._castAnimationSecondaryTags; set => _unattached._castAnimationSecondaryTags = value; }
+    internal bool _castAnimationOverridden { get => _unattached._castAnimationOverridden; set => _unattached._castAnimationOverridden = value; }
     public string CastAnimationPrimaryTag => _castAnimationPrimaryTag;
     public IReadOnlyList<string> CastAnimationSecondaryTags => _castAnimationSecondaryTags;
     protected void OverrideCastAnimation(string primary, IReadOnlyList<string> secondary)
@@ -168,10 +160,10 @@ public abstract class Ability
         _castAnimationPrimaryTag = primary;
         _castAnimationSecondaryTags = secondary;
     }
-    public string CasterAttachment { get; internal set; } = "origin";
-    public string TargetAttachment { get; internal set; } = "origin";
-    public string EffectAttachment { get; internal set; } = "origin";
-    public string SpecialAttachment { get; internal set; } = "origin";
+    public string CasterAttachment { get => _unattached.CasterAttachment; internal set => _unattached.CasterAttachment = value; }
+    public string TargetAttachment { get => _unattached.TargetAttachment; internal set => _unattached.TargetAttachment = value; }
+    public string EffectAttachment { get => _unattached.EffectAttachment; internal set => _unattached.EffectAttachment = value; }
+    public string SpecialAttachment { get => _unattached.SpecialAttachment; internal set => _unattached.SpecialAttachment = value; }
 
     internal void StashMemberState(AbilityAspect member)
     {
@@ -202,8 +194,8 @@ public abstract class Ability
         set { if (Member.Entity is { } lv) lv.Level = value; else _unattached.Level = value; }
     }
     public int ReactionNextTick { get => CastState.ReactionNextTick; set => CastState.ReactionNextTick = value; }
-    public int MaxLevel = 1;
-    public bool Learnable = false; // 需消耗技能点学习
+    public int MaxLevel { get => _unattached.MaxLevel; set => _unattached.MaxLevel = value; }
+    public bool Learnable { get => _unattached.Learnable; set => _unattached.Learnable = value; } // 需消耗技能点学习
     // DOO 预放单位可以指定自动施法默认开启。具体自动施法行为仍由支持该模式的
     // 技能消费此状态；普通技能保留该值但不会因此自行施放。
     // 打开开关等价于 Game.dll OnAutoCastOn 踢 0xd01c2: 立即排一次扫描。
@@ -228,10 +220,10 @@ public abstract class Ability
     public bool SupportsAutoCast => CastState.AutoCastSupported;
     // A live modifier may suspend construction without pausing the unit's
     // whole update loop (the modifier must still tick and expire).
-    public bool PausesConstruction { get; protected set; }
+    public bool PausesConstruction { get => _unattached.PausesConstruction; protected set => _unattached.PausesConstruction = value; }
     // Combat autocasts may temporarily preempt movement/attack orders and resume them
     // after the cast. Worker maintenance abilities override this to remain idle-only.
-    public bool AutoCastPreemptsOrders { get; protected set; } = true;
+    public bool AutoCastPreemptsOrders { get => _unattached.AutoCastPreemptsOrders; protected set => _unattached.AutoCastPreemptsOrders = value; }
     // 返回自动施法订单的目标。攻击法球只消费 AutoCastActive，不需要主动找目标。
     public bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         AbilityAutoCastDispatch.TryAcquire(this, out target, out point);
@@ -244,9 +236,9 @@ public abstract class Ability
         AbilityPassiveKind.Castable => false,
         _ => _nativePassive,
     };
-    public bool Ultimate = false;  // 终极技能(需英雄 6 级)
-    public Type Prereq;            // 前置技能类型(学本技能需先学过 Prereq 且达指定等级)
-    public int PrereqLevel = 1;    // 前置所需等级
+    public bool Ultimate { get => _unattached.Ultimate; set => _unattached.Ultimate = value; }  // 终极技能(需英雄 6 级)
+    public Type Prereq { get => _unattached.Prereq; set => _unattached.Prereq = value; }            // 前置技能类型(学本技能需先学过 Prereq 且达指定等级)
+    public int PrereqLevel { get => _unattached.PrereqLevel; set => _unattached.PrereqLevel = value; }    // 前置所需等级
     // 3fa3b0 reads the first reqLevel from metadata; absent metadata returns 1.
     // This is not RequiredHeroLevel(rank), which clamps and adds level skips.
 
@@ -299,15 +291,15 @@ public abstract class Ability
     // 目标单位在 SpellEffect 事件已发出、实际效果结算前获得一次拦截机会。
     // Spell Shield 用它消费冷却并阻止敌方法术；JASS 仍能观察到施法事件。
     public bool TryBlockIncomingAbility(Ability ability) => AbilityDispatchSystem.TryBlockIncomingAbility(this, ability);
-    public int IncomingSpellBlockPriority { get; protected set; } = 0x32;
-    public bool ChecksSpellBlockOnImpact { get; protected set; }
+    public int IncomingSpellBlockPriority { get => _unattached.IncomingSpellBlockPriority; protected set => _unattached.IncomingSpellBlockPriority = value; }
+    public bool ChecksSpellBlockOnImpact { get => _unattached.ChecksSpellBlockOnImpact; protected set => _unattached.ChecksSpellBlockOnImpact = value; }
 
     public bool ProvidesResistantSkin=>false;
     public bool IgnoresNativeMagicTargetRules=>false;
     public int NativeChannelTargetOptions => AbilityDispatchSystem.NativeChannelTargetOptions(this);
-    protected bool _isPassiveOverride;
-    protected bool _intrinsicMorphPersistence;
-    protected int _incomingDamagePriority=1;
+    protected bool _isPassiveOverride { get => _unattached._isPassiveOverride; set => _unattached._isPassiveOverride = value; }
+    protected bool _intrinsicMorphPersistence { get => _unattached._intrinsicMorphPersistence; set => _unattached._intrinsicMorphPersistence = value; }
+    protected int _incomingDamagePriority { get => _unattached._incomingDamagePriority; set => _unattached._incomingDamagePriority = value; }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
     public (float Point,float Recovery) PrepareCastTiming(UnitLegacy target)
