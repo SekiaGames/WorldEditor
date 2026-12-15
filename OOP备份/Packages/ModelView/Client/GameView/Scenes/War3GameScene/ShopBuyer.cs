@@ -91,17 +91,17 @@ public sealed partial class War3GameScene
             && unit.Inventory.Usable && CanControl(unit));
         if (target == null)
         {
-            State.Visual.World.Entity.Hud?.SetHint("必须选择一个有物品栏的己方单位。");
+            State.Visual.World.Entity.Hud.SetHint("必须选择一个有物品栏的己方单位。");
             return true;
         }
         float range = ShopBuyerRange(shop);
         if ((target.Position - shop.Position).Length() > range)
         {
-            State.Visual.World.Entity.Hud?.SetHint($"{target.Type.Name} 离 {shop.Type.Name} 太远（{range:0}）");
+            State.Visual.World.Entity.Hud.SetHint($"{target.Type.Name} 离 {shop.Type.Name} 太远（{range:0}）");
             return true;
         }
         State.UI.ShopBuyers[shop.SimulationId] = target.SimulationId;
-        State.Visual.World.Entity.Hud?.SetHint($"{shop.Type.Name} 的购买目标：{target.Type.Name}");
+        State.Visual.World.Entity.Hud.SetHint($"{shop.Type.Name} 的购买目标：{target.Type.Name}");
         ShowShopBuyerMarker(target);
         UpdateCommandCard();
         return true;

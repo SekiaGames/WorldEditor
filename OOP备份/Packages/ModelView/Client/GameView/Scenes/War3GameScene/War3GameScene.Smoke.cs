@@ -1015,7 +1015,11 @@ public sealed partial class War3GameScene
         return $"总数={workers.Count} 采矿={mining} 伐木={lumber} 建造={building} 空闲={idle} | {string.Join(" ", details)}";
     }
 
-    private string DescribeHudInventory() => State.Visual.World.Entity?.Hud?.DescribeInventory() ?? "无";
+    private string DescribeHudInventory()
+    {
+        War3WorldView world = State.Visual.World.Entity;
+        return world != null ? world.Hud.DescribeInventory() : "无";
+    }
 
     private static string ItemLabel(Item item) => item.Type?.Name ?? item.Type?.Id ?? $"物品{item.Id}";
 

@@ -75,7 +75,7 @@ public sealed partial class War3GameScene
         if (ItemCatalog.Get(itemId) is not { } type) return;
         if (bought)
         {
-            State.Visual.World.Entity.Hud?.SetHint($"{shop.Type.Name}：买入 {type.Name}"
+            State.Visual.World.Entity.Hud.SetHint($"{shop.Type.Name}：买入 {type.Name}"
                 + $"（-{type.GoldCost} 金 / {type.LumberCost} 木）");
             RefreshHud();
             return;
@@ -83,7 +83,7 @@ public sealed partial class War3GameScene
         string itemReason = string.IsNullOrEmpty(reason) ? "unavailable" : reason;
         if (itemReason == "inventory-full")
             PlayUiSound("InventoryFullSound", State.Visual.Camera.Target, State.Sim.ViewPlayer);
-        State.Visual.World.Entity.Hud?.SetHint(itemReason switch
+        State.Visual.World.Entity.Hud.SetHint(itemReason switch
         {
             "inventory-full" => $"{type.Name}：物品栏已满",
             "no-receiver" => $"需要己方单位在 {shop.Type.Name} 的购买范围内",
@@ -110,7 +110,7 @@ public sealed partial class War3GameScene
         string sound = "InterfaceError")
     {
         if (sound != null) PlayUiSound(sound, State.Visual.Camera.Target, State.Sim.ViewPlayer);
-        State.Visual.World.Entity.Hud?.SetHint($"{shop?.Type.Name} 买不了 {unitId}：{reason}");
+        State.Visual.World.Entity.Hud.SetHint($"{shop?.Type.Name} 买不了 {unitId}：{reason}");
         Log.Info($"[SHOP] P{player} 在 {shop?.Type.Name} 买 {unitId} 失败：{reason}");
         return false;
     }

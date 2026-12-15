@@ -326,7 +326,7 @@ public sealed partial class War3GameScene
         State.Visual.World.Entity.NewHud.UpdateDialogs(State.UI.ScriptPanels.Entity.Dialog);
     }
 
-    private void UpdateCommandCard() => State.Visual.World.Entity.Hud?.RefreshCommands();
+    private void UpdateCommandCard() => State.Visual.World.Entity.Hud.RefreshCommands();
 
 
     /// <summary>
@@ -358,7 +358,7 @@ public sealed partial class War3GameScene
     /// </summary>
     private List<CommandEntry> BuildCommandEntries()
     {
-        State.Visual.World.Entity.Hud?.SetInventory(null);
+        State.Visual.World.Entity.Hud.SetInventory(null);
         Unit primary = PrimarySelection();
         if (primary == null) return new List<CommandEntry>();
         CloseStaleSpellBook(primary);
@@ -560,7 +560,7 @@ public sealed partial class War3GameScene
         if (toSlot >= 0)
         {
             if (!MoveInventorySlot(source, fromSlot, toSlot))
-                State.Visual.World.Entity.Hud?.SetHint($"{item.Type.Value.Name} 换不了：那一格的东西不能丢");
+                State.Visual.World.Entity.Hud.SetHint($"{item.Type.Value.Name} 换不了：那一格的东西不能丢");
             return;
         }
 
@@ -570,7 +570,7 @@ public sealed partial class War3GameScene
         if (allyHero != null && !ReferenceEquals(allyHero, source))
         {
             if (GiveSimItem(source, fromSlot, allyHero)) return;
-            State.Visual.World.Entity.Hud?.SetHint($"{allyHero.Type.Name} 的物品栏已满");
+            State.Visual.World.Entity.Hud.SetHint($"{allyHero.Type.Name} 的物品栏已满");
             PlayUiSound("InventoryFullSound", source.Position, source.Player);
         }
 
@@ -584,21 +584,21 @@ public sealed partial class War3GameScene
 
         if (!item.Type.Value.Droppable)
         {
-            State.Visual.World.Entity.Hud?.SetHint("该物品无法丢弃");
+            State.Visual.World.Entity.Hud.SetHint("该物品无法丢弃");
             return;
         }
 
         Vector3 dropAt = TryGroundPoint(screen, out Vector3 ground) ? ground : source.Position;
         if (!DropSimItem(source, fromSlot, dropAt))
         {
-            State.Visual.World.Entity.Hud?.SetHint("该物品无法丢弃");
+            State.Visual.World.Entity.Hud.SetHint("该物品无法丢弃");
             return;
         }
     }
 
     private void SellItemToShop(Unit shop, Unit seller, int slot)
     {
-        if (!SellSimItem(seller, shop, slot)) State.Visual.World.Entity.Hud?.SetHint("这个卖不掉");
+        if (!SellSimItem(seller, shop, slot)) State.Visual.World.Entity.Hud.SetHint("这个卖不掉");
     }
 
     internal void BeginBuildPlacementPreview(string rawcode, Unit worker, bool itemBuild)
@@ -609,14 +609,14 @@ public sealed partial class War3GameScene
         if (!itemBuild && (GoldOf(slot.Id) < type.GoldCost || LumberOf(slot.Id) < type.LumberCost))
         {
             PlayNoResourceSound(slot, type);
-            State.Visual.World.Entity.Hud?.SetHint($"资源不足：需要 {type.GoldCost} 金 / {type.LumberCost} 木");
+            State.Visual.World.Entity.Hud.SetHint($"资源不足：需要 {type.GoldCost} 金 / {type.LumberCost} 木");
             return;
         }
         State.UI.BuildPlacementRawcode = rawcode;
         State.UI.BuildPlacementHasPoint = false;
         State.UI.BuildPlacementValid = false;
         CreatePlacementPreview(rawcode);
-        State.Visual.World.Entity.Hud?.SetHint($"选择位置放置 {type.Name}（左键确认，右键取消）");
+        State.Visual.World.Entity.Hud.SetHint($"选择位置放置 {type.Name}（左键确认，右键取消）");
     }
 
 

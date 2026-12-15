@@ -58,7 +58,7 @@ public sealed partial class War3GameScene
             primary = State.UI.Selected.Count > 0 ? State.UI.Selected[0] : null;
         IReadOnlyList<Unit> cargo = UI.SelectionGroupFrame.DisplayedCargo(primary, State.UI.Selected,
             primary != null && CanControl(primary), id => PresentationById(id));
-        State.Visual.World.Entity.Hud?.SetSelection(State.UI.Selected, primary, cargo);
+        State.Visual.World.Entity.Hud.SetSelection(State.UI.Selected, primary, cargo);
     }
 
     /// <summary>地面物品被点中：清掉单位选择，右下角改显示物品详情（客户端 SelectGroundItem）。</summary>
@@ -165,7 +165,7 @@ public sealed partial class War3GameScene
     internal bool IssuePendingAt(Vector2 screen) => State.UI.CommandInteraction.IssueAt(screen) == true;
 
     /// <summary>命令卡待定格跟着组件走（客户端 CommandCardBuilder.UpdatePending）。</summary>
-    internal void UpdatePendingHighlight() => State.Visual.World.Entity.Hud?.UpdatePending(State.UI.CommandInteraction.Pending);
+    internal void UpdatePendingHighlight() => State.Visual.World.Entity.Hud.UpdatePending(State.UI.CommandInteraction.Pending);
 
     /// <summary>把单位从选择里摘掉：走控制器，主位与选/取消选中事件都跟着更新。</summary>
     private bool DropFromSelection(Unit unit)

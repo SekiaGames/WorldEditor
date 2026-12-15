@@ -38,7 +38,7 @@ public sealed partial class War3GameScene
             case ET.War3NoticeKind.MeleeEnded:
                 int version = IsReignOfChaos ? 0 : 1;
                 State.Visual.Audio.Entity.GetComponent<War3MusicPlayer>()?.PlayEnding(RaceMusicName(State.Sim.ViewPlayer), version, level != 0);
-                State.Visual.World.Entity.Hud?.SetHint($"对局结束，胜者：{text}");
+                State.Visual.World.Entity.Hud.SetHint($"对局结束，胜者：{text}");
                 break;
             case ET.War3NoticeKind.GameEnded:
                 Back();
@@ -50,10 +50,10 @@ public sealed partial class War3GameScene
                     ShowPurchaseResult(shop, payload, text);
                     break;
                 }
-                State.Visual.World.Entity.Hud?.SetHint(string.IsNullOrEmpty(text) ? "购买成功" : text);
+                State.Visual.World.Entity.Hud.SetHint(string.IsNullOrEmpty(text) ? "购买成功" : text);
                 break;
             default:
-                State.Visual.World.Entity.Hud?.SetHint(text);
+                State.Visual.World.Entity.Hud.SetHint(text);
                 break;
         }
     }

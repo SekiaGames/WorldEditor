@@ -32,13 +32,13 @@ public sealed partial class War3GameScene
         if (item?.Type == null) return false;
         if (!item.Type.Value.Droppable)
         {
-            State.Visual.World.Entity.Hud?.SetHint("任务物品，无法丢弃。");
+            State.Visual.World.Entity.Hud.SetHint("任务物品，无法丢弃。");
             return false;
         }
         if (!CanControl(hero)) return false;
         State.UI.PendingDropItemHeroId = hero.SimulationId;
         State.UI.PendingDropItemSlot = slot;
-        State.Visual.World.Entity.Hud?.SetHint($"左键点击地面放下 {item.Type.Value.Name}，右键取消。");
+        State.Visual.World.Entity.Hud.SetHint($"左键点击地面放下 {item.Type.Value.Name}，右键取消。");
         return true;
     }
 
@@ -62,7 +62,7 @@ public sealed partial class War3GameScene
         CancelItemDropPending();
         if (!DropSimItem(hero, slot, ground))
         {
-            State.Visual.World.Entity.Hud?.SetHint("该物品无法丢弃。");
+            State.Visual.World.Entity.Hud.SetHint("该物品无法丢弃。");
             return true;
         }
         return true;
@@ -78,7 +78,7 @@ public sealed partial class War3GameScene
 
         char pressed = KeyToLetter(keycode);
         if (pressed == '\0') return false;
-        CommandEntry entry = State.Visual.World.Entity.Hud?.CommandAtHotkey(pressed);
+        CommandEntry entry = State.Visual.World.Entity.Hud.CommandAtHotkey(pressed);
         if (entry == null) return false;
         if (entry.Routed)
             return State.UI.CommandInteraction.Activate(new GameUiCommand((GameUiCommandKind)(int)entry.Kind,
@@ -163,7 +163,7 @@ public sealed partial class War3GameScene
                 Routed = controllable,
             });
         }
-        State.Visual.World.Entity.Hud?.SetInventory(entries);
+        State.Visual.World.Entity.Hud.SetInventory(entries);
     }
 
     private string ItemTooltip(Unit hero, int slot, Item item)

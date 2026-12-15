@@ -20,7 +20,7 @@ public sealed partial class War3GameScene
         if (item.Type is not { PowerUp: true } && !picker.Inventory.HasFreeSlot) return PickupItemResult.InventoryFull;
         if (!SendItemCommand(ET.War3ItemCommandKind.Pickup, picker, null, 0, item.Position, item.Id, queue))
             return PickupItemResult.None;
-        State.Visual.World.Entity.Hud?.SetHint($"拾取 {item.Type.Value.Name}");
+        State.Visual.World.Entity.Hud.SetHint($"拾取 {item.Type.Value.Name}");
         return PickupItemResult.Issued;
     }
 
