@@ -192,3 +192,22 @@ sealed class ObjectiveRow
             Title = Root.FindByName<StringFrame>("QuestItemListItemTitle" + suffix);
         }
     }
+    [EnableClass]
+sealed class SolidFill : UiFrame
+    {
+        readonly NVector4 _color;
+
+        public SolidFill(string name, NVector4 color) : base(name)
+        {
+            _color = color;
+            MouseTransparent = true;
+        }
+
+        public override void Render(IUiRenderDevice device)
+        {
+            if (!Visible) return;
+            device.DrawTexturedQuad(RenderBounds, device.WhiteTexture, _color);
+            base.Render(device);
+        }
+    }
+
