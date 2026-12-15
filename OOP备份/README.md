@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 291 个、总行数 21,069 行（仅 .cs，按行计数）。其中普通类 480 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 289 个、总行数 21,017 行（仅 .cs，按行计数）。其中普通类 478 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -27,10 +27,9 @@
 
 
 
-
 ## 按区域统计
 
-### 运行时技能装配（Simulation/Configuration）（190 个，11,985 行）
+### 运行时技能装配（Simulation/Configuration）（190 个，11,988 行）
 
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeHumanOrcUltimates.cs` — 283 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeSystemSkills.cs` — 262 行
@@ -235,7 +234,7 @@
 
 
 
-### 路径镜像（Src/Core/Pathing）（28 个，3,270 行）
+### 路径镜像（Src/Core/Pathing）（27 个，3,250 行）
 
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Core/Pyramid.cs` — 434 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Search/SearchEngine.cs` — 314 行
@@ -262,7 +261,6 @@
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/TaskLinkage.cs` — 29 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.DataHeader.cs` — 28 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Abilities/CAbilityAttack.GuardReview.cs` — 23 行
-- `Packages/Model/Server/War3Sim/Src/Core/Pathing/Search/CLrPathingAcc.Transport.cs` — 20 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Orders/CTask.cs` — 16 行
 - `Packages/Model/Server/War3Sim/Src/Core/Pathing/NativeMirror/Execution/Occupancy.cs` — 15 行
 
@@ -304,7 +302,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 11 行
 - `Packages/Model/Server/War3Sim/Src/Skills/DevotionAura.cs` — 11 行
 
-### 能力（Src/Abilities）（17 个，1,539 行）
+### 能力（Src/Abilities）（17 个，1,531 行）
 
 - `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 468 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 392 行
@@ -355,9 +353,8 @@
 - `Packages/Model/Server/War3Sim/Src/Orders/InjuryFleeOrder.cs` — 22 行
 - `Packages/Model/Server/War3Sim/Src/Orders/RootAngleOrder.cs` — 13 行
 
-### 其它（4 个，164 行）
+### 其它（3 个，132 行）
 
 - `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
 - `Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs` — 42 行
 - `Packages/Model/Share/War3Unit/Command/War3PathMessages.cs` — 35 行
-- `Packages/Model/Share/War3Sim/Src/Components/CargoHold.cs` — 32 行
