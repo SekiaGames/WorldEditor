@@ -51,9 +51,6 @@ public sealed partial class GameHudScreen : ET.Client.IUIGameHudView, ET.Client.
 
     public ET.OpenWC3.War3GameplayConfig GameplayConfig { get; set; } = ET.OpenWC3.War3GameplayConfig.Default;
 
-    private War3UiViewport _viewport = new();
-    private War3UiSkin? _skin;
-    private War3UiTextureResolver _resolver;
     private UiRoot _root;
     private UiEventRouter _router;
     private GodotUiRenderDevice _device;
@@ -102,8 +99,6 @@ private AboutDialogFrame _aboutDialog;
     private CheatDialogFrame _cheatDialog;
     private ChatFrame _chat;
     private ControlGroupFrame _controlGroups;
-    private GodotUiTexture _portraitTexture;
-    private GodotUiTexture _timeOfDayTexture;
     public Action<Unit> SelectionClicked;
     public Action<int> QueueSlotClicked;
     public Action QueueConstructionClicked;
@@ -160,8 +155,8 @@ private AboutDialogFrame _aboutDialog;
         War3UiSkin? skin = War3UiSkin.Load(race);
         _font = GodotWar3FontFace.Load(skin);
         var resolver = new War3UiTextureResolver { Skin = skin };
-        _skin = skin;
-        _resolver = resolver;
+        HudState.Skin = skin;
+        HudState.Resolver = resolver;
         _device = new GodotUiRenderDevice(Node, _font.Font)
         {
             LineSizeResolver = _font.PixelSizeForLine,
@@ -221,10 +216,10 @@ private AboutDialogFrame _aboutDialog;
             key => _strings.TryString(key, out string value) ? value : null);
         _textTag = new TextTagFrame();
         _portraitViewport = Scene.Entity.AddChild<PortraitRenderTarget, Node>(Node);
-        _portraitTexture = new GodotUiTexture(_portraitViewport.Entity.Texture);
+        HudState.PortraitTexture = new GodotUiTexture(_portraitViewport.Entity.Texture);
         HudState.TimeOfDayModel = skin?.Get("TimeOfDayIndicator", @"UI\Console\Human\HumanUI-TimeIndicator.mdl");
         EnsureTimeOfDay();
-        _timeOfDayTexture = new GodotUiTexture(_timeOfDayViewport.Entity?.Texture);
+        HudState.TimeOfDayTexture = new GodotUiTexture(_timeOfDayViewport.Entity?.Texture);
         _portrait.OnStartFollow = () => PortraitFollowStarted?.Invoke(SelectedUnit);
         _portrait.OnStopFollow = () => PortraitFollowStopped?.Invoke();
         _selectionGroup.OnUnitClick = unit => SelectionClicked?.Invoke(unit);
@@ -348,16 +343,16 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         QueueRedraw();
     }
 
-    public War3UiSkin? Skin => _skin;
+    public War3UiSkin? Skin => HudState.Skin;
 
-    public ITexture SkinArt(string artPath) => string.IsNullOrEmpty(artPath) ? null : _resolver.Resolve(artPath);
+    public ITexture SkinArt(string artPath) => string.IsNullOrEmpty(artPath) ? null : HudState.Resolver.Resolve(artPath);
 
     public void SetUnitInfo(Unit view = null, Func<int, int> techLevel = null)
     {
         HudState.SelectedUnitId = view != null ? view.SimulationId : 0;
         _infoPanel.Visible = view != null;
         Scene.Entity?.SetHudUnitInfoVisible(view != null);
-        _infoPanel.Update(view, _skin, techLevel);
+        _infoPanel.Update(view, HudState.Skin, techLevel);
         QueueRedraw();
     }
 
@@ -942,7 +937,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     {
         SyncViewport();
         Vector2 size = ViewportSize();
-        NVector2 window = _viewport.UiToWindow(point, (int)size.X, (int)size.Y);
+        NVector2 window = HudState.Viewport.UiToWindow(point, (int)size.X, (int)size.Y);
         return new Vector2(window.X, window.Y);
     }
 
@@ -972,8 +967,8 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         Vector2 size = ViewportSize();
         int width = Mathf.Max(1, (int)size.X);
         int height = Mathf.Max(1, (int)size.Y);
-        NVector2 lo = _viewport.WindowToUi(new NVector2(rect.Position.X, rect.Position.Y), width, height);
-        NVector2 hi = _viewport.WindowToUi(new NVector2(rect.End.X, rect.End.Y), width, height);
+        NVector2 lo = HudState.Viewport.WindowToUi(new NVector2(rect.Position.X, rect.Position.Y), width, height);
+        NVector2 hi = HudState.Viewport.WindowToUi(new NVector2(rect.End.X, rect.End.Y), width, height);
         HudState.SelectionBox = new UiRect(lo.X, lo.Y, hi.X - lo.X, hi.Y - lo.Y);
         QueueRedraw();
     }
@@ -1077,7 +1072,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     {
         SyncViewport();
         Vector2 size = ViewportSize();
-        return _viewport.WindowToUi(new NVector2(point.X, point.Y),
+        return HudState.Viewport.WindowToUi(new NVector2(point.X, point.Y),
             Mathf.Max(1, (int)size.X), Mathf.Max(1, (int)size.Y));
     }
 
@@ -1093,7 +1088,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
     {
         Vector2 size = GetViewportRect().Size;
         if (Size != size) Size = size;
-        _viewport.Update((int)size.X, (int)size.Y);
+        HudState.Viewport.Update((int)size.X, (int)size.Y);
     }
 
     public void Frame(double delta)
@@ -1140,7 +1135,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
             || Scene.Entity == null || string.IsNullOrEmpty(HudState.TimeOfDayModel)) return;
         _timeOfDayViewport = TimeOfDayCreator(Scene, Node, HudState.TimeOfDayModel);
         if (_timeOfDayViewport.Entity is not { } view) return;
-        _timeOfDayTexture = new GodotUiTexture(view.Texture);
+        HudState.TimeOfDayTexture = new GodotUiTexture(view.Texture);
         TimeOfDayClockSetter?.Invoke(view, Scene.Entity?.HudClock() ?? 0);
     }
 
@@ -1192,14 +1187,14 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
         if (_textTag.Visible) _textTag.Render(_device);
         if ((SelectedUnit != null || HudState.GroundItemType != null) && _portrait.Visible)
             _device.DrawTexturedQuad(PortraitFrame.ModelArea(War3UiViewport.DesignHeight),
-                _portraitTexture, System.Numerics.Vector4.One);
+                HudState.PortraitTexture, System.Numerics.Vector4.One);
         if (HudState.SelectionBox is { } box)
             _device.DrawTexturedQuad(box, _device.WhiteTexture,
                 new System.Numerics.Vector4(0.35f, 0.85f, 0.35f, 0.16f));
         EnsureTimeOfDay();
         if (_timeOfDayViewport.Entity is { Loaded: true } timeOfDayView)
             _device.DrawTexturedQuad(timeOfDayView.ModelArea,
-                _timeOfDayTexture, System.Numerics.Vector4.One);
+                HudState.TimeOfDayTexture, System.Numerics.Vector4.One);
         _root.Render(_device);
         _device.End();
     }
