@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 335 个、总行数 32,195 行（仅 .cs，按行计数）。其中普通类 527 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 335 个、总行数 31,738 行（仅 .cs，按行计数）。其中普通类 526 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -13,7 +13,6 @@
 - `Packages/Model/Share/War3Sim/JassEconomy/JassGameNatives.Models.cs` — 613 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ResourceManager.cs` — 585 行
-- `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 517 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
 
 ## 按区域统计
@@ -211,13 +210,12 @@
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimePassiveFallbackAbility.cs` — 6 行
 - `Packages/Model/Server/War3Sim/GameCore/L3_Simulation/Simulation/Configuration/RuntimeMaxLifeBonusAbility.cs` — 6 行
 
-### 视图层（ModelView/Client/GameView）（41 个，9,983 行）
+### 视图层（ModelView/Client/GameView）（41 个，9,526 行）
 
 - `Packages/ModelView/Client/GameView/UI/GameHudScreen.cs` — 1,206 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Smoke.cs` — 1,073 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Presentation.cs` — 972 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Ui.cs` — 970 行
-- `Packages/ModelView/Client/GameView/UI/MapSelectionScreen.cs` — 517 行
 - `Packages/ModelView/Client/GameView/UI/AllianceDialogFrame.cs` — 497 行
 - `Packages/ModelView/Client/GameView/UI/QuestDialogFrame.cs` — 384 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Commands.cs` — 373 行
@@ -244,6 +242,7 @@
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/AudioBridge.cs` — 77 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameEventBridge.cs` — 77 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/NoticeBridge.cs` — 60 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 60 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/UnitAuthorityBridge.cs` — 55 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/Melee.cs` — 40 行
 - `Packages/ModelView/Client/GameView/Scenes/War3GameScene/War3GameScene.Coordinates.cs` — 40 行

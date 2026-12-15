@@ -32,7 +32,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 场景：`War3GameScene` 的 50 个 partial 共 8,367 行；核心 `Lifecycle` 只保留 `ClientScene`、`_stateView` 与 `_back` 等生命周期胶水，退出标志在 `War3GameSceneLifecycleState`（Scene 组件），游戏状态都在 `War3SceneStateView`（`Entity`）及其系统里；玩家槽注册表是 `War3SceneStateView.PlayerSlots`，`[ComponentOf(typeof(Scene))]` 组件 150 个。
 - 单位：`Unit`（视图）与 `EcsUnit`（镜像实体）都是 `Entity`；`UnitVisualComponent`/`UnitAnimationComponent`/`UnitShadowComponent` 按职责拆组件。
 - 相机/HUD/输入/地面物品/浮动文字/特效/建筑放置/拖拽预览：均已实体化为 `Entity` + 组件 + 系统。`War3Camera` 的平移/插入键/朝向/软跟随状态进 `War3CameraState`；`War3CommandInteractionComponent` 的待选命令、物品槽、自动施法点击时间进 `War3CommandInteractionState`；相机/音频状态上报计时进 `War3SceneSettingsComponent`。
-- UI：`GameHudScreen`、`*Frame` 等仍是 `Control` 子类，按 Godot 节点生命周期保留；HUD 菜单、脚本面板、帧状态、相机状态在 Scene 组件，`TopBarFrame` 的 FPS/时钟计数器进 `War3HudFrameState`，`MinimapFrame` 的视口/单位/雾/标记/滤镜/拖拽状态进 `War3MinimapState`，`UnitInfoPanelFrame` 的显示标志/面板位置/buff 缓存进 `War3UnitInfoPanelState`，`AllianceDialogFrame`/`ChatFrame`/`QuestDialogFrame`/`HeroBarFrame`/`CommandErrorFrame`/`PortraitFrame`/`InventoryFrame`/`TimedTextFrame`/`AboutDialogFrame`/`SelectionGroupFrame`/`QueueIconRowFrame`/`IdlePeonFrame` 的实例状态也各有 `War3*State` 组件；`MapSelectionScreen` 的地图列表/当前选择/分页在 `UIMapSelectComponent`。
+- UI：`GameHudScreen`、`*Frame` 等仍是 `Control` 子类，按 Godot 节点生命周期保留；HUD 菜单、脚本面板、帧状态、相机状态在 Scene 组件，`TopBarFrame` 的 FPS/时钟计数器进 `War3HudFrameState`，`MinimapFrame` 的视口/单位/雾/标记/滤镜/拖拽状态进 `War3MinimapState`，`UnitInfoPanelFrame` 的显示标志/面板位置/buff 缓存进 `War3UnitInfoPanelState`，`AllianceDialogFrame`/`ChatFrame`/`QuestDialogFrame`/`HeroBarFrame`/`CommandErrorFrame`/`PortraitFrame`/`InventoryFrame`/`TimedTextFrame`/`AboutDialogFrame`/`SelectionGroupFrame`/`QueueIconRowFrame`/`IdlePeonFrame` 的实例状态也各有 `War3*State` 组件；`MapSelectionScreen` 已拆成 `MapSelectionViewState` 实体 + 只读句柄 struct，地图列表/当前选择/分页/预览在 `UIMapSelectComponent`，控件接线在 `MapSelectionViewStateSystem`。
 - `War3GameScene.Smoke.cs`（1,062 行）是测试驱动胶水，不是游戏规则。
 
 **规约**
@@ -43,12 +43,12 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**335 个文件 / 32,195 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**335 个文件 / 31,738 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 190 | 11,985 |
-| 视图层（ModelView/Client/GameView） | 41 | 9,983 |
+| 视图层（ModelView/Client/GameView） | 41 | 9,526 |
 | 路径镜像（Src/Core/Pathing） | 29 | 3,578 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,279 |
@@ -59,15 +59,15 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 486 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,201、`War3GameScene.Smoke.cs` 1,073、`Presentation.cs` 970、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`MapSelectionScreen.cs` 517、`AllianceDialogFrame.cs` 497。
+最大文件：`GameHudScreen.cs` 1,201、`War3GameScene.Smoke.cs` 1,077、`Presentation.cs` 970、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`AllianceDialogFrame.cs` 497、`QuestDialogFrame.cs` 383。
 
-剩余的结构性 OOP 集中在 `CProximityMap`、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除；`TreeState` 已拆成 `TreeStateStorage` 实体 + 句柄 struct；`MeleeHudController` 已改为只读句柄 struct，宿主/命令源/命令路由/UiSounds 在 `War3HudScreenState`；`War3ObjectData` 已拆成 `War3ObjectDataStorage` 实体 + 句柄 struct，字典/元数据挂到 `War3GameDataSource` 子实体；`War3TypeData` 读表类族已统一为 `War3TypeDataStorage` 实体 + 句柄 struct，旧子类已删除。
+剩余的结构性 OOP 集中在 `CProximityMap`、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除；`TreeState` 已拆成 `TreeStateStorage` 实体 + 句柄 struct；`MeleeHudController` 已改为只读句柄 struct，宿主/命令源/命令路由/UiSounds 在 `War3HudScreenState`；`War3ObjectData` 已拆成 `War3ObjectDataStorage` 实体 + 句柄 struct，字典/元数据挂到 `War3GameDataSource` 子实体；`War3TypeData` 读表类族已统一为 `War3TypeDataStorage` 实体 + 句柄 struct，旧子类已删除；`MapSelectionScreen` 已拆成 `MapSelectionViewState` 实体 + 只读句柄 struct，自定义 FDF 控件移入 `MapSelectionWidgets.cs`。
 
 ## 4. 剩余路线与优先级
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
-| 1 | P5 状态组件化（方案 A） | 视图层 41 / 9,983 行 | `ModelView/Client/GameView/**` |
+| 1 | P5 状态组件化（方案 A） | 视图层 41 / 9,526 行 | `ModelView/Client/GameView/**` |
 | 2 | `CProximityMap` 已句柄 struct 化；继续收薄路径镜像转发属性 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`/`War3TypeData` 读表族已句柄 struct 化；继续清理其余配置类 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
