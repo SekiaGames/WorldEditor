@@ -43,6 +43,8 @@ public sealed class ObjectDataAbility : Ability
         SpawnAttachedArt(art,unit,SpecialAttachments,lifeSpan);
     internal void SpawnItemRestoreTargetArt(string art, UnitLegacy unit)=>
         SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
+    internal void SpawnFeedbackAttackArt(string art, UnitLegacy target)=>
+        SpawnAttachedArt(art,target,SpecialAttachments,1.2f);
     public ET.OpenWC3.Game.War3TypeData GetObjectTypeData(string typeId)=>ObjectsSource.Get(typeId);
 
 
