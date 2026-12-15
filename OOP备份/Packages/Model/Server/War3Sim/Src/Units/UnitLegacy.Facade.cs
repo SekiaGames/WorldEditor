@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.OpenWC3;
 
 // 门面属性(转发到组件, 保持外部 API 不变)
@@ -45,7 +45,7 @@ public sealed partial class UnitLegacy
     public int TypeTeamColorIndex { get => Identity.TypeTeamColorIndex; set => Identity.TypeTeamColorIndex = value; }
     public bool HasCustomTeamColor { get => Identity.HasCustomTeamColor; set => Identity.HasCustomTeamColor = value; }
     public int UserData { get => Identity.UserData; set => Identity.UserData = value; }
-    public Vec2 Pos { get => _transformBound.Entity is { } t ? t.Data.Pos : _spawnPosition; set => Transform.SetDirectPosition(value); }
+    public Vec2 Pos { get => _transformBound.Entity is { } t ? t.Data.Pos : State.SpawnPosition; set => Transform.SetDirectPosition(value); }
     public float Facing => _transformBound.Entity is { } t ? t.Data.Facing : 0f;
     public bool Alive => State.Alive;
     public UnitFlags Flags { get => State.Flags; set => State.Flags = value; }
