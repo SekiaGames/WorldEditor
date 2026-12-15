@@ -241,6 +241,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff CarrionBeetleBuff(float duration)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.TimedLife = true;
+        buff.BuffState.CarrionBeetleInitialDuration = duration;
+        buff.BuffState.CarrionBeetleBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -260,6 +271,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsChemicalRageBuffMarker => BuffState.ChemicalRageBuffMarker;
     internal bool IsParasiteBuffMarker => BuffState.ParasiteBuffMarker;
     internal bool IsPolymorphBuffMarker => BuffState.PolymorphBuffMarker;
+    internal bool IsCarrionBeetleBuffMarker => BuffState.CarrionBeetleBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -299,6 +311,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public string PolymorphTransformation => BuffState.PolymorphTransformation;
     public bool PolymorphCargoCostActive => BuffState.PolymorphCargoCostActive;
     public int PolymorphCargoCost => BuffState.PolymorphCargoCost;
+    public float CarrionBeetleInitialDuration => BuffState.CarrionBeetleInitialDuration;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
