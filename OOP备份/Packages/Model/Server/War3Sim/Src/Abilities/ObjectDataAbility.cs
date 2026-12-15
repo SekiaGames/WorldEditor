@@ -11,6 +11,18 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    public static ObjectDataAbility PocketFactoryProduction(ET.OpenWC3.Game.War3ObjectData objects,
+        string unitId, float interval, float duration, float leashRange)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.PocketFactoryProductionMarker = true;
+        ability.PocketFactoryUnitId = unitId;
+        ability.PocketFactoryIntervalTicks = Math.Max(1,(int)MathF.Ceiling(interval/World.TickSeconds));
+        ability.PocketFactorySpawnDuration = duration;
+        ability.PocketFactoryLeashRange = leashRange;
+        ability.PocketFactoryProducedCount = 0;
+        return ability;
+    }
     public static ObjectDataAbility ItemIllusion(ET.OpenWC3.Game.War3ObjectData objects)
     {
         ObjectDataAbility ability = new(objects);

@@ -196,6 +196,12 @@ public abstract class Ability
             _unattached.TranquilityRegenMarker = member.TranquilityRegenMarker;
             _unattached.TranquilityRegenRate = member.TranquilityRegenRate;
             _unattached.FlamingArrowsManualCommand = member.FlamingArrowsManualCommand;
+            _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
+            _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
+            _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
+            _unattached.PocketFactorySpawnDuration = member.PocketFactorySpawnDuration;
+            _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
+            _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -412,6 +418,36 @@ public abstract class Ability
     {
         get => Member.Entity is { } flamingMember ? flamingMember.FlamingArrowsManualCommand : _unattached.FlamingArrowsManualCommand;
         set { if (Member.Entity is { } flamingMember) flamingMember.FlamingArrowsManualCommand = value; else _unattached.FlamingArrowsManualCommand = value; }
+    }
+    internal bool PocketFactoryProductionMarker
+    {
+        get => Member.Entity is { } factoryMember ? factoryMember.PocketFactoryProductionMarker : _unattached.PocketFactoryProductionMarker;
+        set { if (Member.Entity is { } factoryMember) factoryMember.PocketFactoryProductionMarker = value; else _unattached.PocketFactoryProductionMarker = value; }
+    }
+    internal string PocketFactoryUnitId
+    {
+        get => Member.Entity is { } factoryUnitMember ? factoryUnitMember.PocketFactoryUnitId : _unattached.PocketFactoryUnitId;
+        set { if (Member.Entity is { } factoryUnitMember) factoryUnitMember.PocketFactoryUnitId = value; else _unattached.PocketFactoryUnitId = value; }
+    }
+    internal int PocketFactoryIntervalTicks
+    {
+        get => Member.Entity is { } factoryIntervalMember ? factoryIntervalMember.PocketFactoryIntervalTicks : _unattached.PocketFactoryIntervalTicks;
+        set { if (Member.Entity is { } factoryIntervalMember) factoryIntervalMember.PocketFactoryIntervalTicks = value; else _unattached.PocketFactoryIntervalTicks = value; }
+    }
+    internal float PocketFactorySpawnDuration
+    {
+        get => Member.Entity is { } factoryDurationMember ? factoryDurationMember.PocketFactorySpawnDuration : _unattached.PocketFactorySpawnDuration;
+        set { if (Member.Entity is { } factoryDurationMember) factoryDurationMember.PocketFactorySpawnDuration = value; else _unattached.PocketFactorySpawnDuration = value; }
+    }
+    internal float PocketFactoryLeashRange
+    {
+        get => Member.Entity is { } factoryLeashMember ? factoryLeashMember.PocketFactoryLeashRange : _unattached.PocketFactoryLeashRange;
+        set { if (Member.Entity is { } factoryLeashMember) factoryLeashMember.PocketFactoryLeashRange = value; else _unattached.PocketFactoryLeashRange = value; }
+    }
+    internal int PocketFactoryProducedCount
+    {
+        get => Member.Entity is { } factoryCountMember ? factoryCountMember.PocketFactoryProducedCount : _unattached.PocketFactoryProducedCount;
+        set { if (Member.Entity is { } factoryCountMember) factoryCountMember.PocketFactoryProducedCount = value; else _unattached.PocketFactoryProducedCount = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
