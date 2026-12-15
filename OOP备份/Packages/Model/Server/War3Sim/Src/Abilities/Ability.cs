@@ -205,6 +205,9 @@ public abstract class Ability
             _unattached.AttributeModHero = member.AttributeModHero;
             _unattached.DarkSummoningTransfers = member.DarkSummoningTransfers;
             _unattached.DarkSummoningMaxUnits = member.DarkSummoningMaxUnits;
+            _unattached.HealingSprayCenter = member.HealingSprayCenter;
+            _unattached.HealingSprayNextWaveTick = member.HealingSprayNextWaveTick;
+            _unattached.HealingSprayCompletedWaves = member.HealingSprayCompletedWaves;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -469,6 +472,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } darkSummoningMaxMember ? darkSummoningMaxMember.DarkSummoningMaxUnits : _unattached.DarkSummoningMaxUnits;
         set { if (Member.Entity is { } darkSummoningMaxMember) darkSummoningMaxMember.DarkSummoningMaxUnits = value; else _unattached.DarkSummoningMaxUnits = value; }
+    }
+    internal Vec2 HealingSprayCenter
+    {
+        get => Member.Entity is { } healingSprayMember ? healingSprayMember.HealingSprayCenter : _unattached.HealingSprayCenter;
+        set { if (Member.Entity is { } healingSprayMember) healingSprayMember.HealingSprayCenter = value; else _unattached.HealingSprayCenter = value; }
+    }
+    internal int HealingSprayNextWaveTick
+    {
+        get => Member.Entity is { } healingSprayTickMember ? healingSprayTickMember.HealingSprayNextWaveTick : _unattached.HealingSprayNextWaveTick;
+        set { if (Member.Entity is { } healingSprayTickMember) healingSprayTickMember.HealingSprayNextWaveTick = value; else _unattached.HealingSprayNextWaveTick = value; }
+    }
+    internal int HealingSprayCompletedWaves
+    {
+        get => Member.Entity is { } healingSprayWaveMember ? healingSprayWaveMember.HealingSprayCompletedWaves : _unattached.HealingSprayCompletedWaves;
+        set { if (Member.Entity is { } healingSprayWaveMember) healingSprayWaveMember.HealingSprayCompletedWaves = value; else _unattached.HealingSprayCompletedWaves = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
