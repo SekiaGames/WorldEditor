@@ -16,7 +16,7 @@ public sealed partial class War3GameScene
 
     private void TickTerrainLights(float delta)
     {
-        if (State.Visual.TerrainBuilder?.TerrainMaterial == null) return;
+        if (State.Visual.TerrainBuilder.TerrainMaterial == null) return;
         State.Visual.TerrainLightTimer += delta;
         if (State.Visual.TerrainLightTimer < 0.1f) return;
         State.Visual.TerrainLightTimer = 0f;
@@ -167,7 +167,7 @@ public sealed partial class War3GameScene
         FogSettings expected = FogSettings.FromW3i(State.Visual.World.Entity.Map.Entity?.Info);
         Verify("雾配置来自 w3i 且已生效",
             State.Visual.FogConfig == expected, State.Visual.FogConfig.Describe());
-        ShaderMaterial terrainMaterial = State.Visual.TerrainBuilder?.TerrainMaterial;
+        ShaderMaterial terrainMaterial = State.Visual.TerrainBuilder.TerrainMaterial;
         if (terrainMaterial != null)
         {
             Vector4 actual = terrainMaterial.GetShaderParameter("fog_params").AsVector4();
