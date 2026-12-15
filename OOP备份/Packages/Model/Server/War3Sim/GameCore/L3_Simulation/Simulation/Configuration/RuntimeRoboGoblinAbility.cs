@@ -43,7 +43,7 @@ public sealed class RuntimeRoboGoblinAbility(War3ObjectData objects,string baseC
         // 6777d0/6770b0 declares missing destination skills and removes old
         // unprotected ones. Scope this reconciliation to Robo's Demolish family;
         // hero skills, inventory and unrelated script abilities stay separate.
-        foreach(var old in Owner.Abilities.OfType<RuntimeDemolishAbility>().ToArray())
+        foreach(var old in Owner.Abilities.OfType<ObjectDataAbility>().Where(DemolishAbilitySystem.Matches).ToArray())
             if(!desired.Contains(old.Rawcode)&&!old.Learnable&&!old.GrantedByItem
                 &&!old.IntrinsicMorphPersistence&&old.PermanentReferenceCount<=0)
                 Owner.RemoveAbility(old);
