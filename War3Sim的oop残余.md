@@ -43,12 +43,12 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**347 个文件 / 34,437 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**343 个文件 / 33,926 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
 | 运行时技能装配（Simulation/Configuration） | 191 | 12,122 |
-| 视图层（ModelView/Client/GameView） | 50 | 11,740 |
+| 视图层（ModelView/Client/GameView） | 46 | 11,229 |
 | 路径镜像（Src/Core/Pathing） | 31 | 3,926 |
 | Jass 门面（JassEconomy） | 3 | 809 |
 | 技能与 Buff（Src/Skills） | 26 | 1,279 |
@@ -59,15 +59,15 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 订单族（Src/Orders） | 9 | 486 |
 | 其它 | 5 | 211 |
 
-最大文件：`GameHudScreen.cs` 1,207、`War3GameScene.Smoke.cs` 1,073、`Presentation.cs` 970、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`War3LoadingScreenRenderer.cs` 536、`MapSelectionScreen.cs` 518、`AllianceDialogFrame.cs` 497。
+最大文件：`GameHudScreen.cs` 1,206、`War3GameScene.Smoke.cs` 1,073、`Presentation.cs` 970、`Ui.cs` 970、`JassGameNatives.Models.cs` 613、`World.cs` 590、`War3ResourceManager.cs` 585、`War3LoadingScreenRenderer.cs` 536、`MapSelectionScreen.cs` 517、`AllianceDialogFrame.cs` 497。
 
-剩余的结构性 OOP 集中在 `CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent` 已是句柄 struct，不属于残余。
+剩余的结构性 OOP 集中在 `CProximityMap`、`War3ObjectData` 读表类族、视图 `*Frame`/`GameHudScreen` 与 `War3GameScene` 生命周期分片、`ConstructionProgress` 的委托注入等；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`。
 
 ## 4. 剩余路线与优先级
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
-| 1 | P5 状态组件化（方案 A） | 视图层 50 / 11,740 行 | `ModelView/Client/GameView/**` |
+| 1 | P5 状态组件化（方案 A） | 视图层 46 / 11,229 行 | `ModelView/Client/GameView/**` |
 | 2 | `CProximityMap`（295 行）继续瘦身；`MovementExecution` 已句柄 struct 化 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`（139 行）数据容器，行为已在 `War3ObjectDataSystem` | 配置 | `Model/Share/War3Sim/.../Configuration` |
 

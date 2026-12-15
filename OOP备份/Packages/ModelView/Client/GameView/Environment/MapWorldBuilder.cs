@@ -13,7 +13,7 @@ public sealed partial class MapWorldBuilder
 
     public const float WaterLevel = 14f;
 
-    private War3TerrainConfig TerrainConfig => _scene.Entity.GetComponent<War3SceneStateView>()?.Visual.TerrainConfig;
+    private War3TerrainConfig TerrainConfig => _scene.Entity.GetComponent<War3SceneStateView>()?.Visual.TerrainConfig ?? default;
 
     public TerrainData Terrain { get; private set; }
 
@@ -134,7 +134,7 @@ public sealed partial class MapWorldBuilder
     private float WaterOffset(char tileset)
     {
         if (_waterOffsets.TryGetValue(tileset, out float offset)) return offset;
-        offset = TerrainConfig?.WaterFor(tileset, Colors.White) is { } water
+        offset = TerrainConfig.WaterFor(tileset, Colors.White) is { } water
             ? water.HeightOffset
             : War3WaterConfig.LoadHeightOffset(tileset);
         _waterOffsets[tileset] = offset;

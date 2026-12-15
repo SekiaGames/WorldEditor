@@ -134,7 +134,7 @@ private AboutDialogFrame _aboutDialog;
     public MinimapFrame Minimap => _minimap;
     public HeroBarFrame HeroBar => _heroBar;
 
-    public void Load(string race = "Human", bool sample = true, GameUserSettings settings = null,
+    public void Load(string race = "Human", bool sample = true, GameUserSettings? settings = null,
         EntityRef<War3MiscData> misc = default)
     {
         HudState.LoadRace = race;
@@ -151,7 +151,7 @@ private AboutDialogFrame _aboutDialog;
 
         string race = HudState.LoadRace;
         bool sample = HudState.LoadSample;
-        GameUserSettings settings = HudState.LoadSettings;
+        GameUserSettings settings = HudState.LoadSettings ?? GameUserSettings.Load();
         EntityRef<War3MiscData> misc = HudState.LoadMisc;
 
         Node.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -229,7 +229,6 @@ private AboutDialogFrame _aboutDialog;
         _portrait.OnStopFollow = () => PortraitFollowStopped?.Invoke();
         _selectionGroup.OnUnitClick = unit => SelectionClicked?.Invoke(unit);
         _idlePeon.OnIdlePeonClick = unit => IdlePeonClicked?.Invoke(unit);
-        settings ??= GameUserSettings.Load();
         _aboutDialog = new AboutDialogFrame(resolver, skin, Scene.Entity.AboutDialogState(),
             cameraDistance: settings.CameraDistanceScale,
             panSensitivity: settings.PanSensitivity,
@@ -351,7 +350,7 @@ _chat = new ChatFrame(Node, UiToScreen, Scene.Entity.ChatFrameState());
 
     public War3UiSkin? Skin => _skin;
 
-    public ITexture SkinArt(string artPath) => string.IsNullOrEmpty(artPath) ? null : _resolver?.Resolve(artPath);
+    public ITexture SkinArt(string artPath) => string.IsNullOrEmpty(artPath) ? null : _resolver.Resolve(artPath);
 
     public void SetUnitInfo(Unit view = null, Func<int, int> techLevel = null)
     {

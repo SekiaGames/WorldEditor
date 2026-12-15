@@ -14,30 +14,14 @@ public sealed class ChatFrame : UiContainer
     private const float InputWidth = 500f;
     private const float InputHeight = 20f;
 
-private struct ChatLine
-    {
-        public string Text;
-        public List<string> Rows;
-        public float WrapWidth;
-        public int WrapRevision;
-        public double Expires;
-        public double FadeStart;
-        public List<StringFrame> Frames;
-    }
-
-    private readonly List<ChatLine> _messages = new();
-    private readonly Stack<StringFrame> _pool = new();
-    private readonly List<StringFrame> _visible = new();
     private readonly SolidColorFrame _inputBg;
     private readonly StringFrame _inputText;
     private readonly LineEdit _input;
     private readonly Node _inputHost;
     private readonly Func<System.Numerics.Vector2, Vector2> _uiToScreen;
-    private IUiRenderDevice _device;
     private readonly EntityRef<War3ChatFrameState> _stateRef;
 
     private War3ChatFrameState State => _stateRef.Entity;
-    private double _now;
 
     public bool InputActive => State.InputActive;
 
@@ -80,7 +64,7 @@ private struct ChatLine
         _inputHost.AddChild(_input);
     }
 
-    public int LineCount => _messages.Count;
+    public int LineCount => State.Messages.Count;
 
     public void Add(string line)
     {
@@ -95,11 +79,11 @@ private struct ChatLine
             Frames = new List<StringFrame>(),
             Expires = Now() + M.BaseLifetimeSeconds + M.PerCharacterSeconds * line.Length,
         };
-        _messages.Add(entry);
-        while (_messages.Count > M.ChatHistoryLines)
+        State.Messages.Add(entry);
+        while (State.Messages.Count > M.ChatHistoryLines)
         {
-            Recycle(_messages[0]);
-            _messages.RemoveAt(0);
+            Recycle(State.Messages[0]);
+            State.Messages.RemoveAt(0);
         }
     }
 
@@ -122,24 +106,24 @@ private struct ChatLine
 
     public void Update(float viewportWidth, float viewportHeight, IUiRenderDevice device)
     {
-        _device = device;
-        _now = Now();
-        for (int index = _messages.Count - 1; index >= 0; index--)
+        State.Device = device;
+        State.Now = Now();
+        for (int index = State.Messages.Count - 1; index >= 0; index--)
         {
-            ChatLine line = _messages[index];
-            if (line.FadeStart < 0 && _now >= line.Expires)
+            ChatLine line = State.Messages[index];
+            if (line.FadeStart < 0 && State.Now >= line.Expires)
             {
-                line.FadeStart = _now;
-                _messages[index] = line;
+                line.FadeStart = State.Now;
+                State.Messages[index] = line;
             }
-            else if (line.FadeStart >= 0 && _now - line.FadeStart >= M.FadeSeconds)
+            else if (line.FadeStart >= 0 && State.Now - line.FadeStart >= M.FadeSeconds)
             {
                 Recycle(line);
-                _messages.RemoveAt(index);
+                State.Messages.RemoveAt(index);
             }
         }
 
-        Visible = _messages.Count > 0 || State.InputActive;
+        Visible = State.Messages.Count > 0 || State.InputActive;
         Layout();
     }
 
@@ -149,23 +133,23 @@ private struct ChatLine
         float step = MathF.Max(1f, UiFontScale.Apply(M.ChatFont));
         Reflow();
         int totalRows = 0;
-        foreach (ChatLine line in _messages) totalRows += Mathf.Max(1, line.Rows.Count);
-        while (_messages.Count > 0 && totalRows > M.ChatLines)
+        foreach (ChatLine line in State.Messages) totalRows += Mathf.Max(1, line.Rows.Count);
+        while (State.Messages.Count > 0 && totalRows > M.ChatLines)
         {
-            ChatLine oldest = _messages[0];
+            ChatLine oldest = State.Messages[0];
             totalRows -= Mathf.Max(1, oldest.Rows.Count);
             Recycle(oldest);
-            _messages.RemoveAt(0);
+            State.Messages.RemoveAt(0);
         }
 
-        _visible.Clear();
+        State.Visible.Clear();
         float cursor = M.ChatBottom - 8f;
-        for (int index = _messages.Count - 1; index >= 0; index--)
+        for (int index = State.Messages.Count - 1; index >= 0; index--)
         {
-            ChatLine entry = _messages[index];
+            ChatLine entry = State.Messages[index];
             int rows = entry.Rows.Count;
             float alpha = entry.FadeStart >= 0
-                ? Mathf.Clamp(1f - (float)((_now - entry.FadeStart) / M.FadeSeconds), 0f, 1f)
+                ? Mathf.Clamp(1f - (float)((State.Now - entry.FadeStart) / M.FadeSeconds), 0f, 1f)
                 : 1f;
             for (int row = rows - 1; row >= 0; row--)
             {
@@ -178,7 +162,7 @@ private struct ChatLine
                 frame.FontShadowOffset = new NVector2(1.28f, -1.28f);
                 frame.RenderBounds = new UiRect(M.ChatLeft, cursor - step, M.ChatWidth, step);
                 frame.Visible = true;
-                _visible.Add(frame);
+                State.Visible.Add(frame);
                 cursor -= step;
             }
             HideExtraFrames(entry, rows);
@@ -212,24 +196,24 @@ private struct ChatLine
 
     private void Reflow()
     {
-        int revision = _device?.TextMeasurementRevision ?? -1;
-        for (int index = 0; index < _messages.Count; index++)
+        int revision = State.Device?.TextMeasurementRevision ?? -1;
+        for (int index = 0; index < State.Messages.Count; index++)
         {
-            ChatLine line = _messages[index];
+            ChatLine line = State.Messages[index];
             if (line.Rows.Count > 0 && line.WrapWidth == M.ChatWidth && line.WrapRevision == revision)
                 continue;
             line.Rows = UiText.WrapToWidth(line.Text, M.ChatWidth, Measure);
             if (line.Rows.Count == 0) line.Rows.Add("");
             line.WrapWidth = M.ChatWidth;
             line.WrapRevision = revision;
-            _messages[index] = line;
+            State.Messages[index] = line;
         }
     }
 
     private float Measure(string text)
     {
         float size = UiFontScale.Apply(M.ChatFont);
-        return _device?.MeasureTextLineWidth(text, size) ?? EstimateWidth(text, size);
+        return State.Device?.MeasureTextLineWidth(text, size) ?? EstimateWidth(text, size);
     }
 
     private static float EstimateWidth(string text, float size)
@@ -245,7 +229,7 @@ private struct ChatLine
     {
         while (line.Frames.Count <= index)
         {
-            StringFrame frame = _pool.Count > 0 ? _pool.Pop() : NewRow();
+            StringFrame frame = State.Pool.Count > 0 ? State.Pool.Pop() : NewRow();
             frame.Visible = false;
             line.Frames.Add(frame);
         }
@@ -279,7 +263,7 @@ private struct ChatLine
         {
             frame.Visible = false;
             frame.Text = "";
-            _pool.Push(frame);
+            State.Pool.Push(frame);
         }
         line.Frames.Clear();
     }

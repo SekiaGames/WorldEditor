@@ -190,14 +190,14 @@ public sealed partial class War3GameScene
         War3TerrainConfig config = State.Visual.TerrainConfig;
         TerrainData data = State.Visual.World.Entity.Map.Entity?.Terrain ?? default;
         Verify("地形美术表已载入",
-            config != null && config.GroundCount > 50 && config.CliffCount > 10,
-            $"地表 {config?.GroundCount} 悬崖 {config?.CliffCount} 腐地 {config?.BlightTexturePath}");
+            config.IsValid && config.GroundCount > 50 && config.CliffCount > 10,
+            $"地表 {config.GroundCount} 悬崖 {config.CliffCount} 腐地 {config.BlightTexturePath}");
 
         if (data.Corners != null)
         {
             int missingGround = 0;
             foreach (string id in data.GroundTextures)
-                if (config?.Ground(id) == null) missingGround++;
+                if (config.Ground(id) == null) missingGround++;
             Verify("调色板地表全部有贴图路径", missingGround == 0,
                 $"{data.GroundTextures.Count} 种，缺 {missingGround}");
 
@@ -205,7 +205,7 @@ public sealed partial class War3GameScene
             int knownCliffs = 0;
             foreach (string id in data.CliffTextures)
             {
-                War3TerrainConfig.CliffType? standardCliff = config?.Cliff(id);
+                War3TerrainConfig.CliffType? standardCliff = config.Cliff(id);
                 if (standardCliff is not { } cliff) continue;
                 knownCliffs++;
                 if (cliff.TexturePath == null || !War3Assets.Exists(cliff.TexturePath))
@@ -214,14 +214,14 @@ public sealed partial class War3GameScene
             Verify("悬崖贴图全部可解析", missingCliff.Count == 0,
                 $"{knownCliffs} 种，缺 {string.Join(",", missingCliff)}");
 
-            War3WaterConfig? water = config?.WaterFor(data.Tileset, Colors.White);
+            War3WaterConfig? water = config.WaterFor(data.Tileset, Colors.White);
             Verify("水面参数来自地表表",
                 water is { FrameCount: > 0, Texture: not null } waterValue && waterValue.TextureCells >= 1,
                 $"帧数 {water?.FrameCount} cells {water?.TextureCells} 高度 {water?.HeightOffset:0.0}");
         }
 
-        Verify("腐地贴图存在", War3Paths.TextureExists(config?.BlightTexturePath),
-            config?.BlightTexturePath ?? "");
+        Verify("腐地贴图存在", War3Paths.TextureExists(config.BlightTexturePath),
+            config.BlightTexturePath ?? "");
         bool paths = War3Paths.ToResource(@"Sound\Music\mp3Music\Human1.mp3")
                 == War3Paths.ConvertedRoot + "Sound/Music/mp3Music/Human1.mp3"
             && War3Paths.RelativeToConverted(War3Paths.ToResource("Units/x.mdx")) == "Units/x.mdx"

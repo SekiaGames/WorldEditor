@@ -45,7 +45,6 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
     readonly War3UiTextureResolver _textures;
     readonly War3UiSkin? _skin;
 
-    GodotUiTexture _previewTexture;
     EntityRef<ET.Client.UIMapSelectComponent> _stateRef;
 
     ET.Client.UIMapSelectComponent _state => _stateRef;
@@ -262,7 +261,7 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         SelectedMap = path;
         foreach (MapRowButton row in _rows)
             row.Selected = string.Equals(row.MapPath, path, StringComparison.OrdinalIgnoreCase);
-        _previewTexture = null;
+        _state.PreviewTexture = null;
         _preview.Texture = null;
         _name.Text = Path.GetFileNameWithoutExtension(path);
         _players.Text = _suggestedPlayers.Text = _mapSize.Text = _tileset.Text = "-";
@@ -322,8 +321,8 @@ public sealed partial class MapSelectionScreen : ET.Client.IUIMapSelectView
         if (bytes == null) return false;
         var image = new Image();
         if (image.LoadPngFromBuffer(bytes) != Error.Ok) return false;
-        _previewTexture = new GodotUiTexture(ImageTexture.CreateFromImage(image));
-        _preview.Texture = _previewTexture;
+        _state.PreviewTexture = new GodotUiTexture(ImageTexture.CreateFromImage(image));
+        _preview.Texture = _state.PreviewTexture;
         return true;
     }
 
