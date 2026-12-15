@@ -359,6 +359,20 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff IllusionModifierBuff(float damageDealtFactor, float damageReceivedFactor,
+        string buffTipFallback = "Illusion")
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.TimedLife = true;
+        buff.BuffState.IllusionDamageDealtFactor = damageDealtFactor;
+        buff.BuffState.IllusionDamageReceivedFactor = damageReceivedFactor;
+        buff.BuffState.IllusionBuffTipFallback = buffTipFallback;
+        buff.BuffState.IllusionModifierBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -388,6 +402,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsLiquidFireBuffMarker => BuffState.LiquidFireBuffMarker;
     internal bool IsGrabTreeBuffMarker => BuffState.GrabTreeBuffMarker;
     internal bool IsItemRegenerationBuffMarker => BuffState.ItemRegenerationBuffMarker;
+    internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -456,6 +471,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float ItemRegenerationLifePerSecond => BuffState.ItemRegenerationLifePerSecond;
     internal float ItemRegenerationManaPerSecond => BuffState.ItemRegenerationManaPerSecond;
     internal bool ItemRegenerationDispelOnAttack => BuffState.ItemRegenerationDispelOnAttack;
+    internal float IllusionDamageDealtFactor => BuffState.IllusionDamageDealtFactor;
+    internal float IllusionDamageReceivedFactor => BuffState.IllusionDamageReceivedFactor;
+    internal string IllusionBuffTipFallback => BuffState.IllusionBuffTipFallback;
+    internal float IllusionArtLifeSpan => ObjectDataArtLifeSpan;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;

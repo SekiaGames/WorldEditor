@@ -11,6 +11,12 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    public static ObjectDataAbility ItemIllusion(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability._incomingDamagePriority = 3;
+        return ability;
+    }
     public static ObjectDataAbility TranquilityRegen(float rate = 0)
     {
         ObjectDataAbility ability = new();
