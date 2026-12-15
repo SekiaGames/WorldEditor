@@ -348,6 +348,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff ItemRegenerationBuff(float lifePerSecond, float manaPerSecond,
+        bool dispelOnAttack = true)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.ItemRegenerationLifePerSecond = lifePerSecond;
+        buff.BuffState.ItemRegenerationManaPerSecond = manaPerSecond;
+        buff.BuffState.ItemRegenerationDispelOnAttack = dispelOnAttack;
+        buff.BuffState.ItemRegenerationBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -376,6 +387,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsWindWalkBuffMarker => BuffState.WindWalkBuffMarker;
     internal bool IsLiquidFireBuffMarker => BuffState.LiquidFireBuffMarker;
     internal bool IsGrabTreeBuffMarker => BuffState.GrabTreeBuffMarker;
+    internal bool IsItemRegenerationBuffMarker => BuffState.ItemRegenerationBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -441,6 +453,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float GrabTreeAttackSpeedBonus => BuffState.GrabTreeAttackSpeedBonus;
     internal float GrabTreeDamageBonus => BuffState.GrabTreeDamageBonus;
     internal float GrabTreeTreeDamageBonus => BuffState.GrabTreeTreeDamageBonus;
+    internal float ItemRegenerationLifePerSecond => BuffState.ItemRegenerationLifePerSecond;
+    internal float ItemRegenerationManaPerSecond => BuffState.ItemRegenerationManaPerSecond;
+    internal bool ItemRegenerationDispelOnAttack => BuffState.ItemRegenerationDispelOnAttack;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
