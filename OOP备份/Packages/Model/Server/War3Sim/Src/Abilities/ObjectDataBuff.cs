@@ -335,6 +335,19 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff GrabTreeBuff(int maximumAttacks, int enabledAttackIndex,
+        float attackSpeedBonus, float damageBonus, float treeDamageBonus)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.GrabTreeMaximumAttacks = maximumAttacks;
+        buff.BuffState.GrabTreeEnabledAttackIndex = enabledAttackIndex;
+        buff.BuffState.GrabTreeAttackSpeedBonus = attackSpeedBonus;
+        buff.BuffState.GrabTreeDamageBonus = damageBonus;
+        buff.BuffState.GrabTreeTreeDamageBonus = treeDamageBonus;
+        buff.BuffState.GrabTreeBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -362,6 +375,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsDoomBuffMarker => BuffState.DoomBuffMarker;
     internal bool IsWindWalkBuffMarker => BuffState.WindWalkBuffMarker;
     internal bool IsLiquidFireBuffMarker => BuffState.LiquidFireBuffMarker;
+    internal bool IsGrabTreeBuffMarker => BuffState.GrabTreeBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -422,6 +436,11 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool WindWalkBackstabCannotMiss => BuffState.WindWalkBackstabCannotMiss;
     internal float LiquidFireInitialMoveSlow => BuffState.LiquidFireInitialMoveSlow;
     internal float LiquidFireInitialAttackSlow => BuffState.LiquidFireInitialAttackSlow;
+    internal int GrabTreeMaximumAttacks => BuffState.GrabTreeMaximumAttacks;
+    internal int GrabTreeEnabledAttackIndex => BuffState.GrabTreeEnabledAttackIndex;
+    internal float GrabTreeAttackSpeedBonus => BuffState.GrabTreeAttackSpeedBonus;
+    internal float GrabTreeDamageBonus => BuffState.GrabTreeDamageBonus;
+    internal float GrabTreeTreeDamageBonus => BuffState.GrabTreeTreeDamageBonus;
     public float MinimumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("minSpd",0);
     public float MaximumMovementSpeed => BuffState.PolymorphMovementForm.GetFloat("maxSpd",0);
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
