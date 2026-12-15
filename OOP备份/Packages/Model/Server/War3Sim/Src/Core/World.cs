@@ -93,10 +93,10 @@ public sealed partial class World
         _ = WorldEntityState.GetComponent<War3EffectPool>() ?? WorldEntityState.AddComponent<War3EffectPool>();
         War3GuardTimerState guardTimer = WorldEntityState?.GetComponent<War3GuardTimerState>()
             ?? WorldEntityState.AddComponent<War3GuardTimerState>();
-        guardTimer.Clock ??= new();
+        guardTimer.Clock ??= guardTimer.AddChild<ET.StandalonePathing.Execution.NativeRelationClock>();
         War3RelationClock relationClock = WorldEntityState?.GetComponent<War3RelationClock>()
             ?? WorldEntityState.AddComponent<War3RelationClock>();
-        relationClock.Clock ??= new();
+        relationClock.Clock ??= relationClock.AddChild<ET.StandalonePathing.Execution.NativeRelationClock>();
         _ = WorldEntityState?.GetComponent<War3WorldVersions>() ?? WorldEntityState.AddComponent<War3WorldVersions>();
         _ = worldEntity.GetComponent<War3WorldClockState>() ?? worldEntity.AddComponent<War3WorldClockState>();
         _ = worldEntity.GetComponent<War3WorldScratchState>() ?? worldEntity.AddComponent<War3WorldScratchState>();

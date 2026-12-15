@@ -30,7 +30,12 @@ public sealed class MotionHost
     public int LinkedHandle9C = -1, LinkedHandleA0 = -1; // 11d6f0(0) 清关联句柄
     public Action? MoveLinkCleared; // Host adapter's resolved view of the same +9c/+a0 identity.
     public uint OrderFlagsD8;       // 11bcb0 清 bit16，到达状态
-    public NativeRelationClock? RelationClock; // 10d790 → 108da0 Signals/Queue 流
+    EntityRef<NativeRelationClock> _relationClock;
+    public NativeRelationClock RelationClock
+    {
+        get => _relationClock.Entity;
+        set => _relationClock = value;
+    } // 10d790 → 108da0 Signals/Queue 流
     public bool QueueClockSelected;
     public NativeRelationClock.Cache RelationClockCache;
 

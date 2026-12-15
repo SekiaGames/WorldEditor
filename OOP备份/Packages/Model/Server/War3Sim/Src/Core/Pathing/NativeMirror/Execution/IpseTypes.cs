@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 namespace ET.StandalonePathing.Execution;
 
 using Core;
@@ -18,7 +18,7 @@ public sealed class PoPoint
     public uint Payload;
     public int Flags;
     public PoPoint Next;                       // 池空闲链
-    public NativeRelationClock.Timer Timer;
+    public NativeRelationClockTimer Timer;
 
     public bool Released => (Flags & FlagReleased) != 0;
 }
@@ -86,7 +86,12 @@ public class PrRelation
             else Flags4c &= ~0x10000;
         }
     }
-    public NativeRelationClock RelationClock;
+    EntityRef<NativeRelationClock> _relationClock;
+    public NativeRelationClock RelationClock
+    {
+        get => _relationClock.Entity;
+        set => _relationClock = value;
+    }
     public PrRelation SignalReceiver30;
     public PrRelation SignalReceiver40;
     public Action<RelationSignalMessage> SignalReceived;
