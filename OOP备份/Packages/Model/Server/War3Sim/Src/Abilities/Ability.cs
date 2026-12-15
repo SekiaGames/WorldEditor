@@ -190,6 +190,8 @@ public abstract class Ability
             _unattached.MoonGlaiveWeapons = member.MoonGlaiveWeapons;
             _unattached.FrostNovaReactionTick = member.FrostNovaReactionTick;
             _unattached.GoldMineDepletionMarker = member.GoldMineDepletionMarker;
+            _unattached.ClusterRocketsEffect = member.ClusterRocketsEffect;
+            _unattached.ClusterRocketsAreaArt = member.ClusterRocketsAreaArt;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -376,6 +378,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } goldMineMember ? goldMineMember.GoldMineDepletionMarker : _unattached.GoldMineDepletionMarker;
         set { if (Member.Entity is { } goldMineMember) goldMineMember.GoldMineDepletionMarker = value; else _unattached.GoldMineDepletionMarker = value; }
+    }
+    internal EntityRef<War3ClusterRockets> ClusterRocketsEffect
+    {
+        get => Member.Entity is { } clusterRocketsMember ? clusterRocketsMember.ClusterRocketsEffect : _unattached.ClusterRocketsEffect;
+        set { if (Member.Entity is { } clusterRocketsMember) clusterRocketsMember.ClusterRocketsEffect = value; else _unattached.ClusterRocketsEffect = value; }
+    }
+    internal EntityRef<War3SpecialEffect> ClusterRocketsAreaArt
+    {
+        get => Member.Entity is { } clusterRocketsArtMember ? clusterRocketsArtMember.ClusterRocketsAreaArt : _unattached.ClusterRocketsAreaArt;
+        set { if (Member.Entity is { } clusterRocketsArtMember) clusterRocketsArtMember.ClusterRocketsAreaArt = value; else _unattached.ClusterRocketsAreaArt = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
