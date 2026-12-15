@@ -353,7 +353,7 @@ public sealed partial class World
     // 原生范围技能与树木/可破坏物交互由 JASS 世界持有；模拟层只发布确定性范围请求。
     // 按单位 typeId 生成完整物编单位(由持有 War3ObjectData 的装配层注入)。
     // 召唤/转化类技能需要它; 模拟层自己没有物编数据。
-    public Func<string,int,Vec2,UnitLegacy> CreateUnitById { get; set; }
+    public Func<string,int,Vec2,UnitLegacy> CreateUnitById { get => WorldConfigState?.Hooks.CreateUnitById; set { if (WorldConfigState is { } wc) wc.Hooks.CreateUnitById = value; } }
     // 自然之力只消耗有限棵树，并在每棵树的位置生成一个树人。可破坏物实体仍由
     // JASS runtime 持有，核心模拟只接收被实际消耗的树木位置。
     // Validate the widget, install the spell effect, then dispatch tree death.
@@ -396,7 +396,7 @@ public sealed partial class World
         get => PathingState?.Work.Entity;
         set { if (PathingState is { } s) s.Work = value; }
     }
-    public IExternalUnitStateSource ExternalUnitStateSource { get; set; }
+    public IExternalUnitStateSource ExternalUnitStateSource { get => WorldConfigState?.ExternalUnitStateSource; set { if (WorldConfigState is { } wc) wc.ExternalUnitStateSource = value; } }
 
     public ET.OpenWC3.Pathing.CPrCluster MovementBatch { get => PathingState is { } s ? s.MovementBatch : default; set { if (PathingState is { } state) state.MovementBatch = value; } }
     public War3FogOfWar FogOfWar
