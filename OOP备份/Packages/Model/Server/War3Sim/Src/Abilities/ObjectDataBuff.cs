@@ -775,6 +775,41 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff BrillianceAuraBuff(float manaRegeneration, bool percentBonus)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.BrillianceInitialManaRegeneration = manaRegeneration;
+        buff.BuffState.BrilliancePercentBonus = percentBonus;
+        buff.BuffState.BrillianceAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff LifeRegenerationAuraBuff(float lifeRegeneration, bool percentOfMaximumLife)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.VisualAllowedWhileAirborne = true;
+        buff.BuffState.LifeRegenInitialLifeRegeneration = lifeRegeneration;
+        buff.BuffState.LifeRegenPercentOfMaximumLife = percentOfMaximumLife;
+        buff.BuffState.LifeRegenAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff ManaRegenerationAuraBuff(float manaRegeneration, bool percentOfMaximumMana)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.VisualAllowedWhileAirborne = true;
+        buff.BuffState.ManaRegenInitialManaRegeneration = manaRegeneration;
+        buff.BuffState.ManaRegenPercentOfMaximumMana = percentOfMaximumMana;
+        buff.BuffState.ManaRegenAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -844,6 +879,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsFlatAuraBuffMarker => BuffState.FlatAuraBuffMarker;
     internal bool IsSlowAuraBuffMarker => BuffState.SlowAuraBuffMarker;
     internal bool IsThornsAuraBuffMarker => BuffState.ThornsAuraBuffMarker;
+    internal bool IsBrillianceAuraBuffMarker => BuffState.BrillianceAuraBuffMarker;
+    internal bool IsLifeRegenAuraBuffMarker => BuffState.LifeRegenAuraBuffMarker;
+    internal bool IsManaRegenAuraBuffMarker => BuffState.ManaRegenAuraBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1054,6 +1092,12 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         get => BuffState.ObjectDataAuraOutOfRangeTimer;
         set => BuffState.ObjectDataAuraOutOfRangeTimer = value;
     }
+    internal float BrillianceInitialManaRegeneration => BuffState.BrillianceInitialManaRegeneration;
+    internal bool BrilliancePercentBonus => BuffState.BrilliancePercentBonus;
+    internal float LifeRegenInitialLifeRegeneration => BuffState.LifeRegenInitialLifeRegeneration;
+    internal bool LifeRegenPercentOfMaximumLife => BuffState.LifeRegenPercentOfMaximumLife;
+    internal float ManaRegenInitialManaRegeneration => BuffState.ManaRegenInitialManaRegeneration;
+    internal bool ManaRegenPercentOfMaximumMana => BuffState.ManaRegenPercentOfMaximumMana;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
