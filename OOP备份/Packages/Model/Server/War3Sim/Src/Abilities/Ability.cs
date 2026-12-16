@@ -395,6 +395,7 @@ public abstract class Ability
             _unattached.CreepSleepAbilityMarker = member.CreepSleepAbilityMarker;
             _unattached.WarpAbilityMarker = member.WarpAbilityMarker;
             _unattached.RallyAbilityMarker = member.RallyAbilityMarker;
+            _unattached.ConstructionAbilityMarker = member.ConstructionAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1634,6 +1635,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } rallyAbilityMarkerMember ? rallyAbilityMarkerMember.RallyAbilityMarker : _unattached.RallyAbilityMarker;
         set { if (Member.Entity is { } rallyAbilityMarkerMember) rallyAbilityMarkerMember.RallyAbilityMarker = value; else _unattached.RallyAbilityMarker = value; }
+    }
+    internal bool ConstructionAbilityMarker
+    {
+        get => Member.Entity is { } constructionAbilityMarkerMember ? constructionAbilityMarkerMember.ConstructionAbilityMarker : _unattached.ConstructionAbilityMarker;
+        set { if (Member.Entity is { } constructionAbilityMarkerMember) constructionAbilityMarkerMember.ConstructionAbilityMarker = value; else _unattached.ConstructionAbilityMarker = value; }
     }
     public UnitLegacy OverlayCc
     {
