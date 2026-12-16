@@ -346,6 +346,9 @@ public abstract class Ability
             _unattached.MonsoonDrainSource = member.MonsoonDrainSource;
             _unattached.MonsoonDrainDamage = member.MonsoonDrainDamage;
             _unattached.MonsoonDrainInitial = member.MonsoonDrainInitial;
+            _unattached.EvasionAbilityMarker = member.EvasionAbilityMarker;
+            _unattached.VampiricOrbAbilityMarker = member.VampiricOrbAbilityMarker;
+            _unattached.VampiricOrbAmount = member.VampiricOrbAmount;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1340,6 +1343,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } monsoonDrainInitialMember ? monsoonDrainInitialMember.MonsoonDrainInitial : _unattached.MonsoonDrainInitial;
         set { if (Member.Entity is { } monsoonDrainInitialMember) monsoonDrainInitialMember.MonsoonDrainInitial = value; else _unattached.MonsoonDrainInitial = value; }
+    }
+    internal bool EvasionAbilityMarker
+    {
+        get => Member.Entity is { } evasionAbilityMarkerMember ? evasionAbilityMarkerMember.EvasionAbilityMarker : _unattached.EvasionAbilityMarker;
+        set { if (Member.Entity is { } evasionAbilityMarkerMember) evasionAbilityMarkerMember.EvasionAbilityMarker = value; else _unattached.EvasionAbilityMarker = value; }
+    }
+    internal bool VampiricOrbAbilityMarker
+    {
+        get => Member.Entity is { } vampiricOrbAbilityMarkerMember ? vampiricOrbAbilityMarkerMember.VampiricOrbAbilityMarker : _unattached.VampiricOrbAbilityMarker;
+        set { if (Member.Entity is { } vampiricOrbAbilityMarkerMember) vampiricOrbAbilityMarkerMember.VampiricOrbAbilityMarker = value; else _unattached.VampiricOrbAbilityMarker = value; }
+    }
+    internal float VampiricOrbAmount
+    {
+        get => Member.Entity is { } vampiricOrbAmountMember ? vampiricOrbAmountMember.VampiricOrbAmount : _unattached.VampiricOrbAmount;
+        set { if (Member.Entity is { } vampiricOrbAmountMember) vampiricOrbAmountMember.VampiricOrbAmount = value; else _unattached.VampiricOrbAmount = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

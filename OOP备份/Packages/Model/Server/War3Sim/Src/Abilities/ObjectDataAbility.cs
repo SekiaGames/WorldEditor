@@ -326,6 +326,25 @@ public sealed class ObjectDataAbility : Ability
         ability.StarfallDrainAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Evasion()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "evasion";
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability._isPassiveOverride = true;
+        ability.EvasionAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility VampiricOrb()
+    {
+        ObjectDataAbility ability = new();
+        ability._isPassiveOverride = true;
+        ability.VampiricOrbAbilityMarker = true;
+        ability.VampiricOrbAmount = 0.5f;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
