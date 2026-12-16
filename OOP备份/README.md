@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 53 个、总行数 7,305 行（仅 .cs，按行计数）。其中普通类 76 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 51 个、总行数 7,207 行（仅 .cs，按行计数）。其中普通类 74 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -18,6 +18,7 @@
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.TypeFields.cs` — 102 行
+
 
 
 
@@ -224,11 +225,9 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/PlayerHarvestOrder.cs` — 141 行
 
 
-### 技能与 Buff（Src/Skills）（4 个，253 行）
+### 技能与 Buff（Src/Skills）（2 个，155 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 121 行
-- `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 52 行
-- `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 46 行
 - `Packages/Model/Server/War3Sim/Src/Skills/StunBuff.cs` — 34 行
 
 ### 能力（Src/Abilities）（16 个，4,530 行）
