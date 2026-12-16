@@ -84,7 +84,8 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
     - `NativeMirror/Placement/CantPathRelationSpecialPlane.cs`：`CantPathRelationSpecialPlane`（特殊雾/放置 bit 平面）。
     - `NativeMirror/Placement/CantPathRelationLongCellPredicate.cs`：`CantPathRelationLongCellContext`（长格谓词上下文）。
     - `NativeMirror/Placement/Footprint.cs`：`PlacementQuery`（放置探针回调上下文）。
-  - 缓存/适配数据保留项：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段）、`TerrainGrid`（地形/路径/高度/雾面数据网格适配器，供 World/寻路/视图共享）、`MpqArchive`（资源 IO 边界）。
+  - 最终数据/适配边界：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段，保留引用语义）、`MpqArchive`（资源 IO 边界）。
+  - 已实体化数据网格：`TerrainGrid` 改为 `Entity` 实体（分离态构造），`War3TerrainState`/`War3FogState`/`War3CollisionState`/`War3SpatialMirrorState`/`War3BlightCacheState`/`CProximityMapStorage`/`FogOfWar`/`SimWar3Pathfinding`/`War3WorldView` 的地形字段改为 `EntityRef<TerrainGrid>` 或手动属性；`BlightApplied` 委托事件移除，改为经 `World.SceneJass` 直接通知。
   - `UnitLegacy`、`JassGameNatives`、`CLrPathingAcc` 等 partial 声明由其余 partial 继承 `Entity`，不是普通类。
 
 ## 4. 剩余路线与优先级
