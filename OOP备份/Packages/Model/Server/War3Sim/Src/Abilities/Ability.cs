@@ -400,7 +400,7 @@ public abstract class Ability
             _unattached.AttackAbilityMarker = member.AttackAbilityMarker;
             _unattached.MoveAbilityMarker = member.MoveAbilityMarker;
         }
-        if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
+        if (this is ObjectDataBuff buff) buff.StashExpireTick(member.ExpireTick);
     }
 
     internal void ClearLevelNumbers()

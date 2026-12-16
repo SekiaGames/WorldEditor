@@ -5,22 +5,101 @@ namespace ET.OpenWC3;
 // Data-backed buff placeholder for effects whose behavior is driven by JASS.
 // It participates in the normal timed buff lifecycle and exposes source/caster/rawcode immediately.
 //
-// Standard Buff object data controls presentation. Effect magnitudes belong to
+// Standard ObjectDataBuff object data controls presentation. Effect magnitudes belong to
 // the applying ability's template; DataA has no universal damage meaning.
 // Only explicit project extension fields (b*) are interpreted here.
 
 
-public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
+public sealed class ObjectDataBuff : Ability, IMovementSpeedLimits
 {
-    public ObjectDataBuff() { }
+    public ObjectDataBuff() { _intrinsicMorphPersistence = true; }
 
     ObjectDataBuff(bool positive, bool magic, bool timedLife, bool stealable)
     {
+        _intrinsicMorphPersistence = true;
         _positive = positive;
         _magic = magic;
         TimedLife = timedLife;
         _spellStealable = stealable;
         BuffState.DisplayMarker = true;
+    }
+
+    internal void ApplyOnRemove()=>BuffLifecycleSystem.ApplyOnRemove(this);
+    internal void ApplyOnAdd()=>BuffLifecycleSystem.ApplyOnAdd(this);
+    protected bool _positive { get => BuffState.Positive; set => BuffState.Positive = value; }
+    public bool Positive => _positive;
+    protected bool _magic { get => BuffState.Magic; set => BuffState.Magic = value; }
+    public bool Magic => _magic;
+    protected bool _physical { get => BuffState.Physical; set => BuffState.Physical = value; }
+    public bool Physical => _physical;
+    public bool TimedLife { get => BuffState.TimedLife; protected set => BuffState.TimedLife = value; }
+    public bool Aura { get => BuffState.Aura; protected set => BuffState.Aura = value; }
+    public bool ExpirationRunsWhilePaused { get => BuffState.ExpirationRunsWhilePaused; protected set => BuffState.ExpirationRunsWhilePaused = value; }
+    protected bool _spellStealable { get => BuffState.SpellStealable; set => BuffState.SpellStealable = value; }
+    public bool SpellStealable => _spellStealable;
+    public UnitLegacy Caster { get => BuffState.Caster; set => BuffState.Caster = value; }
+    public Ability SourceAbility { get => BuffState.SourceAbility; set => BuffState.SourceAbility = value; }
+    internal bool SourceContextCaptured { get => BuffState.SourceContextCaptured; set => BuffState.SourceContextCaptured = value; }
+    public int SpellStealLevelIndex { get => BuffState.SpellStealLevelIndex; private set => BuffState.SpellStealLevelIndex = value; }
+    public int SpellStealSourcePriority { get => BuffState.SpellStealSourcePriority; private set => BuffState.SpellStealSourcePriority = value; }
+    public bool DispelSourceRequiresLevel { get => BuffState.DispelSourceRequiresLevel; private set => BuffState.DispelSourceRequiresLevel = value; }
+    public float SpellStealRemainingFraction=>BuffLifecycleSystem.SpellStealRemainingFraction(this);
+    internal void CaptureSourceContext(int level,Ability source)=>BuffLifecycleSystem.CaptureSourceContext(this,level,source);
+    public void CopyInstalledSourceContext(ObjectDataBuff source)=>BuffLifecycleSystem.CopyInstalledSourceContext(this,source);
+    public float Duration { get => BuffState.Duration; set => BuffState.Duration = value; }
+    public bool Permanent { get => BuffState.Permanent; set => BuffState.Permanent = value; }
+    int ExpireTickFallback { get => BuffState.ExpireTickFallback; set => BuffState.ExpireTickFallback = value; }
+    internal void StashExpireTick(int value) => ExpireTickFallback = value;
+    internal int ExpireTick
+    {
+        get => Member.Entity is { } m ? m.ExpireTick : ExpireTickFallback;
+        set { if (Member.Entity is { } m) m.ExpireTick = value; else ExpireTickFallback = value; }
+    }
+    protected void RefreshExpiration(bool roundUp=false)=>BuffLifecycleSystem.RefreshExpiration(this,roundUp);
+    public void ApplyDuration(float normalDuration, float heroDuration)=>BuffLifecycleSystem.ApplyDuration(this,normalDuration,heroDuration);
+    public void BindBuffObjectData(string rawcode, ET.OpenWC3.Game.War3TypeData data, int level,
+        UnitLegacy caster = null, Ability sourceAbility = null)
+        =>BuffLifecycleSystem.BindBuffObjectData(this,rawcode,data,level,caster,sourceAbility);
+    public float RemainingSeconds=>BuffLifecycleSystem.RemainingSeconds(this);
+    public string VisualModelPath=>BuffLifecycleSystem.VisualModelPath(this);
+    public string VisualAttachmentPoint=>BuffLifecycleSystem.VisualAttachmentPoint(this);
+    public bool VisualAllowedWhileAirborne => BuffState.VisualAllowedWhileAirborne || !Aura;
+    protected string _visualModelPath { set => BuffState.VisualModelPath = value; }
+    protected string _visualAttachmentPoint { set => BuffState.VisualAttachmentPoint = value; }
+    protected bool _visualWhileAirborne { set => BuffState.VisualAllowedWhileAirborne = value; }
+    internal float VisualAgeElapsed
+    {
+        get => BuffState.VisualAgeSeconds;
+        set { BuffState.VisualAgeSeconds = value; BuffState.HasVisualAgeSeconds = true; }
+    }
+    public float VisualAgeSeconds=>BuffLifecycleSystem.VisualAgeSeconds(this);
+    public void TickExpiration()=>BuffLifecycleSystem.TickExpiration(this);
+    public static ObjectDataBuff SanctuaryBuff(float healing, float delay)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.SanctuaryHealing = healing;
+        buff.BuffState.SanctuaryInitialDelay = delay;
+        buff.BuffState.SanctuaryBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff ShadowSightBuff(int playerId)
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff.BuffState.ShadowSightPlayerId = playerId;
+        buff.BuffState.ShadowSightBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff SoulGemPrison(UnitLegacy prisoner)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.SoulGemPrisoner = prisoner;
+        buff.BuffState.SoulGemPrisonBuffMarker = true;
+        return buff;
     }
 
     public static ObjectDataBuff Display(bool positive = true, bool magic = true,
@@ -1472,10 +1551,19 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal ET.OpenWC3.Game.War3ObjectData MilitiaLifetimeObjects => BuffState.MilitiaLifetimeObjects;
     internal string MilitiaLifetimeNormalForm => BuffState.MilitiaLifetimeNormalForm ?? "";
     internal string MilitiaLifetimeMilitiaForm => BuffState.MilitiaLifetimeMilitiaForm ?? "";
+    internal bool IsSanctuaryBuffMarker => BuffState.SanctuaryBuffMarker;
+    internal float SanctuaryHealing => BuffState.SanctuaryHealing;
+    internal float SanctuaryInitialDelay => BuffState.SanctuaryInitialDelay;
+    internal bool IsShadowSightBuffMarker => BuffState.ShadowSightBuffMarker;
+    internal int ShadowSightPlayerId => BuffState.ShadowSightPlayerId;
+    internal bool IsSoulGemPrisonBuffMarker => BuffState.SoulGemPrisonBuffMarker;
+    internal UnitLegacy SoulGemPrisoner => BuffState.SoulGemPrisoner;
+    internal bool SoulGemWasHidden { get => BuffState.SoulGemWasHidden; set => BuffState.SoulGemWasHidden = value; }
+    internal bool SoulGemWasPaused { get => BuffState.SoulGemWasPaused; set => BuffState.SoulGemWasPaused = value; }
 
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
-    protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
-    protected override void OnBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);
+    internal void InvokeBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
+    internal void InvokeBuffRemove()=>ObjectDataBuffLifecycleSystem.OnBuffRemove(this);
 
 
     /// <summary>
