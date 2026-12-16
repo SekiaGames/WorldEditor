@@ -17,6 +17,8 @@ public partial class COrder
     public NativeListHead NextOrder2c { get => _state.NextOrder2c; set => _state.NextOrder2c = value; }
     public NativeListHead List38 { get => _state.List38; set => _state.List38 = value; }
     public int Field24 { get => _state.Field24; set => _state.Field24 = value; }
+    public COrderSpecialKind SpecialKind { get => _state.SpecialKind; set => _state.SpecialKind = value; }
+    public float RootAngle { get => _state.RootAngle; set => _state.RootAngle = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
