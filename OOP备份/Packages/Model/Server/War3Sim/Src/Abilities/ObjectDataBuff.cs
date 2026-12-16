@@ -810,6 +810,43 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff CommandAuraBuff(float damageFactor, bool affectsMelee, bool affectsRanged, bool flatBonus)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.Positive = damageFactor >= 0;
+        buff.BuffState.CommandDamageFactor = damageFactor;
+        buff.BuffState.CommandAffectsMelee = affectsMelee;
+        buff.BuffState.CommandAffectsRanged = affectsRanged;
+        buff.BuffState.CommandFlatBonus = flatBonus;
+        buff.BuffState.CommandAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff UnholyAuraBuff(float moveSpeedFactor, float lifeRegeneration, bool percentLifeRegeneration)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.UnholyMoveSpeedFactor = moveSpeedFactor;
+        buff.BuffState.UnholyLifeRegeneration = lifeRegeneration;
+        buff.BuffState.UnholyPercentLifeRegeneration = percentLifeRegeneration;
+        buff.BuffState.UnholyAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff NeutralRegenAuraBuff(float lifeFactor, float manaFactor)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.NeutralRegenLifeFactor = lifeFactor;
+        buff.BuffState.NeutralRegenManaFactor = manaFactor;
+        buff.BuffState.NeutralRegenAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -882,6 +919,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsBrillianceAuraBuffMarker => BuffState.BrillianceAuraBuffMarker;
     internal bool IsLifeRegenAuraBuffMarker => BuffState.LifeRegenAuraBuffMarker;
     internal bool IsManaRegenAuraBuffMarker => BuffState.ManaRegenAuraBuffMarker;
+    internal bool IsCommandAuraBuffMarker => BuffState.CommandAuraBuffMarker;
+    internal bool IsUnholyAuraBuffMarker => BuffState.UnholyAuraBuffMarker;
+    internal bool IsNeutralRegenAuraBuffMarker => BuffState.NeutralRegenAuraBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1098,6 +1138,15 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool LifeRegenPercentOfMaximumLife => BuffState.LifeRegenPercentOfMaximumLife;
     internal float ManaRegenInitialManaRegeneration => BuffState.ManaRegenInitialManaRegeneration;
     internal bool ManaRegenPercentOfMaximumMana => BuffState.ManaRegenPercentOfMaximumMana;
+    internal float CommandDamageFactor => BuffState.CommandDamageFactor;
+    internal bool CommandAffectsMelee => BuffState.CommandAffectsMelee;
+    internal bool CommandAffectsRanged => BuffState.CommandAffectsRanged;
+    internal bool CommandFlatBonus => BuffState.CommandFlatBonus;
+    internal float UnholyMoveSpeedFactor => BuffState.UnholyMoveSpeedFactor;
+    internal float UnholyLifeRegeneration => BuffState.UnholyLifeRegeneration;
+    internal bool UnholyPercentLifeRegeneration => BuffState.UnholyPercentLifeRegeneration;
+    internal float NeutralRegenLifeFactor => BuffState.NeutralRegenLifeFactor;
+    internal float NeutralRegenManaFactor => BuffState.NeutralRegenManaFactor;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
