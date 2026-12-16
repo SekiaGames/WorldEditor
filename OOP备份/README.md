@@ -2,14 +2,14 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 65 个、总行数 7,225 行（仅 .cs，按行计数）。其中普通类 94 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 64 个、总行数 7,211 行（仅 .cs，按行计数）。其中普通类 93 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,572 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,602 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,386 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 467 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 477 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 170 行
@@ -18,6 +18,7 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 121 行
 - `Packages/Model/Server/War3Sim/Src/Orders/BuildOrder.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
+
 
 
 
@@ -216,11 +217,10 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/PlayerHarvestOrder.cs` — 141 行
 
 
-### 技能与 Buff（Src/Skills）（16 个，641 行）
+### 技能与 Buff（Src/Skills）（15 个，587 行）
 
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 121 行
 - `Packages/Model/Server/War3Sim/Src/Skills/CampaignAndAuraSkills.cs` — 125 行
-- `Packages/Model/Server/War3Sim/Src/Skills/ChainLightning.cs` — 54 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraAbility.cs` — 52 行
 - `Packages/Model/Server/War3Sim/Src/Skills/AuraBuff.cs` — 46 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Immolation.cs` — 39 行
@@ -235,9 +235,9 @@
 - `Packages/Model/Server/War3Sim/Src/Skills/SilenceBuff.cs` — 10 行
 - `Packages/Model/Server/War3Sim/Src/Skills/BloodlustBuff.cs` — 10 行
 
-### 能力（Src/Abilities）（16 个，4,062 行）
+### 能力（Src/Abilities）（16 个，4,102 行）
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,572 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,602 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ConstructionProgress.cs` — 170 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 71 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
@@ -245,7 +245,7 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,386 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 37 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 467 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 477 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityGoldMineBase.cs` — 28 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.GuardReturn.cs` — 23 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetOrder.cs` — 24 行

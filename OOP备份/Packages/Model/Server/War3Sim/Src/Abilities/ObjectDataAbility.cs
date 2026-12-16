@@ -398,6 +398,16 @@ public sealed class ObjectDataAbility : Ability
         ability.HolyLightHealAmount = 200f;
         return ability;
     }
+    public static ObjectDataAbility ChainLightning()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "chainlightning";
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.ChainLightningAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

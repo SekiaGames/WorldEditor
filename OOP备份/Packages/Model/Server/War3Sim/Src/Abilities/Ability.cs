@@ -355,6 +355,11 @@ public abstract class Ability
             _unattached.CharmMaximumCreepLevel = member.CharmMaximumCreepLevel;
             _unattached.HolyLightAbilityMarker = member.HolyLightAbilityMarker;
             _unattached.HolyLightHealAmount = member.HolyLightHealAmount;
+            _unattached.ChainLightningAbilityMarker = member.ChainLightningAbilityMarker;
+            _unattached.ChainLightningDamage = member.ChainLightningDamage;
+            _unattached.ChainLightningTargetCount = member.ChainLightningTargetCount;
+            _unattached.ChainLightningDamageReduction = member.ChainLightningDamageReduction;
+            _unattached.ChainLightningJumpRange = member.ChainLightningJumpRange;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1394,6 +1399,31 @@ public abstract class Ability
     {
         get => Member.Entity is { } holyLightHealAmountMember ? holyLightHealAmountMember.HolyLightHealAmount : _unattached.HolyLightHealAmount;
         set { if (Member.Entity is { } holyLightHealAmountMember) holyLightHealAmountMember.HolyLightHealAmount = value; else _unattached.HolyLightHealAmount = value; }
+    }
+    internal bool ChainLightningAbilityMarker
+    {
+        get => Member.Entity is { } chainLightningAbilityMarkerMember ? chainLightningAbilityMarkerMember.ChainLightningAbilityMarker : _unattached.ChainLightningAbilityMarker;
+        set { if (Member.Entity is { } chainLightningAbilityMarkerMember) chainLightningAbilityMarkerMember.ChainLightningAbilityMarker = value; else _unattached.ChainLightningAbilityMarker = value; }
+    }
+    internal float ChainLightningDamage
+    {
+        get => Member.Entity is { } chainLightningDamageMember ? chainLightningDamageMember.ChainLightningDamage : _unattached.ChainLightningDamage;
+        set { if (Member.Entity is { } chainLightningDamageMember) chainLightningDamageMember.ChainLightningDamage = value; else _unattached.ChainLightningDamage = value; }
+    }
+    internal int ChainLightningTargetCount
+    {
+        get => Member.Entity is { } chainLightningTargetCountMember ? chainLightningTargetCountMember.ChainLightningTargetCount : _unattached.ChainLightningTargetCount;
+        set { if (Member.Entity is { } chainLightningTargetCountMember) chainLightningTargetCountMember.ChainLightningTargetCount = value; else _unattached.ChainLightningTargetCount = value; }
+    }
+    internal float ChainLightningDamageReduction
+    {
+        get => Member.Entity is { } chainLightningDamageReductionMember ? chainLightningDamageReductionMember.ChainLightningDamageReduction : _unattached.ChainLightningDamageReduction;
+        set { if (Member.Entity is { } chainLightningDamageReductionMember) chainLightningDamageReductionMember.ChainLightningDamageReduction = value; else _unattached.ChainLightningDamageReduction = value; }
+    }
+    internal float ChainLightningJumpRange
+    {
+        get => Member.Entity is { } chainLightningJumpRangeMember ? chainLightningJumpRangeMember.ChainLightningJumpRange : _unattached.ChainLightningJumpRange;
+        set { if (Member.Entity is { } chainLightningJumpRangeMember) chainLightningJumpRangeMember.ChainLightningJumpRange = value; else _unattached.ChainLightningJumpRange = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
