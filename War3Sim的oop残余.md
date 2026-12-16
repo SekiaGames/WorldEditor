@@ -43,7 +43,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**41 个文件 / 7,005 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**40 个文件 / 6,910 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -56,7 +56,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 1 | 74 |
 | 世界门面（World.cs） | 1 | 590 |
-| 订单族（Src/Orders） | 7 | 475 |
+| 订单族（Src/Orders） | 6 | 380 |
 | 其它 | 3 | 132 |
 
 最大文件：`Ability.cs` 1,810、`ObjectDataBuff.cs` 1,517、`ObjectDataAbility.cs` 639、`World.cs` 590、`MapSelectionWidgets.cs` 207、`UnitLegacy.Facade.cs` 171、`ConstructionProgress.cs` 170、`PlayerHarvestOrder.cs` 141、`Hero.cs` 121。

@@ -52,6 +52,8 @@ public partial class COrder
             851990 when pointOrder != null => $"巡逻→{pointOrder.Point}",
             851991 when pointOrder != null => $"巡逻 {pointOrder.PointB} ↔ {pointOrder.PointA}",
             _ when SpecialKind == COrderSpecialKind.InjuryFlee => $"受伤撤离->{InjuryDestination}",
+            _ when SpecialKind == COrderSpecialKind.Build => $"建造->{ConstructionPoint}",
+            _ when SpecialKind == COrderSpecialKind.ResumeConstruction => "继续建造",
             _ => base.ToString()
         };
     }

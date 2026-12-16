@@ -49,6 +49,28 @@ public partial class COrder
     internal COrder InjuryResume { get => _state.InjuryResume; set => _state.InjuryResume = value; }
     internal UnitLegacy InjuryThreat { get => _state.InjuryThreat; set => _state.InjuryThreat = value; }
     internal MovementExecution InjuryMove { get => _state.InjuryMove; set => _state.InjuryMove = value; }
+    public Vec2 ConstructionPoint { get => _state.ConstructionPoint; set => _state.ConstructionPoint = value; }
+    public UnitLegacy ConstructionStructure { get => _state.ConstructionStructure; set => _state.ConstructionStructure = value; }
+    internal MovementExecution ConstructionMove { get => _state.ConstructionMove; set => _state.ConstructionMove = value; }
+    internal Func<UnitLegacy,Vec2,COrder> ConstructionBegin { get => _state.ConstructionBegin; set => _state.ConstructionBegin = value; }
+    internal Action<UnitLegacy> ConstructionRefund { get => _state.ConstructionRefund; set => _state.ConstructionRefund = value; }
+    internal float ConstructionCompletionRadius { get => _state.ConstructionCompletionRadius; set => _state.ConstructionCompletionRadius = value; }
+    internal CPathingFootprint? ConstructionPathingTarget { get => _state.ConstructionPathingTarget; set => _state.ConstructionPathingTarget = value; }
+    internal bool ConstructionStarted { get => _state.ConstructionStarted; set => _state.ConstructionStarted = value; }
+    internal bool ConstructionFoundationCreated { get => _state.ConstructionFoundationCreated; set => _state.ConstructionFoundationCreated = value; }
+    internal bool ConstructionRefunded { get => _state.ConstructionRefunded; set => _state.ConstructionRefunded = value; }
+    internal bool ConstructionBeginningFoundation { get => _state.ConstructionBeginningFoundation; set => _state.ConstructionBeginningFoundation = value; }
+    internal Func<UnitLegacy,bool> ConstructionFoundationReady { get => _state.ConstructionFoundationReady; set => _state.ConstructionFoundationReady = value; }
+    internal int ConstructionClearanceTicks { get => _state.ConstructionClearanceTicks; set => _state.ConstructionClearanceTicks = value; }
+    internal float? ConstructionContactRadius { get => _state.ConstructionContactRadius; set => _state.ConstructionContactRadius = value; }
+    internal int ConstructionDirectPushCooldown { get => _state.ConstructionDirectPushCooldown; set => _state.ConstructionDirectPushCooldown = value; }
+    internal int ConstructionStalledTicks { get => _state.ConstructionStalledTicks; set => _state.ConstructionStalledTicks = value; }
+    internal float ConstructionBestDistance { get => _state.ConstructionBestDistance; set => _state.ConstructionBestDistance = value; }
+    internal float ConstructionRemaining { get => _state.ConstructionRemaining; set => _state.ConstructionRemaining = value; }
+    internal float ConstructionRange { get => _state.ConstructionRange; set => _state.ConstructionRange = value; }
+    internal Func<UnitLegacy,CPathingFootprint?,bool> ConstructionContactReached { get => _state.ConstructionContactReached; set => _state.ConstructionContactReached = value; }
+    internal int ConstructionApproachStallTicks { get => _state.ConstructionApproachStallTicks; set => _state.ConstructionApproachStallTicks = value; }
+    internal bool ConstructionArrived { get => _state.ConstructionArrived; set => _state.ConstructionArrived = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
