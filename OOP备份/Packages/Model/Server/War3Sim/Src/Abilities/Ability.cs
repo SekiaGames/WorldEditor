@@ -304,6 +304,7 @@ public abstract class Ability
             _unattached.LocustSwarmAgentThreshold = member.LocustSwarmAgentThreshold;
             _unattached.LocustSwarmAgentArea = member.LocustSwarmAgentArea;
             _unattached.LocustSwarmAgentMaximumUnitsPerTarget = member.LocustSwarmAgentMaximumUnitsPerTarget;
+            _unattached.StormBoltAbilityMarker = member.StormBoltAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1079,6 +1080,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } locustSwarmAgentMaximumUnitsPerTargetMember ? locustSwarmAgentMaximumUnitsPerTargetMember.LocustSwarmAgentMaximumUnitsPerTarget : _unattached.LocustSwarmAgentMaximumUnitsPerTarget;
         set { if (Member.Entity is { } locustSwarmAgentMaximumUnitsPerTargetMember) locustSwarmAgentMaximumUnitsPerTargetMember.LocustSwarmAgentMaximumUnitsPerTarget = value; else _unattached.LocustSwarmAgentMaximumUnitsPerTarget = value; }
+    }
+    internal bool StormBoltAbilityMarker
+    {
+        get => Member.Entity is { } stormBoltMember ? stormBoltMember.StormBoltAbilityMarker : _unattached.StormBoltAbilityMarker;
+        set { if (Member.Entity is { } stormBoltMember) stormBoltMember.StormBoltAbilityMarker = value; else _unattached.StormBoltAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

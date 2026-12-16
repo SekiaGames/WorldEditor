@@ -225,6 +225,12 @@ public sealed class ObjectDataAbility : Ability
         ability.LocustSwarmAgentMaximumUnitsPerTarget = maximumUnitsPerTarget ?? source.GetLevelInt("DataC",0,0);
         return ability;
     }
+    public static ObjectDataAbility StormBolt(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.StormBoltAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
