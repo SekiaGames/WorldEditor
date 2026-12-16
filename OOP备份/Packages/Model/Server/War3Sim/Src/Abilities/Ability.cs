@@ -264,6 +264,17 @@ public abstract class Ability
             _unattached.PhoenixEggMorphPauseApplied = member.PhoenixEggMorphPauseApplied;
             _unattached.PhoenixEggDismissed = member.PhoenixEggDismissed;
             _unattached.PhoenixEggSummoner = member.PhoenixEggSummoner;
+            _unattached.GoldMineOverlayMarker = member.GoldMineOverlayMarker;
+            _unattached.GoldMineOverlayNeutralPlayerId = member.GoldMineOverlayNeutralPlayerId;
+            _unattached.GoldMineOverlayNeutralTeam = member.GoldMineOverlayNeutralTeam;
+            _unattached.GoldMineOverlayNeutralPathing = member.GoldMineOverlayNeutralPathing;
+            _unattached.GoldMineOverlayPosition = member.GoldMineOverlayPosition;
+            _unattached.GoldMineOverlayFacing = member.GoldMineOverlayFacing;
+            _unattached.GoldMineOverlaySnapshotResources = member.GoldMineOverlaySnapshotResources;
+            _unattached.GoldMineOverlayNeutralType = member.GoldMineOverlayNeutralType;
+            _unattached.GoldMineOverlaySource = member.GoldMineOverlaySource;
+            _unattached.GoldMineOverlayWorld = member.GoldMineOverlayWorld;
+            _unattached.GoldMineOverlayOverlay = member.GoldMineOverlayOverlay;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -833,6 +844,61 @@ public abstract class Ability
     {
         get => Member.Entity is { } phoenixSummonerMember ? phoenixSummonerMember.PhoenixEggSummoner : _unattached.PhoenixEggSummoner;
         set { if (Member.Entity is { } phoenixSummonerMember) phoenixSummonerMember.PhoenixEggSummoner = value; else _unattached.PhoenixEggSummoner = value; }
+    }
+    internal bool GoldMineOverlayMarker
+    {
+        get => Member.Entity is { } goldOverlayMarkerMember ? goldOverlayMarkerMember.GoldMineOverlayMarker : _unattached.GoldMineOverlayMarker;
+        set { if (Member.Entity is { } goldOverlayMarkerMember) goldOverlayMarkerMember.GoldMineOverlayMarker = value; else _unattached.GoldMineOverlayMarker = value; }
+    }
+    internal int GoldMineOverlayNeutralPlayerId
+    {
+        get => Member.Entity is { } goldOverlayPlayerMember ? goldOverlayPlayerMember.GoldMineOverlayNeutralPlayerId : _unattached.GoldMineOverlayNeutralPlayerId;
+        set { if (Member.Entity is { } goldOverlayPlayerMember) goldOverlayPlayerMember.GoldMineOverlayNeutralPlayerId = value; else _unattached.GoldMineOverlayNeutralPlayerId = value; }
+    }
+    internal int GoldMineOverlayNeutralTeam
+    {
+        get => Member.Entity is { } goldOverlayTeamMember ? goldOverlayTeamMember.GoldMineOverlayNeutralTeam : _unattached.GoldMineOverlayNeutralTeam;
+        set { if (Member.Entity is { } goldOverlayTeamMember) goldOverlayTeamMember.GoldMineOverlayNeutralTeam = value; else _unattached.GoldMineOverlayNeutralTeam = value; }
+    }
+    internal ET.OpenWC3.War3Formats.PathingTextureMask GoldMineOverlayNeutralPathing
+    {
+        get => Member.Entity is { } goldOverlayPathingMember ? goldOverlayPathingMember.GoldMineOverlayNeutralPathing : _unattached.GoldMineOverlayNeutralPathing;
+        set { if (Member.Entity is { } goldOverlayPathingMember) goldOverlayPathingMember.GoldMineOverlayNeutralPathing = value; else _unattached.GoldMineOverlayNeutralPathing = value; }
+    }
+    internal Vec2 GoldMineOverlayPosition
+    {
+        get => Member.Entity is { } goldOverlayPositionMember ? goldOverlayPositionMember.GoldMineOverlayPosition : _unattached.GoldMineOverlayPosition;
+        set { if (Member.Entity is { } goldOverlayPositionMember) goldOverlayPositionMember.GoldMineOverlayPosition = value; else _unattached.GoldMineOverlayPosition = value; }
+    }
+    internal float GoldMineOverlayFacing
+    {
+        get => Member.Entity is { } goldOverlayFacingMember ? goldOverlayFacingMember.GoldMineOverlayFacing : _unattached.GoldMineOverlayFacing;
+        set { if (Member.Entity is { } goldOverlayFacingMember) goldOverlayFacingMember.GoldMineOverlayFacing = value; else _unattached.GoldMineOverlayFacing = value; }
+    }
+    internal int GoldMineOverlaySnapshotResources
+    {
+        get => Member.Entity is { } goldOverlayResourcesMember ? goldOverlayResourcesMember.GoldMineOverlaySnapshotResources : _unattached.GoldMineOverlaySnapshotResources;
+        set { if (Member.Entity is { } goldOverlayResourcesMember) goldOverlayResourcesMember.GoldMineOverlaySnapshotResources = value; else _unattached.GoldMineOverlaySnapshotResources = value; }
+    }
+    internal string GoldMineOverlayNeutralType
+    {
+        get => Member.Entity is { } goldOverlayTypeMember ? goldOverlayTypeMember.GoldMineOverlayNeutralType : _unattached.GoldMineOverlayNeutralType;
+        set { if (Member.Entity is { } goldOverlayTypeMember) goldOverlayTypeMember.GoldMineOverlayNeutralType = value; else _unattached.GoldMineOverlayNeutralType = value; }
+    }
+    internal UnitLegacy GoldMineOverlaySource
+    {
+        get => Member.Entity is { } goldOverlaySourceMember ? goldOverlaySourceMember.GoldMineOverlaySource : _unattached.GoldMineOverlaySource;
+        set { if (Member.Entity is { } goldOverlaySourceMember) goldOverlaySourceMember.GoldMineOverlaySource = value; else _unattached.GoldMineOverlaySource = value; }
+    }
+    internal World GoldMineOverlayWorld
+    {
+        get => Member.Entity is { } goldOverlayWorldMember ? goldOverlayWorldMember.GoldMineOverlayWorld : _unattached.GoldMineOverlayWorld;
+        set { if (Member.Entity is { } goldOverlayWorldMember) goldOverlayWorldMember.GoldMineOverlayWorld = value; else _unattached.GoldMineOverlayWorld = value; }
+    }
+    internal UnitLegacy GoldMineOverlayOverlay
+    {
+        get => Member.Entity is { } goldOverlayOverlayMember ? goldOverlayOverlayMember.GoldMineOverlayOverlay : _unattached.GoldMineOverlayOverlay;
+        set { if (Member.Entity is { } goldOverlayOverlayMember) goldOverlayOverlayMember.GoldMineOverlayOverlay = value; else _unattached.GoldMineOverlayOverlay = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

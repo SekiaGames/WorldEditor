@@ -114,6 +114,30 @@ public sealed class ObjectDataAbility : Ability
         ability.PhoenixEggSummoner = summoner;
         return ability;
     }
+    public static ObjectDataAbility GoldMineOverlay(ET.OpenWC3.Game.War3ObjectData objects,
+        int neutralPlayerId,int neutralTeam,ET.OpenWC3.War3Formats.PathingTextureMask neutralPathing,
+        Vec2 position,float facing,int resources,
+        string neutralType=GoldMineIdentity.NeutralType)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.GoldMineOverlayMarker = true;
+        ability.GoldMineOverlayNeutralPlayerId = neutralPlayerId;
+        ability.GoldMineOverlayNeutralTeam = neutralTeam;
+        ability.GoldMineOverlayNeutralPathing = neutralPathing;
+        ability.GoldMineOverlayPosition = position;
+        ability.GoldMineOverlayFacing = facing;
+        ability.GoldMineOverlaySnapshotResources = resources;
+        ability.GoldMineOverlayNeutralType = neutralType;
+        return ability;
+    }
+    public static ObjectDataAbility GoldMineOverlay(ET.OpenWC3.Game.War3ObjectData objects,UnitLegacy source)
+    {
+        ObjectDataAbility ability = GoldMineOverlay(objects,source.PlayerId,source.Team,source.PathingTexture,
+            source.Pos,source.Facing,source.ResourceAmount,source.TypeId);
+        ability.GoldMineOverlayWorld = source.World;
+        ability.GoldMineOverlaySource = source;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
