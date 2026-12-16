@@ -231,6 +231,12 @@ public sealed class ObjectDataAbility : Ability
         ability.StormBoltAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility FanOfKnives()
+    {
+        ObjectDataAbility ability = new();
+        ability.FanOfKnivesAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

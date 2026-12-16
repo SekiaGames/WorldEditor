@@ -33,24 +33,6 @@ public sealed class RuntimeChannelAbility : Ability
 
 }
 
-public sealed class RuntimeFanOfKnivesAbility : Ability
-{
-    public float DamagePerTarget=>Math.Max(0,RuntimeAbilityFactory.ReadFloat(ObjectData,"DataA",Math.Max(1,Level),0));
-    public float MaximumTotalDamage=>RuntimeAbilityFactory.ReadFloat(ObjectData,"DataB",Math.Max(1,Level),0);
-    public int MaximumNumberOfTargets=>RuntimeAbilityFactory.ConvertFloatMiniToInt(
-        RuntimeAbilityFactory.ReadFloat(ObjectData,"DataC",Math.Max(1,Level),0));
-    public float MaximumSpeedAdjustment=>Math.Clamp(
-        RuntimeAbilityFactory.ReadFloat(ObjectData,"DataD",Math.Max(1,Level),0),0,100);
-    public TargetFlags AllowedTargets { get {
-        TargetFlags targets=GetLevelTargets();
-        return targets!=TargetFlags.None?targets
-            :TargetFlags.Ground|TargetFlags.Air|TargetFlags.Enemy|TargetFlags.Alive|TargetFlags.Vulnerable; } }
-
-    internal void SpawnFanArt(string art,UnitLegacy unit)=>SpawnAttachedArt(art,unit,TargetAttachments,ObjectDataArtLifeSpan);
-
-
-}
-
 /// </summary>
 
 public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
