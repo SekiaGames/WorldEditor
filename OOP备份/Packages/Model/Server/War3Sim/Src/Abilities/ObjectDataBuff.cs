@@ -902,6 +902,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff IncinerateBuff(ET.OpenWC3.Game.RuntimeIncinerateStats stats, TargetFlags targets, int stacks)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.IncinerateStats = stats;
+        buff.BuffState.IncinerateTargets = targets;
+        buff.BuffState.IncinerateStacks = stacks;
+        buff.BuffState.IncinerateBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -982,6 +993,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsVampiricAuraBuffMarker => BuffState.VampiricAuraBuffMarker;
     internal bool IsPoisonArrowsBuffMarker => BuffState.PoisonArrowsBuffMarker;
     internal bool IsVenomSpearBuffMarker => BuffState.VenomSpearBuffMarker;
+    internal bool IsIncinerateBuffMarker => BuffState.IncinerateBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1234,6 +1246,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float VenomSpearInitialMovement => BuffState.VenomSpearInitialMovement;
     internal float VenomSpearInitialAttack => BuffState.VenomSpearInitialAttack;
     internal int VenomSpearStackingType => BuffState.VenomSpearStackingType;
+    internal ET.OpenWC3.Game.RuntimeIncinerateStats IncinerateStatsValue => BuffState.IncinerateStats;
+    internal TargetFlags IncinerateTargetsValue => BuffState.IncinerateTargets;
+    internal int IncinerateStacksValue => BuffState.IncinerateStacks;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
