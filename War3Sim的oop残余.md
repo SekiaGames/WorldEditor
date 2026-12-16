@@ -137,6 +137,7 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 
 1. **句柄 struct 模式**：普通类要消失时，改为 `readonly struct` 只持 `Id + EntityRef<Storage>`，数据放 `[ChildOf(typeof(Scene))] XxxStorage`；所有属性转发到 Storage；重载 `==`/`!=` 把 `Storage == null` 视为空；`Equals/GetHashCode` 用 Id。
 2. **`CCD001` 是类型级环检测**（`Packages/Analyzer/ClassCircularDependencyAnalyzer.cs`）：A 类型调 B、B 又调 A 就报错。普通类可以把行为整体搬进系统，前提是类不再调用系统；`*Frame` 等 UI 帧类不能这么做，只做“状态进组件”，行为留在节点；`War3GameScene` 已改为 Entity 并用 `[EnableMethod]` 保留 partial 行为。
+   - `CCD001` 的目录级抑制已移除，改为 `Launcher/.editorconfig` 中 164 个具体文件的精确抑制项；已拆分 NativeMirror 的 Pyramid/Search/Cursor 系统、`War3GameplayConfig`、`War3ArchiveLease`、`CPrCluster`、`CProximityMap`、`AbilityTargetModeTable`/Channel、`AbilityTraitDispatch`/`AbilityDataSystem`、Jass 订单、单位桥接等外层循环。剩余强连通分量中的内层循环继续逐组拆分并逐个删除文件抑制项。
 3. **实体池复用要清字段**：可回收的 Storage 实现 `IDestroy` + `Destroy` 系统逐字段清空。
 4. **`ReferenceEquals` 不可用于 struct**：身份比较一律用 Id。
 5. **不并发跑冒烟**：同一时间只跑一个 BootyBay；结束前不要 `pkill -f "smoke --run-seconds"`。
