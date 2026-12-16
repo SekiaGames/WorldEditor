@@ -19,7 +19,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - `WorldEntity`：41 个 `[ComponentOf(typeof(WorldEntity))]` 组件承接世界状态（事件订阅、特效池、采集认领、物品放置、午夜/时钟、目标/排斥/集结点成员、英雄选择序、掉落表、对话/定时文字/作弊/建筑掩码缓存、路径工作队列、`CLrPathingSys`/`CLrPathingAcc`、`PathingMap`、`Terrain`、`War3GameplayConfig`、脚本环境、金矿通道等）。
 - `World.cs`：590 行，只剩组件转发属性与少量真逻辑入口（`AttachScene`、`Publish`、`BindCreatedUnit`、`NotifySpellManaPaid`、`PrimaryWorkersOf`/`TrackPrimaryWorkerSpawn`、`ApplyExternalUnitStates`）。分片行为在 `WorldSpatialSystem`、`WorldTargetingSystem`、`WorldRelationMemberSystem`、`WorldMechanismMemberSystem`、`WorldDamageMemberSystem`、`WorldRepulseCandidateSystem`、`WorldUnitLookupSystem`、`WorldUiMemberSystem`、`WorldHeroSelectionOrderSystem`、`WorldSpatialFlushSystem`、`WorldOrderTargetNotificationSystem`、`WorldRallySystem`、`WorldEntityAccessSystem`。
 - `UnitLegacy`：组件容器 + 门面属性，状态在 `Src/Units/Components/` 的 211 个 `[ComponentOf(typeof(Unit))]` 组件里；`UnitFactory.Create` 的 bind 钩子和 `World.BindCreatedUnit` 保证实体先于类型初始化存在。
-- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`、等级数值/目标规则快照，以及光环的 `AuraRadius`/`AuraTargets`；施法期状态在 `AbilityAspect.Cast`、Buff 特征在 `AbilityAspect.Buff`（两个 struct）；技能施放效果（`OnEffect`，159 个覆写）、出生（`OnSpawn`，20 个）、升级/降级（`OnLevelUp`/`OnLevelDown`，66 个）、挂接/移除（`OnAdd`/`OnRemove`，140 个）与入射伤害修改（`ModifyIncomingDamage`）均已收进 `AbilityDispatchSystem` 类型分派；挂接/移除行为已并入各 `*System`（101 个），仅 `Buff`/`AuraBuff` 等 14 个因依赖抽象 `OnBuffAdd`/`OnBuffRemove` 或私有 partial 字段保留类上非虚 `ApplyOnAdd`/`ApplyOnRemove`，`Ability` 上不再有该虚方法，`ApplyIncomingDamage` 非虚，`Ability`/`Buff` 只在未挂接时各持一份 detached struct，挂接/摘除整块拷贝一次，不再逐字段双写。`Ability` 仍是抽象 class，`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，`AbilityAspect.Runtime` 直连对应 `Ability`，`Items` 返回按版本缓存的 `Ability[]` 投影；Aspect 销毁时清空 `Runtime`，避免实体池复用串引用。
+- 能力：`AbilityAspect`（`[ChildOf(typeof(Unit))]`）是每个能力挂在自己单位下的实体，承接 `Level`/`SourceItem`/`Cooldown`/`CooldownRemaining`/`ManaCost`/`ScriptHideCount`/`CommandInstanceId`/`AttachmentVersion`/`LastTickStep`、等级数值/目标规则快照，以及光环的 `AuraRadius`/`AuraTargets`；施法期状态在 `AbilityAspect.Cast`、Buff 特征在 `AbilityAspect.Buff`（两个 struct）；技能施放效果（`OnEffect`，159 个覆写）、出生（`OnSpawn`，20 个）、升级/降级（`OnLevelUp`/`OnLevelDown`，66 个）、挂接/移除（`OnAdd`/`OnRemove`，140 个）与入射伤害修改（`ModifyIncomingDamage`）均已收进 `AbilityDispatchSystem` 类型分派；挂接/移除行为已并入各 `*System`（101 个），仅 `Buff`/`AuraBuff` 等 14 个因依赖抽象 `OnBuffAdd`/`OnBuffRemove` 或私有 partial 字段保留类上非虚 `ApplyOnAdd`/`ApplyOnRemove`，`Ability` 上不再有该虚方法，`ApplyIncomingDamage` 非虚，`Ability`/`Buff` 只在未挂接时各持一份 detached struct，挂接/摘除整块拷贝一次，不再逐字段双写。`Ability` 已改为接口契约，具体能力类各自持有 `AbilityUnattachedState` 存储与 ref 访问器，`CastState`/`BuffState` 等状态经 `AbilityFacadeSystem` 扩展成员转发；`AbilityContainer` 内部存 `List<EntityRef<AbilityAspect>>`，`AbilityAspect.Runtime` 直连对应 `Ability`，`Items` 返回按版本缓存的 `Ability[]` 投影；Aspect 销毁时清空 `Runtime`，避免实体池复用串引用。
 - 技能模板化：可变状态进 `Unit*State` 组件（按 Buff/Ability 实例键控），生命周期/逐帧行为进 `*System`，`Runtime*Ability`/`Buff` 只留只读构造值、等级快照与转发。`Simulation/Configuration` 当前有 288 个 `*System.cs`。
 - 光环数值统一走 `GetLevelFloat`/`GetLevelInt` 快照，半径与目标掩码统一进 `AbilityAspect`，升级钩子由 `AbilityDispatchSystem` 分派。
 - 生命周期、攻击、逐技能 Tick 已全部收进 `AbilityDispatch*` 类型分派，无 `OnTick` 虚方法与覆写表；`Buff` 到期与 `AuraBuff` 衰减也走系统回退。
@@ -43,7 +43,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**6 个文件 / 180 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity/interface）。同步数据见其 `README.md`：**5 个文件 / 168 行 / 6 普通类**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -52,14 +52,14 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 路径镜像（Src/Core/Pathing） | 0 | 0 |
 | Jass 门面（JassEconomy） | 0 | 0 |
 | 技能与 Buff（Src/Skills） | 0 | 0 |
-| 能力（Src/Abilities） | 3 | 52 |
+| 能力（Src/Abilities） | 2 | 40 |
 | 单位（UnitLegacy 分片） | 0 | 0 |
 | 资源（Src/Resources） | 0 | 0 |
 | 世界门面（World.cs） | 0 | 0 |
 | 订单族（Src/Orders） | 1 | 51 |
 | 其它 | 2 | 77 |
 
-最大文件：`COrder.Execution.cs` 51、`War3BuildQueryMessages.cs` 42、`War3PathMessages.cs` 35、`ObjectDataBuff.cs` 21、`Ability.cs` 18、`ObjectDataAbility.cs` 13。
+最大文件：`COrder.Execution.cs` 51、`War3BuildQueryMessages.cs` 42、`War3PathMessages.cs` 35、`ObjectDataBuff.cs` 24、`ObjectDataAbility.cs` 16。
 
 剩余的结构性 OOP 集中在 `CProximityMap`、视图 `*Frame`、`ConstructionProgress` 的种子/回调已进 `War3ConstructionState`，剩余薄转发；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除；`CLrPathingSys` 与 `CLrPathingAcc` 已改为 `War3PathingState` 子 Entity；`NativeAgentSpatialQuery` 已改为 `War3SpatialMirrorState` 子 Entity，`SearchEngine`/`PathCursor` 已改为 Entity，`NativeRelationClock` 已改为 Entity，`NativeRelationClockTimer` 独立文件；`NativeRng`/`NativeScriptRandom` 已改为 Entity，`Pyramid` 已改为 `War3SpatialMirrorState` 子 Entity，`PyramidCtx` 已改为 Entity，`PyramidLevel` 已改为 struct，`NativeFineSlotCursor` 已改为 Entity；`CAgent` 已改为 struct，`CellRecordTable` 已独立文件出 `Pyramid.cs`，`CTask`/`CTaskPoint` 已改为 struct，`TaskOwner` 已改为 Entity，`MotionHost` 已改为 struct，`IpseTypes` 的 `PoPoint`/`PoPointPool`/`PrRelation`/`RlAgent` 已改为 Entity，`CUnit` 与 `NativeRelationClockTimer` 已改为 Entity，原生镜像 `CAbilityAttack`/`CAbilitySleepAlways` 已删除，睡眠标志/计数器/视觉列表/订阅已迁入 `UnitSleepState`，`CAbilityAttack`/`CAbilityMove` 的可变字段迁入 `AbilityAspect` 的 `Attack`/`Move` 状态结构并在摘除时回存分离态，`Buff` 的 Caster/SourceAbility/视觉缓存与 `ObjectDataBuff` 增量已迁入 `AbilityAspect.Buff`，`CAbilityWarp`/`CAbilityRally`/`CAbilityGoldMineBase` 专用状态迁入 `AbilityAspect` 并在摘除时回存，清理 `RuntimeHarvestAbility` 未使用残留字段，删除 `AbilityDisplayBuff` 与 `RuntimePassiveFallbackAbility`（改为 `ObjectDataBuff` 展示标记与 `ObjectDataAbility` 分派），删除 `RuntimeInvulnerableAbility`/`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeMagicImmunityAbility`/`RuntimeLocustAbility`/`RuntimeEtherealAbility`/`RuntimeGhostAbility`/`RuntimePassiveDefenseAbility`/`RuntimePermanentInvisibilityAbility`/`RuntimeInvisibleGhostAbility`/`RuntimeFlareAbility`/`RuntimeRevengeAbility`/`RuntimePermanentAttributeAbility`（按 rawcode 由 `ObjectDataAbility` 分派），`OccupancyRecord` 字段已折入 `CellRecordTable.Record`，`Hero` 分离态进度已并入 `AbilityUnattachedState`；`Ability` 的字段/配置已全部并入 `AbilityUnattachedState` 结构，`PermanentReferenceCount`/`IsTechTreeLocked` 已迁入 `AbilityAspect`；`NativeAgentSpatialQueryContext`/`PathingOwnerHistory` 已改为 struct；`CargoHold.cs` 未使用的旧 `UnitCargoHoldDataAwakeSystem` 已删除；`TreeState` 已拆成 `TreeStateStorage` 实体 + 句柄 struct；`MeleeHudController` 已改为只读句柄 struct，宿主/命令源/命令路由/UiSounds 在 `War3HudScreenState`；`War3ObjectData` 已拆成 `War3ObjectDataStorage` 实体 + 句柄 struct，字典/元数据挂到 `War3GameDataSource` 子实体；`War3TypeData` 读表类族已统一为 `War3TypeDataStorage` 实体 + 句柄 struct，旧子类已删除；`MapSelectionScreen` 已拆成 `MapSelectionViewState` 实体 + 只读句柄 struct，自定义 FDF 控件移入 `MapSelectionWidgets.cs`；`War3GameScene` 45 个 partial 已整体改为 Entity，`SmokeBuildOrder` 独立文件；`GameHudScreen` 已改为 Entity，委托字段收进 `GameHudScreenHooks`；`TargetAttackExecution` 已改为 readonly struct；`AllianceDialogFrame`/`QuestDialogFrame`/`ChatFrame`/`RaceSelectionDialogFrame` 已拆成状态实体 + 只读句柄 struct，槽位/列表行/菱形控件与宿主帧移入 `MapSelectionWidgets.cs`。
 
@@ -84,10 +84,10 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | `BTInput`/`BTOutput` | 行为树编辑器特性类型，不进运行时 | Editor |
 | NativeMirror 的 `struct` | 带原生偏移的布局镜像 | 数据镜像 |
 | `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | 原生订单布局；点/目标子类已并入 `COrder` | 数据镜像，待 P3 重写 |
-| `Ability` / `ObjectDataAbility` / `ObjectDataBuff` | ET0111/ET0003 限制与全量类型引用边界；状态与行为已在扩展系统和 Aspect 状态组件 | 能力装配类型边界保留项 |
+| `ObjectDataAbility` / `ObjectDataBuff`（`Ability` 已为接口） | ET0111/ET0003 限制与全量类型引用边界；状态与行为已在扩展系统和 Aspect 状态组件 | 能力装配类型边界保留项 |
 | `*Frame` 等 UI 帧类（`UiContainer`/`Control` 子类） | 节点生命周期由引擎驱动 | 视图层，随 FDF 插件迁出 |
 | `War3GameScene.Smoke.cs` | 冒烟测试驱动，不是游戏规则 | 测试胶水 |
-| `Ability` 的 `_rawcode`/`_levelFallback` 等 | 能力挂到 `AbilityAspect` 之前必须可读的身份/等级回退值 | 能力装配边界 |
+| `AbilityUnattachedState` 的 `_rawcode`/`_levelFallback` 等 | 能力挂到 `AbilityAspect` 之前必须可读的身份/等级回退值 | 能力装配边界 |
 | 外部数据对象的等级读表（物品/商店/JASS 等 32 处） | 读取对象不是技能自身实例，无快照可挂 | 随对应系统改造 |
 | `CPriorityQSlim`、`CProximityMap`、`CPathingFootprint` 的 freelist/jobId/reach cache | 路径引擎内部算法容器与惰性缓存，不承载单位/世界规则 | P3 引擎重写时整体替换 |
 | `*Frame` 的字体缩放/标题文本/打开标志 | 纯控件设置，随 FDF 插件迁出 | 视图层 |

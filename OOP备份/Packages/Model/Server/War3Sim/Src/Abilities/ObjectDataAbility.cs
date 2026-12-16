@@ -2,8 +2,11 @@
 using ET.OpenWC3.Pathing;
 namespace ET.OpenWC3;
 
+[EnableClass]
 public sealed class ObjectDataAbility : Ability
 {
+    AbilityUnattachedState _unattachedStorage = new();
+    public ref AbilityUnattachedState _unattached => ref _unattachedStorage;
     public ObjectDataAbility() { }
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { this._incomingDamagePriority = incomingDamagePriority; }
