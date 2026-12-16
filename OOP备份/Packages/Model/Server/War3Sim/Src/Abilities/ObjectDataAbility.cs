@@ -345,6 +345,18 @@ public sealed class ObjectDataAbility : Ability
         ability.VampiricOrbAmount = 0.5f;
         return ability;
     }
+    public static ObjectDataAbility Blink()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "blink";
+        ability.Cooldown = 10f;
+        ability.ManaCost = 50f;
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.BlinkAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

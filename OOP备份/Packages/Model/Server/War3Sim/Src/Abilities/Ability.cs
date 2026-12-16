@@ -349,6 +349,7 @@ public abstract class Ability
             _unattached.EvasionAbilityMarker = member.EvasionAbilityMarker;
             _unattached.VampiricOrbAbilityMarker = member.VampiricOrbAbilityMarker;
             _unattached.VampiricOrbAmount = member.VampiricOrbAmount;
+            _unattached.BlinkAbilityMarker = member.BlinkAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1358,6 +1359,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } vampiricOrbAmountMember ? vampiricOrbAmountMember.VampiricOrbAmount : _unattached.VampiricOrbAmount;
         set { if (Member.Entity is { } vampiricOrbAmountMember) vampiricOrbAmountMember.VampiricOrbAmount = value; else _unattached.VampiricOrbAmount = value; }
+    }
+    internal bool BlinkAbilityMarker
+    {
+        get => Member.Entity is { } blinkMember ? blinkMember.BlinkAbilityMarker : _unattached.BlinkAbilityMarker;
+        set { if (Member.Entity is { } blinkMember) blinkMember.BlinkAbilityMarker = value; else _unattached.BlinkAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
