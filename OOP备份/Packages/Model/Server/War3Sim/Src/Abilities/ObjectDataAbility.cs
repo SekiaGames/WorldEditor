@@ -86,6 +86,12 @@ public sealed class ObjectDataAbility : Ability
         ability.HasPersistentTargetArts = true;
         return ability;
     }
+    public static ObjectDataAbility VenomSpear(ET.OpenWC3.Game.War3ObjectData objects, bool slowPoisonStacking)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.VenomSpearSlowPoisonStacking = slowPoisonStacking;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

@@ -252,6 +252,8 @@ public abstract class Ability
             _unattached.HealingSprayCenter = member.HealingSprayCenter;
             _unattached.HealingSprayNextWaveTick = member.HealingSprayNextWaveTick;
             _unattached.HealingSprayCompletedWaves = member.HealingSprayCompletedWaves;
+            _unattached.PoisonArrowsPrepaidTarget = member.PoisonArrowsPrepaidTarget;
+            _unattached.VenomSpearSlowPoisonStacking = member.VenomSpearSlowPoisonStacking;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -761,6 +763,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } healingSprayWaveMember ? healingSprayWaveMember.HealingSprayCompletedWaves : _unattached.HealingSprayCompletedWaves;
         set { if (Member.Entity is { } healingSprayWaveMember) healingSprayWaveMember.HealingSprayCompletedWaves = value; else _unattached.HealingSprayCompletedWaves = value; }
+    }
+    internal UnitLegacy PoisonArrowsPrepaidTarget
+    {
+        get => Member.Entity is { } poisonPrepaidMember ? poisonPrepaidMember.PoisonArrowsPrepaidTarget : _unattached.PoisonArrowsPrepaidTarget;
+        set { if (Member.Entity is { } poisonPrepaidMember) poisonPrepaidMember.PoisonArrowsPrepaidTarget = value; else _unattached.PoisonArrowsPrepaidTarget = value; }
+    }
+    internal bool VenomSpearSlowPoisonStacking
+    {
+        get => Member.Entity is { } venomStackMember ? venomStackMember.VenomSpearSlowPoisonStacking : _unattached.VenomSpearSlowPoisonStacking;
+        set { if (Member.Entity is { } venomStackMember) venomStackMember.VenomSpearSlowPoisonStacking = value; else _unattached.VenomSpearSlowPoisonStacking = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

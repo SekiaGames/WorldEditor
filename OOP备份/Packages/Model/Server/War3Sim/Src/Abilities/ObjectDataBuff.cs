@@ -878,6 +878,30 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff PoisonArrowsBuff(float damagePerSecond, float moveSpeedReduction, float attackSpeedReduction)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.PoisonArrowsInitialDamagePerSecond = damagePerSecond;
+        buff.BuffState.PoisonArrowsInitialMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.PoisonArrowsInitialAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.PoisonArrowsBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff VenomSpearBuff(float damagePerSecond, float moveSpeedReduction, float attackSpeedReduction, int stackingType)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.Positive = false;
+        buff.BuffState.VenomSpearDamagePerSecond = damagePerSecond;
+        buff.BuffState.VenomSpearInitialMovement = moveSpeedReduction;
+        buff.BuffState.VenomSpearInitialAttack = attackSpeedReduction;
+        buff.BuffState.VenomSpearStackingType = stackingType;
+        buff.BuffState.VenomSpearBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -956,6 +980,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsDevotionAuraBuffMarker => BuffState.DevotionAuraBuffMarker;
     internal bool IsEnduranceAuraBuffMarker => BuffState.EnduranceAuraBuffMarker;
     internal bool IsVampiricAuraBuffMarker => BuffState.VampiricAuraBuffMarker;
+    internal bool IsPoisonArrowsBuffMarker => BuffState.PoisonArrowsBuffMarker;
+    internal bool IsVenomSpearBuffMarker => BuffState.VenomSpearBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1201,6 +1227,13 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         get => BuffState.VampiricLifeStealPct;
         set => BuffState.VampiricLifeStealPct = value;
     }
+    internal float PoisonArrowsInitialDamagePerSecond => BuffState.PoisonArrowsInitialDamagePerSecond;
+    internal float PoisonArrowsInitialMoveSpeedReduction => BuffState.PoisonArrowsInitialMoveSpeedReduction;
+    internal float PoisonArrowsInitialAttackSpeedReduction => BuffState.PoisonArrowsInitialAttackSpeedReduction;
+    internal float VenomSpearDamagePerSecond => BuffState.VenomSpearDamagePerSecond;
+    internal float VenomSpearInitialMovement => BuffState.VenomSpearInitialMovement;
+    internal float VenomSpearInitialAttack => BuffState.VenomSpearInitialAttack;
+    internal int VenomSpearStackingType => BuffState.VenomSpearStackingType;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
