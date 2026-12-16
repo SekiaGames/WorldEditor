@@ -360,6 +360,7 @@ public abstract class Ability
             _unattached.ChainLightningTargetCount = member.ChainLightningTargetCount;
             _unattached.ChainLightningDamageReduction = member.ChainLightningDamageReduction;
             _unattached.ChainLightningJumpRange = member.ChainLightningJumpRange;
+            _unattached.CriticalStrikeAbilityMarker = member.CriticalStrikeAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -420,7 +421,7 @@ public abstract class Ability
         _ => _nativePassive,
     };
     public bool Ultimate { get => _unattached.Ultimate; set => _unattached.Ultimate = value; }  // 终极技能(需英雄 6 级)
-    public Type Prereq { get => _unattached.Prereq; set => _unattached.Prereq = value; }            // 前置技能类型(学本技能需先学过 Prereq 且达指定等级)
+    public Func<Ability,bool> Prereq { get => _unattached.Prereq; set => _unattached.Prereq = value; }
     public int PrereqLevel { get => _unattached.PrereqLevel; set => _unattached.PrereqLevel = value; }    // 前置所需等级
     // 3fa3b0 reads the first reqLevel from metadata; absent metadata returns 1.
     // This is not RequiredHeroLevel(rank), which clamps and adds level skips.
@@ -1424,6 +1425,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } chainLightningJumpRangeMember ? chainLightningJumpRangeMember.ChainLightningJumpRange : _unattached.ChainLightningJumpRange;
         set { if (Member.Entity is { } chainLightningJumpRangeMember) chainLightningJumpRangeMember.ChainLightningJumpRange = value; else _unattached.ChainLightningJumpRange = value; }
+    }
+    internal bool CriticalStrikeAbilityMarker
+    {
+        get => Member.Entity is { } criticalStrikeMember ? criticalStrikeMember.CriticalStrikeAbilityMarker : _unattached.CriticalStrikeAbilityMarker;
+        set { if (Member.Entity is { } criticalStrikeMember) criticalStrikeMember.CriticalStrikeAbilityMarker = value; else _unattached.CriticalStrikeAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

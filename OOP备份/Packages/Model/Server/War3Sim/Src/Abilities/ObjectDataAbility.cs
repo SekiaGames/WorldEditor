@@ -364,7 +364,8 @@ public sealed class ObjectDataAbility : Ability
         ability.Learnable = true;
         ability.MaxLevel = 2;
         ability.Level = 0;
-        ability.Prereq = typeof(CriticalStrike);
+        ability.Prereq = candidate => candidate is ObjectDataAbility critical
+            && CriticalStrikeSystem.MatchesAbility(critical);
         ability.PrereqLevel = 2;
         ability.BerserkAbilityMarker = true;
         return ability;
@@ -406,6 +407,16 @@ public sealed class ObjectDataAbility : Ability
         ability.MaxLevel = 3;
         ability.Level = 0;
         ability.ChainLightningAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility CriticalStrike()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "criticalstrike";
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.CriticalStrikeAbilityMarker = true;
         return ability;
     }
     public static ObjectDataAbility Repair()
