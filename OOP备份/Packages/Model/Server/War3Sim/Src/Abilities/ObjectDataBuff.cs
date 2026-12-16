@@ -397,6 +397,36 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff FarSightRevealBuff(Vec2 center, float radius, float duration, int detectionMode)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.FarSightRevealCenter = center;
+        buff.BuffState.FarSightRevealRadius = radius;
+        buff.BuffState.FarSightRevealDetectionMode = detectionMode;
+        buff.BuffState.FarSightRevealBuffMarker = true;
+        buff.Duration = duration;
+        return buff;
+    }
+
+    public static ObjectDataBuff SoulPreservationBuff(bool useMagicImmunityCleanup)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.SoulPreservationUseMagicImmunityCleanup = useMagicImmunityCleanup;
+        buff.BuffState.SoulPreservationBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff DarkConversionBuff(string resultId)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff._positive = false;
+        buff.BuffState.DarkConversionResultId = resultId;
+        buff.BuffState.DarkConversionBuffMarker = true;
+        return buff;
+    }
+
     public static ObjectDataBuff AvatarBuff(float duration, float hpBonus, float dmgBonus,
         float armorBonus, bool useMagicImmunityCleanup)
     {
@@ -1043,6 +1073,14 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
+    internal bool IsFarSightRevealBuffMarker => BuffState.FarSightRevealBuffMarker;
+    internal Vec2 FarSightRevealCenter => BuffState.FarSightRevealCenter;
+    internal float FarSightRevealRadius => BuffState.FarSightRevealRadius;
+    internal int FarSightRevealDetectionMode => BuffState.FarSightRevealDetectionMode;
+    internal bool IsSoulPreservationBuffMarker => BuffState.SoulPreservationBuffMarker;
+    internal bool SoulPreservationUseMagicImmunityCleanup => BuffState.SoulPreservationUseMagicImmunityCleanup;
+    internal bool IsDarkConversionBuffMarker => BuffState.DarkConversionBuffMarker;
+    internal string DarkConversionResultId => BuffState.DarkConversionResultId ?? "";
     internal bool IsAvatarBuffMarker => BuffState.AvatarBuffMarker;
     internal float AvatarBuffHp => BuffState.AvatarBuffHp;
     internal float AvatarBuffDmg => BuffState.AvatarBuffDmg;

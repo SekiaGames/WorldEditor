@@ -498,6 +498,53 @@ public sealed class ObjectDataAbility : Ability
         ability.AvatarUseMagicImmunityCleanup = true;
         return ability;
     }
+    public static ObjectDataAbility FarSight()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "farsight";
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.FarSightAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility FingerOfDeath()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "fingerofdeath";
+        ability.Learnable = true;
+        ability.MaxLevel = 1;
+        ability.Level = 0;
+        ability.FingerOfDeathAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility SoulPreservation()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "soulpreservation";
+        ability.Learnable = true;
+        ability.MaxLevel = 1;
+        ability.Level = 0;
+        ability.SoulPreservationAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility SoulPreservation(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = SoulPreservation();
+        ability.SoulPreservationBuffData = objects.GetBuff("BNsl");
+        ability.SoulPreservationUseMagicImmunityCleanup = true;
+        return ability;
+    }
+    public static ObjectDataAbility DarkConversion()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "darkconversion";
+        ability.Learnable = true;
+        ability.MaxLevel = 1;
+        ability.Level = 0;
+        ability.DarkConversionAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

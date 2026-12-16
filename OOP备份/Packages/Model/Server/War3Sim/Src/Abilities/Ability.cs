@@ -383,6 +383,12 @@ public abstract class Ability
             _unattached.AvatarDamageBonus = member.AvatarDamageBonus;
             _unattached.AvatarArmorBonus = member.AvatarArmorBonus;
             _unattached.AvatarHitPointBonus = member.AvatarHitPointBonus;
+            _unattached.FarSightAbilityMarker = member.FarSightAbilityMarker;
+            _unattached.FingerOfDeathAbilityMarker = member.FingerOfDeathAbilityMarker;
+            _unattached.SoulPreservationAbilityMarker = member.SoulPreservationAbilityMarker;
+            _unattached.SoulPreservationBuffData = member.SoulPreservationBuffData;
+            _unattached.SoulPreservationUseMagicImmunityCleanup = member.SoulPreservationUseMagicImmunityCleanup;
+            _unattached.DarkConversionAbilityMarker = member.DarkConversionAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1562,6 +1568,36 @@ public abstract class Ability
     {
         get => Member.Entity is { } avatarHitPointBonusMember ? avatarHitPointBonusMember.AvatarHitPointBonus : _unattached.AvatarHitPointBonus;
         set { if (Member.Entity is { } avatarHitPointBonusMember) avatarHitPointBonusMember.AvatarHitPointBonus = value; else _unattached.AvatarHitPointBonus = value; }
+    }
+    internal bool FarSightAbilityMarker
+    {
+        get => Member.Entity is { } farSightAbilityMarkerMember ? farSightAbilityMarkerMember.FarSightAbilityMarker : _unattached.FarSightAbilityMarker;
+        set { if (Member.Entity is { } farSightAbilityMarkerMember) farSightAbilityMarkerMember.FarSightAbilityMarker = value; else _unattached.FarSightAbilityMarker = value; }
+    }
+    internal bool FingerOfDeathAbilityMarker
+    {
+        get => Member.Entity is { } fingerOfDeathAbilityMarkerMember ? fingerOfDeathAbilityMarkerMember.FingerOfDeathAbilityMarker : _unattached.FingerOfDeathAbilityMarker;
+        set { if (Member.Entity is { } fingerOfDeathAbilityMarkerMember) fingerOfDeathAbilityMarkerMember.FingerOfDeathAbilityMarker = value; else _unattached.FingerOfDeathAbilityMarker = value; }
+    }
+    internal bool SoulPreservationAbilityMarker
+    {
+        get => Member.Entity is { } soulPreservationAbilityMarkerMember ? soulPreservationAbilityMarkerMember.SoulPreservationAbilityMarker : _unattached.SoulPreservationAbilityMarker;
+        set { if (Member.Entity is { } soulPreservationAbilityMarkerMember) soulPreservationAbilityMarkerMember.SoulPreservationAbilityMarker = value; else _unattached.SoulPreservationAbilityMarker = value; }
+    }
+    internal ET.OpenWC3.Game.War3TypeData SoulPreservationBuffData
+    {
+        get => Member.Entity is { } soulPreservationBuffDataMember ? soulPreservationBuffDataMember.SoulPreservationBuffData : _unattached.SoulPreservationBuffData;
+        set { if (Member.Entity is { } soulPreservationBuffDataMember) soulPreservationBuffDataMember.SoulPreservationBuffData = value; else _unattached.SoulPreservationBuffData = value; }
+    }
+    internal bool SoulPreservationUseMagicImmunityCleanup
+    {
+        get => Member.Entity is { } soulPreservationUseMagicImmunityCleanupMember ? soulPreservationUseMagicImmunityCleanupMember.SoulPreservationUseMagicImmunityCleanup : _unattached.SoulPreservationUseMagicImmunityCleanup;
+        set { if (Member.Entity is { } soulPreservationUseMagicImmunityCleanupMember) soulPreservationUseMagicImmunityCleanupMember.SoulPreservationUseMagicImmunityCleanup = value; else _unattached.SoulPreservationUseMagicImmunityCleanup = value; }
+    }
+    internal bool DarkConversionAbilityMarker
+    {
+        get => Member.Entity is { } darkConversionAbilityMarkerMember ? darkConversionAbilityMarkerMember.DarkConversionAbilityMarker : _unattached.DarkConversionAbilityMarker;
+        set { if (Member.Entity is { } darkConversionAbilityMarkerMember) darkConversionAbilityMarkerMember.DarkConversionAbilityMarker = value; else _unattached.DarkConversionAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
