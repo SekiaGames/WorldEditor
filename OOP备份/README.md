@@ -2,22 +2,23 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 34 个、总行数 6,583 行（仅 .cs，按行计数）。其中普通类 47 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 27 个、总行数 6,490 行（仅 .cs，按行计数）。其中普通类 40 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,834 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,846 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,517 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 731 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
 - `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 183 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.TypeFields.cs` — 102 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 81 行
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 71 行
+
 
 
 
@@ -238,19 +239,12 @@
 ### 技能与 Buff（Src/Skills）（0 个，0 行）
 
 
-### 能力（Src/Abilities）（11 个，4,424 行）
+### 能力（Src/Abilities）（4 个，4,331 行）
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,834 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 1,846 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/Buff.cs` — 71 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,517 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.Target.cs` — 62 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointAttack.cs` — 37 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 731 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.GuardReturn.cs` — 23 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetOrder.cs` — 24 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.PointRequests.cs` — 14 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityAttack.TargetRequests.cs` — 13 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 
 ### 单位（UnitLegacy 分片）（11 个，730 行）
 

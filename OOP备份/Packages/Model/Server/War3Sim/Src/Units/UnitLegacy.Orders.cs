@@ -10,9 +10,9 @@ public sealed partial class UnitLegacy
     // Raw native bit producers remain projected from explicit hidden/retired state.
     // Simulation execution lookup; the public command remains a native data shape.
     public ET.OpenWC3.Pathing.MovementExecution ActiveMovement => ET.OpenWC3.Pathing.MoveReqPolicy.MoverOf(this);
-    public CAbilityAttack Attack { get => Abilities.Attack; set => Abilities.Attack = value; }
+    public ObjectDataAbility Attack { get => Abilities.Attack; set => Abilities.Attack = value; }
     // 46f440 queries existing abilities; creation is an explicit operation.
-    public ET.OpenWC3.Pathing.CAbilityMove MovementAbility => Abilities.Move;
+    public ObjectDataAbility MovementAbility => Abilities.Move;
     internal ObjectDataAbility RallyAbility => Abilities.Rally;
 
     internal bool AttachAbility(Ability a, bool initializeInWorld)

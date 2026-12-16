@@ -20,12 +20,12 @@ public partial class COrderTarget
     public Vec2 PointMoveTarget;
     public MovementGroup? PointGroup;
     public UnitLegacy PointStrategicTarget;
-    internal WeakReference<CAbilityMove> PointBinding;
+    internal WeakReference<ObjectDataAbility> PointBinding;
     public MovementExecution PointTerminal;
-    internal WeakReference<CAbilityMove> FollowBinding;
+    internal WeakReference<ObjectDataAbility> FollowBinding;
     public bool TargetConfigured;
     public bool TargetAutomatic;
     public bool TargetAllowChase = true;
-    internal WeakReference<CAbilityAttack> _targetBinding;
+    internal WeakReference<ObjectDataAbility> _targetBinding;
     // Read-only simulation queries, not native fields or virtual slots.
 }

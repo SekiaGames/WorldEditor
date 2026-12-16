@@ -172,8 +172,8 @@ public abstract class Ability
         _unattached.PermanentReferenceCount = member.PermanentReferenceCount;
         _unattached.IsTechTreeLocked = member.IsTechTreeLocked;
         _unattached.ObjectsSource = member.ObjectsSource;
-        if (this is CAbilityAttack) _unattached.Attack = member.Attack;
-        if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
+        if (this is ObjectDataAbility attackAbility && attackAbility.AttackAbilityMarker) _unattached.Attack = member.Attack;
+        if (this is ObjectDataAbility moveAbility && moveAbility.MoveAbilityMarker) _unattached.Move = member.Move;
         if (this is ObjectDataAbility warpAbility && warpAbility.WarpAbilityMarker) _unattached.Warp = member.Warp;
         if (this is ObjectDataAbility rallyAbility && rallyAbility.RallyAbilityMarker) _unattached.Rally = member.Rally;
         if (this is ObjectDataAbility goldMineAbility && goldMineAbility.GoldMineAbilityMarker) _unattached.GoldMine = member.GoldMine;
@@ -397,6 +397,8 @@ public abstract class Ability
             _unattached.RallyAbilityMarker = member.RallyAbilityMarker;
             _unattached.ConstructionAbilityMarker = member.ConstructionAbilityMarker;
             _unattached.HeroAbilityMarker = member.HeroAbilityMarker;
+            _unattached.AttackAbilityMarker = member.AttackAbilityMarker;
+            _unattached.MoveAbilityMarker = member.MoveAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1646,6 +1648,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } heroAbilityMarkerMember ? heroAbilityMarkerMember.HeroAbilityMarker : _unattached.HeroAbilityMarker;
         set { if (Member.Entity is { } heroAbilityMarkerMember) heroAbilityMarkerMember.HeroAbilityMarker = value; else _unattached.HeroAbilityMarker = value; }
+    }
+    internal bool AttackAbilityMarker
+    {
+        get => Member.Entity is { } attackAbilityMarkerMember ? attackAbilityMarkerMember.AttackAbilityMarker : _unattached.AttackAbilityMarker;
+        set { if (Member.Entity is { } attackAbilityMarkerMember) attackAbilityMarkerMember.AttackAbilityMarker = value; else _unattached.AttackAbilityMarker = value; }
+    }
+    internal bool MoveAbilityMarker
+    {
+        get => Member.Entity is { } moveAbilityMarkerMember ? moveAbilityMarkerMember.MoveAbilityMarker : _unattached.MoveAbilityMarker;
+        set { if (Member.Entity is { } moveAbilityMarkerMember) moveAbilityMarkerMember.MoveAbilityMarker = value; else _unattached.MoveAbilityMarker = value; }
     }
     public UnitLegacy OverlayCc
     {
