@@ -65,11 +65,11 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ### 非快照普通类审计
 
-- 已清理 gameplay 普通类：`PointAttackExecution` 改为 `readonly struct`（运行态仍由 `PointAttackRuntime`/`UnitPointAttackState` 保存）、`AbilityCache` 改为 struct、删除无创建点的 `PointAgentBinding` 及 `CTaskPoint.TakePointReference`/`BindPointToMover`。
+- 已清理 gameplay/命令卡普通类：`PointAttackExecution` 改为 `readonly struct`（运行态仍由 `PointAttackRuntime`/`UnitPointAttackState` 保存）、`AbilityCache` 改为 struct、`NativeCommandDescriptor<T>`/`NativeCommandCardState<T>` 改为 struct（命令卡状态以字典为单一数据源，写入通过显式方法回写）、删除无创建点的 `PointAgentBinding` 及 `CTaskPoint.TakePointReference`/`BindPointToMover`。
 - 剩余非快照普通类均为明确边界，不属于 ECS gameplay 规则：
   - 协议 DTO：`OOP备份` 的 3 个 `MessageObject` 与 `War3UnitMessages` 的协议数据类（ET ProtoMessageAnalyzer/MemoryPack 强制 `partial class`）。
-  - `NativeMirror` 原生镜像：`CAbility`、`AbilityOwnerContext`、`NativeAgentContext`、`OrderPointData` 及 `CantPath*`/`FootprintExecution`/`NativeContextLinkControl`/`PlacementQuery` 等路径镜像/候选搜索容器，保留原生布局与语义。
-  - 视图/缓存/适配数据：`NativeCommandDescriptor<T>`、`NativeCommandCardState<T>`（命令卡组合缓存）、`RuntimeConfigCache.Parsed`（静态字符串解析缓存）、`EventContext`（池化可变事件载荷，处理器需回写字段）、`TerrainGrid`/`PathingTextureMask`/`PathingOverlay`、`MpqArchive`（资源 IO 边界）。
+  - `NativeMirror` 原生镜像边界：`CAbility`、`AbilityOwnerContext`、`NativeAgentContext`、`OrderPointData` 及 `CantPath*`/`FootprintExecution`/`NativeContextLinkControl`/`PlacementQuery` 等路径镜像/候选搜索容器，保留原生布局、偏移与状态语义，按镜像边界接受。
+  - 缓存/适配数据：`RuntimeConfigCache.Parsed`（静态字符串解析缓存）、`EventContext`（池化可变事件载荷，处理器需回写字段）、`TerrainGrid`/`PathingTextureMask`/`PathingOverlay`、`MpqArchive`（资源 IO 边界）。
   - `UnitLegacy`、`JassGameNatives`、`CLrPathingAcc` 等 partial 声明由其余 partial 继承 `Entity`，不是普通类。
 
 ## 4. 剩余路线与优先级
