@@ -202,6 +202,9 @@ public abstract class Ability
             _unattached.RainOfChaosInferno = member.RainOfChaosInferno;
             _unattached.RainOfChaosActiveRain = member.RainOfChaosActiveRain;
             _unattached.RainOfChaosEndAt = member.RainOfChaosEndAt;
+            _unattached.MassTeleportDestination = member.MassTeleportDestination;
+            _unattached.MassTeleportRemaining = member.MassTeleportRemaining;
+            _unattached.MassTeleportDestinationLocked = member.MassTeleportDestinationLocked;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -475,6 +478,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } rainEndMember ? rainEndMember.RainOfChaosEndAt : _unattached.RainOfChaosEndAt;
         set { if (Member.Entity is { } rainEndMember) rainEndMember.RainOfChaosEndAt = value; else _unattached.RainOfChaosEndAt = value; }
+    }
+    internal UnitLegacy MassTeleportDestination
+    {
+        get => Member.Entity is { } teleportMember ? teleportMember.MassTeleportDestination : _unattached.MassTeleportDestination;
+        set { if (Member.Entity is { } teleportMember) teleportMember.MassTeleportDestination = value; else _unattached.MassTeleportDestination = value; }
+    }
+    internal float MassTeleportRemaining
+    {
+        get => Member.Entity is { } teleportRemainingMember ? teleportRemainingMember.MassTeleportRemaining : _unattached.MassTeleportRemaining;
+        set { if (Member.Entity is { } teleportRemainingMember) teleportRemainingMember.MassTeleportRemaining = value; else _unattached.MassTeleportRemaining = value; }
+    }
+    internal bool MassTeleportDestinationLocked
+    {
+        get => Member.Entity is { } teleportLockMember ? teleportLockMember.MassTeleportDestinationLocked : _unattached.MassTeleportDestinationLocked;
+        set { if (Member.Entity is { } teleportLockMember) teleportLockMember.MassTeleportDestinationLocked = value; else _unattached.MassTeleportDestinationLocked = value; }
     }
     internal bool PocketFactoryProductionMarker
     {
