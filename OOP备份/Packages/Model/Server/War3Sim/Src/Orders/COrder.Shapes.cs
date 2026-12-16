@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using System;
+﻿﻿﻿﻿﻿using System;
 namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
@@ -9,6 +9,21 @@ using ET.OpenWC3.Pathing;
 
 public partial class COrderPoint : COrder
 {
+    public COrderPoint() { }
+
+    public COrderPoint(Vec2 point, int orderId, int source = 0)
+    {
+        ET.StandalonePathing.Orders.NativePointOrderConstruction.Configure(
+            this, orderId, source, point.X, point.Y);
+    }
+
+    public COrderPoint(Vec2 first, Vec2 second, int orderId, int source = 0)
+        : this(first, orderId, source) => PointB = second;
+
+    public Vec2 Point { get => new(X48, Y50); set { X48 = value.X; Y50 = value.Y; } }
+
+    public bool IsRallyMove { get; set; }
+
     public float X48;
     public float Y50;
     public OrderPointData? Point54;
@@ -30,6 +45,30 @@ public partial class COrderPoint : COrder
 
 public partial class COrderTarget : COrder
 {
+    public bool IsFollowCommand => false;
+
+    public COrderTarget()
+    {
+        PointData.PointHost = this;
+    }
+
+    public COrderTarget(Vec2 point, int orderId, int source = 0) : base(orderId, source)
+    {
+        PointData = new COrderPoint(point, orderId, source);
+        PointData.PointHost = this;
+    }
+
+    public UnitLegacy Target
+    {
+        get => Target64 as UnitLegacy;
+        set
+        {
+            if (ReferenceEquals(Target64, value)) return;
+            Target64 = value;
+            NotifyTargetChanged();
+        }
+    }
+
     public COrderTarget(UnitLegacy t, MovementGroup? movementGroup = null, bool autoRetarget = false, bool allowChase = true)
         : this(t?.Pos ?? default, 851983)
     {
