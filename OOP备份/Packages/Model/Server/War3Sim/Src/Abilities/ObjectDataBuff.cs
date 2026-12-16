@@ -934,6 +934,28 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff BlizzardDotBuff(float initialRate)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.Positive = false;
+        buff.BuffState.BlizzardDotInitialRate = initialRate;
+        buff.BuffState.BlizzardDotBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff BlizzardMarkerBuff(float damage)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.Positive = true;
+        buff.BuffState.BlizzardMarkerDamage = damage;
+        buff.BuffState.BlizzardMarkerBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -1017,6 +1039,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIncinerateBuffMarker => BuffState.IncinerateBuffMarker;
     internal bool IsHexBuffMarker => BuffState.HexBuffMarker;
     internal bool IsCorruptionOrbBuffMarker => BuffState.CorruptionOrbBuffMarker;
+    internal bool IsBlizzardDotBuffMarker => BuffState.BlizzardDotBuffMarker;
+    internal bool IsBlizzardMarkerBuffMarker => BuffState.BlizzardMarkerBuffMarker;
+    internal bool IsBlizzardTimedBuffMarker => BuffState.BlizzardDotBuffMarker || BuffState.BlizzardMarkerBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1281,6 +1306,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     }
     internal ET.OpenWC3.Game.War3TypeData HexMovementForm => BuffState.PolymorphMovementForm;
     internal float CorruptionOrbInitialArmorReduction => BuffState.CorruptionOrbInitialArmorReduction;
+    internal float BlizzardDotInitialRate => BuffState.BlizzardDotInitialRate;
+    internal float BlizzardMarkerDamage
+    {
+        get => BuffState.BlizzardMarkerDamage;
+        set => BuffState.BlizzardMarkerDamage = value;
+    }
+    internal float BlizzardDeadline
+    {
+        get => BuffState.BlizzardDeadline;
+        set => BuffState.BlizzardDeadline = value;
+    }
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
