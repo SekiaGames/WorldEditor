@@ -70,12 +70,12 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
   - 协议 DTO：`OOP备份` 的 3 个 `MessageObject` 与 `War3UnitMessages` 的协议数据类（ET ProtoMessageAnalyzer/MemoryPack 强制 `partial class`）。
   - 已值类型化数据/缓存：`PathingTextureMask`/`PathingOverlay` 改为 readonly struct（空值用 `Nullable`），`RuntimeConfigCache.Parsed` 改为 struct + `StrongBox<Parsed>` 弱键缓存（对外 API 不变）；`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`NeighborBucket`、`PathingSingleton` 改为 struct；删除无引用的 `SeparationObject`。
   - NativeMirror 已实体化：`OrderPointData`、`ContextLinkNode` 改为 `Entity`，`COrderState.Point54`/`CTaskPoint.Point4c`/`TaskOwner.Link24`/`ChildrenHead78` 改用 `EntityRef` 或手动属性；移除未使用的 `OrderPointData.OnZeroReferences`。
+  - `PlacementQuery` 已改为 `Entity`：委托回调收进 `PlacementQueryCallbacks` struct，`PathCursor.ArcQuery`/`SearchEngine.ArcQuery` 使用 `EntityRef` 手动属性，`CantPathRelationLongCellContext.Query` 使用 `EntityRef` 初始化。
   - NativeMirror 最终原生镜像边界（保留原生布局/偏移/可变镜像容器语义，不做 ECS 化）：
     - `NativeMirror/Abilities/CAbility.cs`：`CAbility`、`AbilityOwnerContext`（原生 CAbility 镜像与句柄上下文，含虚表/原生计数器）。
     - `NativeMirror/Unit/NativeAgentReferences.cs`：`NativeAgentContext`（原生 agent 槽位上下文，供 `NativeAgentHandleTable<T>` 持有）。
-    - `NativeMirror/Placement/Footprint.cs`：`PlacementQuery`（原生放置探针可变查询上下文与回调）。
     - 其余 NativeMirror 数据/注册表/雾面容器均已值类型化：`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathAbilityClass`、`CantPathRelatedClassLink`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`CantPathRelationObjectPlane`、`CantPathRelationSpecialPlane`、`CantPathRelationLongCellContext`、`NeighborBucket`、`PathingSingleton`、`AbilityCache`；`OrderPointData`、`ContextLinkNode` 为 Entity；`SeparationObject` 已删除。
-  - 最终数据/适配边界：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段，保留引用语义）、`MpqArchive`（资源 IO 边界）。
+  - 最终数据/适配边界（需用户确认保留）：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段，必须保留引用语义）、`MpqArchive`（MPQ/文件 IO 与 `IDisposable` 资源边界）；协议 DTO（`C2M_War3BuildQuery`/`M2C_War3BuildQuery`/`M2C_War3UnitPath`）由 ET `MessageObject` + MemoryPack 强制 `partial class`。
   - 已实体化数据网格：`TerrainGrid` 改为 `Entity` 实体（分离态构造），`War3TerrainState`/`War3FogState`/`War3CollisionState`/`War3SpatialMirrorState`/`War3BlightCacheState`/`CProximityMapStorage`/`FogOfWar`/`SimWar3Pathfinding`/`War3WorldView` 的地形字段改为 `EntityRef<TerrainGrid>` 或手动属性；`BlightApplied` 委托事件移除，改为经 `World.SceneJass` 直接通知。
   - `UnitLegacy`、`JassGameNatives`、`CLrPathingAcc` 等 partial 声明由其余 partial 继承 `Entity`，不是普通类。
 
