@@ -66,6 +66,13 @@ public sealed class ObjectDataAbility : Ability
         ability.TownPortalCompleted = completed;
         return ability;
     }
+    public static ObjectDataAbility FlatAura()
+    {
+        ObjectDataAbility ability = new();
+        ability._isPassiveOverride = true;
+        ability.HasPersistentTargetArts = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

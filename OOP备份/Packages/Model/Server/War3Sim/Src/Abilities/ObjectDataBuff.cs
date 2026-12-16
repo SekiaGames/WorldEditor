@@ -741,6 +741,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff FlatAuraBuff(int kind, float amount)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.FlatAuraKind = kind;
+        buff.BuffState.FlatAuraAmount = amount;
+        buff.BuffState.FlatAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -807,6 +818,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsBlackArrowMarkBuffMarker => BuffState.BlackArrowMarkBuffMarker;
     internal bool IsCloudOfFogBuffMarker => BuffState.CloudOfFogBuffMarker;
     internal bool IsManaFlareBuffMarker => BuffState.ManaFlareBuffMarker;
+    internal bool IsFlatAuraBuffMarker => BuffState.FlatAuraBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -971,6 +983,28 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float CloudOfFogMissChance => BuffState.CloudOfFogMissChance;
     internal float CloudOfFogAttackSpeedFactor => BuffState.CloudOfFogAttackSpeedFactor;
     internal float ManaFlareInitialArmor => BuffState.ManaFlareInitialArmor;
+    internal int FlatAuraKind => BuffState.FlatAuraKind;
+    internal float FlatAuraAmount => BuffState.FlatAuraAmount;
+    internal UnitLegacy FlatAuraSource
+    {
+        get => BuffState.FlatAuraSource;
+        set => BuffState.FlatAuraSource = value;
+    }
+    internal ObjectDataAbility FlatAuraSourceAbility
+    {
+        get => BuffState.FlatAuraSourceAbility;
+        set => BuffState.FlatAuraSourceAbility = value;
+    }
+    internal int FlatAuraLevel
+    {
+        get => BuffState.FlatAuraLevel;
+        set => BuffState.FlatAuraLevel = value;
+    }
+    internal float FlatAuraOutOfRangeTimer
+    {
+        get => BuffState.FlatAuraOutOfRangeTimer;
+        set => BuffState.FlatAuraOutOfRangeTimer = value;
+    }
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
