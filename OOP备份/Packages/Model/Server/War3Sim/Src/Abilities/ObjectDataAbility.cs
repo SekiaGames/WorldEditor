@@ -34,6 +34,12 @@ public sealed class ObjectDataAbility : Ability
         ability.ChecksSpellBlockOnImpact = true;
         return ability;
     }
+    public static ObjectDataAbility OrbOfAnnihilation()
+    {
+        ObjectDataAbility ability = new();
+        ability.AutoCastActive = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
