@@ -545,6 +545,19 @@ public sealed class ObjectDataAbility : Ability
         ability.DarkConversionAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility GoldMine()
+    {
+        ObjectDataAbility ability = new();
+        ability._isPassiveOverride = true;
+        ability.GoldMineAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility PossessedGoldMine()
+    {
+        ObjectDataAbility ability = GoldMine();
+        ability.GoldMinePossessedMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

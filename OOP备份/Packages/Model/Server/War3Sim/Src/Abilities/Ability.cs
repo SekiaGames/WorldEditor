@@ -176,7 +176,7 @@ public abstract class Ability
         if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
         if (this is CAbilityWarp) _unattached.Warp = member.Warp;
         if (this is CAbilityRally) _unattached.Rally = member.Rally;
-        if (this is CAbilityGoldMineBase) _unattached.GoldMine = member.GoldMine;
+        if (this is ObjectDataAbility goldMineAbility && goldMineAbility.GoldMineAbilityMarker) _unattached.GoldMine = member.GoldMine;
         if (this is ObjectDataAbility)
         {
             _unattached.HardenedSkinAttempt = member.HardenedSkinAttempt;
@@ -389,6 +389,8 @@ public abstract class Ability
             _unattached.SoulPreservationBuffData = member.SoulPreservationBuffData;
             _unattached.SoulPreservationUseMagicImmunityCleanup = member.SoulPreservationUseMagicImmunityCleanup;
             _unattached.DarkConversionAbilityMarker = member.DarkConversionAbilityMarker;
+            _unattached.GoldMineAbilityMarker = member.GoldMineAbilityMarker;
+            _unattached.GoldMinePossessedMarker = member.GoldMinePossessedMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1598,6 +1600,26 @@ public abstract class Ability
     {
         get => Member.Entity is { } darkConversionAbilityMarkerMember ? darkConversionAbilityMarkerMember.DarkConversionAbilityMarker : _unattached.DarkConversionAbilityMarker;
         set { if (Member.Entity is { } darkConversionAbilityMarkerMember) darkConversionAbilityMarkerMember.DarkConversionAbilityMarker = value; else _unattached.DarkConversionAbilityMarker = value; }
+    }
+    internal bool GoldMineAbilityMarker
+    {
+        get => Member.Entity is { } goldMineAbilityMarkerMember ? goldMineAbilityMarkerMember.GoldMineAbilityMarker : _unattached.GoldMineAbilityMarker;
+        set { if (Member.Entity is { } goldMineAbilityMarkerMember) goldMineAbilityMarkerMember.GoldMineAbilityMarker = value; else _unattached.GoldMineAbilityMarker = value; }
+    }
+    internal bool GoldMinePossessedMarker
+    {
+        get => Member.Entity is { } goldMinePossessedMarkerMember ? goldMinePossessedMarkerMember.GoldMinePossessedMarker : _unattached.GoldMinePossessedMarker;
+        set { if (Member.Entity is { } goldMinePossessedMarkerMember) goldMinePossessedMarkerMember.GoldMinePossessedMarker = value; else _unattached.GoldMinePossessedMarker = value; }
+    }
+    public UnitLegacy OverlayCc
+    {
+        get=>GoldMineState.OverlayCc is {} weak&&weak.TryGetTarget(out var unit)?unit:null;
+        set=>GoldMineState.OverlayCc=value==null?null:new WeakReference<UnitLegacy>(value);
+    }
+    public UnitLegacy Underlying84
+    {
+        get=>GoldMineState.Underlying84 is {} weak&&weak.TryGetTarget(out var unit)?unit:null;
+        set=>GoldMineState.Underlying84=value==null?null:new WeakReference<UnitLegacy>(value);
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
