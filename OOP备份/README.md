@@ -1,16 +1,16 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿# OOP备份
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿# OOP备份
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 6 个、总行数 193 行（仅 .cs，按行计数）。其中普通类 9 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 6 个、总行数 180 行（仅 .cs，按行计数）。其中普通类 9 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 51 行
 - `Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs` — 42 行
 - `Packages/Model/Share/War3Unit/Command/War3PathMessages.cs` — 35 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 31 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 21 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 18 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 13 行
 
 无。
@@ -36,10 +36,10 @@
 ### 技能与 Buff（Src/Skills）（0 个，0 行）
 
 
-### 能力（Src/Abilities）（3 个，65 行）
+### 能力（Src/Abilities）（3 个，52 行）
 
-- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 31 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 21 行
+- `Packages/Model/Server/War3Sim/Src/Abilities/Ability.cs` — 18 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 13 行
 
 ### 单位（UnitLegacy 分片）（0 个，0 行）
@@ -60,4 +60,4 @@
 ## 边界与未完成项
 
 - 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）与原生订单镜像（`COrder.Execution.cs`）仍为普通类声明，尚未 ECS 化，继续计入快照。
-- 能力类型身份（`Ability.cs`、`ObjectDataAbility.cs`、`ObjectDataBuff.cs`）仍为普通类声明；能力行为虽已迁入扩展系统，但类型身份与构造壳尚未完成句柄 struct/EntityRef 改造，继续计入快照。
+- 能力类型身份（`Ability.cs`、`ObjectDataAbility.cs`、`ObjectDataBuff.cs`）仍为普通类声明；能力行为已迁入扩展系统，但类型身份与构造壳尚未完成句柄 struct/EntityRef 改造，继续计入快照。
