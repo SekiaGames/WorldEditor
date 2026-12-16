@@ -679,6 +679,15 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff PhoenixFireBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.PhoenixFireDamagePerSecond = damagePerSecond;
+        buff.BuffState.PhoenixFireBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -739,6 +748,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsMagicLeashBuffMarker => BuffState.MagicLeashBuffMarker;
     internal bool IsPurgeBuffMarker => BuffState.PurgeBuffMarker;
     internal bool IsTornadoDamageBuffMarker => BuffState.TornadoDamageBuffMarker;
+    internal bool IsPhoenixFireBuffMarker => BuffState.PhoenixFireBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -889,6 +899,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float PurgeInitialAttackSpeedFactor => BuffState.PurgeInitialAttackSpeedFactor;
     internal float PurgeSlowDuration => BuffState.PurgeSlowDuration;
     internal float PurgePauseDuration => BuffState.PurgePauseDuration;
+    internal float PhoenixFireDamagePerSecond => BuffState.PhoenixFireDamagePerSecond;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

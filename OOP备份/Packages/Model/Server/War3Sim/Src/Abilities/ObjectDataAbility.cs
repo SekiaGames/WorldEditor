@@ -53,6 +53,12 @@ public sealed class ObjectDataAbility : Ability
         ability.DetectionPlayer = -1;
         return ability;
     }
+    public static ObjectDataAbility PhoenixFire(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.NativeCommandProviderEmpty = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
