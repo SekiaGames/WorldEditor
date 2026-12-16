@@ -4,6 +4,13 @@ using ET.StandalonePathing.Unit;
 
 namespace ET.OpenWC3;
 
+public enum COrderShape : byte
+{
+    Plain,
+    Point,
+    Target,
+}
+
 [EnableClass]
 public partial class COrder
 {
@@ -11,41 +18,34 @@ public partial class COrder
     public COrder() { }
     public COrder(int command, int source = 0) =>
         ET.StandalonePathing.Orders.NativeOrderConstruction.Configure(this, command, source);
-    public override string ToString() => COrderDataSystem.FormatOrder(this);
-}
-
-public partial class COrderPoint : COrder
-{
-    public COrderPoint() { }
-
-    public COrderPoint(Vec2 point, int orderId, int source = 0)
+    internal COrder(Vec2 point, int orderId, int source, COrderShape shape)
     {
+        this._state.Shape = shape;
         ET.StandalonePathing.Orders.NativePointOrderConstruction.Configure(
             this, orderId, source, point.X, point.Y);
     }
-
-    public COrderPoint(Vec2 first, Vec2 second, int orderId, int source = 0)
-        : this(first, orderId, source) => this.PointB = second;
-}
-
-public partial class COrderTarget : COrder
-{
-    public COrderTarget()
+    public COrder(Vec2 point, int orderId, int source = 0)
+        : this(point, orderId, source, COrderShape.Target)
     {
-        this.PointData.PointHost = this;
+        this._state.PointHost = this;
     }
-
-    public COrderTarget(Vec2 point, int orderId, int source = 0) : base(orderId, source)
+    public COrder(Vec2 first, Vec2 second, int orderId, int source, COrderShape shape)
+        : this(first, orderId, source, shape) => this.PointB = second;
+    public COrder(Vec2 t) : this(t, t, null, null) { }
+    public COrder(Vec2 target, Vec2 moveTarget, MovementGroup? movementGroup)
+        : this(target, moveTarget, movementGroup, null) { }
+    internal COrder(Vec2 target, Vec2 moveTarget, MovementGroup? movementGroup, UnitLegacy strategicTarget)
+        : this(target, 851983)
     {
-        this.PointData = new COrderPoint(point, orderId, source);
-        this.PointData.PointHost = this;
+        this.CommandIdentity = movementGroup?.GroupId ?? 0;
+        PointRequestRegistry.Configure(this, moveTarget, movementGroup, strategicTarget);
     }
-
-    public COrderTarget(UnitLegacy t, MovementGroup? movementGroup = null, bool autoRetarget = false, bool allowChase = true)
+    public COrder(UnitLegacy t, MovementGroup? movementGroup = null, bool autoRetarget = false, bool allowChase = true)
         : this(t?.Pos ?? default, 851983)
     {
         this.Target = t;
         this.CommandIdentity = movementGroup?.GroupId ?? 0;
         this.ConfigureTargetRequest(autoRetarget, allowChase);
     }
+    public override string ToString() => COrderDataSystem.FormatOrder(this);
 }

@@ -73,7 +73,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 - P4 能力/Buff：技能自身运行时装配已无 `RuntimeAbilityNumbers.Read*` 直读；剩余 32 处只在外部数据对象（物品/商店/JASS）按固定等级读表；`RuntimeAbilityConstructorTable` 随模板化逐族收缩。
 - P5 视图：按方案 A 继续把节点上仍保存的可变实例状态迁入 `[ComponentOf(typeof(Scene))]` 组件，行为留在节点；
-- P3 路径/订单：`MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest`/`MovementExecution` 均为句柄 struct；剩余 `CProximityMap` 内部算法容器与 `MovementExecution` 薄转发属性按系统收薄；订单族布局保留待 P3 重写。
+- P3 路径/订单：`MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest`/`MovementExecution` 均为句柄 struct；`COrder`/`COrderPoint`/`COrderTarget` 已合并为单一 `COrder`（`COrderShape` 区分普通/点/目标订单，点字段直接落在 `COrderState`）；剩余 `CProximityMap` 内部算法容器与 `MovementExecution` 薄转发属性按系统收薄；订单族布局保留待 P3 重写。
 
 ## 5. 保留项
 
@@ -83,7 +83,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | `War3ArchiveLease`、`War3ResourceManager`、`MpqArchive` | MPQ/文件 IO 与租约，`IDisposable` 跟引擎走，不含战斗/经济规则 | 资源层，可整包转插件 |
 | `BTInput`/`BTOutput` | 行为树编辑器特性类型，不进运行时 | Editor |
 | NativeMirror 的 `struct` | 带原生偏移的布局镜像 | 数据镜像 |
-| `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | 原生订单布局 | 数据镜像，待 P3 重写 |
+| `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | 原生订单布局；点/目标子类已并入 `COrder` | 数据镜像，待 P3 重写 |
 | `Ability` / `ObjectDataAbility` / `ObjectDataBuff` | ET0111/ET0003 限制与全量类型引用边界；状态与行为已在扩展系统和 Aspect 状态组件 | 能力装配类型边界保留项 |
 | `*Frame` 等 UI 帧类（`UiContainer`/`Control` 子类） | 节点生命周期由引擎驱动 | 视图层，随 FDF 插件迁出 |
 | `War3GameScene.Smoke.cs` | 冒烟测试驱动，不是游戏规则 | 测试胶水 |

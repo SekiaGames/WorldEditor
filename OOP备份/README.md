@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 6 个、总行数 180 行（仅 .cs，按行计数）。其中普通类 9 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 6 个、总行数 180 行（仅 .cs，按行计数）。其中普通类 7 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -59,5 +59,5 @@
 
 ## 边界与未完成项
 
-- 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）与原生订单镜像（`COrder.Execution.cs`）仍为普通类声明，尚未 ECS 化，继续计入快照。
+- 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）与订单镜像（`COrder.Execution.cs`）仍为普通类声明，尚未 ECS 化，继续计入快照；订单点/目标身份已合并进 `COrder`（`COrderShape` 区分）。
 - 能力类型身份（`Ability.cs`、`ObjectDataAbility.cs`、`ObjectDataBuff.cs`）仍为普通类声明；能力行为已迁入扩展系统，但类型身份与构造壳尚未完成句柄 struct/EntityRef 改造，继续计入快照。
