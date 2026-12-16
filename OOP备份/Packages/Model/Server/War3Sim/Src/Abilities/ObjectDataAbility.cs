@@ -138,6 +138,23 @@ public sealed class ObjectDataAbility : Ability
         ability.GoldMineOverlaySource = source;
         return ability;
     }
+    public static ObjectDataAbility LavaSpawnSplit(ET.OpenWC3.Game.War3ObjectData objects,float delay,int attackCount,
+        float hpFactor,float durationBonus,int generations,float splitDistance,
+        ET.OpenWC3.Game.RuntimeLavaMissileSettings missile,TargetFlags targets,int? initialGenerations=null)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.LavaSpawnSplitMarker = true;
+        ability.LavaSplitDelay = delay;
+        ability.LavaSplitAttackCount = attackCount;
+        ability.LavaSplitHpFactor = hpFactor;
+        ability.LavaSplitDurationBonus = durationBonus;
+        ability.LavaSplitGenerations = generations;
+        ability.LavaSplitDistance = splitDistance;
+        ability.LavaSplitMissile = missile;
+        ability.LavaSplitTargets = targets;
+        ability.LavaSplitInitialGenerations = initialGenerations ?? generations;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

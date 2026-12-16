@@ -275,6 +275,16 @@ public abstract class Ability
             _unattached.GoldMineOverlaySource = member.GoldMineOverlaySource;
             _unattached.GoldMineOverlayWorld = member.GoldMineOverlayWorld;
             _unattached.GoldMineOverlayOverlay = member.GoldMineOverlayOverlay;
+            _unattached.LavaSpawnSplitMarker = member.LavaSpawnSplitMarker;
+            _unattached.LavaSplitDelay = member.LavaSplitDelay;
+            _unattached.LavaSplitAttackCount = member.LavaSplitAttackCount;
+            _unattached.LavaSplitHpFactor = member.LavaSplitHpFactor;
+            _unattached.LavaSplitDurationBonus = member.LavaSplitDurationBonus;
+            _unattached.LavaSplitGenerations = member.LavaSplitGenerations;
+            _unattached.LavaSplitDistance = member.LavaSplitDistance;
+            _unattached.LavaSplitMissile = member.LavaSplitMissile;
+            _unattached.LavaSplitTargets = member.LavaSplitTargets;
+            _unattached.LavaSplitInitialGenerations = member.LavaSplitInitialGenerations;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -899,6 +909,56 @@ public abstract class Ability
     {
         get => Member.Entity is { } goldOverlayOverlayMember ? goldOverlayOverlayMember.GoldMineOverlayOverlay : _unattached.GoldMineOverlayOverlay;
         set { if (Member.Entity is { } goldOverlayOverlayMember) goldOverlayOverlayMember.GoldMineOverlayOverlay = value; else _unattached.GoldMineOverlayOverlay = value; }
+    }
+    internal bool LavaSpawnSplitMarker
+    {
+        get => Member.Entity is { } lavaMarkerMember ? lavaMarkerMember.LavaSpawnSplitMarker : _unattached.LavaSpawnSplitMarker;
+        set { if (Member.Entity is { } lavaMarkerMember) lavaMarkerMember.LavaSpawnSplitMarker = value; else _unattached.LavaSpawnSplitMarker = value; }
+    }
+    internal float LavaSplitDelay
+    {
+        get => Member.Entity is { } lavaDelayMember ? lavaDelayMember.LavaSplitDelay : _unattached.LavaSplitDelay;
+        set { if (Member.Entity is { } lavaDelayMember) lavaDelayMember.LavaSplitDelay = value; else _unattached.LavaSplitDelay = value; }
+    }
+    internal int LavaSplitAttackCount
+    {
+        get => Member.Entity is { } lavaAttackMember ? lavaAttackMember.LavaSplitAttackCount : _unattached.LavaSplitAttackCount;
+        set { if (Member.Entity is { } lavaAttackMember) lavaAttackMember.LavaSplitAttackCount = value; else _unattached.LavaSplitAttackCount = value; }
+    }
+    internal float LavaSplitHpFactor
+    {
+        get => Member.Entity is { } lavaHpMember ? lavaHpMember.LavaSplitHpFactor : _unattached.LavaSplitHpFactor;
+        set { if (Member.Entity is { } lavaHpMember) lavaHpMember.LavaSplitHpFactor = value; else _unattached.LavaSplitHpFactor = value; }
+    }
+    internal float LavaSplitDurationBonus
+    {
+        get => Member.Entity is { } lavaDurationMember ? lavaDurationMember.LavaSplitDurationBonus : _unattached.LavaSplitDurationBonus;
+        set { if (Member.Entity is { } lavaDurationMember) lavaDurationMember.LavaSplitDurationBonus = value; else _unattached.LavaSplitDurationBonus = value; }
+    }
+    internal int LavaSplitGenerations
+    {
+        get => Member.Entity is { } lavaGenerationsMember ? lavaGenerationsMember.LavaSplitGenerations : _unattached.LavaSplitGenerations;
+        set { if (Member.Entity is { } lavaGenerationsMember) lavaGenerationsMember.LavaSplitGenerations = value; else _unattached.LavaSplitGenerations = value; }
+    }
+    internal float LavaSplitDistance
+    {
+        get => Member.Entity is { } lavaDistanceMember ? lavaDistanceMember.LavaSplitDistance : _unattached.LavaSplitDistance;
+        set { if (Member.Entity is { } lavaDistanceMember) lavaDistanceMember.LavaSplitDistance = value; else _unattached.LavaSplitDistance = value; }
+    }
+    internal ET.OpenWC3.Game.RuntimeLavaMissileSettings LavaSplitMissile
+    {
+        get => Member.Entity is { } lavaMissileMember ? lavaMissileMember.LavaSplitMissile : _unattached.LavaSplitMissile;
+        set { if (Member.Entity is { } lavaMissileMember) lavaMissileMember.LavaSplitMissile = value; else _unattached.LavaSplitMissile = value; }
+    }
+    internal TargetFlags LavaSplitTargets
+    {
+        get => Member.Entity is { } lavaTargetsMember ? lavaTargetsMember.LavaSplitTargets : _unattached.LavaSplitTargets;
+        set { if (Member.Entity is { } lavaTargetsMember) lavaTargetsMember.LavaSplitTargets = value; else _unattached.LavaSplitTargets = value; }
+    }
+    internal int LavaSplitInitialGenerations
+    {
+        get => Member.Entity is { } lavaInitialMember ? lavaInitialMember.LavaSplitInitialGenerations : _unattached.LavaSplitInitialGenerations;
+        set { if (Member.Entity is { } lavaInitialMember) lavaInitialMember.LavaSplitInitialGenerations = value; else _unattached.LavaSplitInitialGenerations = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
