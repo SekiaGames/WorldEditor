@@ -397,6 +397,18 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff StunBuff(float duration, string nativeClassId = "BSTN")
+    {
+        ObjectDataBuff buff = new();
+        buff._positive = false;
+        buff._magic = false;
+        buff._spellStealable = false;
+        buff.Duration = duration;
+        buff.BuffState.StunBuffMarker = true;
+        buff.BuffState.StunNativeClassId = nativeClassId;
+        return buff;
+    }
+
     public static ObjectDataBuff FarSightRevealBuff(Vec2 center, float radius, float duration, int detectionMode)
     {
         ObjectDataBuff buff = new();
@@ -1073,6 +1085,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
+    internal bool IsStunBuffMarker => BuffState.StunBuffMarker;
+    internal string StunNativeClassId => BuffState.StunNativeClassId ?? "BSTN";
     internal bool IsFarSightRevealBuffMarker => BuffState.FarSightRevealBuffMarker;
     internal Vec2 FarSightRevealCenter => BuffState.FarSightRevealCenter;
     internal float FarSightRevealRadius => BuffState.FarSightRevealRadius;
