@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿﻿﻿using System;
 using System.Collections.Generic;
 using ET.Fdf;
 using JassGameNatives = ET.OpenWC3.Game.JassGameNatives;
@@ -48,17 +48,7 @@ sealed class FrameHost : UiContainer
     }
 }
 
-sealed class ScrollHotzone : UiFrame, IScrollTarget
-    {
-        readonly ScrollBarFrame _bar;
-        public ScrollHotzone(UiFrame container, string name, ScrollBarFrame bar) : base(name)
-        { _bar = bar; container.ScrollTarget = this; container.InsertChild(0, this); }
-        bool IScrollTarget.CanScroll => _bar.Max > _bar.Min;
-        void IScrollTarget.ScrollBy(float delta) => _bar.Value += delta;
-        void IScrollTarget.ClampScroll() { }
-    }
-
-    [EnableClass]
+[EnableClass]
 struct QuestRow
     {
         public readonly UiFrame Root;
