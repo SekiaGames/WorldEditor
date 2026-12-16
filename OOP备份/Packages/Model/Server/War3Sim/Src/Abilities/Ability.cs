@@ -364,6 +364,7 @@ public abstract class Ability
             _unattached.SilenceAbilityMarker = member.SilenceAbilityMarker;
             _unattached.SilenceAreaOfEffect = member.SilenceAreaOfEffect;
             _unattached.SilenceDurationValue = member.SilenceDurationValue;
+            _unattached.BloodlustAbilityMarker = member.BloodlustAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1448,6 +1449,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } silenceDurationValueMember ? silenceDurationValueMember.SilenceDurationValue : _unattached.SilenceDurationValue;
         set { if (Member.Entity is { } silenceDurationValueMember) silenceDurationValueMember.SilenceDurationValue = value; else _unattached.SilenceDurationValue = value; }
+    }
+    internal bool BloodlustAbilityMarker
+    {
+        get => Member.Entity is { } bloodlustMember ? bloodlustMember.BloodlustAbilityMarker : _unattached.BloodlustAbilityMarker;
+        set { if (Member.Entity is { } bloodlustMember) bloodlustMember.BloodlustAbilityMarker = value; else _unattached.BloodlustAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

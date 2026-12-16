@@ -397,6 +397,15 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff LegacyBloodlustBuff(float attackSpeed, float moveSpeed)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.LegacyBloodlustBuffMarker = true;
+        buff.BuffState.LegacyBloodlustAttackSpeed = attackSpeed;
+        buff.BuffState.LegacyBloodlustMoveSpeed = moveSpeed;
+        return buff;
+    }
+
     public static ObjectDataBuff LegacySilenceBuff()
     {
         ObjectDataBuff buff = SilenceBuff(8);
@@ -1006,6 +1015,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
+    internal bool IsLegacyBloodlustBuffMarker => BuffState.LegacyBloodlustBuffMarker;
+    internal float LegacyBloodlustAttackSpeed => BuffState.LegacyBloodlustAttackSpeed;
+    internal float LegacyBloodlustMoveSpeed => BuffState.LegacyBloodlustMoveSpeed;
     internal bool IsDivineShieldBuffMarker => BuffState.DivineShieldBuffMarker;
     internal bool IsFaerieFireBuffMarker => BuffState.FaerieFireBuffMarker;
     internal bool IsHealBuffMarker => BuffState.HealBuffMarker;

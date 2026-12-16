@@ -433,6 +433,19 @@ public sealed class ObjectDataAbility : Ability
         ability.SilenceDurationValue = 8f;
         return ability;
     }
+    public static ObjectDataAbility Bloodlust()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "bloodlust";
+        ability.Cooldown = 6f;
+        ability.ManaCost = 50f;
+        ability.CastRange = 600f;
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.BloodlustAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
