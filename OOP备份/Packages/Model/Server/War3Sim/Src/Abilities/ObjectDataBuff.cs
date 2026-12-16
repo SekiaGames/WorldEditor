@@ -696,6 +696,30 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff BloodlustBuff(float attackSpeedFactor, float moveSpeedFactor, float scaleFactor)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.BloodlustInitialAttackFactor = attackSpeedFactor;
+        buff.BuffState.BloodlustInitialMoveFactor = moveSpeedFactor;
+        buff.BuffState.BloodlustScaleFactor = scaleFactor;
+        buff.BuffState.BloodlustBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff BlackArrowMarkBuff(ET.OpenWC3.Game.War3ObjectData objects,
+        UnitLegacy source, string unitId, int count, float summonDuration)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.BlackArrowMarkObjects = objects;
+        buff.BuffState.BlackArrowMarkSource = source;
+        buff.BuffState.BlackArrowMarkUnitId = unitId;
+        buff.BuffState.BlackArrowMarkCount = count;
+        buff.BuffState.BlackArrowMarkSummonDuration = summonDuration;
+        buff.BuffState.BlackArrowMarkBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -758,6 +782,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsTornadoDamageBuffMarker => BuffState.TornadoDamageBuffMarker;
     internal bool IsPhoenixFireBuffMarker => BuffState.PhoenixFireBuffMarker;
     internal bool IsAnimatedDeadInvulnerabilityBuffMarker => BuffState.AnimatedDeadInvulnerabilityBuffMarker;
+    internal bool IsBloodlustBuffMarker => BuffState.BloodlustBuffMarker;
+    internal bool IsBlackArrowMarkBuffMarker => BuffState.BlackArrowMarkBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -909,6 +935,14 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float PurgeSlowDuration => BuffState.PurgeSlowDuration;
     internal float PurgePauseDuration => BuffState.PurgePauseDuration;
     internal float PhoenixFireDamagePerSecond => BuffState.PhoenixFireDamagePerSecond;
+    internal float BloodlustInitialAttackFactor => BuffState.BloodlustInitialAttackFactor;
+    internal float BloodlustInitialMoveFactor => BuffState.BloodlustInitialMoveFactor;
+    internal float BloodlustScaleFactor => BuffState.BloodlustScaleFactor;
+    internal ET.OpenWC3.Game.War3ObjectData BlackArrowMarkObjects => BuffState.BlackArrowMarkObjects;
+    internal UnitLegacy BlackArrowMarkSource => BuffState.BlackArrowMarkSource;
+    internal string BlackArrowMarkUnitId => BuffState.BlackArrowMarkUnitId;
+    internal int BlackArrowMarkCount => BuffState.BlackArrowMarkCount;
+    internal float BlackArrowMarkSummonDuration => BuffState.BlackArrowMarkSummonDuration;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

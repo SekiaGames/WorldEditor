@@ -223,6 +223,7 @@ public abstract class Ability
             _unattached.MagicLeashRemaining = member.MagicLeashRemaining;
             _unattached.MagicLeashDamageTimer = member.MagicLeashDamageTimer;
             _unattached.PhoenixFireRemaining = member.PhoenixFireRemaining;
+            _unattached.BlackArrowManualCommand = member.BlackArrowManualCommand;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -601,6 +602,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } phoenixFireMember ? phoenixFireMember.PhoenixFireRemaining : _unattached.PhoenixFireRemaining;
         set { if (Member.Entity is { } phoenixFireMember) phoenixFireMember.PhoenixFireRemaining = value; else _unattached.PhoenixFireRemaining = value; }
+    }
+    internal COrderTarget BlackArrowManualCommand
+    {
+        get => Member.Entity is { } blackArrowMember ? blackArrowMember.BlackArrowManualCommand : _unattached.BlackArrowManualCommand;
+        set { if (Member.Entity is { } blackArrowMember) blackArrowMember.BlackArrowManualCommand = value; else _unattached.BlackArrowManualCommand = value; }
     }
     internal bool PocketFactoryProductionMarker
     {
