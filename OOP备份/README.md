@@ -49,5 +49,5 @@
 
 ## 边界与未完成项
 
-- 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）仍为普通类声明，尚未 ECS 化，继续计入快照；`COrder` 已改为接口并由 `OrderEntity : Entity` 实现，订单点/目标/运输订单均由 `COrderShape` 区分。
-- `Ability` / `ObjectDataAbility` 已改为接口契约，不再计入普通类快照；`AbilityAspect` 直接实现 `ObjectDataAbility` 并持有未挂接状态，Buff 通过 `IsBuffKind` 区分。
+- 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）中的 `C2M_War3BuildQuery`、`M2C_War3BuildQuery`、`M2C_War3UnitPath` 是 MemoryPack/ET `MessageObject` 协议 DTO，`ProtoMessageAnalyzer` 强制 `partial class` 且继承 `MessageObject`，明确作为 Share 协议边界保留并继续计入快照，不属于战斗/经济规则。
+- `Ability` / `ObjectDataAbility` 已改为接口契约，不再计入普通类快照；`AbilityAspect` 直接实现 `ObjectDataAbility`，持有未挂接状态与 `AbilityRuntimeKind`，Buff 通过 `IsBuffKind` 区分，`Runtime*Ability` 普通类与 `AbilityAspect.Runtime` 直连均已移除。`COrder` 已改为接口并由 `OrderEntity : Entity` 实现。
