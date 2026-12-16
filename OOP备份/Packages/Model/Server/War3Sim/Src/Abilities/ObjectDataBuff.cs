@@ -720,6 +720,27 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff CloudOfFogBuff(ObjectDataAbility source,int attacksPrevented,
+        float missChance,float attackSpeedFactor)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.CloudOfFogSourceAbility = source;
+        buff.BuffState.CloudOfFogAttacksPrevented = attacksPrevented;
+        buff.BuffState.CloudOfFogMissChance = missChance;
+        buff.BuffState.CloudOfFogAttackSpeedFactor = attackSpeedFactor;
+        buff.BuffState.CloudOfFogBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff ManaFlareBuff(float armor)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.ManaFlareInitialArmor = armor;
+        buff.BuffState.ManaFlareBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -784,6 +805,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsAnimatedDeadInvulnerabilityBuffMarker => BuffState.AnimatedDeadInvulnerabilityBuffMarker;
     internal bool IsBloodlustBuffMarker => BuffState.BloodlustBuffMarker;
     internal bool IsBlackArrowMarkBuffMarker => BuffState.BlackArrowMarkBuffMarker;
+    internal bool IsCloudOfFogBuffMarker => BuffState.CloudOfFogBuffMarker;
+    internal bool IsManaFlareBuffMarker => BuffState.ManaFlareBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -943,6 +966,11 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal string BlackArrowMarkUnitId => BuffState.BlackArrowMarkUnitId;
     internal int BlackArrowMarkCount => BuffState.BlackArrowMarkCount;
     internal float BlackArrowMarkSummonDuration => BuffState.BlackArrowMarkSummonDuration;
+    internal ObjectDataAbility CloudOfFogSourceAbility => BuffState.CloudOfFogSourceAbility;
+    internal int CloudOfFogAttacksPrevented => BuffState.CloudOfFogAttacksPrevented;
+    internal float CloudOfFogMissChance => BuffState.CloudOfFogMissChance;
+    internal float CloudOfFogAttackSpeedFactor => BuffState.CloudOfFogAttackSpeedFactor;
+    internal float ManaFlareInitialArmor => BuffState.ManaFlareInitialArmor;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

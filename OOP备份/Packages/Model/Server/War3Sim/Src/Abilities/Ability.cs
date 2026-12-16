@@ -224,6 +224,7 @@ public abstract class Ability
             _unattached.MagicLeashDamageTimer = member.MagicLeashDamageTimer;
             _unattached.PhoenixFireRemaining = member.PhoenixFireRemaining;
             _unattached.BlackArrowManualCommand = member.BlackArrowManualCommand;
+            _unattached.ManaFlareBuff = member.ManaFlareBuff;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -607,6 +608,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } blackArrowMember ? blackArrowMember.BlackArrowManualCommand : _unattached.BlackArrowManualCommand;
         set { if (Member.Entity is { } blackArrowMember) blackArrowMember.BlackArrowManualCommand = value; else _unattached.BlackArrowManualCommand = value; }
+    }
+    internal ObjectDataBuff ManaFlareBuff
+    {
+        get => Member.Entity is { } manaFlareMember ? manaFlareMember.ManaFlareBuff : _unattached.ManaFlareBuff;
+        set { if (Member.Entity is { } manaFlareMember) manaFlareMember.ManaFlareBuff = value; else _unattached.ManaFlareBuff = value; }
     }
     internal Func<UnitLegacy,Vec2,Vec2?> TownPortalLandingResolver
     {
