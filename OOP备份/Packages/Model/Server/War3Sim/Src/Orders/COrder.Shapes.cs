@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿﻿﻿using System;
 namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
@@ -42,15 +42,15 @@ public partial class COrderTarget : COrder
 
     public COrderPoint PointOrder()
     {
-        PointData.FieldC = FieldC;
-        PointData.Field10 = Field10;
-        PointData.ReferenceCount4 = ReferenceCount4;
-        PointData.RefCount = RefCount;
-        PointData.Field20 = Field20;
-        PointData.Field24 = Field24;
-        PointData.Field28 = Field28;
-        PointData.NextOrder2c = NextOrder2c;
-        PointData.List38 = List38;
+        PointData.FieldC = this.FieldC;
+        PointData.Field10 = this.Field10;
+        PointData.ReferenceCount4 = this.ReferenceCount4;
+        PointData.RefCount = this.RefCount;
+        PointData.Field20 = this.Field20;
+        PointData.Field24 = this.Field24;
+        PointData.Field28 = this.Field28;
+        PointData.NextOrder2c = this.NextOrder2c;
+        PointData.List38 = this.List38;
         PointData.EventTargetKind = EventTargetKind;
         PointData.OrderTargetItem = OrderTargetItem;
         PointData.CommandIdentity = CommandIdentity;

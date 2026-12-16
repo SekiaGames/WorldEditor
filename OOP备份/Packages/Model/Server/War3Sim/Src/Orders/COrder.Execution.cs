@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -6,6 +6,7 @@ namespace ET.OpenWC3;
 
 
 
+[EnableClass]
 public partial class COrder
 {
 
@@ -17,7 +18,7 @@ public partial class COrder
             _state.QueueOwner.Orders.OnOrderTargetChanged();
     }
     // JASS 下令时保留原始 Warcraft order id，供 GetUnitCurrentOrder/GetIssuedOrderId 使用。
-    public int JassOrderId { get => Field24; set => Field24 = value; }
+    public int JassOrderId { get => this.Field24; set => this.Field24 = value; }
     public EventTargetKind EventTargetKind { get => _state.EventTargetKind; set => _state.EventTargetKind = value; }
     // Item widgets live in the simulation layer; retain their identity without
     // making the core order queue depend on the JASS item implementation.
@@ -39,7 +40,7 @@ public partial class COrder
     public override string ToString()
     {
         COrderPoint pointOrder = this.AsPointOrder();
-        return Field24 switch
+        return this.Field24 switch
         {
             851980 when pointOrder != null => $"设置集结点->{pointOrder.Point}",
             851972 => "停止", 851993 => "保持原位",
@@ -51,12 +52,16 @@ public partial class COrder
             851971 when pointOrder != null => $"智能移动→{pointOrder.Point}",
             851990 when pointOrder != null => $"巡逻→{pointOrder.Point}",
             851991 when pointOrder != null => $"巡逻 {pointOrder.PointB} ↔ {pointOrder.PointA}",
-            _ when SpecialKind == COrderSpecialKind.InjuryFlee => $"受伤撤离->{InjuryDestination}",
-            _ when SpecialKind == COrderSpecialKind.Build => $"建造->{ConstructionPoint}",
-            _ when SpecialKind == COrderSpecialKind.ResumeConstruction => "继续建造",
-            _ when SpecialKind == COrderSpecialKind.Cast => $"施放 {CastAbility?.Name}" + (CastTarget != null ? $"→{CastTarget.Name}" : ""),
-            _ when SpecialKind == COrderSpecialKind.Repair => "修理",
+            _ when this.SpecialKind == COrderSpecialKind.InjuryFlee => $"受伤撤离->{this.InjuryDestination}",
+            _ when this.SpecialKind == COrderSpecialKind.Build => $"建造->{this.ConstructionPoint}",
+            _ when this.SpecialKind == COrderSpecialKind.ResumeConstruction => "继续建造",
+            _ when this.SpecialKind == COrderSpecialKind.Cast => $"施放 {this.CastAbility?.Name}" + (this.CastTarget != null ? $"→{this.CastTarget.Name}" : ""),
+            _ when this.SpecialKind == COrderSpecialKind.Repair => "修理",
             _ => base.ToString()
         };
     }
+    internal COrderState _state = new();
+    public COrder() { }
+    public COrder(int command, int source = 0) =>
+        ET.StandalonePathing.Orders.NativeOrderConstruction.Configure(this, command, source);
 }
