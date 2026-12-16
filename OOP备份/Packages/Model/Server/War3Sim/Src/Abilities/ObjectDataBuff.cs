@@ -657,6 +657,28 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff PurgeBuff(float moveSpeedFactor, float attackSpeedFactor,
+        float slowDuration, float pauseDuration = 0)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.Positive = false;
+        buff.BuffState.PurgeInitialMoveSpeedFactor = moveSpeedFactor;
+        buff.BuffState.PurgeInitialAttackSpeedFactor = attackSpeedFactor;
+        buff.BuffState.PurgeSlowDuration = slowDuration;
+        buff.BuffState.PurgePauseDuration = pauseDuration;
+        buff.BuffState.PurgeBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff TornadoDamageBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.TornadoDamageBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -715,6 +737,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsRainOfFireBuffMarker => BuffState.RainOfFireBuffMarker;
     internal bool IsShadowStrikeBuffMarker => BuffState.ShadowStrikeBuffMarker;
     internal bool IsMagicLeashBuffMarker => BuffState.MagicLeashBuffMarker;
+    internal bool IsPurgeBuffMarker => BuffState.PurgeBuffMarker;
+    internal bool IsTornadoDamageBuffMarker => BuffState.TornadoDamageBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -861,6 +885,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float ShadowStrikeAttackSpeedReduction => BuffState.ShadowStrikeAttackSpeedReduction;
     internal float ShadowStrikeRecoveryPower => BuffState.ShadowStrikeRecoveryPower;
     public bool Immobilizes => BuffState.MagicLeashImmobilizes;
+    internal float PurgeInitialMoveSpeedFactor => BuffState.PurgeInitialMoveSpeedFactor;
+    internal float PurgeInitialAttackSpeedFactor => BuffState.PurgeInitialAttackSpeedFactor;
+    internal float PurgeSlowDuration => BuffState.PurgeSlowDuration;
+    internal float PurgePauseDuration => BuffState.PurgePauseDuration;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
