@@ -472,6 +472,15 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff BreathOfFireBurnBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.BreathOfFireBurnDamagePerSecond = damagePerSecond;
+        buff.BuffState.BreathOfFireBurnBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -512,6 +521,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsDrainBonusBuffMarker => BuffState.DrainBonusBuffMarker;
     internal bool IsColdArrowsBuffMarker => BuffState.ColdArrowsBuffMarker;
     internal bool IsUnholyFrenzyBuffMarker => BuffState.UnholyFrenzyBuffMarker;
+    internal bool IsBreathOfFireBurnBuffMarker => BuffState.BreathOfFireBurnBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -595,6 +605,21 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float ColdArrowsInitialAttackSpeedReduction => BuffState.ColdArrowsInitialAttackSpeedReduction;
     internal float UnholyFrenzyAttackSpeedFactor => BuffState.UnholyFrenzyAttackSpeedFactor;
     internal float UnholyFrenzyDamagePerSecond => BuffState.UnholyFrenzyDamagePerSecond;
+    internal float BreathOfFireBurnDamagePerSecond
+    {
+        get => BuffState.BreathOfFireBurnDamagePerSecond;
+        set => BuffState.BreathOfFireBurnDamagePerSecond = value;
+    }
+    internal double BreathOfFireBurnNextDamageAt
+    {
+        get => BuffState.BreathOfFireBurnNextDamageAt;
+        set => BuffState.BreathOfFireBurnNextDamageAt = value;
+    }
+    internal double BreathOfFireBurnEndsAt
+    {
+        get => BuffState.BreathOfFireBurnEndsAt;
+        set => BuffState.BreathOfFireBurnEndsAt = value;
+    }
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
