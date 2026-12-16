@@ -1,7 +1,9 @@
-﻿namespace ET.OpenWC3;
+﻿using System;
+namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
 using ET.OpenWC3.Pathing;
+using ET.OpenWC3.Game;
 
 [EnableClass]
 public partial class COrder
@@ -27,6 +29,17 @@ public partial class COrder
     internal float LocustTetherArea { get => _state.LocustTetherArea; set => _state.LocustTetherArea = value; }
     internal UnitLegacy LocustTarget { get => _state.LocustTarget; set => _state.LocustTarget = value; }
     internal UnitLegacy LocustCaster { get => _state.LocustCaster; set => _state.LocustCaster = value; }
+    internal JassGameNatives ItemOwner => _state.ItemOwnerRef.Entity;
+    internal EntityRef<JassGameNatives> ItemOwnerRef { get => _state.ItemOwnerRef; set => _state.ItemOwnerRef = value; }
+    internal EntityRef<JassGameNatives.ItemRef> ItemRef { get => _state.ItemRef; set => _state.ItemRef = value; }
+    internal Func<UnitLegacy,JassGameNatives.ItemRef,bool> ItemCanPick { get => _state.ItemCanPick; set => _state.ItemCanPick = value; }
+    internal Action<UnitLegacy,JassGameNatives.ItemRef> ItemAddItem { get => _state.ItemAddItem; set => _state.ItemAddItem = value; }
+    internal bool ItemHasPickFields { get => _state.ItemHasPickFields; set => _state.ItemHasPickFields = value; }
+    internal Func<UnitLegacy,JassGameNatives.ItemRef,Vec2,bool> ItemDrop { get => _state.ItemDrop; set => _state.ItemDrop = value; }
+    internal Vec2 ItemDestination { get => _state.ItemDestination; set => _state.ItemDestination = value; }
+    internal bool ItemPawn { get => _state.ItemPawn; set => _state.ItemPawn = value; }
+    internal UnitLegacy ItemDeliveryTarget { get => _state.ItemDeliveryTarget; set => _state.ItemDeliveryTarget = value; }
+    internal MovementExecution ItemMove { get => _state.ItemMove; set => _state.ItemMove = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>

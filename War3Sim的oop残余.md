@@ -43,11 +43,11 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**47 个文件 / 7,147 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**46 个文件 / 7,089 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 3 | 116 |
+| 运行时技能装配（Simulation/Configuration） | 2 | 45 |
 | 视图层（ModelView/Client/GameView） | 2 | 225 |
 | 路径镜像（Src/Core/Pathing） | 0 | 0 |
 | Jass 门面（JassEconomy） | 1 | 141 |
@@ -56,7 +56,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 1 | 74 |
 | 世界门面（World.cs） | 1 | 590 |
-| 订单族（Src/Orders） | 8 | 474 |
+| 订单族（Src/Orders） | 8 | 487 |
 | 其它 | 3 | 132 |
 
 最大文件：`Ability.cs` 1,776、`ObjectDataBuff.cs` 1,517、`ObjectDataAbility.cs` 614、`World.cs` 590、`MapSelectionWidgets.cs` 207、`UnitLegacy.Facade.cs` 171、`ConstructionProgress.cs` 170、`PlayerHarvestOrder.cs` 141、`Hero.cs` 121。
