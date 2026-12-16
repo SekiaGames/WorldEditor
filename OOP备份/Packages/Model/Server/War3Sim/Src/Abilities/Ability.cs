@@ -353,6 +353,8 @@ public abstract class Ability
             _unattached.BerserkAbilityMarker = member.BerserkAbilityMarker;
             _unattached.CharmAbilityMarker = member.CharmAbilityMarker;
             _unattached.CharmMaximumCreepLevel = member.CharmMaximumCreepLevel;
+            _unattached.HolyLightAbilityMarker = member.HolyLightAbilityMarker;
+            _unattached.HolyLightHealAmount = member.HolyLightHealAmount;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1382,6 +1384,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } charmMaximumCreepLevelMember ? charmMaximumCreepLevelMember.CharmMaximumCreepLevel : _unattached.CharmMaximumCreepLevel;
         set { if (Member.Entity is { } charmMaximumCreepLevelMember) charmMaximumCreepLevelMember.CharmMaximumCreepLevel = value; else _unattached.CharmMaximumCreepLevel = value; }
+    }
+    internal bool HolyLightAbilityMarker
+    {
+        get => Member.Entity is { } holyLightAbilityMarkerMember ? holyLightAbilityMarkerMember.HolyLightAbilityMarker : _unattached.HolyLightAbilityMarker;
+        set { if (Member.Entity is { } holyLightAbilityMarkerMember) holyLightAbilityMarkerMember.HolyLightAbilityMarker = value; else _unattached.HolyLightAbilityMarker = value; }
+    }
+    internal float HolyLightHealAmount
+    {
+        get => Member.Entity is { } holyLightHealAmountMember ? holyLightHealAmountMember.HolyLightHealAmount : _unattached.HolyLightHealAmount;
+        set { if (Member.Entity is { } holyLightHealAmountMember) holyLightHealAmountMember.HolyLightHealAmount = value; else _unattached.HolyLightHealAmount = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

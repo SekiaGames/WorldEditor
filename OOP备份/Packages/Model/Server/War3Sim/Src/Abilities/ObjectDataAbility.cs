@@ -384,6 +384,20 @@ public sealed class ObjectDataAbility : Ability
         ability.CharmMaximumCreepLevel = 5;
         return ability;
     }
+    public static ObjectDataAbility HolyLight()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "holybolt";
+        ability.Cooldown = 5f;
+        ability.ManaCost = 65f;
+        ability.CastRange = 800f;
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.HolyLightAbilityMarker = true;
+        ability.HolyLightHealAmount = 200f;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
