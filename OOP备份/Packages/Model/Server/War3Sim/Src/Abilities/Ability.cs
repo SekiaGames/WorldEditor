@@ -174,8 +174,8 @@ public abstract class Ability
         _unattached.ObjectsSource = member.ObjectsSource;
         if (this is CAbilityAttack) _unattached.Attack = member.Attack;
         if (this is ET.OpenWC3.Pathing.CAbilityMove) _unattached.Move = member.Move;
-        if (this is CAbilityWarp) _unattached.Warp = member.Warp;
-        if (this is CAbilityRally) _unattached.Rally = member.Rally;
+        if (this is ObjectDataAbility warpAbility && warpAbility.WarpAbilityMarker) _unattached.Warp = member.Warp;
+        if (this is ObjectDataAbility rallyAbility && rallyAbility.RallyAbilityMarker) _unattached.Rally = member.Rally;
         if (this is ObjectDataAbility goldMineAbility && goldMineAbility.GoldMineAbilityMarker) _unattached.GoldMine = member.GoldMine;
         if (this is ObjectDataAbility)
         {
@@ -393,6 +393,8 @@ public abstract class Ability
             _unattached.GoldMinePossessedMarker = member.GoldMinePossessedMarker;
             _unattached.SleepAlwaysAbilityMarker = member.SleepAlwaysAbilityMarker;
             _unattached.CreepSleepAbilityMarker = member.CreepSleepAbilityMarker;
+            _unattached.WarpAbilityMarker = member.WarpAbilityMarker;
+            _unattached.RallyAbilityMarker = member.RallyAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1622,6 +1624,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } creepSleepAbilityMarkerMember ? creepSleepAbilityMarkerMember.CreepSleepAbilityMarker : _unattached.CreepSleepAbilityMarker;
         set { if (Member.Entity is { } creepSleepAbilityMarkerMember) creepSleepAbilityMarkerMember.CreepSleepAbilityMarker = value; else _unattached.CreepSleepAbilityMarker = value; }
+    }
+    internal bool WarpAbilityMarker
+    {
+        get => Member.Entity is { } warpAbilityMarkerMember ? warpAbilityMarkerMember.WarpAbilityMarker : _unattached.WarpAbilityMarker;
+        set { if (Member.Entity is { } warpAbilityMarkerMember) warpAbilityMarkerMember.WarpAbilityMarker = value; else _unattached.WarpAbilityMarker = value; }
+    }
+    internal bool RallyAbilityMarker
+    {
+        get => Member.Entity is { } rallyAbilityMarkerMember ? rallyAbilityMarkerMember.RallyAbilityMarker : _unattached.RallyAbilityMarker;
+        set { if (Member.Entity is { } rallyAbilityMarkerMember) rallyAbilityMarkerMember.RallyAbilityMarker = value; else _unattached.RallyAbilityMarker = value; }
     }
     public UnitLegacy OverlayCc
     {

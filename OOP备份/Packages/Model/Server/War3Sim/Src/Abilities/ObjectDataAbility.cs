@@ -11,6 +11,11 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    public byte ConnectorId { get => WarpState.ConnectorId; set => WarpState.ConnectorId = value; }
+    public float HalfWidth { get => WarpState.HalfWidth; internal set => WarpState.HalfWidth = value; }
+    public float HalfHeight { get => WarpState.HalfHeight; internal set => WarpState.HalfHeight = value; }
+    public Vec2 Destination => ConnectorId != 0 && Owner?.WaygateConfigured == true ? Owner.WaygateDestination : default;
+    public bool Active => ConnectorId != 0 && Owner?.WaygateActive == true;
     public static ObjectDataAbility StasisTrapTrigger(ET.OpenWC3.Game.War3ObjectData objects,
         Ability source, float activation, float detection, float radius,
         float normalDuration, float heroDuration)
@@ -568,6 +573,19 @@ public sealed class ObjectDataAbility : Ability
     {
         ObjectDataAbility ability = SleepAlways();
         ability.CreepSleepAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility Rally()
+    {
+        ObjectDataAbility ability = new();
+        ability._isPassiveOverride = true;
+        ability.RallyAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility Warp()
+    {
+        ObjectDataAbility ability = new();
+        ability.WarpAbilityMarker = true;
         return ability;
     }
     public static ObjectDataAbility Repair()

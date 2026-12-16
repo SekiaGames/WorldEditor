@@ -13,7 +13,7 @@ public sealed partial class UnitLegacy
     public CAbilityAttack Attack { get => Abilities.Attack; set => Abilities.Attack = value; }
     // 46f440 queries existing abilities; creation is an explicit operation.
     public ET.OpenWC3.Pathing.CAbilityMove MovementAbility => Abilities.Move;
-    internal CAbilityRally RallyAbility => Abilities.Rally;
+    internal ObjectDataAbility RallyAbility => Abilities.Rally;
 
     internal bool AttachAbility(Ability a, bool initializeInWorld)
     {
