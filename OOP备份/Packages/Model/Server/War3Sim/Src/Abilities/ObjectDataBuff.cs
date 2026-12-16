@@ -481,6 +481,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff InnerFireBuff(float damageIncreaseFactor, float armorBonus,
+        float lifeRegeneration)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.InnerFireDamageIncreaseFactor = damageIncreaseFactor;
+        buff.BuffState.InnerFireArmorBonus = armorBonus;
+        buff.BuffState.InnerFireLifeRegeneration = lifeRegeneration;
+        buff.BuffState.InnerFireBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -522,6 +533,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsColdArrowsBuffMarker => BuffState.ColdArrowsBuffMarker;
     internal bool IsUnholyFrenzyBuffMarker => BuffState.UnholyFrenzyBuffMarker;
     internal bool IsBreathOfFireBurnBuffMarker => BuffState.BreathOfFireBurnBuffMarker;
+    internal bool IsInnerFireBuffMarker => BuffState.InnerFireBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -620,6 +632,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         get => BuffState.BreathOfFireBurnEndsAt;
         set => BuffState.BreathOfFireBurnEndsAt = value;
     }
+    internal float InnerFireDamageIncreaseFactor => BuffState.InnerFireDamageIncreaseFactor;
+    internal float InnerFireArmorBonus => BuffState.InnerFireArmorBonus;
+    internal float InnerFireLifeRegeneration => BuffState.InnerFireLifeRegeneration;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
