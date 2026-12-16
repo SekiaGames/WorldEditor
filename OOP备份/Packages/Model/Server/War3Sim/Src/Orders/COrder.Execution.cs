@@ -1,6 +1,7 @@
-﻿﻿﻿﻿﻿using System;
+﻿﻿﻿﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
+using ET.StandalonePathing.Unit;
 
 namespace ET.OpenWC3;
 
@@ -64,4 +65,71 @@ public partial class COrder
     public COrder() { }
     public COrder(int command, int source = 0) =>
         ET.StandalonePathing.Orders.NativeOrderConstruction.Configure(this, command, source);
+}
+
+public partial class COrderPoint : COrder
+{
+    public COrderPoint() { }
+
+    public COrderPoint(Vec2 point, int orderId, int source = 0)
+    {
+        ET.StandalonePathing.Orders.NativePointOrderConstruction.Configure(
+            this, orderId, source, point.X, point.Y);
+    }
+
+    public COrderPoint(Vec2 first, Vec2 second, int orderId, int source = 0)
+        : this(first, orderId, source) => this.PointB = second;
+}
+
+public partial class COrderTarget : COrder
+{
+    public bool IsFollowCommand => false;
+
+    public COrderTarget()
+    {
+        this.PointData.PointHost = this;
+    }
+
+    public COrderTarget(Vec2 point, int orderId, int source = 0) : base(orderId, source)
+    {
+        this.PointData = new COrderPoint(point, orderId, source);
+        this.PointData.PointHost = this;
+    }
+
+    public COrderTarget(UnitLegacy t, MovementGroup? movementGroup = null, bool autoRetarget = false, bool allowChase = true)
+        : this(t?.Pos ?? default, 851983)
+    {
+        Target = t;
+        CommandIdentity = movementGroup?.GroupId ?? 0;
+        this.ConfigureTargetRequest(autoRetarget, allowChase);
+    }
+
+    public bool IsRallyMove { get; set; }
+
+    internal COrderTargetData TargetData = new();
+
+    public NativeListHead TargetIds => TargetData.TargetIds;
+
+    public object? Target64 { get => TargetData.Target64; set => TargetData.Target64 = value; }
+
+    public bool HasTarget => this.HasPoint && TargetData.Target64 != null;
+
+    protected static object? ResolveTarget(NativeListHead identity,
+        Func<NativeListHead, object?>? resolveTarget)
+    {
+        if ((identity.First & identity.Last) == -1) return null;
+        ArgumentNullException.ThrowIfNull(resolveTarget);
+        return resolveTarget(identity);
+    }
+
+    public UnitLegacy Target
+    {
+        get => Target64 as UnitLegacy;
+        set
+        {
+            if (ReferenceEquals(Target64, value)) return;
+            Target64 = value;
+            NotifyTargetChanged();
+        }
+    }
 }
