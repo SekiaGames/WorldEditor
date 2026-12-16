@@ -330,6 +330,22 @@ public abstract class Ability
             _unattached.CallToArmsActive = member.CallToArmsActive;
             _unattached.RootAbilityMarker = member.RootAbilityMarker;
             _unattached.RootTransitioning = member.RootTransitioning;
+            _unattached.MonsoonAbilityMarker = member.MonsoonAbilityMarker;
+            _unattached.MonsoonDrainAbilityMarker = member.MonsoonDrainAbilityMarker;
+            _unattached.StarfallDrainAbilityMarker = member.StarfallDrainAbilityMarker;
+            _unattached.MonsoonPoint = member.MonsoonPoint;
+            _unattached.MonsoonRemaining = member.MonsoonRemaining;
+            _unattached.MonsoonRain = member.MonsoonRain;
+            _unattached.MonsoonNextReactionTick = member.MonsoonNextReactionTick;
+            _unattached.MonsoonRecipients = member.MonsoonRecipients;
+            _unattached.MonsoonSeen = member.MonsoonSeen;
+            _unattached.MonsoonData = member.MonsoonData;
+            _unattached.MonsoonRadius = member.MonsoonRadius;
+            _unattached.MonsoonLightningEffects = member.MonsoonLightningEffects;
+            _unattached.MonsoonDrainMonsoon = member.MonsoonDrainMonsoon;
+            _unattached.MonsoonDrainSource = member.MonsoonDrainSource;
+            _unattached.MonsoonDrainDamage = member.MonsoonDrainDamage;
+            _unattached.MonsoonDrainInitial = member.MonsoonDrainInitial;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1238,6 +1254,92 @@ public abstract class Ability
     {
         get => Member.Entity is { } rootTransitioningMember ? rootTransitioningMember.RootTransitioning : _unattached.RootTransitioning;
         set { if (Member.Entity is { } rootTransitioningMember) rootTransitioningMember.RootTransitioning = value; else _unattached.RootTransitioning = value; }
+    }
+    internal bool MonsoonAbilityMarker
+    {
+        get => Member.Entity is { } monsoonAbilityMarkerMember ? monsoonAbilityMarkerMember.MonsoonAbilityMarker : _unattached.MonsoonAbilityMarker;
+        set { if (Member.Entity is { } monsoonAbilityMarkerMember) monsoonAbilityMarkerMember.MonsoonAbilityMarker = value; else _unattached.MonsoonAbilityMarker = value; }
+    }
+    internal bool MonsoonDrainAbilityMarker
+    {
+        get => Member.Entity is { } monsoonDrainAbilityMarkerMember ? monsoonDrainAbilityMarkerMember.MonsoonDrainAbilityMarker : _unattached.MonsoonDrainAbilityMarker;
+        set { if (Member.Entity is { } monsoonDrainAbilityMarkerMember) monsoonDrainAbilityMarkerMember.MonsoonDrainAbilityMarker = value; else _unattached.MonsoonDrainAbilityMarker = value; }
+    }
+    internal bool StarfallDrainAbilityMarker
+    {
+        get => Member.Entity is { } starfallDrainAbilityMarkerMember ? starfallDrainAbilityMarkerMember.StarfallDrainAbilityMarker : _unattached.StarfallDrainAbilityMarker;
+        set { if (Member.Entity is { } starfallDrainAbilityMarkerMember) starfallDrainAbilityMarkerMember.StarfallDrainAbilityMarker = value; else _unattached.StarfallDrainAbilityMarker = value; }
+    }
+    internal Vec2 MonsoonPoint
+    {
+        get => Member.Entity is { } monsoonPointMember ? monsoonPointMember.MonsoonPoint : _unattached.MonsoonPoint;
+        set { if (Member.Entity is { } monsoonPointMember) monsoonPointMember.MonsoonPoint = value; else _unattached.MonsoonPoint = value; }
+    }
+    internal float MonsoonRemaining
+    {
+        get => Member.Entity is { } monsoonRemainingMember ? monsoonRemainingMember.MonsoonRemaining : _unattached.MonsoonRemaining;
+        set { if (Member.Entity is { } monsoonRemainingMember) monsoonRemainingMember.MonsoonRemaining = value; else _unattached.MonsoonRemaining = value; }
+    }
+    internal EntityRef<War3SpecialEffect> MonsoonRain
+    {
+        get => Member.Entity is { } monsoonRainMember ? monsoonRainMember.MonsoonRain : _unattached.MonsoonRain;
+        set { if (Member.Entity is { } monsoonRainMember) monsoonRainMember.MonsoonRain = value; else _unattached.MonsoonRain = value; }
+    }
+    internal int MonsoonNextReactionTick
+    {
+        get => Member.Entity is { } monsoonNextReactionTickMember ? monsoonNextReactionTickMember.MonsoonNextReactionTick : _unattached.MonsoonNextReactionTick;
+        set { if (Member.Entity is { } monsoonNextReactionTickMember) monsoonNextReactionTickMember.MonsoonNextReactionTick = value; else _unattached.MonsoonNextReactionTick = value; }
+    }
+    internal Dictionary<UnitLegacy,ObjectDataAbility> MonsoonRecipients
+    {
+        get
+        {
+            if (Member.Entity is { } monsoonRecipientsMember) return monsoonRecipientsMember.MonsoonRecipients ??= new();
+            return _unattached.MonsoonRecipients ??= new();
+        }
+    }
+    internal HashSet<UnitLegacy> MonsoonSeen
+    {
+        get
+        {
+            if (Member.Entity is { } monsoonSeenMember) return monsoonSeenMember.MonsoonSeen ??= new();
+            return _unattached.MonsoonSeen ??= new();
+        }
+    }
+    internal ET.OpenWC3.Game.War3TypeData MonsoonData
+    {
+        get => Member.Entity is { } monsoonDataMember ? monsoonDataMember.MonsoonData : _unattached.MonsoonData;
+        set { if (Member.Entity is { } monsoonDataMember) monsoonDataMember.MonsoonData = value; else _unattached.MonsoonData = value; }
+    }
+    internal float MonsoonRadius
+    {
+        get => Member.Entity is { } monsoonRadiusMember ? monsoonRadiusMember.MonsoonRadius : _unattached.MonsoonRadius;
+        set { if (Member.Entity is { } monsoonRadiusMember) monsoonRadiusMember.MonsoonRadius = value; else _unattached.MonsoonRadius = value; }
+    }
+    internal IReadOnlyList<string> MonsoonLightningEffects
+    {
+        get => Member.Entity is { } monsoonLightningEffectsMember ? monsoonLightningEffectsMember.MonsoonLightningEffects : _unattached.MonsoonLightningEffects;
+        set { if (Member.Entity is { } monsoonLightningEffectsMember) monsoonLightningEffectsMember.MonsoonLightningEffects = value; else _unattached.MonsoonLightningEffects = value; }
+    }
+    internal ObjectDataAbility MonsoonDrainMonsoon
+    {
+        get => Member.Entity is { } monsoonDrainMonsoonMember ? monsoonDrainMonsoonMember.MonsoonDrainMonsoon : _unattached.MonsoonDrainMonsoon;
+        set { if (Member.Entity is { } monsoonDrainMonsoonMember) monsoonDrainMonsoonMember.MonsoonDrainMonsoon = value; else _unattached.MonsoonDrainMonsoon = value; }
+    }
+    internal UnitLegacy MonsoonDrainSource
+    {
+        get => Member.Entity is { } monsoonDrainSourceMember ? monsoonDrainSourceMember.MonsoonDrainSource : _unattached.MonsoonDrainSource;
+        set { if (Member.Entity is { } monsoonDrainSourceMember) monsoonDrainSourceMember.MonsoonDrainSource = value; else _unattached.MonsoonDrainSource = value; }
+    }
+    internal float MonsoonDrainDamage
+    {
+        get => Member.Entity is { } monsoonDrainDamageMember ? monsoonDrainDamageMember.MonsoonDrainDamage : _unattached.MonsoonDrainDamage;
+        set { if (Member.Entity is { } monsoonDrainDamageMember) monsoonDrainDamageMember.MonsoonDrainDamage = value; else _unattached.MonsoonDrainDamage = value; }
+    }
+    internal float MonsoonDrainInitial
+    {
+        get => Member.Entity is { } monsoonDrainInitialMember ? monsoonDrainInitialMember.MonsoonDrainInitial : _unattached.MonsoonDrainInitial;
+        set { if (Member.Entity is { } monsoonDrainInitialMember) monsoonDrainInitialMember.MonsoonDrainInitial = value; else _unattached.MonsoonDrainInitial = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

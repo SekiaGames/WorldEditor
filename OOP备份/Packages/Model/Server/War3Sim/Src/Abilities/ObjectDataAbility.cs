@@ -292,6 +292,40 @@ public sealed class ObjectDataAbility : Ability
         ability.RootAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Monsoon(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.MonsoonAbilityMarker = true;
+        ability.MonsoonRecipients.Clear();
+        ability.MonsoonSeen.Clear();
+        ability.MonsoonLightningEffects = Array.Empty<string>();
+        return ability;
+    }
+    public static ObjectDataAbility MonsoonDrain(ObjectDataAbility monsoon, bool building, float initial)
+    {
+        return MonsoonDrain(monsoon, monsoon.Owner, building, initial,
+            ET.OpenWC3.Game.MonsoonAbilitySystem.Damage(monsoon), ET.OpenWC3.Game.MonsoonAbilitySystem.BuildingDamageFactor(monsoon));
+    }
+    public static ObjectDataAbility MonsoonDrain(ObjectDataAbility monsoon, UnitLegacy source,
+        bool building, float initial, float damage, float buildingFactor)
+    {
+        ObjectDataAbility ability = new();
+        ability.MonsoonDrainAbilityMarker = true;
+        ability.MonsoonDrainMonsoon = monsoon;
+        ability.MonsoonDrainSource = source;
+        ability.MonsoonDrainInitial = initial;
+        ability.MonsoonDrainDamage = building
+            ? ET.StandalonePathing.Sim.CantPathSearchPoint.NativeMultiply(damage, buildingFactor)
+            : damage;
+        return ability;
+    }
+    public static ObjectDataAbility StarfallDrain(ET.OpenWC3.Game.MonsoonPayload payload, bool building, float initial)
+    {
+        ObjectDataAbility ability = MonsoonDrain(payload.Monsoon, payload.Source,
+            building, initial, payload.Damage, payload.BuildingFactor);
+        ability.StarfallDrainAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
