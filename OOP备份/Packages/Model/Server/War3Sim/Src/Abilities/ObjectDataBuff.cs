@@ -4,11 +4,11 @@ namespace ET.OpenWC3;
 
 public sealed class ObjectDataBuff : Ability, IMovementSpeedLimits
 {
-    public ObjectDataBuff() { _intrinsicMorphPersistence = true; }
+    public ObjectDataBuff() { this._intrinsicMorphPersistence = true; }
 
     internal ObjectDataBuff(bool positive, bool magic, bool timedLife, bool stealable)
     {
-        _intrinsicMorphPersistence = true;
+        this._intrinsicMorphPersistence = true;
         this._positive = positive;
         this._magic = magic;
         this.TimedLife = timedLife;
