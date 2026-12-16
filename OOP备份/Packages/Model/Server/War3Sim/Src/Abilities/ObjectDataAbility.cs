@@ -459,6 +459,21 @@ public sealed class ObjectDataAbility : Ability
         ability.WhirlWindAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Immolation()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "immolation";
+        ability.Cooldown = 0;
+        ability.ManaCost = 0;
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.ImmolationAbilityMarker = true;
+        ability.ImmolationDamagePerInterval = 35f;
+        ability.ImmolationManaDrainedPerSecond = 5f;
+        ability.ImmolationAreaOfEffect = 160f;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

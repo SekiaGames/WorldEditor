@@ -369,6 +369,13 @@ public abstract class Ability
             _unattached.WhirlWindDamagePerSecond = member.WhirlWindDamagePerSecond;
             _unattached.WhirlWindAreaOfEffect = member.WhirlWindAreaOfEffect;
             _unattached.WhirlWindBuffDuration = member.WhirlWindBuffDuration;
+            _unattached.ImmolationAbilityMarker = member.ImmolationAbilityMarker;
+            _unattached.ImmolationActive = member.ImmolationActive;
+            _unattached.ImmolationTickAcc = member.ImmolationTickAcc;
+            _unattached.ImmolationManaAcc = member.ImmolationManaAcc;
+            _unattached.ImmolationDamagePerInterval = member.ImmolationDamagePerInterval;
+            _unattached.ImmolationManaDrainedPerSecond = member.ImmolationManaDrainedPerSecond;
+            _unattached.ImmolationAreaOfEffect = member.ImmolationAreaOfEffect;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1478,6 +1485,41 @@ public abstract class Ability
     {
         get => Member.Entity is { } whirlWindBuffDurationMember ? whirlWindBuffDurationMember.WhirlWindBuffDuration : _unattached.WhirlWindBuffDuration;
         set { if (Member.Entity is { } whirlWindBuffDurationMember) whirlWindBuffDurationMember.WhirlWindBuffDuration = value; else _unattached.WhirlWindBuffDuration = value; }
+    }
+    internal bool ImmolationAbilityMarker
+    {
+        get => Member.Entity is { } immolationAbilityMarkerMember ? immolationAbilityMarkerMember.ImmolationAbilityMarker : _unattached.ImmolationAbilityMarker;
+        set { if (Member.Entity is { } immolationAbilityMarkerMember) immolationAbilityMarkerMember.ImmolationAbilityMarker = value; else _unattached.ImmolationAbilityMarker = value; }
+    }
+    internal bool ImmolationActive
+    {
+        get => Member.Entity is { } immolationActiveMember ? immolationActiveMember.ImmolationActive : _unattached.ImmolationActive;
+        set { if (Member.Entity is { } immolationActiveMember) immolationActiveMember.ImmolationActive = value; else _unattached.ImmolationActive = value; }
+    }
+    internal float ImmolationTickAcc
+    {
+        get => Member.Entity is { } immolationTickAccMember ? immolationTickAccMember.ImmolationTickAcc : _unattached.ImmolationTickAcc;
+        set { if (Member.Entity is { } immolationTickAccMember) immolationTickAccMember.ImmolationTickAcc = value; else _unattached.ImmolationTickAcc = value; }
+    }
+    internal float ImmolationManaAcc
+    {
+        get => Member.Entity is { } immolationManaAccMember ? immolationManaAccMember.ImmolationManaAcc : _unattached.ImmolationManaAcc;
+        set { if (Member.Entity is { } immolationManaAccMember) immolationManaAccMember.ImmolationManaAcc = value; else _unattached.ImmolationManaAcc = value; }
+    }
+    internal float ImmolationDamagePerInterval
+    {
+        get => Member.Entity is { } immolationDamagePerIntervalMember ? immolationDamagePerIntervalMember.ImmolationDamagePerInterval : _unattached.ImmolationDamagePerInterval;
+        set { if (Member.Entity is { } immolationDamagePerIntervalMember) immolationDamagePerIntervalMember.ImmolationDamagePerInterval = value; else _unattached.ImmolationDamagePerInterval = value; }
+    }
+    internal float ImmolationManaDrainedPerSecond
+    {
+        get => Member.Entity is { } immolationManaDrainedPerSecondMember ? immolationManaDrainedPerSecondMember.ImmolationManaDrainedPerSecond : _unattached.ImmolationManaDrainedPerSecond;
+        set { if (Member.Entity is { } immolationManaDrainedPerSecondMember) immolationManaDrainedPerSecondMember.ImmolationManaDrainedPerSecond = value; else _unattached.ImmolationManaDrainedPerSecond = value; }
+    }
+    internal float ImmolationAreaOfEffect
+    {
+        get => Member.Entity is { } immolationAreaOfEffectMember ? immolationAreaOfEffectMember.ImmolationAreaOfEffect : _unattached.ImmolationAreaOfEffect;
+        set { if (Member.Entity is { } immolationAreaOfEffectMember) immolationAreaOfEffectMember.ImmolationAreaOfEffect = value; else _unattached.ImmolationAreaOfEffect = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
