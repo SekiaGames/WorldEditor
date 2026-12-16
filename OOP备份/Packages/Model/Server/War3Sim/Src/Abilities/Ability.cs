@@ -285,6 +285,7 @@ public abstract class Ability
             _unattached.LavaSplitMissile = member.LavaSplitMissile;
             _unattached.LavaSplitTargets = member.LavaSplitTargets;
             _unattached.LavaSplitInitialGenerations = member.LavaSplitInitialGenerations;
+            _unattached.CoupleAbilityMarker = member.CoupleAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -959,6 +960,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } lavaInitialMember ? lavaInitialMember.LavaSplitInitialGenerations : _unattached.LavaSplitInitialGenerations;
         set { if (Member.Entity is { } lavaInitialMember) lavaInitialMember.LavaSplitInitialGenerations = value; else _unattached.LavaSplitInitialGenerations = value; }
+    }
+    internal bool CoupleAbilityMarker
+    {
+        get => Member.Entity is { } coupleMember ? coupleMember.CoupleAbilityMarker : _unattached.CoupleAbilityMarker;
+        set { if (Member.Entity is { } coupleMember) coupleMember.CoupleAbilityMarker = value; else _unattached.CoupleAbilityMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

@@ -155,6 +155,12 @@ public sealed class ObjectDataAbility : Ability
         ability.LavaSplitInitialGenerations = initialGenerations ?? generations;
         return ability;
     }
+    public static ObjectDataAbility Couple(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.CoupleAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
