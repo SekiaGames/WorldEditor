@@ -1,8 +1,8 @@
-﻿﻿﻿﻿﻿﻿# OOP备份
+﻿﻿﻿﻿﻿﻿﻿# OOP备份
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 13 个、总行数 5,683 行（仅 .cs，按行计数）。其中普通类 21 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 13 个、总行数 5,631 行（仅 .cs，按行计数）。其中普通类 18 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -10,8 +10,8 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,605 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 210 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 183 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 158 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 76 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 62 行
 - `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
@@ -24,9 +24,9 @@
 ### 运行时技能装配（Simulation/Configuration）（0 个，0 行）
 
 
-### 视图层（ModelView/Client/GameView）（1 个，210 行）
+### 视图层（ModelView/Client/GameView）（1 个，158 行）
 
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 210 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 158 行
 
 ### 路径镜像（Src/Core/Pathing）（0 个，0 行）
 

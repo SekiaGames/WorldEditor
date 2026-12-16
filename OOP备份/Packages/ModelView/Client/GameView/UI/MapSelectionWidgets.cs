@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using ET.Fdf;
 using JassGameNatives = ET.OpenWC3.Game.JassGameNatives;
@@ -6,40 +6,6 @@ using NVector2 = System.Numerics.Vector2;
 using NVector4 = System.Numerics.Vector4;
 
 namespace ET.WorldEditor.Game.UI;
-
-sealed class SolidFrame : UiFrame
-{
-    readonly NVector4 _color;
-
-    public SolidFrame(string name, NVector4 color) : base(name)
-    {
-        _color = color;
-        MouseTransparent = true;
-    }
-
-    public override void Render(IUiRenderDevice device)
-    {
-        if (!Visible) return;
-        device.DrawTexturedQuad(RenderBounds, device.WhiteTexture, _color);
-        base.Render(device);
-    }
-}
-
-sealed class ListViewport : UiFrame
-{
-    public ListViewport(string name) : base(name) => MouseTransparent = true;
-
-    public override void Render(IUiRenderDevice device)
-    {
-        if (!Visible) return;
-        device.PushScissor(RenderBounds);
-        base.Render(device);
-        device.PopScissor();
-    }
-
-    public override UiFrame HitTest(NVector2 point) =>
-        RenderBounds.Contains(point.X, point.Y) ? base.HitTest(point) : null;
-}
 
 sealed class MapRowButton : ButtonFrame
 {
@@ -190,21 +156,3 @@ readonly struct ObjectiveRow
             Title = Root.FindByName<StringFrame>("QuestItemListItemTitle" + suffix);
         }
     }
-sealed class SolidFill : UiFrame
-    {
-        readonly NVector4 _color;
-
-        public SolidFill(string name, NVector4 color) : base(name)
-        {
-            _color = color;
-            MouseTransparent = true;
-        }
-
-        public override void Render(IUiRenderDevice device)
-        {
-            if (!Visible) return;
-            device.DrawTexturedQuad(RenderBounds, device.WhiteTexture, _color);
-            base.Render(device);
-        }
-    }
-
