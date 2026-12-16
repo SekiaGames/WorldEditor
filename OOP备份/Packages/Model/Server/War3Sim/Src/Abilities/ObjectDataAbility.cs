@@ -28,6 +28,12 @@ public sealed class ObjectDataAbility : Ability
         ability.StasisTrapDetonateTick = -1;
         return ability;
     }
+    public static ObjectDataAbility DeathCoil()
+    {
+        ObjectDataAbility ability = new();
+        ability.ChecksSpellBlockOnImpact = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

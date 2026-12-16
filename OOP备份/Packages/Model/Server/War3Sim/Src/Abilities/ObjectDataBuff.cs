@@ -526,6 +526,29 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff DeathDecayBuff(float fraction, float initialDelay)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.DeathDecayFraction = fraction;
+        buff.BuffState.DeathDecayInitialDelay = initialDelay;
+        buff.BuffState.DeathDecayBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff ImpaleBuff(float damage, float airTime)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.ExpirationRunsWhilePaused = true;
+        buff.BuffState.Positive = false;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.ImpaleDamage = damage;
+        buff.BuffState.ImpaleAirTime = airTime;
+        buff.BuffState.ImpaleBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -571,6 +594,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsEnsnareBuffMarker => BuffState.EnsnareBuffMarker;
     internal bool IsPermanentImmolationCasterBuffMarker => BuffState.PermanentImmolationCasterBuffMarker;
     internal bool IsImmolationVictimBuffMarker => BuffState.ImmolationVictimBuffMarker;
+    internal bool IsDeathDecayBuffMarker => BuffState.DeathDecayBuffMarker;
+    internal bool IsImpaleBuffMarker => BuffState.ImpaleBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -680,6 +705,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         get => BuffState.ImmolationVictimStoredDamage;
         set => BuffState.ImmolationVictimStoredDamage = value;
     }
+    internal float DeathDecayFraction => BuffState.DeathDecayFraction;
+    internal float DeathDecayInitialDelay => BuffState.DeathDecayInitialDelay;
+    internal float ImpaleInitialAirTime => Math.Max(0, BuffState.ImpaleAirTime);
+    internal float ImpaleImpactDamage => BuffState.ImpaleDamage;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
