@@ -913,6 +913,18 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff HexBuff(float moveSpeed, string transformationTypeId, ET.OpenWC3.Game.War3TypeData movementForm)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.HexInitialMoveSpeed = moveSpeed;
+        buff.BuffState.HexInitialTransformationTypeId = transformationTypeId;
+        buff.BuffState.PolymorphMovementForm = movementForm;
+        buff.BuffState.HexSourceTargetRules = TargetFlags.Ground | TargetFlags.Air | TargetFlags.Enemy | TargetFlags.Alive | TargetFlags.Vulnerable;
+        buff.BuffState.HexBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -994,6 +1006,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsPoisonArrowsBuffMarker => BuffState.PoisonArrowsBuffMarker;
     internal bool IsVenomSpearBuffMarker => BuffState.VenomSpearBuffMarker;
     internal bool IsIncinerateBuffMarker => BuffState.IncinerateBuffMarker;
+    internal bool IsHexBuffMarker => BuffState.HexBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1249,6 +1262,14 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal ET.OpenWC3.Game.RuntimeIncinerateStats IncinerateStatsValue => BuffState.IncinerateStats;
     internal TargetFlags IncinerateTargetsValue => BuffState.IncinerateTargets;
     internal int IncinerateStacksValue => BuffState.IncinerateStacks;
+    internal float HexInitialMoveSpeed => BuffState.HexInitialMoveSpeed;
+    internal string HexInitialTransformationTypeId => BuffState.HexInitialTransformationTypeId ?? "";
+    internal TargetFlags HexSourceTargetRules
+    {
+        get => BuffState.HexSourceTargetRules;
+        set => BuffState.HexSourceTargetRules = value;
+    }
+    internal ET.OpenWC3.Game.War3TypeData HexMovementForm => BuffState.PolymorphMovementForm;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
