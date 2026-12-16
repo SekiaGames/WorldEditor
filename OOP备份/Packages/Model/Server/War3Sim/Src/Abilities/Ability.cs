@@ -214,6 +214,14 @@ public abstract class Ability
             _unattached.DetectionRevealed = member.DetectionRevealed;
             _unattached.DetectionPlayer = member.DetectionPlayer;
             _unattached.PlagueAuraTimer = member.PlagueAuraTimer;
+            _unattached.RainOfFireTargetPoint = member.RainOfFireTargetPoint;
+            _unattached.RainOfFireRain = member.RainOfFireRain;
+            _unattached.MagicLeashCasterBuff = member.MagicLeashCasterBuff;
+            _unattached.MagicLeashTargetBuff = member.MagicLeashTargetBuff;
+            _unattached.MagicLeashTarget = member.MagicLeashTarget;
+            _unattached.MagicLeashBeam = member.MagicLeashBeam;
+            _unattached.MagicLeashRemaining = member.MagicLeashRemaining;
+            _unattached.MagicLeashDamageTimer = member.MagicLeashDamageTimer;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -547,6 +555,46 @@ public abstract class Ability
     {
         get => Member.Entity is { } plagueMember ? plagueMember.PlagueAuraTimer : _unattached.PlagueAuraTimer;
         set { if (Member.Entity is { } plagueMember) plagueMember.PlagueAuraTimer = value; else _unattached.PlagueAuraTimer = value; }
+    }
+    internal Vec2 RainOfFireTargetPoint
+    {
+        get => Member.Entity is { } rainTargetMember ? rainTargetMember.RainOfFireTargetPoint : _unattached.RainOfFireTargetPoint;
+        set { if (Member.Entity is { } rainTargetMember) rainTargetMember.RainOfFireTargetPoint = value; else _unattached.RainOfFireTargetPoint = value; }
+    }
+    internal EntityRef<War3RainOfFire> RainOfFireRain
+    {
+        get => Member.Entity is { } rainEntityMember ? rainEntityMember.RainOfFireRain : _unattached.RainOfFireRain;
+        set { if (Member.Entity is { } rainEntityMember) rainEntityMember.RainOfFireRain = value; else _unattached.RainOfFireRain = value; }
+    }
+    internal ObjectDataBuff MagicLeashCasterBuff
+    {
+        get => Member.Entity is { } leashCasterMember ? leashCasterMember.MagicLeashCasterBuff : _unattached.MagicLeashCasterBuff;
+        set { if (Member.Entity is { } leashCasterMember) leashCasterMember.MagicLeashCasterBuff = value; else _unattached.MagicLeashCasterBuff = value; }
+    }
+    internal ObjectDataBuff MagicLeashTargetBuff
+    {
+        get => Member.Entity is { } leashTargetBuffMember ? leashTargetBuffMember.MagicLeashTargetBuff : _unattached.MagicLeashTargetBuff;
+        set { if (Member.Entity is { } leashTargetBuffMember) leashTargetBuffMember.MagicLeashTargetBuff = value; else _unattached.MagicLeashTargetBuff = value; }
+    }
+    internal UnitLegacy MagicLeashTarget
+    {
+        get => Member.Entity is { } leashTargetMember ? leashTargetMember.MagicLeashTarget : _unattached.MagicLeashTarget;
+        set { if (Member.Entity is { } leashTargetMember) leashTargetMember.MagicLeashTarget = value; else _unattached.MagicLeashTarget = value; }
+    }
+    internal EntityRef<War3ChainLightningBeam> MagicLeashBeam
+    {
+        get => Member.Entity is { } leashBeamMember ? leashBeamMember.MagicLeashBeam : _unattached.MagicLeashBeam;
+        set { if (Member.Entity is { } leashBeamMember) leashBeamMember.MagicLeashBeam = value; else _unattached.MagicLeashBeam = value; }
+    }
+    internal double MagicLeashRemaining
+    {
+        get => Member.Entity is { } leashRemainingMember ? leashRemainingMember.MagicLeashRemaining : _unattached.MagicLeashRemaining;
+        set { if (Member.Entity is { } leashRemainingMember) leashRemainingMember.MagicLeashRemaining = value; else _unattached.MagicLeashRemaining = value; }
+    }
+    internal double MagicLeashDamageTimer
+    {
+        get => Member.Entity is { } leashDamageMember ? leashDamageMember.MagicLeashDamageTimer : _unattached.MagicLeashDamageTimer;
+        set { if (Member.Entity is { } leashDamageMember) leashDamageMember.MagicLeashDamageTimer = value; else _unattached.MagicLeashDamageTimer = value; }
     }
     internal bool PocketFactoryProductionMarker
     {

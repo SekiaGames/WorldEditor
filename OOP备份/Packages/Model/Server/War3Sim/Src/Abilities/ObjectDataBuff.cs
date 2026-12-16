@@ -625,6 +625,38 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff RainOfFireBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.RainOfFireDamagePerSecond = damagePerSecond;
+        buff.BuffState.RainOfFireBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff ShadowStrikeBuff(float decayingDamage, float damageInterval,
+        float moveSpeedReduction, float attackSpeedReduction, float recoveryPower = 1)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.ShadowStrikeDecayingDamage = decayingDamage;
+        buff.BuffState.ShadowStrikeDamageInterval = damageInterval;
+        buff.BuffState.ShadowStrikeMoveSpeedReduction = moveSpeedReduction;
+        buff.BuffState.ShadowStrikeAttackSpeedReduction = attackSpeedReduction;
+        buff.BuffState.ShadowStrikeRecoveryPower = recoveryPower;
+        buff.BuffState.ShadowStrikeBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff MagicLeashBuff(bool immobilizes)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = !immobilizes;
+        buff.BuffState.MagicLeashImmobilizes = immobilizes;
+        buff.BuffState.MagicLeashBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -680,6 +712,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsPlagueBuffMarker => BuffState.PlagueBuffMarker;
     internal bool IsSpiritLinkBuffMarker => BuffState.SpiritLinkBuffMarker;
     internal bool IsSubmergeBuffMarker => BuffState.SubmergeBuffMarker;
+    internal bool IsRainOfFireBuffMarker => BuffState.RainOfFireBuffMarker;
+    internal bool IsShadowStrikeBuffMarker => BuffState.ShadowStrikeBuffMarker;
+    internal bool IsMagicLeashBuffMarker => BuffState.MagicLeashBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -819,6 +854,13 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public float TransferredFraction => ET.OpenWC3.Game.SpiritLinkBuffSystem.TransferredFraction(this);
     public string SubmergedUnitRawcode => BuffState.SubmergeUnitRawcode;
     public string SubmergedArtRawcode => BuffState.SubmergeArtRawcode;
+    internal float RainOfFireDamagePerSecond => BuffState.RainOfFireDamagePerSecond;
+    internal float ShadowStrikeDecayingDamage => BuffState.ShadowStrikeDecayingDamage;
+    internal float ShadowStrikeDamageInterval => BuffState.ShadowStrikeDamageInterval;
+    internal float ShadowStrikeMoveSpeedReduction => BuffState.ShadowStrikeMoveSpeedReduction;
+    internal float ShadowStrikeAttackSpeedReduction => BuffState.ShadowStrikeAttackSpeedReduction;
+    internal float ShadowStrikeRecoveryPower => BuffState.ShadowStrikeRecoveryPower;
+    public bool Immobilizes => BuffState.MagicLeashImmobilizes;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
