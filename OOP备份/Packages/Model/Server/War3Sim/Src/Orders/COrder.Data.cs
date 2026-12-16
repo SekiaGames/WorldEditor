@@ -45,6 +45,10 @@ public partial class COrder
     internal ObjectDataAbility MilitiaAbility { get => _state.MilitiaAbility; set => _state.MilitiaAbility = value; }
     internal UnitLegacy MilitiaHall { get => _state.MilitiaHall; set => _state.MilitiaHall = value; }
     internal bool MilitiaToMilitia { get => _state.MilitiaToMilitia; set => _state.MilitiaToMilitia = value; }
+    internal Vec2 InjuryDestination { get => _state.InjuryDestination; set => _state.InjuryDestination = value; }
+    internal COrder InjuryResume { get => _state.InjuryResume; set => _state.InjuryResume = value; }
+    internal UnitLegacy InjuryThreat { get => _state.InjuryThreat; set => _state.InjuryThreat = value; }
+    internal MovementExecution InjuryMove { get => _state.InjuryMove; set => _state.InjuryMove = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
