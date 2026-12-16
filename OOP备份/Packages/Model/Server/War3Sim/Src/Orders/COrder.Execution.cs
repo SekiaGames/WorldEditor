@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using System;
+﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using ET.OpenWC3.Pathing;
 
@@ -60,7 +60,7 @@ public partial class COrder
             _ => base.ToString()
         };
     }
-    internal COrderState _state = new();
+    internal COrderState _state = new() { TargetAllowChase = true };
     public COrder() { }
     public COrder(int command, int source = 0) =>
         ET.StandalonePathing.Orders.NativeOrderConstruction.Configure(this, command, source);

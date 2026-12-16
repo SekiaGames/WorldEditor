@@ -1,8 +1,9 @@
-﻿﻿﻿using System;
+﻿﻿﻿﻿using System;
 namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
 using ET.StandalonePathing.Orders;
+using ET.OpenWC3.Pathing;
 
 
 
@@ -29,6 +30,14 @@ public partial class COrderPoint : COrder
 
 public partial class COrderTarget : COrder
 {
+    public COrderTarget(UnitLegacy t, MovementGroup? movementGroup = null, bool autoRetarget = false, bool allowChase = true)
+        : this(t?.Pos ?? default, 851983)
+    {
+        Target = t;
+        CommandIdentity = movementGroup?.GroupId ?? 0;
+        this.ConfigureTargetRequest(autoRetarget, allowChase);
+    }
+
     internal COrderPoint PointData = new();
     public bool IsRallyMove { get; set; }
     public float X48 { get => PointData.X48; set => PointData.X48 = value; }
