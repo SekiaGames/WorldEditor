@@ -296,6 +296,14 @@ public abstract class Ability
             _unattached.MeatCargoCorpseEntries = member.MeatCargoCorpseEntries;
             _unattached.SpellBookAbilityMarker = member.SpellBookAbilityMarker;
             _unattached.SpellBookCreatedChildren = member.SpellBookCreatedChildren;
+            _unattached.LocustSwarmAbilityMarker = member.LocustSwarmAbilityMarker;
+            _unattached.LocustSwarmAgentMarker = member.LocustSwarmAgentMarker;
+            _unattached.LocustSwarmAgentSource = member.LocustSwarmAgentSource;
+            _unattached.LocustSwarmAgentCaster = member.LocustSwarmAgentCaster;
+            _unattached.LocustSwarmAgentFactor = member.LocustSwarmAgentFactor;
+            _unattached.LocustSwarmAgentThreshold = member.LocustSwarmAgentThreshold;
+            _unattached.LocustSwarmAgentArea = member.LocustSwarmAgentArea;
+            _unattached.LocustSwarmAgentMaximumUnitsPerTarget = member.LocustSwarmAgentMaximumUnitsPerTarget;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1031,6 +1039,46 @@ public abstract class Ability
             if (Member.Entity is { } spellBookChildrenMember) return spellBookChildrenMember.SpellBookCreatedChildren ??= new();
             return _unattached.SpellBookCreatedChildren ??= new();
         }
+    }
+    internal bool LocustSwarmAbilityMarker
+    {
+        get => Member.Entity is { } locustSwarmAbilityMarkerMember ? locustSwarmAbilityMarkerMember.LocustSwarmAbilityMarker : _unattached.LocustSwarmAbilityMarker;
+        set { if (Member.Entity is { } locustSwarmAbilityMarkerMember) locustSwarmAbilityMarkerMember.LocustSwarmAbilityMarker = value; else _unattached.LocustSwarmAbilityMarker = value; }
+    }
+    internal bool LocustSwarmAgentMarker
+    {
+        get => Member.Entity is { } locustSwarmAgentMarkerMember ? locustSwarmAgentMarkerMember.LocustSwarmAgentMarker : _unattached.LocustSwarmAgentMarker;
+        set { if (Member.Entity is { } locustSwarmAgentMarkerMember) locustSwarmAgentMarkerMember.LocustSwarmAgentMarker = value; else _unattached.LocustSwarmAgentMarker = value; }
+    }
+    internal ObjectDataAbility LocustSwarmAgentSource
+    {
+        get => Member.Entity is { } locustSwarmAgentSourceMember ? locustSwarmAgentSourceMember.LocustSwarmAgentSource : _unattached.LocustSwarmAgentSource;
+        set { if (Member.Entity is { } locustSwarmAgentSourceMember) locustSwarmAgentSourceMember.LocustSwarmAgentSource = value; else _unattached.LocustSwarmAgentSource = value; }
+    }
+    internal UnitLegacy LocustSwarmAgentCaster
+    {
+        get => Member.Entity is { } locustSwarmAgentCasterMember ? locustSwarmAgentCasterMember.LocustSwarmAgentCaster : _unattached.LocustSwarmAgentCaster;
+        set { if (Member.Entity is { } locustSwarmAgentCasterMember) locustSwarmAgentCasterMember.LocustSwarmAgentCaster = value; else _unattached.LocustSwarmAgentCaster = value; }
+    }
+    internal float LocustSwarmAgentFactor
+    {
+        get => Member.Entity is { } locustSwarmAgentFactorMember ? locustSwarmAgentFactorMember.LocustSwarmAgentFactor : _unattached.LocustSwarmAgentFactor;
+        set { if (Member.Entity is { } locustSwarmAgentFactorMember) locustSwarmAgentFactorMember.LocustSwarmAgentFactor = value; else _unattached.LocustSwarmAgentFactor = value; }
+    }
+    internal float LocustSwarmAgentThreshold
+    {
+        get => Member.Entity is { } locustSwarmAgentThresholdMember ? locustSwarmAgentThresholdMember.LocustSwarmAgentThreshold : _unattached.LocustSwarmAgentThreshold;
+        set { if (Member.Entity is { } locustSwarmAgentThresholdMember) locustSwarmAgentThresholdMember.LocustSwarmAgentThreshold = value; else _unattached.LocustSwarmAgentThreshold = value; }
+    }
+    internal float LocustSwarmAgentArea
+    {
+        get => Member.Entity is { } locustSwarmAgentAreaMember ? locustSwarmAgentAreaMember.LocustSwarmAgentArea : _unattached.LocustSwarmAgentArea;
+        set { if (Member.Entity is { } locustSwarmAgentAreaMember) locustSwarmAgentAreaMember.LocustSwarmAgentArea = value; else _unattached.LocustSwarmAgentArea = value; }
+    }
+    internal int LocustSwarmAgentMaximumUnitsPerTarget
+    {
+        get => Member.Entity is { } locustSwarmAgentMaximumUnitsPerTargetMember ? locustSwarmAgentMaximumUnitsPerTargetMember.LocustSwarmAgentMaximumUnitsPerTarget : _unattached.LocustSwarmAgentMaximumUnitsPerTarget;
+        set { if (Member.Entity is { } locustSwarmAgentMaximumUnitsPerTargetMember) locustSwarmAgentMaximumUnitsPerTargetMember.LocustSwarmAgentMaximumUnitsPerTarget = value; else _unattached.LocustSwarmAgentMaximumUnitsPerTarget = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

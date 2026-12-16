@@ -206,6 +206,25 @@ public sealed class ObjectDataAbility : Ability
         ability.SpellBookAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility LocustSwarm(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.LocustSwarmAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility LocustSwarmAgent(ObjectDataAbility source, UnitLegacy caster,
+        float factor, float threshold, float area, int? maximumUnitsPerTarget = null)
+    {
+        ObjectDataAbility ability = new();
+        ability.LocustSwarmAgentMarker = true;
+        ability.LocustSwarmAgentSource = source;
+        ability.LocustSwarmAgentCaster = caster;
+        ability.LocustSwarmAgentFactor = factor;
+        ability.LocustSwarmAgentThreshold = threshold;
+        ability.LocustSwarmAgentArea = area;
+        ability.LocustSwarmAgentMaximumUnitsPerTarget = maximumUnitsPerTarget ?? source.GetLevelInt("DataC",0,0);
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
