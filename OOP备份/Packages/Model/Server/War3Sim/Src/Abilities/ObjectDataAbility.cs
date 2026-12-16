@@ -273,6 +273,18 @@ public sealed class ObjectDataAbility : Ability
         ability.RoboGoblinAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Militia(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.MilitiaAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility CallToArms()
+    {
+        ObjectDataAbility ability = new();
+        ability.CallToArmsAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

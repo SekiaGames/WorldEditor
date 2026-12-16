@@ -325,6 +325,9 @@ public abstract class Ability
             _unattached.SummonAbilityMarker = member.SummonAbilityMarker;
             _unattached.SummonBaseCode = member.SummonBaseCode;
             _unattached.SummonActiveSummons = member.SummonActiveSummons;
+            _unattached.MilitiaAbilityMarker = member.MilitiaAbilityMarker;
+            _unattached.CallToArmsAbilityMarker = member.CallToArmsAbilityMarker;
+            _unattached.CallToArmsActive = member.CallToArmsActive;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1208,6 +1211,21 @@ public abstract class Ability
             if (Member.Entity is { } summonListMember) return summonListMember.SummonActiveSummons ??= new();
             return _unattached.SummonActiveSummons ??= new();
         }
+    }
+    internal bool MilitiaAbilityMarker
+    {
+        get => Member.Entity is { } militiaAbilityMarkerMember ? militiaAbilityMarkerMember.MilitiaAbilityMarker : _unattached.MilitiaAbilityMarker;
+        set { if (Member.Entity is { } militiaAbilityMarkerMember) militiaAbilityMarkerMember.MilitiaAbilityMarker = value; else _unattached.MilitiaAbilityMarker = value; }
+    }
+    internal bool CallToArmsAbilityMarker
+    {
+        get => Member.Entity is { } callToArmsAbilityMarkerMember ? callToArmsAbilityMarkerMember.CallToArmsAbilityMarker : _unattached.CallToArmsAbilityMarker;
+        set { if (Member.Entity is { } callToArmsAbilityMarkerMember) callToArmsAbilityMarkerMember.CallToArmsAbilityMarker = value; else _unattached.CallToArmsAbilityMarker = value; }
+    }
+    internal bool CallToArmsActive
+    {
+        get => Member.Entity is { } callToArmsActiveMember ? callToArmsActiveMember.CallToArmsActive : _unattached.CallToArmsActive;
+        set { if (Member.Entity is { } callToArmsActiveMember) callToArmsActiveMember.CallToArmsActive = value; else _unattached.CallToArmsActive = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

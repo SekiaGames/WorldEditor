@@ -26,6 +26,17 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public static ObjectDataBuff Display(bool positive = true, bool magic = true,
         bool timedLife = false, bool stealable = false)
         => new(positive, magic, timedLife, stealable);
+    public static ObjectDataBuff MilitiaLifetime(ET.OpenWC3.Game.War3ObjectData objects,
+        string normal, string militia)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.BuffState.MilitiaLifetimeObjects = objects;
+        buff.BuffState.MilitiaLifetimeNormalForm = normal;
+        buff.BuffState.MilitiaLifetimeMilitiaForm = militia;
+        buff.BuffState.MilitiaLifetimeBuffMarker = true;
+        return buff;
+    }
 
     public static ObjectDataBuff StunTemplate()
     {
@@ -1326,6 +1337,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsStunTemplateMarker => BuffState.StunTemplateMarker;
     internal bool IsCycloneTemplateMarker => BuffState.CycloneTemplateMarker;
     internal bool IsSentryWardBuffMarker => BuffState.SentryWardBuffMarker;
+    internal bool IsMilitiaLifetimeBuffMarker => BuffState.MilitiaLifetimeBuffMarker;
+    internal ET.OpenWC3.Game.War3ObjectData MilitiaLifetimeObjects => BuffState.MilitiaLifetimeObjects;
+    internal string MilitiaLifetimeNormalForm => BuffState.MilitiaLifetimeNormalForm ?? "";
+    internal string MilitiaLifetimeMilitiaForm => BuffState.MilitiaLifetimeMilitiaForm ?? "";
 
     // 数据驱动 Buff 的显示名: 优先取物编 Name, 回退到 rawcode(或通用标签)。
     protected override void OnBuffAdd()=>ObjectDataBuffLifecycleSystem.OnBuffAdd(this);
