@@ -161,6 +161,25 @@ public sealed class ObjectDataAbility : Ability
         ability.CoupleAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility CargoHold()
+    {
+        ObjectDataAbility ability = new();
+        ability.CargoHoldAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility CargoLoad()
+    {
+        ObjectDataAbility ability = new();
+        ability.CargoLoadAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility CargoDrop(bool instant = false)
+    {
+        ObjectDataAbility ability = new();
+        ability.CargoDropAbilityMarker = true;
+        ability.CargoDropInstant = instant;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

@@ -286,6 +286,10 @@ public abstract class Ability
             _unattached.LavaSplitTargets = member.LavaSplitTargets;
             _unattached.LavaSplitInitialGenerations = member.LavaSplitInitialGenerations;
             _unattached.CoupleAbilityMarker = member.CoupleAbilityMarker;
+            _unattached.CargoHoldAbilityMarker = member.CargoHoldAbilityMarker;
+            _unattached.CargoLoadAbilityMarker = member.CargoLoadAbilityMarker;
+            _unattached.CargoDropAbilityMarker = member.CargoDropAbilityMarker;
+            _unattached.CargoDropInstant = member.CargoDropInstant;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -965,6 +969,26 @@ public abstract class Ability
     {
         get => Member.Entity is { } coupleMember ? coupleMember.CoupleAbilityMarker : _unattached.CoupleAbilityMarker;
         set { if (Member.Entity is { } coupleMember) coupleMember.CoupleAbilityMarker = value; else _unattached.CoupleAbilityMarker = value; }
+    }
+    internal bool CargoHoldAbilityMarker
+    {
+        get => Member.Entity is { } cargoHoldMember ? cargoHoldMember.CargoHoldAbilityMarker : _unattached.CargoHoldAbilityMarker;
+        set { if (Member.Entity is { } cargoHoldMember) cargoHoldMember.CargoHoldAbilityMarker = value; else _unattached.CargoHoldAbilityMarker = value; }
+    }
+    internal bool CargoLoadAbilityMarker
+    {
+        get => Member.Entity is { } cargoLoadMember ? cargoLoadMember.CargoLoadAbilityMarker : _unattached.CargoLoadAbilityMarker;
+        set { if (Member.Entity is { } cargoLoadMember) cargoLoadMember.CargoLoadAbilityMarker = value; else _unattached.CargoLoadAbilityMarker = value; }
+    }
+    internal bool CargoDropAbilityMarker
+    {
+        get => Member.Entity is { } cargoDropMember ? cargoDropMember.CargoDropAbilityMarker : _unattached.CargoDropAbilityMarker;
+        set { if (Member.Entity is { } cargoDropMember) cargoDropMember.CargoDropAbilityMarker = value; else _unattached.CargoDropAbilityMarker = value; }
+    }
+    internal bool CargoDropInstant
+    {
+        get => Member.Entity is { } cargoInstantMember ? cargoInstantMember.CargoDropInstant : _unattached.CargoDropInstant;
+        set { if (Member.Entity is { } cargoInstantMember) cargoInstantMember.CargoDropInstant = value; else _unattached.CargoDropInstant = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
