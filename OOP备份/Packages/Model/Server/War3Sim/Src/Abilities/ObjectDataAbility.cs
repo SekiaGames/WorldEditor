@@ -199,6 +199,13 @@ public sealed class ObjectDataAbility : Ability
         ability.MeatDropAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility SpellBook(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability._isPassiveOverride = false;
+        ability.SpellBookAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

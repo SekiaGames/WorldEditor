@@ -294,6 +294,8 @@ public abstract class Ability
             _unattached.MeatLoadAbilityMarker = member.MeatLoadAbilityMarker;
             _unattached.MeatDropAbilityMarker = member.MeatDropAbilityMarker;
             _unattached.MeatCargoCorpseEntries = member.MeatCargoCorpseEntries;
+            _unattached.SpellBookAbilityMarker = member.SpellBookAbilityMarker;
+            _unattached.SpellBookCreatedChildren = member.SpellBookCreatedChildren;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1015,6 +1017,19 @@ public abstract class Ability
         {
             if (Member.Entity is { } meatCorpseMember) return meatCorpseMember.MeatCargoCorpseEntries ??= new();
             return _unattached.MeatCargoCorpseEntries ??= new();
+        }
+    }
+    internal bool SpellBookAbilityMarker
+    {
+        get => Member.Entity is { } spellBookMember ? spellBookMember.SpellBookAbilityMarker : _unattached.SpellBookAbilityMarker;
+        set { if (Member.Entity is { } spellBookMember) spellBookMember.SpellBookAbilityMarker = value; else _unattached.SpellBookAbilityMarker = value; }
+    }
+    internal List<Ability> SpellBookCreatedChildren
+    {
+        get
+        {
+            if (Member.Entity is { } spellBookChildrenMember) return spellBookChildrenMember.SpellBookCreatedChildren ??= new();
+            return _unattached.SpellBookCreatedChildren ??= new();
         }
     }
     public bool UsesCastOrderTiming=>true;
