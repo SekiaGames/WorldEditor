@@ -752,6 +752,29 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff SlowAuraBuff(float moveSpeedFactor, float attackSpeedFactor)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.Positive = moveSpeedFactor >= 0 && attackSpeedFactor >= 0;
+        buff.BuffState.SlowAuraMoveSpeedFactor = moveSpeedFactor;
+        buff.BuffState.SlowAuraAttackSpeedFactor = attackSpeedFactor;
+        buff.BuffState.SlowAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff ThornsAuraBuff(float returnedDamage, bool percentage)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.ThornsAuraReturnedDamage = returnedDamage;
+        buff.BuffState.ThornsAuraPercentage = percentage;
+        buff.BuffState.ThornsAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -819,6 +842,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsCloudOfFogBuffMarker => BuffState.CloudOfFogBuffMarker;
     internal bool IsManaFlareBuffMarker => BuffState.ManaFlareBuffMarker;
     internal bool IsFlatAuraBuffMarker => BuffState.FlatAuraBuffMarker;
+    internal bool IsSlowAuraBuffMarker => BuffState.SlowAuraBuffMarker;
+    internal bool IsThornsAuraBuffMarker => BuffState.ThornsAuraBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1004,6 +1029,30 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     {
         get => BuffState.FlatAuraOutOfRangeTimer;
         set => BuffState.FlatAuraOutOfRangeTimer = value;
+    }
+    internal float SlowAuraMoveSpeedFactor => BuffState.SlowAuraMoveSpeedFactor;
+    internal float SlowAuraAttackSpeedFactor => BuffState.SlowAuraAttackSpeedFactor;
+    internal float ThornsAuraReturnedDamage => BuffState.ThornsAuraReturnedDamage;
+    internal bool ThornsAuraPercentage => BuffState.ThornsAuraPercentage;
+    internal ObjectDataAbility ObjectDataAuraSourceAbility
+    {
+        get => BuffState.ObjectDataAuraSourceAbility;
+        set => BuffState.ObjectDataAuraSourceAbility = value;
+    }
+    internal UnitLegacy ObjectDataAuraSource
+    {
+        get => BuffState.ObjectDataAuraSource;
+        set => BuffState.ObjectDataAuraSource = value;
+    }
+    internal int ObjectDataAuraLevel
+    {
+        get => BuffState.ObjectDataAuraLevel;
+        set => BuffState.ObjectDataAuraLevel = value;
+    }
+    internal float ObjectDataAuraOutOfRangeTimer
+    {
+        get => BuffState.ObjectDataAuraOutOfRangeTimer;
+        set => BuffState.ObjectDataAuraOutOfRangeTimer = value;
     }
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;

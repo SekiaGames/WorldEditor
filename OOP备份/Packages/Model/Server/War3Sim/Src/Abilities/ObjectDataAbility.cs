@@ -66,6 +66,13 @@ public sealed class ObjectDataAbility : Ability
         ability.TownPortalCompleted = completed;
         return ability;
     }
+    public static ObjectDataAbility LegacyAura(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability._isPassiveOverride = true;
+        ability.HasPersistentTargetArts = true;
+        return ability;
+    }
     public static ObjectDataAbility FlatAura()
     {
         ObjectDataAbility ability = new();
