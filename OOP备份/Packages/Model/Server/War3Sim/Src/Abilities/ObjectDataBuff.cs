@@ -397,6 +397,22 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff AvatarBuff(float duration, float hpBonus, float dmgBonus,
+        float armorBonus, bool useMagicImmunityCleanup)
+    {
+        ObjectDataBuff buff = new();
+        buff._magic = false;
+        buff.Duration = duration;
+        buff.Permanent = duration <= 0;
+        buff.BuffState.AvatarBuffHp = hpBonus;
+        buff.BuffState.AvatarBuffDmg = dmgBonus;
+        buff.BuffState.AvatarBuffArmor = armorBonus;
+        buff.BuffState.AvatarBuffUseMagicImmunityCleanup = useMagicImmunityCleanup;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.AvatarBuffMarker = true;
+        return buff;
+    }
+
     public static ObjectDataBuff WhirlWindCasterBuff(ObjectDataAbility ability, float duration)
     {
         ObjectDataBuff buff = new();
@@ -1027,6 +1043,11 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
+    internal bool IsAvatarBuffMarker => BuffState.AvatarBuffMarker;
+    internal float AvatarBuffHp => BuffState.AvatarBuffHp;
+    internal float AvatarBuffDmg => BuffState.AvatarBuffDmg;
+    internal float AvatarBuffArmor => BuffState.AvatarBuffArmor;
+    internal bool AvatarBuffUseMagicImmunityCleanup => BuffState.AvatarBuffUseMagicImmunityCleanup;
     internal bool IsWhirlWindCasterBuffMarker => BuffState.WhirlWindCasterBuffMarker;
     internal ObjectDataAbility WhirlWindCasterAbility
     {

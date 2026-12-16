@@ -474,6 +474,30 @@ public sealed class ObjectDataAbility : Ability
         ability.ImmolationAreaOfEffect = 160f;
         return ability;
     }
+    public static ObjectDataAbility Avatar()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "avatar";
+        ability.Cooldown = 180f;
+        ability.ManaCost = 150f;
+        ability.Learnable = true;
+        ability.Ultimate = true;
+        ability.MaxLevel = 1;
+        ability.Level = 0;
+        ability.AvatarAbilityMarker = true;
+        ability.AvatarBuffDuration = 60f;
+        ability.AvatarDamageBonus = 20f;
+        ability.AvatarArmorBonus = 5f;
+        ability.AvatarHitPointBonus = 500f;
+        return ability;
+    }
+    public static ObjectDataAbility Avatar(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = Avatar();
+        ability.AvatarBuffObjectData = objects.GetBuff("BHav");
+        ability.AvatarUseMagicImmunityCleanup = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

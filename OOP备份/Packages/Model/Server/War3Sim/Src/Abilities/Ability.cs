@@ -376,6 +376,13 @@ public abstract class Ability
             _unattached.ImmolationDamagePerInterval = member.ImmolationDamagePerInterval;
             _unattached.ImmolationManaDrainedPerSecond = member.ImmolationManaDrainedPerSecond;
             _unattached.ImmolationAreaOfEffect = member.ImmolationAreaOfEffect;
+            _unattached.AvatarAbilityMarker = member.AvatarAbilityMarker;
+            _unattached.AvatarBuffObjectData = member.AvatarBuffObjectData;
+            _unattached.AvatarUseMagicImmunityCleanup = member.AvatarUseMagicImmunityCleanup;
+            _unattached.AvatarBuffDuration = member.AvatarBuffDuration;
+            _unattached.AvatarDamageBonus = member.AvatarDamageBonus;
+            _unattached.AvatarArmorBonus = member.AvatarArmorBonus;
+            _unattached.AvatarHitPointBonus = member.AvatarHitPointBonus;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1520,6 +1527,41 @@ public abstract class Ability
     {
         get => Member.Entity is { } immolationAreaOfEffectMember ? immolationAreaOfEffectMember.ImmolationAreaOfEffect : _unattached.ImmolationAreaOfEffect;
         set { if (Member.Entity is { } immolationAreaOfEffectMember) immolationAreaOfEffectMember.ImmolationAreaOfEffect = value; else _unattached.ImmolationAreaOfEffect = value; }
+    }
+    internal bool AvatarAbilityMarker
+    {
+        get => Member.Entity is { } avatarAbilityMarkerMember ? avatarAbilityMarkerMember.AvatarAbilityMarker : _unattached.AvatarAbilityMarker;
+        set { if (Member.Entity is { } avatarAbilityMarkerMember) avatarAbilityMarkerMember.AvatarAbilityMarker = value; else _unattached.AvatarAbilityMarker = value; }
+    }
+    internal ET.OpenWC3.Game.War3TypeData AvatarBuffObjectData
+    {
+        get => Member.Entity is { } avatarBuffObjectDataMember ? avatarBuffObjectDataMember.AvatarBuffObjectData : _unattached.AvatarBuffObjectData;
+        set { if (Member.Entity is { } avatarBuffObjectDataMember) avatarBuffObjectDataMember.AvatarBuffObjectData = value; else _unattached.AvatarBuffObjectData = value; }
+    }
+    internal bool AvatarUseMagicImmunityCleanup
+    {
+        get => Member.Entity is { } avatarUseMagicImmunityCleanupMember ? avatarUseMagicImmunityCleanupMember.AvatarUseMagicImmunityCleanup : _unattached.AvatarUseMagicImmunityCleanup;
+        set { if (Member.Entity is { } avatarUseMagicImmunityCleanupMember) avatarUseMagicImmunityCleanupMember.AvatarUseMagicImmunityCleanup = value; else _unattached.AvatarUseMagicImmunityCleanup = value; }
+    }
+    internal float AvatarBuffDuration
+    {
+        get => Member.Entity is { } avatarBuffDurationMember ? avatarBuffDurationMember.AvatarBuffDuration : _unattached.AvatarBuffDuration;
+        set { if (Member.Entity is { } avatarBuffDurationMember) avatarBuffDurationMember.AvatarBuffDuration = value; else _unattached.AvatarBuffDuration = value; }
+    }
+    internal float AvatarDamageBonus
+    {
+        get => Member.Entity is { } avatarDamageBonusMember ? avatarDamageBonusMember.AvatarDamageBonus : _unattached.AvatarDamageBonus;
+        set { if (Member.Entity is { } avatarDamageBonusMember) avatarDamageBonusMember.AvatarDamageBonus = value; else _unattached.AvatarDamageBonus = value; }
+    }
+    internal float AvatarArmorBonus
+    {
+        get => Member.Entity is { } avatarArmorBonusMember ? avatarArmorBonusMember.AvatarArmorBonus : _unattached.AvatarArmorBonus;
+        set { if (Member.Entity is { } avatarArmorBonusMember) avatarArmorBonusMember.AvatarArmorBonus = value; else _unattached.AvatarArmorBonus = value; }
+    }
+    internal float AvatarHitPointBonus
+    {
+        get => Member.Entity is { } avatarHitPointBonusMember ? avatarHitPointBonusMember.AvatarHitPointBonus : _unattached.AvatarHitPointBonus;
+        set { if (Member.Entity is { } avatarHitPointBonusMember) avatarHitPointBonusMember.AvatarHitPointBonus = value; else _unattached.AvatarHitPointBonus = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
