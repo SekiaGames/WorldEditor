@@ -357,6 +357,18 @@ public sealed class ObjectDataAbility : Ability
         ability.BlinkAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Berserk()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "berserk";
+        ability.Learnable = true;
+        ability.MaxLevel = 2;
+        ability.Level = 0;
+        ability.Prereq = typeof(CriticalStrike);
+        ability.PrereqLevel = 2;
+        ability.BerserkAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
