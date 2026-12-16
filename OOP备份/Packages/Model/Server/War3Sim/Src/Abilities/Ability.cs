@@ -205,6 +205,7 @@ public abstract class Ability
             _unattached.MassTeleportDestination = member.MassTeleportDestination;
             _unattached.MassTeleportRemaining = member.MassTeleportRemaining;
             _unattached.MassTeleportDestinationLocked = member.MassTeleportDestinationLocked;
+            _unattached.DispelMagicArea = member.DispelMagicArea;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -494,6 +495,11 @@ public abstract class Ability
         get => Member.Entity is { } teleportLockMember ? teleportLockMember.MassTeleportDestinationLocked : _unattached.MassTeleportDestinationLocked;
         set { if (Member.Entity is { } teleportLockMember) teleportLockMember.MassTeleportDestinationLocked = value; else _unattached.MassTeleportDestinationLocked = value; }
     }
+    internal bool DispelMagicArea
+    {
+        get => Member.Entity is { } dispelMember ? dispelMember.DispelMagicArea : _unattached.DispelMagicArea;
+        set { if (Member.Entity is { } dispelMember) dispelMember.DispelMagicArea = value; else _unattached.DispelMagicArea = value; }
+    }
     internal bool PocketFactoryProductionMarker
     {
         get => Member.Entity is { } factoryMember ? factoryMember.PocketFactoryProductionMarker : _unattached.PocketFactoryProductionMarker;
@@ -673,6 +679,7 @@ public abstract class Ability
     public bool IsCasting { get => CastState.Casting; internal set => CastState.Casting = value; }
     public bool IsChanneling { get => CastState.Channeling; internal set => CastState.Channeling = value; }
     public UnitLegacy ChannelTarget { get => CastState.ChannelTarget; protected set => CastState.ChannelTarget = value; }
+    internal void AssignChannelTarget(UnitLegacy value)=>ChannelTarget=value;
     internal UnitLegacy _castTarget { get => CastState.CastTarget; set => CastState.CastTarget = value; }
     internal object _castTargetDestructable { get => CastState.CastTargetDestructable; set => CastState.CastTargetDestructable = value; }
     internal object _castTargetItem { get => CastState.CastTargetItem; set => CastState.CastTargetItem = value; }

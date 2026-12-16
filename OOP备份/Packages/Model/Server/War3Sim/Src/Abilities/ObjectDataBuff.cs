@@ -580,6 +580,24 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff FreezingBreathBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.PausesConstruction = true;
+        buff.BuffState.Positive = false;
+        buff.BuffState.FreezingBreathBuffMarker = true;
+        return buff;
+    }
+
+    public static ObjectDataBuff CorrosiveBreathBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.CorrosiveDamagePerSecond = damagePerSecond;
+        buff.BuffState.CorrosiveBreathBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -630,6 +648,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsFrostArmorBuffMarker => BuffState.FrostArmorBuffMarker;
     internal bool IsVoodooBuffMarker => BuffState.VoodooBuffMarker;
     internal bool IsEarthquakeBuffMarker => BuffState.EarthquakeBuffMarker;
+    internal bool IsFreezingBreathBuffMarker => BuffState.FreezingBreathBuffMarker;
+    internal bool IsCorrosiveBreathBuffMarker => BuffState.CorrosiveBreathBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -763,6 +783,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     public ET.OpenWC3.Game.War3ObjectData FrostArmorObjects => BuffState.FrostArmorObjects;
     internal float EarthquakeInitialReduction => BuffState.EarthquakeInitialReduction;
     internal ObjectDataAbility EarthquakeSourceAbility => BuffState.EarthquakeSourceAbility;
+    internal float CorrosiveDamagePerSecond => BuffState.CorrosiveDamagePerSecond;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

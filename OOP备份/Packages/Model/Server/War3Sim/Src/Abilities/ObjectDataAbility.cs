@@ -40,6 +40,12 @@ public sealed class ObjectDataAbility : Ability
         ability.AutoCastActive = true;
         return ability;
     }
+    public static ObjectDataAbility DispelMagic(bool area)
+    {
+        ObjectDataAbility ability = new();
+        ability.DispelMagicArea = area;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
