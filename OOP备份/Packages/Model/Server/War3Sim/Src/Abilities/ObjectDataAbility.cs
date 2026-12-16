@@ -180,6 +180,25 @@ public sealed class ObjectDataAbility : Ability
         ability.CargoDropInstant = instant;
         return ability;
     }
+    public static ObjectDataAbility MeatCargo()
+    {
+        ObjectDataAbility ability = new();
+        ability.MeatCargoAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility MeatLoad()
+    {
+        ObjectDataAbility ability = new();
+        ability.MeatLoadAbilityMarker = true;
+        ability.AutoCastPreemptsOrders = false;
+        return ability;
+    }
+    public static ObjectDataAbility MeatDrop()
+    {
+        ObjectDataAbility ability = new();
+        ability.MeatDropAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

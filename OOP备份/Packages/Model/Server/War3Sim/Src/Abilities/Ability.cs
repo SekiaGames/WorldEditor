@@ -290,6 +290,10 @@ public abstract class Ability
             _unattached.CargoLoadAbilityMarker = member.CargoLoadAbilityMarker;
             _unattached.CargoDropAbilityMarker = member.CargoDropAbilityMarker;
             _unattached.CargoDropInstant = member.CargoDropInstant;
+            _unattached.MeatCargoAbilityMarker = member.MeatCargoAbilityMarker;
+            _unattached.MeatLoadAbilityMarker = member.MeatLoadAbilityMarker;
+            _unattached.MeatDropAbilityMarker = member.MeatDropAbilityMarker;
+            _unattached.MeatCargoCorpseEntries = member.MeatCargoCorpseEntries;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -989,6 +993,29 @@ public abstract class Ability
     {
         get => Member.Entity is { } cargoInstantMember ? cargoInstantMember.CargoDropInstant : _unattached.CargoDropInstant;
         set { if (Member.Entity is { } cargoInstantMember) cargoInstantMember.CargoDropInstant = value; else _unattached.CargoDropInstant = value; }
+    }
+    internal bool MeatCargoAbilityMarker
+    {
+        get => Member.Entity is { } meatCargoMember ? meatCargoMember.MeatCargoAbilityMarker : _unattached.MeatCargoAbilityMarker;
+        set { if (Member.Entity is { } meatCargoMember) meatCargoMember.MeatCargoAbilityMarker = value; else _unattached.MeatCargoAbilityMarker = value; }
+    }
+    internal bool MeatLoadAbilityMarker
+    {
+        get => Member.Entity is { } meatLoadMember ? meatLoadMember.MeatLoadAbilityMarker : _unattached.MeatLoadAbilityMarker;
+        set { if (Member.Entity is { } meatLoadMember) meatLoadMember.MeatLoadAbilityMarker = value; else _unattached.MeatLoadAbilityMarker = value; }
+    }
+    internal bool MeatDropAbilityMarker
+    {
+        get => Member.Entity is { } meatDropMember ? meatDropMember.MeatDropAbilityMarker : _unattached.MeatDropAbilityMarker;
+        set { if (Member.Entity is { } meatDropMember) meatDropMember.MeatDropAbilityMarker = value; else _unattached.MeatDropAbilityMarker = value; }
+    }
+    internal List<(UnitLegacy unit,bool hidden)> MeatCargoCorpseEntries
+    {
+        get
+        {
+            if (Member.Entity is { } meatCorpseMember) return meatCorpseMember.MeatCargoCorpseEntries ??= new();
+            return _unattached.MeatCargoCorpseEntries ??= new();
+        }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
