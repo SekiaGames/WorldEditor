@@ -1,8 +1,8 @@
-﻿﻿﻿﻿# OOP备份
+﻿﻿﻿﻿﻿# OOP备份
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 17 个、总行数 6,085 行（仅 .cs，按行计数）。其中普通类 25 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 16 个、总行数 6,017 行（仅 .cs，按行计数）。其中普通类 24 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -15,9 +15,9 @@
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 76 行
-- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Lifecycle.cs` — 68 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 62 行
 - `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 51 行
 
 ## 按区域统计
 
@@ -47,11 +47,10 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,605 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 
-### 单位（UnitLegacy 分片）（4 个，402 行）
+### 单位（UnitLegacy 分片）（3 个，334 行）
 
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
-- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Lifecycle.cs` — 68 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Orders.cs` — 44 行
 
 ### 资源（Src/Resources）（0 个，0 行）

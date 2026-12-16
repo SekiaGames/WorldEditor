@@ -147,17 +147,17 @@ public sealed partial class UnitLegacy
     public bool AutoAttack
     {
         get => AiOrNull is { } aiBound ? aiBound.AutoAttack : AutoAttackDefault;
-        set { AutoAttackDefault = value; if (_aiBound.Entity is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.AutoAttack = value; }
+        set { AutoAttackDefault = value; if (EcsUnit?.GetComponent<UnitAiState>() is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.AutoAttack = value; }
     }
     public bool CanFlee
     {
         get => AiOrNull is { } aiBound ? aiBound.CanFlee : CanFleeDefault;
-        set { CanFleeDefault = value; if (_aiBound.Entity is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.CanFlee = value; }
+        set { CanFleeDefault = value; if (EcsUnit?.GetComponent<UnitAiState>() is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.CanFlee = value; }
     }
     public float AcquisitionRange
     {
         get => AiOrNull is { } aiBound ? aiBound.AcquisitionRange : AcquisitionRangeDefault;
-        set { AcquisitionRangeDefault = value; if (_aiBound.Entity is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.AcquisitionRange = value; }
+        set { AcquisitionRangeDefault = value; if (EcsUnit?.GetComponent<UnitAiState>() is { } aiBound && aiBound.Data.Owner != null) aiBound.Data.AcquisitionRange = value; }
     }
     public float TurnRate { get => Transform.TurnRate; set => Transform.TurnRate = value; }
     public float FacingWindow { get => Transform.FacingWindow; set => Transform.FacingWindow = value; }
