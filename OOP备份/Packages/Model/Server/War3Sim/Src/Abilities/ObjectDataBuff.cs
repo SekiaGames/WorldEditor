@@ -549,6 +549,19 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff FrostArmorBuff(float armor, float slowDuration, string slowRawcode,
+        ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.FrostArmorArmor = armor;
+        buff.BuffState.FrostArmorSlowDuration = slowDuration;
+        buff.BuffState.FrostArmorSlowRawcode = slowRawcode;
+        buff.BuffState.FrostArmorObjects = objects;
+        buff.BuffState.VisualAttachmentPoint = "chest";
+        buff.BuffState.FrostArmorBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -596,6 +609,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsImmolationVictimBuffMarker => BuffState.ImmolationVictimBuffMarker;
     internal bool IsDeathDecayBuffMarker => BuffState.DeathDecayBuffMarker;
     internal bool IsImpaleBuffMarker => BuffState.ImpaleBuffMarker;
+    internal bool IsFrostArmorBuffMarker => BuffState.FrostArmorBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -709,6 +723,24 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float DeathDecayInitialDelay => BuffState.DeathDecayInitialDelay;
     internal float ImpaleInitialAirTime => Math.Max(0, BuffState.ImpaleAirTime);
     internal float ImpaleImpactDamage => BuffState.ImpaleDamage;
+    internal float FrostArmorArmor
+    {
+        get => BuffState.FrostArmorArmor;
+        set => BuffState.FrostArmorArmor = value;
+    }
+    internal float FrostArmorSlowDuration
+    {
+        get => BuffState.FrostArmorSlowDuration;
+        set => BuffState.FrostArmorSlowDuration = value;
+    }
+    internal string FrostArmorSlowRawcode
+    {
+        get => BuffState.FrostArmorSlowRawcode;
+        set => BuffState.FrostArmorSlowRawcode = value;
+    }
+    public float SlowDuration => BuffState.FrostArmorSlowDuration;
+    public string SlowRawcode => BuffState.FrostArmorSlowRawcode;
+    public ET.OpenWC3.Game.War3ObjectData FrostArmorObjects => BuffState.FrostArmorObjects;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

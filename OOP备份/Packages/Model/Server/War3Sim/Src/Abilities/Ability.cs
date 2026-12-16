@@ -198,6 +198,10 @@ public abstract class Ability
             _unattached.FlamingArrowsManualCommand = member.FlamingArrowsManualCommand;
             _unattached.ColdArrowsManualCommand = member.ColdArrowsManualCommand;
             _unattached.OrbOfAnnihilationManualCommand = member.OrbOfAnnihilationManualCommand;
+            _unattached.DarkPortalOpening = member.DarkPortalOpening;
+            _unattached.RainOfChaosInferno = member.RainOfChaosInferno;
+            _unattached.RainOfChaosActiveRain = member.RainOfChaosActiveRain;
+            _unattached.RainOfChaosEndAt = member.RainOfChaosEndAt;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -451,6 +455,26 @@ public abstract class Ability
     {
         get => Member.Entity is { } orbMember ? orbMember.OrbOfAnnihilationManualCommand : _unattached.OrbOfAnnihilationManualCommand;
         set { if (Member.Entity is { } orbMember) orbMember.OrbOfAnnihilationManualCommand = value; else _unattached.OrbOfAnnihilationManualCommand = value; }
+    }
+    internal EntityRef<War3DarkPortalOpening> DarkPortalOpening
+    {
+        get => Member.Entity is { } darkPortalMember ? darkPortalMember.DarkPortalOpening : _unattached.DarkPortalOpening;
+        set { if (Member.Entity is { } darkPortalMember) darkPortalMember.DarkPortalOpening = value; else _unattached.DarkPortalOpening = value; }
+    }
+    internal ObjectDataAbility RainOfChaosInferno
+    {
+        get => Member.Entity is { } rainMember ? rainMember.RainOfChaosInferno : _unattached.RainOfChaosInferno;
+        set { if (Member.Entity is { } rainMember) rainMember.RainOfChaosInferno = value; else _unattached.RainOfChaosInferno = value; }
+    }
+    internal EntityRef<War3RainOfChaos> RainOfChaosActiveRain
+    {
+        get => Member.Entity is { } rainRefMember ? rainRefMember.RainOfChaosActiveRain : _unattached.RainOfChaosActiveRain;
+        set { if (Member.Entity is { } rainRefMember) rainRefMember.RainOfChaosActiveRain = value; else _unattached.RainOfChaosActiveRain = value; }
+    }
+    internal double RainOfChaosEndAt
+    {
+        get => Member.Entity is { } rainEndMember ? rainEndMember.RainOfChaosEndAt : _unattached.RainOfChaosEndAt;
+        set { if (Member.Entity is { } rainEndMember) rainEndMember.RainOfChaosEndAt = value; else _unattached.RainOfChaosEndAt = value; }
     }
     internal bool PocketFactoryProductionMarker
     {
