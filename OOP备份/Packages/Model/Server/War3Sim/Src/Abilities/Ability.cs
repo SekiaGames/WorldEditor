@@ -351,6 +351,8 @@ public abstract class Ability
             _unattached.VampiricOrbAmount = member.VampiricOrbAmount;
             _unattached.BlinkAbilityMarker = member.BlinkAbilityMarker;
             _unattached.BerserkAbilityMarker = member.BerserkAbilityMarker;
+            _unattached.CharmAbilityMarker = member.CharmAbilityMarker;
+            _unattached.CharmMaximumCreepLevel = member.CharmMaximumCreepLevel;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1370,6 +1372,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } berserkMember ? berserkMember.BerserkAbilityMarker : _unattached.BerserkAbilityMarker;
         set { if (Member.Entity is { } berserkMember) berserkMember.BerserkAbilityMarker = value; else _unattached.BerserkAbilityMarker = value; }
+    }
+    internal bool CharmAbilityMarker
+    {
+        get => Member.Entity is { } charmAbilityMarkerMember ? charmAbilityMarkerMember.CharmAbilityMarker : _unattached.CharmAbilityMarker;
+        set { if (Member.Entity is { } charmAbilityMarkerMember) charmAbilityMarkerMember.CharmAbilityMarker = value; else _unattached.CharmAbilityMarker = value; }
+    }
+    internal int CharmMaximumCreepLevel
+    {
+        get => Member.Entity is { } charmMaximumCreepLevelMember ? charmMaximumCreepLevelMember.CharmMaximumCreepLevel : _unattached.CharmMaximumCreepLevel;
+        set { if (Member.Entity is { } charmMaximumCreepLevelMember) charmMaximumCreepLevelMember.CharmMaximumCreepLevel = value; else _unattached.CharmMaximumCreepLevel = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

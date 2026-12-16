@@ -369,6 +369,21 @@ public sealed class ObjectDataAbility : Ability
         ability.BerserkAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Charm()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "charm";
+        ability.Cooldown = 45f;
+        ability.ManaCost = 125f;
+        ability.CastRange = 700f;
+        ability.Learnable = true;
+        ability.Ultimate = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.CharmAbilityMarker = true;
+        ability.CharmMaximumCreepLevel = 5;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
