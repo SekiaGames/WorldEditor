@@ -7,50 +7,6 @@ namespace ET.OpenWC3;
 
 
 
-public sealed class VampiricAura : AuraAbility
-{
-    public VampiricAura()
-    {
-        OrderId = "auravampiric";
-        Learnable = true;
-        MaxLevel = 3;
-        Level = 0;
-        AffectsAllies = true;
-        Radius = 900f;
-    }
-
-
-}
-
-
-
-public sealed class VampiricAuraBuff : AuraBuff
-{
-    internal float Remaining
-    {
-        get => LegacyAuraBuffSystem.VampiricRemaining(this);
-        set => LegacyAuraBuffSystem.SetVampiricRemaining(this, value);
-    }
-    public float LifeStealPct;   // 0.15 = 吸取造成伤害的 15%
-
-
-    public void RefreshFrom(VampiricAura aura,int level)
-    {
-        float value=aura.GetLevelFloat("Data",1,0);
-        float difference=ET.StandalonePathing.Core.NativeSoftFloat.Add(value,-LifeStealPct);
-        // Whole 514410 rejects meaningfully weaker values before refreshing.
-        if(value<LifeStealPct&&Math.Abs(difference)>=.001f)return;
-        Remaining=4;Source=aura.Owner;SourceAura=aura;AuraLevel=level;
-        Caster=aura.Owner;SourceAbility=aura;
-        if(value>LifeStealPct&&Math.Abs(difference)>=.001f)LifeStealPct=value;
-    }
-
-    protected override void OnBuffAdd() { }
-    protected override void OnBuffRemove() { }
-}
-
-
-
 public sealed class FarSight : Ability
 {
 

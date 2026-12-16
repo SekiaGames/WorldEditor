@@ -73,6 +73,12 @@ public sealed class ObjectDataAbility : Ability
         ability.HasPersistentTargetArts = true;
         return ability;
     }
+    public static ObjectDataAbility LegacyAura(ET.OpenWC3.Game.War3ObjectData objects, string orderId)
+    {
+        ObjectDataAbility ability = LegacyAura(objects);
+        ability.OrderId = orderId;
+        return ability;
+    }
     public static ObjectDataAbility FlatAura()
     {
         ObjectDataAbility ability = new();

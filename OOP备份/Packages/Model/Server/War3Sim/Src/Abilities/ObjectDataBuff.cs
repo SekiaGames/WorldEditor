@@ -847,6 +847,37 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff DevotionAuraBuff(float armorBonus)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.DevotionArmorBonus = armorBonus;
+        buff.BuffState.DevotionAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff EnduranceAuraBuff(float moveSpeedPct, float attackSpeedPct)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.EnduranceMoveSpeedPct = moveSpeedPct;
+        buff.BuffState.EnduranceAttackSpeedPct = attackSpeedPct;
+        buff.BuffState.EnduranceAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
+    public static ObjectDataBuff VampiricAuraBuff(float lifeStealPct)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Aura = true;
+        buff.BuffState.VampiricLifeStealPct = lifeStealPct;
+        buff.BuffState.VampiricAuraBuffMarker = true;
+        buff.VisualAgeElapsed = 0f;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -922,6 +953,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsCommandAuraBuffMarker => BuffState.CommandAuraBuffMarker;
     internal bool IsUnholyAuraBuffMarker => BuffState.UnholyAuraBuffMarker;
     internal bool IsNeutralRegenAuraBuffMarker => BuffState.NeutralRegenAuraBuffMarker;
+    internal bool IsDevotionAuraBuffMarker => BuffState.DevotionAuraBuffMarker;
+    internal bool IsEnduranceAuraBuffMarker => BuffState.EnduranceAuraBuffMarker;
+    internal bool IsVampiricAuraBuffMarker => BuffState.VampiricAuraBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -1147,6 +1181,26 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool UnholyPercentLifeRegeneration => BuffState.UnholyPercentLifeRegeneration;
     internal float NeutralRegenLifeFactor => BuffState.NeutralRegenLifeFactor;
     internal float NeutralRegenManaFactor => BuffState.NeutralRegenManaFactor;
+    internal float DevotionArmorBonus
+    {
+        get => BuffState.DevotionArmorBonus;
+        set => BuffState.DevotionArmorBonus = value;
+    }
+    internal float EnduranceMoveSpeedPct
+    {
+        get => BuffState.EnduranceMoveSpeedPct;
+        set => BuffState.EnduranceMoveSpeedPct = value;
+    }
+    internal float EnduranceAttackSpeedPct
+    {
+        get => BuffState.EnduranceAttackSpeedPct;
+        set => BuffState.EnduranceAttackSpeedPct = value;
+    }
+    internal float VampiricLifeStealPct
+    {
+        get => BuffState.VampiricLifeStealPct;
+        set => BuffState.VampiricLifeStealPct = value;
+    }
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
