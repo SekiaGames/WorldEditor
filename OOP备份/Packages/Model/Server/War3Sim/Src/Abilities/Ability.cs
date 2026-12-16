@@ -361,6 +361,9 @@ public abstract class Ability
             _unattached.ChainLightningDamageReduction = member.ChainLightningDamageReduction;
             _unattached.ChainLightningJumpRange = member.ChainLightningJumpRange;
             _unattached.CriticalStrikeAbilityMarker = member.CriticalStrikeAbilityMarker;
+            _unattached.SilenceAbilityMarker = member.SilenceAbilityMarker;
+            _unattached.SilenceAreaOfEffect = member.SilenceAreaOfEffect;
+            _unattached.SilenceDurationValue = member.SilenceDurationValue;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1430,6 +1433,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } criticalStrikeMember ? criticalStrikeMember.CriticalStrikeAbilityMarker : _unattached.CriticalStrikeAbilityMarker;
         set { if (Member.Entity is { } criticalStrikeMember) criticalStrikeMember.CriticalStrikeAbilityMarker = value; else _unattached.CriticalStrikeAbilityMarker = value; }
+    }
+    internal bool SilenceAbilityMarker
+    {
+        get => Member.Entity is { } silenceAbilityMarkerMember ? silenceAbilityMarkerMember.SilenceAbilityMarker : _unattached.SilenceAbilityMarker;
+        set { if (Member.Entity is { } silenceAbilityMarkerMember) silenceAbilityMarkerMember.SilenceAbilityMarker = value; else _unattached.SilenceAbilityMarker = value; }
+    }
+    internal float SilenceAreaOfEffect
+    {
+        get => Member.Entity is { } silenceAreaOfEffectMember ? silenceAreaOfEffectMember.SilenceAreaOfEffect : _unattached.SilenceAreaOfEffect;
+        set { if (Member.Entity is { } silenceAreaOfEffectMember) silenceAreaOfEffectMember.SilenceAreaOfEffect = value; else _unattached.SilenceAreaOfEffect = value; }
+    }
+    internal float SilenceDurationValue
+    {
+        get => Member.Entity is { } silenceDurationValueMember ? silenceDurationValueMember.SilenceDurationValue : _unattached.SilenceDurationValue;
+        set { if (Member.Entity is { } silenceDurationValueMember) silenceDurationValueMember.SilenceDurationValue = value; else _unattached.SilenceDurationValue = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

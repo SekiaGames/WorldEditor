@@ -397,6 +397,13 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff LegacySilenceBuff()
+    {
+        ObjectDataBuff buff = SilenceBuff(8);
+        buff.BuffState.LegacySilenceBuffMarker = true;
+        return buff;
+    }
+
     public static ObjectDataBuff DivineShieldBuff()
     {
         ObjectDataBuff buff = new();
@@ -998,6 +1005,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsItemRegenerationBuffMarker => BuffState.ItemRegenerationBuffMarker;
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
+    internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
     internal bool IsDivineShieldBuffMarker => BuffState.DivineShieldBuffMarker;
     internal bool IsFaerieFireBuffMarker => BuffState.FaerieFireBuffMarker;
     internal bool IsHealBuffMarker => BuffState.HealBuffMarker;

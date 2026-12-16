@@ -419,6 +419,20 @@ public sealed class ObjectDataAbility : Ability
         ability.CriticalStrikeAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Silence()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "silence";
+        ability.Cooldown = 15f;
+        ability.ManaCost = 90f;
+        ability.Learnable = true;
+        ability.MaxLevel = 3;
+        ability.Level = 0;
+        ability.SilenceAbilityMarker = true;
+        ability.SilenceAreaOfEffect = 200f;
+        ability.SilenceDurationValue = 8f;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
