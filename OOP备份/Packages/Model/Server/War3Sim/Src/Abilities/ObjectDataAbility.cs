@@ -11,6 +11,23 @@ public sealed class ObjectDataAbility : Ability
     public ObjectDataAbility(ET.OpenWC3.Game.War3ObjectData objects) { _unattached.ObjectsSource = objects; }
     public ObjectDataAbility(int incomingDamagePriority) { _incomingDamagePriority = incomingDamagePriority; }
     public int SkinAttempt { get => HardenedSkinAttempt; set => HardenedSkinAttempt = value; }
+    public static ObjectDataAbility StasisTrapTrigger(ET.OpenWC3.Game.War3ObjectData objects,
+        Ability source, float activation, float detection, float radius,
+        float normalDuration, float heroDuration)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.StasisTrapTriggerMarker = true;
+        ability.StasisTrapSource = source;
+        ability.StasisTrapActivation = activation;
+        ability.StasisTrapDetection = detection;
+        ability.StasisTrapRadius = radius;
+        ability.StasisTrapNormalDuration = normalDuration;
+        ability.StasisTrapHeroDuration = heroDuration;
+        ability.StasisTrapTargets = source.HasConfiguredTargets ? source.ConfiguredTargets :
+            TargetFlags.Ground | TargetFlags.Enemy | TargetFlags.Alive | TargetFlags.Vulnerable;
+        ability.StasisTrapDetonateTick = -1;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

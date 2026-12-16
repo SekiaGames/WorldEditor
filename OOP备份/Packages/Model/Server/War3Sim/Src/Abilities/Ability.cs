@@ -203,6 +203,18 @@ public abstract class Ability
             _unattached.PocketFactorySpawnDuration = member.PocketFactorySpawnDuration;
             _unattached.PocketFactoryLeashRange = member.PocketFactoryLeashRange;
             _unattached.PocketFactoryProducedCount = member.PocketFactoryProducedCount;
+            _unattached.StasisTrapTriggerMarker = member.StasisTrapTriggerMarker;
+            _unattached.StasisTrapSource = member.StasisTrapSource;
+            _unattached.StasisTrapActivation = member.StasisTrapActivation;
+            _unattached.StasisTrapDetection = member.StasisTrapDetection;
+            _unattached.StasisTrapRadius = member.StasisTrapRadius;
+            _unattached.StasisTrapNormalDuration = member.StasisTrapNormalDuration;
+            _unattached.StasisTrapHeroDuration = member.StasisTrapHeroDuration;
+            _unattached.StasisTrapTargets = member.StasisTrapTargets;
+            _unattached.StasisTrapArmedTick = member.StasisTrapArmedTick;
+            _unattached.StasisTrapDetonateTick = member.StasisTrapDetonateTick;
+            _unattached.StasisTrapFinished = member.StasisTrapFinished;
+            _unattached.StasisTrapInvisible = member.StasisTrapInvisible;
             _unattached.UnstableConcoctionInFlight = member.UnstableConcoctionInFlight;
             _unattached.WanderArmed = member.WanderArmed;
             _unattached.WanderRemaining = member.WanderRemaining;
@@ -463,6 +475,66 @@ public abstract class Ability
     {
         get => Member.Entity is { } factoryCountMember ? factoryCountMember.PocketFactoryProducedCount : _unattached.PocketFactoryProducedCount;
         set { if (Member.Entity is { } factoryCountMember) factoryCountMember.PocketFactoryProducedCount = value; else _unattached.PocketFactoryProducedCount = value; }
+    }
+    internal bool StasisTrapTriggerMarker
+    {
+        get => Member.Entity is { } stasisMember ? stasisMember.StasisTrapTriggerMarker : _unattached.StasisTrapTriggerMarker;
+        set { if (Member.Entity is { } stasisMember) stasisMember.StasisTrapTriggerMarker = value; else _unattached.StasisTrapTriggerMarker = value; }
+    }
+    internal Ability StasisTrapSource
+    {
+        get => Member.Entity is { } stasisSourceMember ? stasisSourceMember.StasisTrapSource : _unattached.StasisTrapSource;
+        set { if (Member.Entity is { } stasisSourceMember) stasisSourceMember.StasisTrapSource = value; else _unattached.StasisTrapSource = value; }
+    }
+    internal float StasisTrapActivation
+    {
+        get => Member.Entity is { } stasisActivationMember ? stasisActivationMember.StasisTrapActivation : _unattached.StasisTrapActivation;
+        set { if (Member.Entity is { } stasisActivationMember) stasisActivationMember.StasisTrapActivation = value; else _unattached.StasisTrapActivation = value; }
+    }
+    internal float StasisTrapDetection
+    {
+        get => Member.Entity is { } stasisDetectionMember ? stasisDetectionMember.StasisTrapDetection : _unattached.StasisTrapDetection;
+        set { if (Member.Entity is { } stasisDetectionMember) stasisDetectionMember.StasisTrapDetection = value; else _unattached.StasisTrapDetection = value; }
+    }
+    internal float StasisTrapRadius
+    {
+        get => Member.Entity is { } stasisRadiusMember ? stasisRadiusMember.StasisTrapRadius : _unattached.StasisTrapRadius;
+        set { if (Member.Entity is { } stasisRadiusMember) stasisRadiusMember.StasisTrapRadius = value; else _unattached.StasisTrapRadius = value; }
+    }
+    internal float StasisTrapNormalDuration
+    {
+        get => Member.Entity is { } stasisNormalMember ? stasisNormalMember.StasisTrapNormalDuration : _unattached.StasisTrapNormalDuration;
+        set { if (Member.Entity is { } stasisNormalMember) stasisNormalMember.StasisTrapNormalDuration = value; else _unattached.StasisTrapNormalDuration = value; }
+    }
+    internal float StasisTrapHeroDuration
+    {
+        get => Member.Entity is { } stasisHeroMember ? stasisHeroMember.StasisTrapHeroDuration : _unattached.StasisTrapHeroDuration;
+        set { if (Member.Entity is { } stasisHeroMember) stasisHeroMember.StasisTrapHeroDuration = value; else _unattached.StasisTrapHeroDuration = value; }
+    }
+    internal TargetFlags StasisTrapTargets
+    {
+        get => Member.Entity is { } stasisTargetsMember ? stasisTargetsMember.StasisTrapTargets : _unattached.StasisTrapTargets;
+        set { if (Member.Entity is { } stasisTargetsMember) stasisTargetsMember.StasisTrapTargets = value; else _unattached.StasisTrapTargets = value; }
+    }
+    internal int StasisTrapArmedTick
+    {
+        get => Member.Entity is { } stasisArmedMember ? stasisArmedMember.StasisTrapArmedTick : _unattached.StasisTrapArmedTick;
+        set { if (Member.Entity is { } stasisArmedMember) stasisArmedMember.StasisTrapArmedTick = value; else _unattached.StasisTrapArmedTick = value; }
+    }
+    internal int StasisTrapDetonateTick
+    {
+        get => Member.Entity is { } stasisDetonateMember ? stasisDetonateMember.StasisTrapDetonateTick : _unattached.StasisTrapDetonateTick;
+        set { if (Member.Entity is { } stasisDetonateMember) stasisDetonateMember.StasisTrapDetonateTick = value; else _unattached.StasisTrapDetonateTick = value; }
+    }
+    internal bool StasisTrapFinished
+    {
+        get => Member.Entity is { } stasisFinishedMember ? stasisFinishedMember.StasisTrapFinished : _unattached.StasisTrapFinished;
+        set { if (Member.Entity is { } stasisFinishedMember) stasisFinishedMember.StasisTrapFinished = value; else _unattached.StasisTrapFinished = value; }
+    }
+    internal bool StasisTrapInvisible
+    {
+        get => Member.Entity is { } stasisInvisibleMember ? stasisInvisibleMember.StasisTrapInvisible : _unattached.StasisTrapInvisible;
+        set { if (Member.Entity is { } stasisInvisibleMember) stasisInvisibleMember.StasisTrapInvisible = value; else _unattached.StasisTrapInvisible = value; }
     }
     internal bool UnstableConcoctionInFlight
     {
