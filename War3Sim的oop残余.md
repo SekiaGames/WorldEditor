@@ -71,14 +71,10 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
   - 已值类型化数据/缓存：`PathingTextureMask`/`PathingOverlay` 改为 readonly struct（空值用 `Nullable`），`RuntimeConfigCache.Parsed` 改为 struct + `StrongBox<Parsed>` 弱键缓存（对外 API 不变）；`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`NeighborBucket`、`PathingSingleton` 改为 struct；删除无引用的 `SeparationObject`。
   - NativeMirror 已实体化：`OrderPointData`、`ContextLinkNode` 改为 `Entity`，`COrderState.Point54`/`CTaskPoint.Point4c`/`TaskOwner.Link24`/`ChildrenHead78` 改用 `EntityRef` 或手动属性；移除未使用的 `OrderPointData.OnZeroReferences`。
   - NativeMirror 最终原生镜像边界（保留原生布局/偏移/可变镜像容器语义，不做 ECS 化）：
-    - `NativeMirror/Abilities/CAbility.cs`：`CAbility`、`AbilityOwnerContext`（仿原生虚表/句柄上下文）。
-    - `NativeMirror/Abilities/AbilityLookup.cs`：`AbilityCache` 已改为 struct；查询辅助静态类保留。
-    - `NativeMirror/Unit/NativeAgentReferences.cs`：`NativeAgentContext`（原生 agent 槽位上下文）。
-    - `NativeMirror/Sim/CantPathAbilityClassEnumerator.cs`：`CantPathAbilityClass`、`CantPathRelatedClassLink`（原生能力类及关联缓存）。
-    - `NativeMirror/Placement/CantPathRelationObjectPlane.cs`：`CantPathRelationObjectPlane`（雾区双 bit 平面与可见性缓存容器）。
-    - `NativeMirror/Placement/CantPathRelationSpecialPlane.cs`：`CantPathRelationSpecialPlane`（特殊雾/放置 bit 平面）。
-    - `NativeMirror/Placement/CantPathRelationLongCellPredicate.cs`：`CantPathRelationLongCellContext`（长格谓词上下文）。
-    - `NativeMirror/Placement/Footprint.cs`：`PlacementQuery`（放置探针回调上下文）。
+    - `NativeMirror/Abilities/CAbility.cs`：`CAbility`、`AbilityOwnerContext`（原生 CAbility 镜像与句柄上下文，含虚表/原生计数器）。
+    - `NativeMirror/Unit/NativeAgentReferences.cs`：`NativeAgentContext`（原生 agent 槽位上下文，供 `NativeAgentHandleTable<T>` 持有）。
+    - `NativeMirror/Placement/Footprint.cs`：`PlacementQuery`（原生放置探针可变查询上下文与回调）。
+    - 其余 NativeMirror 数据/注册表/雾面容器均已值类型化：`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathAbilityClass`、`CantPathRelatedClassLink`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`CantPathRelationObjectPlane`、`CantPathRelationSpecialPlane`、`CantPathRelationLongCellContext`、`NeighborBucket`、`PathingSingleton`、`AbilityCache`；`OrderPointData`、`ContextLinkNode` 为 Entity；`SeparationObject` 已删除。
   - 最终数据/适配边界：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段，保留引用语义）、`MpqArchive`（资源 IO 边界）。
   - 已实体化数据网格：`TerrainGrid` 改为 `Entity` 实体（分离态构造），`War3TerrainState`/`War3FogState`/`War3CollisionState`/`War3SpatialMirrorState`/`War3BlightCacheState`/`CProximityMapStorage`/`FogOfWar`/`SimWar3Pathfinding`/`War3WorldView` 的地形字段改为 `EntityRef<TerrainGrid>` 或手动属性；`BlightApplied` 委托事件移除，改为经 `World.SceneJass` 直接通知。
   - `UnitLegacy`、`JassGameNatives`、`CLrPathingAcc` 等 partial 声明由其余 partial 继承 `Entity`，不是普通类。
