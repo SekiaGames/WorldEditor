@@ -43,7 +43,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**25 个文件 / 6,484 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**24 个文件 / 6,410 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -54,7 +54,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 技能与 Buff（Src/Skills） | 0 | 0 |
 | 能力（Src/Abilities） | 3 | 4,348 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
-| 资源（Src/Resources） | 1 | 74 |
+| 资源（Src/Resources） | 0 | 0 |
 | 世界门面（World.cs） | 1 | 590 |
 | 订单族（Src/Orders） | 5 | 403 |
 | 其它 | 3 | 132 |
