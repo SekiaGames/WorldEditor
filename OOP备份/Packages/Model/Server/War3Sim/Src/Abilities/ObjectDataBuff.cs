@@ -688,6 +688,14 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff AnimatedDeadInvulnerabilityBuff()
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = false;
+        buff.BuffState.AnimatedDeadInvulnerabilityBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -749,6 +757,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsPurgeBuffMarker => BuffState.PurgeBuffMarker;
     internal bool IsTornadoDamageBuffMarker => BuffState.TornadoDamageBuffMarker;
     internal bool IsPhoenixFireBuffMarker => BuffState.PhoenixFireBuffMarker;
+    internal bool IsAnimatedDeadInvulnerabilityBuffMarker => BuffState.AnimatedDeadInvulnerabilityBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
