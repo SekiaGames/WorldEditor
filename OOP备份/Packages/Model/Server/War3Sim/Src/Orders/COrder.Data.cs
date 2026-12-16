@@ -1,6 +1,7 @@
 ﻿namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
+using ET.OpenWC3.Pathing;
 
 [EnableClass]
 public partial class COrder
@@ -19,6 +20,13 @@ public partial class COrder
     public int Field24 { get => _state.Field24; set => _state.Field24 = value; }
     public COrderSpecialKind SpecialKind { get => _state.SpecialKind; set => _state.SpecialKind = value; }
     public float RootAngle { get => _state.RootAngle; set => _state.RootAngle = value; }
+    internal MovementExecution LocustMove { get => _state.LocustMove; set => _state.LocustMove = value; }
+    internal Vec2 LocustPoint { get => _state.LocustPoint; set => _state.LocustPoint = value; }
+    internal UnitLegacy LocustOwner { get => _state.LocustOwner; set => _state.LocustOwner = value; }
+    internal Vec2 LocustCasterPos { get => _state.LocustCasterPos; set => _state.LocustCasterPos = value; }
+    internal float LocustTetherArea { get => _state.LocustTetherArea; set => _state.LocustTetherArea = value; }
+    internal UnitLegacy LocustTarget { get => _state.LocustTarget; set => _state.LocustTarget = value; }
+    internal UnitLegacy LocustCaster { get => _state.LocustCaster; set => _state.LocustCaster = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
