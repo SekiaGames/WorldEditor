@@ -391,6 +391,8 @@ public abstract class Ability
             _unattached.DarkConversionAbilityMarker = member.DarkConversionAbilityMarker;
             _unattached.GoldMineAbilityMarker = member.GoldMineAbilityMarker;
             _unattached.GoldMinePossessedMarker = member.GoldMinePossessedMarker;
+            _unattached.SleepAlwaysAbilityMarker = member.SleepAlwaysAbilityMarker;
+            _unattached.CreepSleepAbilityMarker = member.CreepSleepAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1610,6 +1612,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } goldMinePossessedMarkerMember ? goldMinePossessedMarkerMember.GoldMinePossessedMarker : _unattached.GoldMinePossessedMarker;
         set { if (Member.Entity is { } goldMinePossessedMarkerMember) goldMinePossessedMarkerMember.GoldMinePossessedMarker = value; else _unattached.GoldMinePossessedMarker = value; }
+    }
+    internal bool SleepAlwaysAbilityMarker
+    {
+        get => Member.Entity is { } sleepAlwaysAbilityMarkerMember ? sleepAlwaysAbilityMarkerMember.SleepAlwaysAbilityMarker : _unattached.SleepAlwaysAbilityMarker;
+        set { if (Member.Entity is { } sleepAlwaysAbilityMarkerMember) sleepAlwaysAbilityMarkerMember.SleepAlwaysAbilityMarker = value; else _unattached.SleepAlwaysAbilityMarker = value; }
+    }
+    internal bool CreepSleepAbilityMarker
+    {
+        get => Member.Entity is { } creepSleepAbilityMarkerMember ? creepSleepAbilityMarkerMember.CreepSleepAbilityMarker : _unattached.CreepSleepAbilityMarker;
+        set { if (Member.Entity is { } creepSleepAbilityMarkerMember) creepSleepAbilityMarkerMember.CreepSleepAbilityMarker = value; else _unattached.CreepSleepAbilityMarker = value; }
     }
     public UnitLegacy OverlayCc
     {

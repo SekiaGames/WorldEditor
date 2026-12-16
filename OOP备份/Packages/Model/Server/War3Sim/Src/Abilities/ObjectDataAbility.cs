@@ -558,6 +558,18 @@ public sealed class ObjectDataAbility : Ability
         ability.GoldMinePossessedMarker = true;
         return ability;
     }
+    public static ObjectDataAbility SleepAlways()
+    {
+        ObjectDataAbility ability = new();
+        ability.SleepAlwaysAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility CreepSleep()
+    {
+        ObjectDataAbility ability = SleepAlways();
+        ability.CreepSleepAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
