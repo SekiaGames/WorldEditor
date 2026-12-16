@@ -70,7 +70,7 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
             &&!(ability is ObjectDataAbility harvestAbility && HarvestAbilitySystem.Matches(harvestAbility))
             &&!(ability is ObjectDataAbility returnAbility && ReturnResourceAbilitySystem.Matches(returnAbility))
             &&ability is not RuntimeProductionQueueAbility and not RuntimeCargoHoldAbility
-            and not RuntimeShadowMeldAbility
+            &&!(ability is ObjectDataAbility shadowMeldAbility && ShadowMeldSystem.Matches(shadowMeldAbility))
             &&!(ability is ObjectDataAbility tauntAbility && TauntAbilitySystem.Matches(tauntAbility))
             &&!(ability is ObjectDataAbility eatTree && EatTreeAbilitySystem.Matches(eatTree))
             &&!(ability is ObjectDataAbility sentinel && SentinelAbilitySystem.Matches(sentinel))

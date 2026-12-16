@@ -607,6 +607,24 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff SpiritLinkBuff(ObjectDataAbility sourceAbility, float transferredFraction)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.SpiritLinkInitialTransferredFraction = transferredFraction;
+        buff.BuffState.SpiritLinkBuffMarker = true;
+        buff.MembershipFamily = typeof(ObjectDataBuff);
+        return buff;
+    }
+
+    public static ObjectDataBuff SubmergeBuff(string submergedUnit, string submergedArt)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.SubmergeUnitRawcode = submergedUnit;
+        buff.BuffState.SubmergeArtRawcode = submergedArt;
+        buff.BuffState.SubmergeBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -660,6 +678,8 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsFreezingBreathBuffMarker => BuffState.FreezingBreathBuffMarker;
     internal bool IsCorrosiveBreathBuffMarker => BuffState.CorrosiveBreathBuffMarker;
     internal bool IsPlagueBuffMarker => BuffState.PlagueBuffMarker;
+    internal bool IsSpiritLinkBuffMarker => BuffState.SpiritLinkBuffMarker;
+    internal bool IsSubmergeBuffMarker => BuffState.SubmergeBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -795,6 +815,10 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal ObjectDataAbility EarthquakeSourceAbility => BuffState.EarthquakeSourceAbility;
     internal float CorrosiveDamagePerSecond => BuffState.CorrosiveDamagePerSecond;
     internal float PlagueDamagePerSecond => BuffState.PlagueDamagePerSecond;
+    internal float InitialTransferredFraction => BuffState.SpiritLinkInitialTransferredFraction;
+    public float TransferredFraction => ET.OpenWC3.Game.SpiritLinkBuffSystem.TransferredFraction(this);
+    public string SubmergedUnitRawcode => BuffState.SubmergeUnitRawcode;
+    public string SubmergedArtRawcode => BuffState.SubmergeArtRawcode;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
