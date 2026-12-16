@@ -328,6 +328,8 @@ public abstract class Ability
             _unattached.MilitiaAbilityMarker = member.MilitiaAbilityMarker;
             _unattached.CallToArmsAbilityMarker = member.CallToArmsAbilityMarker;
             _unattached.CallToArmsActive = member.CallToArmsActive;
+            _unattached.RootAbilityMarker = member.RootAbilityMarker;
+            _unattached.RootTransitioning = member.RootTransitioning;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1226,6 +1228,16 @@ public abstract class Ability
     {
         get => Member.Entity is { } callToArmsActiveMember ? callToArmsActiveMember.CallToArmsActive : _unattached.CallToArmsActive;
         set { if (Member.Entity is { } callToArmsActiveMember) callToArmsActiveMember.CallToArmsActive = value; else _unattached.CallToArmsActive = value; }
+    }
+    internal bool RootAbilityMarker
+    {
+        get => Member.Entity is { } rootAbilityMarkerMember ? rootAbilityMarkerMember.RootAbilityMarker : _unattached.RootAbilityMarker;
+        set { if (Member.Entity is { } rootAbilityMarkerMember) rootAbilityMarkerMember.RootAbilityMarker = value; else _unattached.RootAbilityMarker = value; }
+    }
+    internal bool RootTransitioning
+    {
+        get => Member.Entity is { } rootTransitioningMember ? rootTransitioningMember.RootTransitioning : _unattached.RootTransitioning;
+        set { if (Member.Entity is { } rootTransitioningMember) rootTransitioningMember.RootTransitioning = value; else _unattached.RootTransitioning = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

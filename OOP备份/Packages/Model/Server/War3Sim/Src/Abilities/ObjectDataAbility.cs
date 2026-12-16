@@ -285,6 +285,13 @@ public sealed class ObjectDataAbility : Ability
         ability.CallToArmsAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Root(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability._isPassiveOverride = false;
+        ability.RootAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
