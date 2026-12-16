@@ -43,7 +43,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity/interface）。同步数据见其 `README.md`：**3 个文件 / 128 行 / 4 普通类**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity/interface）。同步数据见其 `README.md`：**2 个文件 / 77 行 / 3 普通类**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
@@ -56,10 +56,10 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 单位（UnitLegacy 分片） | 0 | 0 |
 | 资源（Src/Resources） | 0 | 0 |
 | 世界门面（World.cs） | 0 | 0 |
-| 订单族（Src/Orders） | 1 | 51 |
+| 订单族（Src/Orders） | 0 | 0 |
 | 其它 | 2 | 77 |
 
-最大文件：`COrder.Execution.cs` 51、`War3BuildQueryMessages.cs` 42、`War3PathMessages.cs` 35。
+最大文件：`War3BuildQueryMessages.cs` 42、`War3PathMessages.cs` 35。
 
 剩余的结构性 OOP 集中在 `CProximityMap`、视图 `*Frame`、`ConstructionProgress` 的种子/回调已进 `War3ConstructionState`，剩余薄转发；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除；`CLrPathingSys` 与 `CLrPathingAcc` 已改为 `War3PathingState` 子 Entity；`NativeAgentSpatialQuery` 已改为 `War3SpatialMirrorState` 子 Entity，`SearchEngine`/`PathCursor` 已改为 Entity，`NativeRelationClock` 已改为 Entity，`NativeRelationClockTimer` 独立文件；`NativeRng`/`NativeScriptRandom` 已改为 Entity，`Pyramid` 已改为 `War3SpatialMirrorState` 子 Entity，`PyramidCtx` 已改为 Entity，`PyramidLevel` 已改为 struct，`NativeFineSlotCursor` 已改为 Entity；`CAgent` 已改为 struct，`CellRecordTable` 已独立文件出 `Pyramid.cs`，`CTask`/`CTaskPoint` 已改为 struct，`TaskOwner` 已改为 Entity，`MotionHost` 已改为 struct，`IpseTypes` 的 `PoPoint`/`PoPointPool`/`PrRelation`/`RlAgent` 已改为 Entity，`CUnit` 与 `NativeRelationClockTimer` 已改为 Entity，原生镜像 `CAbilityAttack`/`CAbilitySleepAlways` 已删除，睡眠标志/计数器/视觉列表/订阅已迁入 `UnitSleepState`，`CAbilityAttack`/`CAbilityMove` 的可变字段迁入 `AbilityAspect` 的 `Attack`/`Move` 状态结构并在摘除时回存分离态，`Buff` 的 Caster/SourceAbility/视觉缓存与 `ObjectDataBuff` 增量已迁入 `AbilityAspect.Buff`，`CAbilityWarp`/`CAbilityRally`/`CAbilityGoldMineBase` 专用状态迁入 `AbilityAspect` 并在摘除时回存，清理 `RuntimeHarvestAbility` 未使用残留字段，删除 `AbilityDisplayBuff` 与 `RuntimePassiveFallbackAbility`（改为 `ObjectDataBuff` 展示标记与 `ObjectDataAbility` 分派），删除 `RuntimeInvulnerableAbility`/`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeMagicImmunityAbility`/`RuntimeLocustAbility`/`RuntimeEtherealAbility`/`RuntimeGhostAbility`/`RuntimePassiveDefenseAbility`/`RuntimePermanentInvisibilityAbility`/`RuntimeInvisibleGhostAbility`/`RuntimeFlareAbility`/`RuntimeRevengeAbility`/`RuntimePermanentAttributeAbility`（按 rawcode 由 `ObjectDataAbility` 分派），`OccupancyRecord` 字段已折入 `CellRecordTable.Record`，`Hero` 分离态进度已并入 `AbilityUnattachedState`；`Ability` 的字段/配置已全部并入 `AbilityUnattachedState` 结构，`PermanentReferenceCount`/`IsTechTreeLocked` 已迁入 `AbilityAspect`；`NativeAgentSpatialQueryContext`/`PathingOwnerHistory` 已改为 struct；`CargoHold.cs` 未使用的旧 `UnitCargoHoldDataAwakeSystem` 已删除；`TreeState` 已拆成 `TreeStateStorage` 实体 + 句柄 struct；`MeleeHudController` 已改为只读句柄 struct，宿主/命令源/命令路由/UiSounds 在 `War3HudScreenState`；`War3ObjectData` 已拆成 `War3ObjectDataStorage` 实体 + 句柄 struct，字典/元数据挂到 `War3GameDataSource` 子实体；`War3TypeData` 读表类族已统一为 `War3TypeDataStorage` 实体 + 句柄 struct，旧子类已删除；`MapSelectionScreen` 已拆成 `MapSelectionViewState` 实体 + 只读句柄 struct，自定义 FDF 控件移入 `MapSelectionWidgets.cs`；`War3GameScene` 45 个 partial 已整体改为 Entity，`SmokeBuildOrder` 独立文件；`GameHudScreen` 已改为 Entity，委托字段收进 `GameHudScreenHooks`；`TargetAttackExecution` 已改为 readonly struct；`AllianceDialogFrame`/`QuestDialogFrame`/`ChatFrame`/`RaceSelectionDialogFrame` 已拆成状态实体 + 只读句柄 struct，槽位/列表行/菱形控件与宿主帧移入 `MapSelectionWidgets.cs`。
 
@@ -73,7 +73,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 - P4 能力/Buff：技能自身运行时装配已无 `RuntimeAbilityNumbers.Read*` 直读；剩余 32 处只在外部数据对象（物品/商店/JASS）按固定等级读表；`RuntimeAbilityConstructorTable` 随模板化逐族收缩。
 - P5 视图：按方案 A 继续把节点上仍保存的可变实例状态迁入 `[ComponentOf(typeof(Scene))]` 组件，行为留在节点；
-- P3 路径/订单：`MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest`/`MovementExecution` 均为句柄 struct；`COrder`/`COrderPoint`/`COrderTarget` 已合并为单一 `COrder`（`COrderShape` 区分普通/点/目标订单，点字段直接落在 `COrderState`）；剩余 `CProximityMap` 内部算法容器与 `MovementExecution` 薄转发属性按系统收薄；订单族布局保留待 P3 重写。
+- P3 路径/订单：`MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest`/`MovementExecution` 均为句柄 struct；`COrder` 已改为接口并由 `OrderEntity : Entity` 实现，点/目标/运输订单由 `COrderShape` 区分，点与运输数据直接落在 `COrderState`；剩余 `CProximityMap` 内部算法容器与 `MovementExecution` 薄转发属性按系统收薄。
 
 ## 5. 保留项
 
@@ -83,7 +83,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | `War3ArchiveLease`、`War3ResourceManager`、`MpqArchive` | MPQ/文件 IO 与租约，`IDisposable` 跟引擎走，不含战斗/经济规则 | 资源层，可整包转插件 |
 | `BTInput`/`BTOutput` | 行为树编辑器特性类型，不进运行时 | Editor |
 | NativeMirror 的 `struct` | 带原生偏移的布局镜像 | 数据镜像 |
-| `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | 原生订单布局；点/目标子类已并入 `COrder` | 数据镜像，待 P3 重写 |
+| `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | `COrder` 已是接口，由 `OrderEntity : Entity` 持有 `COrderState`；运输子类已并入 `COrderShape` | 订单实体边界 |
 | `ObjectDataAbility` | 已改为接口，由 `AbilityAspect` 直接实现；运行期实体挂接与未挂接状态统一在 `AbilityAspect` | 能力装配接口边界 |
 | `*Frame` 等 UI 帧类（`UiContainer`/`Control` 子类） | 节点生命周期由引擎驱动 | 视图层，随 FDF 插件迁出 |
 | `War3GameScene.Smoke.cs` | 冒烟测试驱动，不是游戏规则 | 测试胶水 |
