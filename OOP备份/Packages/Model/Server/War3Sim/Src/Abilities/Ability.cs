@@ -365,6 +365,10 @@ public abstract class Ability
             _unattached.SilenceAreaOfEffect = member.SilenceAreaOfEffect;
             _unattached.SilenceDurationValue = member.SilenceDurationValue;
             _unattached.BloodlustAbilityMarker = member.BloodlustAbilityMarker;
+            _unattached.WhirlWindAbilityMarker = member.WhirlWindAbilityMarker;
+            _unattached.WhirlWindDamagePerSecond = member.WhirlWindDamagePerSecond;
+            _unattached.WhirlWindAreaOfEffect = member.WhirlWindAreaOfEffect;
+            _unattached.WhirlWindBuffDuration = member.WhirlWindBuffDuration;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1454,6 +1458,26 @@ public abstract class Ability
     {
         get => Member.Entity is { } bloodlustMember ? bloodlustMember.BloodlustAbilityMarker : _unattached.BloodlustAbilityMarker;
         set { if (Member.Entity is { } bloodlustMember) bloodlustMember.BloodlustAbilityMarker = value; else _unattached.BloodlustAbilityMarker = value; }
+    }
+    internal bool WhirlWindAbilityMarker
+    {
+        get => Member.Entity is { } whirlWindAbilityMarkerMember ? whirlWindAbilityMarkerMember.WhirlWindAbilityMarker : _unattached.WhirlWindAbilityMarker;
+        set { if (Member.Entity is { } whirlWindAbilityMarkerMember) whirlWindAbilityMarkerMember.WhirlWindAbilityMarker = value; else _unattached.WhirlWindAbilityMarker = value; }
+    }
+    internal float WhirlWindDamagePerSecond
+    {
+        get => Member.Entity is { } whirlWindDamagePerSecondMember ? whirlWindDamagePerSecondMember.WhirlWindDamagePerSecond : _unattached.WhirlWindDamagePerSecond;
+        set { if (Member.Entity is { } whirlWindDamagePerSecondMember) whirlWindDamagePerSecondMember.WhirlWindDamagePerSecond = value; else _unattached.WhirlWindDamagePerSecond = value; }
+    }
+    internal float WhirlWindAreaOfEffect
+    {
+        get => Member.Entity is { } whirlWindAreaOfEffectMember ? whirlWindAreaOfEffectMember.WhirlWindAreaOfEffect : _unattached.WhirlWindAreaOfEffect;
+        set { if (Member.Entity is { } whirlWindAreaOfEffectMember) whirlWindAreaOfEffectMember.WhirlWindAreaOfEffect = value; else _unattached.WhirlWindAreaOfEffect = value; }
+    }
+    internal float WhirlWindBuffDuration
+    {
+        get => Member.Entity is { } whirlWindBuffDurationMember ? whirlWindBuffDurationMember.WhirlWindBuffDuration : _unattached.WhirlWindBuffDuration;
+        set { if (Member.Entity is { } whirlWindBuffDurationMember) whirlWindBuffDurationMember.WhirlWindBuffDuration = value; else _unattached.WhirlWindBuffDuration = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

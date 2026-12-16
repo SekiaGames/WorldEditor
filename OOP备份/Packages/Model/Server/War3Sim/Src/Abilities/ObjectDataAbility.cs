@@ -446,6 +446,19 @@ public sealed class ObjectDataAbility : Ability
         ability.BloodlustAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility WhirlWind()
+    {
+        ObjectDataAbility ability = new();
+        ability.OrderId = "whirlwind";
+        ability.Cooldown = 240f;
+        ability.ManaCost = 250f;
+        ability.Learnable = true;
+        ability.Ultimate = true;
+        ability.MaxLevel = 1;
+        ability.Level = 0;
+        ability.WhirlWindAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

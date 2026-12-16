@@ -397,6 +397,18 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff WhirlWindCasterBuff(ObjectDataAbility ability, float duration)
+    {
+        ObjectDataBuff buff = new();
+        int pulses = Math.Max(1, (int)(duration * 5));
+        buff.BuffState.WhirlWindCasterBuffMarker = true;
+        buff.BuffState.WhirlWindCasterAbility = ability;
+        buff.BuffState.WhirlWindCasterPulsesRemaining = pulses;
+        buff.BuffState.WhirlWindCasterPulseDamage = WhirlWindAbilitySystem.DamagePerSecond(ability) * duration / pulses;
+        buff.Duration = pulses * WhirlWindAbilitySystem.DamageInterval;
+        return buff;
+    }
+
     public static ObjectDataBuff LegacyBloodlustBuff(float attackSpeed, float moveSpeed)
     {
         ObjectDataBuff buff = new();
@@ -1015,6 +1027,32 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsIllusionModifierBuffMarker => BuffState.IllusionModifierBuffMarker;
     internal bool IsSilenceBuffMarker => BuffState.SilenceBuffMarker;
     internal bool IsLegacySilenceBuffMarker => BuffState.LegacySilenceBuffMarker;
+    internal bool IsWhirlWindCasterBuffMarker => BuffState.WhirlWindCasterBuffMarker;
+    internal ObjectDataAbility WhirlWindCasterAbility
+    {
+        get => BuffState.WhirlWindCasterAbility;
+        set => BuffState.WhirlWindCasterAbility = value;
+    }
+    internal float WhirlWindCasterPulseDamage
+    {
+        get => BuffState.WhirlWindCasterPulseDamage;
+        set => BuffState.WhirlWindCasterPulseDamage = value;
+    }
+    internal int WhirlWindCasterPulsesRemaining
+    {
+        get => BuffState.WhirlWindCasterPulsesRemaining;
+        set => BuffState.WhirlWindCasterPulsesRemaining = value;
+    }
+    internal float WhirlWindCasterTickAcc
+    {
+        get => BuffState.WhirlWindCasterTickAcc;
+        set => BuffState.WhirlWindCasterTickAcc = value;
+    }
+    internal bool WhirlWindCasterCleanupDone
+    {
+        get => BuffState.WhirlWindCasterCleanupDone;
+        set => BuffState.WhirlWindCasterCleanupDone = value;
+    }
     internal bool IsLegacyBloodlustBuffMarker => BuffState.LegacyBloodlustBuffMarker;
     internal float LegacyBloodlustAttackSpeed => BuffState.LegacyBloodlustAttackSpeed;
     internal float LegacyBloodlustMoveSpeed => BuffState.LegacyBloodlustMoveSpeed;
