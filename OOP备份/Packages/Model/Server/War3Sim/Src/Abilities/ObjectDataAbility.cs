@@ -250,6 +250,12 @@ public sealed class ObjectDataAbility : Ability
         ability.BlizzardAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Channel()
+    {
+        ObjectDataAbility ability = new();
+        ability.ChannelAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

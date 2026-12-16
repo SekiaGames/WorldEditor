@@ -306,6 +306,7 @@ public abstract class Ability
             _unattached.LocustSwarmAgentMaximumUnitsPerTarget = member.LocustSwarmAgentMaximumUnitsPerTarget;
             _unattached.StormBoltAbilityMarker = member.StormBoltAbilityMarker;
             _unattached.BlizzardAbilityMarker = member.BlizzardAbilityMarker;
+            _unattached.ChannelAbilityMarker = member.ChannelAbilityMarker;
             _unattached.FanOfKnivesAbilityMarker = member.FanOfKnivesAbilityMarker;
             _unattached.SummonAbilityMarker = member.SummonAbilityMarker;
             _unattached.SummonBaseCode = member.SummonBaseCode;
@@ -1095,6 +1096,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } blizzardMember ? blizzardMember.BlizzardAbilityMarker : _unattached.BlizzardAbilityMarker;
         set { if (Member.Entity is { } blizzardMember) blizzardMember.BlizzardAbilityMarker = value; else _unattached.BlizzardAbilityMarker = value; }
+    }
+    internal bool ChannelAbilityMarker
+    {
+        get => Member.Entity is { } channelMember ? channelMember.ChannelAbilityMarker : _unattached.ChannelAbilityMarker;
+        set { if (Member.Entity is { } channelMember) channelMember.ChannelAbilityMarker = value; else _unattached.ChannelAbilityMarker = value; }
     }
     internal bool FanOfKnivesAbilityMarker
     {
