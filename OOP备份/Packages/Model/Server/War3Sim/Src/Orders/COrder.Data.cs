@@ -40,6 +40,11 @@ public partial class COrder
     internal bool ItemPawn { get => _state.ItemPawn; set => _state.ItemPawn = value; }
     internal UnitLegacy ItemDeliveryTarget { get => _state.ItemDeliveryTarget; set => _state.ItemDeliveryTarget = value; }
     internal MovementExecution ItemMove { get => _state.ItemMove; set => _state.ItemMove = value; }
+    internal MovementExecution MilitiaMove { get => _state.MilitiaMove; set => _state.MilitiaMove = value; }
+    internal CPathingFootprint? MilitiaFootprint { get => _state.MilitiaFootprint; set => _state.MilitiaFootprint = value; }
+    internal ObjectDataAbility MilitiaAbility { get => _state.MilitiaAbility; set => _state.MilitiaAbility = value; }
+    internal UnitLegacy MilitiaHall { get => _state.MilitiaHall; set => _state.MilitiaHall = value; }
+    internal bool MilitiaToMilitia { get => _state.MilitiaToMilitia; set => _state.MilitiaToMilitia = value; }
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
