@@ -256,6 +256,23 @@ public sealed class ObjectDataAbility : Ability
         ability.ChannelAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility AlternateForm(ET.OpenWC3.Game.War3ObjectData objects, string baseCode, bool morphAnimation)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.AlternateFormAbilityMarker = true;
+        ability.AlternateFormBaseCode = baseCode;
+        ability.AlternateFormReverseScanRemaining = 5d;
+        ability.AlternateFormUndeadScanRemaining = 1f;
+        ability.AlternateFormCorporealScanRemaining = 1f;
+        if (morphAnimation) ability.OverrideCastAnimation("Morph", Array.Empty<string>());
+        return ability;
+    }
+    public static ObjectDataAbility RoboGoblin(ET.OpenWC3.Game.War3ObjectData objects, string baseCode)
+    {
+        ObjectDataAbility ability = AlternateForm(objects, baseCode, false);
+        ability.RoboGoblinAbilityMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

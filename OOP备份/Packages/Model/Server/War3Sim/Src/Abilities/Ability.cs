@@ -307,6 +307,20 @@ public abstract class Ability
             _unattached.StormBoltAbilityMarker = member.StormBoltAbilityMarker;
             _unattached.BlizzardAbilityMarker = member.BlizzardAbilityMarker;
             _unattached.ChannelAbilityMarker = member.ChannelAbilityMarker;
+            _unattached.AlternateFormAbilityMarker = member.AlternateFormAbilityMarker;
+            _unattached.RoboGoblinAbilityMarker = member.RoboGoblinAbilityMarker;
+            _unattached.AlternateFormBaseCode = member.AlternateFormBaseCode;
+            _unattached.AlternateFormReverseScanRemaining = member.AlternateFormReverseScanRemaining;
+            _unattached.AlternateFormUndeadScanRemaining = member.AlternateFormUndeadScanRemaining;
+            _unattached.AlternateFormStoneRegen = member.AlternateFormStoneRegen;
+            _unattached.AlternateFormCorporealScanRemaining = member.AlternateFormCorporealScanRemaining;
+            _unattached.AlternateFormBurrowInvisible = member.AlternateFormBurrowInvisible;
+            _unattached.AlternateFormStoneImmune = member.AlternateFormStoneImmune;
+            _unattached.AlternateFormRestSnared = member.AlternateFormRestSnared;
+            _unattached.AlternateFormCorporealEthereal = member.AlternateFormCorporealEthereal;
+            _unattached.RoboGoblinHero = member.RoboGoblinHero;
+            _unattached.RoboGoblinStrengthValue = member.RoboGoblinStrengthValue;
+            _unattached.RoboGoblinArmorValue = member.RoboGoblinArmorValue;
             _unattached.FanOfKnivesAbilityMarker = member.FanOfKnivesAbilityMarker;
             _unattached.SummonAbilityMarker = member.SummonAbilityMarker;
             _unattached.SummonBaseCode = member.SummonBaseCode;
@@ -1101,6 +1115,76 @@ public abstract class Ability
     {
         get => Member.Entity is { } channelMember ? channelMember.ChannelAbilityMarker : _unattached.ChannelAbilityMarker;
         set { if (Member.Entity is { } channelMember) channelMember.ChannelAbilityMarker = value; else _unattached.ChannelAbilityMarker = value; }
+    }
+    internal bool AlternateFormAbilityMarker
+    {
+        get => Member.Entity is { } alternateFormAbilityMarkerMember ? alternateFormAbilityMarkerMember.AlternateFormAbilityMarker : _unattached.AlternateFormAbilityMarker;
+        set { if (Member.Entity is { } alternateFormAbilityMarkerMember) alternateFormAbilityMarkerMember.AlternateFormAbilityMarker = value; else _unattached.AlternateFormAbilityMarker = value; }
+    }
+    internal bool RoboGoblinAbilityMarker
+    {
+        get => Member.Entity is { } roboGoblinAbilityMarkerMember ? roboGoblinAbilityMarkerMember.RoboGoblinAbilityMarker : _unattached.RoboGoblinAbilityMarker;
+        set { if (Member.Entity is { } roboGoblinAbilityMarkerMember) roboGoblinAbilityMarkerMember.RoboGoblinAbilityMarker = value; else _unattached.RoboGoblinAbilityMarker = value; }
+    }
+    internal string AlternateFormBaseCode
+    {
+        get => Member.Entity is { } alternateFormBaseCodeMember ? alternateFormBaseCodeMember.AlternateFormBaseCode : _unattached.AlternateFormBaseCode;
+        set { if (Member.Entity is { } alternateFormBaseCodeMember) alternateFormBaseCodeMember.AlternateFormBaseCode = value; else _unattached.AlternateFormBaseCode = value; }
+    }
+    internal double AlternateFormReverseScanRemaining
+    {
+        get => Member.Entity is { } alternateFormReverseScanRemainingMember ? alternateFormReverseScanRemainingMember.AlternateFormReverseScanRemaining : _unattached.AlternateFormReverseScanRemaining;
+        set { if (Member.Entity is { } alternateFormReverseScanRemainingMember) alternateFormReverseScanRemainingMember.AlternateFormReverseScanRemaining = value; else _unattached.AlternateFormReverseScanRemaining = value; }
+    }
+    internal float AlternateFormUndeadScanRemaining
+    {
+        get => Member.Entity is { } alternateFormUndeadScanRemainingMember ? alternateFormUndeadScanRemainingMember.AlternateFormUndeadScanRemaining : _unattached.AlternateFormUndeadScanRemaining;
+        set { if (Member.Entity is { } alternateFormUndeadScanRemainingMember) alternateFormUndeadScanRemainingMember.AlternateFormUndeadScanRemaining = value; else _unattached.AlternateFormUndeadScanRemaining = value; }
+    }
+    internal float AlternateFormStoneRegen
+    {
+        get => Member.Entity is { } alternateFormStoneRegenMember ? alternateFormStoneRegenMember.AlternateFormStoneRegen : _unattached.AlternateFormStoneRegen;
+        set { if (Member.Entity is { } alternateFormStoneRegenMember) alternateFormStoneRegenMember.AlternateFormStoneRegen = value; else _unattached.AlternateFormStoneRegen = value; }
+    }
+    internal float AlternateFormCorporealScanRemaining
+    {
+        get => Member.Entity is { } alternateFormCorporealScanRemainingMember ? alternateFormCorporealScanRemainingMember.AlternateFormCorporealScanRemaining : _unattached.AlternateFormCorporealScanRemaining;
+        set { if (Member.Entity is { } alternateFormCorporealScanRemainingMember) alternateFormCorporealScanRemainingMember.AlternateFormCorporealScanRemaining = value; else _unattached.AlternateFormCorporealScanRemaining = value; }
+    }
+    internal bool AlternateFormBurrowInvisible
+    {
+        get => Member.Entity is { } alternateFormBurrowInvisibleMember ? alternateFormBurrowInvisibleMember.AlternateFormBurrowInvisible : _unattached.AlternateFormBurrowInvisible;
+        set { if (Member.Entity is { } alternateFormBurrowInvisibleMember) alternateFormBurrowInvisibleMember.AlternateFormBurrowInvisible = value; else _unattached.AlternateFormBurrowInvisible = value; }
+    }
+    internal bool AlternateFormStoneImmune
+    {
+        get => Member.Entity is { } alternateFormStoneImmuneMember ? alternateFormStoneImmuneMember.AlternateFormStoneImmune : _unattached.AlternateFormStoneImmune;
+        set { if (Member.Entity is { } alternateFormStoneImmuneMember) alternateFormStoneImmuneMember.AlternateFormStoneImmune = value; else _unattached.AlternateFormStoneImmune = value; }
+    }
+    internal bool AlternateFormRestSnared
+    {
+        get => Member.Entity is { } alternateFormRestSnaredMember ? alternateFormRestSnaredMember.AlternateFormRestSnared : _unattached.AlternateFormRestSnared;
+        set { if (Member.Entity is { } alternateFormRestSnaredMember) alternateFormRestSnaredMember.AlternateFormRestSnared = value; else _unattached.AlternateFormRestSnared = value; }
+    }
+    internal bool AlternateFormCorporealEthereal
+    {
+        get => Member.Entity is { } alternateFormCorporealEtherealMember ? alternateFormCorporealEtherealMember.AlternateFormCorporealEthereal : _unattached.AlternateFormCorporealEthereal;
+        set { if (Member.Entity is { } alternateFormCorporealEtherealMember) alternateFormCorporealEtherealMember.AlternateFormCorporealEthereal = value; else _unattached.AlternateFormCorporealEthereal = value; }
+    }
+    internal Hero RoboGoblinHero
+    {
+        get => Member.Entity is { } roboGoblinHeroMember ? roboGoblinHeroMember.RoboGoblinHero : _unattached.RoboGoblinHero;
+        set { if (Member.Entity is { } roboGoblinHeroMember) roboGoblinHeroMember.RoboGoblinHero = value; else _unattached.RoboGoblinHero = value; }
+    }
+    internal int RoboGoblinStrengthValue
+    {
+        get => Member.Entity is { } roboGoblinStrengthValueMember ? roboGoblinStrengthValueMember.RoboGoblinStrengthValue : _unattached.RoboGoblinStrengthValue;
+        set { if (Member.Entity is { } roboGoblinStrengthValueMember) roboGoblinStrengthValueMember.RoboGoblinStrengthValue = value; else _unattached.RoboGoblinStrengthValue = value; }
+    }
+    internal float RoboGoblinArmorValue
+    {
+        get => Member.Entity is { } roboGoblinArmorValueMember ? roboGoblinArmorValueMember.RoboGoblinArmorValue : _unattached.RoboGoblinArmorValue;
+        set { if (Member.Entity is { } roboGoblinArmorValueMember) roboGoblinArmorValueMember.RoboGoblinArmorValue = value; else _unattached.RoboGoblinArmorValue = value; }
     }
     internal bool FanOfKnivesAbilityMarker
     {
