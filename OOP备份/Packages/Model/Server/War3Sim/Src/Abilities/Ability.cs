@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using System;
+﻿﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3;
@@ -1755,13 +1755,13 @@ public abstract class Ability
     // Do not synthesize spell events, costs, orders or cooldowns for permanent bonuses.
 
 
-    protected float ObjectDataArtLifeSpan => AbilityValueDispatch.ObjectDataArtLifeSpan(this);
+    internal float ObjectDataArtLifeSpan => AbilityValueDispatch.ObjectDataArtLifeSpan(this);
     protected internal float ObjectDataArtLifeSpanAccess => ObjectDataArtLifeSpan;
     public void PlayInstantItemEffect(UnitLegacy target, Vec2 point) => AbilitySystem.PlayInstantItemEffect(this, target, point);
     internal void SpawnAttachedArts(IReadOnlyList<string> arts, UnitLegacy target, IReadOnlyList<string> attachments,
         IReadOnlyList<string> exclude = null, string excludeAttachment = null)
         => AbilitySystem.SpawnAttachedArts(this, arts, target, attachments, exclude, excludeAttachment);
-    protected void SpawnAttachedArt(string art, UnitLegacy target, IReadOnlyList<string> attachments, float lifeSpan)
+    internal void SpawnAttachedArt(string art, UnitLegacy target, IReadOnlyList<string> attachments, float lifeSpan)
         => AbilitySystem.SpawnAttachedArt(this, art, target, attachments, lifeSpan);
     internal void SpawnSpecialArts(UnitLegacy target) => AbilitySystem.SpawnSpecialArts(this, target);
     protected UnitLegacy ResolveSpecialArtTarget(string art, UnitLegacy target) => AbilitySystem.ResolveSpecialArtTarget(this, art, target);
