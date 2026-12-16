@@ -43,23 +43,23 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 ## 3. 剩余规模
 
-`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**76 个文件 / 7,519 行**。
+`OOP备份/` 保存尚未实体化的 War3 逻辑当前快照（只收普通 class，不收 enum/static class/struct/Entity）。同步数据见其 `README.md`：**76 个文件 / 7,463 行**。
 
 | 区域 | 文件 | 行数 |
 | --- | ---: | ---: |
-| 运行时技能装配（Simulation/Configuration） | 10 | 780 |
+| 运行时技能装配（Simulation/Configuration） | 10 | 712 |
 | 视图层（ModelView/Client/GameView） | 2 | 225 |
 | 路径镜像（Src/Core/Pathing） | 0 | 0 |
 | Jass 门面（JassEconomy） | 1 | 141 |
 | 技能与 Buff（Src/Skills） | 22 | 759 |
-| 能力（Src/Abilities） | 16 | 3,611 |
+| 能力（Src/Abilities） | 16 | 3,623 |
 | 单位（UnitLegacy 分片） | 11 | 730 |
 | 资源（Src/Resources） | 1 | 74 |
 | 世界门面（World.cs） | 1 | 590 |
 | 订单族（Src/Orders） | 9 | 477 |
 | 其它 | 3 | 132 |
 
-最大文件：`ObjectDataBuff.cs` 1,371、`Ability.cs` 1,290、`World.cs` 590、`ObjectDataAbility.cs` 313、`MapSelectionWidgets.cs` 207、`UnitLegacy.Facade.cs` 171、`ConstructionProgress.cs` 170、`RuntimeAlternateFormAbility.cs` 151、`RuntimeMonsoonAbility.cs` 147。
+最大文件：`ObjectDataBuff.cs` 1,371、`Ability.cs` 1,296、`World.cs` 590、`ObjectDataAbility.cs` 319、`MapSelectionWidgets.cs` 207、`UnitLegacy.Facade.cs` 171、`ConstructionProgress.cs` 170、`RuntimeAlternateFormAbility.cs` 151、`RuntimeMonsoonAbility.cs` 147。
 
 剩余的结构性 OOP 集中在 `CProximityMap`、视图 `*Frame`、`ConstructionProgress` 的种子/回调已进 `War3ConstructionState`，剩余薄转发；`MovementExecution`、`War3Camera`、`UnitSceneComponent`、`War3CommandInteractionComponent`、`War3TerrainConfig`、`GameUserSettings`、`GlueModelLayer`、`War3UiTextureResolver` 已是句柄/数据 struct，不属于残余；`ChatFrame` 的聊天历史/帧池已进 `War3ChatFrameState`；`War3LoadingScreenRenderer` 已拆成 `War3LoadingScreenState` 实体 + 句柄 struct + 渲染系统；`MapWorldBuilder` 已拆成 `MapWorldBuilderState` 实体 + 句柄 struct + `MapWorldBuilderSystem` 扩展方法；`War3UnitType` 已改为 struct 配置数据；`CProximityMap` 已拆成 `CProximityMapStorage` 实体 + 句柄 struct，`CBaseMap` 抽象类已删除；`CLrPathingSys` 与 `CLrPathingAcc` 已改为 `War3PathingState` 子 Entity；`NativeAgentSpatialQuery` 已改为 `War3SpatialMirrorState` 子 Entity，`SearchEngine`/`PathCursor` 已改为 Entity，`NativeRelationClock` 已改为 Entity，`NativeRelationClockTimer` 独立文件；`NativeRng`/`NativeScriptRandom` 已改为 Entity，`Pyramid` 已改为 `War3SpatialMirrorState` 子 Entity，`PyramidCtx` 已改为 Entity，`PyramidLevel` 已改为 struct，`NativeFineSlotCursor` 已改为 Entity；`CAgent` 已改为 struct，`CellRecordTable` 已独立文件出 `Pyramid.cs`，`CTask`/`CTaskPoint` 已改为 struct，`TaskOwner` 已改为 Entity，`MotionHost` 已改为 struct，`IpseTypes` 的 `PoPoint`/`PoPointPool`/`PrRelation`/`RlAgent` 已改为 Entity，`CUnit` 与 `NativeRelationClockTimer` 已改为 Entity，原生镜像 `CAbilityAttack`/`CAbilitySleepAlways` 已删除，睡眠标志/计数器/视觉列表/订阅已迁入 `UnitSleepState`，`CAbilityAttack`/`CAbilityMove` 的可变字段迁入 `AbilityAspect` 的 `Attack`/`Move` 状态结构并在摘除时回存分离态，`Buff` 的 Caster/SourceAbility/视觉缓存与 `ObjectDataBuff` 增量已迁入 `AbilityAspect.Buff`，`CAbilityWarp`/`CAbilityRally`/`CAbilityGoldMineBase` 专用状态迁入 `AbilityAspect` 并在摘除时回存，清理 `RuntimeHarvestAbility` 未使用残留字段，删除 `AbilityDisplayBuff` 与 `RuntimePassiveFallbackAbility`（改为 `ObjectDataBuff` 展示标记与 `ObjectDataAbility` 分派），删除 `RuntimeInvulnerableAbility`/`RuntimeMaxLifeBonusAbility`/`RuntimeMaxManaBonusAbility`/`RuntimeMagicImmunityAbility`/`RuntimeLocustAbility`/`RuntimeEtherealAbility`/`RuntimeGhostAbility`/`RuntimePassiveDefenseAbility`/`RuntimePermanentInvisibilityAbility`/`RuntimeInvisibleGhostAbility`/`RuntimeFlareAbility`/`RuntimeRevengeAbility`/`RuntimePermanentAttributeAbility`（按 rawcode 由 `ObjectDataAbility` 分派），`OccupancyRecord` 字段已折入 `CellRecordTable.Record`，`Hero` 分离态进度已并入 `AbilityUnattachedState`；`Ability` 的字段/配置已全部并入 `AbilityUnattachedState` 结构，`PermanentReferenceCount`/`IsTechTreeLocked` 已迁入 `AbilityAspect`；`NativeAgentSpatialQueryContext`/`PathingOwnerHistory` 已改为 struct；`CargoHold.cs` 未使用的旧 `UnitCargoHoldDataAwakeSystem` 已删除；`TreeState` 已拆成 `TreeStateStorage` 实体 + 句柄 struct；`MeleeHudController` 已改为只读句柄 struct，宿主/命令源/命令路由/UiSounds 在 `War3HudScreenState`；`War3ObjectData` 已拆成 `War3ObjectDataStorage` 实体 + 句柄 struct，字典/元数据挂到 `War3GameDataSource` 子实体；`War3TypeData` 读表类族已统一为 `War3TypeDataStorage` 实体 + 句柄 struct，旧子类已删除；`MapSelectionScreen` 已拆成 `MapSelectionViewState` 实体 + 只读句柄 struct，自定义 FDF 控件移入 `MapSelectionWidgets.cs`；`War3GameScene` 45 个 partial 已整体改为 Entity，`SmokeBuildOrder` 独立文件；`GameHudScreen` 已改为 Entity，委托字段收进 `GameHudScreenHooks`；`TargetAttackExecution` 已改为 readonly struct；`AllianceDialogFrame`/`QuestDialogFrame`/`ChatFrame`/`RaceSelectionDialogFrame` 已拆成状态实体 + 只读句柄 struct，槽位/列表行/菱形控件与宿主帧移入 `MapSelectionWidgets.cs`。
 
