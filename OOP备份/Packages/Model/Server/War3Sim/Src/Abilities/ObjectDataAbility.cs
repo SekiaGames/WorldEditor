@@ -92,6 +92,19 @@ public sealed class ObjectDataAbility : Ability
         ability.VenomSpearSlowPoisonStacking = slowPoisonStacking;
         return ability;
     }
+    public static ObjectDataAbility OrbAttack(ET.OpenWC3.Game.War3ObjectData objects, ET.OpenWC3.Game.RuntimeOrbKind kind)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.OrbAttackMarker = true;
+        ability.OrbAttackKind = kind;
+        return ability;
+    }
+    public static ObjectDataAbility AttackModOrb(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.AttackModOrbMarker = true;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

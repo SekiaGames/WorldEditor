@@ -256,6 +256,9 @@ public abstract class Ability
             _unattached.VenomSpearSlowPoisonStacking = member.VenomSpearSlowPoisonStacking;
             _unattached.IncineratePrepaidTarget = member.IncineratePrepaidTarget;
             _unattached.HexTransformationTypeId = member.HexTransformationTypeId;
+            _unattached.OrbAttackMarker = member.OrbAttackMarker;
+            _unattached.OrbAttackKind = member.OrbAttackKind;
+            _unattached.AttackModOrbMarker = member.AttackModOrbMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -785,6 +788,21 @@ public abstract class Ability
     {
         get => Member.Entity is { } hexMember ? hexMember.HexTransformationTypeId??"" : _unattached.HexTransformationTypeId??"";
         set { if (Member.Entity is { } hexMember) hexMember.HexTransformationTypeId = value; else _unattached.HexTransformationTypeId = value; }
+    }
+    internal bool OrbAttackMarker
+    {
+        get => Member.Entity is { } orbAttackMember ? orbAttackMember.OrbAttackMarker : _unattached.OrbAttackMarker;
+        set { if (Member.Entity is { } orbAttackMember) orbAttackMember.OrbAttackMarker = value; else _unattached.OrbAttackMarker = value; }
+    }
+    internal ET.OpenWC3.Game.RuntimeOrbKind OrbAttackKind
+    {
+        get => Member.Entity is { } orbKindMember ? orbKindMember.OrbAttackKind : _unattached.OrbAttackKind;
+        set { if (Member.Entity is { } orbKindMember) orbKindMember.OrbAttackKind = value; else _unattached.OrbAttackKind = value; }
+    }
+    internal bool AttackModOrbMarker
+    {
+        get => Member.Entity is { } attackModMember ? attackModMember.AttackModOrbMarker : _unattached.AttackModOrbMarker;
+        set { if (Member.Entity is { } attackModMember) attackModMember.AttackModOrbMarker = value; else _unattached.AttackModOrbMarker = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;
