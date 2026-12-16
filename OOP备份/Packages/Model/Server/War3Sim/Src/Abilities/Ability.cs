@@ -259,6 +259,11 @@ public abstract class Ability
             _unattached.OrbAttackMarker = member.OrbAttackMarker;
             _unattached.OrbAttackKind = member.OrbAttackKind;
             _unattached.AttackModOrbMarker = member.AttackModOrbMarker;
+            _unattached.PhoenixEggAbilityMarker = member.PhoenixEggAbilityMarker;
+            _unattached.PhoenixEggMorphPending = member.PhoenixEggMorphPending;
+            _unattached.PhoenixEggMorphPauseApplied = member.PhoenixEggMorphPauseApplied;
+            _unattached.PhoenixEggDismissed = member.PhoenixEggDismissed;
+            _unattached.PhoenixEggSummoner = member.PhoenixEggSummoner;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -803,6 +808,31 @@ public abstract class Ability
     {
         get => Member.Entity is { } attackModMember ? attackModMember.AttackModOrbMarker : _unattached.AttackModOrbMarker;
         set { if (Member.Entity is { } attackModMember) attackModMember.AttackModOrbMarker = value; else _unattached.AttackModOrbMarker = value; }
+    }
+    internal bool PhoenixEggAbilityMarker
+    {
+        get => Member.Entity is { } phoenixAbilityMember ? phoenixAbilityMember.PhoenixEggAbilityMarker : _unattached.PhoenixEggAbilityMarker;
+        set { if (Member.Entity is { } phoenixAbilityMember) phoenixAbilityMember.PhoenixEggAbilityMarker = value; else _unattached.PhoenixEggAbilityMarker = value; }
+    }
+    internal bool PhoenixEggMorphPending
+    {
+        get => Member.Entity is { } phoenixPendingMember ? phoenixPendingMember.PhoenixEggMorphPending : _unattached.PhoenixEggMorphPending;
+        set { if (Member.Entity is { } phoenixPendingMember) phoenixPendingMember.PhoenixEggMorphPending = value; else _unattached.PhoenixEggMorphPending = value; }
+    }
+    internal bool PhoenixEggMorphPauseApplied
+    {
+        get => Member.Entity is { } phoenixPauseMember ? phoenixPauseMember.PhoenixEggMorphPauseApplied : _unattached.PhoenixEggMorphPauseApplied;
+        set { if (Member.Entity is { } phoenixPauseMember) phoenixPauseMember.PhoenixEggMorphPauseApplied = value; else _unattached.PhoenixEggMorphPauseApplied = value; }
+    }
+    internal bool PhoenixEggDismissed
+    {
+        get => Member.Entity is { } phoenixDismissedMember ? phoenixDismissedMember.PhoenixEggDismissed : _unattached.PhoenixEggDismissed;
+        set { if (Member.Entity is { } phoenixDismissedMember) phoenixDismissedMember.PhoenixEggDismissed = value; else _unattached.PhoenixEggDismissed = value; }
+    }
+    internal UnitLegacy PhoenixEggSummoner
+    {
+        get => Member.Entity is { } phoenixSummonerMember ? phoenixSummonerMember.PhoenixEggSummoner : _unattached.PhoenixEggSummoner;
+        set { if (Member.Entity is { } phoenixSummonerMember) phoenixSummonerMember.PhoenixEggSummoner = value; else _unattached.PhoenixEggSummoner = value; }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

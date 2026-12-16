@@ -105,6 +105,15 @@ public sealed class ObjectDataAbility : Ability
         ability.AttackModOrbMarker = true;
         return ability;
     }
+    public static ObjectDataAbility PhoenixEgg(ET.OpenWC3.Game.War3ObjectData objects, UnitLegacy summoner = null)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability._isPassiveOverride = true;
+        ability.NativeCommandProviderEmpty = true;
+        ability.PhoenixEggAbilityMarker = true;
+        ability.PhoenixEggSummoner = summoner;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
