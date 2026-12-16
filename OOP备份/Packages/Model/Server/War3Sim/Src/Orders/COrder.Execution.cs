@@ -54,6 +54,7 @@ public partial class COrder
             _ when SpecialKind == COrderSpecialKind.InjuryFlee => $"受伤撤离->{InjuryDestination}",
             _ when SpecialKind == COrderSpecialKind.Build => $"建造->{ConstructionPoint}",
             _ when SpecialKind == COrderSpecialKind.ResumeConstruction => "继续建造",
+            _ when SpecialKind == COrderSpecialKind.Cast => $"施放 {CastAbility?.Name}" + (CastTarget != null ? $"→{CastTarget.Name}" : ""),
             _ => base.ToString()
         };
     }

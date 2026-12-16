@@ -60,6 +60,6 @@ public sealed partial class UnitLegacy
     public bool UsesMovementAnimationClock => _animation.UsesMovementClock(HasMovementAnimationComponent);
     public int AttackAnimationBehaviorVersion => _animation.AttackBehaviorVersion;
     public bool AttackAnimationRequested => _animation.AttackRequested;
-    public CastOrder CastAnimationRequest => _animation.CastRequest;
+    public COrder CastAnimationRequest => _animation.CastRequest;
     public int CastAnimationBehaviorVersion => _animation.CastBehaviorVersion;
 }

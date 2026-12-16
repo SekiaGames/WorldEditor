@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 namespace ET.OpenWC3;
 
 using ET.StandalonePathing.Unit;
@@ -71,6 +72,38 @@ public partial class COrder
     internal Func<UnitLegacy,CPathingFootprint?,bool> ConstructionContactReached { get => _state.ConstructionContactReached; set => _state.ConstructionContactReached = value; }
     internal int ConstructionApproachStallTicks { get => _state.ConstructionApproachStallTicks; set => _state.ConstructionApproachStallTicks = value; }
     internal bool ConstructionArrived { get => _state.ConstructionArrived; set => _state.ConstructionArrived = value; }
+    public Ability CastAbility { get => _state.CastAbility; set => _state.CastAbility = value; }
+    public bool CastAutomatic { get => _state.CastAutomatic; set => _state.CastAutomatic = value; }
+    public UnitLegacy CastTarget
+    {
+        get => _state.CastTarget;
+        set
+        {
+            if (ReferenceEquals(_state.CastTarget, value)) return;
+            _state.CastTarget = value;
+            NotifyTargetChanged();
+        }
+    }
+    public object CastDestructableTarget { get => _state.CastDestructableTarget; set => _state.CastDestructableTarget = value; }
+    public Vec2 CastPoint { get => _state.CastPoint; set => _state.CastPoint = value; }
+    internal bool CastCheckedBeforeQueue { get => _state.CastCheckedBeforeQueue; set => _state.CastCheckedBeforeQueue = value; }
+    internal bool CastStarted { get => _state.CastStarted; set => _state.CastStarted = value; }
+    internal bool CastEffectCommitted { get => _state.CastEffectCommitted; set => _state.CastEffectCommitted = value; }
+    internal bool CastWaitingForCastReady { get => _state.CastWaitingForCastReady; set => _state.CastWaitingForCastReady = value; }
+    public float CastPointDuration { get => _state.CastPointDuration; internal set => _state.CastPointDuration = value; }
+    public float CastPointRemaining { get => _state.CastPointRemaining; internal set => _state.CastPointRemaining = value; }
+    internal float CastBackswingRemaining { get => _state.CastBackswingRemaining; set => _state.CastBackswingRemaining = value; }
+    internal bool CastBecameChanneling { get => _state.CastBecameChanneling; set => _state.CastBecameChanneling = value; }
+    public bool CastAnimationPlaybackRequested { get => _state.CastAnimationPlaybackRequested; internal set => _state.CastAnimationPlaybackRequested = value; }
+    internal MovementExecution CastApproachMove { get => _state.CastApproachMove; set => _state.CastApproachMove = value; }
+    internal bool CastApproachStarted { get => _state.CastApproachStarted; set => _state.CastApproachStarted = value; }
+    public bool IsInCastPoint => SpecialKind == COrderSpecialKind.Cast && CastStarted && !CastWaitingForCastReady && !CastEffectCommitted;
+    public bool IsInBackswing => SpecialKind == COrderSpecialKind.Cast && CastEffectCommitted && CastAbility?.IsChanneling != true
+        && CastBackswingRemaining > 0f;
+    public string CastAnimationPrimaryTag => CastAbility?.CastAnimationPrimaryTag ?? "Spell";
+    public IReadOnlyList<string> CastAnimationSecondaryTags => CastAbility?.CastAnimationSecondaryTags ?? Array.Empty<string>();
+    public int CastAnimationPhase => CastAbility?.IsChanneling == true ? 2 : IsInBackswing && CastBecameChanneling ? 3 : 1;
+    public bool HasCastBegun => CastStarted;
 
     public COrder() { }
     public COrder(int command, int source = 0) =>

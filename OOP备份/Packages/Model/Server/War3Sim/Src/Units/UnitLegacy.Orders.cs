@@ -23,7 +23,7 @@ public sealed partial class UnitLegacy
         return Abilities.IsExactRegistration(a, registration);
     }
     public void ForceCast<T>(UnitLegacy target = null, Vec2 point = default) where T : Ability
-    { var ab = Abilities.Get<T>(); if (ab != null) this.ForceIssue(new CastOrder { Ability = ab, Target = target, Point = point }); }
+    { var ab = Abilities.Get<T>(); if (ab != null) this.ForceIssue(CastOrderSystem.Create(ab, target, point)); }
     public int QueuedOrderCount => HasOrders ? OrdersRaw.Queue.Count : 0;
     public string QueuedOrderKinds
     {

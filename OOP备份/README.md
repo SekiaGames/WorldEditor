@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 40 个、总行数 6,910 行（仅 .cs，按行计数）。其中普通类 54 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 39 个、总行数 6,865 行（仅 .cs，按行计数）。其中普通类 53 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -16,8 +16,9 @@
 - `Packages/Model/Server/War3Sim/JassEconomy/PlayerHarvestOrder.cs` — 141 行
 - `Packages/Model/Server/War3Sim/Src/Skills/Hero.cs` — 121 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 111 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.TypeFields.cs` — 102 行
-- `Packages/Model/Server/War3Sim/Src/Abilities/CAbilityMove.cs` — 98 行
+
 
 
 
@@ -270,14 +271,13 @@
 
 - `Packages/Model/Server/War3Sim/Src/Resources/War3ArchiveLease.cs` — 74 行
 
-### 订单族（Src/Orders）（6 个，380 行）
+### 订单族（Src/Orders）（5 个，335 行）
 
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 81 行
-- `Packages/Model/Server/War3Sim/Src/Orders/CastOrder.cs` — 79 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 60 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 61 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 51 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 31 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 78 行
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 111 行
 
 ### 其它（3 个，132 行）
 
