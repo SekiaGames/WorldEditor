@@ -60,7 +60,7 @@ sealed class MapRowButton : ButtonFrame
 }
 
 [EnableClass]
-sealed class AllianceSlotWidget
+struct AllianceSlotWidget
 {
     public int Index;
     public UiFrame Root;
@@ -175,7 +175,7 @@ sealed class QuestRow
     }
 
     [EnableClass]
-sealed class ObjectiveRow
+readonly struct ObjectiveRow
     {
         public readonly UiFrame Root;
         public readonly StringFrame Title;

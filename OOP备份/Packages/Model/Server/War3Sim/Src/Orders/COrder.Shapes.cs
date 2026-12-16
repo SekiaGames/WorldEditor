@@ -74,8 +74,3 @@ public partial class COrderTarget : COrder
 }
 
 
-
-public class COrderTarget2 : COrderTarget
-{
-    public NativeListHead TargetIds2 = NativeListHead.Empty;
-}
