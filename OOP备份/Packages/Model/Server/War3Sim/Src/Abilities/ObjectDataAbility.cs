@@ -237,6 +237,13 @@ public sealed class ObjectDataAbility : Ability
         ability.FanOfKnivesAbilityMarker = true;
         return ability;
     }
+    public static ObjectDataAbility Summon(ET.OpenWC3.Game.War3ObjectData objects, string baseCode)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.SummonAbilityMarker = true;
+        ability.SummonBaseCode = baseCode;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();

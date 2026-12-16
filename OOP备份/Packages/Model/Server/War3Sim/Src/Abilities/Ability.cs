@@ -306,6 +306,9 @@ public abstract class Ability
             _unattached.LocustSwarmAgentMaximumUnitsPerTarget = member.LocustSwarmAgentMaximumUnitsPerTarget;
             _unattached.StormBoltAbilityMarker = member.StormBoltAbilityMarker;
             _unattached.FanOfKnivesAbilityMarker = member.FanOfKnivesAbilityMarker;
+            _unattached.SummonAbilityMarker = member.SummonAbilityMarker;
+            _unattached.SummonBaseCode = member.SummonBaseCode;
+            _unattached.SummonActiveSummons = member.SummonActiveSummons;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -1091,6 +1094,24 @@ public abstract class Ability
     {
         get => Member.Entity is { } fanOfKnivesMember ? fanOfKnivesMember.FanOfKnivesAbilityMarker : _unattached.FanOfKnivesAbilityMarker;
         set { if (Member.Entity is { } fanOfKnivesMember) fanOfKnivesMember.FanOfKnivesAbilityMarker = value; else _unattached.FanOfKnivesAbilityMarker = value; }
+    }
+    internal bool SummonAbilityMarker
+    {
+        get => Member.Entity is { } summonMember ? summonMember.SummonAbilityMarker : _unattached.SummonAbilityMarker;
+        set { if (Member.Entity is { } summonMember) summonMember.SummonAbilityMarker = value; else _unattached.SummonAbilityMarker = value; }
+    }
+    internal string SummonBaseCode
+    {
+        get => Member.Entity is { } summonCodeMember ? summonCodeMember.SummonBaseCode??"" : _unattached.SummonBaseCode??"";
+        set { if (Member.Entity is { } summonCodeMember) summonCodeMember.SummonBaseCode = value; else _unattached.SummonBaseCode = value; }
+    }
+    internal List<UnitLegacy> SummonActiveSummons
+    {
+        get
+        {
+            if (Member.Entity is { } summonListMember) return summonListMember.SummonActiveSummons ??= new();
+            return _unattached.SummonActiveSummons ??= new();
+        }
     }
     public bool UsesCastOrderTiming=>true;
     public bool IsCastReady(UnitLegacy target)=>true;

@@ -100,21 +100,3 @@ public sealed class RuntimeBlizzardAbility(War3ObjectData objects) : Ability
         return "";
     }
 }
-
-public sealed class RuntimeSummonAbility(War3ObjectData objects,string baseCode) : Ability
-{
-    internal War3ObjectData Objects=>objects;
-    internal readonly List<UnitLegacy> _activeSummons=new();
-    public string BaseCode=>baseCode;
-    // Only actual active summon templates have a periodic computer spell policy.
-    // UnitID also occurs on production, cargo, death and conversion abilities;
-    // specialization alone must never grant those templates an AI cast policy.
-    public bool HasComputerCastPolicy { get; } = baseCode.ToLowerInvariant() is
-        "ahwe" or "ahpx" or "aosf" or "aest" or "ansg" or "ansq" or "answ"
-        or "anwm" or "aslp" or "arsg" or "arsq" or "arsw" or "aosw"
-        or "acs7" or "acs8" or "auin";
-    public AbilityTargetMode ResolveTargetMode=>baseCode is "AEfn" or "AUin"
-        ?AbilityTargetMode.Point:AbilityTargetMode.None;
-
-
-}
