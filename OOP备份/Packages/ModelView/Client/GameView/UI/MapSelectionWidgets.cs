@@ -93,7 +93,7 @@ sealed class ScrollHotzone : UiFrame, IScrollTarget
     }
 
     [EnableClass]
-sealed class QuestRow
+struct QuestRow
     {
         public readonly UiFrame Root;
         readonly Func<string, string, string> _strings;
@@ -107,11 +107,12 @@ sealed class QuestRow
 
         public QuestRow(FdfUiFactory fdf, IUiTextureResolver textures, ITexture undiscoveredIcon,
             UiFrame container, string suffix, Action<JassGameNatives.QuestView> select,
-            Func<string, string, string> strings)
+            Func<JassGameNatives.QuestView> currentQuest, Func<string, string, string> strings)
         {
             _strings = strings;
             _textures = textures;
             _undiscoveredIcon = undiscoveredIcon;
+            _quest = default;
             Root = fdf.Create("QuestListItem", container, suffix)
                 ?? throw new InvalidOperationException("QuestListItem template missing");
             UiFrameTextStyle.UseNativeFontHeight(Root);
@@ -119,7 +120,7 @@ sealed class QuestRow
             var clickRegion = new ButtonFrame("QuestRowClickRegion" + suffix);
             Root.InsertChild(0, clickRegion);
             clickRegion.SetAllPoints(Root);
-            clickRegion.Clicked += _ => select(_quest);
+            clickRegion.Clicked += _ => select(currentQuest());
             _button = Root.FindByName<ButtonFrame>("QuestListItemButton" + suffix);
             _title = Root.FindByName<StringFrame>("QuestListItemTitle" + suffix);
             if (_title != null) _title.TruncateWidth = FdfScale.S(.145f);
@@ -128,8 +129,10 @@ sealed class QuestRow
             _failed = Root.FindByName<TextureFrame>("QuestListItemFailedHighlight" + suffix);
             _completed = Root.FindByName<TextureFrame>("QuestListItemCompletedHighlight" + suffix);
             _selected = Root.FindByName<TextureFrame>("QuestListItemSelectedHighlight" + suffix);
-            if (_button != null) _button.Clicked += _ => select(_quest);
+            if (_button != null) _button.Clicked += _ => select(currentQuest());
         }
+
+        internal JassGameNatives.QuestView BoundQuest => _quest;
 
         static void MakeVisualsTransparent(UiFrame frame)
         {

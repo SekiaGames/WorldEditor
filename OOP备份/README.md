@@ -2,7 +2,7 @@
 
 存放**尚未实体化**的 War3 逻辑（普通 class 形状）的当前快照，用于评估迁移工作量。已放回 Launcher 的：Entity/Component/Event、enum、static class（扩展方法）、struct、不可变数据常量（`[StaticField]` readonly）。本目录不再收录 enum 与 static class。
 
-文件 24 个、总行数 6,410 行（仅 .cs，按行计数）。其中普通类 33 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
+文件 22 个、总行数 6,383 行（仅 .cs，按行计数）。其中普通类 30 个（含多类文件）；文件数只在“整个类被删掉”时才下降，类内行为外迁只影响行数。
 
 ## 最大的 12 个文件
 
@@ -10,7 +10,7 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,605 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 - `Packages/Model/Server/War3Sim/Src/Core/World.cs` — 590 行
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 210 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 183 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
@@ -19,216 +19,15 @@
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Lifecycle.cs` — 68 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Animation.cs` — 65 行
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## 按区域统计
 
 ### 运行时技能装配（Simulation/Configuration）（0 个，0 行）
 
+### 视图层（ModelView/Client/GameView）（1 个，210 行）
 
-### 视图层（ModelView/Client/GameView）（1 个，207 行）
-
-- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 207 行
-
-
-
-
-
-
-
+- `Packages/ModelView/Client/GameView/UI/MapSelectionWidgets.cs` — 210 行
 
 ### 路径镜像（Src/Core/Pathing）（0 个，0 行）
-
 
 ### 世界门面（Src/Core/World.cs）（1 个，590 行）
 
@@ -236,10 +35,7 @@
 
 ### Jass 引擎门面（JassEconomy）（0 个，0 行）
 
-
-
 ### 技能与 Buff（Src/Skills）（0 个，0 行）
-
 
 ### 能力（Src/Abilities）（3 个，4,348 行）
 
@@ -247,7 +43,7 @@
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataBuff.cs` — 1,605 行
 - `Packages/Model/Server/War3Sim/Src/Abilities/ObjectDataAbility.cs` — 897 行
 
-### 单位（UnitLegacy 分片）（11 个，730 行）
+### 单位（UnitLegacy 分片）（9 个，700 行）
 
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Facade.cs` — 171 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.JassCompatibility.cs` — 119 行
@@ -258,22 +54,20 @@
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Orders.cs` — 44 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Yield.cs` — 39 行
 - `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.RuntimeFields.cs` — 28 行
-- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.InfoPanelName.cs` — 18 行
-- `Packages/Model/Server/War3Sim/Src/Units/UnitLegacy.Items.cs` — 12 行
 
 ### 资源（Src/Resources）（0 个，0 行）
 
-
 ### 订单族（Src/Orders）（5 个，403 行）
 
+- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 183 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Shapes.cs` — 76 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.Execution.cs` — 62 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrder.cs` — 51 行
 - `Packages/Model/Server/War3Sim/Src/Orders/COrderTarget.Execution.cs` — 31 行
-- `Packages/Model/Server/War3Sim/Src/Orders/COrder.Data.cs` — 183 行
 
 ### 其它（3 个，132 行）
 
 - `Packages/ModelView/UI/Module/GameHud/CommandEntry.cs` — 55 行
 - `Packages/Model/Share/War3Unit/Command/War3BuildQueryMessages.cs` — 42 行
 - `Packages/Model/Share/War3Unit/Command/War3PathMessages.cs` — 35 行
+
