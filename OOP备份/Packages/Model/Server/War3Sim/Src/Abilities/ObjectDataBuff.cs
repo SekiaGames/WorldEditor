@@ -492,6 +492,20 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff EnsnareBuff(float airUnitHeight, float lowerDuration = 0f,
+        bool magical = false, float meleeRange = 0f)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Magic = magical;
+        buff.BuffState.Physical = !magical;
+        buff.BuffState.SpellStealable = false;
+        buff.BuffState.EnsnareAirUnitHeight = airUnitHeight;
+        buff.BuffState.EnsnareLowerDuration = lowerDuration;
+        buff.BuffState.EnsnareMeleeRange = meleeRange;
+        buff.BuffState.EnsnareBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -534,6 +548,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsUnholyFrenzyBuffMarker => BuffState.UnholyFrenzyBuffMarker;
     internal bool IsBreathOfFireBurnBuffMarker => BuffState.BreathOfFireBurnBuffMarker;
     internal bool IsInnerFireBuffMarker => BuffState.InnerFireBuffMarker;
+    internal bool IsEnsnareBuffMarker => BuffState.EnsnareBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -635,6 +650,9 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float InnerFireDamageIncreaseFactor => BuffState.InnerFireDamageIncreaseFactor;
     internal float InnerFireArmorBonus => BuffState.InnerFireArmorBonus;
     internal float InnerFireLifeRegeneration => BuffState.InnerFireLifeRegeneration;
+    internal float EnsnareAirUnitHeight => BuffState.EnsnareAirUnitHeight;
+    internal float EnsnareLowerDuration => BuffState.EnsnareLowerDuration;
+    internal float EnsnareMeleeRange => BuffState.EnsnareMeleeRange;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;
