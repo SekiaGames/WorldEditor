@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3;
@@ -71,7 +71,7 @@ public abstract class Ability
         set { if (Member.Entity is { } hide) hide.ScriptHideCount = value; else _unattached.ScriptHideCount = value; }
     }
     public bool HiddenFromCommandCard => ScriptHideCount > 0;
-    public bool NativeCommandProviderEmpty { get => _unattached.NativeCommandProviderEmpty; protected set => _unattached.NativeCommandProviderEmpty = value; }
+    public bool NativeCommandProviderEmpty { get => _unattached.NativeCommandProviderEmpty; internal set => _unattached.NativeCommandProviderEmpty = value; }
 
     public string ContainerRawcode { get => _unattached.ContainerRawcode; set => _unattached.ContainerRawcode = value; }
     public Ability ContainerAbility { get => _unattached.ContainerAbility; set => _unattached.ContainerAbility = value; }
@@ -126,9 +126,9 @@ public abstract class Ability
     public IReadOnlyList<string> TargetArts { get => _unattached.TargetArts; internal set => _unattached.TargetArts = value; }
     // Persistent attachments can have independent lifecycles (Sphere orbs).
     public IReadOnlyList<string> LightningEffects { get => _unattached.LightningEffects; internal set => _unattached.LightningEffects = value; }
-    public bool HasPersistentTargetArts { get => _unattached.HasPersistentTargetArts; protected set => _unattached.HasPersistentTargetArts = value; }
+    public bool HasPersistentTargetArts { get => _unattached.HasPersistentTargetArts; internal set => _unattached.HasPersistentTargetArts = value; }
     internal void SetPersistentTargetArts(bool v)=>HasPersistentTargetArts=v;
-    public bool HasPersistentCasterArts { get => _unattached.HasPersistentCasterArts; protected set => _unattached.HasPersistentCasterArts = value; }
+    public bool HasPersistentCasterArts { get => _unattached.HasPersistentCasterArts; internal set => _unattached.HasPersistentCasterArts = value; }
     public IReadOnlyList<string> CasterAttachments { get => _unattached.CasterAttachments; internal set => _unattached.CasterAttachments = value; }
     public IReadOnlyList<string> TargetAttachments { get => _unattached.TargetAttachments; internal set => _unattached.TargetAttachments = value; }
     public IReadOnlyList<string> EffectAttachments { get => _unattached.EffectAttachments; internal set => _unattached.EffectAttachments = value; }
@@ -147,7 +147,7 @@ public abstract class Ability
     internal bool _castAnimationOverridden { get => _unattached._castAnimationOverridden; set => _unattached._castAnimationOverridden = value; }
     public string CastAnimationPrimaryTag => _castAnimationPrimaryTag;
     public IReadOnlyList<string> CastAnimationSecondaryTags => _castAnimationSecondaryTags;
-    protected void OverrideCastAnimation(string primary, IReadOnlyList<string> secondary)
+    internal void OverrideCastAnimation(string primary, IReadOnlyList<string> secondary)
     {
         _castAnimationOverridden = true;
         _castAnimationPrimaryTag = primary;
@@ -445,7 +445,7 @@ public abstract class Ability
     public bool PausesConstruction { get => _unattached.PausesConstruction; protected set => _unattached.PausesConstruction = value; }
     // Combat autocasts may temporarily preempt movement/attack orders and resume them
     // after the cast. Worker maintenance abilities override this to remain idle-only.
-    public bool AutoCastPreemptsOrders { get => _unattached.AutoCastPreemptsOrders; protected set => _unattached.AutoCastPreemptsOrders = value; }
+    public bool AutoCastPreemptsOrders { get => _unattached.AutoCastPreemptsOrders; internal set => _unattached.AutoCastPreemptsOrders = value; }
     // 返回自动施法订单的目标。攻击法球只消费 AutoCastActive，不需要主动找目标。
     public bool TryAcquireAutoCastTarget(out UnitLegacy target,out Vec2 point) =>
         AbilityAutoCastDispatch.TryAcquire(this, out target, out point);
@@ -514,14 +514,14 @@ public abstract class Ability
     // Spell Shield 用它消费冷却并阻止敌方法术；JASS 仍能观察到施法事件。
     public bool TryBlockIncomingAbility(Ability ability) => AbilityDispatchSystem.TryBlockIncomingAbility(this, ability);
     public int IncomingSpellBlockPriority { get => _unattached.IncomingSpellBlockPriority; protected set => _unattached.IncomingSpellBlockPriority = value; }
-    public bool ChecksSpellBlockOnImpact { get => _unattached.ChecksSpellBlockOnImpact; protected set => _unattached.ChecksSpellBlockOnImpact = value; }
+    public bool ChecksSpellBlockOnImpact { get => _unattached.ChecksSpellBlockOnImpact; internal set => _unattached.ChecksSpellBlockOnImpact = value; }
 
     public bool ProvidesResistantSkin=>false;
     public bool IgnoresNativeMagicTargetRules=>false;
     public int NativeChannelTargetOptions => AbilityDispatchSystem.NativeChannelTargetOptions(this);
-    protected bool _isPassiveOverride { get => _unattached._isPassiveOverride; set => _unattached._isPassiveOverride = value; }
+    internal bool _isPassiveOverride { get => _unattached._isPassiveOverride; set => _unattached._isPassiveOverride = value; }
     protected bool _intrinsicMorphPersistence { get => _unattached._intrinsicMorphPersistence; set => _unattached._intrinsicMorphPersistence = value; }
-    protected int _incomingDamagePriority { get => _unattached._incomingDamagePriority; set => _unattached._incomingDamagePriority = value; }
+    internal int _incomingDamagePriority { get => _unattached._incomingDamagePriority; set => _unattached._incomingDamagePriority = value; }
     internal int HardenedSkinAttempt
     {
         get => Member.Entity is { } skinMember ? skinMember.HardenedSkinAttempt : _unattached.HardenedSkinAttempt;
