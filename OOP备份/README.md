@@ -50,4 +50,5 @@
 ## 边界与未完成项
 
 - 协议消息（`War3BuildQueryMessages.cs`、`War3PathMessages.cs`）中的 `C2M_War3BuildQuery`、`M2C_War3BuildQuery`、`M2C_War3UnitPath` 是 MemoryPack/ET `MessageObject` 协议 DTO，`ProtoMessageAnalyzer` 强制 `partial class` 且继承 `MessageObject`，明确作为 Share 协议边界保留并继续计入快照，不属于战斗/经济规则；其余未纳入本快照的普通类审计与边界见 `War3Sim的oop残余.md`。
+- NativeMirror 普通类已清零：`CAbility` 改为 `Entity` 并由 `EntityRef<CAbility>` 持有，`AbilityOwnerContext`/`NativeAgentContext` 改为 struct；剩余需确认的非协议边界为 `EventContext`（池化可变事件载荷）与 `MpqArchive`（资源 IO），详见 `War3Sim的oop残余.md`。
 - `Ability` / `ObjectDataAbility` 已改为接口契约，不再计入普通类快照；`AbilityAspect` 直接实现 `ObjectDataAbility`，持有未挂接状态与 `AbilityRuntimeKind`，Buff 通过 `IsBuffKind` 区分，`Runtime*Ability` 普通类与 `AbilityAspect.Runtime` 直连均已移除。`COrder` 已改为接口并由 `OrderEntity : Entity` 实现。
