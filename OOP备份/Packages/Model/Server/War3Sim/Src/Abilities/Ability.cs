@@ -608,6 +608,16 @@ public abstract class Ability
         get => Member.Entity is { } blackArrowMember ? blackArrowMember.BlackArrowManualCommand : _unattached.BlackArrowManualCommand;
         set { if (Member.Entity is { } blackArrowMember) blackArrowMember.BlackArrowManualCommand = value; else _unattached.BlackArrowManualCommand = value; }
     }
+    internal Func<UnitLegacy,Vec2,Vec2?> TownPortalLandingResolver
+    {
+        get => _unattached.TownPortalLandingResolver;
+        set => _unattached.TownPortalLandingResolver = value;
+    }
+    internal Action<bool> TownPortalCompleted
+    {
+        get => _unattached.TownPortalCompleted;
+        set => _unattached.TownPortalCompleted = value;
+    }
     internal bool PocketFactoryProductionMarker
     {
         get => Member.Entity is { } factoryMember ? factoryMember.PocketFactoryProductionMarker : _unattached.PocketFactoryProductionMarker;

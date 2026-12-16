@@ -59,6 +59,13 @@ public sealed class ObjectDataAbility : Ability
         ability.NativeCommandProviderEmpty = true;
         return ability;
     }
+    public static ObjectDataAbility TownPortal(Func<UnitLegacy,Vec2,Vec2?> landingResolver, Action<bool> completed)
+    {
+        ObjectDataAbility ability = new();
+        ability.TownPortalLandingResolver = landingResolver;
+        ability.TownPortalCompleted = completed;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
