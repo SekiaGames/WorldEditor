@@ -104,6 +104,78 @@ public partial class COrder
     public IReadOnlyList<string> CastAnimationSecondaryTags => CastAbility?.CastAnimationSecondaryTags ?? Array.Empty<string>();
     public int CastAnimationPhase => CastAbility?.IsChanneling == true ? 2 : IsInBackswing && CastBecameChanneling ? 3 : 1;
     public bool HasCastBegun => CastStarted;
+    internal EntityRef<JassGameNatives> HarvestOwnerRef { get => _state.HarvestOwnerRef; set => _state.HarvestOwnerRef = value; }
+    internal JassGameNatives HarvestOwner => _state.HarvestOwnerRef.Entity;
+    internal UnitLegacy HarvestMine { get => _state.HarvestMine; set => _state.HarvestMine = value; }
+    internal bool HarvestReturnGold { get => _state.HarvestReturnGold; set => _state.HarvestReturnGold = value; }
+    internal int HarvestWorkerId { get => _state.HarvestWorkerId; set => _state.HarvestWorkerId = value; }
+    internal bool HarvestGoldChannel { get => _state.HarvestGoldChannel; set => _state.HarvestGoldChannel = value; }
+    internal bool HarvestAcolyteChannel { get => _state.HarvestAcolyteChannel; set => _state.HarvestAcolyteChannel = value; }
+    internal bool HarvestWispGoldChannel { get => _state.HarvestWispGoldChannel; set => _state.HarvestWispGoldChannel = value; }
+    internal bool HarvestWispLumberChannel { get => _state.HarvestWispLumberChannel; set => _state.HarvestWispLumberChannel = value; }
+    internal int HarvestTreeId { get => _state.HarvestTreeId; set => _state.HarvestTreeId = value; }
+    internal MovementExecution HarvestMove { get => _state.HarvestMove; set => _state.HarvestMove = value; }
+    internal Vec2 HarvestGoal { get => _state.HarvestGoal; set => _state.HarvestGoal = value; }
+    internal CPathingFootprint? HarvestMinePath { get => _state.HarvestMinePath; set => _state.HarvestMinePath = value; }
+    internal float HarvestTimer { get => _state.HarvestTimer; set => _state.HarvestTimer = value; }
+    internal PlayerHarvestOrderSystem.Phase HarvestPhase { get => _state.HarvestPhase; set => _state.HarvestPhase = value; }
+    internal bool HarvestReturnOnly { get => _state.HarvestReturnOnly; set => _state.HarvestReturnOnly = value; }
+    internal UnitLegacy HarvestReturnReceiver { get => _state.HarvestReturnReceiver; set => _state.HarvestReturnReceiver = value; }
+    internal bool HarvestInsideMine { get => _state.HarvestInsideMine; set => _state.HarvestInsideMine = value; }
+    internal bool HarvestJoinedChannel { get => _state.HarvestJoinedChannel; set => _state.HarvestJoinedChannel = value; }
+    internal int HarvestChannelSlot { get => _state.HarvestChannelSlot; set => _state.HarvestChannelSlot = value; }
+    internal bool HarvestWispTreeClaim { get => _state.HarvestWispTreeClaim; set => _state.HarvestWispTreeClaim = value; }
+    internal bool HarvestMountedTree { get => _state.HarvestMountedTree; set => _state.HarvestMountedTree = value; }
+    internal Vec2 HarvestWispDismountPosition { get => _state.HarvestWispDismountPosition; set => _state.HarvestWispDismountPosition = value; }
+    internal EntityRef<War3SpecialEffect> HarvestWispTreeEffect { get => _state.HarvestWispTreeEffect; set => _state.HarvestWispTreeEffect = value; }
+    internal bool HarvestWispPathingWasEnabled { get => _state.HarvestWispPathingWasEnabled; set => _state.HarvestWispPathingWasEnabled = value; }
+    internal int HarvestArrivalRetries { get => _state.HarvestArrivalRetries; set => _state.HarvestArrivalRetries = value; }
+    internal int HarvestApproachTicks { get => _state.HarvestApproachTicks; set => _state.HarvestApproachTicks = value; }
+    internal bool HarvestCollisionDisabled { get => _state.HarvestCollisionDisabled; set => _state.HarvestCollisionDisabled = value; }
+    internal bool HarvestStartApplied { get => _state.HarvestStartApplied; set => _state.HarvestStartApplied = value; }
+    internal CPathingFootprint? HarvestHomePath { get => _state.HarvestHomePath; set => _state.HarvestHomePath = value; }
+    internal Vec2 HarvestHomeTarget { get => _state.HarvestHomeTarget; set => _state.HarvestHomeTarget = value; }
+    internal int HarvestHomeTicks { get => _state.HarvestHomeTicks; set => _state.HarvestHomeTicks = value; }
+    internal int HarvestHomeRetries { get => _state.HarvestHomeRetries; set => _state.HarvestHomeRetries = value; }
+    internal Vec2 HarvestHomeGoal { get => _state.HarvestHomeGoal; set => _state.HarvestHomeGoal = value; }
+    internal bool HarvestHomeGoalValid { get => _state.HarvestHomeGoalValid; set => _state.HarvestHomeGoalValid = value; }
+    internal Vec2 HarvestLastPos { get => _state.HarvestLastPos; set => _state.HarvestLastPos = value; }
+    internal int HarvestStuckTicks { get => _state.HarvestStuckTicks; set => _state.HarvestStuckTicks = value; }
+    internal bool HarvestWasHidden { get => _state.HarvestWasHidden; set => _state.HarvestWasHidden = value; }
+    internal bool HarvestWasInvulnerable { get => _state.HarvestWasInvulnerable; set => _state.HarvestWasInvulnerable = value; }
+    internal bool HarvestWasUntargetable { get => _state.HarvestWasUntargetable; set => _state.HarvestWasUntargetable = value; }
+    internal bool HarvestPathingWasEnabled { get => _state.HarvestPathingWasEnabled; set => _state.HarvestPathingWasEnabled = value; }
+    internal int HarvestWorkAnimationVersion { get => _state.HarvestWorkAnimationVersion; set => _state.HarvestWorkAnimationVersion = value; }
+    internal bool HarvestIsGold => HarvestReturnOnly ? HarvestReturnGold : HarvestMine != null;
+    internal string HarvestWorkAnimation => HarvestPhase == PlayerHarvestOrderSystem.Phase.Harvesting && HarvestGoldChannel ? "Stand"
+        : HarvestPhase == PlayerHarvestOrderSystem.Phase.Harvesting && !HarvestWispLumberChannel && !HarvestGoldChannel ? "Attack"
+        : null;
+    internal int HarvestWorkAnimationRestartVersion => HarvestWorkAnimationVersion;
+    internal string HarvestWorkAnimationFollowup => HarvestWorkAnimation == "Attack" ? "Stand" : null;
+    internal IReadOnlyCollection<string> HarvestWorkAnimationSecondaryTags =>
+        HarvestPhase == PlayerHarvestOrderSystem.Phase.Harvesting && HarvestAcolyteChannel
+            ? PlayerHarvestOrderSystem.AcolyteGoldAnimationTags
+            : Array.Empty<string>();
+    internal bool HarvestIsWispMounted => HarvestWispLumberChannel && HarvestMountedTree && HarvestPhase == PlayerHarvestOrderSystem.Phase.Harvesting;
+    internal bool HarvestIsReturning => HarvestPhase == PlayerHarvestOrderSystem.Phase.ToHome;
+    internal EntityRef<JassGameNatives> RepairOwnerRef { get => _state.RepairOwnerRef; set => _state.RepairOwnerRef = value; }
+    internal JassGameNatives RepairOwner => _state.RepairOwnerRef.Entity;
+    internal UnitLegacy RepairStructure { get => _state.RepairStructure; set => _state.RepairStructure = value; }
+    internal float RepairLifePerSecond { get => _state.RepairLifePerSecond; set => _state.RepairLifePerSecond = value; }
+    internal float RepairTotalGold { get => _state.RepairTotalGold; set => _state.RepairTotalGold = value; }
+    internal float RepairTotalLumber { get => _state.RepairTotalLumber; set => _state.RepairTotalLumber = value; }
+    internal CPathingFootprint? RepairPathingTarget { get => _state.RepairPathingTarget; set => _state.RepairPathingTarget = value; }
+    internal MovementExecution RepairMove { get => _state.RepairMove; set => _state.RepairMove = value; }
+    internal float RepairGoldAccumulator { get => _state.RepairGoldAccumulator; set => _state.RepairGoldAccumulator = value; }
+    internal float RepairLumberAccumulator { get => _state.RepairLumberAccumulator; set => _state.RepairLumberAccumulator = value; }
+    internal bool RepairArrived { get => _state.RepairArrived; set => _state.RepairArrived = value; }
+    internal ObjectDataAbility RepairAbility { get => _state.RepairAbility; set => _state.RepairAbility = value; }
+    internal Vec2 RepairApproachTarget { get => _state.RepairApproachTarget; set => _state.RepairApproachTarget = value; }
+    internal float RepairApproachFacing { get => _state.RepairApproachFacing; set => _state.RepairApproachFacing = value; }
+    internal float RepairApproachExtent { get => _state.RepairApproachExtent; set => _state.RepairApproachExtent = value; }
+    internal float RepairApproachRange { get => _state.RepairApproachRange; set => _state.RepairApproachRange = value; }
+    internal int RepairApproachOverlay { get => _state.RepairApproachOverlay; set => _state.RepairApproachOverlay = value; }
+    internal Vec2 RepairMovementTarget => RepairMove.IsValid ? RepairMove.MovementTarget : RepairStructure.Pos;
 
     public COrder() { }
     public COrder(int command, int source = 0) =>
