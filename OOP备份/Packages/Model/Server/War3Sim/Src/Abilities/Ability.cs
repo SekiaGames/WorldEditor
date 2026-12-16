@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿﻿﻿﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 namespace ET.OpenWC3;
@@ -17,7 +17,7 @@ public abstract class Ability
         set {string old=_unattached.Rawcode??"";if(old==value)return;_unattached.Rawcode=value;Owner?.World?.OnAbilityMembershipKeyChanged(this,old);}
     }
     // Opt-in membership family; ordinary abilities do not populate this index.
-    public Type MembershipFamily { get => _unattached.MembershipFamily; protected set => _unattached.MembershipFamily = value; }
+    public Type MembershipFamily { get => _unattached.MembershipFamily; internal set => _unattached.MembershipFamily = value; }
     // Game.dll UnitMakeAbilityPermanent changes CAbility +38 on this instance.
     // Negative values are valid; Morph preserves only a positive count.
     public int PermanentReferenceCount
@@ -442,7 +442,7 @@ public abstract class Ability
     public bool SupportsAutoCast => CastState.AutoCastSupported;
     // A live modifier may suspend construction without pausing the unit's
     // whole update loop (the modifier must still tick and expire).
-    public bool PausesConstruction { get => _unattached.PausesConstruction; protected set => _unattached.PausesConstruction = value; }
+    public bool PausesConstruction { get => _unattached.PausesConstruction; internal set => _unattached.PausesConstruction = value; }
     // Combat autocasts may temporarily preempt movement/attack orders and resume them
     // after the cast. Worker maintenance abilities override this to remain idle-only.
     public bool AutoCastPreemptsOrders { get => _unattached.AutoCastPreemptsOrders; internal set => _unattached.AutoCastPreemptsOrders = value; }
@@ -513,7 +513,7 @@ public abstract class Ability
     // 目标单位在 SpellEffect 事件已发出、实际效果结算前获得一次拦截机会。
     // Spell Shield 用它消费冷却并阻止敌方法术；JASS 仍能观察到施法事件。
     public bool TryBlockIncomingAbility(Ability ability) => AbilityDispatchSystem.TryBlockIncomingAbility(this, ability);
-    public int IncomingSpellBlockPriority { get => _unattached.IncomingSpellBlockPriority; protected set => _unattached.IncomingSpellBlockPriority = value; }
+    public int IncomingSpellBlockPriority { get => _unattached.IncomingSpellBlockPriority; internal set => _unattached.IncomingSpellBlockPriority = value; }
     public bool ChecksSpellBlockOnImpact { get => _unattached.ChecksSpellBlockOnImpact; internal set => _unattached.ChecksSpellBlockOnImpact = value; }
 
     public bool ProvidesResistantSkin=>false;
