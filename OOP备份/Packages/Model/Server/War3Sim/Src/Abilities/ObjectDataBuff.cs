@@ -598,6 +598,15 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
         return buff;
     }
 
+    public static ObjectDataBuff PlagueBuff(float damagePerSecond)
+    {
+        ObjectDataBuff buff = new();
+        buff.BuffState.Positive = false;
+        buff.BuffState.PlagueDamagePerSecond = damagePerSecond;
+        buff.BuffState.PlagueBuffMarker = true;
+        return buff;
+    }
+
     public bool IsDisplayMarker => BuffState.DisplayMarker;
     internal bool IsSpellShieldRuneBuffMarker => BuffState.SpellShieldRuneBuffMarker;
     internal bool IsInvisibilityBuffMarker => BuffState.InvisibilityBuffMarker;
@@ -650,6 +659,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal bool IsEarthquakeBuffMarker => BuffState.EarthquakeBuffMarker;
     internal bool IsFreezingBreathBuffMarker => BuffState.FreezingBreathBuffMarker;
     internal bool IsCorrosiveBreathBuffMarker => BuffState.CorrosiveBreathBuffMarker;
+    internal bool IsPlagueBuffMarker => BuffState.PlagueBuffMarker;
     public float InvisibilityTransitionTime => BuffState.InvisibilityTransitionTime;
     public float EntanglingRootsInitialDamagePerSecond => BuffState.EntanglingRootsInitialDamagePerSecond;
     public float VolcanoHitDamage { get => BuffState.VolcanoHitDamage; set => BuffState.VolcanoHitDamage = value; }
@@ -784,6 +794,7 @@ public sealed class ObjectDataBuff : Buff, IMovementSpeedLimits
     internal float EarthquakeInitialReduction => BuffState.EarthquakeInitialReduction;
     internal ObjectDataAbility EarthquakeSourceAbility => BuffState.EarthquakeSourceAbility;
     internal float CorrosiveDamagePerSecond => BuffState.CorrosiveDamagePerSecond;
+    internal float PlagueDamagePerSecond => BuffState.PlagueDamagePerSecond;
     internal int SilenceAttacksPrevented => BuffState.SilenceAttacksPrevented;
     internal float SilenceMissChance => BuffState.SilenceMissChance;
     internal float SilenceMoveSpeedFactor => BuffState.SilenceMoveSpeedFactor;

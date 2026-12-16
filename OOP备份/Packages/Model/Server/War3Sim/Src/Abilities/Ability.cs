@@ -206,6 +206,14 @@ public abstract class Ability
             _unattached.MassTeleportRemaining = member.MassTeleportRemaining;
             _unattached.MassTeleportDestinationLocked = member.MassTeleportDestinationLocked;
             _unattached.DispelMagicArea = member.DispelMagicArea;
+            _unattached.HarvestInterval = member.HarvestInterval;
+            _unattached.HarvestRadius = member.HarvestRadius;
+            _unattached.HarvestsGold = member.HarvestsGold;
+            _unattached.PendingGold = member.PendingGold;
+            _unattached.PendingLumber = member.PendingLumber;
+            _unattached.DetectionRevealed = member.DetectionRevealed;
+            _unattached.DetectionPlayer = member.DetectionPlayer;
+            _unattached.PlagueAuraTimer = member.PlagueAuraTimer;
             _unattached.PocketFactoryProductionMarker = member.PocketFactoryProductionMarker;
             _unattached.PocketFactoryUnitId = member.PocketFactoryUnitId;
             _unattached.PocketFactoryIntervalTicks = member.PocketFactoryIntervalTicks;
@@ -499,6 +507,46 @@ public abstract class Ability
     {
         get => Member.Entity is { } dispelMember ? dispelMember.DispelMagicArea : _unattached.DispelMagicArea;
         set { if (Member.Entity is { } dispelMember) dispelMember.DispelMagicArea = value; else _unattached.DispelMagicArea = value; }
+    }
+    internal float HarvestInterval
+    {
+        get => Member.Entity is { } harvestIntervalMember ? harvestIntervalMember.HarvestInterval : _unattached.HarvestInterval;
+        set { if (Member.Entity is { } harvestIntervalMember) harvestIntervalMember.HarvestInterval = value; else _unattached.HarvestInterval = value; }
+    }
+    internal float HarvestRadius
+    {
+        get => Member.Entity is { } harvestRadiusMember ? harvestRadiusMember.HarvestRadius : _unattached.HarvestRadius;
+        set { if (Member.Entity is { } harvestRadiusMember) harvestRadiusMember.HarvestRadius = value; else _unattached.HarvestRadius = value; }
+    }
+    internal bool HarvestsGold
+    {
+        get => Member.Entity is { } harvestGoldMember ? harvestGoldMember.HarvestsGold : _unattached.HarvestsGold;
+        set { if (Member.Entity is { } harvestGoldMember) harvestGoldMember.HarvestsGold = value; else _unattached.HarvestsGold = value; }
+    }
+    internal int PendingGold
+    {
+        get => Member.Entity is { } pendingGoldMember ? pendingGoldMember.PendingGold : _unattached.PendingGold;
+        set { if (Member.Entity is { } pendingGoldMember) pendingGoldMember.PendingGold = value; else _unattached.PendingGold = value; }
+    }
+    internal int PendingLumber
+    {
+        get => Member.Entity is { } pendingLumberMember ? pendingLumberMember.PendingLumber : _unattached.PendingLumber;
+        set { if (Member.Entity is { } pendingLumberMember) pendingLumberMember.PendingLumber = value; else _unattached.PendingLumber = value; }
+    }
+    internal HashSet<UnitLegacy> DetectionRevealed
+    {
+        get => Member.Entity is { } detectRevealedMember ? detectRevealedMember.DetectionRevealed : _unattached.DetectionRevealed;
+        set { if (Member.Entity is { } detectRevealedMember) detectRevealedMember.DetectionRevealed = value; else _unattached.DetectionRevealed = value; }
+    }
+    internal int DetectionPlayer
+    {
+        get => Member.Entity is { } detectPlayerMember ? detectPlayerMember.DetectionPlayer : _unattached.DetectionPlayer;
+        set { if (Member.Entity is { } detectPlayerMember) detectPlayerMember.DetectionPlayer = value; else _unattached.DetectionPlayer = value; }
+    }
+    internal float PlagueAuraTimer
+    {
+        get => Member.Entity is { } plagueMember ? plagueMember.PlagueAuraTimer : _unattached.PlagueAuraTimer;
+        set { if (Member.Entity is { } plagueMember) plagueMember.PlagueAuraTimer = value; else _unattached.PlagueAuraTimer = value; }
     }
     internal bool PocketFactoryProductionMarker
     {

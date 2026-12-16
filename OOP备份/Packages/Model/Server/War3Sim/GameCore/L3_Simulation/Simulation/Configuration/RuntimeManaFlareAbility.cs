@@ -67,10 +67,11 @@ public sealed class RuntimeManaFlareAbility(War3ObjectData objects) : Ability
     static bool HasSpell(UnitLegacy unit)=>unit.Abilities.Any(ability=>!ability.IsPassive
         &&!string.IsNullOrEmpty(ability.Rawcode)&&ability.TargetMode!=AbilityTargetMode.Any
         &&ability is not Buff && !ability.HasOrderBehavior
-            &&ability is not RuntimeHarvestAbility and not RuntimeReturnResourceAbility
-            and not RuntimeProductionQueueAbility and not RuntimeCargoHoldAbility
+            &&!(ability is ObjectDataAbility harvestAbility && HarvestAbilitySystem.Matches(harvestAbility))
+            &&!(ability is ObjectDataAbility returnAbility && ReturnResourceAbilitySystem.Matches(returnAbility))
+            &&ability is not RuntimeProductionQueueAbility and not RuntimeCargoHoldAbility
             and not RuntimeShadowMeldAbility
-            and not RuntimeTauntAbility
+            &&!(ability is ObjectDataAbility tauntAbility && TauntAbilitySystem.Matches(tauntAbility))
             &&!(ability is ObjectDataAbility eatTree && EatTreeAbilitySystem.Matches(eatTree))
             &&!(ability is ObjectDataAbility sentinel && SentinelAbilitySystem.Matches(sentinel))
             &&!(ability is ObjectDataAbility repair && RepairAbilitySystem.Matches(repair)));

@@ -46,6 +46,13 @@ public sealed class ObjectDataAbility : Ability
         ability.DispelMagicArea = area;
         return ability;
     }
+    public static ObjectDataAbility Detect(ET.OpenWC3.Game.War3ObjectData objects)
+    {
+        ObjectDataAbility ability = new(objects);
+        ability.HasPersistentCasterArts = true;
+        ability.DetectionPlayer = -1;
+        return ability;
+    }
     public static ObjectDataAbility Repair()
     {
         ObjectDataAbility ability = new();
