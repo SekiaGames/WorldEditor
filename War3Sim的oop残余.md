@@ -69,12 +69,11 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - 剩余非快照普通类均为明确边界，不属于 ECS gameplay 规则：
   - 协议 DTO：`OOP备份` 的 3 个 `MessageObject` 与 `War3UnitMessages` 的协议数据类（ET ProtoMessageAnalyzer/MemoryPack 强制 `partial class`）。
   - 已值类型化数据/缓存：`PathingTextureMask`/`PathingOverlay` 改为 readonly struct（空值用 `Nullable`），`RuntimeConfigCache.Parsed` 改为 struct + `StrongBox<Parsed>` 弱键缓存（对外 API 不变）；`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`NeighborBucket`、`PathingSingleton` 改为 struct；删除无引用的 `SeparationObject`。
+  - NativeMirror 已实体化：`OrderPointData`、`ContextLinkNode` 改为 `Entity`，`COrderState.Point54`/`CTaskPoint.Point4c`/`TaskOwner.Link24`/`ChildrenHead78` 改用 `EntityRef` 或手动属性；移除未使用的 `OrderPointData.OnZeroReferences`。
   - NativeMirror 最终原生镜像边界（保留原生布局/偏移/可变镜像容器语义，不做 ECS 化）：
     - `NativeMirror/Abilities/CAbility.cs`：`CAbility`、`AbilityOwnerContext`（仿原生虚表/句柄上下文）。
     - `NativeMirror/Abilities/AbilityLookup.cs`：`AbilityCache` 已改为 struct；查询辅助静态类保留。
     - `NativeMirror/Unit/NativeAgentReferences.cs`：`NativeAgentContext`（原生 agent 槽位上下文）。
-    - `NativeMirror/Orders/OrderPointData.cs`：`OrderPointData`（原生引用计数点壳/回调）。
-    - `NativeMirror/Orders/NativeContextLinkControl.cs`：`ContextLinkNode`（原生上下文双向链表节点）。
     - `NativeMirror/Sim/CantPathAbilityClassEnumerator.cs`：`CantPathAbilityClass`、`CantPathRelatedClassLink`（原生能力类及关联缓存）。
     - `NativeMirror/Placement/CantPathRelationObjectPlane.cs`：`CantPathRelationObjectPlane`（雾区双 bit 平面与可见性缓存容器）。
     - `NativeMirror/Placement/CantPathRelationSpecialPlane.cs`：`CantPathRelationSpecialPlane`（特殊雾/放置 bit 平面）。
