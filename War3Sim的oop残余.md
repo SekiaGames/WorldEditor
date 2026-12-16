@@ -73,7 +73,9 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
   - `PlacementQuery` 已改为 `Entity`：委托回调收进 `PlacementQueryCallbacks` struct，`PathCursor.ArcQuery`/`SearchEngine.ArcQuery` 使用 `EntityRef` 手动属性，`CantPathRelationLongCellContext.Query` 使用 `EntityRef` 初始化。
   - `CAbility` 已改为 `Entity`（两个 partial 声明属于同一实体类型），`AbilityCache`/`CUnit.Abilities`/`CantPathAbilityEntry` 改由 `EntityRef<CAbility>` 持有；`AbilityOwnerContext`、`NativeAgentContext` 改为 struct，`NativeAgentHandleTable<T>` 约束改为 `where T:struct`。
   - NativeMirror 已无普通类边界；其余数据/注册表/雾面容器均已值类型化：`CantPathPlacementTypeRegistry`、`CantPathAbilityTypeRegistry`、`CantPathAbilityClass`、`CantPathRelatedClassLink`、`CantPathCandidateSearchInputs`、`CantPathVisibilityCacheEntry`、`CantPathRelationObjectPlane`、`CantPathRelationSpecialPlane`、`CantPathRelationLongCellContext`、`NeighborBucket`、`PathingSingleton`、`AbilityCache`；`OrderPointData`、`ContextLinkNode` 为 Entity；`SeparationObject` 已删除。
-  - 最终数据/适配边界（需用户确认保留）：`EventContext`（池化可变事件载荷，处理器需回写 `Amount`/`Cancelled` 等字段，必须保留引用语义）、`MpqArchive`（MPQ/文件 IO 与 `IDisposable` 资源边界）；协议 DTO（`C2M_War3BuildQuery`/`M2C_War3BuildQuery`/`M2C_War3UnitPath`）由 ET `MessageObject` + MemoryPack 强制 `partial class`。
+  - `EventContext` 已改为 `Entity`：保留池化与同步派发语义，`_damageDispatch` 改为 `EntityRef<EventContext>`，池改为 `Stack<EntityRef<EventContext>>`，`Snapshot()` 显式复制全部事件字段并生成独立实体身份；`War3WorldScratchState.CurrentDamageDispatch` 改用 `EntityRef<EventContext>` 手动属性，删除未使用的 `OrderQueue._orderContext`/`_orderContextInUse`。
+  - `MpqArchive` 已改为 `Entity`：委托访问器收进 `MpqArchiveAccess` struct，覆写空 `Dispose()` 保持原资源语义，`War3ArchiveLeaseSystem.SharedArchiveState.Archive` 改用 `EntityRef<MpqArchive>` 手动属性。
+  - 最终仅保留协议 DTO 普通类边界：`C2M_War3BuildQuery`/`M2C_War3BuildQuery`/`M2C_War3UnitPath` 由 ET `MessageObject` + MemoryPack 强制 `partial class`；非协议普通类边界已清零。
   - 已实体化数据网格：`TerrainGrid` 改为 `Entity` 实体（分离态构造），`War3TerrainState`/`War3FogState`/`War3CollisionState`/`War3SpatialMirrorState`/`War3BlightCacheState`/`CProximityMapStorage`/`FogOfWar`/`SimWar3Pathfinding`/`War3WorldView` 的地形字段改为 `EntityRef<TerrainGrid>` 或手动属性；`BlightApplied` 委托事件移除，改为经 `World.SceneJass` 直接通知。
   - `UnitLegacy`、`JassGameNatives`、`CLrPathingAcc` 等 partial 声明由其余 partial 继承 `Entity`，不是普通类。
 
@@ -94,7 +96,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 | 项 | 依据 | 归属 |
 | --- | --- | --- |
 | MemoryPack 消息 DTO（`War3AbilityCooldownInfo`、`C2M_War3BuildQuery`、`M2C_War3BuildQuery`、`M2C_War3UnitPath` 等） | 协议结构；ET `ProtoMessageAnalyzer` 强制 `partial class` + 继承 `MessageObject`，属于协议边界而非游戏规则 | Share 协议层 |
-| `War3ArchiveLease`、`War3ResourceManager`、`MpqArchive` | MPQ/文件 IO 与租约，`IDisposable` 跟引擎走，不含战斗/经济规则 | 资源层，可整包转插件 |
+| `War3ArchiveLease`、`War3ResourceManager` | MPQ/文件 IO 与租约，`IDisposable` 跟引擎走，不含战斗/经济规则；`MpqArchive` 已改为 `Entity` 资源适配 | 资源层，可整包转插件 |
 | `BTInput`/`BTOutput` | 行为树编辑器特性类型，不进运行时 | Editor |
 | NativeMirror 的 `struct` | 带原生偏移的布局镜像 | 数据镜像 |
 | `COrder` 家族（含嵌套 `PlayerHarvestOrder`、`PlayerRepairOrder`） | `COrder` 已是接口，由 `OrderEntity : Entity` 持有 `COrderState`；运输子类已并入 `COrderShape` | 订单实体边界 |
