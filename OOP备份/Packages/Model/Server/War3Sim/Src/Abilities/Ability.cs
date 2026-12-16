@@ -396,6 +396,7 @@ public abstract class Ability
             _unattached.WarpAbilityMarker = member.WarpAbilityMarker;
             _unattached.RallyAbilityMarker = member.RallyAbilityMarker;
             _unattached.ConstructionAbilityMarker = member.ConstructionAbilityMarker;
+            _unattached.HeroAbilityMarker = member.HeroAbilityMarker;
         }
         if (this is Buff buff) buff.StashExpireTick(member.ExpireTick);
     }
@@ -873,7 +874,7 @@ public abstract class Ability
         get => Member.Entity is { } wanderRemainingMember ? wanderRemainingMember.WanderRemaining : _unattached.WanderRemaining;
         set { if (Member.Entity is { } wanderRemainingMember) wanderRemainingMember.WanderRemaining = value; else _unattached.WanderRemaining = value; }
     }
-    internal Hero AttributeModHero
+    internal ObjectDataAbility AttributeModHero
     {
         get => Member.Entity is { } attributeModMember ? attributeModMember.AttributeModHero : _unattached.AttributeModHero;
         set { if (Member.Entity is { } attributeModMember) attributeModMember.AttributeModHero = value; else _unattached.AttributeModHero = value; }
@@ -1242,7 +1243,7 @@ public abstract class Ability
         get => Member.Entity is { } alternateFormCorporealEtherealMember ? alternateFormCorporealEtherealMember.AlternateFormCorporealEthereal : _unattached.AlternateFormCorporealEthereal;
         set { if (Member.Entity is { } alternateFormCorporealEtherealMember) alternateFormCorporealEtherealMember.AlternateFormCorporealEthereal = value; else _unattached.AlternateFormCorporealEthereal = value; }
     }
-    internal Hero RoboGoblinHero
+    internal ObjectDataAbility RoboGoblinHero
     {
         get => Member.Entity is { } roboGoblinHeroMember ? roboGoblinHeroMember.RoboGoblinHero : _unattached.RoboGoblinHero;
         set { if (Member.Entity is { } roboGoblinHeroMember) roboGoblinHeroMember.RoboGoblinHero = value; else _unattached.RoboGoblinHero = value; }
@@ -1640,6 +1641,11 @@ public abstract class Ability
     {
         get => Member.Entity is { } constructionAbilityMarkerMember ? constructionAbilityMarkerMember.ConstructionAbilityMarker : _unattached.ConstructionAbilityMarker;
         set { if (Member.Entity is { } constructionAbilityMarkerMember) constructionAbilityMarkerMember.ConstructionAbilityMarker = value; else _unattached.ConstructionAbilityMarker = value; }
+    }
+    internal bool HeroAbilityMarker
+    {
+        get => Member.Entity is { } heroAbilityMarkerMember ? heroAbilityMarkerMember.HeroAbilityMarker : _unattached.HeroAbilityMarker;
+        set { if (Member.Entity is { } heroAbilityMarkerMember) heroAbilityMarkerMember.HeroAbilityMarker = value; else _unattached.HeroAbilityMarker = value; }
     }
     public UnitLegacy OverlayCc
     {

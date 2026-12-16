@@ -16,6 +16,70 @@ public sealed class ObjectDataAbility : Ability
     public float HalfHeight { get => WarpState.HalfHeight; internal set => WarpState.HalfHeight = value; }
     public Vec2 Destination => ConnectorId != 0 && Owner?.WaygateConfigured == true ? Owner.WaygateDestination : default;
     public bool Active => ConnectorId != 0 && Owner?.WaygateActive == true;
+    public ref HeroStat Str => ref ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Str;
+    public ref HeroStat Agi => ref ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Agi;
+    public ref HeroStat Int => ref ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Int;
+    public PrimaryAttr Primary
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Primary;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Primary = value;
+    }
+    public int HeroLevel
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).HeroLevel;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).HeroLevel = value;
+    }
+    public int Xp
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Xp;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Xp = value;
+    }
+    public int SkillPoints
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).SkillPoints;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).SkillPoints = value;
+    }
+    public int MaximumLevel => Owner?.World?.GameplayConfigOrNull?.MaxHeroLevel
+        ?? War3GameplayConfig.Default.MaxHeroLevel;
+    public bool XpSuspended
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).XpSuspended;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).XpSuspended = value;
+    }
+    public bool AwaitingRevive
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).AwaitingRevive;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).AwaitingRevive = value;
+    }
+    public bool Reviving
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Reviving;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Reviving = value;
+    }
+    public UnitLegacy Altar
+    {
+        get => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Altar;
+        set => ET.OpenWC3.Game.HeroAbilityStateSystem.Live(this).Altar = value;
+    }
+    public float ReviveLifeFactor => (Owner?.World?.GameplayConfig ?? War3GameplayConfig.Default).HeroReviveLifeFactor;
+    public float PrimaryAttackDamageBonus => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedDamage(this);
+    public float MovementSpeedBonus => ET.OpenWC3.Game.HeroAbilityStateSystem.CachedMoveSpeed(this);
+    public void BeginAwaitRevive()=>ET.OpenWC3.Game.HeroAbilityStateSystem.BeginAwaitRevive(this);
+    public bool StartRevive(UnitLegacy altar,bool notifyStarted=true)=>ET.OpenWC3.Game.HeroAbilityStateSystem.StartRevive(this,altar,notifyStarted);
+    public void NotifyReviveStarted()=>ET.OpenWC3.Game.HeroAbilityStateSystem.NotifyReviveStarted(this);
+    public void CancelRevive()=>ET.OpenWC3.Game.HeroAbilityStateSystem.CancelRevive(this);
+    public bool CompleteRevive(bool awaken=false)=>ET.OpenWC3.Game.HeroAbilityStateSystem.CompleteRevive(this,awaken);
+    public bool ForceRevive(Vec2 position,bool showEffects)=>ET.OpenWC3.Game.HeroAbilityStateSystem.ForceRevive(this,position,showEffects);
+    public void ApplyAttributeBonus(int strength,int agility,int intelligence)=>ET.OpenWC3.Game.HeroAbilityStateSystem.ApplyAttributeBonus(this,strength,agility,intelligence);
+    public void Recalculate()=>ET.OpenWC3.Game.HeroAbilityStateSystem.Recalculate(this);
+    public void AddXp(int xp,bool suppressVisual=false)=>ET.OpenWC3.Game.HeroAbilityStateSystem.AddXp(this,xp,suppressVisual);
+    public void AddScriptXp(int xp,bool suppressVisual=false)=>ET.OpenWC3.Game.HeroAbilityStateSystem.AddScriptXp(this,xp,suppressVisual);
+    public void AddKillExperience(float share,bool neutralOwner)=>ET.OpenWC3.Game.HeroAbilityStateSystem.AddKillExperience(this,share,neutralOwner);
+    public int RemainingSkillCapacity()=>ET.OpenWC3.Game.HeroAbilityStateSystem.RemainingSkillCapacity(this);
+    public void ApplyHeroExperienceDelta(int delta,bool suppressVisual=false)=>ET.OpenWC3.Game.HeroAbilityStateSystem.ApplyHeroExperienceDelta(this,delta,suppressVisual);
+    public bool ModifySkillPoints(int delta)=>ET.OpenWC3.Game.HeroAbilityStateSystem.ModifySkillPoints(this,delta);
+    public bool LearnSkill(Ability ab)=>ET.OpenWC3.Game.HeroAbilityStateSystem.LearnSkill(this,ab);
+    public bool CanLearnSkill(Ability ab)=>ET.OpenWC3.Game.HeroAbilityStateSystem.CanLearnSkill(this,ab);
     public static ObjectDataAbility StasisTrapTrigger(ET.OpenWC3.Game.War3ObjectData objects,
         Ability source, float activation, float detection, float radius,
         float normalDuration, float heroDuration)
@@ -586,6 +650,16 @@ public sealed class ObjectDataAbility : Ability
     {
         ObjectDataAbility ability = new();
         ability.WarpAbilityMarker = true;
+        return ability;
+    }
+    public static ObjectDataAbility Hero(PrimaryAttr primary, HeroStat str, HeroStat agi, HeroStat @int)
+    {
+        ObjectDataAbility ability = new();
+        ability.HeroAbilityMarker = true;
+        ability.Primary = primary;
+        ability.Str = str;
+        ability.Agi = agi;
+        ability.Int = @int;
         return ability;
     }
     public static ObjectDataAbility Repair()
