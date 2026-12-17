@@ -10,7 +10,7 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 - **OOP 残余**：普通 `class`，尤其是带继承链、用 `new` 构造、用字段保存状态、方法直接改自身状态的类型。
 - 行为落在 `[EntitySystemOf]` 系统、`[Event]` 处理器或扩展方法；`Entity` 上只放字段。
 
-分析器强制：`ET0006`、`ET0007`/`ET0010`、`ET0011`、`ET0014`、`ET0024`、`ET0032`、`ET0204`（record 为 error）、`CCD001`（禁止非静态类型循环依赖，静态系统与扩展容器除外）。
+分析器强制：`ET0006`、`ET0007`/`ET0010`、`ET0011`、`ET0014`、`ET0024`、`ET0032`、`ET0204`（record 为 error）、`CCD001`（禁止声明 class）。
 
 ## 2. Launcher 现状
 
@@ -119,8 +119,8 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 ## 8. 改造约束
 
 1. **句柄 struct 模式**：普通类要消失时，改为 `readonly struct` 只持 `Id + EntityRef<Storage>`，数据放 `[ChildOf(typeof(Scene))] XxxStorage`；所有属性转发到 Storage；重载 `==`/`!=` 把 `Storage == null` 视为空；`Equals/GetHashCode` 用 Id。
-2. **`CCD001` 是类型级环检测**（`Packages/Analyzer/ClassCircularDependencyAnalyzer.cs`）：检查非静态状态类型（Entity/Component/普通 class/struct）之间的循环依赖；静态 class 与嵌套在静态 class 下的扩展块属于 ECS 系统逻辑容器，不参与环检测。普通类可以把行为整体搬进系统，前提是类不再调用系统；`*Frame` 等 UI 帧类不能这么做，只做“状态进组件”，行为留在节点；`War3GameScene` 已改为 Entity 并用 `[EnableMethod]` 保留 partial 行为。
-   - `Launcher/.editorconfig` 中的所有 `CCD001` 抑制已移除，`.editorconfig` 仅保留 `root = true`。此前已拆分 NativeMirror、War3GameplayConfig、War3ArchiveLease、CPrCluster、CProximityMap、AbilityTargetModeTable/Channel、Jass 订单、单位桥接等循环，并清理句柄构造/取值、单位武器初始化、动画视图同步、Jass 资源读写、关系游标工厂、联盟控制、粮食事件、枯化通知、集结点扩展与目标规则等耦合；本轮拆掉 `AbilityContainer` 与嵌套 `RegistrationBatch` 的循环，分析器跳过静态系统后全量构建图无环。
+2. **`CCD001` 是类型级环检测**（`Packages/Analyzer/ClassCircularDependencyAnalyzer.cs`）：A 类型调 B、B 又调 A 就报错。普通类可以把行为整体搬进系统，前提是类不再调用系统；`*Frame` 等 UI 帧类不能这么做，只做“状态进组件”，行为留在节点；`War3GameScene` 已改为 Entity 并用 `[EnableMethod]` 保留 partial 行为。
+   - 分析器规则保持原样，不用 `[IgnoreCircularDependency]` 绕过。`Launcher/.editorconfig` 当前剩余 **59 个文件** 的 `CCD001` 精确抑制；此前已拆分 NativeMirror、War3GameplayConfig、War3ArchiveLease、CPrCluster、CProximityMap、AbilityTargetModeTable/Channel、Jass 订单、单位桥接等外层循环，并清理句柄构造/取值、单位武器初始化、动画视图同步、Jass 资源读写、关系游标工厂、联盟控制、粮食事件、枯化通知、集结点扩展与目标规则等耦合；本轮拆掉 `AbilityContainer`/`RegistrationBatch` 与 `COrderDataSystem`/`OrderEntity` 循环。剩余强连通分量仍集中在技能分派、订单分派、单位桥接与路径系统，按系统逐个解耦。
 3. **实体池复用要清字段**：可回收的 Storage 实现 `IDestroy` + `Destroy` 系统逐字段清空。
 4. **`ReferenceEquals` 不可用于 struct**：身份比较一律用 Id。
 5. **不并发跑冒烟**：同一时间只跑一个 BootyBay；结束前不要 `pkill -f "smoke --run-seconds"`。
