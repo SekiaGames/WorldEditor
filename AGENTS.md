@@ -59,3 +59,4 @@
 
 - Mac-CentosArm64虚拟机
 - LauncherTuning 设置游戏中的倍率
+- 单文件不能超过1000行
