@@ -67,10 +67,12 @@ War3 游戏逻辑最终全部 ECS 化，或以插件形式隔离；本文件只�
 
 | 优先级 | 工作 | 体量 | 位置 |
 | --- | --- | --- | --- |
+| 0 | `UnitLegacy` 去 OOP 化：把门面属性/方法与状态迁入组件与系统 | 629 行 | `Src/Units/UnitLegacy.cs` |
 | 1 | P5 状态组件化（方案 A） | 视图层 0 / 0 行 | `ModelView/Client/GameView/**` |
 | 2 | `CProximityMap` 已句柄 struct 化；继续收薄路径镜像转发属性 | 路径镜像 | `Src/Core/Pathing/**` |
 | 3 | `War3ObjectData`/`War3TypeData` 读表族已句柄 struct 化；继续清理其余配置类 | 配置 | `Model/Share/War3Sim/.../Configuration` |
 
+- P0 `UnitLegacy`：当前仍保留大量门面属性与行为方法，作为 OOP 残余纳入后续 ECS 重构任务，优先拆出为 `Src/Units/Components/` 组件与会话系统。
 - P4 能力/Buff：技能自身运行时装配已无 `RuntimeAbilityNumbers.Read*` 直读；剩余 32 处只在外部数据对象（物品/商店/JASS）按固定等级读表；`RuntimeAbilityConstructorTable` 随模板化逐族收缩。
 - P5 视图：按方案 A 继续把节点上仍保存的可变实例状态迁入 `[ComponentOf(typeof(Scene))]` 组件，行为留在节点；
 - P3 路径/订单：`MovementGroup`/`CPrCluster`/`CLrPath`/`MovementRequest`/`MovementExecution` 均为句柄 struct；`COrder` 已改为接口并由 `OrderEntity : Entity` 实现，点/目标/运输订单由 `COrderShape` 区分，点与运输数据直接落在 `COrderState`；剩余 `CProximityMap` 内部算法容器与 `MovementExecution` 薄转发属性按系统收薄。
@@ -120,7 +122,7 @@ grep -E "\[SMOKE\] 阶段|经济|状态|野怪" /tmp/smoke.log
 
 1. **句柄 struct 模式**：普通类要消失时，改为 `readonly struct` 只持 `Id + EntityRef<Storage>`，数据放 `[ChildOf(typeof(Scene))] XxxStorage`；所有属性转发到 Storage；重载 `==`/`!=` 把 `Storage == null` 视为空；`Equals/GetHashCode` 用 Id。
 2. **`CCD001` 是类型级环检测**（`Packages/Analyzer/ClassCircularDependencyAnalyzer.cs`）：A 类型调 B、B 又调 A 就报错。普通类可以把行为整体搬进系统，前提是类不再调用系统；`*Frame` 等 UI 帧类不能这么做，只做“状态进组件”，行为留在节点；`War3GameScene` 已改为 Entity 并用 `[EnableMethod]` 保留 partial 行为。
-   - 分析器规则保持原样，不用 `[IgnoreCircularDependency]` 绕过。`Launcher/.editorconfig` 当前剩余 **30 个文件** 的 `CCD001` 精确抑制；此前已拆分 NativeMirror、War3GameplayConfig、War3ArchiveLease、CPrCluster、CProximityMap、AbilityTargetModeTable/Channel、Jass 订单、单位桥接等外层循环，并清理句柄构造/取值、单位武器初始化、动画视图同步、Jass 资源读写、关系游标工厂、联盟控制、粮食事件、枯化通知、集结点扩展与目标规则等耦合；此前拆掉 `AbilityContainer`/`RegistrationBatch`、`COrderDataSystem`/`OrderEntity` 、`HeroAbilityStateSystem` 包装层、`JassGameNatives.Tick` 调度、`War3*Ops` 组件逻辑内联与战斗目标/门面系统合并、Buff 工厂属性读取内联、订单行为分发合并、Buff/能力扩展门面合并、技能订单分发合并、物品使用/背包/物品转移系统合并、商店库存/生产/建造/背包物品/集群选择/速度/群组订单/季风迷雾/光环加成/暴击能力门面/黑暗之门暴雪/凤凰蛋不稳定转化/民兵虫群/德鲁伊施法AI与通道技能/单位空间/运输舱操作/施法订单与订单分发系统合并循环。剩余强连通分量仍集中在技能分派、订单分派、单位桥接与路径系统，按系统逐个解耦。
+   - 分析器规则保持原样，不用 `[IgnoreCircularDependency]` 绕过。`Launcher/.editorconfig` 当前剩余 **29 个文件** 的 `CCD001` 精确抑制；此前已拆分 NativeMirror、War3GameplayConfig、War3ArchiveLease、CPrCluster、CProximityMap、AbilityTargetModeTable/Channel、Jass 订单、单位桥接等外层循环，并清理句柄构造/取值、单位武器初始化、动画视图同步、Jass 资源读写、关系游标工厂、联盟控制、粮食事件、枯化通知、集结点扩展与目标规则等耦合；此前拆掉 `AbilityContainer`/`RegistrationBatch`、`COrderDataSystem`/`OrderEntity` 、`HeroAbilityStateSystem` 包装层、`JassGameNatives.Tick` 调度、`War3*Ops` 组件逻辑内联与战斗目标/门面系统合并、Buff 工厂属性读取内联、订单行为分发合并、Buff/能力扩展门面合并、技能订单分发合并、物品使用/背包/物品转移系统合并、商店库存/生产/建造/背包物品/集群选择/速度/群组订单/季风迷雾/光环加成/暴击能力门面/黑暗之门暴雪/凤凰蛋不稳定转化/民兵虫群/德鲁伊施法AI与通道技能/单位空间/运输舱操作/施法订单与订单分发/物品法球与战斗门面合并循环。剩余强连通分量仍集中在技能分派、订单分派、单位桥接与路径系统，按系统逐个解耦。
 3. **实体池复用要清字段**：可回收的 Storage 实现 `IDestroy` + `Destroy` 系统逐字段清空。
 4. **`ReferenceEquals` 不可用于 struct**：身份比较一律用 Id。
 5. **不并发跑冒烟**：同一时间只跑一个 BootyBay；结束前不要 `pkill -f "smoke --run-seconds"`。
